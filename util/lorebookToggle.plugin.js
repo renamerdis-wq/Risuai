@@ -1,8 +1,8 @@
 //@name lorebook_toggle
 //@display-name Lorebook Toggle
 //@api 3.0
-//@version 2.4.0
-//@arg keep_blue int {{name::진입 버튼 파란색 그대로 두기}} {{checkbox::리수 기본 파란 버튼 유지}} 끄면(기본) 채팅 화면의 📕 버튼을 차분한 반투명 회색으로 바꿉니다. 이를 위해 시작할 때 메인 화면 접근 권한을 한 번 묻습니다.
+//@version 2.5.0
+//@arg keep_blue int {{name::진입 버튼 파란색 그대로 두기}} {{checkbox::리수 기본 파란 버튼 유지}} 끄면(기본) 채팅 화면의 📕 버튼을 패널 테마(다크/라이트/솜사탕)에 맞춰 바꿉니다. 이를 위해 시작할 때 메인 화면 접근 권한을 한 번 묻습니다.
 //@link https://github.com/kwaroran/RisuAI RisuAI
 
 /*
@@ -879,6 +879,7 @@
             if (prefs && (prefs.offMode === 'hold' || prefs.offMode === 'once' || prefs.offMode === 'sub')) {
                 offMode = prefs.offMode;
             }
+            if (prefs && THEMES[prefs.theme]) theme = prefs.theme;
         } catch (e) {
             /* 기본값 사용 */
         }
@@ -886,7 +887,7 @@
 
     async function savePrefs() {
         try {
-            await Risuai.pluginStorage.setItem(PREF_KEY, JSON.stringify({ hideDisabledModules, offMode }));
+            await Risuai.pluginStorage.setItem(PREF_KEY, JSON.stringify({ hideDisabledModules, offMode, theme }));
         } catch (e) {
             /* 저장 실패는 무시 */
         }
@@ -897,118 +898,193 @@
         return !(hideDisabledModules && source.enabled === false);
     }
 
+    // ---------------------------------------------------------------
+    // 테마. 색은 전부 CSS 변수로 두고, 테마는 변수 묶음만 바꾼다.
+    // ---------------------------------------------------------------
+    const THEMES = {
+        dark: {
+            label: '다크',
+            vars: {
+                '--overlay': 'rgba(10, 10, 14, 0.72)',
+                '--panel': '#16161c', '--panel2': '#1b1b22', '--panel3': '#131318', '--input': '#101015', '--code': '#0f0f14',
+                '--border': '#2c2c36', '--border2': '#33333f', '--line': '#1f1f27',
+                '--text': '#e8e8ec', '--text2': '#b0b0bd', '--text3': '#8a8a99', '--text4': '#4e5566', '--code-text': '#d0d0d8', '--log-text': '#c8c8d2',
+                '--btn': '#22222b', '--btn-hover': '#2b2b36', '--btn-text': '#e8e8ec', '--btn-border': '#33333f',
+                '--accent': '#4b4bd8', '--accent-text': '#fff',
+                '--danger': '#3a1b22', '--danger-hover': '#4a2029', '--danger-border': '#6a2b35', '--danger-text': '#e8e8ec',
+                '--good': '#1b3a2a', '--good-hover': '#22482f', '--good-border': '#2b5a3f', '--good-text': '#e8e8ec',
+                '--on-bg': '#1f4d33', '--on-fg': '#8fe2b0', '--hold-bg': '#4d1f2a', '--hold-fg': '#f08ea3',
+                '--once-bg': '#4d3b1f', '--once-fg': '#f0c98e', '--sub-bg': '#1f2f4d', '--sub-fg': '#8ec0f0',
+                '--skip-bg': '#2a2a33', '--skip-fg': '#9a9aa8', '--del-bg': 'rgba(240, 142, 163, .18)',
+                '--radius': '8px', '--radius-lg': '14px', '--panel-border': '1px solid #2c2c36',
+                '--shadow': '0 20px 60px rgba(0,0,0,.5)', '--font': 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif',
+            },
+            entryButton:
+                'background:rgba(127,127,127,.16);color:var(--risu-theme-textcolor,#d1d5db);border:1px solid rgba(127,127,127,.38);box-shadow:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.8',
+        },
+        light: {
+            label: '라이트',
+            vars: {
+                '--overlay': 'rgba(240, 240, 236, 0.72)',
+                '--panel': '#ffffff', '--panel2': '#f7f7f4', '--panel3': '#f3f3ef', '--input': '#ffffff', '--code': '#f7f7f4',
+                '--border': '#d7d7d0', '--border2': '#c8c8bf', '--line': '#e8e8e2',
+                '--text': '#242424', '--text2': '#5d5d56', '--text3': '#7a7a72', '--text4': '#b5b5ad', '--code-text': '#2a2a2a', '--log-text': '#3a3a36',
+                '--btn': '#ffffff', '--btn-hover': '#f0f0eb', '--btn-text': '#242424', '--btn-border': '#b9b9b0',
+                '--accent': '#315f72', '--accent-text': '#fff',
+                '--danger': '#fff1ee', '--danger-hover': '#ffe4de', '--danger-border': '#d0a19a', '--danger-text': '#8d3f33',
+                '--good': '#eef7ea', '--good-hover': '#e0efd9', '--good-border': '#9ab78d', '--good-text': '#356a2f',
+                '--on-bg': '#dff3e3', '--on-fg': '#2f6b3f', '--hold-bg': '#ffe0e6', '--hold-fg': '#a6324f',
+                '--once-bg': '#fff1c9', '--once-fg': '#8a5d00', '--sub-bg': '#dcebff', '--sub-fg': '#2f5f8f',
+                '--skip-bg': '#ecece8', '--skip-fg': '#6c6c66', '--del-bg': 'rgba(166, 50, 79, .14)',
+                '--radius': '8px', '--radius-lg': '14px', '--panel-border': '1px solid #d7d7d0',
+                '--shadow': '0 20px 60px rgba(0,0,0,.18)', '--font': 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif',
+            },
+            entryButton: 'background:rgba(255,255,255,.75);color:#333;border:1px solid rgba(0,0,0,.15);box-shadow:0 2px 8px rgba(0,0,0,.08);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)',
+        },
+        pastel: {
+            label: '솜사탕',
+            vars: {
+                '--overlay': 'rgba(255, 244, 249, 0.72)',
+                '--panel': '#fffef9', '--panel2': 'linear-gradient(135deg, #fff9f5 0%, #f5f0ff 100%)', '--panel3': '#fff9f5', '--input': '#fffef9', '--code': '#fff9f5',
+                '--border': '#ffd4e5', '--border2': '#e5dbff', '--line': '#ffe9f1',
+                '--text': '#6b5b7f', '--text2': '#8f7ba3', '--text3': '#b09bc4', '--text4': '#d3c6e0', '--code-text': '#6b5b7f', '--log-text': '#6b5b7f',
+                '--btn': '#ffffff', '--btn-hover': '#f5f0ff', '--btn-text': '#6b5b7f', '--btn-border': '#e5dbff',
+                '--accent': 'linear-gradient(135deg, #d4c5f9 0%, #c5b3f0 100%)', '--accent-text': '#ffffff',
+                '--danger': 'linear-gradient(135deg, #ffd4e5 0%, #ffb3d9 100%)', '--danger-hover': 'linear-gradient(135deg, #ffb3d9 0%, #ff99cc 100%)', '--danger-border': '#ffd4e5', '--danger-text': '#ffffff',
+                '--good': 'linear-gradient(135deg, #d4f4dd 0%, #c8e6ff 100%)', '--good-hover': 'linear-gradient(135deg, #c3eccf 0%, #b7dcff 100%)', '--good-border': '#d4f4dd', '--good-text': '#356a2f',
+                '--on-bg': '#d4f4dd', '--on-fg': '#356a2f', '--hold-bg': '#ffd4e5', '--hold-fg': '#b8336a',
+                '--once-bg': '#fff5c2', '--once-fg': '#8a6d00', '--sub-bg': '#c8e6ff', '--sub-fg': '#2f5f8f',
+                '--skip-bg': '#f5f0ff', '--skip-fg': '#8f7ba3', '--del-bg': 'rgba(255, 153, 204, .25)',
+                '--radius': '14px', '--radius-lg': '24px', '--panel-border': '3px solid #ffd4e5',
+                '--shadow': '0 8px 40px rgba(255, 179, 217, 0.3), 0 0 80px rgba(212, 197, 249, 0.2)',
+                '--font': '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Noto Sans KR", "Helvetica Neue", Arial, sans-serif',
+            },
+            entryButton:
+                'background:linear-gradient(135deg,#ffd4e5 0%,#ffb3d9 100%);color:#fff;border:2px solid rgba(255,255,255,.6);box-shadow:0 4px 12px rgba(255,179,217,.3);opacity:1',
+        },
+    };
+    const THEME_ORDER = ['dark', 'light', 'pastel'];
+    let theme = 'dark';
+
+    function themeCss() {
+        const t = THEMES[theme] ?? THEMES.dark;
+        return ':root{' + Object.entries(t.vars).map(([k, v]) => `${k}:${v};`).join('') + '}';
+    }
+
     const STYLE = `
         * { box-sizing: border-box; }
         html, body { margin: 0; height: 100%; }
         body {
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
-            background: rgba(10, 10, 14, 0.72);
-            color: #e8e8ec;
+            font-family: var(--font);
+            background: var(--overlay);
+            color: var(--text);
             display: flex; align-items: center; justify-content: center;
             padding: 16px;
         }
         .panel {
             width: min(720px, 100%); height: 100%;
-            background: #16161c; border: 1px solid #2c2c36; border-radius: 14px;
+            background: var(--panel); border: var(--panel-border); border-radius: var(--radius-lg);
             display: flex; flex-direction: column; overflow: hidden;
-            box-shadow: 0 20px 60px rgba(0,0,0,.5);
+            box-shadow: var(--shadow);
         }
         header {
             display: flex; align-items: center; gap: 10px;
-            padding: 14px 16px; border-bottom: 1px solid #2c2c36;
+            padding: 14px 16px; border-bottom: 1px solid var(--border);
         }
         header h1 { font-size: 16px; margin: 0; flex: 1; }
+        header h1 .sub { font-weight: 400; color: var(--text3); font-size: 13px; }
         .toolbar {
             display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-            padding: 10px 16px; border-bottom: 1px solid #2c2c36; background: #1b1b22;
+            padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--panel2);
         }
         .toolbar input[type=text] {
-            flex: 1; min-width: 140px; padding: 7px 10px; border-radius: 8px;
-            border: 1px solid #33333f; background: #101015; color: inherit; font-size: 13px;
+            flex: 1; min-width: 140px; padding: 7px 10px; border-radius: var(--radius);
+            border: 1px solid var(--border2); background: var(--input); color: inherit; font-size: 13px;
         }
         button {
-            font: inherit; font-size: 13px; cursor: pointer; border-radius: 8px;
-            border: 1px solid #33333f; background: #22222b; color: #e8e8ec; padding: 6px 10px;
+            font: inherit; font-size: 13px; cursor: pointer; border-radius: var(--radius);
+            border: 1px solid var(--btn-border); background: var(--btn); color: var(--btn-text); padding: 6px 10px;
         }
-        button:hover { background: #2b2b36; }
-        button.danger { border-color: #6a2b35; background: #3a1b22; }
-        button.danger:hover { background: #4a2029; }
-        button.good { border-color: #2b5a3f; background: #1b3a2a; }
-        button.good:hover { background: #22482f; }
-        button.ghost { background: transparent; border-color: transparent; }
-        .seg { display: inline-flex; border: 1px solid #33333f; border-radius: 8px; overflow: hidden; }
+        button:hover { background: var(--btn-hover); }
+        button.danger { border-color: var(--danger-border); background: var(--danger); color: var(--danger-text); }
+        button.danger:hover { background: var(--danger-hover); }
+        button.good { border-color: var(--good-border); background: var(--good); color: var(--good-text); }
+        button.good:hover { background: var(--good-hover); }
+        button.ghost { background: transparent; border-color: transparent; color: var(--text); }
+        .seg { display: inline-flex; border: 1px solid var(--border2); border-radius: var(--radius); overflow: hidden; }
         .seg button { border: 0; border-radius: 0; }
-        .seg button.active { background: #4b4bd8; color: #fff; }
+        .seg button.active { background: var(--accent); color: var(--accent-text); }
+        .theme-btn { font-size: 12px; padding: 4px 9px; }
         .quickbar { padding-top: 8px; padding-bottom: 8px; gap: 12px; }
-        .opt { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: #b0b0bd; cursor: pointer; user-select: none; margin-left: auto; }
-        .opt input { accent-color: #4b4bd8; }
+        .opt { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--text2); cursor: pointer; user-select: none; margin-left: auto; }
+        .opt input { accent-color: var(--sub-fg); }
         .quick { display: inline-flex; align-items: center; gap: 6px; }
-        .quick-label { font-size: 12.5px; color: #b0b0bd; }
+        .quick-label { font-size: 12.5px; color: var(--text2); }
         .quick button { padding: 4px 9px; font-size: 12.5px; }
         .list { overflow: auto; flex: 1 1 auto; min-height: 0; }
-        .group { border-bottom: 1px solid #22222a; }
+        .group { border-bottom: 1px solid var(--line); }
         .group-head {
             position: sticky; top: 0; z-index: 1;
             display: flex; align-items: center; gap: 8px;
-            padding: 8px 16px; background: #1b1b22; font-size: 13px; font-weight: 600;
+            padding: 8px 16px; background: var(--panel2); font-size: 13px; font-weight: 600;
         }
         .group-head .name { flex: 1; cursor: pointer; user-select: none; }
-        .group-head .count { color: #8a8a99; font-weight: 400; }
+        .group-head .count { color: var(--text3); font-weight: 400; }
         .row {
             display: flex; align-items: center; gap: 10px;
-            padding: 8px 16px; border-top: 1px solid #1f1f27;
+            padding: 8px 16px; border-top: 1px solid var(--line);
         }
-        .row:hover { background: #1b1b22; }
+        .row:hover { background: var(--panel3); }
         .row .info { flex: 1; min-width: 0; }
         .row .title { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .row .meta { font-size: 11.5px; color: #8a8a99; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-        .row.off .title { color: #8a8a99; text-decoration: line-through; }
+        .row .meta { font-size: 11.5px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+        .row.off .title { color: var(--text3); text-decoration: line-through; }
         .badge {
             font-size: 11px; padding: 2px 7px; border-radius: 999px; font-weight: 600; min-width: 44px; text-align: center;
         }
-        .badge.on { background: #1f4d33; color: #8fe2b0; }
-        .badge.hold { background: #4d1f2a; color: #f08ea3; }
-        .badge.once { background: #4d3b1f; color: #f0c98e; }
-        .badge.sub { background: #1f2f4d; color: #8ec0f0; }
-        .badge.sub.faint { background: transparent; color: #4e5566; border: 1px dashed #2f3340; }
+        .badge.on { background: var(--on-bg); color: var(--on-fg); }
+        .badge.hold { background: var(--hold-bg); color: var(--hold-fg); }
+        .badge.once { background: var(--once-bg); color: var(--once-fg); }
+        .badge.sub { background: var(--sub-bg); color: var(--sub-fg); }
+        .badge.sub.faint { background: transparent; color: var(--text4); border: 1px dashed var(--border2); }
         .badges { display: flex; flex-direction: column; gap: 3px; align-items: stretch; }
         .row .toggle { min-width: 64px; }
-        .empty { padding: 32px 16px; text-align: center; color: #8a8a99; font-size: 13px; }
-        .log { border-top: 1px solid #2c2c36; background: #131318; max-height: 50%; min-height: 0; display: flex; flex-direction: column; flex: 0 1 auto; }
+        .empty { padding: 32px 16px; text-align: center; color: var(--text3); font-size: 13px; }
+        .log { border-top: 1px solid var(--border); background: var(--panel3); max-height: 50%; min-height: 0; display: flex; flex-direction: column; flex: 0 1 auto; }
         .log.big { max-height: none; flex: 1 1 auto; }
         .panel.log-big .list, .panel.log-big .quickbar { display: none; }
         .log-head { flex: 0 0 auto; }
         .log-head .size { font-weight: 400; font-size: 12px; padding: 3px 8px; }
         .log-head { display: flex; align-items: center; gap: 8px; padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer; user-select: none; }
-        .log-head .hint { font-weight: 400; color: #8a8a99; font-size: 12px; flex: 1; }
+        .log-head .hint { font-weight: 400; color: var(--text3); font-size: 12px; flex: 1; }
         .log-body { overflow: auto; min-height: 0; flex: 1 1 auto; padding: 0 16px 10px; font-size: 12px; -webkit-overflow-scrolling: touch; }
-        .log-item { padding: 6px 0; border-top: 1px solid #1f1f27; color: #c8c8d2; }
+        .log-item { padding: 6px 0; border-top: 1px solid var(--line); color: var(--log-text); }
         .log-item .l1 { display: flex; gap: 8px; flex-wrap: wrap; }
         .log-item .tag { padding: 1px 6px; border-radius: 999px; font-size: 11px; font-weight: 600; }
-        .tag.main { background: #1f4d33; color: #8fe2b0; }
-        .tag.aux { background: #1f2f4d; color: #8ec0f0; }
-        .tag.skip { background: #2a2a33; color: #9a9aa8; }
-        .tag.part { background: #4d3b1f; color: #f0c98e; }
+        .tag.main { background: var(--on-bg); color: var(--on-fg); }
+        .tag.aux { background: var(--sub-bg); color: var(--sub-fg); }
+        .tag.skip { background: var(--skip-bg); color: var(--skip-fg); }
+        .tag.part { background: var(--once-bg); color: var(--once-fg); }
         .offlist { margin-top: 4px; }
         .offlist summary { cursor: pointer; user-select: none; font-size: 12px; }
-        .offlist-body { margin: 4px 0 0 12px; color: #c8c8d2; line-height: 1.6; }
-        .log-item .l2 { color: #8a8a99; margin-top: 2px; }
-        .log-item .ok { color: #8fe2b0; }
-        .log-item .part { color: #f0c98e; }
-        .log-item .miss { color: #f08ea3; }
-        .log-item .dim { color: #8a8a99; }
+        .offlist-body { margin: 4px 0 0 12px; color: var(--log-text); line-height: 1.6; }
+        .log-item .l2 { color: var(--text3); margin-top: 2px; }
+        .log-item .ok { color: var(--on-fg); }
+        .log-item .part { color: var(--once-fg); }
+        .log-item .miss { color: var(--hold-fg); }
+        .log-item .dim { color: var(--text3); }
         .dbg-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
         .dbg-btn { padding: 3px 8px; font-size: 11.5px; }
-        .dbg-text { width: 100%; height: 220px; margin-top: 6px; background: #0f0f14; color: #d0d0d8; border: 1px solid #2c2c36; border-radius: 8px; padding: 8px; font: 11.5px/1.45 ui-monospace, Consolas, monospace; white-space: pre; resize: vertical; }
-        .dbg-view { margin-top: 6px; max-height: 60vh; overflow: auto; background: #0f0f14; border: 1px solid #2c2c36; border-radius: 8px; padding: 8px; font-size: 12px; line-height: 1.5; }
-        .dbg-msg { border-top: 1px solid #1f1f27; padding: 6px 0; }
+        .dbg-text { width: 100%; height: 220px; margin-top: 6px; background: var(--code); color: var(--code-text); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; font: 11.5px/1.45 ui-monospace, Consolas, monospace; white-space: pre; resize: vertical; }
+        .dbg-view { margin-top: 6px; max-height: 60vh; overflow: auto; background: var(--code); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; font-size: 12px; line-height: 1.5; }
+        .dbg-msg { border-top: 1px solid var(--line); padding: 6px 0; }
         .dbg-msg:first-child { border-top: 0; }
-        .dbg-role { color: #8ec0f0; font-weight: 600; font-size: 11.5px; margin-bottom: 3px; }
-        .dbg-body { white-space: pre-wrap; word-break: break-word; color: #d0d0d8; }
-        .dbg-body .del { background: rgba(240, 142, 163, .18); color: #f08ea3; text-decoration: line-through; text-decoration-color: rgba(240,142,163,.6); border-radius: 2px; }
-        .log-empty { color: #8a8a99; padding: 6px 0 2px; line-height: 1.5; }
+        .dbg-role { color: var(--sub-fg); font-weight: 600; font-size: 11.5px; margin-bottom: 3px; }
+        .dbg-body { white-space: pre-wrap; word-break: break-word; color: var(--code-text); }
+        .dbg-body .del { background: var(--del-bg); color: var(--hold-fg); text-decoration: line-through; border-radius: 2px; }
+        .log-empty { color: var(--text3); padding: 6px 0 2px; line-height: 1.5; }
         footer {
-            padding: 10px 16px; border-top: 1px solid #2c2c36; font-size: 12px; color: #8a8a99;
+            padding: 10px 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text3);
             display: flex; gap: 8px; align-items: center;
         }
         footer .status { flex: 1; }
@@ -1223,7 +1299,7 @@
         try {
             sources = await loadSources();
         } catch (e) {
-            document.body.innerHTML = `<style>${STYLE}</style>
+            document.body.innerHTML = `<style>${themeCss()}${STYLE}</style>
                 <div class="panel"><header><h1>로어북 토글</h1>
                 <button class="ghost" id="lbt-close">✕</button></header>
                 <div class="empty">로어북을 불러오지 못했어요.<br>${esc(e?.message ?? e)}<br><br>
@@ -1310,10 +1386,11 @@
                 비활성 모듈 안 보기${hiddenCount > 0 && hideDisabledModules ? ` (${hiddenCount}개 숨김)` : ''}
             </label>`;
 
-        document.body.innerHTML = `<style>${STYLE}</style>
+        document.body.innerHTML = `<style>${themeCss()}${STYLE}</style>
         <div class="panel ${logOpen && logBig ? 'log-big' : ''}">
             <header>
-                <h1>📕 로어북 토글 <span style="font-weight:400;color:#8a8a99;font-size:13px">총 ${total.all}개 · OFF ${total.off} · 보조 제외 ${total.sub}</span></h1>
+                <h1>📕 로어북 토글 <span class="sub">총 ${total.all}개 · OFF ${total.off} · 보조 제외 ${total.sub}</span></h1>
+                <button class="theme-btn" id="lbt-theme" title="테마 바꾸기 (다크 → 라이트 → 솜사탕)">🎨 ${esc(THEMES[theme]?.label ?? theme)}</button>
                 <button class="ghost" id="lbt-close" title="닫기">✕</button>
             </header>
             <div class="toolbar">
@@ -1354,6 +1431,12 @@
         </div>`;
 
         document.getElementById('lbt-close').onclick = () => Risuai.hideContainer();
+        document.getElementById('lbt-theme').onclick = () => {
+            theme = THEME_ORDER[(THEME_ORDER.indexOf(theme) + 1) % THEME_ORDER.length];
+            savePrefs();
+            styleEntryButton(true);
+            render();
+        };
 
         const listEl = document.querySelector('.list');
         if (listEl) listEl.scrollTop = prevScroll;
@@ -1522,14 +1605,13 @@
     // 진입 버튼 스타일: 리수 기본 파란색(bg-blue-500) → 반투명 회색
     // 메인 화면 접근 권한이 필요해서 시작 1.5초 뒤 한 번 묻고, 채팅 화면이 다시 그려질 때마다 재적용
     // ---------------------------------------------------------------
-    const ENTRY_BTN_STYLE =
-        'background:rgba(127,127,127,.16);color:var(--risu-theme-textcolor,#d1d5db);' +
-        'border:1px solid rgba(127,127,127,.38);box-shadow:none;' +
-        'backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.8';
+    function entryButtonStyle() {
+        return (THEMES[theme] ?? THEMES.dark).entryButton;
+    }
     let rootDoc = null;
     let styleTimer = null;
 
-    async function styleEntryButton() {
+    async function styleEntryButton(force = false) {
         if (!rootDoc) return;
         try {
             const all = await Risuai.unwarpSafeArray(
@@ -1538,12 +1620,12 @@
             for (const el of all) {
                 const html = String(await el.getInnerHTML());
                 if (!html.includes('data-lbtoggle-btn')) continue;
-                if ((await el.getAttribute('x-lbtoggle-styled')) === '1') continue;
+                if (!force && (await el.getAttribute('x-lbtoggle-styled')) === theme) continue;
                 for (const c of ['bg-blue-500', 'hover:bg-blue-600', 'text-white', 'shadow-lg']) {
                     await el.removeClass(c);
                 }
-                await el.setStyleAttribute(ENTRY_BTN_STYLE);
-                await el.setAttribute('x-lbtoggle-styled', '1');
+                await el.setStyleAttribute(entryButtonStyle());
+                await el.setAttribute('x-lbtoggle-styled', theme);
             }
         } catch (e) {
             /* 화면이 바뀌는 중이면 조용히 다음 틱에 재시도 */
