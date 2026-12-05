@@ -1,7 +1,7 @@
 //@name lorebook_toggle
 //@display-name Lorebook Toggle
 //@api 3.0
-//@version 2.7.0
+//@version 2.8.0
 //@arg keep_blue int {{name::진입 버튼 파란색 그대로 두기}} {{checkbox::리수 기본 파란 버튼 유지}} 끄면(기본) 채팅 화면의 📕 버튼을 패널 테마(다크/라이트/솜사탕)에 맞춰 바꿉니다. 이를 위해 시작할 때 메인 화면 접근 권한을 한 번 묻습니다.
 //@link https://github.com/kwaroran/RisuAI RisuAI
 
@@ -880,6 +880,7 @@
             }
             if (prefs && (prefs.offMode === 'hold' || prefs.offMode === 'once' || prefs.offMode === 'sub')) {
                 offMode = prefs.offMode;
+                if (offMode !== 'sub') lastMainMode = offMode;
             }
             if (prefs && THEMES[prefs.theme]) theme = prefs.theme;
         } catch (e) {
@@ -921,6 +922,8 @@
                 '--radius': '8px', '--radius-lg': '14px', '--panel-border': '1px solid #2c2c36',
                 '--shadow': '0 20px 60px rgba(0,0,0,.5)', '--font': 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif',
                 '--grid': 'none', '--grid-size': '20px 20px',
+                '--sw-raise': 'inset 0 1px 0 rgba(255,255,255,.14), 0 2px 0 rgba(0,0,0,.45)',
+                '--sw-sink': 'inset 0 2px 6px rgba(0,0,0,.6)', '--sw-sink-bg': '#0f0f14',
             },
             entryButton:
                 'background:rgba(127,127,127,.16);color:var(--risu-theme-textcolor,#d1d5db);border:1px solid rgba(127,127,127,.38);box-shadow:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.8',
@@ -942,6 +945,8 @@
                 '--radius': '8px', '--radius-lg': '14px', '--panel-border': '1px solid #d7d7d0',
                 '--shadow': '0 20px 60px rgba(0,0,0,.18)', '--font': 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif',
                 '--grid': 'none', '--grid-size': '20px 20px',
+                '--sw-raise': 'inset 0 1px 0 rgba(255,255,255,.7), 0 2px 0 rgba(0,0,0,.12)',
+                '--sw-sink': 'inset 0 2px 5px rgba(0,0,0,.16)', '--sw-sink-bg': '#eeeee9',
             },
             entryButton: 'background:rgba(255,255,255,.75);color:#333;border:1px solid rgba(0,0,0,.15);box-shadow:0 2px 8px rgba(0,0,0,.08);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)',
         },
@@ -965,6 +970,9 @@
                 // 쮠 CSS의 .text-content 격자 (20px, 연분홍 선)
                 '--grid': 'linear-gradient(rgba(255, 179, 217, 0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 179, 217, 0.15) 1px, transparent 1px)',
                 '--grid-size': '20px 20px',
+                // 쮠 CSS 버튼처럼: 켜짐은 안쪽 흰 빛으로 볼록, 꺼짐은 안쪽 그림자로 오목
+                '--sw-raise': 'inset 0 -2px 8px rgba(255,255,255,.55), 0 2px 0 rgba(184,51,106,.10)',
+                '--sw-sink': 'inset 0 2px 6px rgba(107,91,127,.22)', '--sw-sink-bg': '#f5f0ff',
             },
             entryButton:
                 'background:linear-gradient(135deg,#ffd4e5 0%,#ffb3d9 100%);color:#fff;border:2px solid rgba(255,255,255,.6);box-shadow:0 4px 12px rgba(255,179,217,.3);opacity:1',
@@ -988,6 +996,8 @@
                 '--font': '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Noto Sans KR", "Helvetica Neue", Arial, sans-serif',
                 '--grid': 'linear-gradient(rgba(255, 179, 217, 0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 179, 217, 0.10) 1px, transparent 1px)',
                 '--grid-size': '20px 20px',
+                '--sw-raise': 'inset 0 -2px 8px rgba(255,255,255,.28), 0 2px 0 rgba(0,0,0,.35)',
+                '--sw-sink': 'inset 0 2px 7px rgba(0,0,0,.55)', '--sw-sink-bg': '#15111d',
             },
             entryButton:
                 'background:linear-gradient(135deg,#ff99cc 0%,#b8a5e8 100%);color:#fff;border:2px solid rgba(255,255,255,.35);box-shadow:0 4px 12px rgba(255,153,204,.3);opacity:1',
@@ -1044,16 +1054,16 @@
         button.ghost { background: transparent; border-color: transparent; color: var(--text); }
         .seg { display: inline-flex; border: 1px solid var(--border2); border-radius: var(--radius); overflow: hidden; }
         .seg button { border: 0; border-radius: 0; }
-        .seg button.active { background: var(--accent); color: var(--accent-text); }
+        .seg button.active { background: var(--sw-sink-bg); color: var(--text); box-shadow: var(--sw-sink); font-weight: 600; }
         .theme-btn { font-size: 12px; padding: 4px 9px; border-style: dashed; }
         /* 행·그룹·카테고리 버튼은 조용하게: 점선 테두리 + 글자색만. 채우기는 모두 끄기/켜기와 모드 선택에만 */
-        .row .toggle, .quick button, .group-head button {
+        .quick button, .group-head button {
             background: transparent; border: 1px dashed var(--border2); color: var(--text2); box-shadow: none;
         }
-        .row .toggle.danger, .quick button.danger, .group-head button.danger { color: var(--hold-fg); border-color: var(--border2); }
-        .row .toggle.good, .quick button.good, .group-head button.good { color: var(--on-fg); border-color: var(--border2); }
-        .row .toggle.danger:hover, .quick button.danger:hover, .group-head button.danger:hover { background: var(--hold-bg); border-style: solid; border-color: var(--hold-fg); }
-        .row .toggle.good:hover, .quick button.good:hover, .group-head button.good:hover { background: var(--on-bg); border-style: solid; border-color: var(--on-fg); }
+        .quick button.danger, .group-head button.danger { color: var(--hold-fg); border-color: var(--border2); }
+        .quick button.good, .group-head button.good { color: var(--on-fg); border-color: var(--border2); }
+        .quick button.danger:hover, .group-head button.danger:hover { background: var(--hold-bg); border-style: solid; border-color: var(--hold-fg); }
+        .quick button.good:hover, .group-head button.good:hover { background: var(--on-bg); border-style: solid; border-color: var(--on-fg); }
         .fold-btn, .more-btn {
             background: transparent; border: 1px dashed var(--border2); color: var(--text2);
             font-size: 11.5px; padding: 3px 9px; margin: 6px 0 2px 0;
@@ -1087,16 +1097,24 @@
         .row .title { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .row .meta { font-size: 11.5px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
         .row.off .title { color: var(--text3); text-decoration: line-through; }
-        .badge {
-            font-size: 11px; padding: 2px 7px; border-radius: 999px; font-weight: 600; min-width: 44px; text-align: center;
+        /* 스위치: 켜짐 = 볼록(색 채움 + 안쪽 흰 빛), 꺼짐 = 오목(안쪽 그림자, 글자색만) */
+        .sw {
+            font-size: 11.5px; padding: 4px 10px; border-radius: 999px; font-weight: 700; min-width: 64px; text-align: center;
+            border: 1px solid transparent; cursor: pointer; transition: box-shadow .12s ease, transform .12s ease, background .12s ease;
+            white-space: nowrap; line-height: 1.3;
         }
-        .badge.on { background: var(--on-bg); color: var(--on-fg); }
-        .badge.hold { background: var(--hold-bg); color: var(--hold-fg); }
-        .badge.once { background: var(--once-bg); color: var(--once-fg); }
-        .badge.sub { background: var(--sub-bg); color: var(--sub-fg); }
-        .badge.sub.faint { background: transparent; color: var(--text4); border: 1px dashed var(--border2); }
-        .badges { display: flex; flex-direction: column; gap: 3px; align-items: stretch; }
-        .row .toggle { min-width: 64px; }
+        .sw.up { box-shadow: var(--sw-raise); transform: translateY(0); }
+        .sw.down { background: var(--sw-sink-bg); box-shadow: var(--sw-sink); transform: translateY(1px); border-color: var(--line); }
+        .sw.main.up { background: var(--on-bg); color: var(--on-fg); }
+        .sw.main.down.hold { color: var(--hold-fg); }
+        .sw.main.down.once { color: var(--once-fg); }
+        .sw.sub.up { background: var(--sub-bg); color: var(--sub-fg); }
+        .sw.sub.down { color: var(--text3); }
+        .sw.sub.down.hot { color: var(--hold-fg); }
+        .sw:hover { filter: brightness(1.06); }
+        .sw.down:hover { border-color: var(--border2); }
+        .switches { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+        @media (max-width: 520px) { .switches { flex-direction: column; gap: 4px; align-items: stretch; } }
         .empty { margin: 16px; padding: 24px 16px; text-align: center; color: var(--text3); font-size: 13px; border: 1px dashed var(--border2); border-radius: var(--radius); }
         .log { border-top: 1px solid var(--border); background: var(--panel3); max-height: 50%; min-height: 0; display: flex; flex-direction: column; flex: 0 1 auto; }
         .log.big { max-height: none; flex: 1 1 auto; }
@@ -1135,7 +1153,8 @@
             padding: 10px 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text3);
             display: flex; gap: 8px; align-items: center;
         }
-        footer .status { flex: 1; }
+        footer .status { flex: 0 0 auto; white-space: nowrap; }
+        footer > span:last-child { flex: 1; min-width: 0; }
         @media (max-width: 600px) {
             footer { flex-direction: column; align-items: flex-start; gap: 2px; }
             footer .status:empty { display: none; }
@@ -1293,9 +1312,11 @@
         if (offMode === 'sub') return isSubOff(entry) ? { sub: false } : undefined;
         return getEntryState(entry) !== 'on' ? { main: 'on' } : undefined;
     }
-    function rowDecide(entry) {
-        if (offMode === 'sub') return { sub: !isSubOff(entry) };
-        return getEntryState(entry) === 'on' ? { main: offMode } : { main: 'on' };
+    // 행 스위치는 모드와 상관없이 메인/보조 둘 다 직접 누를 수 있다.
+    // 메인 스위치로 끌 때 고정/1턴 중 무엇이 될지는 마지막으로 고른 메인 모드를 따른다.
+    let lastMainMode = 'hold';
+    function mainOffMode() {
+        return offMode === 'sub' ? lastMainMode : offMode;
     }
     function offWord() {
         return offMode === 'sub' ? '보조 제외' : '끄기';
@@ -1391,20 +1412,19 @@
                           .map(({ entry, index }) => {
                               const state = getEntryState(entry);
                               const sub = isSubOff(entry);
-                              const rowIsOff = offMode === 'sub' ? sub : state !== 'on';
+                              const subHot = offMode === 'sub';
                               return `
                     <div class="row ${state === 'on' ? '' : 'off'}" data-source="${esc(source.id)}" data-index="${index}">
-                        <span class="badges">
-                            <span class="badge ${state}">${badgeLabel(state)}</span>
-                            <span class="badge sub ${sub ? '' : 'faint'}">${sub ? '보조 제외' : '보조 포함'}</span>
-                        </span>
                         <div class="info">
                             <div class="title">${esc(entryTitle(entry))}</div>
                             <div class="meta">${esc(entryMeta(entry, folderNames))}</div>
                         </div>
-                        <button class="toggle ${rowIsOff ? 'good' : 'danger'}" data-act="toggle">
-                            ${rowIsOff ? onWord() : offWord()}
-                        </button>
+                        <span class="switches">
+                            <button class="sw main ${state === 'on' ? 'up' : 'down'} ${state}" data-act="sw-main"
+                                title="${state === 'on' ? `끄기 (${mainOffMode() === 'once' ? '이번 턴만' : '고정'})` : '켜기'}">${badgeLabel(state)}</button>
+                            <button class="sw sub ${sub ? 'down' : 'up'} ${subHot && sub ? 'hot' : ''}" data-act="sw-sub"
+                                title="${sub ? '보조모델 요청에 다시 포함' : '보조모델 요청에서만 제외'}">${sub ? '보조 제외' : '보조 포함'}</button>
+                        </span>
                     </div>`;
                           })
                           .join('') +
@@ -1500,6 +1520,7 @@
         document.querySelectorAll('[data-mode]').forEach((btn) => {
             btn.onclick = () => {
                 offMode = btn.getAttribute('data-mode');
+                if (offMode !== 'sub') lastMainMode = offMode;
                 savePrefs();
                 render();
             };
@@ -1646,11 +1667,18 @@
         document.querySelectorAll('.row').forEach((rowEl) => {
             const sourceId = rowEl.getAttribute('data-source');
             const index = Number(rowEl.getAttribute('data-index'));
-            rowEl.querySelector('[data-act="toggle"]').onclick = () =>
+            rowEl.querySelector('[data-act="sw-main"]').onclick = () =>
                 act('변경', () =>
                     applyStates((entry, sid, i) => {
                         if (sid !== sourceId || i !== index) return undefined;
-                        return rowDecide(entry);
+                        return getEntryState(entry) === 'on' ? { main: mainOffMode() } : { main: 'on' };
+                    })
+                );
+            rowEl.querySelector('[data-act="sw-sub"]').onclick = () =>
+                act('변경', () =>
+                    applyStates((entry, sid, i) => {
+                        if (sid !== sourceId || i !== index) return undefined;
+                        return { sub: !isSubOff(entry) };
                     })
                 );
         });
