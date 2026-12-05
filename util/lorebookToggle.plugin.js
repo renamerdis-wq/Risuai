@@ -1,7 +1,7 @@
 //@name lorebook_toggle
 //@display-name Lorebook Toggle
 //@api 3.0
-//@version 2.8.1
+//@version 2.8.2
 //@arg keep_blue int {{name::진입 버튼 파란색 그대로 두기}} {{checkbox::리수 기본 파란 버튼 유지}} 끄면(기본) 채팅 화면의 📕 버튼을 패널 테마(다크/라이트/솜사탕)에 맞춰 바꿉니다. 이를 위해 시작할 때 메인 화면 접근 권한을 한 번 묻습니다.
 //@link https://github.com/kwaroran/RisuAI RisuAI
 
@@ -908,7 +908,7 @@
         dark: {
             label: '다크',
             vars: {
-                '--overlay': 'rgba(10, 10, 14, 0.72)',
+                '--overlay': 'transparent',
                 '--panel': '#16161c', '--panel2': '#1b1b22', '--panel3': '#131318', '--input': '#101015', '--code': '#0f0f14',
                 '--border': '#2c2c36', '--border2': '#33333f', '--line': '#1f1f27',
                 '--text': '#e8e8ec', '--text2': '#b0b0bd', '--text3': '#8a8a99', '--text4': '#4e5566', '--code-text': '#d0d0d8', '--log-text': '#c8c8d2',
@@ -935,7 +935,7 @@
         light: {
             label: '라이트',
             vars: {
-                '--overlay': 'rgba(240, 240, 236, 0.72)',
+                '--overlay': 'transparent',
                 '--panel': '#ffffff', '--panel2': '#f7f7f4', '--panel3': '#f3f3ef', '--input': '#ffffff', '--code': '#f7f7f4',
                 '--border': '#d7d7d0', '--border2': '#c8c8bf', '--line': '#e8e8e2',
                 '--text': '#242424', '--text2': '#5d5d56', '--text3': '#7a7a72', '--text4': '#b5b5ad', '--code-text': '#2a2a2a', '--log-text': '#3a3a36',
@@ -961,7 +961,7 @@
         pastel: {
             label: '솜사탕',
             vars: {
-                '--overlay': 'rgba(255, 244, 249, 0.72)',
+                '--overlay': 'transparent',
                 '--panel': '#fffef9', '--panel2': 'linear-gradient(135deg, #fff9f5 0%, #f5f0ff 100%)', '--panel3': '#fff9f5', '--input': '#fffef9', '--code': '#fff9f5',
                 '--border': '#ffd4e5', '--border2': '#e5dbff', '--line': '#ffe9f1',
                 '--text': '#6b5b7f', '--text2': '#8f7ba3', '--text3': '#b09bc4', '--text4': '#d3c6e0', '--code-text': '#6b5b7f', '--log-text': '#6b5b7f',
@@ -992,7 +992,7 @@
         pasteldark: {
             label: '솜사탕 다크',
             vars: {
-                '--overlay': 'rgba(20, 16, 28, 0.78)',
+                '--overlay': 'transparent',
                 '--panel': '#1e1a26', '--panel2': 'linear-gradient(135deg, #272034 0%, #221c2e 100%)', '--panel3': '#241e30', '--input': '#171320', '--code': '#171320',
                 '--border': '#5a3a55', '--border2': '#4a3a5e', '--line': '#2f2740',
                 '--text': '#f3eaf8', '--text2': '#cdb9dc', '--text3': '#a08cb8', '--text4': '#5e5072', '--code-text': '#e6dcf0', '--log-text': '#d9cbe6',
@@ -1709,6 +1709,13 @@
     async function open() {
         statusText = '';
         await render();
+        // 패널 바깥(비치는 리스 화면)을 누르거나 Esc를 누르면 닫기
+        document.body.onclick = (e) => {
+            if (e.target === document.body) Risuai.hideContainer();
+        };
+        document.onkeydown = (e) => {
+            if (e.key === 'Escape') Risuai.hideContainer();
+        };
         await Risuai.showContainer('fullscreen');
     }
 
