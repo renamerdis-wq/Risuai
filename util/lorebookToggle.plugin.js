@@ -1,7 +1,7 @@
 //@name lorebook_toggle
 //@display-name Lorebook Toggle
 //@api 3.0
-//@version 2.5.0
+//@version 2.6.0
 //@arg keep_blue int {{name::진입 버튼 파란색 그대로 두기}} {{checkbox::리수 기본 파란 버튼 유지}} 끄면(기본) 채팅 화면의 📕 버튼을 패널 테마(다크/라이트/솜사탕)에 맞춰 바꿉니다. 이를 위해 시작할 때 메인 화면 접근 권한을 한 번 묻습니다.
 //@link https://github.com/kwaroran/RisuAI RisuAI
 
@@ -918,6 +918,7 @@
                 '--skip-bg': '#2a2a33', '--skip-fg': '#9a9aa8', '--del-bg': 'rgba(240, 142, 163, .18)',
                 '--radius': '8px', '--radius-lg': '14px', '--panel-border': '1px solid #2c2c36',
                 '--shadow': '0 20px 60px rgba(0,0,0,.5)', '--font': 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif',
+                '--grid': 'none', '--grid-size': '20px 20px',
             },
             entryButton:
                 'background:rgba(127,127,127,.16);color:var(--risu-theme-textcolor,#d1d5db);border:1px solid rgba(127,127,127,.38);box-shadow:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.8',
@@ -938,6 +939,7 @@
                 '--skip-bg': '#ecece8', '--skip-fg': '#6c6c66', '--del-bg': 'rgba(166, 50, 79, .14)',
                 '--radius': '8px', '--radius-lg': '14px', '--panel-border': '1px solid #d7d7d0',
                 '--shadow': '0 20px 60px rgba(0,0,0,.18)', '--font': 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif',
+                '--grid': 'none', '--grid-size': '20px 20px',
             },
             entryButton: 'background:rgba(255,255,255,.75);color:#333;border:1px solid rgba(0,0,0,.15);box-shadow:0 2px 8px rgba(0,0,0,.08);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)',
         },
@@ -958,12 +960,38 @@
                 '--radius': '14px', '--radius-lg': '24px', '--panel-border': '3px solid #ffd4e5',
                 '--shadow': '0 8px 40px rgba(255, 179, 217, 0.3), 0 0 80px rgba(212, 197, 249, 0.2)',
                 '--font': '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Noto Sans KR", "Helvetica Neue", Arial, sans-serif',
+                // 쮠 CSS의 .text-content 격자 (20px, 연분홍 선)
+                '--grid': 'linear-gradient(rgba(255, 179, 217, 0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 179, 217, 0.15) 1px, transparent 1px)',
+                '--grid-size': '20px 20px',
             },
             entryButton:
                 'background:linear-gradient(135deg,#ffd4e5 0%,#ffb3d9 100%);color:#fff;border:2px solid rgba(255,255,255,.6);box-shadow:0 4px 12px rgba(255,179,217,.3);opacity:1',
         },
+        pasteldark: {
+            label: '솜사탕 다크',
+            vars: {
+                '--overlay': 'rgba(20, 16, 28, 0.78)',
+                '--panel': '#1e1a26', '--panel2': 'linear-gradient(135deg, #272034 0%, #221c2e 100%)', '--panel3': '#241e30', '--input': '#171320', '--code': '#171320',
+                '--border': '#5a3a55', '--border2': '#4a3a5e', '--line': '#2f2740',
+                '--text': '#f3eaf8', '--text2': '#cdb9dc', '--text3': '#a08cb8', '--text4': '#5e5072', '--code-text': '#e6dcf0', '--log-text': '#d9cbe6',
+                '--btn': '#2a2338', '--btn-hover': '#352c46', '--btn-text': '#f3eaf8', '--btn-border': '#4a3a5e',
+                '--accent': 'linear-gradient(135deg, #b8a5e8 0%, #8f7ad8 100%)', '--accent-text': '#ffffff',
+                '--danger': 'linear-gradient(135deg, #ff99cc 0%, #e06aa8 100%)', '--danger-hover': 'linear-gradient(135deg, #ffb3d9 0%, #ff99cc 100%)', '--danger-border': '#ff99cc', '--danger-text': '#ffffff',
+                '--good': 'linear-gradient(135deg, #7ed7a0 0%, #6fb6e8 100%)', '--good-hover': 'linear-gradient(135deg, #9ae6b8 0%, #8ac6f0 100%)', '--good-border': '#7ed7a0', '--good-text': '#10251a',
+                '--on-bg': '#2f5a3f', '--on-fg': '#a8f0c0', '--hold-bg': '#5a2a40', '--hold-fg': '#ffb3d9',
+                '--once-bg': '#5a4a20', '--once-fg': '#ffe08a', '--sub-bg': '#2a3f5a', '--sub-fg': '#c8e6ff',
+                '--skip-bg': '#352c46', '--skip-fg': '#cdb9dc', '--del-bg': 'rgba(255, 153, 204, .22)',
+                '--radius': '14px', '--radius-lg': '24px', '--panel-border': '3px solid #5a3a55',
+                '--shadow': '0 8px 40px rgba(255, 153, 204, 0.18), 0 0 80px rgba(184, 165, 232, 0.15)',
+                '--font': '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Noto Sans KR", "Helvetica Neue", Arial, sans-serif',
+                '--grid': 'linear-gradient(rgba(255, 179, 217, 0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 179, 217, 0.10) 1px, transparent 1px)',
+                '--grid-size': '20px 20px',
+            },
+            entryButton:
+                'background:linear-gradient(135deg,#ff99cc 0%,#b8a5e8 100%);color:#fff;border:2px solid rgba(255,255,255,.35);box-shadow:0 4px 12px rgba(255,153,204,.3);opacity:1',
+        },
     };
-    const THEME_ORDER = ['dark', 'light', 'pastel'];
+    const THEME_ORDER = ['dark', 'light', 'pastel', 'pasteldark'];
     let theme = 'dark';
 
     function themeCss() {
@@ -1021,7 +1049,7 @@
         .quick { display: inline-flex; align-items: center; gap: 6px; }
         .quick-label { font-size: 12.5px; color: var(--text2); }
         .quick button { padding: 4px 9px; font-size: 12.5px; }
-        .list { overflow: auto; flex: 1 1 auto; min-height: 0; }
+        .list { overflow: auto; flex: 1 1 auto; min-height: 0; background-image: var(--grid); background-size: var(--grid-size); background-position: -1px -1px; }
         .group { border-bottom: 1px solid var(--line); }
         .group-head {
             position: sticky; top: 0; z-index: 1;
@@ -1390,7 +1418,7 @@
         <div class="panel ${logOpen && logBig ? 'log-big' : ''}">
             <header>
                 <h1>📕 로어북 토글 <span class="sub">총 ${total.all}개 · OFF ${total.off} · 보조 제외 ${total.sub}</span></h1>
-                <button class="theme-btn" id="lbt-theme" title="테마 바꾸기 (다크 → 라이트 → 솜사탕)">🎨 ${esc(THEMES[theme]?.label ?? theme)}</button>
+                <button class="theme-btn" id="lbt-theme" title="테마 바꾸기 (다크 → 라이트 → 솜사탕 → 솜사탕 다크)">🎨 ${esc(THEMES[theme]?.label ?? theme)}</button>
                 <button class="ghost" id="lbt-close" title="닫기">✕</button>
             </header>
             <div class="toolbar">
