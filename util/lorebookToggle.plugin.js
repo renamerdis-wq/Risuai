@@ -1,7 +1,7 @@
 //@name lorebook_toggle
 //@display-name Lorebook Toggle
 //@api 3.0
-//@version 2.6.0
+//@version 2.7.0
 //@arg keep_blue int {{name::진입 버튼 파란색 그대로 두기}} {{checkbox::리수 기본 파란 버튼 유지}} 끄면(기본) 채팅 화면의 📕 버튼을 패널 테마(다크/라이트/솜사탕)에 맞춰 바꿉니다. 이를 위해 시작할 때 메인 화면 접근 권한을 한 번 묻습니다.
 //@link https://github.com/kwaroran/RisuAI RisuAI
 
@@ -864,6 +864,8 @@
     let offMode = 'hold'; // 'hold' | 'once' | 'sub'  (끄기 버튼이 적용할 상태)
     let filterText = '';
     let expanded = new Set(); // 기본은 모두 접힘. 펼친 그룹만 기록
+    let showAllRows = new Set(); // "더 보기"를 누른 그룹
+    const ROWS_FOLD_AT = 25;
     let hideDisabledModules = true; // 비활성 모듈 안 보기 (기본 켬)
     let logOpen = false;
     let logBig = false; // 기록 영역 크게 보기
@@ -1034,15 +1036,33 @@
             border: 1px solid var(--btn-border); background: var(--btn); color: var(--btn-text); padding: 6px 10px;
         }
         button:hover { background: var(--btn-hover); }
-        button.danger { border-color: var(--danger-border); background: var(--danger); color: var(--danger-text); }
-        button.danger:hover { background: var(--danger-hover); }
-        button.good { border-color: var(--good-border); background: var(--good); color: var(--good-text); }
-        button.good:hover { background: var(--good-hover); }
+        /* 모두 끄기/켜기도 채우기 없이 점선 테두리 + 글자색만 (솜사탕 다크에서 너무 튀지 않게) */
+        button.danger { border: 1px dashed var(--hold-fg); background: transparent; color: var(--hold-fg); }
+        button.danger:hover { background: var(--hold-bg); border-style: solid; }
+        button.good { border: 1px dashed var(--on-fg); background: transparent; color: var(--on-fg); }
+        button.good:hover { background: var(--on-bg); border-style: solid; }
         button.ghost { background: transparent; border-color: transparent; color: var(--text); }
         .seg { display: inline-flex; border: 1px solid var(--border2); border-radius: var(--radius); overflow: hidden; }
         .seg button { border: 0; border-radius: 0; }
         .seg button.active { background: var(--accent); color: var(--accent-text); }
-        .theme-btn { font-size: 12px; padding: 4px 9px; }
+        .theme-btn { font-size: 12px; padding: 4px 9px; border-style: dashed; }
+        /* 행·그룹·카테고리 버튼은 조용하게: 점선 테두리 + 글자색만. 채우기는 모두 끄기/켜기와 모드 선택에만 */
+        .row .toggle, .quick button, .group-head button {
+            background: transparent; border: 1px dashed var(--border2); color: var(--text2); box-shadow: none;
+        }
+        .row .toggle.danger, .quick button.danger, .group-head button.danger { color: var(--hold-fg); border-color: var(--border2); }
+        .row .toggle.good, .quick button.good, .group-head button.good { color: var(--on-fg); border-color: var(--border2); }
+        .row .toggle.danger:hover, .quick button.danger:hover, .group-head button.danger:hover { background: var(--hold-bg); border-style: solid; border-color: var(--hold-fg); }
+        .row .toggle.good:hover, .quick button.good:hover, .group-head button.good:hover { background: var(--on-bg); border-style: solid; border-color: var(--on-fg); }
+        .fold-btn, .more-btn {
+            background: transparent; border: 1px dashed var(--border2); color: var(--text2);
+            font-size: 11.5px; padding: 3px 9px; margin: 6px 0 2px 0;
+        }
+        .fold-btn:hover, .more-btn:hover { background: var(--panel3); border-style: solid; }
+        .fold { max-height: 84px; overflow: hidden; position: relative; }
+        .fold.open { max-height: none; }
+        .fold.closed::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 28px; background: linear-gradient(transparent, var(--panel3)); }
+        .more-row { padding: 8px 16px; border-top: 1px dashed var(--line); }
         .quickbar { padding-top: 8px; padding-bottom: 8px; gap: 12px; }
         .opt { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--text2); cursor: pointer; user-select: none; margin-left: auto; }
         .opt input { accent-color: var(--sub-fg); }
@@ -1077,7 +1097,7 @@
         .badge.sub.faint { background: transparent; color: var(--text4); border: 1px dashed var(--border2); }
         .badges { display: flex; flex-direction: column; gap: 3px; align-items: stretch; }
         .row .toggle { min-width: 64px; }
-        .empty { padding: 32px 16px; text-align: center; color: var(--text3); font-size: 13px; }
+        .empty { margin: 16px; padding: 24px 16px; text-align: center; color: var(--text3); font-size: 13px; border: 1px dashed var(--border2); border-radius: var(--radius); }
         .log { border-top: 1px solid var(--border); background: var(--panel3); max-height: 50%; min-height: 0; display: flex; flex-direction: column; flex: 0 1 auto; }
         .log.big { max-height: none; flex: 1 1 auto; }
         .panel.log-big .list, .panel.log-big .quickbar { display: none; }
@@ -1110,7 +1130,7 @@
         .dbg-role { color: var(--sub-fg); font-weight: 600; font-size: 11.5px; margin-bottom: 3px; }
         .dbg-body { white-space: pre-wrap; word-break: break-word; color: var(--code-text); }
         .dbg-body .del { background: var(--del-bg); color: var(--hold-fg); text-decoration: line-through; border-radius: 2px; }
-        .log-empty { color: var(--text3); padding: 6px 0 2px; line-height: 1.5; }
+        .log-empty { color: var(--text3); padding: 10px 12px; margin: 4px 0 6px; line-height: 1.5; border: 1px dashed var(--border2); border-radius: var(--radius); }
         footer {
             padding: 10px 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text3);
             display: flex; gap: 8px; align-items: center;
@@ -1221,7 +1241,11 @@
                     if (item.holdNames?.length) detailParts.push(list(pred ? '고정 OFF 중 원래 들어갔을 항목(추정)' : '고정 OFF', 'miss', item.holdNames));
                     if (item.holdSkipped?.length) detailParts.push(list('고정 OFF 중 어차피 안 들어갈 항목', 'dim', item.holdSkipped));
                 }
-                const detail = detailParts.join('<br>');
+                const detailRaw = detailParts.join('<br>');
+                const longDetail = detailRaw.replace(/<[^>]+>/g, '').length > 300;
+                const detail = longDetail
+                    ? `<div class="fold closed" data-fold>${detailRaw}</div><button class="fold-btn" data-fold-btn>더 보기</button>`
+                    : detailRaw;
                 return `<div class="log-item">
                     <div class="l1"><span>${hh}:${mm}:${ss}</span><span>${esc(typeLabel(item))}</span>${tag}<span>메시지 ${item.msgCount}개</span>${
                         item.results.length
@@ -1359,9 +1383,11 @@
                 total.sub += subCount;
                 const isCollapsed = !expanded.has(source.id);
 
+                const foldRows = !showAllRows.has(source.id) && items.length > ROWS_FOLD_AT;
+                const shownItems = foldRows ? items.slice(0, ROWS_FOLD_AT) : items;
                 const rows = isCollapsed
                     ? ''
-                    : items
+                    : shownItems
                           .map(({ entry, index }) => {
                               const state = getEntryState(entry);
                               const sub = isSubOff(entry);
@@ -1381,7 +1407,10 @@
                         </button>
                     </div>`;
                           })
-                          .join('');
+                          .join('') +
+                      (foldRows
+                          ? `<div class="more-row"><button class="more-btn" data-act="more">더 보기 (${items.length - ROWS_FOLD_AT}개 더)</button></div>`
+                          : '');
 
                 return `
                 <div class="group" data-source="${esc(source.id)}">
@@ -1462,7 +1491,6 @@
         document.getElementById('lbt-theme').onclick = () => {
             theme = THEME_ORDER[(THEME_ORDER.indexOf(theme) + 1) % THEME_ORDER.length];
             savePrefs();
-            styleEntryButton(true);
             render();
         };
 
@@ -1521,6 +1549,15 @@
                     setTimeout(() => { note.textContent = ''; }, 2500);
                 };
             });
+        });
+
+        document.querySelectorAll('[data-fold-btn]').forEach((btn) => {
+            btn.onclick = () => {
+                const box = btn.previousElementSibling;
+                const open = box.classList.toggle('open');
+                box.classList.toggle('closed', !open);
+                btn.textContent = open ? '접기' : '더 보기';
+            };
         });
 
         const logSize = document.getElementById('lbt-log-size');
@@ -1584,6 +1621,13 @@
 
         document.querySelectorAll('.group').forEach((groupEl) => {
             const sourceId = groupEl.getAttribute('data-source');
+            const moreBtn = groupEl.querySelector('[data-act="more"]');
+            if (moreBtn) {
+                moreBtn.onclick = () => {
+                    showAllRows.add(sourceId);
+                    render();
+                };
+            }
             groupEl.querySelector('[data-act="collapse"]').onclick = () => {
                 if (expanded.has(sourceId)) expanded.delete(sourceId);
                 else expanded.add(sourceId);
@@ -1633,8 +1677,9 @@
     // 진입 버튼 스타일: 리수 기본 파란색(bg-blue-500) → 반투명 회색
     // 메인 화면 접근 권한이 필요해서 시작 1.5초 뒤 한 번 묻고, 채팅 화면이 다시 그려질 때마다 재적용
     // ---------------------------------------------------------------
+    // 📕 진입 버튼은 테마와 무관하게 원래의 반투명 회색을 유지한다 (사용자 요청)
     function entryButtonStyle() {
-        return (THEMES[theme] ?? THEMES.dark).entryButton;
+        return THEMES.dark.entryButton;
     }
     let rootDoc = null;
     let styleTimer = null;
@@ -1648,12 +1693,12 @@
             for (const el of all) {
                 const html = String(await el.getInnerHTML());
                 if (!html.includes('data-lbtoggle-btn')) continue;
-                if (!force && (await el.getAttribute('x-lbtoggle-styled')) === theme) continue;
+                if (!force && (await el.getAttribute('x-lbtoggle-styled')) === '1') continue;
                 for (const c of ['bg-blue-500', 'hover:bg-blue-600', 'text-white', 'shadow-lg']) {
                     await el.removeClass(c);
                 }
                 await el.setStyleAttribute(entryButtonStyle());
-                await el.setAttribute('x-lbtoggle-styled', theme);
+                await el.setAttribute('x-lbtoggle-styled', '1');
             }
         } catch (e) {
             /* 화면이 바뀌는 중이면 조용히 다음 틱에 재시도 */
