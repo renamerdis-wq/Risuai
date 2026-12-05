@@ -1,7 +1,7 @@
 //@name lorebook_toggle
 //@display-name Lorebook Toggle
 //@api 3.0
-//@version 2.8.0
+//@version 2.8.1
 //@arg keep_blue int {{name::진입 버튼 파란색 그대로 두기}} {{checkbox::리수 기본 파란 버튼 유지}} 끄면(기본) 채팅 화면의 📕 버튼을 패널 테마(다크/라이트/솜사탕)에 맞춰 바꿉니다. 이를 위해 시작할 때 메인 화면 접근 권한을 한 번 묻습니다.
 //@link https://github.com/kwaroran/RisuAI RisuAI
 
@@ -922,8 +922,12 @@
                 '--radius': '8px', '--radius-lg': '14px', '--panel-border': '1px solid #2c2c36',
                 '--shadow': '0 20px 60px rgba(0,0,0,.5)', '--font': 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif',
                 '--grid': 'none', '--grid-size': '20px 20px',
-                '--sw-raise': 'inset 0 1px 0 rgba(255,255,255,.14), 0 2px 0 rgba(0,0,0,.45)',
-                '--sw-sink': 'inset 0 2px 6px rgba(0,0,0,.6)', '--sw-sink-bg': '#0f0f14',
+                '--sw-main-bg': 'linear-gradient(135deg, #2c6e48 0%, #1f4d33 100%)', '--sw-main-fg': '#d2f7e0',
+                '--sw-sub-bg': 'linear-gradient(135deg, #2c4f82 0%, #1f2f4d 100%)', '--sw-sub-fg': '#d6e8ff',
+                '--sw-edge': 'rgba(255,255,255,.14)', '--sw-glow': '0 3px 10px rgba(0,0,0,.45)',
+                '--sw-raise': 'inset 0 -2px 8px rgba(255,255,255,.07), inset 0 1px 0 rgba(255,255,255,.14)',
+                '--sw-off-border': '#3a3a48',
+                '--tab-bg': '#4b4bd8', '--tab-fg': '#ffffff', '--tab-glow': '0 3px 10px rgba(75,75,216,.35)',
             },
             entryButton:
                 'background:rgba(127,127,127,.16);color:var(--risu-theme-textcolor,#d1d5db);border:1px solid rgba(127,127,127,.38);box-shadow:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.8',
@@ -945,8 +949,12 @@
                 '--radius': '8px', '--radius-lg': '14px', '--panel-border': '1px solid #d7d7d0',
                 '--shadow': '0 20px 60px rgba(0,0,0,.18)', '--font': 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif',
                 '--grid': 'none', '--grid-size': '20px 20px',
-                '--sw-raise': 'inset 0 1px 0 rgba(255,255,255,.7), 0 2px 0 rgba(0,0,0,.12)',
-                '--sw-sink': 'inset 0 2px 5px rgba(0,0,0,.16)', '--sw-sink-bg': '#eeeee9',
+                '--sw-main-bg': 'linear-gradient(135deg, #c9ecd2 0%, #a6dcb6 100%)', '--sw-main-fg': '#1f5a30',
+                '--sw-sub-bg': 'linear-gradient(135deg, #d6e6ff 0%, #b3d1ff 100%)', '--sw-sub-fg': '#1f4b80',
+                '--sw-edge': 'rgba(255,255,255,.85)', '--sw-glow': '0 3px 10px rgba(0,0,0,.10)',
+                '--sw-raise': 'inset 0 -2px 8px rgba(255,255,255,.6)',
+                '--sw-off-border': '#cfcfc6',
+                '--tab-bg': '#315f72', '--tab-fg': '#ffffff', '--tab-glow': '0 3px 10px rgba(49,95,114,.28)',
             },
             entryButton: 'background:rgba(255,255,255,.75);color:#333;border:1px solid rgba(0,0,0,.15);box-shadow:0 2px 8px rgba(0,0,0,.08);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)',
         },
@@ -970,9 +978,13 @@
                 // 쮠 CSS의 .text-content 격자 (20px, 연분홍 선)
                 '--grid': 'linear-gradient(rgba(255, 179, 217, 0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 179, 217, 0.15) 1px, transparent 1px)',
                 '--grid-size': '20px 20px',
-                // 쮠 CSS 버튼처럼: 켜짐은 안쪽 흰 빛으로 볼록, 꺼짐은 안쪽 그림자로 오목
-                '--sw-raise': 'inset 0 -2px 8px rgba(255,255,255,.55), 0 2px 0 rgba(184,51,106,.10)',
-                '--sw-sink': 'inset 0 2px 6px rgba(107,91,127,.22)', '--sw-sink-bg': '#f5f0ff',
+                // 찾기/바꾸기 솜사탕처럼: 켜짐은 그라데이션 + 안쪽 흰 빛 + 연한 분홍 그림자로 볼록, 꺼짐은 은은한 점선
+                '--sw-main-bg': 'linear-gradient(135deg, #cdf3d8 0%, #a5e3ba 100%)', '--sw-main-fg': '#2f7a45',
+                '--sw-sub-bg': 'linear-gradient(135deg, #cfe8ff 0%, #a9d2ff 100%)', '--sw-sub-fg': '#2f5f8f',
+                '--sw-edge': 'rgba(255,255,255,.75)', '--sw-glow': '0 4px 12px rgba(255,179,217,.30)',
+                '--sw-raise': 'inset 0 -2px 8px rgba(255,255,255,.55)',
+                '--sw-off-border': '#e5dbff',
+                '--tab-bg': 'linear-gradient(135deg, #ffd4e5 0%, #ffb3d9 100%)', '--tab-fg': '#ffffff', '--tab-glow': '0 4px 12px rgba(255,179,217,.35)',
             },
             entryButton:
                 'background:linear-gradient(135deg,#ffd4e5 0%,#ffb3d9 100%);color:#fff;border:2px solid rgba(255,255,255,.6);box-shadow:0 4px 12px rgba(255,179,217,.3);opacity:1',
@@ -996,8 +1008,12 @@
                 '--font': '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Noto Sans KR", "Helvetica Neue", Arial, sans-serif',
                 '--grid': 'linear-gradient(rgba(255, 179, 217, 0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 179, 217, 0.10) 1px, transparent 1px)',
                 '--grid-size': '20px 20px',
-                '--sw-raise': 'inset 0 -2px 8px rgba(255,255,255,.28), 0 2px 0 rgba(0,0,0,.35)',
-                '--sw-sink': 'inset 0 2px 7px rgba(0,0,0,.55)', '--sw-sink-bg': '#15111d',
+                '--sw-main-bg': 'linear-gradient(135deg, #52a676 0%, #2f7a50 100%)', '--sw-main-fg': '#eafff0',
+                '--sw-sub-bg': 'linear-gradient(135deg, #5a88c8 0%, #3a5f9a 100%)', '--sw-sub-fg': '#eaf3ff',
+                '--sw-edge': 'rgba(255,255,255,.25)', '--sw-glow': '0 4px 12px rgba(0,0,0,.35)',
+                '--sw-raise': 'inset 0 -2px 8px rgba(255,255,255,.22)',
+                '--sw-off-border': '#4a3a5e',
+                '--tab-bg': 'linear-gradient(135deg, #ff99cc 0%, #e06aa8 100%)', '--tab-fg': '#ffffff', '--tab-glow': '0 4px 12px rgba(255,153,204,.35)',
             },
             entryButton:
                 'background:linear-gradient(135deg,#ff99cc 0%,#b8a5e8 100%);color:#fff;border:2px solid rgba(255,255,255,.35);box-shadow:0 4px 12px rgba(255,153,204,.3);opacity:1',
@@ -1037,8 +1053,9 @@
             display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
             padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--panel2);
         }
+        .toolbar .pair { display: inline-flex; gap: 8px; flex-shrink: 0; }
         .toolbar input[type=text] {
-            flex: 1; min-width: 140px; padding: 7px 10px; border-radius: var(--radius);
+            flex: 1; min-width: 100px; padding: 7px 10px; border-radius: var(--radius);
             border: 1px solid var(--border2); background: var(--input); color: inherit; font-size: 13px;
         }
         button {
@@ -1052,9 +1069,13 @@
         button.good { border: 1px dashed var(--on-fg); background: transparent; color: var(--on-fg); }
         button.good:hover { background: var(--on-bg); border-style: solid; }
         button.ghost { background: transparent; border-color: transparent; color: var(--text); }
-        .seg { display: inline-flex; border: 1px solid var(--border2); border-radius: var(--radius); overflow: hidden; }
-        .seg button { border: 0; border-radius: 0; }
-        .seg button.active { background: var(--sw-sink-bg); color: var(--text); box-shadow: var(--sw-sink); font-weight: 600; }
+        /* 모드 탭: 찾기/바꾸기처럼 흰 트랙 위에 선택된 탭만 볼록하게 */
+        .seg { display: inline-flex; border: 2px solid var(--border); border-radius: 999px; background: var(--btn); padding: 3px; gap: 2px; }
+        .seg button { border: 0; border-radius: 999px; background: transparent; color: var(--text3); font-weight: 600; padding: 4px 10px; font-size: 12.5px; box-shadow: none; }
+        .seg button:hover { background: var(--panel3); color: var(--text2); }
+        .seg button.active, .seg button.active:hover {
+            background: var(--tab-bg); color: var(--tab-fg); box-shadow: var(--tab-glow), var(--sw-raise);
+        }
         .theme-btn { font-size: 12px; padding: 4px 9px; border-style: dashed; }
         /* 행·그룹·카테고리 버튼은 조용하게: 점선 테두리 + 글자색만. 채우기는 모두 끄기/켜기와 모드 선택에만 */
         .quick button, .group-head button {
@@ -1097,22 +1118,21 @@
         .row .title { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .row .meta { font-size: 11.5px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
         .row.off .title { color: var(--text3); text-decoration: line-through; }
-        /* 스위치: 켜짐 = 볼록(색 채움 + 안쪽 흰 빛), 꺼짐 = 오목(안쪽 그림자, 글자색만) */
+        /* 스위치: 켜짐 = 볼록(그라데이션 + 안쪽 흰 빛 + 은은한 그림자), 꺼짐 = 은은한 점선 테두리 */
         .sw {
-            font-size: 11.5px; padding: 4px 10px; border-radius: 999px; font-weight: 700; min-width: 64px; text-align: center;
-            border: 1px solid transparent; cursor: pointer; transition: box-shadow .12s ease, transform .12s ease, background .12s ease;
-            white-space: nowrap; line-height: 1.3;
+            font-size: 11.5px; padding: 4px 10px; border-radius: 999px; font-weight: 700; min-width: 68px; text-align: center;
+            border: 2px dashed var(--sw-off-border); background: transparent; color: var(--text3);
+            cursor: pointer; transition: box-shadow .12s ease, transform .12s ease, background .12s ease, border-color .12s ease;
+            white-space: nowrap; line-height: 1.3; box-shadow: none;
         }
-        .sw.up { box-shadow: var(--sw-raise); transform: translateY(0); }
-        .sw.down { background: var(--sw-sink-bg); box-shadow: var(--sw-sink); transform: translateY(1px); border-color: var(--line); }
-        .sw.main.up { background: var(--on-bg); color: var(--on-fg); }
+        .sw.up { border: 2px solid var(--sw-edge); box-shadow: var(--sw-glow), var(--sw-raise); }
+        .sw.main.up { background: var(--sw-main-bg); color: var(--sw-main-fg); }
+        .sw.sub.up { background: var(--sw-sub-bg); color: var(--sw-sub-fg); }
         .sw.main.down.hold { color: var(--hold-fg); }
         .sw.main.down.once { color: var(--once-fg); }
-        .sw.sub.up { background: var(--sub-bg); color: var(--sub-fg); }
-        .sw.sub.down { color: var(--text3); }
         .sw.sub.down.hot { color: var(--hold-fg); }
-        .sw:hover { filter: brightness(1.06); }
-        .sw.down:hover { border-color: var(--border2); }
+        .sw.up:hover { filter: brightness(1.04); transform: translateY(-1px); }
+        .sw.down:hover { border-style: solid; background: var(--panel3); }
         .switches { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
         @media (max-width: 520px) { .switches { flex-direction: column; gap: 4px; align-items: stretch; } }
         .empty { margin: 16px; padding: 24px 16px; text-align: center; color: var(--text3); font-size: 13px; border: 1px dashed var(--border2); border-radius: var(--radius); }
@@ -1477,8 +1497,10 @@
                     <button data-mode="sub" class="${offMode === 'sub' ? 'active' : ''}">보조모델 제외</button>
                 </span>
                 <input type="text" id="lbt-filter" placeholder="이름 / 키 검색" value="${esc(filterText)}">
-                <button class="danger" data-act="all-off">모두 ${offWord()}</button>
-                <button class="good" data-act="all-on">모두 ${onWord()}</button>
+                <span class="pair">
+                    <button class="danger" data-act="all-off">모두 ${offWord()}</button>
+                    <button class="good" data-act="all-on">모두 ${onWord()}</button>
+                </span>
             </div>
             <div class="toolbar quickbar">${quickHtml}</div>
             <div class="list">
