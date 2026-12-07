@@ -1,7 +1,7 @@
 //@name gt_crosscheck
 //@display-name 🔎 입출력 대조 검수
 //@api 3.0
-//@version 1.6.0
+//@version 1.7.0
 
 // ============================================================
 //  입출력 대조 검수 (GigaTrans 호환)
@@ -28,7 +28,6 @@ const TAG_CLOSE = '</GigaTrans>';
 const SEP_TAG = '<GT-SEP/>';
 const CTRL_RE = /\n*<GT-CTRL[^/]*\/>/g;
 const PROTECTED = ['Thoughts', 'thinking', 'thought', 'analysis', 'Before_Response', 'memo', 'RP-Guide', 'Metatron', 'CMLS', 'WorldManager', 'Prototype', 'Fold'];
-const HANGUL_RE = /[가-힣]/;
 
 const DEFAULTS = {
   mode: 'otherAx',      // runLLMModel mode: otherAx | translate | submodel | model
@@ -40,22 +39,22 @@ const DEFAULTS = {
   theme: 'light',       // light | dark | pastel | pasteldark
 };
 
-const SYSTEM_PROMPT = `You are a consistency checker for Korean roleplay/fiction text.
+const SYSTEM_PROMPT = `You are a consistency checker for translated roleplay/fiction text.
 
-[USER_INPUT] is what the user actually wrote, in Korean.
-[OUTPUT_KO] is a Korean translation of an AI reply. That reply was written in English after reading an English translation of the user's input, and the translator never saw the user's Korean. So [OUTPUT_KO] can contradict the user's own wording.
+[USER_INPUT] is what the user actually wrote, in their own language (for example Korean, Japanese or Chinese).
+[OUTPUT_TRANSLATED] is a translation, into that same language, of an AI reply. That reply was written in English after reading an English translation of the user's input, and the translator never saw the user's original wording. So [OUTPUT_TRANSLATED] can contradict the user's own wording.
 
-Find ONLY the spots in [OUTPUT_KO] that are inconsistent with [USER_INPUT]:
+Find ONLY the spots in [OUTPUT_TRANSLATED] that are inconsistent with [USER_INPUT]:
 - names, nicknames, place names, coined terms that are spelled or transliterated differently from the user's wording
 - the user's own lines or actions that are quoted or echoed back with different wording
-- forms of address and speech level (반말/존댓말, 호칭) that conflict with what the user established
+- forms of address and speech level (politeness register, honorifics) that conflict with what the user established
 - facts from the user's input that came out wrong (gender, numbers, relationships, who did what)
 
 Do NOT polish style. Do NOT touch awkward sentences that do not conflict with the user's input. Do NOT invent problems.
 
 Return ONLY a JSON array. No prose, no code fence. Each item:
-{"find": "<substring copied verbatim from OUTPUT_KO, as short as possible while still unambiguous>", "replace": "<corrected text>", "reason": "<short reason in Korean>"}
-If a changed word has a particle attached (은/는, 이/가, 을/를, 와/과, 로/으로), include the particle in both find and replace so it stays grammatical.
+{"find": "<substring copied verbatim from OUTPUT_TRANSLATED, as short as possible while still unambiguous>", "replace": "<corrected text>", "reason": "<short reason, written in the language of USER_INPUT>"}
+If a changed word has a grammatical particle or ending attached, include it in both find and replace so the sentence stays grammatical.
 If nothing needs fixing, return [].`;
 
 let settings = { ...DEFAULTS };
@@ -213,13 +212,18 @@ function getQuotes(text) {
       sms.push({ s, e: s + m[2].length, open: '', close: '', inner: m[2], kind: 'sms' });
     }
   }
+  // 따옴표 종류: "…" “…” 「…」 『…』. 「 」 안에 든 『 』는 바깥 것 하나로 본다.
   const out = [];
-  const re = /(["“])([^"“”\n]+)(["”])/g;
-  let m;
-  while ((m = re.exec(text)) !== null) {
-    // 문자 줄 안의 따옴표는 문자 본문에 포함되므로 따로 잡지 않는다
-    if (lines.some(l => m.index >= l.s && m.index < l.e)) continue;
-    out.push({ s: m.index, e: m.index + m[0].length, open: m[1], close: m[3], inner: m[2], kind: 'quote' });
+  const QUOTE_PATTERNS = [/(["“])([^"“”\n]+)(["”])/g, /(「)([^「」\n]+)(」)/g, /(『)([^『』\n]+)(』)/g];
+  for (const re of QUOTE_PATTERNS) {
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      const s = m.index, e = m.index + m[0].length;
+      // 문자 줄 안의 따옴표는 문자 본문에 포함되므로 따로 잡지 않는다
+      if (lines.some(l => s >= l.s && s < l.e)) continue;
+      if (out.some(q => s < q.e && e > q.s)) continue;
+      out.push({ s, e, open: m[1], close: m[3], inner: m[2], kind: 'quote' });
+    }
   }
   return out.concat(sms).sort((a, b) => a.s - b.s);
 }
@@ -261,10 +265,12 @@ function pairQuotes(koText, enText) {
 }
 
 const normEn = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
-const normKo = (s) => s.replace(/[^가-힣a-zA-Z0-9]+/g, '');
+// 글자와 숫자만 남긴다 (한글·가나·한자 등 모든 문자)
+const normKo = (s) => s.replace(/[^\p{L}\p{N}]+/gu, '');
 
 // 글자 2개 묶음(bigram) 기준 유사도 0~1
 function similarity(a, b) {
+  if (!a || !b) return 0;
   if (a === b) return 1;
   if (a.length < 2 || b.length < 2) return 0;
   const grams = new Map();
@@ -376,7 +382,7 @@ function chapterTitle(regionText) {
   while ((m = md.exec(t)) !== null) found.push({ i: m.index, t: tidy(m[2]) });
   while ((m = html.exec(t)) !== null) found.push({ i: m.index, t: tidy(m[1]) });
   found.sort((a, b) => a.i - b.i);
-  const chapterLike = /^(chapter|ch\.?|episode|ep\.?)\s*\d+|^제?\s*\d+\s*(장|화)/i;
+  const chapterLike = /^(chapter|ch\.?|episode|ep\.?)\s*\d+|^제?\s*\d+\s*(장|화)|^第\s*[\d一二三四五六七八九十百千]+\s*[章話话回節节]/i;
   const labelOnly = /^(response|reply|answer|output|assistant|narrative|story|text|body|응답|답변|출력|출력문|본문|서술|이야기|내용|결과)\s*[:：]?$/i;
   const pick = found.find(f => chapterLike.test(f.t)) || found.find(f => f.t && !labelOnly.test(f.t));
   if (pick && pick.t.length <= 60) return pick.t;
@@ -548,7 +554,7 @@ async function openPanel() {
   selectMessage(msgs, st.charMsgs[st.charMsgs.length - 1]);
   render();
   await Risuai.showContainer('fullscreen');
-  if (settings.autoLLM && HANGUL_RE.test(st.userText)) runCheck();
+  if (settings.autoLLM && st.userText.trim()) runCheck();
 }
 
 async function gotoMessage(idx) {
@@ -571,7 +577,7 @@ async function runCheck() {
   const fail = (msg) => { st.busy = false; st.message = msg; st.kind = 'error'; render(); };
   const outputKo = cleanForModel(st.region.text);
   if (!outputKo) return fail('이 메시지에는 검수할 번역문이 없어요.');
-  if (!st.userText.trim()) return fail('대조할 유저 입력이 비어 있어요. 위 칸에 한글 원문을 넣고 다시 눌러 주세요.');
+  if (!st.userText.trim()) return fail('대조할 유저 입력이 비어 있어요. 위 칸에 원문을 넣고 다시 눌러 주세요.');
 
   const runId = ++st.runId;
   st.busy = true;
@@ -579,7 +585,7 @@ async function runCheck() {
   st.kind = '';
   render();
 
-  let content = '[USER_INPUT]\n' + st.userText.trim() + '\n\n[OUTPUT_KO]\n' + outputKo;
+  let content = '[USER_INPUT]\n' + st.userText.trim() + '\n\n[OUTPUT_TRANSLATED]\n' + outputKo;
   if (settings.includeEnglish && st.english) {
     content += '\n\n[OUTPUT_EN_ORIGINAL] (reference only, do not quote from it)\n' + cleanForModel(st.english);
   }
@@ -891,7 +897,7 @@ function editCard(ed, i) {
       }, ed.dir === 'in' ? '⇄ 내 입력을 고침' : '⇄ 출력을 고침') : null,
       ed.manual ? h('button', { title: '삭제', onclick: () => { st.edits.splice(i, 1); render(); } }, 'x') : null),
     snippet(ed),
-    ed.dir === 'in' ? h('p', { class: 'hint' }, '유저 메시지 #' + (ed.u.idx + 1) + '의 한글 대사를 출력 번역에 맞춥니다. 영어 원문은 그대로 둡니다.') : null,
+    ed.dir === 'in' ? h('p', { class: 'hint' }, '유저 메시지 #' + (ed.u.idx + 1) + '의 대사를 출력 번역에 맞춥니다. 영어 원문은 그대로 둡니다.') : null,
     ed.en ? h('p', { class: 'hint' }, '영어: ' + ed.en) : null,
     ed.manual ? h('div', { class: 'editRow' },
       h('span', null, '찾기'),
@@ -921,7 +927,7 @@ function viewPanel(plan) {
       h('label', null, '대조할 유저 입력'),
       h('textarea', {
         value: st.userText, rows: 6, spellcheck: false, disabled: !hasMsg,
-        placeholder: '유저 메시지에서 한글을 찾지 못했어요. 한글 원문을 여기에 붙여넣으세요.',
+        placeholder: '유저 메시지에서 원문을 찾지 못했어요. 원문을 여기에 붙여넣으세요.',
         onchange: (e) => { st.userText = e.target.value; },
       }),
       h('p', { class: 'hint' }, 'AI 검수에만 쓰여요. 따옴표 대조는 채팅에 저장된 유저 메시지를 그대로 봅니다.')),
@@ -978,7 +984,7 @@ function viewSettingsPanel() {
         type: 'text', value: settings.userRegex, placeholder: '예) <KO>([\\s\\S]*?)</KO>',
         onchange: (e) => { settings.userRegex = e.target.value; saveSettings(); },
       }),
-      '유저 메시지에 한글 원문과 영어 번역이 같이 저장돼 있을 때 한글만 뽑는 정규식. 괄호 그룹이 있으면 그 안만 써요.'),
+      '유저 메시지에 원문과 영어 번역이 같이 저장돼 있을 때 원문만 뽑는 정규식. 괄호 그룹이 있으면 그 안만 써요.'),
     h('div', { class: 'viewActions' },
       h('button', { class: 'primary', onclick: () => { if (st.msgIdx < 0) return closePanel(); st.showSettings = false; render(); } },
         st.msgIdx < 0 ? '닫기' : '돌아가기')),
