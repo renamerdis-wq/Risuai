@@ -1,7 +1,7 @@
 //@name gt_crosscheck
 //@display-name 🔎 입출력 대조 검수
 //@api 3.0
-//@version 1.3.0
+//@version 1.4.0
 
 // ============================================================
 //  입출력 대조 검수 (GigaTrans 호환)
@@ -13,6 +13,7 @@
 //     유저 메시지의  한글 "대사" ↔ <GigaTrans> 안의 영어 "대사" 를 짝짓고,
 //     AI 원문(영어)에서 같은 영어 대사를 찾아 그 자리의 한글 번역을
 //     유저가 쓴 원래 대사로 되돌리자고 제안한다.
+//     카드마다 방향을 뒤집어, 반대로 유저 입력을 출력 번역에 맞출 수도 있다.
 //  2) AI 검수 (선택)
 //     이름 표기·호칭·말투처럼 따옴표 밖의 어긋남은 보조 모델에게 물어본다.
 //     모델은 수정 목록(JSON)만 내놓으므로 출력 토큰이 적다.
@@ -67,6 +68,7 @@ const st = {
   userText: '',
   edits: [],          // { find, replace, reason, on, count, src, range?, en? }
   quote: null,        // 따옴표 대조 통계
+  users: {},          // 대조에 쓴 유저 메시지 원본 { 인덱스: data }
   phase: 'review',    // review | done | error
   busy: false,        // AI 검수 요청 중
   message: '',
@@ -251,6 +253,7 @@ function similarity(a, b) {
 function quoteEdits(messages, msgIdx, regionText, english) {
   const stats = { total: 0, same: 0, diff: 0, noEcho: 0, unplaced: 0, noEnglish: false };
   const userPairs = [];
+  const users = {};
   let seen = 0;
   for (let i = msgIdx - 1; i >= 0 && seen < settings.userCount; i--) {
     const m = messages[i];
@@ -260,13 +263,18 @@ function quoteEdits(messages, msgIdx, regionText, english) {
     if (!r.english) continue;
     const p = pairQuotes(maskBlocks(r.text), r.english);
     const pairs = [];
-    p.link.forEach((k, e) => { if (k >= 0) pairs.push({ ko: p.ko[k].inner, en: p.en[e].inner }); });
+    users[i] = m.data || '';
+    p.link.forEach((k, e) => {
+      if (k < 0) return;
+      const q = p.ko[k];
+      pairs.push({ ko: q.inner, en: p.en[e].inner, idx: i, s: r.start + q.s, e: r.start + q.e, open: q.open, close: q.close });
+    });
     userPairs.unshift(...pairs);
   }
   stats.total = userPairs.length;
   if (!english || userPairs.length === 0) {
     stats.noEnglish = !english || seen === 0 || userPairs.length === 0;
-    return { edits: [], stats };
+    return { edits: [], stats, users };
   }
 
   const cp = pairQuotes(maskBlocks(regionText), english);
@@ -313,10 +321,13 @@ function quoteEdits(messages, msgIdx, regionText, english) {
       src: 'quote', range: { s: q.s, e: q.e },
       find: regionText.slice(q.s, q.e), replace: q.open + up.ko + q.close,
       reason: notes.join(' · '), en: up.en, on: true, count: 1,
+      // 반대 방향(유저 입력을 출력 번역으로)에 쓰는 유저 메시지 쪽 위치
+      dir: 'out',
+      u: { idx: up.idx, s: up.s, e: up.e, find: users[up.idx].slice(up.s, up.e), replace: up.open + q.inner + up.close },
     });
   }
   edits.sort((a, b) => a.range.s - b.range.s);
-  return { edits, stats };
+  return { edits, stats, users };
 }
 
 function quoteSummary() {
@@ -336,6 +347,10 @@ function buildPlan(text, edits) {
     if (!ed.on || !ed.find || ed.find === ed.replace) return;
     for (const m of editHits(text, ed)) hits.push({ s: m.s, e: m.e, order, replace: ed.replace });
   });
+  return applyHits(text, hits);
+}
+
+function applyHits(text, hits) {
   hits.sort((a, b) => a.s - b.s || a.order - b.order);
   const kept = [];
   let last = 0;
@@ -355,6 +370,28 @@ function buildPlan(text, edits) {
   if (pos < text.length) segs.push({ t: 'same', text: text.slice(pos) });
   const result = segs.filter(s => s.t !== 'del').map(s => s.text).join('');
   return { segs, result, count: kept.length };
+}
+
+// 방향이 '입력 고치기'인 수정이 아직 유효한지 (유저 메시지의 그 자리가 그대로인지)
+function inputEditValid(ed) {
+  if (!ed.u) return false;
+  const data = st.users[ed.u.idx];
+  return typeof data === 'string' && data.slice(ed.u.s, ed.u.e) === ed.u.find;
+}
+
+// 출력(번역문) 쪽 수정 + 유저 입력 쪽 수정을 한꺼번에 계산
+function fullPlan() {
+  const out = buildPlan(st.region.text, st.edits.filter(ed => ed.dir !== 'in'));
+  const byMsg = new Map();
+  st.edits.forEach((ed, order) => {
+    if (!ed.on || ed.dir !== 'in' || !inputEditValid(ed) || ed.u.replace === ed.u.find) return;
+    if (!byMsg.has(ed.u.idx)) byMsg.set(ed.u.idx, []);
+    byMsg.get(ed.u.idx).push({ s: ed.u.s, e: ed.u.e, order, replace: ed.u.replace });
+  });
+  const users = [...byMsg.entries()]
+    .map(([idx, hits]) => ({ idx, ...applyHits(st.users[idx], hits) }))
+    .sort((a, b) => a.idx - b.idx);
+  return { out, users, count: out.count + users.reduce((n, u) => n + u.count, 0) };
 }
 
 function parseEdits(raw) {
@@ -409,6 +446,7 @@ function selectMessage(messages, msgIdx) {
   const q = quoteEdits(messages, msgIdx, r.text, r.english);
   st.edits = q.edits;
   st.quote = q.stats;
+  st.users = q.users;
   st.undo = null;
   st.showPreview = false;
   st.busy = false;
@@ -515,37 +553,40 @@ async function runCheck() {
 }
 
 async function applyEdits() {
-  const plan = buildPlan(st.region.text, st.edits);
+  const plan = fullPlan();
   if (plan.count === 0) return;
   const loaded = await loadChat();
-  const cur = loaded && loaded.charIdx === st.charIdx && loaded.chatIdx === st.chatIdx
-    ? loaded.chat.message[st.msgIdx] : null;
-  if (!cur || (cur.data || '') !== st.data) {
+  const msgs = loaded && loaded.charIdx === st.charIdx && loaded.chatIdx === st.chatIdx ? loaded.chat.message : null;
+  const unchanged = (idx, data) => msgs[idx] && (msgs[idx].data || '') === data;
+  if (!msgs || !unchanged(st.msgIdx, st.data) || !plan.users.every(u => unchanged(u.idx, st.users[u.idx]))) {
     st.kind = 'error';
     st.message = '검수하는 사이에 메시지가 바뀌었어요. 아무것도 적용하지 않았어요. 창을 닫고 다시 열어 주세요.';
     return render();
   }
-  const next = st.data.slice(0, st.region.start) + plan.result + st.data.slice(st.region.end);
-  loaded.chat.message[st.msgIdx].data = next;
+  const changes = [];
+  const next = st.data.slice(0, st.region.start) + plan.out.result + st.data.slice(st.region.end);
+  if (plan.out.count > 0) changes.push({ idx: st.msgIdx, before: st.data, after: next });
+  for (const u of plan.users) changes.push({ idx: u.idx, before: st.users[u.idx], after: u.result });
+  for (const c of changes) msgs[c.idx].data = c.after;
   await Risuai.setChatToIndex(st.charIdx, st.chatIdx, loaded.chat);
-  st.undo = { before: st.data, after: next };
+  st.undo = { changes, after: next };
   st.phase = 'done';
   st.kind = 'success';
-  st.message = plan.count + '곳을 수정했어요.';
+  const inCount = plan.users.reduce((n, u) => n + u.count, 0);
+  st.message = '출력 ' + plan.out.count + '곳' + (inCount ? ', 내 입력 ' + inCount + '곳' : '') + '을 수정했어요.';
   render();
 }
 
 async function undoApply() {
   if (!st.undo) return;
   const loaded = await loadChat();
-  const cur = loaded && loaded.charIdx === st.charIdx && loaded.chatIdx === st.chatIdx
-    ? loaded.chat.message[st.msgIdx] : null;
-  if (!cur || (cur.data || '') !== st.undo.after) {
+  const msgs = loaded && loaded.charIdx === st.charIdx && loaded.chatIdx === st.chatIdx ? loaded.chat.message : null;
+  if (!msgs || !st.undo.changes.every(c => msgs[c.idx] && (msgs[c.idx].data || '') === c.after)) {
     st.message = '그 뒤로 메시지가 또 바뀌어서 되돌릴 수 없어요.';
     st.undo = null;
     return render();
   }
-  loaded.chat.message[st.msgIdx].data = st.undo.before;
+  for (const c of st.undo.changes) msgs[c.idx].data = c.before;
   await Risuai.setChatToIndex(st.charIdx, st.chatIdx, loaded.chat);
   st.undo = null;
   st.phase = 'review';
@@ -604,6 +645,8 @@ const THEMES = {
       '--err-border': '#d0a19a', '--err-text': '#8d3f33', '--ok-border': '#9ab78d', '--ok-text': '#356a2f',
       '--active-border': '#315f72', '--ring': '0 0 0 2px rgba(49, 95, 114, 0.16)',
       '--del': '#ffd9d3', '--ins': '#d5efc9',
+      '--head-text': 'inherit', '--head-shadow': 'none', '--hbtn': '#ffffff', '--hbtn-border': '1px solid #c8c8bf', '--hbtn-text': '#242424', '--hbtn-glow': 'none',
+      '--btn2': '#ffffff', '--btn2-text': '#242424', '--btn2-border': '#b9b9b0', '--btn2-glow': 'none', '--status-style': 'solid', '--radius-card': '6px', '--bw': '1px',
     },
   },
   dark: {
@@ -619,15 +662,17 @@ const THEMES = {
       '--err-border': '#9b5a4d', '--err-text': '#ffb4a8', '--ok-border': '#698b5b', '--ok-text': '#bde6ad',
       '--active-border': '#3f7488', '--ring': '0 0 0 2px rgba(63, 116, 136, 0.3)',
       '--del': '#6b3029', '--ins': '#33562a',
+      '--head-text': 'inherit', '--head-shadow': 'none', '--hbtn': '#252626', '--hbtn-border': '1px solid #464743', '--hbtn-text': '#f1f1ed', '--hbtn-glow': 'none',
+      '--btn2': '#252626', '--btn2-text': '#f1f1ed', '--btn2-border': '#464743', '--btn2-glow': 'none', '--status-style': 'solid', '--radius-card': '6px', '--bw': '1px',
     },
   },
   pastel: {
     label: '솜사탕',
     vars: {
-      '--scheme': 'light', '--font': FONT_PASTEL, '--radius': '14px',
+      '--scheme': 'light', '--font': FONT_PASTEL, '--radius': '18px',
       '--grid': 'linear-gradient(rgba(255, 179, 217, 0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 179, 217, 0.15) 1px, transparent 1px)',
-      '--bg': '#fffef9', '--head': 'linear-gradient(135deg, #fff9f5 0%, #f5f0ff 100%)', '--panel': '#fff9f5', '--card': '#ffffff', '--input': '#fffef9',
-      '--border': '#ffd4e5', '--border2': '#e5dbff', '--head-border': '3px solid #ffd4e5',
+      '--bg': '#fffef9', '--head': 'linear-gradient(90deg, #f9cfe3 0%, #d9c8f7 50%, #c6dbff 100%)', '--panel': '#fff9f5', '--card': '#ffffff', '--input': '#fffef9',
+      '--border': '#ffd4e5', '--border2': '#ffd4e5', '--head-border': '0',
       '--text': '#6b5b7f', '--text2': '#8f7ba3',
       '--btn': '#ffffff', '--btn-text': '#6b5b7f',
       '--accent': 'linear-gradient(135deg, #ff9fcf 0%, #ee7fb6 100%)', '--accent-border': '#f08fc0', '--accent-text': '#ffffff',
@@ -636,15 +681,20 @@ const THEMES = {
       '--err-border': '#ffb3d9', '--err-text': '#b8336a', '--ok-border': '#a5e3ba', '--ok-text': '#356a2f',
       '--active-border': '#ffb3d9', '--ring': '0 4px 12px rgba(255, 179, 217, 0.30)',
       '--del': 'rgba(255, 153, 204, .35)', '--ins': '#d4f4dd',
+      '--head-text': '#ffffff', '--head-shadow': '0 1px 3px rgba(150, 110, 190, .55)',
+      '--hbtn': 'rgba(255,255,255,.55)', '--hbtn-border': '2px solid rgba(255,255,255,.85)', '--hbtn-text': '#8f7ba3', '--hbtn-glow': '0 4px 12px rgba(180,150,230,.25)',
+      '--btn2': 'linear-gradient(135deg, #d9cbfa 0%, #bfa9ee 100%)', '--btn2-text': '#ffffff', '--btn2-border': '#cdbcf5',
+      '--btn2-glow': '0 4px 12px rgba(197,179,240,.35), inset 0 -2px 8px rgba(255,255,255,.45)',
+      '--status-style': 'dashed', '--radius-card': '22px', '--bw': '2px',
     },
   },
   pasteldark: {
     label: '솜사탕 다크',
     vars: {
-      '--scheme': 'dark', '--font': FONT_PASTEL, '--radius': '14px',
+      '--scheme': 'dark', '--font': FONT_PASTEL, '--radius': '18px',
       '--grid': 'linear-gradient(rgba(255, 179, 217, 0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 179, 217, 0.10) 1px, transparent 1px)',
-      '--bg': '#1e1a26', '--head': 'linear-gradient(135deg, #272034 0%, #221c2e 100%)', '--panel': '#241e30', '--card': '#2a2338', '--input': '#171320',
-      '--border': '#5a3a55', '--border2': '#4a3a5e', '--head-border': '3px solid #5a3a55',
+      '--bg': '#1e1a26', '--head': 'linear-gradient(90deg, #8d4f81 0%, #6c579f 55%, #4f6ba6 100%)', '--panel': '#241e30', '--card': '#2a2338', '--input': '#171320',
+      '--border': '#5a3a55', '--border2': '#4a3a5e', '--head-border': '0',
       '--text': '#f3eaf8', '--text2': '#cdb9dc',
       '--btn': '#2a2338', '--btn-text': '#f3eaf8',
       '--accent': 'linear-gradient(135deg, #ff99cc 0%, #e06aa8 100%)', '--accent-border': '#ff99cc', '--accent-text': '#ffffff',
@@ -653,6 +703,11 @@ const THEMES = {
       '--err-border': '#ff99cc', '--err-text': '#ffb3d9', '--ok-border': '#7ed7a0', '--ok-text': '#a8f0c0',
       '--active-border': '#ff99cc', '--ring': '0 4px 12px rgba(255, 153, 204, 0.22)',
       '--del': '#5a2a40', '--ins': '#2f5a3f',
+      '--head-text': '#ffffff', '--head-shadow': '0 1px 3px rgba(0, 0, 0, .35)',
+      '--hbtn': 'rgba(255,255,255,.24)', '--hbtn-border': '2px solid rgba(255,255,255,.45)', '--hbtn-text': '#ffffff', '--hbtn-glow': '0 4px 12px rgba(0,0,0,.25)',
+      '--btn2': 'linear-gradient(135deg, #a996e6 0%, #8672cf 100%)', '--btn2-text': '#ffffff', '--btn2-border': '#a996e6',
+      '--btn2-glow': '0 4px 12px rgba(143,122,216,.35), inset 0 -2px 8px rgba(255,255,255,.2)',
+      '--status-style': 'dashed', '--radius-card': '22px', '--bw': '2px',
     },
   },
 };
@@ -670,16 +725,17 @@ html, body { height: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text); }
 .app { height: 100%; display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); }
 header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border-bottom: var(--head-border); background: var(--head); }
-h1 { flex: 1; min-width: 0; margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+h1 { flex: 1; min-width: 0; margin: 0; color: var(--head-text); text-shadow: var(--head-shadow); font-size: 18px; font-weight: 700; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .headerActions { display: flex; align-items: center; gap: 8px; flex: none; }
+header button { background: var(--hbtn); border: var(--hbtn-border); color: var(--hbtn-text); box-shadow: var(--hbtn-glow); border-radius: min(var(--radius), 14px); }
 .headBtn { width: 36px; height: 36px; padding: 0; font-size: 16px; line-height: 1; }
-.themeBtn { height: 36px; border-style: dashed; font-size: 12px; white-space: nowrap; }
-.msgNo { min-width: 36px; text-align: center; color: var(--text2); font-size: 13px; font-weight: 700; }
+.themeBtn { height: 36px; font-size: 12px; white-space: nowrap; }
+.msgNo { min-width: 36px; text-align: center; color: var(--head-text); text-shadow: var(--head-shadow); opacity: .85; font-size: 13px; font-weight: 700; }
 main { display: grid; grid-template-columns: minmax(320px, 420px) 1fr; min-height: 0; }
 .panel { padding: 18px; border-right: 1px solid var(--border); background: var(--panel); overflow: auto; }
 .results { padding: 18px; overflow: auto; background-image: var(--grid); background-size: 20px 20px; }
 label { display: block; margin: 0 0 6px; font-size: 13px; font-weight: 650; }
-input[type="text"], textarea, select { width: 100%; height: 38px; border: 1px solid var(--border2); border-radius: var(--radius); padding: 0 10px; background: var(--input); color: var(--text); font-size: 14px; font-family: inherit; }
+input[type="text"], textarea, select { width: 100%; height: 38px; border: var(--bw) solid var(--border2); border-radius: var(--radius); padding: 0 10px; background: var(--input); color: var(--text); font-size: 14px; font-family: inherit; }
 textarea { display: block; height: auto; min-height: 38px; padding: 8px 10px; line-height: 1.45; resize: vertical; overflow: auto; }
 input[type="checkbox"] { accent-color: var(--accent-border); }
 .hint { margin: 5px 0 0; color: var(--text2); font-size: 12px; line-height: 1.4; }
@@ -693,14 +749,15 @@ button { min-height: 36px; padding: 0 10px; border: 1px solid var(--border2); bo
 button:disabled { opacity: 0.45; cursor: default; }
 button.primary { border-color: var(--accent-border); background: var(--accent); color: var(--accent-text); box-shadow: var(--accent-glow); }
 button.danger { border-color: var(--danger-border); color: var(--danger-text); }
-.status { margin-top: 14px; min-height: 34px; padding: 9px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); color: var(--text2); font-size: 13px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; }
-.status.error { border-color: var(--err-border); color: var(--err-text); }
+.actions button:not(.primary):not(.danger), .viewActions button:not(.primary) { background: var(--btn2); color: var(--btn2-text); border-color: var(--btn2-border); box-shadow: var(--btn2-glow); }
+.status { margin-top: 14px; min-height: 34px; padding: 9px 12px; border: var(--bw) var(--status-style) var(--border2); border-radius: var(--radius); background: var(--card); color: var(--text2); font-size: 13px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; }
+.status.error { border-style: solid; border-color: var(--err-border); color: var(--err-text); }
 .status.success { border-color: var(--ok-border); color: var(--ok-text); }
 .resultHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .resultHead h2 { margin: 0; font-size: 15px; }
 #matchCount { color: var(--text2); font-size: 13px; }
 #matchList { display: grid; gap: 8px; }
-.match { width: 100%; min-height: 64px; padding: 10px 12px; text-align: left; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
+.match { width: 100%; min-height: 64px; padding: 12px 14px; text-align: left; background: var(--card); border: var(--bw) solid var(--border); border-radius: var(--radius-card); }
 .match.active { border-color: var(--active-border); box-shadow: var(--ring); }
 .match.off { opacity: 0.55; }
 .metaRow { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
@@ -729,16 +786,19 @@ ins { padding: 0 2px; border-radius: 3px; background: var(--ins); color: inherit
 `;
 
 function snippet(ed) {
-  const text = st.region.text;
-  const m = editHits(text, ed)[0];
-  if (!m) return h('span', { class: 'snippet' }, h('del', null, ed.find || '…'), ' → ', h('ins', null, ed.replace || '…'));
+  const toInput = ed.dir === 'in';
+  const text = toInput ? (st.users[ed.u.idx] || '') : st.region.text;
+  const m = toInput ? (inputEditValid(ed) ? ed.u : null) : editHits(text, ed)[0];
+  const repl = toInput ? ed.u.replace : ed.replace;
+  if (!m) return h('span', { class: 'snippet' }, h('del', null, ed.find || '…'), ' → ', h('ins', null, repl || '…'));
   const PAD = 60;
   const a = Math.max(0, m.s - PAD), b = Math.min(text.length, m.e + PAD);
+  const tidy = (t) => t.replace(/<GigaTrans>[\s\S]*$/, '');
   return h('span', { class: 'snippet' },
     (a > 0 ? '... ' : '') + text.slice(a, m.s).replace(/^\s+/, ''),
     h('del', null, text.slice(m.s, m.e)),
-    h('ins', null, ed.replace),
-    text.slice(m.e, b).replace(/\s+$/, '') + (b < text.length ? ' ...' : ''));
+    h('ins', null, repl),
+    tidy(text.slice(m.e, b)).replace(/\s+$/, '') + (b < text.length ? ' ...' : ''));
 }
 
 function recount(ed) {
@@ -758,8 +818,13 @@ function editCard(ed, i) {
           onchange: (e) => { ed.on = e.target.checked; render(); },
         }),
         '#' + (i + 1) + ' - ' + (ed.reason || '수정') + ' · ' + status),
+      ed.u ? h('button', {
+        title: '고칠 쪽 바꾸기: 출력 번역 ↔ 내 입력',
+        onclick: () => { ed.dir = ed.dir === 'in' ? 'out' : 'in'; render(); },
+      }, ed.dir === 'in' ? '⇄ 내 입력을 고침' : '⇄ 출력을 고침') : null,
       ed.manual ? h('button', { title: '삭제', onclick: () => { st.edits.splice(i, 1); render(); } }, 'x') : null),
     snippet(ed),
+    ed.dir === 'in' ? h('p', { class: 'hint' }, '유저 메시지 #' + (ed.u.idx + 1) + '의 한글 대사를 출력 번역에 맞춥니다. 영어 원문은 그대로 둡니다.') : null,
     ed.en ? h('p', { class: 'hint' }, '영어: "' + ed.en + '"') : null,
     ed.manual ? h('div', { class: 'editRow' },
       h('span', null, '찾기'),
@@ -770,8 +835,8 @@ function editCard(ed, i) {
     h('div', { class: 'editRow' },
       h('span', null, '바꾸기'),
       h('input', {
-        type: 'text', value: ed.replace, placeholder: '바꿀 단어',
-        onchange: (e) => { ed.replace = e.target.value; render(); },
+        type: 'text', value: ed.dir === 'in' ? ed.u.replace : ed.replace, placeholder: '바꿀 단어',
+        onchange: (e) => { if (ed.dir === 'in') ed.u.replace = e.target.value; else ed.replace = e.target.value; render(); },
       })));
 }
 
@@ -863,7 +928,13 @@ function viewResults(plan) {
   } else if (st.phase === 'review' && st.showPreview) {
     title = '전체 미리보기';
     count = plan.count + '곳 수정';
-    list = whole(plan.segs.map(s => s.t === 'same' ? s.text : h(s.t, null, s.text)));
+    const marks = (segs) => segs.map(s => s.t === 'same' ? s.text.replace(/<GigaTrans>[\s\S]*$/, '') : h(s.t, null, s.text));
+    list = [
+      plan.users.map(u => h('div', { class: 'match' },
+        h('span', { class: 'meta' }, '#' + (u.idx + 1) + ' - 사용자 (내 입력)'),
+        h('span', { class: 'snippet' }, marks(u.segs)))),
+      whole(marks(plan.out.segs)),
+    ];
   } else if (st.phase === 'review') {
     title = '수정 제안';
     count = st.edits.length + '개 제안 / ' + plan.count + '곳 적용 예정';
@@ -885,7 +956,7 @@ function viewResults(plan) {
 function render() {
   const pos = st.charMsgs.indexOf(st.msgIdx);
   const busy = st.busy;
-  const plan = st.phase === 'review' ? buildPlan(st.region.text, st.edits) : null;
+  const plan = st.phase === 'review' ? fullPlan() : null;
   if (!THEMES[settings.theme]) settings.theme = 'light';
 
   const header = h('header', null,
