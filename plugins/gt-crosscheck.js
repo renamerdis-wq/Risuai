@@ -1,7 +1,7 @@
 //@name gt_crosscheck
 //@display-name 🔎 입출력 대조 검수
 //@api 3.0
-//@version 1.7.2
+//@version 1.7.3
 
 // ============================================================
 //  입출력 대조 검수 (GigaTrans 호환)
@@ -245,6 +245,7 @@ function paragraphsOf(text) {
 function pairQuotes(koText, enText) {
   const ko = getQuotes(koText), en = getQuotes(enText);
   const link = en.map(() => -1);
+  const loose = new Set(); // 느슨한 짝짓기로 추정한 영어 번호
   const kp = paragraphsOf(koText), ep = paragraphsOf(enText);
   for (const kind of ['quote', 'sms']) {
     const pick = (list) => list.map((q, i) => (q.kind === kind ? i : -1)).filter(i => i >= 0);
@@ -269,13 +270,40 @@ function pairQuotes(koText, enText) {
       }
       if (score >= bestScore) { bestScore = score; bestOff = off; }
     }
-    if (slack > 0 && bestScore < n * 0.8) continue;
+    if (slack > 0 && bestScore < n * 0.8) { alignLoose(ko, en, ki, ei, koText.length, enText.length, link, loose); continue; }
     for (let x = 0; x < n; x++) {
       const a = kc[kp.length > ep.length ? x + bestOff : x], b = ec[ep.length > kp.length ? x + bestOff : x];
       if (a.length === b.length) b.forEach((e, y) => { link[e] = a[y]; });
     }
   }
-  return { ko, en, link };
+  return { ko, en, link, loose };
+}
+
+// 개수도 문단도 안 맞을 때(번역이 문단을 다시 나누거나 대사를 합친 경우)의 마지막 수단.
+// 순서를 지키면서 "글 안에서의 상대 위치 · 끝 문장부호 · 길이 비율"이 비슷한 것끼리 짝짓는다.
+function alignLoose(ko, en, ki, ei, koLen, enLen, link, loose) {
+  if (!ki.length || !ei.length) return;
+  const endMark = (t) => { const m = t.replace(/[\s"'”’」』)\]]+$/, '').slice(-1); return /[?？]/.test(m) ? '?' : /[!！]/.test(m) ? '!' : '.'; };
+  const ratio = ei.reduce((a, i) => a + en[i].inner.length, 0) / Math.max(1, ki.reduce((a, i) => a + ko[i].inner.length, 0));
+  const score = (k, e) => {
+    const drift = Math.abs(ko[k].s / koLen - en[e].s / enLen);
+    const len = Math.min(1, Math.abs(Math.log((en[e].inner.length + 2) / ((ko[k].inner.length + 2) * ratio))));
+    return 1 - drift * 3 + (endMark(ko[k].inner) === endMark(en[e].inner) ? 0.6 : -0.6) - len * 0.5;
+  };
+  const K = ki.length, E = ei.length;
+  const best = Array.from({ length: K + 1 }, () => new Float64Array(E + 1));
+  const from = Array.from({ length: K + 1 }, () => new Uint8Array(E + 1));
+  for (let a = 1; a <= K; a++) for (let b = 1; b <= E; b++) {
+    const sc = score(ki[a - 1], ei[b - 1]);
+    let v = best[a - 1][b], f = 1;
+    if (best[a][b - 1] > v) { v = best[a][b - 1]; f = 2; }
+    if (sc > 0 && best[a - 1][b - 1] + sc > v) { v = best[a - 1][b - 1] + sc; f = 3; }
+    best[a][b] = v; from[a][b] = f;
+  }
+  for (let a = K, b = E; a > 0 && b > 0;) {
+    const f = from[a][b];
+    if (f === 3) { link[ei[b - 1]] = ki[a - 1]; loose.add(ei[b - 1]); a--; b--; } else if (f === 1) a--; else b--;
+  }
 }
 
 const normEn = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
@@ -371,6 +399,7 @@ function quoteEdits(messages, msgIdx, regionText, english) {
     const notes = [up.kind === 'sms' ? '유저 문자' : '유저 대사'];
     if (normKo(q.inner) === normKo(up.ko)) notes.push('문장부호만 다름');
     if (score < 1) notes.push('영어 ' + Math.round(score * 100) + '% 유사');
+    if (cp.loose.has(j)) notes.push('위치 추정 · 확인 필요');
     edits.push({
       src: 'quote', range: { s: q.s, e: q.e },
       find: regionText.slice(q.s, q.e), replace: q.open + up.ko + q.close,
