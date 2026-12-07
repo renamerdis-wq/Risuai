@@ -1,16 +1,22 @@
 //@name gt_crosscheck
 //@display-name 🔎 입출력 대조 검수
 //@api 3.0
-//@version 1.1.0
+//@version 1.2.0
 
 // ============================================================
 //  입출력 대조 검수 (GigaTrans 호환)
 //
 //  번역된 출력(한글)을 유저가 실제로 쓴 한글 입력과 대조해서
-//  어긋난 부분(이름 표기, 호칭/말투, 유저 대사 되받아쓰기 등)만
-//  "찾기 → 바꾸기" 목록으로 뽑아 주고, 확인한 것만 적용한다.
+//  어긋난 부분을 "찾기 → 바꾸기" 목록으로 보여 주고, 확인한 것만 적용한다.
 //
-//  - 모델은 수정 목록(JSON)만 내놓으므로 출력 토큰이 적다.
+//  1) 따옴표 대조 (기본, 모델 호출 없음)
+//     유저 메시지의  한글 "대사" ↔ <GigaTrans> 안의 영어 "대사" 를 짝짓고,
+//     AI 원문(영어)에서 같은 영어 대사를 찾아 그 자리의 한글 번역을
+//     유저가 쓴 원래 대사로 되돌리자고 제안한다.
+//  2) AI 검수 (선택)
+//     이름 표기·호칭·말투처럼 따옴표 밖의 어긋남은 보조 모델에게 물어본다.
+//     모델은 수정 목록(JSON)만 내놓으므로 출력 토큰이 적다.
+//
 //  - 적용 범위는 번역문 구간뿐. <GigaTrans>원문</GigaTrans>은 건드리지 않는다.
 // ============================================================
 
@@ -19,13 +25,13 @@ const TAG_OPEN = '<GigaTrans>';
 const TAG_CLOSE = '</GigaTrans>';
 const SEP_TAG = '<GT-SEP/>';
 const CTRL_RE = /\n*<GT-CTRL[^/]*\/>/g;
-const PROTECTED = ['Thoughts', 'Before_Response', 'memo', 'RP-Guide', 'Metatron', 'CMLS', 'WorldManager', 'Prototype', 'Fold'];
+const PROTECTED = ['Thoughts', 'thinking', 'thought', 'analysis', 'Before_Response', 'memo', 'RP-Guide', 'Metatron', 'CMLS', 'WorldManager', 'Prototype', 'Fold'];
 const HANGUL_RE = /[가-힣]/;
 
 const DEFAULTS = {
   mode: 'otherAx',      // runLLMModel mode: otherAx | translate | submodel | model
   userCount: 1,         // 참조할 직전 유저 입력 개수
-  autoRun: true,        // 창을 열면 바로 검수
+  autoLLM: false,       // 창을 열 때 AI 검수도 바로 실행
   includeEnglish: false,// 영어 원문도 같이 보내기 (토큰↑, 정확도↑)
   userRegex: '',        // 유저 메시지에서 한글 원문만 뽑는 정규식 (선택)
   notes: '',            // 추가 지시 / 용어집
@@ -59,9 +65,12 @@ const st = {
   region: null,       // { start, end, text }  번역문 구간
   english: '',
   userText: '',
-  edits: [],          // { find, replace, reason, on, count }
-  phase: 'idle',      // idle | loading | review | done | error
+  edits: [],          // { find, replace, reason, on, count, src, range?, en? }
+  quote: null,        // 따옴표 대조 통계
+  phase: 'review',    // review | done | error
+  busy: false,        // AI 검수 요청 중
   message: '',
+  kind: '',           // '' | error | success
   showSettings: false,
   showPreview: false,
   undo: null,
@@ -156,12 +165,176 @@ function findMatches(text, find) {
   return out;
 }
 
+// 수정 하나가 구간 안에서 건드리는 위치들. 따옴표 대조는 위치가 고정(range)이다.
+function editHits(text, ed) {
+  if (ed.range) return text.slice(ed.range.s, ed.range.e) === ed.find ? [ed.range] : [];
+  return findMatches(text, ed.find);
+}
+
+// ---------- 따옴표 대조 (모델 호출 없음) ----------
+
+// 추론 블럭 등은 같은 길이의 공백으로 가려서, 위치는 그대로 두고 따옴표만 안 잡히게 한다
+function maskBlocks(text) {
+  let t = text;
+  const blank = (m) => ' '.repeat(m.length);
+  for (const tag of PROTECTED) {
+    t = t.replace(new RegExp('<' + tag + '>[\\s\\S]*?</' + tag + '>', 'g'), blank);
+  }
+  t = t.replace(/<details class="hidden-story">[\s\S]*?<\/details>/g, blank);
+  t = t.replace(/\[LBDATA START\][\s\S]*?\[LBDATA END\]/g, blank);
+  return t.replace(/<[^<>\n]*>/g, blank);
+}
+
+function getQuotes(text) {
+  const out = [];
+  const re = /(["“])([^"“”\n]+)(["”])/g;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    out.push({ s: m.index, e: m.index + m[0].length, open: m[1], close: m[3], inner: m[2] });
+  }
+  return out;
+}
+
+function paragraphsOf(text) {
+  const out = [];
+  const re = /\n[ \t]*\n/g;
+  let pos = 0, m;
+  while ((m = re.exec(text)) !== null) {
+    if (text.slice(pos, m.index).trim()) out.push({ s: pos, e: m.index });
+    pos = m.index + m[0].length;
+  }
+  if (text.slice(pos).trim()) out.push({ s: pos, e: text.length });
+  return out;
+}
+
+// 한글 쪽 따옴표와 영어 쪽 따옴표를 순서로 짝짓는다. link[영어 번호] = 한글 번호 (못 지으면 -1)
+function pairQuotes(koText, enText) {
+  const ko = getQuotes(koText), en = getQuotes(enText);
+  const link = en.map(() => -1);
+  if (ko.length === en.length) {
+    en.forEach((_, i) => { link[i] = i; });
+    return { ko, en, link };
+  }
+  // 개수가 다르면 문단끼리 맞춰 보고, 문단 안에서 개수가 같은 곳만 짝짓는다
+  const kp = paragraphsOf(koText), ep = paragraphsOf(enText);
+  if (kp.length === ep.length) {
+    const inPara = (list, p) => list.map((q, i) => (q.s >= p.s && q.s < p.e ? i : -1)).filter(i => i >= 0);
+    kp.forEach((p, n) => {
+      const ki = inPara(ko, p), ei = inPara(en, ep[n]);
+      if (ki.length === ei.length) ei.forEach((e, x) => { link[e] = ki[x]; });
+    });
+  }
+  return { ko, en, link };
+}
+
+const normEn = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
+const normKo = (s) => s.replace(/[^가-힣a-zA-Z0-9]+/g, '');
+
+// 글자 2개 묶음(bigram) 기준 유사도 0~1
+function similarity(a, b) {
+  if (a === b) return 1;
+  if (a.length < 2 || b.length < 2) return 0;
+  const grams = new Map();
+  for (let i = 0; i < a.length - 1; i++) {
+    const g = a.slice(i, i + 2);
+    grams.set(g, (grams.get(g) || 0) + 1);
+  }
+  let hit = 0;
+  for (let i = 0; i < b.length - 1; i++) {
+    const g = b.slice(i, i + 2);
+    const n = grams.get(g) || 0;
+    if (n > 0) { hit++; grams.set(g, n - 1); }
+  }
+  return (2 * hit) / (a.length + b.length - 2);
+}
+
+function quoteEdits(messages, msgIdx, regionText, english) {
+  const stats = { total: 0, same: 0, diff: 0, noEcho: 0, unplaced: 0, noEnglish: false };
+  const userPairs = [];
+  let seen = 0;
+  for (let i = msgIdx - 1; i >= 0 && seen < settings.userCount; i--) {
+    const m = messages[i];
+    if (!m || m.role !== 'user') continue;
+    seen++;
+    const r = locateRegion(m.data || '');
+    if (!r.english) continue;
+    const p = pairQuotes(maskBlocks(r.text), r.english);
+    const pairs = [];
+    p.link.forEach((k, e) => { if (k >= 0) pairs.push({ ko: p.ko[k].inner, en: p.en[e].inner }); });
+    userPairs.unshift(...pairs);
+  }
+  stats.total = userPairs.length;
+  if (!english || userPairs.length === 0) {
+    stats.noEnglish = !english || seen === 0 || userPairs.length === 0;
+    return { edits: [], stats };
+  }
+
+  const cp = pairQuotes(maskBlocks(regionText), english);
+  const enNorm = cp.en.map(q => normEn(q.inner));
+  const usedEn = new Set(), usedKo = new Set(cp.link.filter(k => k >= 0));
+  const edits = [];
+  for (const up of userPairs) {
+    const target = normEn(up.en);
+    if (!target) { stats.noEcho++; continue; }
+    // 1) AI 원문에서 같은 영어 대사 찾기
+    let j = enNorm.findIndex((n, i) => !usedEn.has(i) && n === target);
+    let score = 1;
+    if (j < 0 && target.length >= 12) {
+      score = 0;
+      enNorm.forEach((n, i) => {
+        if (usedEn.has(i)) return;
+        const sc = similarity(n, target);
+        if (sc > score) { score = sc; j = i; }
+      });
+      if (score < 0.85) j = -1;
+    }
+    if (j < 0) { stats.noEcho++; continue; }
+    usedEn.add(j);
+    // 2) 그 대사의 한글 번역 위치 찾기
+    let k = cp.link[j];
+    if (k < 0) {
+      let best = 0.4;
+      const want = normKo(up.ko);
+      cp.ko.forEach((q, i) => {
+        if (usedKo.has(i)) return;
+        const sc = similarity(normKo(q.inner), want);
+        if (sc >= best) { best = sc; k = i; }
+      });
+      if (k >= 0) usedKo.add(k);
+    }
+    if (k < 0) { stats.unplaced++; continue; }
+    const q = cp.ko[k];
+    if (q.inner === up.ko) { stats.same++; continue; }
+    stats.diff++;
+    const notes = ['유저 대사'];
+    if (normKo(q.inner) === normKo(up.ko)) notes.push('문장부호만 다름');
+    if (score < 1) notes.push('영어 ' + Math.round(score * 100) + '% 유사');
+    edits.push({
+      src: 'quote', range: { s: q.s, e: q.e },
+      find: regionText.slice(q.s, q.e), replace: q.open + up.ko + q.close,
+      reason: notes.join(' · '), en: up.en, on: true, count: 1,
+    });
+  }
+  edits.sort((a, b) => a.range.s - b.range.s);
+  return { edits, stats };
+}
+
+function quoteSummary() {
+  const q = st.quote;
+  if (!q) return '';
+  if (q.noEnglish) return '따옴표 대조를 건너뛰었습니다. 유저 메시지나 이 메시지에 <GigaTrans> 영어 원문(또는 따옴표 대사)이 없습니다. 필요하면 AI 검수를 쓰세요.';
+  const parts = ['유저 대사 ' + q.total + '개 대조: 다르게 번역됨 ' + q.diff + '개, 일치 ' + q.same + '개'];
+  if (q.noEcho) parts.push('출력에 안 나옴 ' + q.noEcho + '개');
+  if (q.unplaced) parts.push('위치 못 찾음 ' + q.unplaced + '개');
+  return parts.join(', ') + '.';
+}
+
 // 켜진 수정들을 원본 구간에 한 번에 적용 (겹치면 목록에서 먼저 나온 쪽 우선)
 function buildPlan(text, edits) {
   const hits = [];
   edits.forEach((ed, order) => {
     if (!ed.on || !ed.find || ed.find === ed.replace) return;
-    for (const m of findMatches(text, ed.find)) hits.push({ ...m, order, replace: ed.replace });
+    for (const m of editHits(text, ed)) hits.push({ s: m.s, e: m.e, order, replace: ed.replace });
   });
   hits.sort((a, b) => a.s - b.s || a.order - b.order);
   const kept = [];
@@ -233,9 +406,15 @@ function selectMessage(messages, msgIdx) {
   st.region = { start: r.start, end: r.end, text: r.text };
   st.english = r.english;
   st.userText = collectUserText(messages, msgIdx);
-  st.edits = [];
+  const q = quoteEdits(messages, msgIdx, r.text, r.english);
+  st.edits = q.edits;
+  st.quote = q.stats;
   st.undo = null;
   st.showPreview = false;
+  st.busy = false;
+  st.phase = 'review';
+  st.message = '';
+  st.kind = '';
 }
 
 async function openPanel() {
@@ -245,6 +424,7 @@ async function openPanel() {
   const loaded = await loadChat();
   if (!loaded) {
     st.phase = 'error';
+    st.kind = 'error';
     st.msgIdx = -1;
     st.charMsgs = [];
     st.message = '열려 있는 채팅을 찾지 못했어요. 캐릭터 채팅 화면에서 다시 눌러 주세요.';
@@ -259,6 +439,7 @@ async function openPanel() {
   msgs.forEach((m, i) => { if (m && m.role === 'char' && (m.data || '').trim()) st.charMsgs.push(i); });
   if (st.charMsgs.length === 0) {
     st.phase = 'error';
+    st.kind = 'error';
     st.msgIdx = -1;
     st.message = '검수할 AI 메시지가 없어요.';
     render();
@@ -266,10 +447,9 @@ async function openPanel() {
     return;
   }
   selectMessage(msgs, st.charMsgs[st.charMsgs.length - 1]);
-  st.phase = 'idle';
   render();
   await Risuai.showContainer('fullscreen');
-  if (settings.autoRun && HANGUL_RE.test(st.userText)) runCheck();
+  if (settings.autoLLM && HANGUL_RE.test(st.userText)) runCheck();
 }
 
 async function moveMessage(delta) {
@@ -281,27 +461,20 @@ async function moveMessage(delta) {
   const idx = st.charMsgs[pos];
   if (!loaded.chat.message[idx]) return;
   selectMessage(loaded.chat.message, idx);
-  st.phase = 'idle';
-  st.message = '';
   render();
 }
 
+// AI 검수 (선택): 따옴표 밖의 어긋남을 보조 모델에게 묻는다. 따옴표/직접 추가 항목은 그대로 둔다.
 async function runCheck() {
+  const fail = (msg) => { st.busy = false; st.message = msg; st.kind = 'error'; render(); };
   const outputKo = cleanForModel(st.region.text);
-  if (!outputKo) {
-    st.phase = 'error';
-    st.message = '이 메시지에는 검수할 번역문이 없어요.';
-    return render();
-  }
-  if (!st.userText.trim()) {
-    st.phase = 'error';
-    st.message = '대조할 유저 입력이 비어 있어요. 아래 칸에 한글 원문을 넣고 다시 눌러 주세요.';
-    return render();
-  }
+  if (!outputKo) return fail('이 메시지에는 검수할 번역문이 없어요.');
+  if (!st.userText.trim()) return fail('대조할 유저 입력이 비어 있어요. 위 칸에 한글 원문을 넣고 다시 눌러 주세요.');
+
   const runId = ++st.runId;
-  st.phase = 'loading';
+  st.busy = true;
   st.message = '';
-  st.edits = [];
+  st.kind = '';
   render();
 
   let content = '[USER_INPUT]\n' + st.userText.trim() + '\n\n[OUTPUT_KO]\n' + outputKo;
@@ -326,21 +499,18 @@ async function runCheck() {
   if (runId !== st.runId) return;
 
   if (!res || res.type !== 'success' || typeof res.result !== 'string') {
-    st.phase = 'error';
-    st.message = '모델 요청 실패: ' + (res && typeof res.result === 'string' ? res.result : '알 수 없는 응답');
-    return render();
+    return fail('모델 요청 실패: ' + (res && typeof res.result === 'string' ? res.result : '알 수 없는 응답'));
   }
   const parsed = parseEdits(res.result);
-  if (parsed === null) {
-    st.phase = 'error';
-    st.message = '모델 응답을 수정 목록으로 읽지 못했어요.\n\n' + res.result.slice(0, 600);
-    return render();
-  }
-  st.edits = parsed.map(ed => {
+  if (parsed === null) return fail('모델 응답을 수정 목록으로 읽지 못했어요.\n\n' + res.result.slice(0, 600));
+
+  const ai = parsed.map(ed => {
     const count = findMatches(st.region.text, ed.find).length;
-    return { ...ed, count, on: count > 0 };
+    return { ...ed, src: 'ai', reason: 'AI · ' + (ed.reason || '수정'), count, on: count > 0 };
   });
-  st.phase = 'review';
+  st.edits = st.edits.filter(ed => ed.src !== 'ai').concat(ai);
+  st.busy = false;
+  st.message = 'AI 검수 완료: 제안 ' + ai.length + '개를 목록에 추가했습니다.';
   render();
 }
 
@@ -351,8 +521,8 @@ async function applyEdits() {
   const cur = loaded && loaded.charIdx === st.charIdx && loaded.chatIdx === st.chatIdx
     ? loaded.chat.message[st.msgIdx] : null;
   if (!cur || (cur.data || '') !== st.data) {
-    st.phase = 'error';
-    st.message = '검수하는 사이에 메시지가 바뀌었어요. 아무것도 적용하지 않았어요. 창을 닫고 다시 검수해 주세요.';
+    st.kind = 'error';
+    st.message = '검수하는 사이에 메시지가 바뀌었어요. 아무것도 적용하지 않았어요. 창을 닫고 다시 열어 주세요.';
     return render();
   }
   const next = st.data.slice(0, st.region.start) + plan.result + st.data.slice(st.region.end);
@@ -360,6 +530,7 @@ async function applyEdits() {
   await Risuai.setChatToIndex(st.charIdx, st.chatIdx, loaded.chat);
   st.undo = { before: st.data, after: next };
   st.phase = 'done';
+  st.kind = 'success';
   st.message = plan.count + '곳을 수정했어요.';
   render();
 }
@@ -378,6 +549,7 @@ async function undoApply() {
   await Risuai.setChatToIndex(st.charIdx, st.chatIdx, loaded.chat);
   st.undo = null;
   st.phase = 'review';
+  st.kind = '';
   st.message = '되돌렸어요.';
   render();
 }
@@ -408,7 +580,7 @@ function h(tag, props, ...kids) {
     else if (k in el) el[k] = v;
     else el.setAttribute(k, v);
   }
-  for (const kid of kids.flat()) {
+  for (const kid of kids.flat(Infinity)) {
     if (kid === null || kid === undefined || kid === false) continue;
     el.appendChild(typeof kid === 'string' ? document.createTextNode(kid) : kid);
   }
@@ -487,7 +659,7 @@ body[data-theme="dark"] ins { background: #33562a; }
 
 function snippet(ed) {
   const text = st.region.text;
-  const m = findMatches(text, ed.find)[0];
+  const m = editHits(text, ed)[0];
   if (!m) return h('span', { class: 'snippet' }, h('del', null, ed.find || '…'), ' → ', h('ins', null, ed.replace || '…'));
   const PAD = 60;
   const a = Math.max(0, m.s - PAD), b = Math.min(text.length, m.e + PAD);
@@ -499,7 +671,7 @@ function snippet(ed) {
 }
 
 function recount(ed) {
-  ed.count = findMatches(st.region.text, ed.find).length;
+  ed.count = editHits(st.region.text, ed).length;
   if (ed.count === 0) ed.on = false;
 }
 
@@ -517,6 +689,7 @@ function editCard(ed, i) {
         '#' + (i + 1) + ' - ' + (ed.reason || '수정') + ' · ' + status),
       ed.manual ? h('button', { title: '삭제', onclick: () => { st.edits.splice(i, 1); render(); } }, 'x') : null),
     snippet(ed),
+    ed.en ? h('p', { class: 'hint' }, '영어: "' + ed.en + '"') : null,
     ed.manual ? h('div', { class: 'editRow' },
       h('span', null, '찾기'),
       h('input', {
@@ -533,13 +706,13 @@ function editCard(ed, i) {
 
 function viewPanel(plan) {
   const hasMsg = st.msgIdx >= 0;
-  const busy = st.phase === 'loading';
-  const defaults = {
-    idle: '직전 유저 입력과 번역문을 대조합니다. "검수 시작"을 누르세요.',
-    loading: '유저 입력과 대조하는 중입니다...',
-    review: plan && plan.count > 0 ? '체크한 수정 ' + plan.count + '곳이 바뀝니다. 확인 후 적용하세요.' : '적용할 수정이 없습니다.',
-  };
-  const kind = st.phase === 'error' ? ' error' : st.phase === 'done' ? ' success' : '';
+  const review = st.phase === 'review';
+  let status = st.message;
+  if (!status && st.busy) status = 'AI가 유저 입력과 대조하는 중입니다...';
+  if (!status && review) {
+    status = quoteSummary() + (plan && plan.count > 0 ? '\n체크한 수정 ' + plan.count + '곳이 바뀝니다. 확인 후 적용하세요.' : '');
+  }
+  const kind = st.kind ? ' ' + st.kind : '';
   return h('section', { class: 'panel' },
     h('div', { class: 'field' },
       h('label', null, '대조할 유저 입력'),
@@ -548,23 +721,23 @@ function viewPanel(plan) {
         placeholder: '유저 메시지에서 한글을 찾지 못했어요. 한글 원문을 여기에 붙여넣으세요.',
         onchange: (e) => { st.userText = e.target.value; },
       }),
-      h('p', { class: 'hint' }, '직전 유저 메시지에서 가져왔어요. 고친 뒤 다시 검수할 수 있어요.')),
+      h('p', { class: 'hint' }, 'AI 검수에만 쓰여요. 따옴표 대조는 채팅에 저장된 유저 메시지를 그대로 봅니다.')),
     h('div', { class: 'actions' },
-      h('button', { class: st.phase === 'review' ? '' : 'primary', disabled: !hasMsg || busy || st.phase === 'done', onclick: runCheck },
-        st.phase === 'idle' ? '검수 시작' : '다시 검수'),
-      h('button', { class: st.phase === 'review' ? 'primary' : '', disabled: !plan || plan.count === 0, onclick: applyEdits }, '선택 적용'),
+      h('button', { disabled: !hasMsg || !review || st.busy, onclick: runCheck },
+        st.busy ? 'AI 검수 중...' : 'AI 검수 (선택)'),
+      h('button', { class: 'primary', disabled: !plan || plan.count === 0 || st.busy, onclick: applyEdits }, '선택 적용'),
       h('button', { class: 'danger wide', disabled: !st.undo, onclick: undoApply }, '되돌리기')),
     h('div', { class: 'viewActions' },
       h('button', {
-        disabled: st.phase !== 'review',
+        disabled: !review,
         onclick: () => {
-          st.edits.push({ find: '', replace: '', reason: '직접 추가', on: false, count: 0, manual: true });
+          st.edits.push({ find: '', replace: '', reason: '직접 추가', on: false, count: 0, manual: true, src: 'manual' });
           render();
         },
       }, '수정 직접 추가'),
-      h('button', { disabled: st.phase !== 'review', onclick: () => { st.showPreview = !st.showPreview; render(); } },
+      h('button', { disabled: !review, onclick: () => { st.showPreview = !st.showPreview; render(); } },
         st.showPreview ? '수정 목록 보기' : '전체 미리보기')),
-    h('div', { class: 'status' + kind }, st.message || defaults[st.phase] || ''));
+    h('div', { class: 'status' + kind }, status || ''));
 }
 
 function viewSettingsPanel() {
@@ -577,18 +750,18 @@ function viewSettingsPanel() {
     ['model', '메인 모델'],
   ];
   return h('section', { class: 'panel' },
-    field('검수에 쓸 모델',
+    field('AI 검수에 쓸 모델',
       h('select', { onchange: (e) => { settings.mode = e.target.value; saveSettings(); } },
         modes.map(([v, t]) => h('option', { value: v, selected: settings.mode === v }, t))),
       '리스 설정에서 보조 모델을 항목별로 나눴다면 그 모델이, 아니면 보조 모델이 쓰여요.'),
     field('참조할 유저 입력 개수',
       h('select', { onchange: (e) => { settings.userCount = Number(e.target.value); saveSettings(); } },
         [1, 2, 3, 5].map(n => h('option', { value: String(n), selected: settings.userCount === n }, '직전 ' + n + '개'))),
-      '많을수록 예전 턴의 표기까지 대조하지만 입력 토큰이 늘어요.'),
+      '따옴표 대조와 AI 검수 모두에 적용돼요. 많을수록 예전 턴의 대사까지 대조합니다.'),
     h('div', { class: 'checks' },
       h('label', { class: 'check' },
-        h('input', { type: 'checkbox', checked: settings.autoRun, onchange: (e) => { settings.autoRun = e.target.checked; saveSettings(); } }),
-        '창을 열면 바로 검수 시작'),
+        h('input', { type: 'checkbox', checked: settings.autoLLM, onchange: (e) => { settings.autoLLM = e.target.checked; saveSettings(); } }),
+        '창을 열 때 AI 검수도 바로 실행 (토큰 사용)'),
       h('label', { class: 'check' },
         h('input', { type: 'checkbox', checked: settings.includeEnglish, onchange: (e) => { settings.includeEnglish = e.target.checked; saveSettings(); } }),
         '영어 원문도 같이 보내기 (토큰 더 씀)')),
@@ -616,8 +789,6 @@ function viewResults(plan) {
     h('span', { class: 'snippet' }, text));
   if (st.msgIdx < 0) {
     list = h('div', { class: 'empty' }, '채팅 화면에서 열면 여기에 번역문이 표시됩니다.');
-  } else if (st.phase === 'loading') {
-    list = [whole(cleanForModel(st.region.text)), h('div', { class: 'empty' }, '대조하는 중입니다...')];
   } else if (st.phase === 'review' && st.showPreview) {
     title = '전체 미리보기';
     count = plan.count + '곳 수정';
@@ -625,9 +796,10 @@ function viewResults(plan) {
   } else if (st.phase === 'review') {
     title = '수정 제안';
     count = st.edits.length + '개 제안 / ' + plan.count + '곳 적용 예정';
-    list = st.edits.length
-      ? st.edits.map(editCard)
-      : h('div', { class: 'empty' }, '유저 입력과 어긋난 부분을 찾지 못했습니다.');
+    list = [
+      st.edits.length ? st.edits.map(editCard) : h('div', { class: 'empty' }, '바꿀 곳을 찾지 못했습니다.'),
+      st.busy ? h('div', { class: 'empty' }, 'AI가 대조하는 중입니다...') : null,
+    ];
   } else if (st.phase === 'done' && st.undo) {
     title = '적용 결과';
     list = whole(cleanForModel(locateRegion(st.undo.after).text));
@@ -641,7 +813,7 @@ function viewResults(plan) {
 
 function render() {
   const pos = st.charMsgs.indexOf(st.msgIdx);
-  const busy = st.phase === 'loading';
+  const busy = st.busy;
   const plan = st.phase === 'review' ? buildPlan(st.region.text, st.edits) : null;
   const dark = settings.theme === 'dark';
 
