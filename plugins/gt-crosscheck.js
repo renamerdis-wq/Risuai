@@ -1,7 +1,7 @@
 //@name gt_crosscheck
 //@display-name 🔎 입출력 대조 검수
 //@api 3.0
-//@version 1.4.0
+//@version 1.5.0
 
 // ============================================================
 //  입출력 대조 검수 (GigaTrans 호환)
@@ -62,6 +62,7 @@ let settings = { ...DEFAULTS };
 const st = {
   charIdx: -1, chatIdx: -1, msgIdx: -1,
   charMsgs: [],       // 검수 가능한(char) 메시지 인덱스들
+  msgInfo: {},        // { 인덱스: { title, diff } }  목록에 보여 줄 장 제목과 따옴표 차이 개수
   data: '',           // 대상 메시지 원본 data
   region: null,       // { start, end, text }  번역문 구간
   english: '',
@@ -330,6 +331,29 @@ function quoteEdits(messages, msgIdx, regionText, english) {
   return { edits, stats, users };
 }
 
+// 메시지의 장 제목: 첫 마크다운/HTML 제목 줄. "제N장 / Chapter N / N화" 꼴을 우선하고 없으면 첫 문장 앞부분.
+function chapterTitle(regionText) {
+  let t = regionText;
+  for (const tag of PROTECTED) {
+    t = t.replace(new RegExp('<' + tag + '>[\\s\\S]*?</' + tag + '>', 'g'), ' ');
+  }
+  t = t.replace(/```[\s\S]*?```/g, ' ').slice(0, 20000);
+  const tidy = (x) => x.replace(/<[^>]*>/g, '').replace(/\{\{[^}]*\}\}/g, ' ').replace(/[*_~`]/g, '').replace(/\s+/g, ' ').trim();
+  const found = [];
+  const md = /(^|\n)[ \t]{0,3}#{1,6}[ \t]+(.+?)[ \t#]*(?=\n|$)/g;
+  const html = /<h[1-4][^>]*>([\s\S]*?)<\/h[1-4]>/gi;
+  let m;
+  while ((m = md.exec(t)) !== null) found.push({ i: m.index, t: tidy(m[2]) });
+  while ((m = html.exec(t)) !== null) found.push({ i: m.index, t: tidy(m[1]) });
+  found.sort((a, b) => a.i - b.i);
+  const chapterLike = /^(chapter|ch\.?|episode|ep\.?)\s*\d+|^제?\s*\d+\s*(장|화)/i;
+  const labelOnly = /^(response|reply|answer|output|assistant|narrative|story|text|body|응답|답변|출력|출력문|본문|서술|이야기|내용|결과)\s*[:：]?$/i;
+  const pick = found.find(f => chapterLike.test(f.t)) || found.find(f => f.t && !labelOnly.test(f.t));
+  if (pick && pick.t.length <= 60) return pick.t;
+  const first = tidy(t.replace(/<GT-[^>]*>/g, ' '));
+  return first ? first.slice(0, 24) + (first.length > 24 ? '…' : '') : '';
+}
+
 function quoteSummary() {
   const q = st.quote;
   if (!q) return '';
@@ -447,6 +471,7 @@ function selectMessage(messages, msgIdx) {
   st.edits = q.edits;
   st.quote = q.stats;
   st.users = q.users;
+  if (st.msgInfo[msgIdx]) st.msgInfo[msgIdx].diff = q.edits.length;
   st.undo = null;
   st.showPreview = false;
   st.busy = false;
@@ -474,7 +499,13 @@ async function openPanel() {
   st.chatIdx = loaded.chatIdx;
   const msgs = loaded.chat.message;
   st.charMsgs = [];
-  msgs.forEach((m, i) => { if (m && m.role === 'char' && (m.data || '').trim()) st.charMsgs.push(i); });
+  st.msgInfo = {};
+  msgs.forEach((m, i) => {
+    if (!m || m.role !== 'char' || !(m.data || '').trim()) return;
+    st.charMsgs.push(i);
+    const r = locateRegion(m.data);
+    st.msgInfo[i] = { title: chapterTitle(r.text), diff: quoteEdits(msgs, i, r.text, r.english).edits.length };
+  });
   if (st.charMsgs.length === 0) {
     st.phase = 'error';
     st.kind = 'error';
@@ -490,16 +521,19 @@ async function openPanel() {
   if (settings.autoLLM && HANGUL_RE.test(st.userText)) runCheck();
 }
 
-async function moveMessage(delta) {
-  const pos = st.charMsgs.indexOf(st.msgIdx) + delta;
-  if (pos < 0 || pos >= st.charMsgs.length) return;
+async function gotoMessage(idx) {
+  if (idx === st.msgIdx || !st.charMsgs.includes(idx)) return;
   st.runId++;
   const loaded = await loadChat();
   if (!loaded || loaded.charIdx !== st.charIdx || loaded.chatIdx !== st.chatIdx) return closePanel();
-  const idx = st.charMsgs[pos];
   if (!loaded.chat.message[idx]) return;
   selectMessage(loaded.chat.message, idx);
   render();
+}
+
+function moveMessage(delta) {
+  const pos = st.charMsgs.indexOf(st.msgIdx) + delta;
+  if (pos >= 0 && pos < st.charMsgs.length) return gotoMessage(st.charMsgs[pos]);
 }
 
 // AI 검수 (선택): 따옴표 밖의 어긋남을 보조 모델에게 묻는다. 따옴표/직접 추가 항목은 그대로 둔다.
@@ -723,14 +757,17 @@ const CSS = `
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text); }
-.app { height: 100%; display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); }
+.app { height: 100%; display: grid; grid-template-rows: auto auto 1fr; grid-template-columns: minmax(0, 1fr); }
+.app.noNav { grid-template-rows: auto 1fr; }
+nav { display: flex; align-items: center; gap: 8px; padding: 8px 18px; border-bottom: 1px solid var(--border); background: var(--panel); }
+nav select { flex: 1; min-width: 0; font-weight: 650; }
+.navBtn { flex: none; width: 38px; height: 38px; padding: 0; font-size: 18px; line-height: 1; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border-bottom: var(--head-border); background: var(--head); }
 h1 { flex: 1; min-width: 0; margin: 0; color: var(--head-text); text-shadow: var(--head-shadow); font-size: 18px; font-weight: 700; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .headerActions { display: flex; align-items: center; gap: 8px; flex: none; }
 header button { background: var(--hbtn); border: var(--hbtn-border); color: var(--hbtn-text); box-shadow: var(--hbtn-glow); border-radius: min(var(--radius), 14px); }
 .headBtn { width: 36px; height: 36px; padding: 0; font-size: 16px; line-height: 1; }
 .themeBtn { height: 36px; font-size: 12px; white-space: nowrap; }
-.msgNo { min-width: 36px; text-align: center; color: var(--head-text); text-shadow: var(--head-shadow); opacity: .85; font-size: 13px; font-weight: 700; }
 main { display: grid; grid-template-columns: minmax(320px, 420px) 1fr; min-height: 0; }
 .panel { padding: 18px; border-right: 1px solid var(--border); background: var(--panel); overflow: auto; }
 .results { padding: 18px; overflow: auto; background-image: var(--grid); background-size: 20px 20px; }
@@ -781,7 +818,7 @@ ins { padding: 0 2px; border-radius: 3px; background: var(--ins); color: inherit
   .headBtn { width: 32px; height: 32px; min-height: 32px; }
   .themeBtn { height: 32px; min-height: 32px; padding: 0 8px; }
   .themeBtn .lbl { display: none; }
-  .msgNo { min-width: 28px; }
+  nav { padding: 8px 12px; }
 }
 `;
 
@@ -962,11 +999,6 @@ function render() {
   const header = h('header', null,
     h('h1', null, st.showSettings ? '대조 검수 설정' : '입출력 대조 검수'),
     h('div', { class: 'headerActions' },
-      !st.showSettings && st.msgIdx >= 0 ? [
-        h('button', { class: 'headBtn', title: '이전 캐릭터 메시지', disabled: pos <= 0 || busy, onclick: () => moveMessage(-1) }, '‹'),
-        h('span', { class: 'msgNo' }, '#' + (st.msgIdx + 1)),
-        h('button', { class: 'headBtn', title: '다음 캐릭터 메시지', disabled: pos >= st.charMsgs.length - 1 || busy, onclick: () => moveMessage(1) }, '›'),
-      ] : null,
       h('button', { class: 'headBtn', title: '설정', onclick: () => { st.showSettings = !st.showSettings; render(); } }, '⚙️'),
       h('button', {
         class: 'themeBtn', title: '테마 바꾸기 (라이트 → 다크 → 솜사탕 → 솜사탕 다크)',
@@ -978,10 +1010,20 @@ function render() {
       }, '🎨', h('span', { class: 'lbl' }, ' ' + THEMES[settings.theme].label)),
       h('button', { class: 'headBtn', title: '닫기', onclick: closePanel }, 'x')));
 
+  const label = (idx) => {
+    const info = st.msgInfo[idx] || {};
+    return '#' + (idx + 1) + (info.title ? '  ' + info.title : '') + (info.diff ? '  · 다른 대사 ' + info.diff : '');
+  };
+  const nav = !st.showSettings && st.msgIdx >= 0 ? h('nav', null,
+    h('button', { class: 'navBtn', title: '이전 캐릭터 메시지', disabled: pos <= 0 || busy, onclick: () => moveMessage(-1) }, '‹'),
+    h('select', { title: '검수할 메시지 고르기', disabled: busy, onchange: (e) => gotoMessage(Number(e.target.value)) },
+      st.charMsgs.map(idx => h('option', { value: String(idx), selected: idx === st.msgIdx }, label(idx)))),
+    h('button', { class: 'navBtn', title: '다음 캐릭터 메시지', disabled: pos >= st.charMsgs.length - 1 || busy, onclick: () => moveMessage(1) }, '›')) : null;
+
   const keep = ['.panel', '.results'].map(q => { const el = document.querySelector(q); return el ? el.scrollTop : 0; });
   document.body.replaceChildren(
     h('style', null, themeCss() + CSS),
-    h('div', { class: 'app' }, header,
+    h('div', { class: 'app' + (nav ? '' : ' noNav') }, header, nav,
       h('main', null, st.showSettings ? viewSettingsPanel() : viewPanel(plan), viewResults(plan))));
   ['.panel', '.results'].forEach((q, i) => { const el = document.querySelector(q); if (el) el.scrollTop = keep[i]; });
 }
