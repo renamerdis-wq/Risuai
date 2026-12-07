@@ -1,7 +1,7 @@
 //@name gt_crosscheck
 //@display-name 🔎 입출력 대조 검수
 //@api 3.0
-//@version 1.8.0
+//@version 1.9.0
 
 // ============================================================
 //  입출력 대조 검수 (GigaTrans 호환)
@@ -188,7 +188,7 @@ function maskBlocks(text) {
   return t.replace(/<[^<>\n]*>/g, blank);
 }
 
-// 대조 단위: "따옴표 대사"와 문자(SMS) 줄의 본문.
+// 대조 단위: "따옴표 대사", 문자(SMS) 줄의 본문, 속말·강조('작은따옴표' / *기울임*).
 //   • message from 이름: 본문 [시각]   /   • message sent by 이름: 본문 [시각]
 //   • 이름가 보낸 메시지: 본문 [시각]
 //   >> [이름]: 본문   /   >> 본문   /   << [이름]: 본문   /   << 본문
@@ -225,6 +225,25 @@ function getQuotes(text) {
       out.push({ s, e, open: m[1], close: m[3], inner: m[2], kind: 'quote' });
     }
   }
+  // 속말·강조: *기울임* 과 '작은따옴표' ‘…’. 큰따옴표 대사 안에 든 것은 대사에 포함되므로 따로 잡지 않는다.
+  // 영어의 don't, Bokja's 같은 아포스트로피는 따옴표로 보지 않는다. *'…'* 처럼 겹쳐 쓴 것은 하나로 본다.
+  const ASIDE_PATTERNS = [
+    /(?<![*\p{L}\p{N}\\])(\*)(?![\s*])([^*\n]+?)(?<![\s*])(\*)(?![*\p{L}\p{N}])/gu,
+    /(?<![\p{L}\p{N}])(')(?!\s)((?:[^'\n]|'(?=\p{L}))+?)(?<!\s)(')(?![\p{L}\p{N}])/gu,
+    /(‘)(?!\s)((?:[^‘’\n]|’(?=\p{L}))+?)(?<!\s)(’)(?!\p{L})/gu,
+  ];
+  for (const re of ASIDE_PATTERNS) {
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      const s = m.index, e = m.index + m[0].length;
+      if (lines.some(l => s >= l.s && s < l.e)) continue;
+      if (out.some(q => s < q.e && e > q.s)) continue;
+      let open = m[1], close = m[3], inner = m[2];
+      const wrap = /^(['‘])([\s\S]+)(['’])$/.exec(inner);
+      if (open === '*' && wrap) { open += wrap[1]; inner = wrap[2]; close = wrap[3] + close; }
+      out.push({ s, e, open, close, inner, kind: 'aside' });
+    }
+  }
   return out.concat(sms).sort((a, b) => a.s - b.s);
 }
 
@@ -247,7 +266,7 @@ function pairQuotes(koText, enText) {
   const link = en.map(() => -1);
   const loose = new Set(); // 느슨한 짝짓기로 추정한 영어 번호
   const kp = paragraphsOf(koText), ep = paragraphsOf(enText);
-  for (const kind of ['quote', 'sms']) {
+  for (const kind of ['quote', 'sms', 'aside']) {
     const pick = (list) => list.map((q, i) => (q.kind === kind ? i : -1)).filter(i => i >= 0);
     const ki = pick(ko), ei = pick(en);
     if (ki.length === ei.length) {
@@ -392,7 +411,7 @@ function quoteEdits(messages, msgIdx, regionText, english) {
       });
       if (k >= 0) usedKo.add(k);
     }
-    const kindName = up.kind === 'sms' ? '유저 문자' : '유저 대사';
+    const kindName = up.kind === 'sms' ? '유저 문자' : up.kind === 'aside' ? '유저 속말·강조' : '유저 대사';
     const pick = { ko: up.ko, open: up.open, close: up.close, kind: up.kind };
     const uFind = users[up.idx].slice(up.s, up.e);
     if (k < 0) {
