@@ -1054,7 +1054,7 @@ function render() {
     h('div', { class: 'headerActions' },
       h('button', { class: 'headBtn', title: '설정', onclick: () => { st.showSettings = !st.showSettings; render(); } }, '⚙️'),
       h('button', {
-        class: 'themeBtn', title: '테마 바꾸기 (라이트 → 다크 → 솜사탕 → 솜사탕 다크)',
+        class: 'themeBtn', title: '테마 바꾸기 (' + THEME_ORDER.map(k => THEMES[k].label).join(' → ') + ')',
         onclick: () => {
           settings.theme = THEME_ORDER[(THEME_ORDER.indexOf(settings.theme) + 1) % THEME_ORDER.length];
           saveSettings();
