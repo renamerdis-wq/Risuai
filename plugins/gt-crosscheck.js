@@ -1,7 +1,7 @@
 //@name gt_crosscheck
 //@display-name 🔎 입출력 대조 검수
 //@api 3.0
-//@version 1.7.1
+//@version 1.7.2
 
 // ============================================================
 //  입출력 대조 검수 (GigaTrans 호환)
@@ -36,7 +36,7 @@ const DEFAULTS = {
   includeEnglish: false,// 영어 원문도 같이 보내기 (토큰↑, 정확도↑)
   userRegex: '',        // 유저 메시지에서 한글 원문만 뽑는 정규식 (선택)
   notes: '',            // 추가 지시 / 용어집
-  theme: 'light',       // light | dark | pastel | pasteldark
+  theme: 'light',       // light | dark | pastel | pasteldark | mint
 };
 
 const SYSTEM_PROMPT = `You are a consistency checker for translated roleplay/fiction text.
@@ -797,8 +797,56 @@ const THEMES = {
       '--status-style': 'dashed', '--radius-card': '22px', '--bw': '2px',
     },
   },
+  mint: {
+    label: '민트 소다',
+    vars: {
+      '--scheme': "light",
+      '--font': FONT_PASTEL,
+      '--radius': "18px",
+      '--head-border': "0",
+      '--status-style': "dashed",
+      '--radius-card': "22px",
+      '--bw': "2px",
+      '--btn': "#ffffff",
+      '--card': "#ffffff",
+      '--accent-text': "#ffffff",
+      '--btn2-text': "#ffffff",
+      '--head-text': "#ffffff",
+      '--hbtn': "rgba(255,255,255,.55)",
+      '--hbtn-border': "2px solid rgba(255,255,255,.85)",
+      '--ok-border': "#a5e3ba",
+      '--ok-text': "#356a2f",
+      '--ins': "#d4f4dd",
+      '--grid': "linear-gradient(rgba(150, 220, 200, 0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(150, 220, 200, 0.18) 1px, transparent 1px)",
+      '--bg': "#fafffc",
+      '--head': "linear-gradient(90deg, #b5ecd9 0%, #bfe9ee 50%, #fdf0b8 100%)",
+      '--panel': "#f2fcf8",
+      '--input': "#fafffc",
+      '--border': "#c9efe2",
+      '--border2': "#c9efe2",
+      '--text': "#46695f",
+      '--text2': "#6f9488",
+      '--btn-text': "#46695f",
+      '--accent': "linear-gradient(135deg, #5fcfae 0%, #3eb391 100%)",
+      '--accent-border': "#4fc1a0",
+      '--accent-glow': "0 4px 12px rgba(110,210,180,.38), inset 0 -2px 8px rgba(255,255,255,.5)",
+      '--danger-border': "#ffb9c2",
+      '--danger-text': "#b0485a",
+      '--err-border': "#ffb9c2",
+      '--err-text': "#b0485a",
+      '--active-border': "#8fdcc5",
+      '--ring': "0 4px 12px rgba(143, 220, 197, 0.36)",
+      '--del': "rgba(255, 160, 175, .38)",
+      '--head-shadow': "0 1px 3px rgba(60, 140, 120, .6)",
+      '--hbtn-text': "#6f9488",
+      '--hbtn-glow': "0 4px 12px rgba(110,200,175,.25)",
+      '--btn2': "linear-gradient(135deg, #8fd0ec 0%, #62b4d9 100%)",
+      '--btn2-border': "#79c2e3",
+      '--btn2-glow': "0 4px 12px rgba(130,200,235,.35), inset 0 -2px 8px rgba(255,255,255,.45)",
+    },
+  },
 };
-const THEME_ORDER = ['light', 'dark', 'pastel', 'pasteldark'];
+const THEME_ORDER = ['light', 'dark', 'pastel', 'pasteldark', 'mint'];
 
 function themeCss() {
   const t = THEMES[settings.theme] || THEMES.light;

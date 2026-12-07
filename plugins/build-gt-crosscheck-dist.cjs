@@ -1,4 +1,4 @@
-// 배포용 빌드: gt-crosscheck.js 에서 솜사탕 테마 두 개를 빼고 배포용 테마로 바꿔 gt-crosscheck-dist.js 를 만든다.
+// 배포용 빌드: gt-crosscheck.js 에서 솜사탕 테마 두 개를 빼고 배포용 테마를 더해 gt-crosscheck-dist.js 를 만든다.
 // 사용: node plugins/build-gt-crosscheck-dist.cjs
 const fs = require('fs');
 const path = require('path');
@@ -8,26 +8,7 @@ const flat = (o) => Object.entries(o).map(([k, v]) => `      '${k}': ${JSON.stri
 const theme = (key, label, vars) => `  ${key}: {\n    label: '${label}',\n    vars: {\n${flat(vars)}\n    },\n  },\n`;
 const common = { '--font': 'FONT', '--radius': '10px', '--grid': 'none', '--head-border': '0', '--status-style': 'solid', '--radius-card': '12px', '--bw': '1px' };
 
-const grid = (c) => `linear-gradient(${c} 1px, transparent 1px), linear-gradient(90deg, ${c} 1px, transparent 1px)`;
-const soft = { '--scheme': 'light', '--font': 'FONT_SOFT', '--radius': '18px', '--head-border': '0', '--status-style': 'dashed', '--radius-card': '22px', '--bw': '2px',
-  '--btn': '#ffffff', '--card': '#ffffff', '--accent-text': '#ffffff', '--btn2-text': '#ffffff', '--head-text': '#ffffff',
-  '--hbtn': 'rgba(255,255,255,.55)', '--hbtn-border': '2px solid rgba(255,255,255,.85)', '--ok-border': '#a5e3ba', '--ok-text': '#356a2f', '--ins': '#d4f4dd' };
-
 const themes = {
-  mint: ['민트 소다', {
-    ...soft, '--grid': grid('rgba(150, 220, 200, 0.18)'),
-    '--bg': '#fafffc', '--head': 'linear-gradient(90deg, #b5ecd9 0%, #bfe9ee 50%, #fdf0b8 100%)', '--panel': '#f2fcf8', '--input': '#fafffc',
-    '--border': '#c9efe2', '--border2': '#c9efe2',
-    '--text': '#46695f', '--text2': '#6f9488', '--btn-text': '#46695f',
-    '--accent': 'linear-gradient(135deg, #5fcfae 0%, #3eb391 100%)', '--accent-border': '#4fc1a0',
-    '--accent-glow': '0 4px 12px rgba(110,210,180,.38), inset 0 -2px 8px rgba(255,255,255,.5)',
-    '--danger-border': '#ffb9c2', '--danger-text': '#b0485a', '--err-border': '#ffb9c2', '--err-text': '#b0485a',
-    '--active-border': '#8fdcc5', '--ring': '0 4px 12px rgba(143, 220, 197, 0.36)',
-    '--del': 'rgba(255, 160, 175, .38)',
-    '--head-shadow': '0 1px 3px rgba(60, 140, 120, .6)', '--hbtn-text': '#6f9488', '--hbtn-glow': '0 4px 12px rgba(110,200,175,.25)',
-    '--btn2': 'linear-gradient(135deg, #8fd0ec 0%, #62b4d9 100%)', '--btn2-border': '#79c2e3',
-    '--btn2-glow': '0 4px 12px rgba(130,200,235,.35), inset 0 -2px 8px rgba(255,255,255,.45)',
-  }],
   midnight: ['미드나잇 네이비', {
     ...common, '--scheme': 'dark',
     '--bg': '#0e1422', '--head': 'linear-gradient(90deg, #0b1020 0%, #1c2a4a 100%)', '--panel': '#131b2d', '--card': '#182238', '--input': '#0b111d',
@@ -46,12 +27,14 @@ const themes = {
 };
 
 const start = src.indexOf('  pastel: {');
+const keep = src.indexOf('  mint: {');
 const end = src.indexOf("const THEME_ORDER");
 const orderEnd = src.indexOf('\n', end);
-if (start < 0 || end < 0) throw new Error('테마 블록을 찾지 못했습니다');
-const block = Object.entries(themes).map(([k, [label, vars]]) => theme(k, label, vars)).join('').replace(/"FONT"/g, 'FONT_BASE').replace(/"FONT_SOFT"/g, 'FONT_SOFT');
-let out = src.slice(0, start) + block + '};\n' + `const THEME_ORDER = ['light', 'dark', ${Object.keys(themes).map(k => `'${k}'`).join(', ')}];` + src.slice(orderEnd);
-out = out.replace(/FONT_PASTEL/g, 'FONT_SOFT').replace('// light | dark | pastel | pasteldark', '// light | dark | ' + Object.keys(themes).join(' | '));
+if (start < 0 || keep < start || end < keep) throw new Error('테마 블록을 찾지 못했습니다');
+const kept = src.slice(keep, end).replace(/\};\s*$/, '');
+const block = Object.entries(themes).map(([k, [label, vars]]) => theme(k, label, vars)).join('').replace(/"FONT"/g, 'FONT_BASE');
+let out = src.slice(0, start) + kept + block + '};\n' + `const THEME_ORDER = ['light', 'dark', 'mint', ${Object.keys(themes).map(k => `'${k}'`).join(', ')}];` + src.slice(orderEnd);
+out = out.replace(/FONT_PASTEL/g, 'FONT_SOFT').replace('// light | dark | pastel | pasteldark | mint', '// light | dark | mint | ' + Object.keys(themes).join(' | '));
 if (/pastel|솜사탕/i.test(out)) throw new Error('솜사탕 테마 흔적이 남아 있습니다');
 fs.writeFileSync(path.join(__dirname, 'gt-crosscheck-dist.js'), out);
 console.log('gt-crosscheck-dist.js 생성 완료');
