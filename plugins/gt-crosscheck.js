@@ -1,7 +1,7 @@
 //@name gt_crosscheck
 //@display-name 🔎 입출력 대조 검수
 //@api 3.0
-//@version 1.0.0
+//@version 1.1.0
 
 // ============================================================
 //  입출력 대조 검수 (GigaTrans 호환)
@@ -29,6 +29,7 @@ const DEFAULTS = {
   includeEnglish: false,// 영어 원문도 같이 보내기 (토큰↑, 정확도↑)
   userRegex: '',        // 유저 메시지에서 한글 원문만 뽑는 정규식 (선택)
   notes: '',            // 추가 지시 / 용어집
+  theme: 'light',       // light | dark
 };
 
 const SYSTEM_PROMPT = `You are a consistency checker for Korean roleplay/fiction text.
@@ -50,11 +51,6 @@ If a changed word has a particle attached (은/는, 이/가, 을/를, 와/과, �
 If nothing needs fixing, return [].`;
 
 let settings = { ...DEFAULTS };
-let theme = {
-  bgcolor: '#282a36', darkbg: '#21222c', borderc: '#6272a4', selected: '#44475a',
-  draculared: '#ff5555', textcolor: '#f8f8f2', textcolor2: '#64748b', darkbutton: '#374151',
-};
-
 // ---------- state ----------
 const st = {
   charIdx: -1, chatIdx: -1, msgIdx: -1,
@@ -67,7 +63,6 @@ const st = {
   phase: 'idle',      // idle | loading | review | done | error
   message: '',
   showSettings: false,
-  showUser: false,
   showPreview: false,
   undo: null,
   runId: 0,
@@ -272,7 +267,6 @@ async function openPanel() {
   }
   selectMessage(msgs, st.charMsgs[st.charMsgs.length - 1]);
   st.phase = 'idle';
-  st.showUser = !HANGUL_RE.test(st.userText);
   render();
   await Risuai.showContainer('fullscreen');
   if (settings.autoRun && HANGUL_RE.test(st.userText)) runCheck();
@@ -301,7 +295,6 @@ async function runCheck() {
   }
   if (!st.userText.trim()) {
     st.phase = 'error';
-    st.showUser = true;
     st.message = '대조할 유저 입력이 비어 있어요. 아래 칸에 한글 원문을 넣고 다시 눌러 주세요.';
     return render();
   }
@@ -403,7 +396,7 @@ async function saveSettings() {
 }
 
 // ============================================================
-//  UI
+//  UI  (채팅 찾기/바꾸기 플러그인과 같은 디자인)
 // ============================================================
 
 function h(tag, props, ...kids) {
@@ -422,61 +415,87 @@ function h(tag, props, ...kids) {
   return el;
 }
 
-function css() {
-  const c = theme;
-  return `
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:${c.textcolor};font-size:14px;line-height:1.5}
-.back{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px}
-.card{background:${c.bgcolor};border:1px solid ${c.borderc};border-radius:12px;width:100%;max-width:720px;max-height:100%;display:flex;flex-direction:column;overflow:hidden}
-.head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid ${c.borderc};background:${c.darkbg}}
-.head .title{font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.body{padding:12px;overflow:auto;display:flex;flex-direction:column;gap:10px}
-.foot{display:flex;gap:8px;padding:10px 12px;border-top:1px solid ${c.borderc};background:${c.darkbg};flex-wrap:wrap;align-items:center}
-.foot .grow{flex:1;min-width:0;opacity:.75;font-size:12px}
-button{font:inherit;color:${c.textcolor};background:${c.darkbutton};border:1px solid ${c.borderc};border-radius:8px;padding:6px 12px;cursor:pointer}
-button:hover:not(:disabled){background:${c.selected}}
-button:disabled{opacity:.4;cursor:default}
-button.primary{background:#16a34a;border-color:#16a34a;color:#fff;font-weight:700}
-button.primary:hover:not(:disabled){background:#15803d}
-button.icon{padding:4px 9px}
-button.link{background:none;border:none;padding:0;text-decoration:underline;opacity:.8}
-input[type=text],textarea,select{font:inherit;color:${c.textcolor};background:${c.darkbg};border:1px solid ${c.borderc};border-radius:6px;padding:6px 8px;width:100%}
-textarea{resize:vertical;min-height:70px}
-.muted{opacity:.7;font-size:12px}
-.note{white-space:pre-wrap;word-break:break-word;border:1px solid ${c.borderc};border-radius:8px;padding:10px;background:${c.darkbg}}
-.note.err{border-color:${c.draculared}}
-.item{border:1px solid ${c.borderc};border-radius:8px;padding:10px;display:flex;gap:10px;align-items:flex-start}
-.item.off{opacity:.5}
-.item .main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
-.item input[type=checkbox]{width:18px;height:18px;margin-top:2px;flex:none}
-.ctx{white-space:pre-wrap;word-break:break-word}
-del{background:rgba(255,85,85,.25);color:inherit;text-decoration:line-through;border-radius:3px;padding:0 2px}
-ins{background:rgba(80,250,123,.25);color:inherit;text-decoration:none;border-radius:3px;padding:0 2px}
-.row{display:flex;gap:8px;align-items:center}
-.row label{flex:none;font-size:12px;opacity:.7}
-.preview{white-space:pre-wrap;word-break:break-word;border:1px solid ${c.borderc};border-radius:8px;padding:10px;background:${c.darkbg};max-height:40vh;overflow:auto}
-.field{display:flex;flex-direction:column;gap:4px}
-.field>span{font-weight:600}
-.check{display:flex;gap:8px;align-items:center}
-.spin{width:18px;height:18px;border:3px solid ${c.borderc};border-top-color:${c.textcolor};border-radius:50%;animation:sp 0.8s linear infinite;flex:none}
-@keyframes sp{to{transform:rotate(360deg)}}
-@media (max-width:520px){.back{padding:0}.card{border-radius:0;height:100%;max-width:none;border:none}}
-`;
+const CSS = `
+:root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: #f7f7f4; color: #242424; }
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border-bottom: 1px solid #d7d7d0; background: #ffffff; }
+h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.headerActions { display: flex; align-items: center; gap: 8px; flex: none; }
+.headBtn { width: 36px; height: 36px; padding: 0; font-size: 16px; line-height: 1; }
+.msgNo { min-width: 36px; text-align: center; color: #62625b; font-size: 13px; font-weight: 700; }
+main { display: grid; grid-template-columns: minmax(320px, 420px) 1fr; min-height: 0; }
+.panel { padding: 18px; border-right: 1px solid #d7d7d0; background: #fbfbf8; overflow: auto; }
+.results { padding: 18px; overflow: auto; }
+label { display: block; margin: 0 0 6px; font-size: 13px; font-weight: 650; }
+input[type="text"], textarea, select { width: 100%; height: 38px; border: 1px solid #bdbdb5; border-radius: 6px; padding: 0 10px; background: #ffffff; color: #242424; font-size: 14px; font-family: inherit; }
+textarea { display: block; height: auto; min-height: 38px; padding: 8px 10px; line-height: 1.45; resize: vertical; overflow: auto; }
+.hint { margin: 5px 0 0; color: #62625b; font-size: 12px; line-height: 1.4; }
+.field { margin-bottom: 14px; }
+.checks { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 16px; }
+.check { display: inline-flex; align-items: center; gap: 7px; margin: 0; font-size: 13px; font-weight: 500; }
+.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.actions .wide { grid-column: 1 / -1; }
+.viewActions { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 14px 0; }
+button { min-height: 36px; padding: 0 10px; border: 1px solid #b9b9b0; border-radius: 6px; background: #ffffff; color: #242424; font-weight: 650; font-family: inherit; font-size: 13px; cursor: pointer; }
+button:disabled { opacity: 0.45; cursor: default; }
+button.primary { border-color: #315f72; background: #315f72; color: #ffffff; }
+button.danger { border-color: #9b5a4d; color: #8d3f33; }
+.status { margin-top: 14px; min-height: 34px; padding: 9px 10px; border: 1px solid #d2d2c9; border-radius: 6px; background: #ffffff; color: #4a4a45; font-size: 13px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; }
+.status.error { border-color: #d0a19a; color: #8d3f33; }
+.status.success { border-color: #9ab78d; color: #356a2f; }
+.resultHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.resultHead h2 { margin: 0; font-size: 15px; }
+#matchCount { color: #5d5d56; font-size: 13px; }
+#matchList { display: grid; gap: 8px; }
+.match { width: 100%; min-height: 64px; padding: 10px 12px; text-align: left; background: #ffffff; border: 1px solid #d0d0c8; border-radius: 6px; }
+.match.active { border-color: #315f72; box-shadow: 0 0 0 2px rgba(49, 95, 114, 0.16); }
+.match.off { opacity: 0.55; }
+.metaRow { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.metaRow .check { flex: 1; min-width: 0; color: #62625b; font-size: 12px; font-weight: 700; }
+.metaRow button { min-height: 26px; padding: 0 8px; }
+.meta { display: block; margin-bottom: 5px; color: #62625b; font-size: 12px; font-weight: 700; }
+.snippet { display: block; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 13px; line-height: 1.45; font-weight: 500; user-select: text; }
+.editRow { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px; margin-top: 8px; }
+.editRow span { color: #62625b; font-size: 12px; font-weight: 700; }
+del { padding: 0 2px; border-radius: 3px; background: #ffd9d3; color: inherit; }
+ins { padding: 0 2px; border-radius: 3px; background: #d5efc9; color: inherit; text-decoration: none; }
+.empty { padding: 20px; border: 1px dashed #c9c9c0; border-radius: 6px; color: #66665f; text-align: center; background: #ffffff; }
+@media (max-width: 760px) {
+  .app { height: auto; min-height: 100%; }
+  main { grid-template-columns: 1fr; }
+  .panel { border-right: 0; border-bottom: 1px solid #d7d7d0; overflow: visible; }
+  .results { overflow: visible; }
+  header { padding: 12px 14px; }
 }
+body[data-theme="dark"] { color-scheme: dark; background: #1c1d1d; color: #f1f1ed; }
+body[data-theme="dark"] header, body[data-theme="dark"] .panel, body[data-theme="dark"] .match, body[data-theme="dark"] .empty,
+body[data-theme="dark"] .status, body[data-theme="dark"] input[type="text"], body[data-theme="dark"] textarea,
+body[data-theme="dark"] select, body[data-theme="dark"] button { background: #252626; color: #f1f1ed; border-color: #464743; }
+body[data-theme="dark"] button.primary { background: #3f7488; border-color: #3f7488; }
+body[data-theme="dark"] button.danger { border-color: #9b5a4d; color: #ffb4a8; }
+body[data-theme="dark"] .match.active { border-color: #3f7488; }
+body[data-theme="dark"] .status.error { border-color: #9b5a4d; color: #ffb4a8; }
+body[data-theme="dark"] .status.success { border-color: #698b5b; color: #bde6ad; }
+body[data-theme="dark"] .hint, body[data-theme="dark"] .meta, body[data-theme="dark"] .msgNo, body[data-theme="dark"] #matchCount,
+body[data-theme="dark"] .metaRow .check, body[data-theme="dark"] .editRow span { color: #b7b7ae; }
+body[data-theme="dark"] del { background: #6b3029; }
+body[data-theme="dark"] ins { background: #33562a; }
+`;
 
 function snippet(ed) {
   const text = st.region.text;
   const m = findMatches(text, ed.find)[0];
-  if (!m) return h('div', { class: 'ctx' }, h('del', null, ed.find), ' → ', h('ins', null, ed.replace));
-  const PAD = 28;
+  if (!m) return h('span', { class: 'snippet' }, h('del', null, ed.find || '…'), ' → ', h('ins', null, ed.replace || '…'));
+  const PAD = 60;
   const a = Math.max(0, m.s - PAD), b = Math.min(text.length, m.e + PAD);
-  const flat = (s) => s.replace(/\s*\n\s*/g, ' ');
-  return h('div', { class: 'ctx' },
-    (a > 0 ? '…' : '') + flat(text.slice(a, m.s)),
+  return h('span', { class: 'snippet' },
+    (a > 0 ? '... ' : '') + text.slice(a, m.s).replace(/^\s+/, ''),
     h('del', null, text.slice(m.s, m.e)),
     h('ins', null, ed.replace),
-    flat(text.slice(m.e, b)) + (b < text.length ? '…' : ''));
+    text.slice(m.e, b).replace(/\s+$/, '') + (b < text.length ? ' ...' : ''));
 }
 
 function recount(ed) {
@@ -484,99 +503,98 @@ function recount(ed) {
   if (ed.count === 0) ed.on = false;
 }
 
-function viewEdits() {
-  const box = h('div', { style: 'display:flex;flex-direction:column;gap:8px' });
-  if (st.edits.length === 0) {
-    box.appendChild(h('div', { class: 'note' }, '유저 입력과 어긋난 부분을 찾지 못했어요. ✓'));
-  }
-  st.edits.forEach((ed, i) => {
-    const manual = !!ed.manual;
-    const status = ed.count === 0
-      ? (ed.find ? '출력에서 못 찾음' : '찾을 말을 입력하세요')
-      : (ed.count > 1 ? ed.count + '곳 모두 바뀜' : '1곳');
-    box.appendChild(h('div', { class: 'item' + (ed.on ? '' : ' off') },
+function editCard(ed, i) {
+  const status = ed.count === 0
+    ? (ed.find ? '출력에서 못 찾음' : '찾을 말을 입력하세요')
+    : (ed.count > 1 ? ed.count + '곳 모두 바뀜' : '1곳');
+  return h('div', { class: 'match' + (ed.on ? ' active' : ' off') },
+    h('div', { class: 'metaRow' },
+      h('label', { class: 'check' },
+        h('input', {
+          type: 'checkbox', checked: ed.on, disabled: ed.count === 0,
+          onchange: (e) => { ed.on = e.target.checked; render(); },
+        }),
+        '#' + (i + 1) + ' - ' + (ed.reason || '수정') + ' · ' + status),
+      ed.manual ? h('button', { title: '삭제', onclick: () => { st.edits.splice(i, 1); render(); } }, 'x') : null),
+    snippet(ed),
+    ed.manual ? h('div', { class: 'editRow' },
+      h('span', null, '찾기'),
       h('input', {
-        type: 'checkbox', checked: ed.on, disabled: ed.count === 0,
-        onchange: (e) => { ed.on = e.target.checked; render(); },
+        type: 'text', value: ed.find, placeholder: '찾을 단어',
+        onchange: (e) => { ed.find = e.target.value; recount(ed); ed.on = ed.count > 0; render(); },
+      })) : null,
+    h('div', { class: 'editRow' },
+      h('span', null, '바꾸기'),
+      h('input', {
+        type: 'text', value: ed.replace, placeholder: '바꿀 단어',
+        onchange: (e) => { ed.replace = e.target.value; render(); },
+      })));
+}
+
+function viewPanel(plan) {
+  const hasMsg = st.msgIdx >= 0;
+  const busy = st.phase === 'loading';
+  const defaults = {
+    idle: '직전 유저 입력과 번역문을 대조합니다. "검수 시작"을 누르세요.',
+    loading: '유저 입력과 대조하는 중입니다...',
+    review: plan && plan.count > 0 ? '체크한 수정 ' + plan.count + '곳이 바뀝니다. 확인 후 적용하세요.' : '적용할 수정이 없습니다.',
+  };
+  const kind = st.phase === 'error' ? ' error' : st.phase === 'done' ? ' success' : '';
+  return h('section', { class: 'panel' },
+    h('div', { class: 'field' },
+      h('label', null, '대조할 유저 입력'),
+      h('textarea', {
+        value: st.userText, rows: 6, spellcheck: false, disabled: !hasMsg,
+        placeholder: '유저 메시지에서 한글을 찾지 못했어요. 한글 원문을 여기에 붙여넣으세요.',
+        onchange: (e) => { st.userText = e.target.value; },
       }),
-      h('div', { class: 'main' },
-        manual ? null : snippet(ed),
-        manual ? h('div', { class: 'row' },
-          h('label', null, '찾기'),
-          h('input', {
-            type: 'text', value: ed.find, placeholder: '찾을 말',
-            onchange: (e) => { ed.find = e.target.value; recount(ed); ed.on = ed.count > 0; render(); },
-          })) : null,
-        h('div', { class: 'row' },
-          h('label', null, '바꾸기'),
-          h('input', {
-            type: 'text', value: ed.replace, placeholder: '바꿀 말',
-            onchange: (e) => { ed.replace = e.target.value; render(); },
-          })),
-        h('div', { class: 'muted' }, status + (ed.reason ? ' · ' + ed.reason : ''))),
-      manual ? h('button', {
-        class: 'icon', title: '삭제',
-        onclick: () => { st.edits.splice(i, 1); render(); },
-      }, '✕') : null));
-  });
-  box.appendChild(h('div', { class: 'row' },
-    h('button', {
-      onclick: () => {
-        st.edits.push({ find: '', replace: '', reason: '직접 추가', on: false, count: 0, manual: true });
-        render();
-      },
-    }, '＋ 직접 추가'),
-    h('button', { onclick: () => { st.showPreview = !st.showPreview; render(); } },
-      st.showPreview ? '전체 미리보기 닫기' : '전체 미리보기')));
-  if (st.showPreview) {
-    const plan = buildPlan(st.region.text, st.edits);
-    box.appendChild(h('div', { class: 'preview' },
-      plan.segs.map(s => s.t === 'same' ? s.text : h(s.t, null, s.text))));
-  }
-  return box;
+      h('p', { class: 'hint' }, '직전 유저 메시지에서 가져왔어요. 고친 뒤 다시 검수할 수 있어요.')),
+    h('div', { class: 'actions' },
+      h('button', { class: st.phase === 'review' ? '' : 'primary', disabled: !hasMsg || busy || st.phase === 'done', onclick: runCheck },
+        st.phase === 'idle' ? '검수 시작' : '다시 검수'),
+      h('button', { class: st.phase === 'review' ? 'primary' : '', disabled: !plan || plan.count === 0, onclick: applyEdits }, '선택 적용'),
+      h('button', { class: 'danger wide', disabled: !st.undo, onclick: undoApply }, '되돌리기')),
+    h('div', { class: 'viewActions' },
+      h('button', {
+        disabled: st.phase !== 'review',
+        onclick: () => {
+          st.edits.push({ find: '', replace: '', reason: '직접 추가', on: false, count: 0, manual: true });
+          render();
+        },
+      }, '수정 직접 추가'),
+      h('button', { disabled: st.phase !== 'review', onclick: () => { st.showPreview = !st.showPreview; render(); } },
+        st.showPreview ? '수정 목록 보기' : '전체 미리보기')),
+    h('div', { class: 'status' + kind }, st.message || defaults[st.phase] || ''));
 }
 
-function viewUser() {
-  return h('div', { class: 'field' },
-    h('div', { class: 'row' },
-      h('span', { style: 'font-weight:600;flex:1' }, '대조할 유저 입력'),
-      h('button', { class: 'link', onclick: () => { st.showUser = !st.showUser; render(); } },
-        st.showUser ? '접기' : '보기/고치기')),
-    st.showUser ? h('textarea', {
-      value: st.userText, rows: 5,
-      placeholder: '유저 메시지에서 한글을 찾지 못했어요. 한글 원문을 여기에 붙여 넣으세요.',
-      onchange: (e) => { st.userText = e.target.value; },
-    }) : h('div', { class: 'muted', style: 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis' },
-      st.userText.replace(/\s+/g, ' ').slice(0, 120) || '(비어 있음)'));
-}
-
-function viewSettings() {
-  const field = (label, control, hint) => h('label', { class: 'field' },
-    h('span', null, label), control, hint ? h('div', { class: 'muted' }, hint) : null);
+function viewSettingsPanel() {
+  const field = (label, control, hint) => h('div', { class: 'field' },
+    h('label', null, label), control, hint ? h('p', { class: 'hint' }, hint) : null);
   const modes = [
     ['otherAx', '보조 모델 (기타)'],
     ['translate', '보조 모델 (번역)'],
     ['submodel', '보조 모델'],
     ['model', '메인 모델'],
   ];
-  return h('div', { style: 'display:flex;flex-direction:column;gap:12px' },
+  return h('section', { class: 'panel' },
     field('검수에 쓸 모델',
       h('select', { onchange: (e) => { settings.mode = e.target.value; saveSettings(); } },
         modes.map(([v, t]) => h('option', { value: v, selected: settings.mode === v }, t))),
-      '리스 설정의 "보조 모델 분리"를 켰다면 항목별 모델이, 아니면 보조 모델이 쓰여요.'),
+      '리스 설정에서 보조 모델을 항목별로 나눴다면 그 모델이, 아니면 보조 모델이 쓰여요.'),
     field('참조할 유저 입력 개수',
       h('select', { onchange: (e) => { settings.userCount = Number(e.target.value); saveSettings(); } },
         [1, 2, 3, 5].map(n => h('option', { value: String(n), selected: settings.userCount === n }, '직전 ' + n + '개'))),
       '많을수록 예전 턴의 표기까지 대조하지만 입력 토큰이 늘어요.'),
-    h('label', { class: 'check' },
-      h('input', { type: 'checkbox', checked: settings.autoRun, onchange: (e) => { settings.autoRun = e.target.checked; saveSettings(); } }),
-      h('span', null, '창을 열면 바로 검수 시작')),
-    h('label', { class: 'check' },
-      h('input', { type: 'checkbox', checked: settings.includeEnglish, onchange: (e) => { settings.includeEnglish = e.target.checked; saveSettings(); } }),
-      h('span', null, '영어 원문도 같이 보내기 (토큰 더 씀)')),
+    h('div', { class: 'checks' },
+      h('label', { class: 'check' },
+        h('input', { type: 'checkbox', checked: settings.autoRun, onchange: (e) => { settings.autoRun = e.target.checked; saveSettings(); } }),
+        '창을 열면 바로 검수 시작'),
+      h('label', { class: 'check' },
+        h('input', { type: 'checkbox', checked: settings.includeEnglish, onchange: (e) => { settings.includeEnglish = e.target.checked; saveSettings(); } }),
+        '영어 원문도 같이 보내기 (토큰 더 씀)')),
     field('추가 지시 / 용어집',
       h('textarea', {
-        value: settings.notes, rows: 4, placeholder: '예) 준범은 도엽에게 항상 반말. "Lena Lions"는 "레나 라이온즈".',
+        value: settings.notes, rows: 4, placeholder: '예) A는 B에게 항상 반말. "Lena Lions"는 "레나 라이온즈".',
         onchange: (e) => { settings.notes = e.target.value; saveSettings(); },
       })),
     field('유저 입력 추출 정규식 (선택)',
@@ -584,64 +602,71 @@ function viewSettings() {
         type: 'text', value: settings.userRegex, placeholder: '예) <KO>([\\s\\S]*?)</KO>',
         onchange: (e) => { settings.userRegex = e.target.value; saveSettings(); },
       }),
-      '유저 메시지에 한글 원문과 영어 번역이 같이 저장돼 있을 때, 한글 부분만 뽑는 정규식. 괄호 그룹이 있으면 그 안만 써요.'));
+      '유저 메시지에 한글 원문과 영어 번역이 같이 저장돼 있을 때 한글만 뽑는 정규식. 괄호 그룹이 있으면 그 안만 써요.'),
+    h('div', { class: 'viewActions' },
+      h('button', { class: 'primary', onclick: () => { if (st.msgIdx < 0) return closePanel(); st.showSettings = false; render(); } },
+        st.msgIdx < 0 ? '닫기' : '돌아가기')),
+    h('div', { class: 'status' }, '설정은 바꾸는 즉시 저장됩니다.'));
+}
+
+function viewResults(plan) {
+  let title = '번역문', count = '', list;
+  const whole = (text) => h('div', { class: 'match' },
+    h('span', { class: 'meta' }, '#' + (st.msgIdx + 1) + ' - 캐릭터'),
+    h('span', { class: 'snippet' }, text));
+  if (st.msgIdx < 0) {
+    list = h('div', { class: 'empty' }, '채팅 화면에서 열면 여기에 번역문이 표시됩니다.');
+  } else if (st.phase === 'loading') {
+    list = [whole(cleanForModel(st.region.text)), h('div', { class: 'empty' }, '대조하는 중입니다...')];
+  } else if (st.phase === 'review' && st.showPreview) {
+    title = '전체 미리보기';
+    count = plan.count + '곳 수정';
+    list = whole(plan.segs.map(s => s.t === 'same' ? s.text : h(s.t, null, s.text)));
+  } else if (st.phase === 'review') {
+    title = '수정 제안';
+    count = st.edits.length + '개 제안 / ' + plan.count + '곳 적용 예정';
+    list = st.edits.length
+      ? st.edits.map(editCard)
+      : h('div', { class: 'empty' }, '유저 입력과 어긋난 부분을 찾지 못했습니다.');
+  } else if (st.phase === 'done' && st.undo) {
+    title = '적용 결과';
+    list = whole(cleanForModel(locateRegion(st.undo.after).text));
+  } else {
+    list = whole(cleanForModel(st.region.text) || '(번역문 없음)');
+  }
+  return h('section', { class: 'results' },
+    h('div', { class: 'resultHead' }, h('h2', null, title), h('span', { id: 'matchCount' }, count)),
+    h('div', { id: 'matchList' }, list));
 }
 
 function render() {
   const pos = st.charMsgs.indexOf(st.msgIdx);
-  const hasMsg = st.msgIdx >= 0;
+  const busy = st.phase === 'loading';
   const plan = st.phase === 'review' ? buildPlan(st.region.text, st.edits) : null;
+  const dark = settings.theme === 'dark';
 
-  const body = h('div', { class: 'body' });
-  if (st.showSettings) {
-    body.appendChild(viewSettings());
-  } else {
-    if (hasMsg) body.appendChild(viewUser());
-    if (st.message) body.appendChild(h('div', { class: 'note' + (st.phase === 'error' ? ' err' : '') }, st.message));
-    if (st.phase === 'loading') {
-      body.appendChild(h('div', { class: 'row', style: 'padding:16px 4px' },
-        h('div', { class: 'spin' }), h('span', null, '유저 입력과 대조하는 중…')));
-    }
-    if (st.phase === 'idle' && hasMsg) {
-      body.appendChild(h('div', { class: 'preview' }, cleanForModel(st.region.text) || '(번역문 없음)'));
-    }
-    if (st.phase === 'review') body.appendChild(viewEdits());
-  }
-
-  const foot = h('div', { class: 'foot' });
-  if (st.showSettings) {
-    foot.appendChild(h('div', { class: 'grow' }, '설정은 바꾸는 즉시 저장돼요.'));
-    foot.appendChild(h('button', { class: 'primary', onclick: () => { if (st.msgIdx < 0) return closePanel(); st.showSettings = false; render(); } }, st.msgIdx < 0 ? '닫기' : '돌아가기'));
-  } else {
-    foot.appendChild(h('div', { class: 'grow' },
-      plan ? (plan.count > 0 ? plan.count + '곳이 바뀝니다' : '적용할 수정이 없어요') : ''));
-    if (st.phase === 'done' && st.undo) foot.appendChild(h('button', { onclick: undoApply }, '되돌리기'));
-    if (hasMsg && st.phase !== 'loading' && st.phase !== 'done') {
-      foot.appendChild(h('button', { onclick: runCheck }, st.phase === 'idle' ? '검수 시작' : '다시 검수'));
-    }
-    if (st.phase === 'review') {
-      foot.appendChild(h('button', { class: 'primary', disabled: !plan || plan.count === 0, onclick: applyEdits }, '선택한 수정 적용'));
-    }
-    foot.appendChild(h('button', { onclick: closePanel }, st.phase === 'done' ? '닫기' : '취소'));
-  }
-
-  const card = h('div', { class: 'card', onclick: (e) => e.stopPropagation() },
-    h('div', { class: 'head' },
-      h('div', { class: 'title' }, st.showSettings ? '🔎 대조 검수 설정' : '🔎 입출력 대조 검수'),
-      !st.showSettings && hasMsg ? [
-        h('button', { class: 'icon', title: '이전 AI 메시지', disabled: pos <= 0 || st.phase === 'loading', onclick: () => moveMessage(-1) }, '◀'),
-        h('span', { class: 'muted' }, '#' + (st.msgIdx + 1)),
-        h('button', { class: 'icon', title: '다음 AI 메시지', disabled: pos >= st.charMsgs.length - 1 || st.phase === 'loading', onclick: () => moveMessage(1) }, '▶'),
+  const header = h('header', null,
+    h('h1', null, st.showSettings ? '대조 검수 설정' : '입출력 대조 검수'),
+    h('div', { class: 'headerActions' },
+      !st.showSettings && st.msgIdx >= 0 ? [
+        h('button', { class: 'headBtn', title: '이전 캐릭터 메시지', disabled: pos <= 0 || busy, onclick: () => moveMessage(-1) }, '‹'),
+        h('span', { class: 'msgNo' }, '#' + (st.msgIdx + 1)),
+        h('button', { class: 'headBtn', title: '다음 캐릭터 메시지', disabled: pos >= st.charMsgs.length - 1 || busy, onclick: () => moveMessage(1) }, '›'),
       ] : null,
-      h('button', { class: 'icon', title: '설정', onclick: () => { st.showSettings = !st.showSettings; render(); } }, '⚙'),
-      h('button', { class: 'icon', title: '닫기', onclick: closePanel }, '✕')),
-    body, foot);
+      h('button', { class: 'headBtn', title: '설정', onclick: () => { st.showSettings = !st.showSettings; render(); } }, '⚙️'),
+      h('button', {
+        class: 'headBtn', title: dark ? '라이트 모드로 변경' : '다크 모드로 변경',
+        onclick: () => { settings.theme = dark ? 'light' : 'dark'; saveSettings(); render(); },
+      }, dark ? '☀️' : '🌙'),
+      h('button', { class: 'headBtn', title: '닫기', onclick: closePanel }, 'x')));
 
-  const scroll = document.querySelector('.body');
-  const top = scroll ? scroll.scrollTop : 0;
-  document.body.replaceChildren(h('style', null, css()), h('div', { class: 'back', onclick: closePanel }, card));
-  const now = document.querySelector('.body');
-  if (now) now.scrollTop = top;
+  const keep = ['.panel', '.results'].map(q => { const el = document.querySelector(q); return el ? el.scrollTop : 0; });
+  document.body.dataset.theme = dark ? 'dark' : 'light';
+  document.body.replaceChildren(
+    h('style', null, CSS),
+    h('div', { class: 'app' }, header,
+      h('main', null, st.showSettings ? viewSettingsPanel() : viewPanel(plan), viewResults(plan))));
+  ['.panel', '.results'].forEach((q, i) => { const el = document.querySelector(q); if (el) el.scrollTop = keep[i]; });
 }
 
 // ============================================================
@@ -656,25 +681,16 @@ try {
     console.log('[대조검수] 설정 불러오기 실패: ' + e.message);
   }
 
-  const refreshTheme = async () => {
-    try {
-      const cs = await Risuai.getColorScheme();
-      if (cs && cs.scheme) theme = { ...theme, ...cs.scheme };
-    } catch { /* 기본 색 유지 */ }
-  };
-
   await Risuai.registerButton({
     name: '입출력 대조 검수',
     icon: '🔎',
     iconType: 'html',
     location: 'chat',
   }, async () => {
-    await refreshTheme();
     await openPanel();
   });
 
   await Risuai.registerSetting('입출력 대조 검수', async () => {
-    await refreshTheme();
     st.showSettings = true;
     render();
     await Risuai.showContainer('fullscreen');
