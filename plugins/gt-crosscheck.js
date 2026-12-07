@@ -1,7 +1,7 @@
 //@name gt_crosscheck
 //@display-name 🔎 입출력 대조 검수
 //@api 3.0
-//@version 1.7.0
+//@version 1.7.1
 
 // ============================================================
 //  입출력 대조 검수 (GigaTrans 호환)
@@ -253,13 +253,27 @@ function pairQuotes(koText, enText) {
       ei.forEach((e, x) => { link[e] = ki[x]; });
       continue;
     }
-    // 개수가 다르면 문단끼리 맞춰 보고, 문단 안에서 개수가 같은 곳만 짝짓는다
-    if (kp.length !== ep.length) continue;
-    kp.forEach((p, n) => {
-      const kin = ki.filter(i => ko[i].s >= p.s && ko[i].s < p.e);
-      const ein = ei.filter(i => en[i].s >= ep[n].s && en[i].s < ep[n].e);
-      if (kin.length === ein.length) ein.forEach((e, x) => { link[e] = kin[x]; });
-    });
+    // 개수가 다르면 문단끼리 맞춰 보고, 문단 안에서 개수가 같은 곳만 짝짓는다.
+    // 문단 수도 다르면(영어 원문에 초안이 한 번 더 들어간 경우 등) 짧은 쪽을 긴 쪽 위에서 밀어 보며
+    // 문단별 개수가 가장 잘 맞는 자리를 고른다. 같은 점수면 뒤쪽(최종본)을 쓴다.
+    const inPara = (list, idx, p) => idx.filter(i => list[i].s >= p.s && list[i].s < p.e);
+    const kc = kp.map(p => inPara(ko, ki, p)), ec = ep.map(p => inPara(en, ei, p));
+    const n = Math.min(kp.length, ep.length), slack = Math.abs(kp.length - ep.length);
+    if (n === 0) continue;
+    let bestOff = -1, bestScore = -1;
+    for (let off = 0; off <= slack; off++) {
+      let score = 0;
+      for (let x = 0; x < n; x++) {
+        const a = kc[kp.length > ep.length ? x + off : x], b = ec[ep.length > kp.length ? x + off : x];
+        if (a.length === b.length) score++;
+      }
+      if (score >= bestScore) { bestScore = score; bestOff = off; }
+    }
+    if (slack > 0 && bestScore < n * 0.8) continue;
+    for (let x = 0; x < n; x++) {
+      const a = kc[kp.length > ep.length ? x + bestOff : x], b = ec[ep.length > kp.length ? x + bestOff : x];
+      if (a.length === b.length) b.forEach((e, y) => { link[e] = a[y]; });
+    }
   }
   return { ko, en, link };
 }
@@ -322,14 +336,17 @@ function quoteEdits(messages, msgIdx, regionText, english) {
     const target = normEn(up.en);
     if (!target) { stats.noEcho++; continue; }
     // 1) AI 원문에서 같은 영어 대사 찾기
-    let j = enNorm.findIndex((n, i) => !usedEn.has(i) && cp.en[i].kind === up.kind && n === target);
+    // 같은 영어가 여러 번 나오면(초안 + 최종본) 한글 위치를 아는 쪽을 먼저 고른다
+    const exact = (linked) => enNorm.findIndex((n, i) => !usedEn.has(i) && cp.en[i].kind === up.kind && n === target && (!linked || cp.link[i] >= 0));
+    let j = exact(true);
+    if (j < 0) j = exact(false);
     let score = 1;
     if (j < 0 && target.length >= 12) {
       score = 0;
       enNorm.forEach((n, i) => {
         if (usedEn.has(i) || cp.en[i].kind !== up.kind) return;
         const sc = similarity(n, target);
-        if (sc > score) { score = sc; j = i; }
+        if (sc > score || (sc === score && sc > 0 && cp.link[i] >= 0 && cp.link[j] < 0)) { score = sc; j = i; }
       });
       if (score < 0.85) j = -1;
     }
