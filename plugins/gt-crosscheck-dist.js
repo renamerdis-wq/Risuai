@@ -1,7 +1,7 @@
 //@name gt_crosscheck
 //@display-name 🔎 입출력 대조 검수
 //@api 3.0
-//@version 1.7.3
+//@version 1.8.0
 
 // ============================================================
 //  입출력 대조 검수 (GigaTrans 호환)
@@ -353,7 +353,7 @@ function quoteEdits(messages, msgIdx, regionText, english) {
   stats.total = userPairs.length;
   if (!english || userPairs.length === 0) {
     stats.noEnglish = !english || seen === 0 || userPairs.length === 0;
-    return { edits: [], stats, users };
+    return { edits: [], stats, users, cands: [] };
   }
 
   const cp = pairQuotes(maskBlocks(regionText), english);
@@ -392,25 +392,39 @@ function quoteEdits(messages, msgIdx, regionText, english) {
       });
       if (k >= 0) usedKo.add(k);
     }
-    if (k < 0) { stats.unplaced++; continue; }
+    const kindName = up.kind === 'sms' ? '유저 문자' : '유저 대사';
+    const pick = { ko: up.ko, open: up.open, close: up.close, kind: up.kind };
+    const uFind = users[up.idx].slice(up.s, up.e);
+    if (k < 0) {
+      // 자리를 못 찾은 것도 카드로 남겨서, 출력의 대사 목록에서 직접 고를 수 있게 한다
+      stats.unplaced++;
+      edits.push({
+        src: 'quote', range: null, find: '', replace: up.ko, reason: kindName, en: up.en, on: false, count: 0,
+        dir: 'out', u: { idx: up.idx, s: up.s, e: up.e, find: uFind, replace: uFind }, pick, need: true,
+      });
+      continue;
+    }
     const q = cp.ko[k];
     if (q.inner === up.ko) { stats.same++; continue; }
     stats.diff++;
-    const notes = [up.kind === 'sms' ? '유저 문자' : '유저 대사'];
+    const notes = [kindName];
     if (normKo(q.inner) === normKo(up.ko)) notes.push('문장부호만 다름');
     if (score < 1) notes.push('영어 ' + Math.round(score * 100) + '% 유사');
-    if (cp.loose.has(j)) notes.push('위치 추정 · 확인 필요');
     edits.push({
       src: 'quote', range: { s: q.s, e: q.e },
       find: regionText.slice(q.s, q.e), replace: q.open + up.ko + q.close,
       reason: notes.join(' · '), en: up.en, on: true, count: 1,
       // 반대 방향(유저 입력을 출력 번역으로)에 쓰는 유저 메시지 쪽 위치
       dir: 'out',
-      u: { idx: up.idx, s: up.s, e: up.e, find: users[up.idx].slice(up.s, up.e), replace: up.open + q.inner + up.close },
+      u: { idx: up.idx, s: up.s, e: up.e, find: uFind, replace: up.open + q.inner + up.close },
+      pick, est: cp.loose.has(j),
     });
   }
-  edits.sort((a, b) => a.range.s - b.range.s);
-  return { edits, stats, users };
+  const at = (ed) => (ed.range ? ed.range.s : Infinity);
+  edits.sort((a, b) => at(a) - at(b));
+  // 손으로 자리를 고를 때 쓰는 출력 쪽 대사·문자 목록
+  const cands = cp.ko.map(q => ({ s: q.s, e: q.e, inner: q.inner, open: q.open, close: q.close, kind: q.kind }));
+  return { edits, stats, users, cands };
 }
 
 // 메시지의 장 제목: 첫 마크다운/HTML 제목 줄. "제N장 / Chapter N / N화" 꼴을 우선하고 없으면 첫 문장 앞부분.
@@ -442,7 +456,7 @@ function quoteSummary() {
   if (q.noEnglish) return '따옴표 대조를 건너뛰었습니다. 유저 메시지나 이 메시지에 <GigaTrans> 영어 원문(또는 따옴표 대사)이 없습니다. 필요하면 AI 검수를 쓰세요.';
   const parts = ['유저 대사·문자 ' + q.total + '개 대조: 다르게 번역됨 ' + q.diff + '개, 일치 ' + q.same + '개'];
   if (q.noEcho) parts.push('출력에 안 나옴 ' + q.noEcho + '개');
-  if (q.unplaced) parts.push('위치 못 찾음 ' + q.unplaced + '개');
+  if (q.unplaced) parts.push('위치 못 찾음 ' + q.unplaced + '개(카드에서 자리를 직접 고를 수 있어요)');
   return parts.join(', ') + '.';
 }
 
@@ -553,6 +567,7 @@ function selectMessage(messages, msgIdx) {
   st.edits = q.edits;
   st.quote = q.stats;
   st.users = q.users;
+  st.cands = q.cands;
   if (st.msgInfo[msgIdx]) st.msgInfo[msgIdx].diff = q.edits.length;
   st.undo = null;
   st.showPreview = false;
@@ -977,24 +992,56 @@ function recount(ed) {
   if (ed.count === 0) ed.on = false;
 }
 
+// 수정 제안을 출력의 n번째 대사·문자 자리에 손으로 맞춘다
+function placeEdit(ed, n) {
+  const q = st.cands[n];
+  if (!q || !ed.pick) return;
+  ed.range = { s: q.s, e: q.e };
+  ed.find = st.region.text.slice(q.s, q.e);
+  ed.replace = q.open + ed.pick.ko + q.close;
+  ed.u.replace = ed.pick.open + q.inner + ed.pick.close;
+  ed.need = false; ed.est = false; ed.picking = false; ed.placed = true;
+  ed.dir = 'out';
+  recount(ed);
+  ed.on = ed.count > 0 && ed.find !== ed.replace;
+}
+
+function placePicker(ed) {
+  const short = (t) => (t.length > 34 ? t.slice(0, 34) + '…' : t);
+  const cur = ed.range ? st.cands.findIndex(q => q.s === ed.range.s && q.e === ed.range.e) : -1;
+  let n = 0;
+  const opts = [h('option', { value: '-1', selected: cur < 0 }, '출력에서 이 대사의 자리 고르기…')];
+  st.cands.forEach((q, i) => {
+    if (q.kind !== ed.pick.kind) return;
+    n++;
+    opts.push(h('option', { value: String(i), selected: i === cur }, n + '번째 · ' + short(q.inner)));
+  });
+  return h('div', { class: 'editRow' },
+    h('span', null, '자리'),
+    h('select', { onchange: (e) => { const v = Number(e.target.value); if (v >= 0) { placeEdit(ed, v); render(); } } }, opts));
+}
+
 function editCard(ed, i) {
-  const status = ed.count === 0
+  const tag = ed.need ? ' · 위치 못 찾음' : ed.est ? ' · 위치 추정 · 확인 필요' : ed.placed ? ' · 자리 직접 지정' : '';
+  const status = ed.need ? '자리를 골라 주세요' : ed.count === 0
     ? (ed.find ? '출력에서 못 찾음' : '찾을 말을 입력하세요')
     : (ed.count > 1 ? ed.count + '곳 모두 바뀜' : '1곳');
-  return h('div', { class: 'match' + (ed.on ? ' active' : ' off') },
+  return h('div', { class: 'match' + (ed.on ? ' active' : ed.need ? '' : ' off') },
     h('div', { class: 'metaRow' },
       h('label', { class: 'check' },
         h('input', {
           type: 'checkbox', checked: ed.on, disabled: ed.count === 0,
           onchange: (e) => { ed.on = e.target.checked; render(); },
         }),
-        '#' + (i + 1) + ' - ' + (ed.reason || '수정') + ' · ' + status),
-      ed.u ? h('button', {
+        '#' + (i + 1) + ' - ' + (ed.reason || '수정') + tag + ' · ' + status),
+      ed.pick && !ed.need && !ed.est && !ed.picking ? h('button', { title: '출력의 다른 대사 자리로 옮기기', onclick: () => { ed.picking = true; render(); } }, '자리 바꾸기') : null,
+      ed.u && !ed.need ? h('button', {
         title: '고칠 쪽 바꾸기: 출력 번역 ↔ 내 입력',
         onclick: () => { ed.dir = ed.dir === 'in' ? 'out' : 'in'; render(); },
       }, ed.dir === 'in' ? '⇄ 내 입력을 고침' : '⇄ 출력을 고침') : null,
       ed.manual ? h('button', { title: '삭제', onclick: () => { st.edits.splice(i, 1); render(); } }, 'x') : null),
-    snippet(ed),
+    ed.need ? h('span', { class: 'snippet' }, '내 대사: ', h('ins', null, ed.pick.open + ed.pick.ko + ed.pick.close)) : snippet(ed),
+    ed.pick && (ed.need || ed.est || ed.picking) ? placePicker(ed) : null,
     ed.dir === 'in' ? h('p', { class: 'hint' }, '유저 메시지 #' + (ed.u.idx + 1) + '의 대사를 출력 번역에 맞춥니다. 영어 원문은 그대로 둡니다.') : null,
     ed.en ? h('p', { class: 'hint' }, '영어: ' + ed.en) : null,
     ed.manual ? h('div', { class: 'editRow' },
@@ -1003,7 +1050,7 @@ function editCard(ed, i) {
         type: 'text', value: ed.find, placeholder: '찾을 단어',
         onchange: (e) => { ed.find = e.target.value; recount(ed); ed.on = ed.count > 0; render(); },
       })) : null,
-    h('div', { class: 'editRow' },
+    ed.need ? null : h('div', { class: 'editRow' },
       h('span', null, '바꾸기'),
       h('input', {
         type: 'text', value: ed.dir === 'in' ? ed.u.replace : ed.replace, placeholder: '바꿀 단어',
