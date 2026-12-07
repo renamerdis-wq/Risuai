@@ -668,9 +668,9 @@ const CSS = `
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text); }
-.app { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); }
 header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border-bottom: var(--head-border); background: var(--head); }
-h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+h1 { flex: 1; min-width: 0; margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .headerActions { display: flex; align-items: center; gap: 8px; flex: none; }
 .headBtn { width: 36px; height: 36px; padding: 0; font-size: 16px; line-height: 1; }
 .themeBtn { height: 36px; border-style: dashed; font-size: 12px; white-space: nowrap; }
@@ -715,11 +715,16 @@ ins { padding: 0 2px; border-radius: 3px; background: var(--ins); color: inherit
 .empty { padding: 20px; border: 1px dashed var(--border2); border-radius: var(--radius); color: var(--text2); text-align: center; background: var(--card); }
 @media (max-width: 760px) {
   .app { height: auto; min-height: 100%; }
-  main { grid-template-columns: 1fr; }
+  main { grid-template-columns: minmax(0, 1fr); }
   .panel { border-right: 0; border-bottom: 1px solid var(--border); overflow: visible; }
   .results { overflow: visible; }
-  header { padding: 12px 14px; gap: 8px; }
-  .headerActions { gap: 5px; }
+  header { padding: 10px 12px; gap: 8px; }
+  h1 { font-size: 16px; }
+  .headerActions { gap: 4px; }
+  .headBtn { width: 32px; height: 32px; min-height: 32px; }
+  .themeBtn { height: 32px; min-height: 32px; padding: 0 8px; }
+  .themeBtn .lbl { display: none; }
+  .msgNo { min-width: 28px; }
 }
 `;
 
@@ -899,7 +904,7 @@ function render() {
           saveSettings();
           render();
         },
-      }, '🎨 ' + THEMES[settings.theme].label),
+      }, '🎨', h('span', { class: 'lbl' }, ' ' + THEMES[settings.theme].label)),
       h('button', { class: 'headBtn', title: '닫기', onclick: closePanel }, 'x')));
 
   const keep = ['.panel', '.results'].map(q => { const el = document.querySelector(q); return el ? el.scrollTop : 0; });
