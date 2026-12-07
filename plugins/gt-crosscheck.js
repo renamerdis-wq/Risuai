@@ -1,7 +1,7 @@
 //@name gt_crosscheck
 //@display-name 🔎 입출력 대조 검수
 //@api 3.0
-//@version 1.5.0
+//@version 1.6.0
 
 // ============================================================
 //  입출력 대조 검수 (GigaTrans 호환)
@@ -9,7 +9,8 @@
 //  번역된 출력(한글)을 유저가 실제로 쓴 한글 입력과 대조해서
 //  어긋난 부분을 "찾기 → 바꾸기" 목록으로 보여 주고, 확인한 것만 적용한다.
 //
-//  1) 따옴표 대조 (기본, 모델 호출 없음)
+//  1) 따옴표·문자 대조 (기본, 모델 호출 없음)
+//     "대사"뿐 아니라 문자 줄(• message from 이름: …, >> …, << …)의 본문도 같은 방식으로 본다.
 //     유저 메시지의  한글 "대사" ↔ <GigaTrans> 안의 영어 "대사" 를 짝짓고,
 //     AI 원문(영어)에서 같은 영어 대사를 찾아 그 자리의 한글 번역을
 //     유저가 쓴 원래 대사로 되돌리자고 제안한다.
@@ -188,14 +189,39 @@ function maskBlocks(text) {
   return t.replace(/<[^<>\n]*>/g, blank);
 }
 
+// 대조 단위: "따옴표 대사"와 문자(SMS) 줄의 본문.
+//   • message from 이름: 본문 [시각]   /   • message sent by 이름: 본문 [시각]
+//   • 이름가 보낸 메시지: 본문 [시각]
+//   >> [이름]: 본문   /   >> 본문   /   << [이름]: 본문   /   << 본문
+// 문자 줄은 본문만 잡는다. 모델이 뒤에 붙인 시각(오전 5:18)은 건드리지 않는다.
+const SMS_TIME = '(?:[ \\t]+(?:(?:오[전후]|AM|PM)?[ \\t]*\\d{1,2}:\\d{2}|\\d{1,2}:\\d{2}[ \\t]*(?:오[전후]|AM|PM)?))?';
+const SMS_PATTERNS = [
+  '^([ \\t]*•[ \\t]*message[ \\t]+(?:from|sent by)[ \\t]+[^:\\n]+:[ \\t]*)(\\S.*?)' + SMS_TIME + '[ \\t]*$',
+  '^([ \\t]*•[^\\n:]*?[가이][ \\t]*보낸 메시지:[ \\t]*)(\\S.*?)' + SMS_TIME + '[ \\t]*$',
+  '^([ \\t]*(?:>>|<<)[ \\t]+(?:\\[[^\\]\\n]*\\]:[ \\t]*)?)(\\S.*?)[ \\t]*$',
+];
+
 function getQuotes(text) {
+  const sms = [], lines = [];
+  for (const src of SMS_PATTERNS) {
+    const re = new RegExp(src, 'gim');
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      const s = m.index + m[1].length;
+      if (lines.some(l => m.index < l.e && m.index + m[0].length > l.s)) continue;
+      lines.push({ s: m.index, e: m.index + m[0].length });
+      sms.push({ s, e: s + m[2].length, open: '', close: '', inner: m[2], kind: 'sms' });
+    }
+  }
   const out = [];
   const re = /(["“])([^"“”\n]+)(["”])/g;
   let m;
   while ((m = re.exec(text)) !== null) {
-    out.push({ s: m.index, e: m.index + m[0].length, open: m[1], close: m[3], inner: m[2] });
+    // 문자 줄 안의 따옴표는 문자 본문에 포함되므로 따로 잡지 않는다
+    if (lines.some(l => m.index >= l.s && m.index < l.e)) continue;
+    out.push({ s: m.index, e: m.index + m[0].length, open: m[1], close: m[3], inner: m[2], kind: 'quote' });
   }
-  return out;
+  return out.concat(sms).sort((a, b) => a.s - b.s);
 }
 
 function paragraphsOf(text) {
@@ -210,21 +236,25 @@ function paragraphsOf(text) {
   return out;
 }
 
-// 한글 쪽 따옴표와 영어 쪽 따옴표를 순서로 짝짓는다. link[영어 번호] = 한글 번호 (못 지으면 -1)
+// 한글 쪽과 영어 쪽 단위를 순서로 짝짓는다. link[영어 번호] = 한글 번호 (못 지으면 -1)
+// 따옴표는 따옴표끼리, 문자는 문자끼리 따로 센다.
 function pairQuotes(koText, enText) {
   const ko = getQuotes(koText), en = getQuotes(enText);
   const link = en.map(() => -1);
-  if (ko.length === en.length) {
-    en.forEach((_, i) => { link[i] = i; });
-    return { ko, en, link };
-  }
-  // 개수가 다르면 문단끼리 맞춰 보고, 문단 안에서 개수가 같은 곳만 짝짓는다
   const kp = paragraphsOf(koText), ep = paragraphsOf(enText);
-  if (kp.length === ep.length) {
-    const inPara = (list, p) => list.map((q, i) => (q.s >= p.s && q.s < p.e ? i : -1)).filter(i => i >= 0);
+  for (const kind of ['quote', 'sms']) {
+    const pick = (list) => list.map((q, i) => (q.kind === kind ? i : -1)).filter(i => i >= 0);
+    const ki = pick(ko), ei = pick(en);
+    if (ki.length === ei.length) {
+      ei.forEach((e, x) => { link[e] = ki[x]; });
+      continue;
+    }
+    // 개수가 다르면 문단끼리 맞춰 보고, 문단 안에서 개수가 같은 곳만 짝짓는다
+    if (kp.length !== ep.length) continue;
     kp.forEach((p, n) => {
-      const ki = inPara(ko, p), ei = inPara(en, ep[n]);
-      if (ki.length === ei.length) ei.forEach((e, x) => { link[e] = ki[x]; });
+      const kin = ki.filter(i => ko[i].s >= p.s && ko[i].s < p.e);
+      const ein = ei.filter(i => en[i].s >= ep[n].s && en[i].s < ep[n].e);
+      if (kin.length === ein.length) ein.forEach((e, x) => { link[e] = kin[x]; });
     });
   }
   return { ko, en, link };
@@ -268,7 +298,7 @@ function quoteEdits(messages, msgIdx, regionText, english) {
     p.link.forEach((k, e) => {
       if (k < 0) return;
       const q = p.ko[k];
-      pairs.push({ ko: q.inner, en: p.en[e].inner, idx: i, s: r.start + q.s, e: r.start + q.e, open: q.open, close: q.close });
+      pairs.push({ ko: q.inner, en: p.en[e].inner, kind: q.kind, idx: i, s: r.start + q.s, e: r.start + q.e, open: q.open, close: q.close });
     });
     userPairs.unshift(...pairs);
   }
@@ -286,12 +316,12 @@ function quoteEdits(messages, msgIdx, regionText, english) {
     const target = normEn(up.en);
     if (!target) { stats.noEcho++; continue; }
     // 1) AI 원문에서 같은 영어 대사 찾기
-    let j = enNorm.findIndex((n, i) => !usedEn.has(i) && n === target);
+    let j = enNorm.findIndex((n, i) => !usedEn.has(i) && cp.en[i].kind === up.kind && n === target);
     let score = 1;
     if (j < 0 && target.length >= 12) {
       score = 0;
       enNorm.forEach((n, i) => {
-        if (usedEn.has(i)) return;
+        if (usedEn.has(i) || cp.en[i].kind !== up.kind) return;
         const sc = similarity(n, target);
         if (sc > score) { score = sc; j = i; }
       });
@@ -305,7 +335,7 @@ function quoteEdits(messages, msgIdx, regionText, english) {
       let best = 0.4;
       const want = normKo(up.ko);
       cp.ko.forEach((q, i) => {
-        if (usedKo.has(i)) return;
+        if (usedKo.has(i) || q.kind !== up.kind) return;
         const sc = similarity(normKo(q.inner), want);
         if (sc >= best) { best = sc; k = i; }
       });
@@ -315,7 +345,7 @@ function quoteEdits(messages, msgIdx, regionText, english) {
     const q = cp.ko[k];
     if (q.inner === up.ko) { stats.same++; continue; }
     stats.diff++;
-    const notes = ['유저 대사'];
+    const notes = [up.kind === 'sms' ? '유저 문자' : '유저 대사'];
     if (normKo(q.inner) === normKo(up.ko)) notes.push('문장부호만 다름');
     if (score < 1) notes.push('영어 ' + Math.round(score * 100) + '% 유사');
     edits.push({
@@ -358,7 +388,7 @@ function quoteSummary() {
   const q = st.quote;
   if (!q) return '';
   if (q.noEnglish) return '따옴표 대조를 건너뛰었습니다. 유저 메시지나 이 메시지에 <GigaTrans> 영어 원문(또는 따옴표 대사)이 없습니다. 필요하면 AI 검수를 쓰세요.';
-  const parts = ['유저 대사 ' + q.total + '개 대조: 다르게 번역됨 ' + q.diff + '개, 일치 ' + q.same + '개'];
+  const parts = ['유저 대사·문자 ' + q.total + '개 대조: 다르게 번역됨 ' + q.diff + '개, 일치 ' + q.same + '개'];
   if (q.noEcho) parts.push('출력에 안 나옴 ' + q.noEcho + '개');
   if (q.unplaced) parts.push('위치 못 찾음 ' + q.unplaced + '개');
   return parts.join(', ') + '.';
@@ -862,7 +892,7 @@ function editCard(ed, i) {
       ed.manual ? h('button', { title: '삭제', onclick: () => { st.edits.splice(i, 1); render(); } }, 'x') : null),
     snippet(ed),
     ed.dir === 'in' ? h('p', { class: 'hint' }, '유저 메시지 #' + (ed.u.idx + 1) + '의 한글 대사를 출력 번역에 맞춥니다. 영어 원문은 그대로 둡니다.') : null,
-    ed.en ? h('p', { class: 'hint' }, '영어: "' + ed.en + '"') : null,
+    ed.en ? h('p', { class: 'hint' }, '영어: ' + ed.en) : null,
     ed.manual ? h('div', { class: 'editRow' },
       h('span', null, '찾기'),
       h('input', {
@@ -1012,7 +1042,7 @@ function render() {
 
   const label = (idx) => {
     const info = st.msgInfo[idx] || {};
-    return '#' + (idx + 1) + (info.title ? '  ' + info.title : '') + (info.diff ? '  · 다른 대사 ' + info.diff : '');
+    return '#' + (idx + 1) + (info.title ? '  ' + info.title : '') + (info.diff ? '  · 다른 곳 ' + info.diff : '');
   };
   const nav = !st.showSettings && st.msgIdx >= 0 ? h('nav', null,
     h('button', { class: 'navBtn', title: '이전 캐릭터 메시지', disabled: pos <= 0 || busy, onclick: () => moveMessage(-1) }, '‹'),
