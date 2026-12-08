@@ -1,7 +1,7 @@
 //@name gt_crosscheck
 //@display-name 🔎 입출력 대조 검수
 //@api 3.0
-//@version 1.9.0
+//@version 1.9.1
 
 // ============================================================
 //  입출력 대조 검수 (GigaTrans 호환)
@@ -36,7 +36,7 @@ const DEFAULTS = {
   includeEnglish: false,// 영어 원문도 같이 보내기 (토큰↑, 정확도↑)
   userRegex: '',        // 유저 메시지에서 한글 원문만 뽑는 정규식 (선택)
   notes: '',            // 추가 지시 / 용어집
-  theme: 'light',       // light | dark | pastel | pasteldark | mint
+  theme: 'light',       // light | dark | pastel | pasteldark | mint | midnight
 };
 
 const SYSTEM_PROMPT = `You are a consistency checker for translated roleplay/fiction text.
@@ -908,8 +908,56 @@ const THEMES = {
       '--btn2-glow': "0 4px 12px rgba(130,200,235,.35), inset 0 -2px 8px rgba(255,255,255,.45)",
     },
   },
+  midnight: {
+    label: '미드나잇 네이비',
+    vars: {
+      '--font': FONT_BASE,
+      '--radius': "10px",
+      '--grid': "none",
+      '--head-border': "0",
+      '--status-style': "solid",
+      '--radius-card': "12px",
+      '--bw': "1px",
+      '--scheme': "dark",
+      '--bg': "#0e1422",
+      '--head': "linear-gradient(90deg, #0b1020 0%, #1c2a4a 100%)",
+      '--panel': "#131b2d",
+      '--card': "#182238",
+      '--input': "#0b111d",
+      '--border': "#2a3754",
+      '--border2': "#3a4a6c",
+      '--text': "#e9ecf4",
+      '--text2': "#9eabc6",
+      '--btn': "#182238",
+      '--btn-text': "#e9ecf4",
+      '--accent': "linear-gradient(135deg, #d9bb7a 0%, #b8944c 100%)",
+      '--accent-border': "#c8a45c",
+      '--accent-text': "#1a1408",
+      '--accent-glow': "0 2px 10px rgba(200, 164, 92, .25)",
+      '--danger-border': "#a8626a",
+      '--danger-text': "#f2b3b8",
+      '--err-border': "#a8626a",
+      '--err-text': "#f2b3b8",
+      '--ok-border': "#5f9480",
+      '--ok-text': "#b5e3cf",
+      '--active-border': "#c8a45c",
+      '--ring': "0 0 0 2px rgba(200, 164, 92, .28)",
+      '--del': "#5a2630",
+      '--ins': "#1f4a3c",
+      '--head-text': "#e6cf9a",
+      '--head-shadow': "none",
+      '--hbtn': "rgba(230, 207, 154, .08)",
+      '--hbtn-border': "1px solid rgba(230, 207, 154, .40)",
+      '--hbtn-text': "#e6cf9a",
+      '--hbtn-glow': "none",
+      '--btn2': "#24345a",
+      '--btn2-text': "#e9ecf4",
+      '--btn2-border': "#3a4f80",
+      '--btn2-glow': "none",
+    },
+  },
 };
-const THEME_ORDER = ['light', 'dark', 'pastel', 'pasteldark', 'mint'];
+const THEME_ORDER = ['light', 'dark', 'pastel', 'pasteldark', 'mint', 'midnight'];
 
 function themeCss() {
   const t = THEMES[settings.theme] || THEMES.light;
