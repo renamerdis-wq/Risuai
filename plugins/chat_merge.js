@@ -1,7 +1,7 @@
 //@name chat_merge
 //@display-name 🧩 채팅 합치기
 //@api 3.0
-//@version 1.0.0
+//@version 1.1.0
 
 // ============================================================
 //  채팅 합치기
@@ -69,6 +69,39 @@ function sliceOf(slot) {
   const from = pickNumber(slot.from, 1, all.length);
   const to = pickNumber(slot.to, all.length, all.length);
   return { from, to, msgs: to >= from ? all.slice(from - 1, to) : [] };
+}
+
+// 메시지에서 화면에 보이는 글만 남긴다 (추론 블럭, 영어 원문, 태그 제외)
+function plainText(m) {
+  return String((m && m.data) || '')
+    .replace(/<(Thoughts|thinking|thought|analysis)>[\s\S]*?<\/\1>/g, ' ')
+    .replace(/<GigaTrans>[\s\S]*?(<\/GigaTrans>|$)/g, ' ')
+    .replace(/\[LBDATA START\][\s\S]*?\[LBDATA END\]/g, ' ')
+    .replace(/<[^<>\n]*>/g, ' ');
+}
+
+// 메시지를 알아볼 수 있는 짧은 이름: 장 제목이 있으면 그것, 없으면 첫 문장 앞부분
+function msgTitle(m) {
+  const text = plainText(m);
+  const heads = [];
+  const re = /(^|\n)[ \t]{0,3}#{1,6}[ \t]+(.+?)[ \t#]*(?=\n|$)/g;
+  let x;
+  while ((x = re.exec(text)) !== null) heads.push(x[2].replace(/[*_~`]/g, '').trim());
+  const chapter = heads.find(t => /^(chapter|ch\.?|episode|ep\.?)\s*\d+|^제?\s*\d+\s*(장|화)|^第/i.test(t));
+  if (chapter) return chapter.length > 34 ? chapter.slice(0, 34) + '…' : chapter;
+  const flat = text.replace(/(^|\n)[ \t]{0,3}#{1,6}[^\n]*/g, ' ').replace(/[*_~`]/g, '').replace(/\s+/g, ' ').trim();
+  if (!flat) return heads[0] || '(내용 없음)';
+  return flat.length > 26 ? flat.slice(0, 26) + '…' : flat;
+}
+
+const msgLabel = (m, n) => '#' + n + ' ' + (m.role === 'user' ? '사용자' : '캐릭터') + ' · ' + msgTitle(m);
+
+// 범위를 한 칸씩 움직인다. which: 'from' | 'to'
+function nudge(slot, which, delta) {
+  const cur = sliceOf(slot);
+  const total = slot.chat.message.length;
+  if (which === 'to') slot.to = String(Math.min(Math.max(cur.to + delta, cur.from), total));
+  else slot.from = String(Math.min(Math.max(cur.from + delta, 1), cur.to));
 }
 
 const sameMsg = (a, b) => a.role === b.role && (a.data || '') === (b.data || '');
@@ -597,7 +630,7 @@ const EXTRA_CSS = `
 .slot { margin-bottom: 14px; padding: 12px 14px; border: var(--bw) solid var(--border); border-radius: var(--radius-card); background: var(--card); }
 .slot h3 { margin: 0 0 8px; font-size: 13px; }
 .slot .row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
-.slot .range { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 8px; color: var(--text2); font-size: 12px; font-weight: 700; }
+.slot .range { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 8px; align-items: center; margin-top: 8px; color: var(--text2); font-size: 12px; font-weight: 700; }
 .fileBtn { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; margin: 0; padding: 0 12px; border: 1px solid var(--btn2-border); border-radius: var(--radius); background: var(--btn2); color: var(--btn2-text); box-shadow: var(--btn2-glow); font-size: 13px; font-weight: 650; cursor: pointer; white-space: nowrap; }
 .fileBtn input { display: none; }
 .swap { display: grid; margin: -4px 0 10px; }
@@ -607,6 +640,9 @@ const EXTRA_CSS = `
 .who { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px; background: var(--ins); font-size: 11px; font-weight: 700; }
 .who.b { background: var(--del); }
 .msgLine { margin: 6px 0; }
+.nudge { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; color: var(--text2); font-size: 12px; font-weight: 700; }
+.nudge button { min-height: 30px; padding: 0 10px; }
+.hint a { color: inherit; font-weight: 700; }
 ul.facts { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.7; }
 `;
 
@@ -630,11 +666,22 @@ function slotView(n) {
   }
   if (slot.chat) {
     kids.push(h('p', { class: 'hint' }, (slot.source === 'file' ? '파일 ' + slot.fileName + ' · ' : '') + '"' + slot.label + '" · 메시지 ' + total + '개'));
-    kids.push(h('div', { class: 'range' },
-      h('span', null, '쓸 범위'),
-      h('input', { type: 'text', inputmode: 'numeric', value: slot.from, placeholder: '1', onchange: (e) => { slot.from = e.target.value; render(); } }),
-      h('span', null, '~'),
-      h('input', { type: 'text', inputmode: 'numeric', value: slot.to, placeholder: String(total), onchange: (e) => { slot.to = e.target.value; render(); } })));
+    const cur = sliceOf(slot);
+    const pick = (which, value) => h('select', {
+      title: which === 'from' ? '여기부터 쓰기' : '여기까지 쓰기',
+      onchange: (e) => {
+        const v = Number(e.target.value);
+        if (which === 'from') { slot.from = String(v); if (v > cur.to) slot.to = String(v); }
+        else { slot.to = String(v); if (v < cur.from) slot.from = String(v); }
+        render();
+      },
+    }, slot.chat.message.map((m, i) => h('option', { value: String(i + 1), selected: i + 1 === value }, msgLabel(m, i + 1))));
+    kids.push(h('div', { class: 'range' }, h('span', null, '여기부터'), pick('from', cur.from)));
+    kids.push(h('div', { class: 'range' }, h('span', null, '여기까지'), pick('to', cur.to)));
+    if (cur.from !== 1 || cur.to !== total) {
+      kids.push(h('p', { class: 'hint' }, (cur.to - cur.from + 1) + '개만 씁니다. ',
+        h('a', { href: '#', onclick: (e) => { e.preventDefault(); slot.from = ''; slot.to = ''; render(); } }, '전체로 되돌리기')));
+    }
   }
   return h('div', { class: 'slot' }, kids);
 }
@@ -672,7 +719,7 @@ function viewPanel(merged) {
 }
 
 function msgLine(m, n, side) {
-  const text = (m.data || '').replace(/<GigaTrans>[\s\S]*?(<\/GigaTrans>|$)/g, '').replace(/<Thoughts>[\s\S]*?<\/Thoughts>/g, '').replace(/<[^<>\n]*>/g, '').trim();
+  const text = plainText(m).replace(/(^|\n)[ \t]*#{1,6}[ \t]*(response)?[ \t]*(?=\n|$)/gi, '$1').replace(/\n{3,}/g, '\n\n').trim();
   const short = text.length > 160 ? text.slice(0, 160) + ' …' : text;
   return h('div', { class: 'msgLine' },
     h('span', { class: 'who' + (side ? ' b' : '') }, (side ? '②' : '①') + ' #' + n + ' ' + (m.role === 'user' ? '사용자' : '캐릭터')),
@@ -695,12 +742,18 @@ function viewResults(merged) {
   if (info.renamed) facts.push('메시지 ID가 겹친 ' + info.renamed + '개는 새 ID를 줌');
   if (info.stateDropped) facts.push('메시지 번호에 묶인 GigaTrans 진행 표시 ' + info.stateDropped + '개는 뺌');
   if (info.otherMemory) facts.push('⚠ ' + (st.base === 1 ? '① 앞' : '② 뒤') + ' 채팅의 메모리 요약은 가져오지 않아요. 필요하면 합친 뒤 다시 요약하세요.');
-  const tailA = info.a.msgs.slice(-2);
-  const headB = info.b.msgs.slice(info.overlap, info.overlap + 2);
+  const tailA = info.a.msgs.slice(-3);
+  const headB = info.b.msgs.slice(info.overlap, info.overlap + 3);
   const seam = h('div', { class: 'match' },
-    h('span', { class: 'meta' }, '이어 붙는 자리'),
+    h('span', { class: 'meta' }, '이어 붙는 자리 — 앞 채팅의 마지막 3개와 뒤 채팅의 처음 3개'),
     tailA.length ? tailA.map((m, i) => msgLine(m, info.a.to - tailA.length + 1 + i, 0)) : h('p', { class: 'hint' }, '① 앞 채팅에서 가져올 메시지가 없어요.'),
+    h('div', { class: 'nudge' }, '① 앞 채팅을 어디까지:',
+      h('button', { disabled: info.a.to <= info.a.from, title: '앞 채팅의 마지막 메시지 하나를 뺍니다', onclick: () => { nudge(st.slots[0], 'to', -1); render(); } }, '▲ 하나 덜'),
+      h('button', { disabled: info.a.to >= st.slots[0].chat.message.length, title: '앞 채팅에서 하나 더 가져옵니다', onclick: () => { nudge(st.slots[0], 'to', 1); render(); } }, '▼ 하나 더')),
     h('div', { class: 'seam' }, h('span', null, '여기서 이어짐')),
+    h('div', { class: 'nudge' }, '② 뒤 채팅을 어디부터:',
+      h('button', { disabled: info.b.from <= 1, title: '뒤 채팅에서 하나 앞 메시지부터 시작합니다', onclick: () => { nudge(st.slots[1], 'from', -1); render(); } }, '▲ 하나 앞부터'),
+      h('button', { disabled: info.b.from >= info.b.to, title: '뒤 채팅의 첫 메시지 하나를 뺍니다', onclick: () => { nudge(st.slots[1], 'from', 1); render(); } }, '▼ 하나 뒤부터')),
     headB.length ? headB.map((m, i) => msgLine(m, info.b.from + info.overlap + i, 1)) : h('p', { class: 'hint' }, '② 뒤 채팅에서 새로 붙는 메시지가 없어요.'));
   return h('section', { class: 'results' },
     h('div', { class: 'resultHead' }, h('h2', null, '합친 결과'), h('span', { id: 'matchCount' }, '메시지 ' + info.total + '개')),
