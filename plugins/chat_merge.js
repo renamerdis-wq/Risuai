@@ -1,12 +1,13 @@
 //@name chat_merge
 //@display-name 🧩 채팅 합치기
 //@api 3.0
-//@version 1.1.0
+//@version 1.2.0
 
 // ============================================================
 //  채팅 합치기
 //
 //  채팅 두 개(앞 + 뒤)를 이어 붙여 새 채팅 하나로 만든다.
+//  하나만 고르면 그 채팅의 고른 범위만 잘라 새 채팅으로 만든다 (앞부분 잘라내기).
 //  - 고를 수 있는 것: 지금 캐릭터의 채팅, 또는 내보낸 채팅 파일(.json)
 //  - 원본 채팅은 건드리지 않는다. 결과는 새 채팅으로 추가하거나 파일로 저장한다.
 //  - 뒤 채팅의 앞부분이 앞 채팅의 끝부분과 똑같으면(이어 쓰려고 복사한 경우) 겹친 만큼 뺀다.
@@ -172,7 +173,7 @@ function buildMerged(slotA, slotB, opt) {
 
   // 메시지 번호에 묶인 GigaTrans 진행 표시는 번호가 바뀌면 엉뚱한 메시지를 가리키므로 뺀다
   let stateDropped = 0;
-  if (chat.scriptstate && typeof chat.scriptstate === 'object') {
+  if (opt.dropState !== false && chat.scriptstate && typeof chat.scriptstate === 'object') {
     for (const k of Object.keys(chat.scriptstate)) {
       if (/^\$__gt_busy(_ts)?_\d+$/.test(k)) { delete chat.scriptstate[k]; stateDropped++; }
     }
@@ -261,18 +262,41 @@ async function pickFile(n, file) {
   render();
 }
 
+// 고른 채팅 수: 2개면 합치기, 1개면 그 채팅의 고른 범위만 잘라 새 채팅으로
+const chosen = () => st.slots.filter(s => s.chat);
+const singleSlot = () => (chosen().length === 1 ? chosen()[0] : null);
+
 function ready() {
-  return st.slots.every(s => s.chat) && !st.busy;
+  return chosen().length > 0 && !st.busy;
 }
 
 function currentName() {
   if (st.nameTouched) return st.name;
   const [a, b] = st.slots;
-  return a.chat && b.chat ? (a.chat.name || '앞') + ' + ' + (b.chat.name || '뒤') : '';
+  if (a.chat && b.chat) return (a.chat.name || '앞') + ' + ' + (b.chat.name || '뒤');
+  const one = singleSlot();
+  return one ? (one.chat.name || '채팅') + ' (잘라냄)' : '';
 }
 
 function mergedNow() {
+  const one = singleSlot();
+  if (one) {
+    // 한 채팅만: 고른 범위만 남긴다. 앞에서부터 그대로면 메시지 번호가 안 밀리므로 변수도 그대로 둔다.
+    const blank = Object.assign(emptySlot(), { chat: { message: [], name: '', localLore: [] } });
+    const r = buildMerged(one, blank, { dedupe: false, base: 0, mergeLore: false, name: currentName().trim(), dropState: sliceOf(one).from > 1 });
+    r.info.single = true;
+    r.info.slotIndex = st.slots.indexOf(one);
+    return r;
+  }
   return buildMerged(st.slots[0], st.slots[1], { dedupe: st.dedupe, base: st.base, mergeLore: st.mergeLore, name: currentName().trim() });
+}
+
+// 채팅을 넣거나 빼서 번호가 밀렸을 때 목록과 고른 채팅 번호를 맞춘다
+function shiftChatList(char, delta) {
+  st.chats = char.chats.map((c, index) => ({ index, name: (c && c.name) || ('채팅 ' + (index + 1)), count: c && Array.isArray(c.message) ? c.message.length : 0 }));
+  for (const slot of st.slots) {
+    if (slot.source.startsWith('chat:')) slot.source = 'chat:' + (Number(slot.source.slice(5)) + delta);
+  }
 }
 
 async function addAsNewChat() {
@@ -280,16 +304,19 @@ async function addAsNewChat() {
   st.busy = true; render();
   try {
     const { chat, info } = mergedNow();
-    if (info.total === 0) throw new Error('합칠 메시지가 없어요.');
-    // 캐릭터를 방금 상태로 다시 읽어서 맨 뒤에 붙인다 (지금 보고 있는 채팅 번호가 밀리지 않게)
+    if (info.total === 0) throw new Error('담을 메시지가 없어요.');
+    // 캐릭터를 방금 상태로 다시 읽어서 맨 앞에 넣는다. 리스는 목록 맨 앞이 가장 최신 채팅이다.
+    // 번호가 한 칸씩 밀리므로, 지금 열려 있는 채팅이 그대로 열려 있게 chatPage도 한 칸 민다.
     const loaded = await loadCharacter();
     if (!loaded || loaded.charIdx !== st.charIdx) throw new Error('그사이 다른 캐릭터로 바뀌었어요. 창을 닫고 다시 열어 주세요.');
-    loaded.char.chats.push(chat);
+    chat.lastDate = Date.now();
+    loaded.char.chats.unshift(chat);
+    if (typeof loaded.char.chatPage === 'number') loaded.char.chatPage += 1;
     await Risuai.setCharacterToIndex(st.charIdx, loaded.char);
     st.added = { id: chat.id };
-    st.chats.push({ index: loaded.char.chats.length - 1, name: chat.name, count: chat.message.length });
+    shiftChatList(loaded.char, 1);
     st.kind = 'success';
-    st.message = '"' + chat.name + '" 채팅을 맨 뒤에 추가했어요 (메시지 ' + info.total + '개). 원본 두 채팅은 그대로예요.\n채팅 목록에서 골라 열어 보세요.';
+    st.message = '"' + chat.name + '" 채팅을 목록 맨 위(최신)에 추가했어요 (메시지 ' + info.total + '개). 원본 채팅은 그대로예요.\n지금 열린 채팅은 그대로 두었으니, 채팅 목록에서 골라 열어 보세요.';
   } catch (e) {
     st.kind = 'error';
     st.message = '추가하지 못했어요: ' + e.message;
@@ -305,10 +332,11 @@ async function undoAdd() {
     if (!loaded || loaded.charIdx !== st.charIdx) throw new Error('그사이 다른 캐릭터로 바뀌었어요.');
     const at = loaded.char.chats.findIndex(c => c && c.id === st.added.id);
     if (at < 0) throw new Error('추가한 채팅을 찾지 못했어요.');
-    if (at !== loaded.char.chats.length - 1 || loaded.char.chatPage === at) throw new Error('그 채팅이 열려 있거나 순서가 바뀌었어요. 채팅 목록에서 직접 지워 주세요.');
-    loaded.char.chats.pop();
+    if (loaded.char.chatPage === at) throw new Error('그 채팅이 지금 열려 있어요. 다른 채팅을 연 뒤 다시 누르거나, 채팅 목록에서 직접 지워 주세요.');
+    loaded.char.chats.splice(at, 1);
+    if (typeof loaded.char.chatPage === 'number' && loaded.char.chatPage > at) loaded.char.chatPage -= 1;
     await Risuai.setCharacterToIndex(st.charIdx, loaded.char);
-    st.chats = st.chats.filter(c => c.index !== at);
+    shiftChatList(loaded.char, at === 0 ? -1 : 0);
     st.added = null;
     st.kind = '';
     st.message = '추가한 채팅을 지웠어요.';
@@ -323,7 +351,7 @@ function saveAsFile() {
   if (!ready()) return;
   try {
     const { chat, info } = mergedNow();
-    if (info.total === 0) throw new Error('합칠 메시지가 없어요.');
+    if (info.total === 0) throw new Error('담을 메시지가 없어요.');
     const text = JSON.stringify({ type: 'risuChat', ver: 2, data: chat, folders: [] });
     const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
     const a = document.createElement('a');
@@ -689,7 +717,8 @@ function slotView(n) {
 function viewPanel(merged) {
   const canAdd = ready() && st.charIdx >= 0 && merged && merged.info.total > 0;
   let status = st.message;
-  if (!status) status = ready() ? '오른쪽에서 이어 붙는 자리를 확인하고 추가하세요.' : '합칠 채팅 두 개를 고르세요.';
+  const one = singleSlot();
+  if (!status) status = one ? '채팅을 하나만 골랐어요. 고른 범위만 담은 새 채팅을 만듭니다. 합치려면 다른 칸도 골라 주세요.' : ready() ? '오른쪽에서 이어 붙는 자리를 확인하고 추가하세요.' : '합칠 채팅 두 개를 고르세요. 하나만 고르면 그 채팅의 일부만 잘라 새 채팅으로 만들 수 있어요.';
   return h('section', { class: 'panel' },
     slotView(0),
     h('div', { class: 'swap' },
@@ -698,13 +727,13 @@ function viewPanel(merged) {
     h('div', { class: 'field' },
       h('label', null, '새 채팅 이름'),
       h('input', { type: 'text', value: currentName(), placeholder: '앞 + 뒤', onchange: (e) => { st.name = e.target.value; st.nameTouched = true; render(); } })),
-    h('div', { class: 'field' },
+    one ? null : h('div', { class: 'field' },
       h('label', null, '노트·메모리·변수는 어느 쪽 것을 쓸까요'),
       h('select', { onchange: (e) => { st.base = Number(e.target.value); render(); } },
         h('option', { value: '1', selected: st.base === 1 }, '② 뒤 채팅 (최신 상태)'),
         h('option', { value: '0', selected: st.base === 0 }, '① 앞 채팅')),
       h('p', { class: 'hint' }, '작가 노트, 하이파/수파 메모리, 스크립트 변수, 모듈, 페르소나 연결은 한쪽 것만 가져옵니다.')),
-    h('div', { class: 'checks' },
+    one ? null : h('div', { class: 'checks' },
       h('label', { class: 'check' },
         h('input', { type: 'checkbox', checked: st.dedupe, onchange: (e) => { st.dedupe = e.target.checked; render(); } }),
         '겹치는 메시지는 한 번만 (뒤 채팅 앞부분 = 앞 채팅 끝부분)'),
@@ -726,6 +755,33 @@ function msgLine(m, n, side) {
     h('span', { class: 'snippet', style: 'display:inline' }, short || '(내용 없음)'));
 }
 
+// 한 채팅만 골랐을 때: 남는 범위의 처음과 끝을 보여 주고 한 칸씩 조절
+function viewSingle(merged) {
+  const { info, chat } = merged;
+  const slot = st.slots[info.slotIndex];
+  const total = slot.chat.message.length;
+  const cut = total - info.total;
+  const facts = ['#' + info.a.from + '~#' + info.a.to + ' 를 남깁니다 (' + info.total + '개)'];
+  if (info.a.from > 1) facts.push('앞에서 ' + (info.a.from - 1) + '개를 잘라냄');
+  if (info.a.to < total) facts.push('뒤에서 ' + (total - info.a.to) + '개를 잘라냄');
+  if (cut === 0) facts.push('아직 자른 곳이 없어요. 왼쪽의 "여기부터 / 여기까지"나 아래 버튼으로 범위를 정하세요.');
+  if (chat.bookmarks.length) facts.push('책갈피 ' + chat.bookmarks.length + '개 유지');
+  if (info.stateDropped) facts.push('메시지 번호에 묶인 GigaTrans 진행 표시 ' + info.stateDropped + '개는 뺌');
+  const head = info.a.msgs.slice(0, 2), tail = info.a.msgs.slice(-2);
+  const edge = (title, label, which, lines, startNo, canUp, canDown) => h('div', { class: 'match' },
+    h('span', { class: 'meta' }, title),
+    h('div', { class: 'nudge' }, label,
+      h('button', { disabled: !canUp, onclick: () => { nudge(slot, which, -1); render(); } }, '▲ 하나 앞으로'),
+      h('button', { disabled: !canDown, onclick: () => { nudge(slot, which, 1); render(); } }, '▼ 하나 뒤로')),
+    lines.map((m, i) => msgLine(m, startNo + i, info.slotIndex)));
+  return h('section', { class: 'results' },
+    h('div', { class: 'resultHead' }, h('h2', null, '잘라낸 결과'), h('span', { id: 'matchCount' }, '메시지 ' + info.total + '개')),
+    h('div', { id: 'matchList' },
+      h('div', { class: 'match' }, h('span', { class: 'meta' }, '"' + chat.name + '"'), h('ul', { class: 'facts' }, facts.map(f => h('li', null, f)))),
+      edge('새 채팅의 시작', '여기부터:', 'from', head, info.a.from, info.a.from > 1, info.a.from < info.a.to),
+      edge('새 채팅의 끝', '여기까지:', 'to', tail, info.a.to - tail.length + 1, info.a.to > info.a.from, info.a.to < total)));
+}
+
 function viewResults(merged) {
   if (!merged) {
     return h('section', { class: 'results' },
@@ -733,6 +789,7 @@ function viewResults(merged) {
       h('div', { class: 'empty' }, '왼쪽에서 채팅 두 개를 고르면 여기에 미리보기가 나와요.'));
   }
   const { info, chat } = merged;
+  if (info.single) return viewSingle(merged);
   const facts = [
     '① 앞 채팅에서 ' + info.countA + '개 (#' + info.a.from + '~#' + info.a.to + ')',
     '② 뒤 채팅에서 ' + info.countB + '개' + (info.overlap ? ' · 겹쳐서 뺀 것 ' + info.overlap + '개' : ''),
@@ -765,7 +822,7 @@ function viewResults(merged) {
 function render() {
   if (!THEMES[settings.theme]) settings.theme = 'light';
   let merged = null;
-  if (st.slots.every(s => s.chat)) {
+  if (chosen().length > 0) {
     try { merged = mergedNow(); } catch (e) { st.kind = 'error'; st.message = '미리보기를 만들지 못했어요: ' + e.message; }
   }
   const header = h('header', null,
