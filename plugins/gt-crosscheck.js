@@ -1,7 +1,7 @@
 //@name gt_crosscheck
 //@display-name 🔎 입출력 대조 검수
 //@api 3.0
-//@version 1.9.1
+//@version 1.9.2
 
 // ============================================================
 //  입출력 대조 검수 (GigaTrans 호환)
@@ -384,28 +384,40 @@ function quoteEdits(messages, msgIdx, regionText, english) {
     if (!target) { stats.noEcho++; continue; }
     // 1) AI 원문에서 같은 영어 대사 찾기
     // 같은 영어가 여러 번 나오면(초안 + 최종본) 한글 위치를 아는 쪽을 먼저 고른다
-    const exact = (linked) => enNorm.findIndex((n, i) => !usedEn.has(i) && cp.en[i].kind === up.kind && n === target && (!linked || cp.link[i] >= 0));
-    let j = exact(true);
-    if (j < 0) j = exact(false);
-    let score = 1;
-    if (j < 0 && target.length >= 12) {
-      score = 0;
+    // 모델이 유저 대사를 *이탤릭*으로 되새기기도 해서(또는 그 반대), 같은 종류에서 못 찾으면 대사↔속말도 본다. 문자는 섞지 않는다.
+    const kindOk = (i, cross) => cross
+      ? cp.en[i].kind !== up.kind && cp.en[i].kind !== 'sms' && up.kind !== 'sms'
+      : cp.en[i].kind === up.kind;
+    const exact = (linked, cross) => enNorm.findIndex((n, i) => !usedEn.has(i) && kindOk(i, cross) && n === target && (!linked || cp.link[i] >= 0));
+    const fuzzy = (cross) => {
+      let best = -1, bs = 0;
       enNorm.forEach((n, i) => {
-        if (usedEn.has(i) || cp.en[i].kind !== up.kind) return;
+        if (usedEn.has(i) || !kindOk(i, cross)) return;
         const sc = similarity(n, target);
-        if (sc > score || (sc === score && sc > 0 && cp.link[i] >= 0 && cp.link[j] < 0)) { score = sc; j = i; }
+        if (sc > bs || (sc === bs && sc > 0 && cp.link[i] >= 0 && cp.link[best] < 0)) { bs = sc; best = i; }
       });
-      if (score < 0.85) j = -1;
+      return bs >= 0.85 ? [best, bs] : [-1, 0];
+    };
+    let score = 1;
+    let j = exact(true, false);
+    if (j < 0) j = exact(false, false);
+    if (j < 0) j = exact(true, true);
+    if (j < 0) j = exact(false, true);
+    if (j < 0 && target.length >= 12) {
+      [j, score] = fuzzy(false);
+      if (j < 0) [j, score] = fuzzy(true);
+      if (j < 0) score = 1;
     }
     if (j < 0) { stats.noEcho++; continue; }
     usedEn.add(j);
+    const outKind = cp.en[j].kind;
     // 2) 그 대사의 한글 번역 위치 찾기
     let k = cp.link[j];
     if (k < 0) {
       let best = 0.4;
       const want = normKo(up.ko);
       cp.ko.forEach((q, i) => {
-        if (usedKo.has(i) || q.kind !== up.kind) return;
+        if (usedKo.has(i) || q.kind !== outKind) return;
         const sc = similarity(normKo(q.inner), want);
         if (sc >= best) { best = sc; k = i; }
       });
@@ -427,6 +439,7 @@ function quoteEdits(messages, msgIdx, regionText, english) {
     if (q.inner === up.ko) { stats.same++; continue; }
     stats.diff++;
     const notes = [kindName];
+    if (outKind !== up.kind) notes.push(outKind === 'aside' ? '출력에서는 *속말*로 되새김' : '출력에서는 대사로 나옴');
     if (normKo(q.inner) === normKo(up.ko)) notes.push('문장부호만 다름');
     if (score < 1) notes.push('영어 ' + Math.round(score * 100) + '% 유사');
     edits.push({
