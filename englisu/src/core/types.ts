@@ -65,6 +65,18 @@ export interface Card {
   choice?: ChoiceSpec;
   /** 의미상 가능하다고 확인된 다른 답(원문 복원 성공과 따로 기록) */
   alternates?: string[];
+  /** v0.4: 검증된 짧은 대상 구간(첫 빈칸). 원문 속 위치 */
+  short?: { start: number; end: number };
+  /** 사용자가 직접 고른 빈칸 범위 */
+  blank?: { start: number; end: number };
+  /** 다음에 낼 빈칸 단계(0 = 가장 짧게) */
+  blankLevel?: number;
+  /** 긴 표현도 전체 복원까지 넓힐지(사용자 선택) */
+  fullRestore?: boolean;
+  /** 예상 오답별 설명 */
+  feedback?: { target: string; answer: string; tipKo: string }[];
+  /** 짧은 예문 */
+  example?: { en: string; ko: string };
   source: 'manual' | 'ai' | 'sample';
   analysisVersion?: string;
   /** AI가 추정한 난도. 출제 배분 참고용이며 실력 측정에는 쓰지 않는다. */
@@ -90,6 +102,10 @@ export interface ReviewLog {
   nextDue?: LocalDate;
   /** 새 카드 첫 학습인지 */
   fresh: boolean;
+  /** v0.4: 이번에 가린 구간의 글자 수·단계(통계용) */
+  blankLevel?: number;
+  /** 도움의 종류 */
+  help?: ('hint' | 'choice' | 'reveal' | 'alternate')[];
 }
 
 export interface BankOption {
@@ -194,6 +210,8 @@ export interface Settings {
   onboarded: boolean;
   savedNoticeShown: boolean;
   defaultWork: string;
+  /** 절약 모드: 예상 오답 설명과 예문을 요청하지 않는다 */
+  aiLean: boolean;
   /** 번역 플러그인이 쓰는 태그 이름 */
   transTags: string[];
 }

@@ -7,7 +7,7 @@ import { startSession } from '../../core/store';
 import type { Card, Cefr } from '../../core/types';
 import type { App } from '../app';
 import { btn, chip, h, ICON } from '../dom';
-import { analysisConsent, analysisReady, learnerLevel, loadRecent, sameChat, saveSentences, type Loaded } from '../flows';
+import { analysisConsent, analysisReady, errorDetail, learnerLevel, loadRecent, sameChat, saveSentences, type Loaded } from '../flows';
 import { mascot } from '../mascot';
 
 interface Rec {
@@ -19,6 +19,7 @@ interface Rec {
 interface FindState {
   loaded?: Loaded;
   error?: string;
+  failedRec?: import('../../core/usage').DebugRecord;
   cands: Candidate[];
   off: Set<string>;
   recs?: Rec[];
@@ -121,7 +122,7 @@ export async function find(app: App): Promise<HTMLElement> {
           r.source.ko ? h('div.ko', { style: 'margin-top:4px' }, r.source.ko, ' ', h('span.tiny', '· 기존 번역')) : null,
           h('div.ko.lead', { style: 'margin-top:10px' }, h('mark', r.cand.quote), ' ', r.cand.meaningKo),
           r.cand.reasonKo ? h('div.muted', { style: 'margin-top:4px' }, r.cand.reasonKo) : null,
-          h('div.row.wrap', { style: 'margin-top:8px' }, r.cand.estLevel ? chip(`AI 추정 ${r.cand.estLevel}`) : null, r.cand.register && r.cand.register !== 'neutral' ? chip(r.cand.register, 'warn') : null, r.cand.choice ? chip('보기형') : chip('원문 복원형')),
+          h('div.row.wrap', { style: 'margin-top:8px' }, r.cand.estLevel ? chip(`AI 추정 ${r.cand.estLevel}`) : null, r.cand.register && r.cand.register !== 'neutral' ? chip(r.cand.register, 'warn') : null, chip('직접 입력'), r.cand.choice ? chip('보기 도움 있음') : null),
           at === undefined
             ? h(
                 'div.banner.warn',
@@ -192,8 +193,9 @@ export async function find(app: App): Promise<HTMLElement> {
               st.cached = res.cached;
               rerender();
             },
-            (msg) => {
+            (msg, rec) => {
               st.failed = msg;
+              st.failedRec = rec;
               rerender();
             },
           );
@@ -207,7 +209,14 @@ export async function find(app: App): Promise<HTMLElement> {
   return frame(
     streaming,
     head,
-    st.failed ? h('div.banner.bad', `${st.failed} 후보는 그대로 있어요. ‘서재에만 담기’로 담아 두면 직접 뜻을 적거나 나중에 다시 요청할 수 있어요. 자동으로 다시 보내지 않아요.`) : null,
+    st.failed
+      ? h(
+          'div.banner.bad',
+          { id: 'ai-error' },
+          `${st.failed} 후보는 그대로 있어요. ‘서재에만 담기’로 담아 두면 직접 뜻을 적거나 나중에 다시 요청할 수 있어요. 자동으로 다시 보내지 않아요.`,
+          st.failedRec ? h('div', { style: 'margin-top:8px' }, btn('자세히', () => errorDetail(app, st.failedRec!), 'sm')) : null,
+        )
+      : null,
     ready.ok
       ? null
       : h(

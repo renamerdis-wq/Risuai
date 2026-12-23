@@ -1,4 +1,5 @@
 import { buildRequest, cacheKey, detectNames, maskNames, unmaskText, validateResponse, type AnalysisKind, type ExpressionCandidate, type RequestSentence } from '../core/analysis';
+import { begin, charsOf, checkBudget, classifyError, diagnosticText, ERROR_GUIDE, estimate, finish, fmtMoney, recordLocal, wasSent, type DebugRecord, type ErrorCode, type Estimate, type ModelMode } from '../core/usage';
 import { CONFIG } from '../core/config';
 import { newId } from '../core/dates';
 import { recentAnswers, type ChatSnapshot, type RecentResult } from '../core/extract';
@@ -87,12 +88,70 @@ export interface AnalysisOutcome {
   cached: boolean;
 }
 
+declare const __VERSION__: string;
+const TIMEOUT_MS = 90000;
+
+export const modeOf = (app: App): ModelMode => (app.store.data.settings.modelMode === 'main' ? 'main' : 'sub');
+
+/** 전송 전 한 줄 요약. 모르는 값은 지어내지 않고 모른다고 적는다. */
+export function estimateLine(label: string, e: Estimate): string {
+  const input = e.inTokens !== undefined ? `예상 입력 약 ${e.inTokens.toLocaleString()}토큰(추정) · ${e.inChars.toLocaleString()}자` : `입력 ${e.inChars.toLocaleString()}자 · 토큰 환산 기준 미설정`;
+  const output = e.outTokens ? `예상 출력 ${e.outTokens[0].toLocaleString()}~${e.outTokens[1].toLocaleString()}토큰(지난 ${e.basedOn}건 기준)` : e.outChars ? `예상 출력 ${e.outChars[0].toLocaleString()}~${e.outChars[1].toLocaleString()}자(지난 ${e.basedOn}건 기준)` : '출력량은 가늠할 기록이 없음';
+  const cost = e.cost ? `예상 비용 ${fmtMoney(e.cost[0], e.currency)}~${fmtMoney(e.cost[1], e.currency)}` : `${e.costUnknown}으로 금액 미확인`;
+  return `${label} · 후보 ${e.sentences}문장 · 예상 요청 ${e.requests}회 · ${input} · ${output} · ${cost}`;
+}
+
+function logDebug(app: App, rec: Omit<DebugRecord, 'at'>): DebugRecord {
+  const full: DebugRecord = { ...rec, at: app.store.now() };
+  app.scratch.lastError = full; // 방금 일어난 일은 설정과 무관하게 화면에서 볼 수 있다(메모리에만)
+  if (app.store.usage.debug) app.store.usage.debugLog.push(full);
+  return full;
+}
+
+/** 오류 카드의 '자세히': 실패 단계, 대처 방법, 진단 정보 미리보기·복사. 복사는 사용자가 눌렀을 때만 한다. */
+export function errorDetail(app: App, rec: DebugRecord, actions: { label: string; run: () => void }[] = []): void {
+  const guide = ERROR_GUIDE[rec.code as ErrorCode] || ERROR_GUIDE.UNKNOWN;
+  const entry = app.store.usage.entries.find((e) => e.id === rec.requestId);
+  void app.host.describe().then((info) => {
+    const text = diagnosticText({ pluginVersion: typeof __VERSION__ === 'string' ? __VERSION__ : 'dev', host: `${info.platform} · ${info.saveMethod}`, record: rec, entry });
+    app.sheet((close) => [
+      h('h3', '무슨 일이 있었나요?'),
+      h('div.card.flat', h('div.kv', h('span', '단계'), h('b', guide.stage)), h('div.kv', h('span', '코드'), h('b', rec.code)), entry && wasSent(entry) && entry.status !== 'ok' ? h('div.kv', h('span', '과금'), h('b', entry.status === 'fail' ? '알 수 없음' : '됐을 수 있음')) : null),
+      h('p.muted', guide.messageKo),
+      actions.length ? h('div.stack', actions.map((a) => btn(a.label, () => (close(), a.run()), 'block'))) : null,
+      h('details.fold', h('summary', '진단 정보 미리보기'), h('div.pre', text), h('div.tiny', '원문, 번역, 입력한 답, 프롬프트, 모델 응답, 채팅 정보는 들어 있지 않아요.')),
+      h(
+        'div.row',
+        { style: 'margin-top:12px' },
+        btn('닫기', close, 'grow'),
+        btn(
+          '진단 정보 복사',
+          () => {
+            const ta = h('textarea', { value: text, style: 'position:fixed;opacity:0' }) as HTMLTextAreaElement;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+              document.execCommand('copy');
+              app.toast('복사했어요.');
+            } catch {
+              app.toast('복사하지 못했어요. 미리보기에서 길게 눌러 복사해 주세요.');
+            }
+            ta.remove();
+          },
+          'grow',
+        ),
+      ),
+    ]);
+  });
+}
+
 /**
  * 전송 직전 화면. 사용자가 누른 경우에만, 승인한 문장만 한 번에 보낸다.
- * 보낼 내용(요청 본문 전체)을 펼쳐 확인할 수 있다.
+ * 보낼 내용(요청 본문 전체)과 예상치, 예산을 보여주고, 요청 한 건의 시작·취소·완료를 한 기록으로 남긴다.
  */
-export function analysisConsent(app: App, kind: AnalysisKind, sentences: RequestSentence[], onDone: (r: AnalysisOutcome) => void, onFail?: (msg: string) => void): void {
+export function analysisConsent(app: App, kind: AnalysisKind, sentences: RequestSentence[], onDone: (r: AnalysisOutcome) => void, onFail?: (msg: string, rec?: DebugRecord) => void): void {
   const data = app.store.data;
+  const usage = app.store.usage;
   const ready = analysisReady(app);
   if (!ready.ok) {
     app.sheet((close) => [h('h3', 'AI 분석을 쓸 수 없어요'), h('p.muted', ready.reason!), h('p.muted', '모델 없이도 문장을 담고, 뜻을 직접 적어 빈칸 카드를 만들 수 있어요.'), h('div.row', btn('닫기', close, 'grow'), btn('설정 열기', () => (close(), app.go('settings')), 'grow pri'))]);
@@ -100,36 +159,79 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
   }
   const level = learnerLevel(app);
   const label = modelLabel(app);
-  const main = data.settings.modelMode === 'main';
-  const key = cacheKey(kind, sentences.map((s) => s.en).sort().join('\u0002'), level, label);
+  const mode = modeOf(app);
+  const main = mode === 'main';
+  const lean = data.settings.aiLean;
   const known = () => data.cards.map((c) => c.answer);
-  const cached = data.cache.find((c) => c.key === key);
-  if (cached) {
-    // 문장·난이도·모델·지시문 버전이 같으면 저장된 결과를 쓴다(전송 없음).
-    try {
-      onDone({ cands: validateResponse(kind, JSON.stringify(cached.result), sentences, { knownQuotes: known() }), cached: true });
-      return;
-    } catch {
-      /* 캐시가 맞지 않으면 새로 요청 */
+  const base = () => ({ id: newId('r', app.store.clock), at: app.store.now(), date: app.store.today(), feature: kind, mode });
+  const keyOf = (list: RequestSentence[]) => cacheKey(kind, list.map((s) => s.en).sort().join('\u0002'), level, label, lean);
+
+  // 저장된 분석을 먼저 쓴다. 문장 분석은 문장별로 저장해 두었다가 이미 분석한 문장은 빼고 보낸다.
+  const cachedCands: ExpressionCandidate[] = [];
+  let todo = sentences;
+  if (kind === 'analyze') {
+    todo = [];
+    for (const s of sentences) {
+      const hit = data.cache.find((c) => c.key === keyOf([s]));
+      try {
+        if (!hit) throw new Error('miss');
+        // 저장할 때의 임시 번호가 지금과 다를 수 있으므로 번호를 지금 것으로 바꿔 검증한다.
+        const stored = JSON.parse(JSON.stringify(hit.result).replace(/"sentenceId":"[^"]*"/g, `"sentenceId":${JSON.stringify(s.n)}`));
+        cachedCands.push(...validateResponse(kind, JSON.stringify(stored), [s], { knownQuotes: known() }));
+      } catch {
+        todo.push(s);
+      }
+    }
+  } else {
+    const hit = data.cache.find((c) => c.key === keyOf(sentences));
+    if (hit) {
+      try {
+        cachedCands.push(...validateResponse(kind, JSON.stringify(hit.result), sentences, { knownQuotes: known() }));
+        todo = [];
+      } catch {
+        /* 맞지 않는 캐시는 쓰지 않는다 */
+      }
     }
   }
+  if (!todo.length) {
+    recordLocal(usage, { ...base(), sentences: sentences.length }, 'cache');
+    void app.store.commitUsage();
+    app.toast('저장된 분석 사용 · 추가 요청 0회');
+    onDone({ cands: cachedCands, cached: true });
+    return;
+  }
+
   let includeKo = false;
-  const detected = [...new Set([...data.settings.maskNames, ...detectNames(sentences.map((s) => s.en))])];
+  const detected = [...new Set([...data.settings.maskNames, ...detectNames(todo.map((s) => s.en))])];
   const masked = new Set<string>(data.settings.maskNames);
   let useMask = masked.size > 0;
-  const hasKo = sentences.some((s) => s.ko);
+  const hasKo = todo.some((s) => s.ko);
+  let sent = false;
 
   app.sheet(
     (close) => {
       const preview = h('div.pre');
+      const summary = h('p.muted', { id: 'ai-estimate' });
+      const budgetBox = h('div');
       const build = () => {
-        const m = useMask ? maskNames(sentences, [...masked]) : { sentences, restore: {} as Record<string, string> };
-        return { messages: buildRequest(kind, m.sentences, level, includeKo), restore: m.restore };
+        const m = useMask ? maskNames(todo, [...masked]) : { sentences: todo, restore: {} as Record<string, string> };
+        return { messages: buildRequest(kind, m.sentences, level, includeKo, lean), restore: m.restore };
       };
+      const send = btn(kind === 'recommend' ? `${todo.length}문장 보내 추천받기` : `${todo.length}문장 분석하기`, () => go(), 'pri grow');
+      // 문장 제외·번역 포함·이름 가리기를 바꿀 때마다 다시 계산한다.
       const refresh = () => {
-        preview.textContent = build()
-          .messages.map((m) => `[${m.role}]\n${m.content}`)
-          .join('\n\n');
+        const req = build();
+        preview.textContent = req.messages.map((m) => `[${m.role}]\n${m.content}`).join('\n\n');
+        const est = estimate(usage, kind, mode, req.messages, todo.length);
+        summary.textContent = estimateLine(label, est);
+        const check = checkBudget(usage, mode, est, app.store.today());
+        budgetBox.replaceChildren(
+          ...check.remaining.map((r) => h('div.tiny', '예산 · ' + r)),
+          ...check.warnings.map((w) => h('div.banner.warn', w)),
+          ...(check.block ? [h('div.banner.bad', check.block, h('div', { style: 'margin-top:8px' }, btn('AI 사용량·예산 열기', () => (close(), app.go('usage')), 'sm')))] : []),
+        );
+        send.disabled = !!check.block;
+        return { req, est, check };
       };
       refresh();
       const nameBox = h('div.row.wrap', { style: 'margin:6px 0' });
@@ -156,7 +258,7 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
             style: 'min-height:38px;flex:1;min-width:140px',
             onkeydown: (e: KeyboardEvent) => {
               const el = e.target as HTMLInputElement;
-              if (e.key !== 'Enter' || !el.value.trim()) return;
+              if (e.key !== 'Enter' || e.isComposing || !el.value.trim()) return;
               detected.push(el.value.trim());
               masked.add(el.value.trim());
               useMask = true;
@@ -167,15 +269,15 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
         );
       };
       drawNames();
-      const send = btn(kind === 'recommend' ? `${sentences.length}문장 보내 추천받기` : `${sentences.length}문장 분석하기`, () => go(), 'pri grow');
       const body = h(
         'div',
         h('h3', kind === 'recommend' ? '이 문장들을 보낼까요?' : '선택한 문장을 분석할까요?'),
         h(
           'p.muted',
-          kind === 'recommend' ? `추천 후보 ${sentences.length}문장을 보내 표현을 최대 ${CONFIG.recommend.max}개 고릅니다. 결과로 뽑히지 않는 문장도 전송됩니다.` : `${sentences.length}문장을 보내 문장마다 표현을 최대 ${CONFIG.analyze.perSentence}개 찾습니다.`,
+          kind === 'recommend' ? `추천 후보 ${todo.length}문장을 보내 표현을 최대 ${CONFIG.recommend.max}개 고릅니다. 결과로 뽑히지 않는 문장도 전송됩니다.` : `${todo.length}문장을 보내 문장마다 표현을 최대 ${CONFIG.analyze.perSentence}개 찾습니다.`,
         ),
-        h('div.card.flat', h('div.kv', h('span', '모델'), h('b', label)), h('div.tiny', `리수 설정 → 채팅 봇 → 모델에서 고른 ${main ? '메인' : '보조'} 모델로 보내요. 이용 요금이 발생할 수 있어요. 보관 여부는 제공자 정책에 따라요. 캐릭터 카드·다른 메시지·로어북·프로필은 보내지 않아요.`)),
+        cachedCands.length || sentences.length !== todo.length ? h('div.banner.info', `이미 분석한 ${sentences.length - todo.length}문장은 저장된 결과를 쓰고 보내지 않아요.`) : null,
+        h('div.card.flat', summary, budgetBox, h('div.tiny', { style: 'margin-top:6px' }, `리수 설정 → 채팅 봇 → 모델에서 고른 ${main ? '메인' : '보조'} 모델로 보내요. 리수가 모델 이름과 실제 토큰·요금을 알려주지 않아 여기 숫자는 글자 수와 직접 넣은 단가로 셈한 값이에요. 캐릭터 카드·다른 메시지·로어북·프로필은 보내지 않아요.`)),
         hasKo
           ? h(
               'button.row',
@@ -195,39 +297,124 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
         h('label.lab', '이름 가리기 · 누른 이름은 전송용 사본에서만 가명으로 바꿔요'),
         nameBox,
         h('details.fold', h('summary', '보낼 내용 펼치기'), preview),
-        h('div.row', { style: 'margin-top:14px' }, btn('취소', close, 'grow'), send),
+        h(
+          'div.row',
+          { style: 'margin-top:14px' },
+          btn(
+            '취소',
+            () => {
+              // 보내기 전에 그만두면 외부 호출은 0회다.
+              if (!sent) {
+                recordLocal(usage, { ...base(), sentences: todo.length }, 'cancelled_before');
+                void app.store.commitUsage();
+              }
+              close();
+            },
+            'grow',
+          ),
+          send,
+        ),
       );
       let cancelled = false;
       async function go() {
-        // 연속으로 눌러도 한 번만 전송한다.
-        const req = build();
+        // 연속으로 눌러도 한 번만 전송한다(버튼 잠금 + 요청 ID).
+        if (sent || app.flight.running) return;
+        const { req, check } = refresh();
+        const b = base();
+        if (check.block) {
+          recordLocal(usage, { ...b, sentences: todo.length }, 'blocked');
+          logDebug(app, { requestId: b.id, feature: kind, stage: 'budget', code: 'BUDGET_BLOCKED', sentences: todo.length });
+          void app.store.commitUsage();
+          return;
+        }
+        sent = true;
         send.disabled = true;
-        const wait = h('div.center', { style: 'padding:20px 0' }, mascot('reading', 96), h('p', '잉수가 문장을 읽고 있어요…'), h('p.tiny', '취소하면 결과를 받지 않아요. 이미 보낸 요청은 제공자 쪽에서 되돌릴 수 없어요.'), btn('취소', () => ((cancelled = true), close())));
-        const result = await app.flight.run(async () => {
-          body.replaceWith(wait);
-          app.analysisRequests++;
-          app.scratch.lastRequest = req.messages; // 검증용: 마지막 전송 본문
-          return app.host.provider!.send(req.messages, { main });
-        }).catch((e: Error) => ({ error: e.message || '연결 실패' }));
+        const started = Date.now();
+        const inChars = charsOf(req.messages);
+        const wait = h(
+          'div.center',
+          { style: 'padding:20px 0' },
+          mascot('reading', 96),
+          h('p', '잉수가 문장을 읽고 있어요…'),
+          h('p.tiny', '취소하면 결과를 받지 않아요. 이미 보낸 요청은 되돌릴 수 없어서 요금이 나갈 수 있어요.'),
+          btn('취소', () => {
+            cancelled = true;
+            finish(usage, b.id, { status: 'cancelled', ms: Date.now() - started });
+            void app.store.commitUsage();
+            close();
+          }),
+        );
+        body.replaceWith(wait);
+        let timedOut = false;
+        const result = await app.flight
+          .run(async () => {
+            app.analysisRequests++;
+            app.scratch.lastRequest = req.messages; // 검증용: 마지막 전송 본문(메모리에만)
+            begin(usage, { ...b, sentences: todo.length, inChars });
+            void app.store.commitUsage();
+            const call = app.host.provider!.send(req.messages, { main });
+            // 늦게라도 응답이 오면 같은 요청 기록을 갱신한다(새 건을 만들지 않는다).
+            call.then(
+              (text) => {
+                if (cancelled || timedOut) {
+                  finish(usage, b.id, { status: 'ok', ms: Date.now() - started, outChars: text.length });
+                  void app.store.commitUsage();
+                }
+              },
+              () => undefined,
+            );
+            return Promise.race([call, new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), TIMEOUT_MS))]);
+          })
+          .catch((e: Error) => ({ error: e.message || '' }));
         if (cancelled) return;
         close();
         if (result === undefined) return; // 이미 다른 요청이 진행 중
-        if (typeof result !== 'string') return fail(`모델 연결에 실패했어요. (${result.error})`);
-        try {
-          const raw = unmaskText(result, req.restore);
-          const cands = validateResponse(kind, raw, sentences, { knownQuotes: known() });
-          // 검증을 통과한 후보만 보관한다. 본문 로그는 남기지 않는다.
-          data.cache = data.cache.filter((c) => c.key !== key);
-          data.cache.push({ key, at: app.store.now(), result: toCacheShape(kind, cands) });
-          await app.store.commit('cache');
-          onDone({ cands, cached: false });
-        } catch {
-          fail('응답을 읽지 못했어요. 문제는 만들지 않았어요.');
+        const ms = Date.now() - started;
+        if (typeof result !== 'string') {
+          timedOut = result.error === 'timeout';
+          const code = timedOut ? 'TIMEOUT' : classifyError('call', result.error);
+          finish(usage, b.id, { status: timedOut ? 'timeout' : 'fail', ms, code });
+          const rec = logDebug(app, { requestId: b.id, feature: kind, stage: timedOut ? 'response' : 'call', code, ms, sentences: todo.length, inChars });
+          void app.store.commitUsage();
+          return fail(ERROR_GUIDE[code].messageKo, rec);
         }
+        let cands: ExpressionCandidate[];
+        try {
+          cands = validateResponse(kind, unmaskText(result, req.restore), todo, { knownQuotes: known() });
+        } catch {
+          finish(usage, b.id, { status: 'fail', ms, code: 'INVALID_RESULT', outChars: result.length });
+          const rec = logDebug(app, { requestId: b.id, feature: kind, stage: 'validate', code: 'INVALID_RESULT', ms, sentences: todo.length, inChars, outChars: result.length });
+          void app.store.commitUsage();
+          return fail(ERROR_GUIDE.INVALID_RESULT.messageKo + ' 문제는 만들지 않았어요.', rec);
+        }
+        finish(usage, b.id, { status: 'ok', ms, outChars: result.length });
+        void app.store.commitUsage();
+        // 검증을 통과한 후보만 보관한다. 본문 로그는 남기지 않는다.
+        if (kind === 'analyze') {
+          for (const s of todo) {
+            const k = keyOf([s]);
+            data.cache = data.cache.filter((c) => c.key !== k);
+            data.cache.push({ key: k, at: app.store.now(), result: toCacheShape(kind, cands.filter((c) => c.sentenceN === s.n)) });
+          }
+        } else {
+          const k = keyOf(sentences);
+          data.cache = data.cache.filter((c) => c.key !== k);
+          data.cache.push({ key: k, at: app.store.now(), result: toCacheShape(kind, cands) });
+        }
+        if (!(await app.store.commit('cache')) && app.store.choice !== 'temp') {
+          // 저장에 실패해도 결과는 메모리에 있으므로 모델을 다시 부르지 않고 저장만 다시 시도할 수 있다.
+          const rec = logDebug(app, { requestId: b.id, feature: kind, stage: 'save', code: 'SAVE_FAILED', ms, sentences: todo.length });
+          app.toast(ERROR_GUIDE.SAVE_FAILED.messageKo, 4000);
+          app.scratch.saveRetry = rec;
+        }
+        onDone({ cands: [...cachedCands, ...cands], cached: false });
       }
-      function fail(msg: string) {
-        if (onFail) onFail(msg);
-        else app.toast(msg + ' 자동으로 다시 보내지 않아요.', 4200);
+      function fail(msg: string, rec?: DebugRecord) {
+        if (onFail) onFail(msg, rec);
+        else {
+          app.toast(msg + ' 자동으로 다시 보내지 않아요.', 4200);
+          if (rec) errorDetail(app, rec);
+        }
       }
       return body;
     },

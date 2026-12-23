@@ -1,5 +1,6 @@
 import { CONFIG } from './config';
 import { addDays, localDate } from './dates';
+import { nextBlankLevel } from './blank';
 import type { Card, FirstResult, LocalDate, ReviewLog, Sentence } from './types';
 
 export interface GradeInput {
@@ -8,6 +9,10 @@ export interface GradeInput {
   mode: 'choice' | 'recall';
   today: LocalDate;
   at: string;
+  /** v0.4: 이번에 낸 빈칸 단계와 전체 단계 수, 도움의 종류 */
+  blankLevel?: number;
+  blankLevels?: number;
+  help?: ('hint' | 'choice' | 'reveal' | 'alternate')[];
 }
 
 export interface GradeOutcome {
@@ -50,7 +55,9 @@ export function gradeCard(card: Card, g: GradeInput): GradeOutcome {
   }
   srs.lastGradedOn = g.today;
   const next: Card = { ...card, srs };
-  const log: ReviewLog = { cardId: card.id, at: g.at, date: g.today, mode: g.mode, first: g.first, hint: g.hint, stage: srs.stage, nextDue: srs.due, fresh };
+  // 빈칸 길이: 도움 없이 첫 제출에 맞히면 다음 복습에서 한 단계 넓히고, 오답이면 좁히고, 도움을 받았으면 유지한다.
+  if (g.blankLevel !== undefined && g.blankLevels) next.blankLevel = nextBlankLevel(g.blankLevel, g.blankLevels, clean ? 'clean' : g.first === 'wrong' ? 'wrong' : 'helped');
+  const log: ReviewLog = { cardId: card.id, at: g.at, date: g.today, mode: g.mode, first: g.first, hint: g.hint, stage: srs.stage, nextDue: srs.due, fresh, blankLevel: g.blankLevel, help: g.help && g.help.length ? g.help : undefined };
   return { card: next, log, requeue };
 }
 

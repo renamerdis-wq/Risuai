@@ -219,7 +219,7 @@ export function cannedRecommend(requestBody: string): string {
   for (const s of payload.sentences as { id: string; en: string }[]) {
     const hit = table.find((t) => s.en.includes(t[0]));
     if (!hit) continue;
-    out.push({ sentenceId: s.id, quote: hit[0], meaningKo: hit[1], hintKo: hit[2], choiceTarget: hit[3], distractors: hit[4], level: hit[5], reasonKo: hit[6], usageKo: hit[6], register: 'neutral' });
+    out.push({ sentenceId: s.id, quote: hit[0], meaningKo: hit[1], hintKo: hit[2], choiceTarget: hit[3], distractors: hit[4], level: hit[5], reasonKo: hit[6], usageKo: hit[6], register: 'neutral', shortTarget: hit[3].split(' ').length <= 2 ? hit[3] : undefined, feedback: hit[3] === 'let out' ? [{ target: 'let out', answer: 'lets out', tipKo: '이 장면은 과거예요. let의 과거형도 let이에요.' }] : hit[3] === 'figure out' ? [{ target: 'figure out', answer: 'figured out', tipKo: 'could not 뒤에는 동사 원형이 와요.' }] : undefined, example: hit[3] === 'let out' ? { en: 'She let out a laugh.', ko: '그녀는 웃음을 터뜨렸다.' } : hit[3] === 'figure out' ? { en: 'I will figure out a way.', ko: '내가 방법을 알아낼게.' } : undefined });
   }
   if (payload.task === 'recommend') return JSON.stringify(out.slice(0, 3));
   return JSON.stringify(out.map((o: any) => ({ sentenceId: o.sentenceId, candidates: [o] })));

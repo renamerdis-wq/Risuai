@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildQuestion, focusClause, gradeTyped, hintStep, makeCardFromCandidate, makeManualCard } from '../src/core/cards';
+import { buildQuestion, focusClause, makeCardFromCandidate, makeManualCard } from '../src/core/cards';
 import { seededRng } from '../src/core/dates';
 import { dueCards, gradeCard } from '../src/core/srs';
 import type { Card, Sentence } from '../src/core/types';
@@ -15,22 +15,25 @@ describe('카드', () => {
     expect(c.answer).toBe('let out a sigh');
     const q = buildQuestion(c, S, true);
     expect(q.mode).toBe('recall');
-    expect(q.before + '_____' + q.after).toBe('He _____ and put the phone down.');
+    // v0.4: 첫 빈칸은 핵심 한 단어다. 표현 전체(card.answer)는 그대로 남는다.
+    expect(q.before + '_____' + q.after).toBe('He _____ out a sigh and put the phone down.');
+    expect(q.target).toBe('let');
   });
   it('뜻이 없거나 범위가 원문 밖이면 만들지 않는다', () => {
     expect(() => makeManualCard({ sentence: S, start: 3, end: 17, meaningKo: ' ' })).toThrow();
     expect(() => makeManualCard({ sentence: S, start: 30, end: 99, meaningKo: '뜻' })).toThrow();
   });
-  it('새 카드는 보기형(알아보기), 복습은 원문 복원형(직접 떠올리기)', () => {
+  it('v0.4: 새 카드에 보기가 있어도 직접 입력이 먼저다. 보기는 요청용으로만 딸려 온다', () => {
     const [cand] = validateResponse('recommend', JSON.stringify([{ sentenceId: 'n', quote: 'let out a sigh', meaningKo: '한숨을 내쉬다', choiceTarget: 'let out', distractors: ['put down', 'picked up'] }]), [{ n: 'n', en: S.en }]);
     const c = makeCardFromCandidate(S, cand, undefined)!;
     const first = buildQuestion(c, S, true, seededRng(1));
-    expect(first.mode).toBe('choice');
+    expect(first.mode).toBe('recall');
     expect(first.before + '_____' + first.after).toBe('He _____ a sigh and put the phone down.');
     expect([...first.options!].sort()).toEqual(['let out', 'picked up', 'put down']);
-    const later = buildQuestion(c, S, false);
-    expect(later.mode).toBe('recall');
+    // 다음 단계(표현 전체)에서는 지금 빈칸과 맞는 보기가 없으므로 보기를 주지 않는다.
+    const later = buildQuestion({ ...c, blankLevel: 1 }, S, false);
     expect(later.target).toBe('let out a sigh');
+    expect(later.options).toBeUndefined();
   });
   it('위치가 정해지지 않은 후보로는 카드를 만들지 않는다', () => {
     const s2 = { ...S, en: 'He let out a sigh, then let out a sigh again.' };
@@ -45,35 +48,6 @@ describe('카드', () => {
     expect(en.slice(lo, hi)).toContain('let out a sigh');
     expect(hi - lo).toBeLessThan(en.length);
     expect(en).toContain(en.slice(lo, hi));
-  });
-});
-
-describe('채점과 힌트', () => {
-  it('입력 중에는 채점하지 않는다', () => {
-    expect(gradeTyped('let', 'let out').kind).toBe('incomplete');
-    expect(gradeTyped('', 'let out').kind).toBe('incomplete');
-  });
-  it('대소문자·공백·곡선 따옴표 차이는 정답', () => {
-    expect(gradeTyped('  LET   out ', 'let out').kind).toBe('correct');
-    expect(gradeTyped('don\u2019t', "don't").kind).toBe('correct');
-  });
-  it('같은 낱말의 형태만 다르면 형태를 안내한다', () => {
-    const v = gradeTyped('lets out', 'let out');
-    expect(v.kind).toBe('form');
-  });
-  it('확인된 다른 표현은 문법 오류로 표시하지 않고 따로 구분한다', () => {
-    const v = gradeTyped('gave a sigh', 'let out a sigh', ['gave a sigh']);
-    expect(v).toMatchObject({ kind: 'alternate' });
-    expect((v as any).messageKo).toContain('이렇게도 말할 수 있어요');
-  });
-  it('예상하지 못한 답에는 "원문과 달라요"라고만 한다', () => {
-    expect(gradeTyped('made a noise', 'let out a sigh')).toEqual({ kind: 'wrong', messageKo: '원문과 달라요.' });
-    expect(gradeTyped('gave', 'let out')).toEqual({ kind: 'wrong', messageKo: '원문과 달라요.' });
-  });
-  it('힌트는 두 단어 → l… o… → 정답 보기 순서', () => {
-    expect(hintStep('let out', 1)).toEqual({ text: '두 단어', reveal: false });
-    expect(hintStep('let out', 2)).toEqual({ text: 'l… o…', reveal: false });
-    expect(hintStep('let out', 3)).toEqual({ text: 'let out', reveal: true });
   });
 });
 

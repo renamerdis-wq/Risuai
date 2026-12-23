@@ -1,6 +1,7 @@
 import { migrateAcorns } from './acorns';
 import { CONFIG } from './config';
 import { emptyShop, mergeShop, type ShopState } from './shop';
+import { emptyUsage, prune, type UsageState } from './usage';
 import { localDate, type Clock, systemClock } from './dates';
 import { emptyDomainLevel, emptyLevelState } from './level';
 import { cardKind, type CardKind } from './cards';
@@ -33,6 +34,8 @@ export class MemoryKV implements KV {
 
 export const PREFIX = 'englisu:v1:';
 export const WHERE_KEY = 'englisu:where';
+/** AI 사용량·예산·진단 기록. 항상 이 기기에만 두고 백업에 넣지 않는다. */
+export const USAGE_KEY = 'englisu:usage';
 const PARTS = ['core', 'reviews', 'level', 'settings', 'cache'] as const;
 export type Part = (typeof PARTS)[number];
 
@@ -49,6 +52,7 @@ export function defaultSettings(): Settings {
     onboarded: false,
     savedNoticeShown: false,
     defaultWork: '',
+    aiLean: false,
     transTags: ['GigaTrans'],
   };
 }
@@ -137,6 +141,9 @@ export class Store {
   unsaved = false;
   /** 이번 실행에서 소급 지급한 진단 보상(홈 화면에서 한 번 알린다) */
   retroBonus = 0;
+  /** AI 사용량(기기 전용). 기기 저장소를 못 쓰면 이번 실행 동안만 메모리에 둔다 */
+  usage: UsageState = emptyUsage();
+  usageSessionOnly = false;
   private temp = new MemoryKV();
 
   constructor(private adapters: StoreAdapters, readonly clock: Clock = systemClock) {}
@@ -169,6 +176,15 @@ export class Store {
     }
     this.choice = where === 'device' || where === 'save' ? where : 'temp';
     this.data = emptyData();
+    try {
+      const raw = await this.adapters.device.get(USAGE_KEY);
+      this.usage = raw ? { ...emptyUsage(), ...JSON.parse(raw) } : emptyUsage();
+      this.usageSessionOnly = false;
+      prune(this.usage, this.today(), this.now());
+    } catch {
+      this.usage = emptyUsage();
+      this.usageSessionOnly = true;
+    }
     if (this.choice !== 'temp') {
       for (const p of PARTS) {
         try {
@@ -195,6 +211,19 @@ export class Store {
       return true;
     } catch {
       this.unsaved = true;
+      return false;
+    }
+  }
+
+  /** 사용량 기록을 이 기기에만 저장한다. 실패하면 이번 실행 동안만 유지된다. */
+  async commitUsage(): Promise<boolean> {
+    prune(this.usage, this.today(), this.now());
+    try {
+      await this.adapters.device.set(USAGE_KEY, JSON.stringify(this.usage));
+      this.usageSessionOnly = false;
+      return true;
+    } catch {
+      this.usageSessionOnly = true;
       return false;
     }
   }
@@ -229,9 +258,11 @@ export class Store {
     }
     try {
       await this.adapters.device.remove(WHERE_KEY);
+      await this.adapters.device.remove(USAGE_KEY);
     } catch {
       /* ignore */
     }
+    this.usage = emptyUsage();
     this.data = emptyData();
     this.data.acorns.migrated = true;
     this.choice = 'temp';

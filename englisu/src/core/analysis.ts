@@ -35,6 +35,11 @@ export interface ExpressionCandidate {
   choice?: { target: string; start?: number; distractors: string[] };
   alternates?: string[];
   estLevel?: Cefr;
+  /** v0.4 선택 필드: 첫 빈칸으로 쓸 짧은 구간(인용 안에서의 위치) */
+  short?: { text: string; rel: number };
+  /** 예상 오답과 설명(최대 2개). target 은 인용 안의 유효한 빈칸이어야 한다 */
+  feedback?: { target: string; answer: string; tipKo: string }[];
+  example?: { en: string; ko: string };
 }
 
 export type AnalysisKind = 'recommend' | 'analyze';
@@ -52,7 +57,7 @@ const LEVEL_GUIDE: Record<string, string> = {
 };
 
 /** 전송할 메시지를 만든다. 화면의 "보낼 내용 펼치기"는 이 결과를 그대로 보여준다. */
-export function buildRequest(kind: AnalysisKind, sentences: RequestSentence[], level: Cefr, includeKo: boolean): ChatMessage[] {
+export function buildRequest(kind: AnalysisKind, sentences: RequestSentence[], level: Cefr, includeKo: boolean, lean = false): ChatMessage[] {
   const payload = {
     task: kind,
     learnerLevel: level,
@@ -67,18 +72,28 @@ export function buildRequest(kind: AnalysisKind, sentences: RequestSentence[], l
     '"register" is one of neutral, casual, formal, literary. "level" is your CEFR estimate of the expression.',
     '"alternatives" (optional) lists up to 2 other natural wordings with the same meaning in this sentence.',
   ];
+  // 절약 모드에서는 부가 필드를 요청하지 않는다(출력이 짧아진다).
+  if (!lean) {
+    common.push(
+      '"shortTarget" (optional) is the 1-2 word core of "quote" to blank out first; it must appear exactly once inside "quote" on word boundaries.',
+      '"feedback" (optional) lists up to 2 likely wrong answers: [{"target": the blanked words (shortTarget or quote), "answer": the wrong answer, "tipKo": one short Korean hint that does not reveal the answer}].',
+      '"example" (optional) is one short new sentence using the expression: {"en","ko"}.',
+    );
+  }
+  const extra = lean ? '' : ',"shortTarget","feedback","example"';
   const shape =
     kind === 'recommend'
-      ? `Pick at most ${CONFIG.recommend.max} expressions in total, at most one per sentence, no duplicates. Output: [{"sentenceId","quote","meaningKo","reasonKo","usageKo","register","hintKo","choiceTarget","distractors","level","alternatives"}]`
-      : `For each sentence give at most ${CONFIG.analyze.perSentence} expressions. Output: [{"sentenceId","candidates":[{"quote","meaningKo","usageKo","register","hintKo","choiceTarget","distractors","level","alternatives"}]}]`;
+      ? `Pick at most ${CONFIG.recommend.max} expressions in total, at most one per sentence, no duplicates. Output: [{"sentenceId","quote","meaningKo","reasonKo","usageKo","register","hintKo","choiceTarget","distractors","level","alternatives"${extra}}]`
+      : `For each sentence give at most ${CONFIG.analyze.perSentence} expressions. Output: [{"sentenceId","candidates":[{"quote","meaningKo","usageKo","register","hintKo","choiceTarget","distractors","level","alternatives"${extra}}]}]`;
   return [
     { role: 'system', content: SYSTEM },
     { role: 'user', content: [...common, shape, '', JSON.stringify(payload)].join('\n') },
   ];
 }
 
-export function cacheKey(kind: AnalysisKind, en: string, level: Cefr, model: string): string {
-  return hashString([kind, en, level, model, CONFIG.promptVersion].join('\u0001'));
+export function cacheKey(kind: AnalysisKind, en: string, level: Cefr, model: string, lean = false): string {
+  // 분석 지시문·스키마 버전이 바뀌면 키가 달라진다(이전 캐시는 쓰지 않되 자동 재분석도 하지 않는다).
+  return hashString([kind, en, level, model, CONFIG.promptVersion, lean ? 'lean' : 'full'].join('\u0001'));
 }
 
 function extractJson(raw: string): unknown {
@@ -134,6 +149,38 @@ function validateOne(raw: any, sentence: RequestSentence): ExpressionCandidate |
       const inQuote = cand.start !== undefined ? cand.start + quote.indexOf(target) : undefined;
       cand.choice = { target, start: inQuote ?? (tpos.length === 1 ? tpos[0] : undefined), distractors: ds.slice(0, 3) };
     }
+  }
+  // v0.4 부가 필드: 형식이 틀리거나 원문과 충돌하면 그 필드만 버리고 카드는 유지한다.
+  const wordBound = (text: string, sub: string) => {
+    const i = text.indexOf(sub);
+    if (i === -1 || text.indexOf(sub, i + 1) !== -1) return -1; // 없거나 여러 번 나옴
+    const b = text[i - 1];
+    const a = text[i + sub.length];
+    return (b && /[A-Za-z]/.test(b)) || (a && /[A-Za-z]/.test(a)) ? -1 : i;
+  };
+  const st = typeof raw.shortTarget === 'string' ? raw.shortTarget.trim() : '';
+  if (st && st.split(/\s+/).length <= 2 && !/[\uAC00-\uD7A3]/.test(st)) {
+    const rel = wordBound(quote, st);
+    if (rel !== -1) cand.short = { text: st, rel };
+  }
+  if (Array.isArray(raw.feedback)) {
+    const blanks = new Set([quote, cand.short?.text, cand.choice?.target].filter(Boolean).map((x) => normalizeAnswer(x as string)));
+    const seen = new Set<string>();
+    const fb = raw.feedback
+      .filter((f: any) => f && typeof f.target === 'string' && typeof f.answer === 'string' && typeof f.tipKo === 'string' && f.tipKo.trim())
+      .map((f: any) => ({ target: f.target.trim(), answer: f.answer.trim(), tipKo: f.tipKo.trim().slice(0, 160) }))
+      .filter((f: { target: string; answer: string; tipKo: string }) => {
+        const key = normalizeAnswer(f.target) + '|' + normalizeAnswer(f.answer);
+        // 빈칸으로 쓸 수 있는 구간에 대한 설명만, 정답과 다른 답만, 정답을 드러내지 않는 것만
+        if (!blanks.has(normalizeAnswer(f.target)) || !f.answer || normalizeAnswer(f.answer) === normalizeAnswer(f.target) || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .slice(0, 2);
+    if (fb.length) cand.feedback = fb;
+  }
+  if (raw.example && typeof raw.example.en === 'string' && typeof raw.example.ko === 'string' && raw.example.en.trim() && raw.example.ko.trim() && raw.example.en.length <= 160 && raw.example.ko.length <= 160) {
+    cand.example = { en: raw.example.en.trim(), ko: raw.example.ko.trim() };
   }
   if (Array.isArray(raw.alternatives)) {
     const alts = raw.alternatives.filter((a: unknown) => typeof a === 'string' && a.trim() && normalizeAnswer(a as string) !== normalizeAnswer(quote)).map((a: string) => a.trim().slice(0, 80));

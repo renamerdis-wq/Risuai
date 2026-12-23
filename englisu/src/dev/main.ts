@@ -3,7 +3,7 @@
  * 리수 연결부(Host)만 가짜로 바꿔 끼운다. e2e 시험도 이 화면을 쓴다.
  *   ?chat=en|gigatrans|enko|merged|ko|mixed|broken|userlast|empty|streaming
  *   ?date=2026-12-24   (시계 고정)
- *   ?ai=ok|fail|bad|slow
+ *   ?ai=ok|fail|bad|slow|blocked|key
  */
 import type { ChatMessage } from '../core/analysis';
 import { seededRng } from '../core/dates';
@@ -71,6 +71,9 @@ const host: Host = {
       if (dev.ai === 'slow') await new Promise((r) => setTimeout(r, 1500));
       else await new Promise((r) => setTimeout(r, 120));
       if (dev.ai === 'fail') throw new Error('network down');
+      if (dev.ai === 'blocked') throw new Error('Plugin calls are blocked by the caller.');
+      // 가짜 키와 가상 대사가 든 오류: 어디에도 남지 않아야 한다
+      if (dev.ai === 'key') throw new Error('401 Authorization: Bearer sk-test-FAKE-0000 while sending "The lighthouse keeper whispered."');
       if (dev.ai === 'bad') return 'Sure! Here are some ideas: 1) let out a sigh';
       return cannedRecommend(messages[messages.length - 1].content);
     },

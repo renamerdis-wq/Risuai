@@ -185,6 +185,13 @@ main>.actionbar{margin-top:auto;padding-top:22px}
 .sheet .mascot{margin:0 auto}
 .actionbar{pointer-events:none}
 .tagline{margin-top:8px}
+/* 문제 풀이(v0.4) */
+.blank.shown{background:var(--line);border-color:var(--ink3);color:var(--ink)}
+input.blank.bad{border-color:var(--bad);background:var(--bad-soft);color:var(--ink)}
+input.blank{display:inline-block;max-width:100%;vertical-align:baseline}
+.q-line{overflow-wrap:anywhere}
+.fb .ex{margin-top:10px;padding-top:8px;border-top:1px dashed currentColor}
+.fb .ex .en{color:var(--ink)}
 /* 한글 줄바꿈: 낱말 중간에서 끊지 않고, 짧은 안내문은 줄 길이를 고르게 */
 html,body{word-break:keep-all;overflow-wrap:break-word}
 h1,h2,h3,.bal,.empty p,.sheet h3,.fb,.banner,.toast{text-wrap:balance}

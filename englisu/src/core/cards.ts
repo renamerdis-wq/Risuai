@@ -1,6 +1,7 @@
 import { CONFIG } from './config';
 import { newId, shuffle, type Clock, type Rng, systemClock } from './dates';
 import type { ExpressionCandidate } from './analysis';
+import { currentBlank } from './blank';
 import type { Card, ChoiceSpec, Sentence } from './types';
 import { findAll, isSingleWord, normalizeAnswer, tokenize, wordCount } from './text';
 
@@ -60,6 +61,9 @@ export function makeCardFromCandidate(sentence: Sentence, cand: ExpressionCandid
     register: cand.register,
     choice,
     alternates: cand.alternates,
+    short: cand.short ? { start: at + cand.short.rel, end: at + cand.short.rel + cand.short.text.length } : undefined,
+    feedback: cand.feedback,
+    example: cand.example,
     source: 'ai',
     analysisVersion: CONFIG.promptVersion,
     estLevel: cand.estLevel,
@@ -84,10 +88,16 @@ export function choiceValid(card: Card, sentence: Sentence): boolean {
 }
 
 export interface Question {
-  mode: 'choice' | 'recall';
+  /** v0.4: 새 카드와 복습 모두 직접 입력이 기본이다. 보기는 요청했을 때만 펼친다. */
+  mode: 'recall';
   before: string;
   after: string;
   target: string;
+  /** 이번에 가린 구간(원문 속 위치)과 빈칸 단계 */
+  range: { start: number; end: number };
+  level: number;
+  levels: number;
+  /** '보기로 풀기'에 쓸 보기. 지금 빈칸과 정답이 일치하는 유효한 보기가 있을 때만 */
   options?: string[];
   /** 긴 문장에서 먼저 보여줄 짧은 절(원래 문구 그대로) */
   clause?: { before: string; after: string };
@@ -95,24 +105,24 @@ export interface Question {
 
 /**
  * 문제를 만든다. 빈칸은 원문에서 해당 범위만 가려 만든다.
- * 새 카드는 보기형(가능할 때), 복습은 원문 복원형.
+ * 빈칸의 정답은 반드시 원문에 있는 연속 구간이고, 보기·힌트·대체 답은 지금 구간과 일치할 때만 쓴다.
  */
-export function buildQuestion(card: Card, sentence: Sentence, fresh: boolean, rng: Rng = Math.random): Question {
-  const useChoice = fresh && choiceValid(card, sentence);
-  const start = useChoice ? card.choice!.start : card.start;
-  const end = useChoice ? card.choice!.end : card.end;
-  const q: Question = {
-    mode: useChoice ? 'choice' : 'recall',
-    before: sentence.en.slice(0, start),
-    after: sentence.en.slice(end),
-    target: sentence.en.slice(start, end),
-  };
-  if (useChoice) q.options = shuffle(card.choice!.options, rng);
+export function buildQuestion(card: Card, sentence: Sentence, _fresh = false, rng: Rng = Math.random): Question {
+  const { range, level, levels } = currentBlank(card, sentence);
+  const { start, end } = range;
+  const target = sentence.en.slice(start, end);
+  const q: Question = { mode: 'recall', before: sentence.en.slice(0, start), after: sentence.en.slice(end), target, range, level, levels };
+  if (choiceValid(card, sentence) && card.choice!.start === start && card.choice!.end === end) q.options = shuffle(card.choice!.options, rng);
   if (wordCount(sentence.en) > CONFIG.longSentenceWords) {
     const c = focusClause(sentence.en, start, end);
     if (c) q.clause = { before: sentence.en.slice(c[0], start), after: sentence.en.slice(end, c[1]) };
   }
   return q;
+}
+
+/** 지금 빈칸에 쓸 수 있는 대체 답: 표현 전체를 가렸을 때만 표현 전체의 대체 표현을 쓴다. */
+export function alternatesFor(card: Card, range: { start: number; end: number }): string[] {
+  return range.start === card.start && range.end === card.end ? card.alternates || [] : [];
 }
 
 /** 정답 범위를 포함하는 절의 경계. 문구는 바꾸지 않고 자르기만 한다. */

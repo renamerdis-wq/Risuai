@@ -1,0 +1,14 @@
+[
+  { "keys": ["it hit her", "hit her", "it hit him", "hit him", "it hit me"], "items": [{ "change": "화자", "ko": "나도 그때 문득 깨달았어.", "en": "Then it hit me, too.", "blank": "me", "tipKo": "깨달은 사람이 나라서 목적격 me를 써요." }] },
+  { "keys": ["let out a sigh", "let out", "lets out a sigh"], "items": [{ "change": "화자", "ko": "나도 모르게 한숨이 나왔어.", "en": "I let out a sigh without meaning to.", "blank": "let out", "tipKo": "주어가 I로 바뀌어도 과거형은 그대로 let out이에요." }] },
+  { "keys": ["ran out of", "run out of", "running out of"], "items": [{ "change": "시제", "ko": "우리 시간이 다 떨어져 가고 있어.", "en": "We are running out of time.", "blank": "running out of", "tipKo": "지금 진행 중인 일이라 be동사 뒤에 -ing 형태를 써요." }] },
+  { "keys": ["figure out", "figured out"], "items": [{ "change": "화자", "ko": "내가 방법을 알아낼게.", "en": "I will figure out a way.", "blank": "figure out", "tipKo": "will 뒤에는 동사 원형이 와요." }] },
+  { "keys": ["give up", "gave up", "giving up"], "items": [{ "change": "상황", "ko": "난 아직 포기 안 했어.", "en": "I haven't given up yet.", "blank": "given up", "tipKo": "haven't 뒤에는 과거분사 given을 써요." }] },
+  { "keys": ["take a walk", "took a walk"], "items": [{ "change": "화자", "ko": "우리 저녁 먹고 산책하자.", "en": "Let's take a walk after dinner.", "blank": "take a walk", "tipKo": "Let's 뒤에는 동사 원형이 와요." }] },
+  { "keys": ["looked around", "look around"], "items": [{ "change": "화자", "ko": "나는 방 안을 둘러봤어.", "en": "I looked around the room.", "blank": "looked around", "tipKo": "이미 한 일이라 과거형 looked를 써요." }] },
+  { "keys": ["put off", "putting off"], "items": [{ "change": "상황", "ko": "그 일을 더는 미루지 말자.", "en": "Let's not put off the work any longer.", "blank": "put off", "tipKo": "Let's not 뒤에는 동사 원형이 와요." }] },
+  { "keys": ["looking forward to", "look forward to"], "items": [{ "change": "화자", "ko": "널 만나는 걸 기대하고 있어.", "en": "I'm looking forward to seeing you.", "blank": "looking forward to", "tipKo": "to 뒤에 동사가 오면 -ing 형태(seeing)를 써요." }] },
+  { "keys": ["turned down", "turn down"], "items": [{ "change": "화자", "ko": "나는 그 제안을 거절했어.", "en": "I turned down the offer.", "blank": "turned down", "tipKo": "이미 한 일이라 과거형 turned를 써요." }] },
+  { "keys": ["came up with", "come up with"], "items": [{ "change": "화자", "ko": "내가 좋은 생각을 떠올렸어.", "en": "I came up with a good idea.", "blank": "came up with", "tipKo": "이미 떠올렸으니 과거형 came을 써요." }] },
+  { "keys": ["picked up", "pick up"], "items": [{ "change": "화자", "ko": "내가 역으로 데리러 갈게.", "en": "I'll pick you up at the station.", "blank": "pick", "tipKo": "will 뒤에는 동사 원형 pick이 오고, you는 pick과 up 사이에 들어가요." }] }
+]

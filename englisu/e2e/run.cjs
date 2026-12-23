@@ -58,25 +58,38 @@ async function chooseDevice(page) {
     const p = await open('date=2026-12-23&chat=empty');
     await shot(p, '01-welcome');
     await tap(p, '일단 한 장 풀기');
-    await p.waitForSelector('.opts');
-    await shot(p, '02-choice');
-    await p.locator('.opt', { hasText: 'put down' }).click();
+    // v0.4: 보기가 있는 새 카드도 입력란이 먼저 뜬다
+    await p.waitForSelector('input.blank');
+    expect((await p.locator('.opts').count()) === 0, '첫 화면에 보기를 펼치지 않음');
+    expect(await p.locator('.actionbar .btn.pri').isDisabled(), '빈 답은 제출할 수 없음');
+    await shot(p, '02-typed-first');
+    await p.locator('input.blank').fill('put down');
     await tap(p, '제출');
-    await text(p, 'a sigh가 단서예요').waitFor();
-    await shot(p, '03-choice-wrong');
+    await text(p, '원문과 달라요').waitFor();
+    await shot(p, '03-typed-wrong');
+    // 보기는 요청했을 때만
+    await p.getByLabel('카드 메뉴').click();
+    await tap(p, '보기로 풀기');
+    await p.waitForSelector('.opts');
     await p.locator('.opt', { hasText: 'let out' }).click();
     await tap(p, '제출');
+    // 보기 정답 뒤: 같은 자리를 직접 입력해 마친다
+    await p.waitForSelector('input.blank');
+    await p.locator('input.blank').fill('let out');
+    await p.keyboard.press('Enter');
     await text(p, 'He let out a sigh and put the phone down.').waitFor();
     await tap(p, '다음 문제');
-    // 오답이었으므로 학습 끝에 한 번 더(원문 복원형)
+    // 오답이었으므로 학습 끝에 한 번 더(같은 범위)
     await p.waitForSelector('input.blank');
-    await p.locator('input.blank').fill('let out a sigh');
+    await p.locator('input.blank').fill('let out');
     await p.keyboard.press('Enter');
     await tap(p, '마무리');
     await text(p, '내일 다시 만나요').waitFor();
     await text(p, '도토리 1알을 받았어요').waitFor();
     await shot(p, '04-finish');
     expect((await dev(p, () => window.__dev.app.store.data.acorns.total)) === 1, '한 장 = 도토리 1알(오답 뒤 재시도는 더 주지 않음)');
+    const logs = await dev(p, () => window.__dev.app.store.data.reviews.map((r) => [r.first, r.hint, r.help]));
+    expect(logs.length === 1 && logs[0][0] === 'wrong' && logs[0][1] === true && logs[0][2].includes('choice'), '기록은 한 건, 첫 제출 결과 유지, 보기 도움 기록: ' + JSON.stringify(logs));
     expect((await dev(p, () => window.__dev.requests.length)) === 0, '외부 요청 0건');
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
@@ -168,17 +181,37 @@ async function chooseDevice(page) {
     await tap(p, '이 문장 지금 풀기');
     await p.waitForSelector('input.blank');
     await shot(p, '12-recall');
-    // 입력 중에는 채점하지 않는다
+    // 직접 만든 카드의 첫 빈칸은 핵심 한 단어다
+    expect((await dev(p, () => window.__dev.app.scratch.quiz.q.target)) === 'let', '첫 빈칸은 한 단어');
+    // 표현 전체를 가리는 단계로 올려 부분 교정을 본다
+    await dev(p, () => {
+      const a = window.__dev.app;
+      const c = a.store.data.cards.find((x) => x.answer === 'let out a sigh' && x.source !== 'sample');
+      c.blank = { start: c.start, end: c.end };
+      delete a.scratch.quiz;
+      return a.render();
+    });
+    await p.waitForSelector('input.blank');
+    // 덜 쓴 답은 안내만 하고 기록하지 않는다
     await p.locator('input.blank').fill('let');
     await tap(p, '제출');
-    expect((await p.locator('.fb').count()) === 0, '입력 중 채점 없음');
-    // 자연스러운 다른 답을 문법 오류로 표시하지 않는다
+    await text(p, 'let 뒤에 세 단어가 더 필요해요').waitFor();
+    expect((await dev(p, () => window.__dev.app.scratch.quiz.first)) === undefined, '덜 쓴 답은 첫 제출로 기록하지 않음');
+    // 한글 조합 중 Enter 는 무시한다
     await p.locator('input.blank').fill('gave a sigh');
+    await p.locator('input.blank').evaluate((el) => el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true })));
+    expect((await dev(p, () => window.__dev.app.scratch.quiz.attempts)) === 0, '조합 중 Enter 무시');
+    // 등록되지 않은 다른 답: 맞은 부분만 알려주고 문법 판단을 지어내지 않는다
     await tap(p, '제출');
     const fb = await p.locator('.fb').innerText();
-    expect(fb.includes('원문과 달라요') && !/문법|틀렸/.test(fb), '원문과 달라요만 표시: ' + fb);
+    expect(fb.includes('네 단어 중 두 단어가 맞았어요') && !/문법|틀렸/.test(fb), '일치한 부분만 안내: ' + fb);
+    await p.waitForFunction(() => { const el = document.querySelector('input.blank'); return el && document.activeElement === el && el.selectionEnd > el.selectionStart; });
+    const sel = await p.locator('input.blank').evaluate((el) => [el.value, el.value.slice(el.selectionStart, el.selectionEnd), document.activeElement === el]);
+    expect(sel[0] === 'gave a sigh' && sel[1] === 'gave' && sel[2], '입력값을 남기고 고칠 곳만 선택: ' + JSON.stringify(sel));
     await shot(p, '13-recall-wrong');
-    await p.locator('input.blank').fill('Let  out a sigh');
+    // 선택된 곳만 고쳐 다시 제출
+    await p.keyboard.type('Let  out');
+    expect((await p.locator('.fb').count()) === 0, '고치는 동안 이전 오답 경고를 지움');
     await p.keyboard.press('Enter');
     await text(p, '맞았어요').waitFor();
     await tap(p, '다음 문제');
@@ -203,6 +236,7 @@ async function chooseDevice(page) {
     await p.keyboard.type('let out a sigh');
     await p.keyboard.press('Enter');
     await text(p, '정답! 원문 그대로예요').waitFor();
+    expect((await p.locator('.fb .btn', { hasText: '다시 듣기' }).count()) === 0, '로컬 음성이 없으면 다시 듣기를 보이지 않음');
     await shot(p, '15-review-correct');
     await tap(p, '마무리');
     await tap(p, '채팅으로 돌아가기');
@@ -252,7 +286,8 @@ async function chooseDevice(page) {
     expect(n >= 1 && n <= 3, '추천 최대 3개: ' + n);
     await p.locator('.actionbar .btn.pri').click();
     await chooseDevice(p);
-    await p.waitForSelector('.opts');
+    await p.waitForSelector('input.blank');
+    expect((await p.locator('.opts').count()) === 0, 'AI 카드도 입력란이 먼저');
     await shot(p, '19-rec-quiz');
     const made = await dev(p, () => window.__dev.app.store.data.cards.map((c) => [c.answer, c.source]));
     expect(made.length === n && made.every((c) => c[1] === 'ai'), '추천이 카드로 확정됨');
@@ -625,6 +660,343 @@ async function chooseDevice(page) {
     expect(errs.length === 0, '오류 없음: ' + errs.join(' | '));
     await ctx.close();
   });
+
+  /* ===================== v0.4 ===================== */
+
+  /** 가상 문장과 카드를 넣고 오늘 복습으로 연다 */
+  async function seedCards(p, list) {
+    await dev(p, (items) => {
+      const a = window.__dev.app;
+      const d = a.store.data;
+      items.forEach((it, i) => {
+        const start = it.en.indexOf(it.quote);
+        const sid = 's_t' + i;
+        d.sentences.push({ id: sid, en: it.en, ko: it.ko, koSource: 'existing', link: 'confirmed', work: '가상 작품', savedAt: '2026-12-20T01:00:00.000Z' });
+        const sub = (t) => ({ start: it.en.indexOf(t), end: it.en.indexOf(t) + t.length });
+        d.cards.push({ id: 'c_t' + i, sentenceId: sid, start, end: start + it.quote.length, answer: it.quote, meaningKo: it.meaning, source: 'manual', active: true, known: false, createdAt: '2026-12-20T01:00:00.000Z', srs: { stage: 0, due: '2026-12-21', firstOn: '2026-12-20' }, blank: it.blank ? sub(it.blank) : undefined, short: it.short ? sub(it.short) : undefined, alternates: it.alternates, feedback: it.feedback });
+      });
+      return a.store.commit('core').then(() => a.render());
+    }, list);
+  }
+  const startReview = async (p) => {
+    await p.locator('.actionbar .btn.pri', { hasText: '복습' }).click();
+    await p.waitForSelector('input.blank');
+  };
+
+  await test('v0.4 부분 교정: went a third gone 에서 went 만 바꿔 제출하고, 정답 보기 버튼은 하나뿐이다', async () => {
+    const p = await open('date=2026-12-23&chat=empty');
+    await skipOnboarding(p);
+    await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+    await seedCards(p, [
+      { en: 'The cake was a third gone.', ko: '케이크는 삼분의 일이 없어져 있었다.', quote: 'was a third gone', blank: 'was a third gone', meaning: '삼분의 일이 없어진 상태였다' },
+      { en: 'By noon the cake was a third gone already.', ko: '정오에는 케이크가 벌써 삼분의 일이 없어져 있었다.', quote: 'was a third gone', blank: 'was', meaning: '~인 상태였다', feedback: [{ target: 'was', answer: 'went', tipKo: '그때 케이크가 얼마나 남았는지 나타내는 상태예요. 과거형 be동사를 써 볼까요?' }] },
+      { en: 'He let out a sigh at last.', ko: '그는 마침내 한숨을 내쉬었다.', quote: 'let out a sigh', blank: 'let out a sigh', meaning: '한숨을 내쉬다', alternates: ['gave a sigh'] },
+    ]);
+    await startReview(p);
+    // 1) 네 단어 중 세 단어
+    await p.locator('input.blank').fill('went a third gone');
+    await p.keyboard.press('Enter');
+    await text(p, '네 단어 중 세 단어가 맞았어요').waitFor();
+    await p.waitForFunction(() => { const el = document.querySelector('input.blank'); return el && document.activeElement === el && el.selectionEnd > el.selectionStart; });
+    let sel = await p.locator('input.blank').evaluate((el) => el.value.slice(el.selectionStart, el.selectionEnd));
+    expect(sel === 'went', 'went 만 선택됨: ' + sel);
+    await shot(p, '40-partial-fix');
+    await p.keyboard.type('was');
+    expect((await p.locator('input.blank').inputValue()) === 'was a third gone', '나머지는 그대로');
+    await p.keyboard.press('Enter');
+    await text(p, '맞았어요').waitFor();
+    await tap(p, '다음 문제');
+    // 2) 등록된 오답 설명
+    await p.waitForSelector('input.blank');
+    await p.locator('input.blank').fill('went');
+    await p.keyboard.press('Enter');
+    await text(p, '과거형 be동사를 써 볼까요').waitFor();
+    // 힌트 → 정답 보기: 버튼은 언제나 하나
+    await p.locator('#q-hint').click();
+    await text(p, '힌트:').waitFor();
+    expect((await p.getByRole('button', { name: '정답 보기' }).count()) === 1, '마지막 힌트에서 정답 보기 버튼은 정확히 하나');
+    expect((await p.getByRole('button', { name: '힌트', exact: true }).count()) === 0, '힌트 버튼이 정답 보기로 바뀜');
+    await p.getByRole('button', { name: '정답 보기' }).click();
+    await text(p, '정답을 확인했어요').waitFor();
+    expect((await p.locator('.blank.shown').count()) === 1 && (await p.locator('.blank.ok').count()) === 0, '공개한 정답은 중립색');
+    // 종료 직전 재시도: 다시 풀어도 첫 제출 결과와 기록은 그대로
+    await tap(p, '다시 풀기');
+    await p.locator('input.blank').fill('was');
+    await p.keyboard.press('Enter');
+    await tap(p, '다음 문제');
+    // 3) 등록된 대안
+    await p.waitForSelector('input.blank');
+    await p.locator('input.blank').fill('gave a sigh');
+    await p.keyboard.press('Enter');
+    await text(p, '이렇게도 말할 수 있어요. 원문은 let out a sigh였어요.').waitFor();
+    await tap(p, '다음 문제');
+    // 도움·오답 카드는 끝에 한 번씩만 더
+    for (const ans of ['was a third gone', 'was', 'let out a sigh']) {
+      await p.waitForSelector('input.blank');
+      await p.locator('input.blank').fill(ans);
+      await p.keyboard.press('Enter');
+      await p.locator('.actionbar .btn.pri').click();
+    }
+    await text(p, '내일 다시 만나요').waitFor();
+    const r = await dev(p, () => {
+      const d = window.__dev.app.store.data;
+      return { logs: d.reviews.map((x) => [x.cardId, x.first, x.hint, x.nextDue]), acorns: d.acorns.total, due: d.cards.filter((c) => c.id.startsWith('c_t')).map((c) => c.srs.due) };
+    });
+    expect(r.logs.length === 3, '카드마다 기록 한 건: ' + JSON.stringify(r.logs));
+    expect(r.logs[0][1] === 'wrong' && r.logs[1][1] === 'wrong' && r.logs[2][1] === 'alternate' && r.logs[2][2] === true, '첫 제출 결과 유지, 대안은 도움받은 복습: ' + JSON.stringify(r.logs));
+    expect(r.acorns === 3 && r.due.every((d) => d === '2026-12-24'), '도토리 3알·복습일은 한 번만 갱신: ' + JSON.stringify(r));
+    expect((await dev(p, () => window.__dev.requests.length)) === 0, '풀이·힌트·교정에 모델 요청 없음');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('v0.4 좁은 화면(360×800, 390×844, 가로): 긴 문장에서도 입력란과 제출이 화면 안에 있다', async () => {
+    const long = { en: 'When the rain finally stopped and the street lights came on one by one, she could not help but wonder what had gone wrong that night.', ko: '마침내 비가 그치고 가로등이 하나둘 켜지자, 그녀는 그날 밤 무엇이 잘못됐는지 궁금해하지 않을 수 없었다.', quote: 'could not help but wonder what had gone wrong', meaning: '~하지 않을 수 없었다' };
+    for (const [w, hgt] of [[360, 800], [390, 844], [800, 360]]) {
+      const p = await open('date=2026-12-23&chat=empty', undefined, { viewport: { width: w, height: hgt }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+      await seedCards(p, [long]);
+      await startReview(p);
+      const words = (await dev(p, () => window.__dev.app.scratch.quiz.q.target)).split(' ').length;
+      expect(words <= 2, `${w}px 첫 자동 빈칸은 1~2단어`);
+      await p.locator('input.blank').fill('could not help but wonder what had gone wrong tonight maybe');
+      const box = await p.locator('input.blank').boundingBox();
+      expect(box.x >= 0 && box.x + box.width <= w + 1, `${w}px 입력란이 가로로 잘리지 않음: ${JSON.stringify(box)}`);
+      expect(await dev(p, () => document.documentElement.scrollWidth <= window.innerWidth + 1), `${w}px 가로 넘침 없음`);
+      await p.locator('.actionbar .btn.pri').scrollIntoViewIfNeeded();
+      const bb = await p.locator('.actionbar .btn.pri').boundingBox();
+      expect(bb.y + bb.height <= hgt + 1 && bb.x + bb.width <= w + 1, `${w}×${hgt} 제출 버튼이 화면 안: ${JSON.stringify(bb)}`);
+      // 확대(글자 200%)에서도 겹치지 않고 스크롤로 닿는다
+      await dev(p, () => (document.documentElement.style.fontSize = '200%'));
+      await p.locator('#q-hint').scrollIntoViewIfNeeded();
+      expect(await p.locator('#q-hint').isVisible(), `${w}px 확대 상태에서 힌트 버튼에 닿음`);
+      if (w === 360) await shot(p, '41-narrow-long');
+      expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
+  await test('v0.4 사용량: 전송 전 예상치, 요청 1회 뒤 3장 풀이·캐시 재사용에 추가 요청 없음, 지어낸 숫자 없음', async () => {
+    const p = await open('date=2026-12-23&chat=en');
+    const logs = [];
+    p.on('console', (m) => logs.push(m.text()));
+    await skipOnboarding(p);
+    await dev(p, () => {
+      const a = window.__dev.app;
+      a.store.data.settings.provider = 'risu';
+      return a.store.chooseStorage('device').then(() => a.render());
+    });
+    await tap(p, '오늘의 표현 찾기');
+    await tap(p, 'AI로 고르기');
+    await text(p, '이 문장들을 보낼까요').waitFor();
+    const est = await p.locator('#ai-estimate').innerText();
+    expect(/후보 8문장/.test(est) && /예상 요청 1회/.test(est) && /단가 미설정으로 금액 미확인/.test(est) && /토큰 환산 기준 미설정/.test(est), '단가가 없으면 모른다고 표시: ' + est);
+    expect(!/\$|원/.test(est), '금액을 지어내지 않음: ' + est);
+    await shot(p, '42-estimate');
+    // 문장을 가리면(이름 가리기·번역 포함) 다시 계산된다: 여기서는 취소로 0회를 확인
+    await p.locator('.sheet').last().getByRole('button', { name: '취소' }).click();
+    expect((await dev(p, () => window.__dev.requests.length)) === 0, '보내기 전 취소는 외부 호출 0회');
+    await tap(p, 'AI로 고르기');
+    await text(p, '8문장 보내 추천받기').dblclick();
+    await text(p, 'AI 추천').waitFor();
+    await p.locator('.actionbar .btn.pri').click();
+    // 3장 풀이 + 힌트 + 교정
+    for (let i = 0; i < 6; i++) {
+      if (!(await p.locator('input.blank').count())) break;
+      const target = await dev(p, () => window.__dev.app.scratch.quiz.q.target);
+      if (i === 0) {
+        await p.locator('#q-hint').click();
+        await p.locator('input.blank').fill('zzz');
+        await p.keyboard.press('Enter');
+      }
+      await p.locator('input.blank').fill(target);
+      await p.keyboard.press('Enter');
+      await p.locator('.actionbar .btn.pri').click();
+      await p.waitForTimeout(150);
+    }
+    await text(p, '내일 다시 만나요').waitFor();
+    expect((await dev(p, () => window.__dev.requests.length)) === 1, '분석 한 번 뒤 풀이·힌트·교정·복습에 추가 요청 없음');
+    const fbCard = await dev(p, () => window.__dev.app.store.data.cards.find((c) => c.answer === 'figure out' && c.source === 'ai'));
+    expect(fbCard && fbCard.feedback && fbCard.example && fbCard.short, '짧은 대상·오답 설명·예문이 최초 분석에 묶여 옴');
+    // 같은 후보로 다시 요청 → 저장된 분석 사용
+    await dev(p, () => {
+      const a = window.__dev.app;
+      a.store.data.cards = a.store.data.cards.filter((c) => c.source !== 'ai');
+      a.store.data.sentences = a.store.data.sentences.filter((s) => s.sample);
+      delete a.scratch.find;
+      return a.tab('today');
+    });
+    await tap(p, '오늘의 표현 찾기');
+    await tap(p, 'AI로 고르기');
+    await text(p, '저장된 분석').waitFor();
+    expect((await dev(p, () => window.__dev.requests.length)) === 1, '캐시 재사용은 추가 요청 0회');
+    // 사용량 화면
+    await dev(p, () => window.__dev.app.go('usage'));
+    const sum = await p.locator('#usage-summary').innerText();
+    expect(/성공 1 · 실패 0 · 취소 1 · 저장된 분석 사용 1/.test(sum), '성공·취소·캐시 건수: ' + sum);
+    expect(/확인 불가/.test(sum) && /토큰 확인 불가 1건/.test(sum) && !/\$/.test(sum), '토큰·금액은 확인 불가로 표시: ' + sum);
+    await shot(p, '43-usage');
+    // 단가와 환산 기준을 넣으면 그때부터 추정으로 표시한다. 과거 기록은 바뀌지 않는다.
+    await p.locator('#price-sub').click();
+    await p.getByLabel('입력 단가').fill('1');
+    await p.getByLabel('출력 단가').fill('4');
+    await p.getByLabel('토큰 환산 기준').fill('4');
+    await p.locator('.sheet').last().getByRole('button', { name: '저장' }).click();
+    const after = await p.locator('#usage-summary').innerText();
+    expect(/확인 불가/.test(after) && !/\$/.test(after), '단가를 넣어도 과거 기록의 금액을 지어내지 않음: ' + after);
+    // 차단 모드 + 하루 1회: 이미 1회 썼으므로 전송 전에 멈춘다
+    await dev(p, () => {
+      const a = window.__dev.app;
+      a.store.usage.budget = { mode: 'block', dayCalls: 1 };
+      a.store.data.cache = [];
+      delete a.scratch.find;
+      return a.tab('today');
+    });
+    await tap(p, '오늘의 표현 찾기');
+    await tap(p, 'AI로 고르기');
+    await text(p, '요청 횟수 한도(1회)에 닿았어요').waitFor();
+    expect(await p.locator('.sheet .btn.pri').last().isDisabled(), '차단 모드에서는 보내기 버튼이 잠김');
+    const est2 = await p.locator('#ai-estimate').innerText();
+    expect(/토큰\(추정\)/.test(est2), '환산 기준을 넣으면 추정 토큰으로 표시: ' + est2);
+    await shot(p, '44-budget-block');
+    expect((await dev(p, () => window.__dev.requests.length)) === 1, '차단되면 외부 호출 없음');
+    const stored = await dev(p, () => JSON.stringify(Object.entries(localStorage).filter(([k]) => k.includes('usage'))));
+    expect(stored.includes('inChars') && !/sigh|let out|PINEAPPLE/.test(stored), '사용량 기록에 본문이 없음');
+    const backup = await dev(p, () => JSON.stringify(window.__dev.app.store.data).includes('inChars'));
+    expect(!backup, '학습 자료(백업 대상)에 사용량이 섞이지 않음');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('v0.4 오류 진단: 차단·가짜 키 오류에서도 후보가 남고, 키와 대사는 기록·복사·콘솔에 없다', async () => {
+    for (const [ai, code] of [['blocked', 'CALL_BLOCKED'], ['key', 'CALL_FAILED'], ['bad', 'INVALID_RESULT']]) {
+      const p = await open(`date=2026-12-23&chat=en&ai=${ai}`);
+      const logs = [];
+      p.on('console', (m) => logs.push(m.text()));
+      await skipOnboarding(p);
+      await dev(p, () => {
+        const a = window.__dev.app;
+        a.store.data.settings.provider = 'risu';
+        a.store.usage.debug = true;
+        return a.store.chooseStorage('device').then(() => a.render());
+      });
+      await tap(p, '오늘의 표현 찾기');
+      await tap(p, 'AI로 고르기');
+      await text(p, '8문장 보내 추천받기').click();
+      await p.waitForSelector('#ai-error');
+      expect((await p.locator('button.pair').count()) === 8, ai + ': 후보가 그대로 남음');
+      await p.locator('#ai-error .btn').click();
+      await text(p, '무슨 일이 있었나요').waitFor();
+      await tap(p, '진단 정보 미리보기');
+      const diag = await p.locator('.sheet .pre').last().innerText();
+      expect(diag.includes('code: ' + code) && diag.includes('sentences: 8') && diag.includes('tokens: unknown'), ai + ': 진단 정보: ' + diag);
+      if (ai === 'blocked') {
+        const body = await p.locator('.sheet').last().innerText();
+        expect(body.includes('모델 호출이 차단됐어요') && body.includes('알 수 없음'), '차단 안내, 과금 여부는 단정하지 않음');
+        await shot(p, '45-error-detail');
+      }
+      const all = diag + (await dev(p, () => JSON.stringify(Object.entries(localStorage)))) + logs.join('\n') + (await p.locator('#app').innerText());
+      expect(!/sk-test-FAKE|Bearer|lighthouse|network down/.test(all), ai + ': 가짜 키·대사·원시 오류가 어디에도 없음');
+      expect((await dev(p, () => window.__dev.requests.length)) === 1, ai + ': 자동 재시도 없음');
+      expect((await dev(p, () => window.__dev.app.store.data.cards.filter((c) => c.source === 'ai').length)) === 0, ai + ': 문제는 만들지 않음');
+      const st = await dev(p, () => window.__dev.app.store.usage.entries.map((e) => [e.status, e.code]));
+      expect(st.length === 1 && st[0][0] === 'fail' && st[0][1] === code, ai + ': 실패 한 건으로 기록: ' + JSON.stringify(st));
+      await p.context().close();
+    }
+  });
+
+  await test('v0.4 보낸 뒤 취소와 늦은 응답은 한 건으로 합치고 과금 가능성을 표시한다', async () => {
+    const p = await open('date=2026-12-23&chat=en&ai=slow');
+    await skipOnboarding(p);
+    await dev(p, () => {
+      const a = window.__dev.app;
+      a.store.data.settings.provider = 'risu';
+      return a.store.chooseStorage('device').then(() => a.render());
+    });
+    await tap(p, '오늘의 표현 찾기');
+    await tap(p, 'AI로 고르기');
+    await text(p, '8문장 보내 추천받기').click();
+    await text(p, '잉수가 문장을 읽고 있어요').waitFor();
+    await p.locator('.sheet').last().getByRole('button', { name: '취소' }).click();
+    let e = await dev(p, () => window.__dev.app.store.usage.entries);
+    expect(e.length === 1 && e[0].status === 'cancelled' && e[0].outChars === undefined, '보낸 뒤 취소: ' + JSON.stringify(e));
+    await p.waitForTimeout(1900);
+    e = await dev(p, () => window.__dev.app.store.usage.entries);
+    expect(e.length === 1 && e[0].status === 'cancelled' && e[0].outChars > 0, '늦은 응답이 같은 건을 갱신: ' + JSON.stringify(e));
+    await dev(p, () => window.__dev.app.go('usage'));
+    await text(p, '보낸 뒤 취소 · 과금 가능').waitFor();
+    await text(p, '결과를 확인하지 못한 전송이 1건').waitFor();
+    await tap(p, '확인했어요');
+    expect((await p.getByText('결과를 확인하지 못한 전송').count()) === 0, '확인하면 미확인 표시가 사라짐');
+    expect((await dev(p, () => window.__dev.app.store.data.cards.filter((c) => c.source === 'ai').length)) === 0, '취소한 결과로 카드를 만들지 않음');
+    await p.context().close();
+  });
+
+  await test('P1 내 대사로 써보기: her → me 를 연습해도 원문 기록·도토리·복습일이 바뀌지 않는다', async () => {
+    const p = await open('date=2026-12-23&chat=en');
+    await skipOnboarding(p);
+    await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+    await seedCards(p, [
+      { en: 'Then it hit her.', ko: '그때 그녀는 문득 깨달았다.', quote: 'it hit her', short: 'hit', meaning: '문득 깨닫다' },
+      { en: 'The owl blinked twice.', ko: '올빼미가 두 번 눈을 깜빡였다.', quote: 'blinked twice', meaning: '두 번 깜빡였다' },
+    ]);
+    await startReview(p);
+    expect((await p.locator('.q-line').innerText()).includes('her'), 'hit 을 가려도 her 는 화면에 남음');
+    await p.locator('input.blank').fill('hit');
+    await p.keyboard.press('Enter');
+    await text(p, '정답! 원문 그대로예요').waitFor();
+    const before = await dev(p, () => JSON.stringify(window.__dev.app.store.data.cards.find((c) => c.id === 'c_t0')));
+    await tap(p, '내 대사로 써보기');
+    await text(p, '연습용 예문').waitFor();
+    await text(p, '저장한 원문').waitFor();
+    await shot(p, '46-my-line');
+    expect((await p.getByRole('button', { name: '다음 문제' }).count()) === 1, '연습 중에도 다음 문제가 있음');
+    await p.locator('input.blank').fill('her');
+    await p.keyboard.press('Enter');
+    await text(p, '조금 달라요').waitFor();
+    await p.locator('input.blank').fill('me');
+    await p.keyboard.press('Enter');
+    await text(p, '목적격 me').waitFor();
+    expect((await dev(p, () => JSON.stringify(window.__dev.app.store.data.cards.find((c) => c.id === 'c_t0')))) === before, '연습은 원문 카드를 바꾸지 않음');
+    await tap(p, '다음 문제');
+    await p.waitForSelector('input.blank');
+    // 대응 예문이 없는 카드는 일반 학습으로 마친다
+    await p.locator('input.blank').fill(await dev(p, () => window.__dev.app.scratch.quiz.q.target));
+    await p.keyboard.press('Enter');
+    expect((await p.getByRole('button', { name: '내 대사로 써보기' }).count()) === 0, '예문이 없으면 버튼을 보이지 않음');
+    await p.locator('.actionbar .btn.pri').click();
+    await text(p, '내일 다시 만나요').waitFor();
+    const r = await dev(p, () => {
+      const d = window.__dev.app.store.data;
+      return { logs: d.reviews.length, acorns: d.acorns.total, stage: d.cards.find((c) => c.id === 'c_t0').srs.stage, saved: JSON.stringify(d).includes('Then it hit me') };
+    });
+    expect(r.logs === 2 && r.acorns === 2 && r.stage === 1 && !r.saved, '기록 2건·도토리 2알·연습문은 저장 안 함: ' + JSON.stringify(r));
+    expect((await dev(p, () => window.__dev.requests.length)) === 0, '연습에 모델 요청 없음');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('v0.4 이전 자료: 새 필드가 없는 카드와 백업도 그대로 풀린다', async () => {
+    const p = await open('date=2026-12-23&chat=empty');
+    await skipOnboarding(p);
+    await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+    await seedCards(p, [{ en: 'We ran out of time.', ko: '우리는 시간이 다 떨어졌다.', quote: 'ran out of', meaning: '~이 다 떨어지다' }]);
+    const state = await dev(p, () => Object.fromEntries(Object.entries(localStorage).filter(([k]) => !k.includes('usage'))));
+    await p.context().close();
+    const q = await open('date=2026-12-23&chat=empty', state);
+    await startReview(q);
+    const t = await dev(q, () => window.__dev.app.scratch.quiz.q.target);
+    expect(t === 'ran', '이전 카드의 첫 빈칸은 의미 있는 한 단어: ' + t);
+    await q.locator('input.blank').fill('ran');
+    await q.keyboard.press('Enter');
+    await q.locator('.actionbar .btn.pri').click();
+    const c = await dev(q, () => window.__dev.app.store.data.cards.find((x) => x.id === 'c_t0'));
+    expect(c.answer === 'ran out of' && c.blankLevel === 1 && c.srs.stage === 1, '정답·ID 는 그대로, 다음엔 한 단계 넓힘: ' + JSON.stringify(c));
+    expect(q.errors.length === 0, '오류 없음: ' + q.errors.join(' | '));
+    await q.context().close();
+  });
+
 
   await browser.close();
   const failed = results.filter((r) => r[0] === '실패');

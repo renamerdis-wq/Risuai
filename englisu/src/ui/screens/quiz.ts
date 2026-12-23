@@ -1,9 +1,13 @@
-import { buildQuestion, cardKind, gradeChoice, gradeTyped, hintStep, type Question } from '../../core/cards';
+import { needsBlankPick } from '../../core/blank';
+import { alternatesFor, buildQuestion, cardKind, gradeChoice, type Question } from '../../core/cards';
+import { countKo, grade, hintText } from '../../core/grade';
+import { variantFor, type Variant, type VariantSet } from '../../core/variants';
+import variantSets from '../../data/variants.json';
 import { awardStudy } from '../../core/acorns';
 import { gradeCard, learnedToday } from '../../core/srs';
 import { deleteCard } from '../../core/store';
 import type { Card, FirstResult, Sentence } from '../../core/types';
-import { normalizeAnswer } from '../../core/text';
+import { normalizeAnswer, tokenize } from '../../core/text';
 import type { App } from '../app';
 import { btn, chip, h, icon } from '../dom';
 import { mascot, type Mood } from '../mascot';
@@ -12,21 +16,40 @@ interface QState {
   cardId: string;
   q: Question;
   fresh: boolean;
+  /** 0: 아직 도움 없음 · 1: 첫 글자와 길이를 보여줌 */
   hintStep: number;
-  hintUsed: boolean;
+  help: Set<'hint' | 'choice' | 'reveal' | 'alternate'>;
   first?: FirstResult;
   attempts: number;
   value: string;
+  select?: [number, number];
+  showOptions: boolean;
   picked?: string;
   wrongPicks: string[];
+  /** 보기로 맞힌 뒤 직접 입력을 고를 수 있는 상태 */
+  choiceSolved: boolean;
   finished: boolean;
   restored: boolean;
   message?: { kind: 'ok' | 'bad' | 'info'; text: string };
   full: boolean;
+  showKo: boolean;
   mood: Mood;
+  busy: boolean;
+  /** 내 대사로 써보기(연습). 기록에 반영하지 않는다 */
+  practice?: { v: Variant; value: string; done: boolean; message?: string };
 }
 
 const KO_LABEL = { existing: '기존 번역', ai: 'AI 해석', user: '내 번역' } as const;
+const VARIANTS = variantSets as VariantSet[];
+
+/** 기기에 영어 음성이 있을 때만 '다시 듣기'를 보여준다. 외부 음성 서비스로 보내지 않는다. */
+function localVoice(): SpeechSynthesisVoice | undefined {
+  try {
+    return typeof speechSynthesis === 'undefined' ? undefined : speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith('en') && v.localService);
+  } catch {
+    return undefined;
+  }
+}
 
 export function quiz(app: App): HTMLElement {
   const data = app.store.data;
@@ -44,16 +67,18 @@ export function quiz(app: App): HTMLElement {
   const sentence = smap.get(card.sentenceId)!;
   let st: QState = app.scratch.quiz;
   if (!st || st.cardId !== card.id) {
-    const fresh = card.srs.stage < 0;
-    st = app.scratch.quiz = { cardId: card.id, q: buildQuestion(card, sentence, fresh, app.rng), fresh, hintStep: 0, hintUsed: false, attempts: 0, value: '', wrongPicks: [], finished: false, restored: false, full: false, mood: 'thinking' as Mood };
+    st = app.scratch.quiz = { cardId: card.id, q: buildQuestion(card, sentence, false, app.rng), fresh: card.srs.stage < 0, hintStep: 0, help: new Set<'hint' | 'choice' | 'reveal' | 'alternate'>(), attempts: 0, value: '', showOptions: false, wrongPicks: [], choiceSolved: false, finished: false, restored: false, full: false, showKo: false, mood: 'thinking' as Mood, busy: false };
   }
   const q = st.q;
   const total = session.done.length + session.queue.length;
   const rerender = () => void app.render();
+  const words = q.target.trim().split(/\s+/).length;
 
-  /* ----- 결과 처리 ----- */
+  /* ----- 결과 처리: 한 카드에 하루 한 번만 진도·보상·간격을 갱신한다 ----- */
   const complete = async () => {
-    const out = gradeCard(card, { first: st.first || 'correct', hint: st.hintUsed, mode: q.mode, today: app.store.today(), at: app.store.now() });
+    if (st.busy) return; // 연속으로 눌러도 한 번만
+    st.busy = true;
+    const out = gradeCard(card, { first: st.first || 'correct', hint: st.help.size > 0, mode: 'recall', today: app.store.today(), at: app.store.now(), blankLevel: q.level, blankLevels: q.levels, help: [...st.help] });
     const idx = data.cards.findIndex((x) => x.id === card.id);
     if (idx !== -1) data.cards[idx] = out.card;
     if (out.log) {
@@ -62,9 +87,10 @@ export function quiz(app: App): HTMLElement {
       app.scratch.sessionAcorns = (app.scratch.sessionAcorns || 0) + awardStudy(data, app.store.today());
     }
     session.queue.shift();
+    // 도움을 받았거나 틀린 카드는 이번 학습 끝에 한 번만 더 본다(다시 틀려도 더 붙이지 않는다).
     if (out.requeue && !session.retry.includes(card.id)) {
       session.retry.push(card.id);
-      session.queue.push(card.id); // 이번 학습 끝에 한 번 더
+      session.queue.push(card.id);
     } else if (!session.done.includes(card.id)) session.done.push(card.id);
     delete app.scratch.quiz;
     await app.save('core', 'reviews', 'settings');
@@ -79,6 +105,7 @@ export function quiz(app: App): HTMLElement {
   };
   const reveal = () => {
     st.first ??= 'revealed';
+    st.help.add('reveal');
     st.finished = true;
     st.restored = false;
     st.mood = 'wrong';
@@ -87,22 +114,33 @@ export function quiz(app: App): HTMLElement {
   };
   const submitTyped = (raw: string) => {
     st.value = raw;
-    const v = gradeTyped(raw, q.target, card.alternates);
+    const v = grade(raw, q.target, { alternates: alternatesFor(card, q.range), feedback: card.feedback });
+    if (v.kind === 'empty') return;
     if (v.kind === 'incomplete') {
-      // 입력 중에는 채점하지 않는다.
-      if (normalizeAnswer(raw)) app.toast('조금 더 입력해 볼까요?');
-      return;
+      // 덜 쓴 답은 채점 기록 없이 안내만 한다.
+      st.message = { kind: 'info', text: v.messageKo };
+      st.select = [raw.length, raw.length];
+      return rerender();
     }
     st.attempts++;
     if (v.kind === 'correct') {
       st.first ??= 'correct';
       st.finished = st.restored = true;
       st.mood = 'correct';
-      st.message = { kind: 'ok', text: st.first === 'correct' && !st.hintUsed ? '정답! 원문 그대로예요.' : '맞았어요!' };
+      st.message = { kind: 'ok', text: st.first === 'correct' && !st.help.size ? '정답! 원문 그대로예요.' : '맞았어요!' };
+    } else if (v.kind === 'alternate') {
+      // 자연스러운 다른 표현: 틀렸다고 하지 않고 원문을 알려준다. 도움받은 복습으로 기록한다.
+      st.first ??= 'alternate';
+      st.help.add('alternate');
+      st.finished = true;
+      st.restored = false;
+      st.mood = 'idle';
+      st.message = { kind: 'info', text: v.messageKo };
     } else {
-      st.first ??= v.kind === 'alternate' ? 'alternate' : 'wrong';
+      st.first ??= 'wrong';
       st.mood = 'wrong';
-      st.message = { kind: v.kind === 'wrong' ? 'bad' : 'info', text: v.messageKo };
+      st.select = v.select;
+      st.message = { kind: v.tip ? 'info' : 'bad', text: v.messageKo };
     }
     rerender();
   };
@@ -111,9 +149,11 @@ export function quiz(app: App): HTMLElement {
     st.attempts++;
     if (gradeChoice(st.picked, q.target)) {
       st.first ??= 'correct';
-      st.finished = st.restored = true;
+      st.choiceSolved = true;
+      st.showOptions = false;
       st.mood = 'correct';
-      st.message = { kind: 'ok', text: st.first === 'correct' ? '정답!' : '맞았어요!' };
+      st.value = '';
+      st.message = { kind: 'ok', text: '맞았어요! 같은 자리를 직접 입력해 보거나 다음으로 넘어가요.' };
     } else {
       st.first ??= 'wrong';
       st.wrongPicks.push(st.picked);
@@ -124,36 +164,54 @@ export function quiz(app: App): HTMLElement {
     rerender();
   };
   const useHint = () => {
-    st.hintStep++;
-    st.hintUsed = true;
-    if (hintStep(q.target, st.hintStep).reveal) reveal();
-    else rerender();
+    // 단어 수는 이미 화면에 있으므로 건너뛰고, 첫 글자와 길이 → 정답 보기 순서로 간다.
+    if (st.hintStep >= 1) return reveal();
+    st.hintStep = 1;
+    st.help.add('hint');
+    rerender();
   };
+
+  /* ----- 내 대사로 써보기(연습) ----- */
+  if (st.practice) return practiceView(app, st, card, complete);
 
   /* ----- 문장 ----- */
   const before = !st.full && q.clause ? q.clause.before : q.before;
   const after = !st.full && q.clause ? q.clause.after : q.after;
   let input: HTMLInputElement | null = null;
   let blank: HTMLElement;
-  if (st.finished) blank = h('span.blank.' + (st.restored ? 'ok' : 'bad'), q.target);
-  else if (q.mode === 'choice') blank = h('span.blank', st.picked || '\u00A0');
+  const submitBtn = btn('제출', () => submitTyped(input?.value ?? st.value), 'pri', { disabled: !st.value.trim() });
+  if (st.finished) blank = h('span.blank.' + (st.restored ? 'ok' : 'shown'), q.target);
+  else if (st.showOptions) blank = h('span.blank', st.picked || '\u00A0');
   else {
     input = h('input.blank', {
       type: 'text',
       value: st.value,
+      lang: 'en',
+      inputMode: 'text',
       autocomplete: 'off',
       autocapitalize: 'off',
       autocorrect: 'off',
       spellcheck: false,
       enterkeyhint: 'done',
-      'aria-label': '빈칸 답',
-      style: `width:${Math.max(7, q.target.length + 2)}ch`,
-      oninput: (e: Event) => (st.value = (e.target as HTMLInputElement).value),
-      onkeydown: (e: KeyboardEvent) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          submitTyped(input!.value);
+      'aria-label': `빈칸 답, ${countKo(words)}`,
+      'aria-describedby': 'q-feedback',
+      style: `width:${Math.max(7, q.target.length + 3)}ch`,
+      oninput: (e: Event) => {
+        st.value = (e.target as HTMLInputElement).value;
+        submitBtn.disabled = !st.value.trim(); // 공백뿐이면 제출할 수 없다
+        // 고치기 시작하면 이전 오답 경고를 지운다.
+        if (st.message) {
+          st.message = undefined;
+          st.select = undefined;
+          fbBox.replaceChildren();
+          input!.classList.remove('bad');
         }
+      },
+      onkeydown: (e: KeyboardEvent) => {
+        // 한글 조합 중의 Enter 와 꾹 누른 Enter 는 무시한다.
+        if (e.key !== 'Enter' || e.isComposing || (e as any).keyCode === 229 || e.repeat) return;
+        e.preventDefault();
+        submitTyped(input!.value);
       },
       onfocus: () => {
         main.classList.add('typing');
@@ -161,17 +219,18 @@ export function quiz(app: App): HTMLElement {
       },
       onblur: () => setTimeout(() => main.classList.remove('typing'), 200),
     }) as HTMLInputElement;
+    if (st.message?.kind === 'bad') input.classList.add('bad');
     blank = input;
   }
   const sentenceBox = h(
     'div.card',
-    h('div.en', (!st.full && q.clause && before !== q.before ? '… ' : '') + before, blank, after + (!st.full && q.clause && after !== q.after ? ' …' : '')),
+    h('div.en.q-line', (!st.full && q.clause && before !== q.before ? '… ' : '') + before, blank, after + (!st.full && q.clause && after !== q.after ? ' …' : '')),
     q.clause
       ? h(
           'button.tiny',
           {
             type: 'button',
-            style: 'margin-top:8px;color:var(--pri);font-weight:800',
+            style: 'margin-top:8px;color:var(--pri);font-weight:800;min-height:32px',
             onclick: () => {
               st.full = !st.full;
               rerender();
@@ -182,23 +241,37 @@ export function quiz(app: App): HTMLElement {
       : null,
   );
 
-  /* ----- 단서 ----- */
-  const words = q.target.trim().split(/\s+/).length;
-  const NUM = ['', '한', '두', '세', '네', '다섯', '여섯'];
-  const showKo = sentence.ko && sentence.link === 'confirmed';
+  /* ----- 단서: 짧은 뜻 하나를 강조하고, 전체 번역은 접어 둔다 ----- */
+  const hasKo = !!sentence.ko && sentence.link === 'confirmed';
   const clue = h(
     'div.q-clue',
     { style: 'margin:6px 2px 0' },
-    showKo ? h('div.ko.q-context', sentence.ko!, ' ', h('span.tiny', `· ${KO_LABEL[sentence.koSource || 'existing']}`)) : null,
-    h('div.ko.lead', { style: 'margin-top:6px' }, h('mark', card.meaningKo), q.mode === 'recall' && !st.finished ? ` → 원문에 나온 ${NUM[words] || words} 단어를 입력해 보세요.` : ''),
+    h('div.ko.lead', h('mark', card.meaningKo), !st.finished ? ` → ${countKo(words)}` : ''),
+    hasKo
+      ? st.showKo || sentence.ko!.length <= 44
+        ? h('div.ko.q-context', { style: 'margin-top:4px' }, sentence.ko!, ' ', h('span.tiny', `· ${KO_LABEL[sentence.koSource || 'existing']}`))
+        : h(
+            'button.tiny',
+            {
+              type: 'button',
+              style: 'color:var(--pri);font-weight:800;min-height:32px',
+              onclick: () => {
+                st.showKo = true;
+                st.help.add('hint'); // 전체 번역을 펼친 것도 도움으로 본다
+                rerender();
+              },
+            },
+            '번역 보기',
+          )
+      : null,
   );
 
-  /* ----- 보기 ----- */
+  /* ----- 보기(요청했을 때만) ----- */
   const opts =
-    q.mode === 'choice' && !st.finished
+    st.showOptions && !st.finished && q.options
       ? h(
           'div.opts',
-          q.options!.map((o, i) => {
+          q.options.map((o, i) => {
             const wrong = st.wrongPicks.includes(o);
             return h(
               'button.opt' + (st.picked === o ? '.on' : '') + (wrong ? '.dim' : ''),
@@ -218,17 +291,43 @@ export function quiz(app: App): HTMLElement {
         )
       : null;
 
-  /* ----- 피드백 ----- */
-  const fb = st.message
-    ? h(
+  /* ----- 피드백(색과 문구를 함께 쓰고, 화면 낭독기에 알린다) ----- */
+  const voice = st.finished ? localVoice() : undefined;
+  const fbBox = h('div#q-feedback', { role: 'status', 'aria-live': 'polite' });
+  if (st.message) {
+    fbBox.appendChild(
+      h(
         'div.fb.' + st.message.kind,
         st.message.text,
-        st.finished ? [h('div.en', sentence.en.slice(0, card.start), h('mark', card.answer), sentence.en.slice(card.end)), sentence.ko && sentence.link === 'confirmed' ? h('div.ko', sentence.ko) : null, card.usageKo ? h('div.ko', { style: 'margin-top:6px' }, card.usageKo) : null] : null,
-      )
-    : null;
-  const hintLine = st.hintStep > 0 && !st.finished ? h('div.hint', '힌트: ' + hintStep(q.target, st.hintStep).text) : null;
+        st.finished
+          ? [
+              h('div.en', sentence.en.slice(0, card.start), h('mark', card.answer), sentence.en.slice(card.end)),
+              hasKo ? h('div.ko', sentence.ko!) : null,
+              card.usageKo ? h('div.ko', { style: 'margin-top:6px' }, card.usageKo) : null,
+              card.example ? h('div.ex', h('div.en', { style: 'font-size:15.5px' }, card.example.en), h('div.ko', card.example.ko), card.source === 'ai' ? h('span.tiny', 'AI가 만든 예문') : null) : null,
+              voice
+                ? btn(
+                    '🔈 다시 듣기',
+                    () => {
+                      const u = new SpeechSynthesisUtterance(sentence.en);
+                      u.voice = voice;
+                      u.lang = voice.lang;
+                      speechSynthesis.cancel();
+                      speechSynthesis.speak(u);
+                    },
+                    'sm ghost',
+                    { style: 'margin-top:6px' },
+                  )
+                : null,
+            ]
+          : null,
+      ),
+    );
+  }
+  const hintLine = st.hintStep > 0 && !st.finished && !st.showOptions ? h('div.hint', '힌트: ', h('span.sel-user', { style: 'letter-spacing:.08em' }, hintText(q.target, 2))) : null;
 
-  /* ----- 아래 고정 버튼 ----- */
+  /* ----- 아래 조작부 ----- */
+  const variant = st.finished ? variantFor(card, VARIANTS) : undefined;
   let bar: HTMLElement;
   if (st.finished) {
     bar = h(
@@ -238,26 +337,127 @@ export function quiz(app: App): HTMLElement {
         : btn('다시 풀기', () => {
             st.finished = false;
             st.value = '';
-            st.picked = undefined;
-            st.wrongPicks = [];
             st.message = undefined;
             st.hintStep = 0;
-            if (q.mode === 'choice') st.q = { ...buildQuestion(card, sentence, false, app.rng) };
+            st.showOptions = false;
+            st.choiceSolved = false;
             rerender();
           }),
-      btn(session.queue.length > 1 || (st.first !== 'correct' || st.hintUsed) ? '다음 문제' : '마무리', () => complete(), 'pri'),
+      variant
+        ? btn('내 대사로 써보기', () => {
+            st.practice = { v: variant, value: '', done: false };
+            rerender();
+          })
+        : null,
+      btn(session.queue.length > 1 || st.first !== 'correct' || st.help.size ? '다음 문제' : '마무리', () => complete(), 'pri'),
     );
-  } else if (q.mode === 'choice') {
-    bar = h('div.actionbar', btn('제출', submitChoice, 'pri', { disabled: !st.picked }));
+  } else if (st.choiceSolved) {
+    // 보기로 맞힌 뒤: 같은 자리를 직접 입력해 마치거나 다음으로 넘어간다. 직접 회상 성공과는 구별해 기록한다.
+    bar = h('div.actionbar.inline', btn('다음 문제', () => complete()), submitBtn);
+  } else if (st.showOptions) {
+    bar = h(
+      'div.actionbar',
+      btn('직접 입력으로', () => {
+        st.showOptions = false;
+        st.message = undefined;
+        rerender();
+      }),
+      btn('제출', submitChoice, 'pri', { disabled: !st.picked }),
+    );
   } else {
-    bar = h('div.actionbar.inline', btn(st.hintStep >= 2 ? '정답 보기' : '힌트', useHint), st.attempts >= 2 ? btn('정답 보기', reveal) : null, btn('제출', () => submitTyped(input?.value ?? st.value), 'pri'));
+    // '정답 보기'는 어느 상태에서도 하나뿐이다: 마지막 단계에서 힌트 버튼이 바뀐다.
+    bar = h('div.actionbar.inline', btn(st.hintStep >= 1 ? '정답 보기' : '힌트', useHint, '', { id: 'q-hint' }), submitBtn);
   }
+
+  const pickBlank = () =>
+    app.sheet((close) => {
+      const toks = tokenize(sentence.en).filter((t) => t.word && t.start >= card.start && t.end <= card.end && !/[\uAC00-\uD7A3]/.test(t.text));
+      let a: number | undefined;
+      let b: number | undefined;
+      const line = h('div.en', { style: 'font-size:20px;line-height:1.9' });
+      const draw = () =>
+        line.replaceChildren(
+          ...toks.flatMap((t, i) => [
+            h(
+              'span.tok.w' + (a !== undefined && i >= Math.min(a, b ?? a) && i <= Math.max(a, b ?? a) ? '.sel' : ''),
+              {
+                role: 'button',
+                tabindex: '0',
+                onclick: () => {
+                  if (a === undefined || b !== undefined) {
+                    a = i;
+                    b = undefined;
+                  } else b = i;
+                  draw();
+                },
+              },
+              t.text,
+            ),
+            ' ',
+          ]),
+        );
+      draw();
+      return [
+        h('h3', '빈칸 직접 고르기'),
+        h('p.muted', '이 표현에서 가릴 단어를 눌러요. 끝 단어를 한 번 더 누르면 여러 단어를 고를 수 있어요. 원래 정답과 복습 기록은 그대로예요.'),
+        line,
+        h(
+          'div.row',
+          { style: 'margin-top:14px' },
+          btn(
+            '자동으로',
+            async () => {
+              card.blank = undefined;
+              card.blankLevel = 0;
+              delete app.scratch.quiz;
+              await app.save('core');
+              close();
+              rerender();
+            },
+            'grow',
+          ),
+          btn(
+            '이 범위로',
+            async () => {
+              if (a === undefined) return app.toast('단어를 눌러 주세요.');
+              const lo = toks[Math.min(a, b ?? a)];
+              const hi = toks[Math.max(a, b ?? a)];
+              card.blank = { start: lo.start, end: hi.end };
+              delete app.scratch.quiz;
+              await app.save('core');
+              close();
+              rerender();
+            },
+            'grow pri',
+          ),
+        ),
+      ];
+    });
 
   const menu = () =>
     app.sheet((close) => [
       h('h3', '이 카드'),
       h(
         'div.list',
+        q.options && !st.finished && !st.showOptions
+          ? h(
+              'button.item',
+              {
+                type: 'button',
+                id: 'q-choice',
+                onclick: () => {
+                  close();
+                  st.showOptions = true;
+                  st.help.add('choice');
+                  st.message = undefined;
+                  rerender();
+                },
+              },
+              icon('vocab'),
+              h('div.grow', h('div.t', '보기로 풀기'), h('div.s', '도움받은 풀이로 기록해요')),
+            )
+          : null,
+        h('button.item', { type: 'button', onclick: () => (close(), pickBlank()) }, icon('edit'), h('div.grow', h('div.t', '빈칸 직접 고르기'), h('div.s', needsBlankPick(card, sentence) ? '자동으로 고르기 어려운 표현이에요' : '가릴 단어를 내가 정해요'))),
         h('button.item', { type: 'button', onclick: () => (close(), editCard(app, card, sentence, rerender)) }, icon('edit'), h('div.grow', h('div.t', '카드 수정'), h('div.s', '뜻·힌트·보기를 고쳐요'))),
         h(
           'button.item',
@@ -280,15 +480,29 @@ export function quiz(app: App): HTMLElement {
 
   const main = h(
     'main.fade',
-    h('div.row', chip(st.fresh ? '새 표현' : session.retry.includes(card.id) ? '한 번 더' : '복습', st.fresh ? 'acorn' : 'pri'), chip(cardKind(card) === 'vocab' ? '어휘' : '표현'), chip(q.mode === 'choice' ? '알아보기' : '직접 떠올리기'), h('span.grow'), mascot(st.mood, 44)),
+    h('div.row', chip(st.fresh ? '새 표현' : session.retry.includes(card.id) ? '한 번 더' : '복습', st.fresh ? 'acorn' : 'pri'), chip(cardKind(card) === 'vocab' ? '어휘' : '표현'), h('span.grow'), mascot(st.mood, 44)),
     clue,
     sentenceBox,
     opts,
     hintLine,
-    fb,
+    fbBox,
     bar,
   );
-  if (input && !st.message && st.attempts === 0 && st.hintStep === 0) setTimeout(() => input?.focus({ preventScroll: true }), 60);
+  if (input) {
+    const el = input;
+    setTimeout(() => {
+      // 틀린 뒤에는 입력값과 커서를 그대로 두고, 고칠 부분만 선택해 준다.
+      if (st.message && st.select) {
+        el.focus({ preventScroll: true });
+        try {
+          el.setSelectionRange(st.select[0], st.select[1]);
+        } catch {
+          /* 일부 입력기에서는 선택을 지원하지 않는다 */
+        }
+      } else if (!st.message && st.attempts === 0 && st.hintStep === 0 && !st.choiceSolved) el.focus({ preventScroll: true });
+      else if (st.choiceSolved) el.focus({ preventScroll: true });
+    }, 60);
+  }
   return h(
     'div',
     { style: 'display:flex;flex-direction:column;height:100%;min-height:0' },
@@ -300,6 +514,69 @@ export function quiz(app: App): HTMLElement {
       h('button.iconbtn', { type: 'button', 'aria-label': '카드 메뉴', onclick: menu }, icon('more')),
     ),
     main,
+  );
+}
+
+/**
+ * 내 대사로 써보기: 저장한 원문과 구분되는 연습용 예문 한 장.
+ * 원문 성취도·도토리·연속일·복습일에 반영하지 않고, 입력한 답도 저장하지 않는다. 채팅에는 아무것도 쓰지 않는다.
+ */
+function practiceView(app: App, st: QState, card: Card, next: () => void): HTMLElement {
+  const p = st.practice!;
+  const v = p.v;
+  const at = v.en.indexOf(v.blank);
+  const rerender = () => void app.render();
+  let input: HTMLInputElement | null = null;
+  const check = (raw: string) => {
+    p.value = raw;
+    const r = grade(raw, v.blank);
+    if (r.kind === 'empty') return;
+    if (r.kind === 'correct') {
+      p.done = true;
+      p.message = v.tipKo;
+    } else p.message = r.kind === 'incomplete' ? r.messageKo : '조금 달라요. 다시 써 볼까요?';
+    rerender();
+  };
+  const submit = btn('확인', () => check(input?.value ?? p.value), 'pri', { disabled: !p.value.trim() });
+  if (!p.done) {
+    input = h('input.blank', {
+      type: 'text',
+      value: p.value,
+      lang: 'en',
+      autocomplete: 'off',
+      autocapitalize: 'off',
+      autocorrect: 'off',
+      spellcheck: false,
+      enterkeyhint: 'done',
+      'aria-label': '연습 빈칸',
+      style: `width:${Math.max(6, v.blank.length + 3)}ch`,
+      oninput: (e: Event) => {
+        p.value = (e.target as HTMLInputElement).value;
+        submit.disabled = !p.value.trim();
+      },
+      onkeydown: (e: KeyboardEvent) => {
+        if (e.key !== 'Enter' || e.isComposing || e.repeat) return;
+        e.preventDefault();
+        check(input!.value);
+      },
+    }) as HTMLInputElement;
+    const el = input;
+    setTimeout(() => el.focus({ preventScroll: true }), 60);
+  }
+  return h(
+    'div',
+    { style: 'display:flex;flex-direction:column;height:100%;min-height:0' },
+    h('div.quiz-top', h('button.iconbtn', { type: 'button', 'aria-label': '연습 그만하기', onclick: () => ((st.practice = undefined), rerender()) }, icon('back')), h('div.grow', { style: 'font-weight:800' }, '내 대사로 써보기')),
+    h(
+      'main.fade',
+      h('div.row', chip('연습용 예문', 'acorn'), chip(`${v.change}을 바꿨어요`), h('span.grow'), mascot(p.done ? 'correct' : 'thinking', 44)),
+      h('div.card.flat', h('div.tiny', '저장한 원문'), h('div.en', { style: 'font-size:15.5px' }, card.answer), h('div.ko', card.meaningKo)),
+      h('div.ko.lead', { style: 'margin:8px 2px 0' }, v.ko),
+      h('div.card', h('div.en.q-line', v.en.slice(0, at), p.done ? h('span.blank.ok', v.blank) : input, v.en.slice(at + v.blank.length))),
+      h('div', { role: 'status', 'aria-live': 'polite' }, p.message ? h('div.fb.' + (p.done ? 'ok' : 'info'), p.message) : null),
+      h('p.tiny', '연습은 기록에 남지 않아요. 원문 복습, 도토리, 연속 학습일은 그대로예요.'),
+      p.done ? h('div.actionbar', btn('다음 문제', () => next(), 'pri')) : h('div.actionbar.inline', btn('다음 문제', () => next()), submit),
+    ),
   );
 }
 
@@ -360,7 +637,7 @@ export function editCard(app: App, card: Card, sentence: Sentence, after: () => 
       hint,
       h('label.lab', '이렇게도 말할 수 있는 표현 (쉼표로 구분)'),
       alts,
-      card.choice ? [h('label.lab', `보기형 오답 (정답: ${card.choice.correct}) · 비우면 원문 복원형으로만 내요`), distract] : null,
+      card.choice ? [h('label.lab', `‘보기로 풀기’에 쓸 오답 (정답: ${card.choice.correct}) · 비우면 보기를 쓰지 않아요`), distract] : null,
       h(
         'div.row',
         { style: 'margin-top:18px' },

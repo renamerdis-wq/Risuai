@@ -15,6 +15,7 @@ import { reading } from './screens/reading';
 import { settings } from './screens/settings';
 import { shop } from './screens/shop';
 import { today } from './screens/today';
+import { usage } from './screens/usage';
 import { vocab } from './screens/vocab';
 
 export const PUBLIC_BANK = [...vocabBank, ...grammarBank, ...expressionBank, ...readingBank] as BankItem[];
@@ -37,6 +38,7 @@ export function createApp(host: Host, opts: { rng?: Rng; clock?: () => Date; ban
     quiz: { render: quiz },
     workStats: { render: workStats },
     shop: { render: shop },
+    usage: { render: usage },
   };
   return app;
 }

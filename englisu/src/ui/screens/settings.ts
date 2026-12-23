@@ -186,10 +186,19 @@ export async function settings(app: App): Promise<HTMLElement> {
           h('div.tiny', '가상 예문으로 만든 요청 본문 예시'),
           h('div.pre', buildRequest('recommend', [{ n: 'c1', en: 'He let out a sigh and put the phone down.' }], 'A2', false).map((m) => `[${m.role}]\n${m.content}`).join('\n\n')),
         ),
+        h(
+          'button.row',
+          { type: 'button', id: 'ai-lean', class: s.aiLean ? 'on' : '', style: 'padding:10px 0 0;width:100%;text-align:left', onclick: () => set(() => (s.aiLean = !s.aiLean)) },
+          h('span.check', { html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' }),
+          h('span', '절약 모드 · 예상 오답 설명과 예문을 요청하지 않아요'),
+        ),
+        h('div.tiny', '문제 풀이, 힌트, 틀린 곳 고치기는 AI 없이 기기에서 해요. 분석을 한 번 받은 뒤에는 추가 요청이 없어요.'),
         h('label.lab', '항상 가릴 이름 (쉼표로 구분)'),
         names,
         btn('저장', () => set(() => (s.maskNames = split(names.value))), 'sm', { style: 'margin-top:8px' }),
       ),
+
+      h('div.list', { style: 'margin-top:10px' }, h('button.item', { type: 'button', id: 'open-usage', onclick: () => app.go('usage') }, h('div.grow', h('div.t', 'AI 사용량'), h('div.s', '요청 기록 · 단가와 예산 · 오류 진단')), '›')),
 
       h('div.sec', '가져오기'),
       h('div.card', h('label.lab', { style: 'margin-top:0' }, '번역 플러그인 태그 이름 (쉼표로 구분)'), tags, h('div.tiny', { style: 'margin-top:6px' }, '태그 이름으로 원문을 정하지 않고 안팎의 실제 언어를 확인해요.'), h('div.row', { style: 'margin-top:8px' }, btn('저장', () => set(() => (s.transTags = split(tags.value).map((t) => t.replace(/[^\w-]/g, '')).filter(Boolean))), 'sm'), btn('현재 채팅 읽기 시험', probe, 'sm ghost'))),
