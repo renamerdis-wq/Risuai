@@ -407,6 +407,124 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
+  await test('꾸미기 상점: 미리보기는 차감하지 않고, 구매는 한 번만 차감하며, 재실행 뒤에도 남는다', async () => {
+    const p = await open('date=2026-12-23&chat=en');
+    await skipOnboarding(p);
+    const acorns = () => dev(p, () => window.__dev.app.store.data.acorns.total);
+    const shopState = () => dev(p, () => JSON.parse(JSON.stringify(window.__dev.app.store.data.shop)));
+    await dev(p, async () => {
+      const { app } = window.__dev;
+      app.store.data.acorns.total = 100;
+      await app.store.chooseStorage('device');
+      app.store.data.settings.savedNoticeShown = true;
+      return app.render();
+    });
+    await p.locator('.study .deco').click();
+    await p.waitForSelector('.shop-grid');
+    await p.locator('[data-item="friend.lamb"]').click();
+    await p.getByRole('tab', { name: '이펙트' }).click();
+    await p.locator('[data-item="effect.love"]').click();
+    expect((await p.locator('.study .friend').count()) === 1 && (await p.locator('.study .fx em').count()) > 5, '미리보기에 친구와 이펙트가 보임');
+    expect((await p.locator('#shop-buy').innerText()).includes('90알로 구매하고 적용'), '합계 표시');
+    expect((await acorns()) === 100 && (await shopState()).owned.length === 0, '미리보기만으로는 차감·소유 없음');
+    await shot(p, '33-shop-preview');
+    // 구매하지 않고 나가면 원래 모습 그대로
+    await p.locator('button.iconbtn').first().click();
+    await p.waitForSelector('nav.tabs');
+    expect((await p.locator('.study').getAttribute('data-friend')) === 'friend.none' && (await acorns()) === 100, '취소하면 기존 장착 상태와 도토리 유지');
+    // 장식이 버튼 터치를 막지 않는다 + 구매
+    await p.locator('.study .deco').click();
+    await p.locator('[data-item="friend.lamb"]').click();
+    await p.getByRole('tab', { name: '이펙트' }).click();
+    await p.locator('[data-item="effect.love"]').click();
+    await p.locator('#shop-buy').click();
+    await text(p, '도토리 90알을 쓸까요').waitFor();
+    expect((await acorns()) === 100, '확인 전에는 차감 없음');
+    await shot(p, '34-shop-confirm');
+    await p.locator('.sheet').getByText('구매하고 적용', { exact: true }).dblclick();
+    await text(p, '구매하고 적용했어요').waitFor();
+    let s = await shopState();
+    expect((await acorns()) === 10 && s.owned.join() === 'friend.lamb,effect.love' && s.purchases.length === 1, '한 번만 차감: ' + (await acorns()) + ' ' + JSON.stringify(s));
+    // 잔액 부족
+    await p.getByRole('tab', { name: '꼬마 친구' }).click();
+    await p.locator('[data-item="friend.cat"]').click();
+    expect((await p.locator('#shop-buy').isDisabled()) && (await p.locator('#shop-buy').innerText()).includes('70알 부족'), '잔액 부족이면 살 수 없음');
+    // 기본 아이템은 무료로 장착, 가진 아이템은 무료 재장착
+    await p.locator('[data-item="friend.hedge"]').click();
+    await p.locator('#shop-buy').click();
+    await text(p, '잉수의 서재에 적용했어요').waitFor();
+    await p.locator('[data-item="friend.lamb"]').click();
+    expect((await p.locator('#shop-buy').innerText()) === '선택한 조합 적용', '가진 아이템은 무료');
+    await p.locator('#shop-buy').click();
+    await text(p, '잉수의 서재에 적용했어요').waitFor();
+    expect((await acorns()) === 10, '재장착은 차감 없음');
+    // 홈으로 복귀: 장착한 모습 + 이펙트가 버튼을 가리지 않음
+    await p.locator('button.iconbtn').first().click();
+    await p.waitForSelector('nav.tabs');
+    expect((await p.locator('.study').getAttribute('data-friend')) === 'friend.lamb' && (await p.locator('.study').getAttribute('data-effect')) === 'love', '홈 서재에 반영');
+    const through = await dev(p, () => [...document.querySelectorAll('.study .fx em')].every((e) => getComputedStyle(e).pointerEvents === 'none'));
+    expect(through, '장식은 터치를 가로채지 않음');
+    await shot(p, '35-home-decorated');
+    await p.locator('.study .deco').click();
+    await p.waitForSelector('.shop-grid');
+    // 재실행 뒤에도 유지
+    await p.reload();
+    await p.waitForSelector('nav.tabs');
+    s = await shopState();
+    expect((await acorns()) === 10 && s.equipped.friend === 'friend.lamb' && s.equipped.effect === 'effect.love' && s.owned.length === 2, '재실행 후 유지: ' + JSON.stringify(s));
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('꾸미기: 모든 조합이 그려지고, 잉수 9종의 자리 보정과 깜빡임 방지 조건이 지켜진다', async () => {
+    const p = await open('date=2026-12-23&crown=1');
+    await skipOnboarding(p);
+    const r = await dev(p, async () => {
+      const { app } = window.__dev;
+      const bad = [];
+      const ids = (c) => ({ theme: ['theme.moon', 'theme.spring'], friend: ['friend.none', 'friend.bunny', 'friend.hedge', 'friend.lamb', 'friend.cat'], effect: ['effect.none', 'effect.sparkle', 'effect.love', 'effect.petal', 'effect.firefly', 'effect.crown'] })[c];
+      let n = 0;
+      app.go('shop');
+      await new Promise((r) => setTimeout(r, 300));
+      for (const theme of ids('theme')) for (const friend of ids('friend')) for (const effect of ids('effect')) {
+        app.scratch.shop.pick = { theme, friend, effect };
+        await app.render();
+        n++;
+        const study = document.querySelector('.study');
+        const ok = study.dataset.themeId === theme && !!study.querySelector('.bg').style.backgroundImage && !!study.querySelector('.mascot .sprite') && (friend === 'friend.none') === !study.querySelector('.friend') && (effect === 'effect.none' || effect === 'effect.crown' ? !study.querySelector('.fx') : study.querySelectorAll('.fx em').length > 5) && (effect === 'effect.crown') === !!study.querySelector('.crown');
+        if (!ok) bad.push([theme, friend, effect].join('+'));
+        // 깜빡임을 일으키던 블렌드 모드가 다시 들어오지 않았는지
+        for (const el of study.querySelectorAll('.fx, .fx em, .mascot, .friend, .bg, .floor')) if (getComputedStyle(el).mixBlendMode !== 'normal') bad.push('블렌드: ' + el.className);
+        if (study.querySelector('.fx') && getComputedStyle(study.querySelector('.fx')).isolation !== 'isolate') bad.push('이펙트 레이어 격리 없음');
+      }
+      // 반짝이의 주기가 고르게 퍼져 있는지
+      app.scratch.shop.pick = { theme: 'theme.moon', friend: 'friend.none', effect: 'effect.sparkle' };
+      await app.render();
+      const sparkles = document.querySelectorAll('.fx em').length;
+      const periods = new Set([...document.querySelectorAll('.fx em')].map((e) => getComputedStyle(e).animationDuration));
+      // 잉수 9종: 보정이 필요한 동작에만 자리 보정 애니메이션이 붙고, 스프라이트와 같은 길이·반복으로 돈다
+      const moods = {};
+      for (const m of ['idle', 'hungry', 'reading', 'thinking', 'correct', 'wrong', 'reward', 'complete', 'sleep']) {
+        const el = window.__dev.mascot(m, 100);
+        document.body.appendChild(el);
+        const cs = getComputedStyle(el.querySelector('.sprite'));
+        const names = cs.animationName.split(', ');
+        const durs = cs.animationDuration.split(', ');
+        moods[m] = { fix: names.includes('fix-' + m), synced: new Set(durs).size === 1 && new Set(cs.animationIterationCount.split(', ')).size === 1 && new Set(cs.animationDirection.split(', ')).size === 1 };
+        el.remove();
+      }
+      return { n, bad, periods: periods.size, sparkles, moods };
+    });
+    expect(r.n === 60 && r.bad.length === 0, `조합 ${r.n}개 렌더링, 문제: ${r.bad.slice(0, 4).join(' / ')}`);
+    expect(r.sparkles === 31, '반짝이 개수는 시안 그대로 31개: ' + r.sparkles);
+    expect(r.periods >= 12, '반짝이 주기 종류: ' + r.periods);
+    const fixed = Object.entries(r.moods).filter(([, v]) => v.fix).map(([k]) => k).sort().join();
+    expect(fixed === 'hungry,idle,reading,sleep,thinking,wrong', '자리 보정이 붙은 동작: ' + fixed);
+    expect(Object.values(r.moods).every((v) => v.synced), '스프라이트와 보정이 같은 박자');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
   await test('홈 화면: 요소가 겹치지 않고 터치 영역이 충분하며, 미구현 유형은 숨긴다 (좁은 폭 포함)', async () => {
     for (const [name, vp] of [['phone', { ...devices['iPhone 13'] }], ['cover', { viewport: { width: 344, height: 760 } }], ['small', { viewport: { width: 320, height: 640 } }]]) {
       const p = await open('date=2026-12-24&chat=gigatrans', state, vp);

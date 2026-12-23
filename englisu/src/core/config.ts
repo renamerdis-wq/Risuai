@@ -27,4 +27,6 @@ export const CONFIG = {
   acorns: { perCard: 1, diagFirst: 5 },
   /** 아직 열지 않은 학습 유형. 구현되면 true 로 바꾼다. */
   features: { grammar: false, listening: false },
+  /** 상점 아이템을 manifest 의 enabled 와 다르게 켜거나 끌 때 쓴다(예: { 'effect.crown': true }) */
+  shopFlags: {} as Record<string, boolean>,
 } as const;

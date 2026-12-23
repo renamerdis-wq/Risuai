@@ -88,6 +88,7 @@ export class App {
     void this.render();
   }
   back(): void {
+    if (this.route.name === 'shop') delete this.scratch.shop; // 구매하지 않은 미리보기는 버린다
     if (this.stack.length > 1) this.stack.pop();
     else this.stack = [{ name: 'today' }];
     void this.render();

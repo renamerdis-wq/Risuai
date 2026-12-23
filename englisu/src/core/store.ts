@@ -1,5 +1,6 @@
 import { migrateAcorns } from './acorns';
 import { CONFIG } from './config';
+import { emptyShop, mergeShop, type ShopState } from './shop';
 import { localDate, type Clock, systemClock } from './dates';
 import { emptyDomainLevel, emptyLevelState } from './level';
 import { cardKind, type CardKind } from './cards';
@@ -48,7 +49,6 @@ export function defaultSettings(): Settings {
     onboarded: false,
     savedNoticeShown: false,
     defaultWork: '',
-    studyTheme: 'treehouse',
     transTags: ['GigaTrans'],
   };
 }
@@ -65,13 +65,14 @@ export function emptyData(): AppData {
     settings: defaultSettings(),
     cache: [],
     acorns: { total: 0, bonuses: [] },
+    shop: emptyShop(),
   };
 }
 
 function pack(data: AppData, part: Part): string {
   switch (part) {
     case 'core':
-      return JSON.stringify({ formatVersion: data.formatVersion, sentences: data.sentences, cards: data.cards, baselines: data.baselines, acorns: data.acorns });
+      return JSON.stringify({ formatVersion: data.formatVersion, sentences: data.sentences, cards: data.cards, baselines: data.baselines, acorns: data.acorns, shop: data.shop });
     case 'reviews':
       return JSON.stringify(data.reviews);
     case 'level':
@@ -92,6 +93,8 @@ function unpack(data: AppData, part: Part, raw: string | null): void {
       data.cards = v.cards || [];
       data.baselines = v.baselines || [];
       if (v.acorns && typeof v.acorns.total === 'number') data.acorns = { total: v.acorns.total, bonuses: Array.isArray(v.acorns.bonuses) ? v.acorns.bonuses : [], lastOn: v.acorns.lastOn, migrated: !!v.acorns.migrated };
+      // 상점이 생기기 전의 자료에는 shop 이 없다 → 기본 상태로 시작한다(화면이 카탈로그에 맞춰 다듬는다).
+      if (v.shop && typeof v.shop === 'object') data.shop = { ...emptyShop(), ...v.shop, equipped: { ...emptyShop().equipped, ...(v.shop.equipped || {}) } } as ShopState;
       break;
     case 'reviews':
       data.reviews = Array.isArray(v) ? v : [];
@@ -359,7 +362,7 @@ export interface BackupFile {
   app: 'englisu';
   formatVersion: number;
   exportedAt: string;
-  data: Pick<AppData, 'sentences' | 'cards' | 'reviews' | 'baselines'> & Partial<Pick<AppData, 'level' | 'diagHistory' | 'settings' | 'acorns'>>;
+  data: Pick<AppData, 'sentences' | 'cards' | 'reviews' | 'baselines'> & Partial<Pick<AppData, 'level' | 'diagHistory' | 'settings' | 'acorns' | 'shop'>>;
 }
 
 /** 백업에는 선택한 원문이 들어간다. 인증 정보와 분석 캐시, 진행 중인 묶음은 넣지 않는다. */
@@ -378,6 +381,7 @@ export function exportBackup(data: AppData, at: string): string {
       diagHistory: data.diagHistory,
       settings: { ...settings, providerLabel: '' },
       acorns: data.acorns,
+      shop: data.shop,
     },
   };
   return JSON.stringify(file, null, 1);
@@ -437,6 +441,7 @@ export function inspectBackup(text: string, current: AppData): BackupInspection 
       diagHistory: Array.isArray(d.diagHistory) ? d.diagHistory : undefined,
       settings: d.settings,
       acorns: d.acorns && isNum(d.acorns.total) && d.acorns.total >= 0 ? { total: Math.floor(d.acorns.total), bonuses: Array.isArray(d.acorns.bonuses) ? d.acorns.bonuses.filter(isStr) : [], lastOn: isStr(d.acorns.lastOn) ? d.acorns.lastOn : undefined, migrated: true } : undefined,
+      shop: d.shop && typeof d.shop === 'object' && Array.isArray(d.shop.owned) ? { owned: d.shop.owned.filter(isStr), equipped: d.shop.equipped && typeof d.shop.equipped === 'object' ? d.shop.equipped : emptyShop().equipped, purchases: Array.isArray(d.shop.purchases) ? d.shop.purchases : [] } : undefined,
     },
   };
   const curIds = new Set(current.sentences.map((s) => s.id));
@@ -501,5 +506,6 @@ export function mergeBackup(current: AppData, file: BackupFile): { sentences: nu
     current.acorns.migrated = false;
     migrateAcorns(current, '');
   }
+  mergeShop(current.shop, file.data.shop);
   return { sentences: ns, cards: nc, reviews: nr };
 }

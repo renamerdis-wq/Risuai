@@ -194,8 +194,6 @@ export interface Settings {
   onboarded: boolean;
   savedNoticeShown: boolean;
   defaultWork: string;
-  /** 잉수의 서재 배경 테마 */
-  studyTheme: string;
   /** 번역 플러그인이 쓰는 태그 이름 */
   transTags: string[];
 }
@@ -240,4 +238,6 @@ export interface AppData {
   cache: AnalysisCacheEntry[];
   session?: SessionState;
   acorns: Acorns;
+  /** 꾸미기 상점: 보유·장착·구매 기록 */
+  shop: import('./shop').ShopState;
 }

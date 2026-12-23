@@ -26,24 +26,33 @@ function writeMascotAssets() {
       out[name] = { uri: `data:${mime};base64,${readFileSync(join(dir, file)).toString('base64')}`, frames: def.frames, fps: def.fps, loop: !!def.loop, alternate: !!def.alternate };
     }
   }
-  // 서재 배경(테마). 그림은 한 번만 묶는다.
-  const studies = {};
-  const sdir = join(root, 'assets/study');
-  if (existsSync(join(sdir, 'manifest.json'))) {
-    const manifest = JSON.parse(readFileSync(join(sdir, 'manifest.json'), 'utf8'));
-    const files = readdirSync(sdir);
-    for (const [id, def] of Object.entries(manifest)) {
-      const file = files.find((f) => f.replace(/\.(png|webp|jpg)$/, '') === id && /\.(png|webp|jpg)$/.test(f));
-      if (!file) continue;
-      const mime = file.endsWith('.png') ? 'image/png' : file.endsWith('.jpg') ? 'image/jpeg' : 'image/webp';
-      studies[id] = { ...def, uri: `data:${mime};base64,${readFileSync(join(sdir, file)).toString('base64')}` };
+  // 프레임별 자리 보정과 머리 기준점
+  if (existsSync(join(dir, 'motion.json'))) {
+    const motion = JSON.parse(readFileSync(join(dir, 'motion.json'), 'utf8'));
+    for (const name of Object.keys(out)) {
+      if (motion.offset?.[name]) out[name].offset = motion.offset[name];
+      if (motion.anchors?.[name]) out[name].anchors = motion.anchors[name];
+      out[name].size = motion.size || 416;
     }
   }
+  // 꾸미기 상점 카탈로그. 아이템 그림은 한 번씩만 묶는다(잉수 스프라이트는 위의 것을 그대로 쓴다).
+  let shop = null;
+  const manifestPath = join(root, 'assets/shop/manifest.json');
+  if (existsSync(manifestPath)) {
+    shop = JSON.parse(readFileSync(manifestPath, 'utf8'));
+    const mimeOf = (f) => (f.endsWith('.png') ? 'image/png' : f.endsWith('.jpg') ? 'image/jpeg' : 'image/webp');
+    shop.items = shop.items.map((item) => {
+      if (!item.asset) return item;
+      const file = join(root, 'assets', item.asset);
+      if (!existsSync(file)) throw new Error(`상점 아이템 ${item.id} 의 그림이 없어요: assets/${item.asset}`);
+      return { ...item, uri: `data:${mimeOf(file)};base64,${readFileSync(file).toString('base64')}` };
+    });
+  }
   const src = readFileSync(join(root, 'src/ui/mascotAssets.ts'), 'utf8');
-  const types = src.replace(/export const SPRITES[^\n]*\n/, '').replace(/export const STUDIES[^\n]*\n/, '');
+  const types = src.replace(/export const SPRITES[^\n]*\n/, '').replace(/export const SHOP[^\n]*\n/, '').replace("'../core/shop'", "'../core/shop'");
   writeFileSync(
     join(root, 'src/ui/mascotAssets.generated.ts'),
-    `${types}\nexport const SPRITES: Record<string, SpriteDef> = ${JSON.stringify(out)};\nexport const STUDIES: Record<string, StudyTheme> = ${JSON.stringify(studies)};\n`,
+    `${types}\nexport const SPRITES: Record<string, SpriteDef> = ${JSON.stringify(out)};\nexport const SHOP: ShopCatalog | null = ${JSON.stringify(shop)};\n`,
   );
 }
 writeMascotAssets();

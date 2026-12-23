@@ -8,8 +8,10 @@ import { DOMAIN_LABEL } from '../../core/types';
 import type { App } from '../app';
 import { btn, chip, h } from '../dom';
 import { studyBanner, type Mood } from '../mascot';
+import { syncShop } from './shop';
 
 export function today(app: App): HTMLElement {
+  syncShop(app);
   const data = app.store.data;
   const day = app.store.today();
   const c = todayCounts(data, day);
@@ -72,7 +74,20 @@ export function today(app: App): HTMLElement {
       'main.fade',
       app.store.unsaved ? h('div.banner.bad', '아직 저장되지 않았어요. 선택은 그대로 두었어요. 설정에서 백업하고 정리해 주세요.') : null,
       app.store.choice === 'temp' && data.sentences.some((s) => !s.sample) ? h('div.banner.warn', '지금은 임시 보관 중이에요. 화면을 새로 열면 사라져요. 설정 → 저장 위치에서 정해 주세요.') : null,
-      studyBanner(mood, data.settings.studyTheme, `잉수의 서재 · ${said}`),
+      studyBanner(mood, data.shop.equipped, {
+        label: `잉수의 서재 · ${said}`,
+        action: h(
+          'button.deco',
+          {
+            type: 'button',
+            onclick: () => {
+              delete app.scratch.shop; // 지난 미리보기는 남기지 않는다
+              app.go('shop');
+            },
+          },
+          '🎀 꾸미기',
+        ),
+      }),
       // 연속 학습·주간 출석·오늘의 목표를 한 장에 모아, 작은 화면에서도 스크롤 없이 보이게 한다.
       h(
         'div.card.streak',

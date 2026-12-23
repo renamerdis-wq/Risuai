@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "defaults": { "theme": "theme.moon", "friend": "friend.none", "effect": "effect.none" },
+  "layout": {
+    "mascot": { "left": 29.5, "width": 41, "bottom": 16, "leftWithFriend": 26.5, "bottomByMood": { "sleep": 15 } },
+    "shadow": { "left": 36, "width": 28, "bottom": 16, "height": 6 },
+    "friend": { "left": 65, "width": 22, "bottom": 13 },
+    "crown": { "width": 26 }
+  },
+  "items": [
+    { "id": "theme.moon", "category": "theme", "name": "달빛 서재", "price": 0, "enabled": true, "asset": "study/moon.webp", "aspect": 1.5 },
+    { "id": "theme.spring", "category": "theme", "name": "벚꽃 서재", "price": 120, "enabled": true, "asset": "study/spring.webp", "aspect": 1.5 },
+
+    { "id": "friend.none", "category": "friend", "name": "친구 없음", "price": 0, "enabled": true, "icon": "–" },
+    { "id": "friend.bunny", "category": "friend", "name": "쮠토끼", "price": 60, "enabled": true, "asset": "friends/bunny.webp", "frames": 9, "fps": 4.8 },
+    { "id": "friend.hedge", "category": "friend", "name": "찌삐삐", "price": 0, "enabled": true, "asset": "friends/hedge.webp", "frames": 9, "fps": 4.8 },
+    { "id": "friend.lamb", "category": "friend", "name": "클로쨩", "price": 60, "enabled": true, "asset": "friends/lamb.webp", "frames": 9, "fps": 4.8 },
+    { "id": "friend.cat", "category": "friend", "name": "까망이", "price": 80, "enabled": true, "asset": "friends/cat.webp", "frames": 9, "fps": 4.8 },
+
+    { "id": "effect.none", "category": "effect", "name": "효과 없음", "price": 0, "enabled": true, "icon": "–" },
+    { "id": "effect.sparkle", "category": "effect", "name": "반짝반짝", "price": 0, "enabled": true, "icon": "✦", "effect": "sparkle" },
+    { "id": "effect.love", "category": "effect", "name": "사랑둥이", "price": 30, "enabled": true, "icon": "♥", "effect": "love" },
+    { "id": "effect.petal", "category": "effect", "name": "꽃비", "price": 50, "enabled": true, "icon": "🌸", "effect": "petal" },
+    { "id": "effect.firefly", "category": "effect", "name": "반딧불이", "price": 60, "enabled": true, "icon": "✧", "effect": "firefly" },
+    { "id": "effect.crown", "category": "effect", "name": "도토리 왕", "price": 80, "enabled": false, "icon": "👑", "effect": "crown" }
+  ]
+}

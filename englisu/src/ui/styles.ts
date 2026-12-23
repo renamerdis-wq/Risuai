@@ -195,10 +195,52 @@ p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
 /* 잉수의 서재: 배너(.study)가 배경 비율의 무대(.stage)를 잘라 보여준다 */
 /* 서재 그림은 자르지 않고 통째로 보여준다. 화면이 넓으면 높이가 지나치게 커지지 않도록 폭을 줄여 가운데 둔다. */
 .study{position:relative;overflow:hidden;border-radius:22px;aspect-ratio:var(--study-aspect,1.5);width:min(100%,calc(38vh * var(--study-aspect,1.5)));box-shadow:0 6px 16px rgba(81,46,19,.12);margin:4px auto 12px;background:#8a5a2b}
-.study .stage{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat}
+.study .stage{position:absolute;inset:0;isolation:isolate}
+.study .stage .bg{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat;transform:translateZ(0)}
 .study .stage .mascot{position:absolute;height:auto;aspect-ratio:1;filter:drop-shadow(0 3px 3px rgba(79,34,12,.25))}
 .study .stage .floor{position:absolute;background:rgba(69,24,55,.42);border-radius:50%;filter:blur(5px)}
 .study.plain{aspect-ratio:auto;background:none;box-shadow:none;display:flex;justify-content:center;padding:6px 0}
+.study .stage .friend{position:absolute;aspect-ratio:1;background-repeat:no-repeat;filter:drop-shadow(0 3px 2px rgba(69,24,55,.4))}
+.mascot .sprite{position:relative}
+.mascot .crown{position:absolute;line-height:0;transform-origin:50% 90%;pointer-events:none}
+.mascot .crown svg{width:100%;height:auto;display:block}
+/*
+ * 이펙트: 장식은 터치를 가로채지 않는다. 디자인과 입자 수는 시안 그대로다.
+ * 시안과 다른 점은 하나: 반짝반짝의 보케(.orb)에서 mix-blend-mode:screen 을 뺐다.
+ * 안드로이드에서 이 블렌드가 걸린 입자가 움직일 때 서재와 캐릭터가 통째로 깜빡였기 때문이다.
+ * 이펙트 레이어는 따로 격리해(isolation) 배경·캐릭터와 섞이지 않게 한다.
+ */
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;isolation:isolate}
+.fx em{position:absolute;aspect-ratio:1;animation:fx-pulse var(--s,3s) infinite ease-in-out}
+.fx .orb{background:radial-gradient(circle at 46% 40%,rgba(255,253,234,.6),rgba(255,201,102,.53) 47%,rgba(255,233,173,.73) 58%,transparent 70%);filter:blur(1.6px)}
+.fx .glint{background:radial-gradient(circle,#fff,#fffadf 27%,#ffe39a 65%,transparent);clip-path:polygon(50% 0,58% 36%,65% 43%,100% 50%,65% 57%,58% 64%,50% 100%,42% 64%,35% 57%,0 50%,35% 43%,42% 36%)}
+.fx .love{animation-name:fx-rise;filter:drop-shadow(0 0 4px #ff8ec9)}
+.fx .love svg{width:100%;height:auto;display:block}
+.fx .petal{background:#ffcae0;border-radius:90% 10% 70% 30%;animation:fx-fall 6s linear infinite}
+.fx .light{aspect-ratio:auto;border-radius:100%;background:#fffede;box-shadow:0 0 3px 1px #fffbc1,0 0 9px 4px rgba(255,244,137,.72),0 0 17px 6px rgba(207,255,123,.47);animation:fx-drift var(--t,4s) ease-in-out infinite alternate}
+@keyframes fx-fall{from{transform:translate(8px,-330px) rotate(40deg)}to{transform:translate(-26px,390px) rotate(410deg)}}
+@keyframes fx-rise{0%,100%{opacity:0}40%,65%{opacity:var(--alpha)}0%{transform:translate(-3px,30px) scale(.45)}50%{transform:translate(7px,-8px)}100%{transform:translate(-3px,-65px) scale(1.1) rotate(10deg)}}
+@keyframes fx-pulse{0%,100%{opacity:.04;transform:scale(.38)}42%,56%{opacity:var(--alpha,1);transform:scale(1.14)}}
+@keyframes fx-drift{0%{opacity:.18;transform:translate(-8px,7px)}34%{opacity:1;transform:translate(12px,-7px)}60%{opacity:.45;transform:translate(5px,-25px)}86%{opacity:.95;transform:translate(-13px,-23px)}100%{opacity:.15;transform:translate(-9px,-38px)}}
+@media (prefers-reduced-motion:reduce){.fx{display:none}}
+/* 서재의 '꾸미기' 버튼 */
+.study .deco{position:absolute;right:10px;bottom:10px;min-height:40px;padding:0 14px;border-radius:999px;background:rgba(255,253,250,.92);color:#5b3aa8;font-weight:800;font-size:13.5px;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 8px rgba(60,30,10,.25);z-index:3}
+.study .deco:active{transform:scale(.96)}
+/* 상점 */
+.shop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.shop-item{background:var(--card);border:2px solid transparent;border-radius:16px;padding:8px 4px 10px;font-size:13.5px;font-weight:700;position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:var(--shadow);min-height:112px}
+.shop-item.on{background:var(--pri-soft);border-color:var(--pri)}
+.shop-item.on::after{content:'✓';position:absolute;right:7px;top:4px;color:var(--pri);font-weight:900}
+.shop-item small{font-size:12px;font-weight:800;color:var(--acorn)}
+.shop-item small.own{color:var(--ink3)}
+.shop-item small.use{color:var(--pri)}
+.thumb{display:grid;place-items:center;width:56px;height:56px;font-size:27px;background-repeat:no-repeat;line-height:1}
+.thumb.pal{background-position:0 0}
+.thumb.room{width:86%;background-size:cover;background-position:center;border-radius:9px}
+.thumb.heart{color:#f381a2}
+.thumb.night{background:radial-gradient(circle at 40% 38%,#fff 1%,#fff382 3%,transparent 17%),radial-gradient(circle at 68% 63%,white 1%,#ffeb77 3%,transparent 15%),radial-gradient(circle at 27% 74%,white 1%,#ffd776 2%,transparent 11%),linear-gradient(135deg,#172441,#547360);border-radius:50%}
+.thumb svg{width:44px;height:auto}
+@media (max-width:350px){.shop-grid{gap:6px}.shop-item{font-size:12.5px;min-height:104px}.thumb{width:48px;height:48px}}
 .streak .num{font-size:22px;font-weight:900;letter-spacing:-.03em;line-height:1.1}
 .streak .said{font-size:13.5px;font-weight:700;color:var(--acorn);background:var(--acorn-soft);border-radius:999px;padding:6px 12px;max-width:62%;text-align:center}
 .streak .week{margin-top:4px}

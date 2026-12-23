@@ -176,9 +176,15 @@ export function createRisuProvider(api: RisuApi): AnalysisProvider {
     id: 'risu',
     async send(messages: ChatMessage[], opt?: { main?: boolean }): Promise<string> {
       // 'otherAx' → 리수의 보조 모델, 'model' → 메인 모델. 스트리밍은 쓰지 않는다.
-      const res = await api.runLLMModel({ messages, mode: opt?.main ? 'model' : 'otherAx' });
+      // allowPlugins: 사용자가 고른 모델이 다른 플러그인이 제공하는 모델(pluginmodel:::)이어도 쓸 수 있게 한다.
+      // 리수는 플러그인끼리 서로를 무한히 부르는 것을 막으려고 이를 기본으로 꺼 두지만,
+      // 잉글리수는 모델 제공자가 아니고 사용자가 누를 때만 한 번 부르므로 되부름이 생기지 않는다.
+      const res = await api.runLLMModel({ messages, mode: opt?.main ? 'model' : 'otherAx', allowPlugins: true });
       if (res && res.type === 'success' && typeof res.result === 'string') return res.result;
-      if (res && res.type === 'fail') throw new Error(typeof res.result === 'string' ? res.result.slice(0, 200) : '요청 실패');
+      if (res && res.type === 'fail') {
+        const why = typeof res.result === 'string' ? res.result.slice(0, 200) : '요청 실패';
+        throw new Error(/blocked by the caller/i.test(why) ? '리수가 플러그인 제공 모델 호출을 막았어요' : why);
+      }
       throw new Error('지원하지 않는 응답 형식이에요(스트리밍 등).');
     },
   };

@@ -13,6 +13,7 @@ import { library, workStats } from './screens/library';
 import { quiz } from './screens/quiz';
 import { reading } from './screens/reading';
 import { settings } from './screens/settings';
+import { shop } from './screens/shop';
 import { today } from './screens/today';
 import { vocab } from './screens/vocab';
 
@@ -35,6 +36,7 @@ export function createApp(host: Host, opts: { rng?: Rng; clock?: () => Date; ban
     reading: { render: reading },
     quiz: { render: quiz },
     workStats: { render: workStats },
+    shop: { render: shop },
   };
   return app;
 }
