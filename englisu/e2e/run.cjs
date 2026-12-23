@@ -208,7 +208,6 @@ async function chooseDevice(page) {
     await dev(p, () => {
       const s = window.__dev.app.store.data.settings;
       s.provider = 'risu';
-      s.providerLabel = '가상 제공자 · mock-1';
       return window.__dev.app.render();
     });
     await tap(p, 'AI로 고르기');
@@ -280,12 +279,12 @@ async function chooseDevice(page) {
   });
 
   await test('연결이 불확실한 문장은 확인 전 출제하지 않는다', async () => {
-    const p = await open('date=2026-12-23&chat=merged');
+    const p = await open('date=2026-12-23&chat=uncertain');
     await skipOnboarding(p);
     await tap(p, '한영 같이 보기');
     await text(p, '연결 확인 필요').waitFor();
     await shot(p, '22-check-needed');
-    await text(p, 'Then he put the phone down.').click();
+    await text(p, 'Then he put the phone down').click();
     await tap(p, '1문장 담고 돌아가기');
     await chooseDevice(p);
     await tap(p, '리수독해에서 확인하기');
@@ -300,7 +299,7 @@ async function chooseDevice(page) {
     await p.locator('button.iconbtn').first().click();
     await text(p, '새 문장 0개').waitFor();
     await tap(p, '리수서재');
-    await text(p, 'Then he put the phone down.').click();
+    await text(p, 'Then he put the phone down').click();
     await tap(p, '번역 떼기');
     await text(p, '이 문장 지금 풀기').waitFor();
     await p.context().close();

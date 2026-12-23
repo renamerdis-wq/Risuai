@@ -10,7 +10,7 @@ export interface ChatMessage {
 export interface AnalysisProvider {
   id: string;
   /** 요청 한 번. 실패하면 예외를 던진다. 자동 재시도는 하지 않는다. */
-  send(messages: ChatMessage[]): Promise<string>;
+  send(messages: ChatMessage[], opt?: { main?: boolean }): Promise<string>;
 }
 
 export interface RequestSentence {

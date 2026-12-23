@@ -38,6 +38,7 @@ export function defaultSettings(): Settings {
   return {
     dailyNew: CONFIG.daily.defaultNew,
     provider: 'off',
+    modelMode: 'sub',
     providerLabel: '',
     maskNames: [],
     sideBySide: false,

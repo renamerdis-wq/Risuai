@@ -69,8 +69,14 @@ export function analysisReady(app: App): { ok: boolean; reason?: string } {
   const s = app.store.data.settings;
   if (!app.host.provider) return { ok: false, reason: '이 환경에서는 모델 호출을 쓸 수 없어요.' };
   if (s.provider === 'off') return { ok: false, reason: 'AI 분석이 꺼져 있어요. 설정 → 분석 방식에서 켤 수 있어요.' };
-  if (!s.providerLabel.trim()) return { ok: false, reason: '제공자·모델 이름을 확인하지 못했어요. 설정 → 분석 방식에 리수 보조 모델 이름을 적어 주세요.' };
   return { ok: true };
+}
+
+/** 전송 전 화면에 보여줄 모델 설명. 실제 모델 이름은 리수 설정에서만 알 수 있다. */
+export function modelLabel(app: App): string {
+  const s = app.store.data.settings;
+  const base = s.modelMode === 'main' ? 'RisuAI 메인 모델' : 'RisuAI 보조 모델';
+  return s.providerLabel.trim() ? `${base} · ${s.providerLabel.trim()}` : base;
 }
 
 export function learnerLevel(app: App): Cefr {
@@ -94,7 +100,8 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
     return;
   }
   const level = learnerLevel(app);
-  const label = data.settings.providerLabel.trim();
+  const label = modelLabel(app);
+  const main = data.settings.modelMode === 'main';
   const key = cacheKey(kind, sentences.map((s) => s.en).sort().join('\u0002'), level, label);
   const known = () => data.cards.map((c) => c.answer);
   const cached = data.cache.find((c) => c.key === key);
@@ -169,7 +176,7 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
           'p.muted',
           kind === 'recommend' ? `추천 후보 ${sentences.length}문장을 보내 표현을 최대 ${CONFIG.recommend.max}개 고릅니다. 결과로 뽑히지 않는 문장도 전송됩니다.` : `${sentences.length}문장을 보내 문장마다 표현을 최대 ${CONFIG.analyze.perSentence}개 찾습니다.`,
         ),
-        h('div.card.flat', h('div.kv', h('span', '제공자 · 모델'), h('b', label)), h('div.kv', h('span', '경로'), h('b', 'RisuAI 보조 모델')), h('div.tiny', '이용 요금이 발생할 수 있어요. 보관 여부는 제공자 정책에 따라요. 캐릭터 카드·다른 메시지·로어북·프로필은 보내지 않아요.')),
+        h('div.card.flat', h('div.kv', h('span', '모델'), h('b', label)), h('div.tiny', `리수 설정 → 채팅 봇 → 모델에서 고른 ${main ? '메인' : '보조'} 모델로 보내요. 이용 요금이 발생할 수 있어요. 보관 여부는 제공자 정책에 따라요. 캐릭터 카드·다른 메시지·로어북·프로필은 보내지 않아요.`)),
         hasKo
           ? h(
               'button.row',
@@ -201,7 +208,7 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
           body.replaceWith(wait);
           app.analysisRequests++;
           app.scratch.lastRequest = req.messages; // 검증용: 마지막 전송 본문
-          return app.host.provider!.send(req.messages);
+          return app.host.provider!.send(req.messages, { main });
         }).catch((e: Error) => ({ error: e.message || '연결 실패' }));
         if (cancelled) return;
         close();

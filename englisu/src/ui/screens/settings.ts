@@ -30,7 +30,7 @@ export async function settings(app: App): Promise<HTMLElement> {
     btn('+', () => set(() => (s.dailyNew = Math.min(10, s.dailyNew + 1))), 'sm'),
   );
 
-  const label = h('input.field', { value: s.providerLabel, placeholder: '예: OpenRouter · gpt-4o-mini' }) as HTMLInputElement;
+  const label = h('input.field', { value: s.providerLabel, placeholder: '예: Claude Sonnet' }) as HTMLInputElement;
   const names = h('input.field', { value: s.maskNames.join(', '), placeholder: '예: Alex, Mina' }) as HTMLInputElement;
   const tags = h('input.field', { value: s.transTags.join(', '), placeholder: 'GigaTrans' }) as HTMLInputElement;
   const split = (v: string) => [...new Set(v.split(',').map((x) => x.trim()).filter(Boolean))];
@@ -169,15 +169,21 @@ export async function settings(app: App): Promise<HTMLElement> {
       h('div.sec', '분석 방식'),
       h(
         'div.card',
-        h('div.seg', h('button' + (s.provider === 'off' ? '.on' : ''), { type: 'button', onclick: () => set(() => (s.provider = 'off')) }, '쓰지 않음'), h('button' + (s.provider === 'risu' ? '.on' : ''), { type: 'button', disabled: !app.host.provider, onclick: () => set(() => (s.provider = 'risu')) }, 'RisuAI 보조 모델')),
+        h(
+          'div.seg',
+          h('button' + (s.provider === 'off' ? '.on' : ''), { type: 'button', onclick: () => set(() => (s.provider = 'off')) }, '쓰지 않음'),
+          h('button' + (s.provider === 'risu' && s.modelMode === 'sub' ? '.on' : ''), { type: 'button', disabled: !app.host.provider, onclick: () => set(() => ((s.provider = 'risu'), (s.modelMode = 'sub'))) }, '리수 보조 모델'),
+          h('button' + (s.provider === 'risu' && s.modelMode === 'main' ? '.on' : ''), { type: 'button', disabled: !app.host.provider, onclick: () => set(() => ((s.provider = 'risu'), (s.modelMode = 'main'))) }, '리수 메인 모델'),
+        ),
         s.provider === 'risu'
           ? [
-              h('label.lab', '제공자 · 모델 이름 (직접 확인해서 적어 주세요)'),
+              h('p.muted', { style: 'margin:10px 0 0' }, `리수 설정 → 채팅 봇 → 모델에서 고른 ${s.modelMode === 'main' ? '‘모델’' : '‘보조 모델’'}을 그대로 써요. 따로 연결할 것은 없어요. 표현 고르기는 가벼운 작업이라 보조 모델을 권해요.`),
+              h('div.tiny', { style: 'margin-top:6px' }, '플러그인은 리수가 고른 모델의 이름을 읽을 수 없어요(리수가 플러그인에 알려주지 않아요). 전송 전 화면에 이름을 보고 싶으면 아래에 적어 두세요.'),
+              h('label.lab', '모델 이름 메모 (선택)'),
               label,
-              h('div.tiny', { style: 'margin-top:6px' }, '플러그인은 리수의 모델 설정을 읽을 수 없어요. 리수 설정 → 기타 봇 → 보조 모델에 지정한 이름을 적으면 전송 전 화면에 그대로 보여줘요. 비워 두면 전송을 막아요.'),
               btn('저장', () => set(() => (s.providerLabel = label.value.trim())), 'sm', { style: 'margin-top:8px' }),
             ]
-          : h('p.muted', { style: 'margin:10px 0 0' }, '꺼 두어도 한영 보기, 직접 담기, 수동 빈칸, 복습은 모두 쓸 수 있어요.'),
+          : h('p.muted', { style: 'margin:10px 0 0' }, '꺼 두어도 한영 보기, 직접 담기, 수동 빈칸, 복습은 모두 쓸 수 있어요. 켜면 ‘오늘의 표현 찾기’에서 최근 답변의 표현을 최대 3개 골라 줘요.'),
         h(
           'details.fold',
           h('summary', '무엇을 보내나요?'),

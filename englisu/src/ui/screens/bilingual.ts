@@ -20,7 +20,11 @@ const CHECK = ICON.check;
 function toItem(g: PairGroup, i: number): SaveItem {
   if (g.kind === 'paired') return { en: g.en[0], ko: g.ko[0], koSource: 'existing', link: 'confirmed' };
   if (g.kind === 'merged') return { en: g.en[i], ko: g.ko.join(' '), koSource: 'existing', link: 'confirmed' };
-  if (g.kind === 'check') return g.ko.length ? { en: g.en[i], ko: g.ko.join(' '), koSource: 'existing', link: 'unconfirmed' } : { en: g.en[i], link: 'none' };
+  if (g.kind === 'check') {
+    // 번역 덩어리가 너무 길면 한 문장의 뜻으로 붙이지 않는다.
+    const ko = g.ko.join(' ');
+    return ko && ko.length <= 300 ? { en: g.en[i], ko, koSource: 'existing', link: 'unconfirmed' } : { en: g.en[i], link: 'none' };
+  }
   if (g.kind === 'enOnly') return { en: g.en[0], link: 'none' };
   return { en: '', ko: g.ko[0], koSource: 'existing', link: 'none' };
 }
@@ -104,33 +108,38 @@ export async function bilingual(app: App): Promise<HTMLElement> {
     const k = (i: number) => `${a.msgId}:${gi}:${i}`;
     switch (g.kind) {
       case 'paired':
-        return pairBtn(k(0), toItem(g, 0), g.ko[0], g.en[0]);
+        return pairBtn(k(0), toItem(g, 0), g.ko[0], g.en[0], g.approx ? ['자동 정렬 · 뜻이 맞는지 보고 담아 주세요', ''] : undefined);
       case 'enOnly':
         return pairBtn(k(0), toItem(g, 0), null, g.en[0], ['영문만', '']);
       case 'koOnly':
         return pairBtn(k(0), toItem(g, 0), g.ko[0], null, ['한글 책갈피 · 영문이 연결되면 출제해요', 'warn']);
       case 'merged':
-        return h('div.group', h('div.tiny', '영어 여러 문장이 한글 한 문단으로 합쳐졌어요. 담을 영어 문장을 고르세요.'), h('div.ko.lead', { style: 'margin:6px 0' }, g.ko.join(' ')), g.en.map((e, i) => pairBtn(k(i), toItem(g, i), null, e)));
+        return h('div.group', h('div.tiny', g.approx ? '문장 수가 달라 묶어서 보여드려요. 담을 영어 문장을 고르세요.' : '영어 여러 문장이 한글 한 문단으로 합쳐졌어요. 담을 영어 문장을 고르세요.'), h('div.ko.lead', { style: 'margin:6px 0' }, g.ko.join(' ')), g.en.map((e, i) => pairBtn(k(i), toItem(g, i), null, e)));
       case 'check':
         return h(
           'div.group.check-need',
           h('div.row', chip('연결 확인 필요', 'warn'), h('span.tiny', '번호순으로 짝짓지 않았어요. 담은 뒤 리수독해에서 번역을 확인해 주세요.')),
-          g.ko.length ? h('div.ko', { style: 'margin:6px 0' }, g.ko.join(' ')) : null,
+          g.ko.length ? h('div.ko', { style: 'margin:6px 0' }, g.ko.join(' ').length > 300 ? g.ko.join(' ').slice(0, 300) + '…' : g.ko.join(' ')) : null,
           g.en.map((e, i) => pairBtn(k(i), toItem(g, i), null, e)),
         );
     }
   };
 
-  const sections = answers.map((a, ai) =>
-    h(
-      'section',
-      h('div.ans-head', chip(ai === 0 && st.offset === 0 ? '가장 최근 답변' : `${st.offset + ai + 1}번째 전 답변`, 'pri'), h('span.tiny.grow', { style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, a.preview)),
-      a.ambiguous ? h('div.banner.warn', '담을 부분을 직접 골라 주세요. 태그 경계가 분명하지 않아 자동 선택을 껐어요.') : null,
-      a.noEnglish ? h('div.banner.info', '이 답변에는 한국어만 남아 있어요. 한글 책갈피로 담거나 영문을 직접 붙여넣을 수 있어요.') : null,
-      a.excluded ? h('div.tiny', `상태창·OOC 등 부가 구역 ${a.excluded}곳은 뺐어요.`) : null,
-      a.groups.map((g, gi) => renderGroup(a, g, gi)),
-    ),
-  );
+  const answerBody = (a: ExtractedAnswer) => [
+    a.ambiguous ? h('div.banner.warn', '담을 부분을 직접 골라 주세요. 태그 경계가 분명하지 않아 자동 선택을 껐어요.') : null,
+    a.noEnglish ? h('div.banner.info', '이 답변에는 한국어만 남아 있어요. 한글 책갈피로 담거나 영문을 직접 붙여넣을 수 있어요.') : null,
+    a.excluded ? h('div.tiny', `상태창·OOC 등 부가 구역 ${a.excluded}곳은 뺐어요.`) : null,
+    a.groups.map((g, gi) => renderGroup(a, g, gi)),
+  ];
+  // 긴 답변이 많으므로 가장 최근 답변만 펼쳐 두고, 나머지는 눌렀을 때 그린다.
+  const sections = answers.map((a, ai) => {
+    const label = ai === 0 && st.offset === 0 ? '가장 최근 답변' : `${st.offset + ai + 1}번째 전 답변`;
+    if (ai === 0) return h('section', h('div.ans-head', chip(label, 'pri'), h('span.tiny.grow', { style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, a.preview)), answerBody(a));
+    const box = h('div');
+    const det = h('details.fold', h('summary', `${label} · ${a.preview}`), box) as HTMLDetailsElement;
+    det.addEventListener('toggle', () => det.open && !box.firstChild && box.append(...(answerBody(a).flat(3).filter(Boolean) as Node[])));
+    return det;
+  });
 
   const bar = h('div.actionbar');
   const updateBar = () => {

@@ -47,9 +47,32 @@ describe('입력별 처리 기준 (기획서 6장)', () => {
     expect(a.groups[0].kind).toBe('merged');
     expect(a.groups[0].en).toHaveLength(2);
   });
-  it('대응 관계가 불명이면 번호순으로 짝짓지 않는다', () => {
+  it('문단 구조가 다르면 확정 짝으로 두지 않고 추정(자동 정렬)으로 표시한다', () => {
     const a = extractAnswer(FIXTURES.merged.messages[2].data);
-    expect(a.groups.every((g) => g.kind === 'check')).toBe(true);
+    expect(a.groups.length).toBeGreaterThan(0);
+    expect(a.groups.every((g) => g.kind === 'check' || g.approx === true)).toBe(true);
+  });
+  it('길이가 전혀 맞지 않으면 연결 확인 필요로 남긴다', () => {
+    const a = extractAnswer(FIXTURES.uncertain.messages[0].data);
+    expect(a.groups.map((g) => g.kind)).toEqual(['check']);
+  });
+  it('실제 GigaTrans 저장 형태: 표식 태그·자료 구역·머리말을 걷고 문단을 짝짓는다', () => {
+    const a = extractAnswer(FIXTURES.gtreal.messages[1].data);
+    expect(a.ambiguous).toBe(false);
+    const all = [...a.enSentences, ...a.koSentences].join(' ');
+    for (const banned of ['Plan the scene', 'image marker', 'LBDATA', 'Response', 'Weather', '날씨', 'GT-']) expect(all).not.toContain(banned);
+    expect(a.groups.every((g) => g.kind === 'paired' || g.kind === 'merged')).toBe(true);
+    // 큰따옴표 안의 마침표에서 문장을 끊지 않는다
+    const quote = a.groups.find((g) => g.en[0]?.startsWith('"Twice.'))!;
+    expect(quote.en).toEqual(['"Twice. I would have had to find the ticket again."']);
+    expect(quote.ko).toEqual(['\u201C두 번이야. 표를 또 찾아야 했을 테니까.\u201D']);
+    expect(a.groups.find((g) => g.en[0] === 'They watched the rain without a word.')?.ko).toEqual(['그들은 말없이 비를 바라보았다.']);
+  });
+  it('번역이 문단을 다르게 끊어도 길이로 순서를 맞추고 추정으로 표시한다', () => {
+    const a = extractAnswer(FIXTURES.gtreal.messages[3].data);
+    expect(a.groups.find((g) => g.en.includes('Tom said nothing.'))).toMatchObject({ ko: ['톰은 아무 말도 하지 않았다.'], approx: true });
+    expect(a.groups.find((g) => g.en[0] === 'Mina opened the window.')?.ko[0]).toBe('미나는 창문을 열었다.');
+    expect(a.groups.some((g) => g.kind === 'check')).toBe(false);
   });
   it('한국어만 저장된 답변 → 영어 없음, 역번역을 만들지 않는다', () => {
     const a = extractAnswer(FIXTURES.ko.messages[1].data);

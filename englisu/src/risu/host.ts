@@ -134,15 +134,17 @@ export function createRisuHost(api: RisuApi): Host {
 }
 
 /**
- * 리수에 설정한 보조 모델(otherAx)을 재사용한다.
+ * 리수에 설정한 보조 모델(otherAx) 또는 메인 모델(model)을 재사용한다. 어떤 모델인지는 리수가 정하며
+ * 플러그인은 그 이름을 읽을 수 없다(getDatabase 허용 키에 aiModel·subModel 이 없음).
  * runLLMModel 은 넘겨준 messages 만 요청 본문으로 쓴다(캐릭터 카드·로어북·다른 메시지는 붙지 않음:
  * requestChatDataMain 에 formated 만 전달). 중단 신호는 받지 않으므로 '취소'는 응답을 버리는 방식이다.
  */
 export function createRisuProvider(api: RisuApi): AnalysisProvider {
   return {
     id: 'risu',
-    async send(messages: ChatMessage[]): Promise<string> {
-      const res = await api.runLLMModel({ messages, mode: 'otherAx' });
+    async send(messages: ChatMessage[], opt?: { main?: boolean }): Promise<string> {
+      // 'otherAx' → 리수의 보조 모델, 'model' → 메인 모델. 스트리밍은 쓰지 않는다.
+      const res = await api.runLLMModel({ messages, mode: opt?.main ? 'model' : 'otherAx' });
       if (res && res.type === 'success' && typeof res.result === 'string') return res.result;
       if (res && res.type === 'fail') throw new Error(typeof res.result === 'string' ? res.result.slice(0, 200) : '요청 실패');
       throw new Error('지원하지 않는 응답 형식이에요(스트리밍 등).');

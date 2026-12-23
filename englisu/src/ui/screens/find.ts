@@ -208,7 +208,29 @@ export async function find(app: App): Promise<HTMLElement> {
     streaming,
     head,
     st.failed ? h('div.banner.bad', `${st.failed} 후보는 그대로 있어요. ‘서재에만 담기’로 담아 두면 직접 뜻을 적거나 나중에 다시 요청할 수 있어요. 자동으로 다시 보내지 않아요.`) : null,
-    ready.ok ? null : h('div.banner.info', ready.reason!),
+    ready.ok
+      ? null
+      : h(
+          'div.banner.info',
+          ready.reason!,
+          app.host.provider
+            ? h(
+                'div',
+                { style: 'margin-top:8px' },
+                btn(
+                  '리수 보조 모델로 켜기',
+                  async () => {
+                    data.settings.provider = 'risu';
+                    data.settings.modelMode = 'sub';
+                    await app.save('settings');
+                    app.toast('켰어요. 보내기 전에 항상 내용을 확인할 수 있어요.');
+                    rerender();
+                  },
+                  'sm',
+                ),
+              )
+            : null,
+        ),
     list,
     bar,
   );

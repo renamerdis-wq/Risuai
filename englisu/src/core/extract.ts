@@ -1,5 +1,6 @@
 import { CONFIG } from './config';
 import type { Cefr } from './types';
+import { alignByLength } from './align';
 import { langOf, normalizeAnswer, splitParagraphs, splitSentences, wordCount } from './text';
 
 /** 리수 연동부가 넘겨주는 최소한의 채팅 모양. 학습 로직은 이 문자열만 본다. */
@@ -29,6 +30,8 @@ export interface PairGroup {
   kind: GroupKind;
   en: string[];
   ko: string[];
+  /** 문단 구조가 달라 길이로 순서를 맞춘 추정 결과 */
+  approx?: boolean;
 }
 
 export interface ExtractedAnswer {
@@ -51,6 +54,9 @@ export interface ExtractOptions {
   transTags: string[];
 }
 export const DEFAULT_EXTRACT: ExtractOptions = { transTags: ['GigaTrans'] };
+
+/** 구분선(---)이 있던 자리. 한영 문단을 장면 단위로 맞출 때 쓴다. */
+const SECTION = '\u0001';
 
 const HIDDEN_TAGS = ['think', 'thinking', 'thoughts', 'thought', 'details', 'style', 'script', 'status', 'statusbar', 'stat', 'info', 'ooc', 'memo', 'summary'];
 
@@ -85,6 +91,9 @@ export function stripMessage(raw: string, opt: ExtractOptions = DEFAULT_EXTRACT)
   drop(/!\[[^\]]*\]\([^)]*\)/g);
   drop(/<img\b[^>]*>/gi);
   drop(/\{\{[\s\S]*?\}\}/g);
+  // 플러그인이 남기는 자료 구역과 내용 없는 표식 태그(<GT-SEP/>, <lb-lazy …/>)는 본문이 아니다.
+  drop(/\[LBDATA START\][\s\S]*?\[LBDATA END\]/g);
+  text = text.replace(/<[A-Za-z][\w-]*\b[^<>]*\/>/g, '\n');
   for (const tag of HIDDEN_TAGS) {
     drop(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?</${tag}\\s*>`, 'gi'));
   }
@@ -124,12 +133,13 @@ export function stripMessage(raw: string, opt: ExtractOptions = DEFAULT_EXTRACT)
   const cleanLines = (t: string) =>
     t
       .split('\n')
-      .map((l) => l.trim())
+      .map((l) => (/^[-=*_~\s]{3,}$/.test(l.trim()) && l.trim() ? SECTION : l.trim())) // 구분선은 장면 경계로 남긴다
       .filter((l) => {
         if (!l) return false;
+        if (l === SECTION) return true;
         const meta =
           /^\|.*\|$/.test(l) || // 표
-          /^[-=*_~\s]{3,}$/.test(l) || // 구분선
+          /^#{1,6}\s*Response\s*$/i.test(l) || // 번역 플러그인이 붙이는 머리말
           (/^[[\u3010].*[\]\u3011]$/.test(l) && /[:|\uFF1A]/.test(l)) || // [HP: 10 | 장소: 숲]
           /^([^\s:|]{1,16}\s?[:\uFF1A]\s?[^|]{1,30}\|\s?){1,}/.test(l) || // 키: 값 | 키: 값
           /^(OOC|System|Note)\s*[:\uFF1A]/i.test(l);
@@ -137,7 +147,9 @@ export function stripMessage(raw: string, opt: ExtractOptions = DEFAULT_EXTRACT)
         return !meta;
       })
       .map((l) =>
-        l
+        l === SECTION
+          ? l
+          : l
           .replace(/^[>#]+\s*/, '')
           .replace(/(\*\*|__)(.+?)\1/g, '$2')
           .replace(/(^|[\s("\u201C])[*_]([^*_\n]+)[*_](?=$|[\s.,!?)"\u201D])/g, '$1$2')
@@ -213,13 +225,95 @@ export function alignParagraphs(enParas: string[], koParas: string[]): PairGroup
   return groups;
 }
 
+const dominant = (t: string): 'en' | 'ko' | 'none' => {
+  const ko = (t.match(/[\uAC00-\uD7A3]/g) || []).length * 2.5;
+  const en = (t.match(/[A-Za-z]/g) || []).length;
+  return ko + en === 0 ? 'none' : ko > en ? 'ko' : 'en';
+};
+
+function sections(paras: string[]): string[][] {
+  const out: string[][] = [[]];
+  for (const p of paras) {
+    if (p === SECTION) out.push([]);
+    else out[out.length - 1].push(p);
+  }
+  return out.filter((s) => s.length);
+}
+
+/** 믿을 만한 정렬로 보는 한계(길이 비례에서 벗어난 정도) */
+const TRUST = 2.2;
+
+/** 대응하는 문단 한 쌍(또는 묶음)을 문장 단위로 나눈다. */
+function alignParagraphPair(enP: string, koP: string, approx = false): PairGroup[] {
+  const es = splitSentences(enP);
+  const ks = splitSentences(koP);
+  if (!es.length || !ks.length) return [];
+  const r = koP.length / Math.max(1, enP.length);
+  if (r < 0.1 || r > 3) return [{ kind: 'check', en: es, ko: ks }];
+  if (es.length === 1 && ks.length === 1) return [{ kind: 'paired', en: es, ko: ks, approx: approx || undefined }];
+  if (es.length === ks.length && !approx) return es.map((e, j) => ({ kind: 'paired' as const, en: [e], ko: [ks[j]] }));
+  // 문장 수가 다르면 문장 길이로 순서를 맞춘다.
+  const out: PairGroup[] = [];
+  for (const bead of alignByLength(es, ks)) {
+    const en = bead.a.map((i) => es[i]);
+    const ko = bead.b.map((i) => ks[i]);
+    if (!en.length) {
+      // 영어 짝이 없는 한국어 문장은 앞 묶음에 붙여 함께 보여준다.
+      if (out.length) out[out.length - 1] = { ...out[out.length - 1], kind: out[out.length - 1].kind === 'paired' ? 'merged' : out[out.length - 1].kind, ko: [...out[out.length - 1].ko, ...ko] };
+      continue;
+    }
+    if (!ko.length) out.push({ kind: 'enOnly', en, ko: [] });
+    else out.push({ kind: en.length === 1 && ko.length === 1 ? 'paired' : 'merged', en, ko, approx: true });
+  }
+  return out;
+}
+
+/**
+ * 번역 태그로 나뉜 두 덩어리(원문·번역)를 맞춘다.
+ * 장면(구분선)과 문단 수가 같으면 문단을 차례로 짝짓는다. 번역이 문단을 다르게 끊었다면
+ * 길이로 순서를 맞추고(추정), 길이가 맞지 않는 곳은 '연결 확인 필요'로 남긴다.
+ */
+export function alignBlocks(enParas: string[], koParas: string[]): PairGroup[] {
+  const pairUp = (en: string[], ko: string[]): PairGroup[] => {
+    if (en.length === ko.length) return en.flatMap((e, i) => alignParagraphPair(e, ko[i]));
+    const out: PairGroup[] = [];
+    for (const bead of alignByLength(en, ko)) {
+      const e = bead.a.map((i) => en[i]);
+      const k = bead.b.map((i) => ko[i]);
+      if (!e.length) out.push(...k.flatMap(splitSentences).map((x): PairGroup => ({ kind: 'koOnly', en: [], ko: [x] })));
+      else if (!k.length) out.push(...e.flatMap(splitSentences).map((x): PairGroup => ({ kind: 'enOnly', en: [x], ko: [] })));
+      else if (bead.delta > TRUST) out.push({ kind: 'check', en: e.flatMap(splitSentences), ko: k.flatMap(splitSentences) });
+      else out.push(...alignParagraphPair(e.join(' '), k.join(' '), true));
+    }
+    return out;
+  };
+  const es = sections(enParas);
+  const ks = sections(koParas);
+  if (es.length === ks.length) return es.flatMap((sec, i) => pairUp(sec, ks[i]));
+  return pairUp(es.flat(), ks.flat());
+}
+
 export function extractAnswer(raw: string, opt: ExtractOptions = DEFAULT_EXTRACT, translation?: string): Omit<ExtractedAnswer, 'recency' | 'msgId'> {
   const st = stripMessage(raw, opt);
-  const en: string[] = [];
-  const ko: string[] = [];
-  classify(splitParagraphs(st.text), en, ko);
-  for (const block of st.inner) classify(splitParagraphs(block), en, ko);
+  let en: string[] = [];
+  let ko: string[] = [];
   let ambiguous = st.ambiguous;
+  const outer = splitParagraphs(st.text);
+  const inner = st.inner.flatMap(splitParagraphs);
+  const lo = dominant(st.text);
+  const li = dominant(st.inner.join('\n'));
+  let blockGroups: PairGroup[] | null = null;
+  if (inner.length && lo !== 'none' && li !== 'none' && lo !== li) {
+    // 태그 안팎이 서로 다른 언어 → 덩어리째 원문·번역으로 본다(태그 이름이 아니라 언어로 정한다).
+    const enP = lo === 'en' ? outer : inner;
+    const koP = lo === 'en' ? inner : outer;
+    blockGroups = alignBlocks(enP, koP);
+    en = enP.filter((p) => p !== SECTION);
+    ko = koP.filter((p) => p !== SECTION);
+  } else {
+    classify(outer.filter((p) => p !== SECTION), en, ko);
+    classify(inner.filter((p) => p !== SECTION), en, ko);
+  }
   if (translation && !ko.length) {
     const tr = stripMessage(translation, opt);
     const tko: string[] = [];
@@ -227,7 +321,7 @@ export function extractAnswer(raw: string, opt: ExtractOptions = DEFAULT_EXTRACT
     ko.push(...tko);
     if (tr.ambiguous) ambiguous = true;
   }
-  const groups = alignParagraphs(en, ko);
+  const groups = blockGroups && !(translation && !ko.length) ? blockGroups : alignParagraphs(en, ko);
   const enSentences = en.flatMap(splitSentences);
   const koSentences = ko.flatMap(splitSentences);
   const first = koSentences[0] || enSentences[0] || '';

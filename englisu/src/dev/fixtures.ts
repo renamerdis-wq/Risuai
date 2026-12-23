@@ -56,6 +56,55 @@ export const FIXTURES: Record<string, ChatSnapshot> = {
       c(`He let out a sigh. Then he put the phone down. Nobody said a word.\n<GigaTrans>그는 한숨을 내쉬었다.\n\n아무도 말이 없었다.\n\n밤이 깊어 갔다.</GigaTrans>`, 'x2'),
     ],
   },
+  /** 실제 GigaTrans 저장 형태를 본뜬 답변(문장은 모두 가상): 생각 블록, 표식 태그, 장 제목, 구분선, 상태 줄, 삽화 태그, 자료 구역 */
+  gtreal: {
+    key: 'gtreal',
+    title: '가상 채팅 · GigaTrans 실제 형태',
+    streaming: false,
+    messages: [
+      u('계속'),
+      c(
+        [
+          '<Thoughts>', 'Plan the scene. She should hesitate before answering.', '', 'Keep the tone light.', '</Thoughts>', '<GT-SEP/>',
+          '### 제12장: 비 오는 정류장', '',
+          '미나는 우산을 접고 정류장 지붕 아래로 들어섰다.', '',
+          '\u201C두 번이야. 표를 또 찾아야 했을 테니까.\u201D', '',
+          '<lb-xnai scene="3">image marker</lb-xnai>', '',
+          '톰은 어깨를 으쓱했다. 버스는 아직 오지 않았다.', '', '---', '',
+          '그들은 말없이 비를 바라보았다.', '',
+          '[시간: 21:40|장소: 정류장|날씨: 비]',
+          '<GigaTrans>', '## Response', '',
+          '### Chapter 12: The Rainy Bus Stop', '',
+          'Mina folded her umbrella and stepped under the roof of the bus stop.', '',
+          '"Twice. I would have had to find the ticket again."', '',
+          'Tom shrugged. The bus had not come yet.', '', '---', '',
+          'They watched the rain without a word.', '',
+          '[Time: 21:40|Place: bus stop|Weather: rain]',
+          '</GigaTrans>', '<GT-CTRL/>', '', '---', '[LBDATA START]', '<lb-lazy id="lb-xnai" />', '[LBDATA END]', '---',
+        ].join('\n'),
+        'r1',
+      ),
+      u('계속'),
+      // 번역이 문단을 다르게 끊은 경우(영어 2문단 ↔ 한글 3문단)
+      c(
+        [
+          '<GT-SEP/>',
+          '미나는 창문을 열었다.', '', '찬 바람이 방 안으로 들어왔다. 그녀는 잠깐 눈을 감았다.', '', '톰은 아무 말도 하지 않았다.',
+          '<GigaTrans>', '## Response', '',
+          'Mina opened the window. Cold air came into the room, and she closed her eyes for a moment.', '', 'Tom said nothing.',
+          '</GigaTrans>', '<GT-CTRL/>',
+        ].join('\n'),
+        'r2',
+      ),
+    ],
+  },
+  /** 길이가 전혀 맞지 않아 대응을 믿을 수 없는 경우 → 연결 확인 필요 */
+  uncertain: {
+    key: 'uncertain',
+    title: '가상 채팅 · 대응 불명',
+    streaming: false,
+    messages: [c('Then he put the phone down and walked slowly across the quiet room to the window.\n<GigaTrans>응.</GigaTrans>', 'q1')],
+  },
   /** 한국어만 저장된 답변 */
   ko: {
     key: 'ko',

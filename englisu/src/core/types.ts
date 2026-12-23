@@ -181,7 +181,9 @@ export interface Settings {
   dailyNew: number;
   /** 분석 방식: off = 외부 분석 안 함 */
   provider: 'off' | 'risu';
-  /** 사용자가 직접 확인해 적은 제공자·모델 이름. 비어 있으면 전송을 막는다. */
+  /** 리수의 어느 모델을 쓸지: 보조 모델 또는 메인 모델 */
+  modelMode: 'sub' | 'main';
+  /** (선택) 전송 전 화면에 보여줄 제공자·모델 이름 메모 */
   providerLabel: string;
   /** 전송용 사본에서 가릴 이름 */
   maskNames: string[];

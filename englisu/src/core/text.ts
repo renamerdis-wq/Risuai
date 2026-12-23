@@ -42,21 +42,35 @@ export function splitSentences(text: string): string[] {
     if (t) out.push(t);
     buf = '';
   };
+  // 큰따옴표 안에서는 나누지 않는다: "Twice. I'd have to find it again." 는 한 문장으로 둔다.
+  let inQuote = false;
   for (let i = 0; i < src.length; i++) {
     const ch = src[i];
     if (ch === '\n') {
       push();
+      inQuote = false;
       continue;
     }
     buf += ch;
+    if (ch === '"') inQuote = !inQuote;
+    else if (ch === '\u201C') inQuote = true;
+    else if (ch === '\u201D') inQuote = false;
+    if (inQuote) continue;
     if (ch === '.' || ch === '!' || ch === '?' || ch === '\u2026') {
       // 연속 종결부호, 닫는 따옴표까지 붙인다.
       while (i + 1 < src.length && '.!?\u2026'.includes(src[i + 1])) buf += src[++i];
       let quoted = false;
       while (i + 1 < src.length && CLOSERS.includes(src[i + 1])) {
         buf += src[++i];
-        if ('"\u201D'.includes(src[i])) quoted = true;
+        if (src[i] === '"') {
+          inQuote = !inQuote;
+          quoted = true;
+        } else if (src[i] === '\u201D') {
+          inQuote = false;
+          quoted = true;
+        }
       }
+      if (inQuote) continue;
       const next = src[i + 1];
       if (next !== undefined && !/\s/.test(next)) continue; // 3.5, a.m.처럼 붙어 있는 경우
       if (ch === '.') {
