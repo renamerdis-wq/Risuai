@@ -1,3 +1,4 @@
+import { migrateAcorns } from './acorns';
 import { CONFIG } from './config';
 import { localDate, type Clock, systemClock } from './dates';
 import { emptyDomainLevel, emptyLevelState } from './level';
@@ -62,13 +63,14 @@ export function emptyData(): AppData {
     baselines: [],
     settings: defaultSettings(),
     cache: [],
+    acorns: { total: 0, bonuses: [] },
   };
 }
 
 function pack(data: AppData, part: Part): string {
   switch (part) {
     case 'core':
-      return JSON.stringify({ formatVersion: data.formatVersion, sentences: data.sentences, cards: data.cards, baselines: data.baselines });
+      return JSON.stringify({ formatVersion: data.formatVersion, sentences: data.sentences, cards: data.cards, baselines: data.baselines, acorns: data.acorns });
     case 'reviews':
       return JSON.stringify(data.reviews);
     case 'level':
@@ -88,6 +90,7 @@ function unpack(data: AppData, part: Part, raw: string | null): void {
       data.sentences = v.sentences || [];
       data.cards = v.cards || [];
       data.baselines = v.baselines || [];
+      if (v.acorns && typeof v.acorns.total === 'number') data.acorns = { total: v.acorns.total, bonuses: Array.isArray(v.acorns.bonuses) ? v.acorns.bonuses : [], lastOn: v.acorns.lastOn, migrated: !!v.acorns.migrated };
       break;
     case 'reviews':
       data.reviews = Array.isArray(v) ? v : [];
@@ -128,6 +131,8 @@ export class Store {
   choice: StorageChoice = 'temp';
   /** 마지막 저장이 실패했는지. 실패해도 화면의 선택은 유지한다. */
   unsaved = false;
+  /** 이번 실행에서 소급 지급한 진단 보상(홈 화면에서 한 번 알린다) */
+  retroBonus = 0;
   private temp = new MemoryKV();
 
   constructor(private adapters: StoreAdapters, readonly clock: Clock = systemClock) {}
@@ -168,6 +173,13 @@ export class Store {
           /* 손상된 조각은 건너뛴다 */
         }
       }
+      // 도토리 기능 이전에 쌓인 학습·진단 기록을 한 번만 옮긴다.
+      if (!this.data.acorns.migrated) {
+        this.retroBonus = migrateAcorns(this.data, this.today());
+        await this.commit('core');
+      }
+    } else {
+      this.data.acorns.migrated = true;
     }
   }
 
@@ -217,6 +229,7 @@ export class Store {
       /* ignore */
     }
     this.data = emptyData();
+    this.data.acorns.migrated = true;
     this.choice = 'temp';
     this.unsaved = false;
   }
@@ -345,7 +358,7 @@ export interface BackupFile {
   app: 'englisu';
   formatVersion: number;
   exportedAt: string;
-  data: Pick<AppData, 'sentences' | 'cards' | 'reviews' | 'baselines'> & Partial<Pick<AppData, 'level' | 'diagHistory' | 'settings'>>;
+  data: Pick<AppData, 'sentences' | 'cards' | 'reviews' | 'baselines'> & Partial<Pick<AppData, 'level' | 'diagHistory' | 'settings' | 'acorns'>>;
 }
 
 /** 백업에는 선택한 원문이 들어간다. 인증 정보와 분석 캐시, 진행 중인 묶음은 넣지 않는다. */
@@ -363,6 +376,7 @@ export function exportBackup(data: AppData, at: string): string {
       level: data.level,
       diagHistory: data.diagHistory,
       settings: { ...settings, providerLabel: '' },
+      acorns: data.acorns,
     },
   };
   return JSON.stringify(file, null, 1);
@@ -421,6 +435,7 @@ export function inspectBackup(text: string, current: AppData): BackupInspection 
       level: d.level ? normalizeLevel(d.level) : undefined,
       diagHistory: Array.isArray(d.diagHistory) ? d.diagHistory : undefined,
       settings: d.settings,
+      acorns: d.acorns && isNum(d.acorns.total) && d.acorns.total >= 0 ? { total: Math.floor(d.acorns.total), bonuses: Array.isArray(d.acorns.bonuses) ? d.acorns.bonuses.filter(isStr) : [], lastOn: isStr(d.acorns.lastOn) ? d.acorns.lastOn : undefined, migrated: true } : undefined,
     },
   };
   const curIds = new Set(current.sentences.map((s) => s.id));
@@ -476,5 +491,14 @@ export function mergeBackup(current: AppData, file: BackupFile): { sentences: nu
     for (const d of DOMAINS) if (!current.level[d].measured && !current.level[d].manual && file.data.level[d]) current.level[d] = file.data.level[d];
   }
   if (file.data.diagHistory && !current.diagHistory.length) current.diagHistory = file.data.diagHistory;
+  // 도토리: 같은 자료를 두 번 복원해도 늘지 않도록 큰 쪽을 남기고, 한 번만 주는 보상 기록은 합친다.
+  if (file.data.acorns) {
+    current.acorns.total = Math.max(current.acorns.total, file.data.acorns.total);
+    current.acorns.bonuses = [...new Set([...current.acorns.bonuses, ...file.data.acorns.bonuses])];
+  } else {
+    // 도토리가 없는 이전 형식: 가져온 학습 기록만큼 소급한다.
+    current.acorns.migrated = false;
+    migrateAcorns(current, '');
+  }
   return { sentences: ns, cards: nc, reviews: nr };
 }

@@ -1,6 +1,6 @@
 {
   "name": "englisu",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "description": "잉글리수(EngliSu) — RisuAI에서 읽은 장면으로 영어 표현을 익히는 API v3 플러그인",
   "license": "MIT",
   "private": true,
@@ -17,7 +17,8 @@
     "check": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "node scripts/build.mjs --dev && node e2e/run.cjs",
-    "verify": "npm run check && npm run test && npm run build && npm run test:e2e"
+    "verify": "npm run check && npm run test && npm run build && npm run test:e2e",
+    "sim:diag": "esbuild scripts/diag-sim.ts --bundle --platform=node --outfile=dist-dev/diag-sim.cjs --log-level=error && node dist-dev/diag-sim.cjs"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",

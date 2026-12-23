@@ -185,6 +185,17 @@ main>.actionbar{margin-top:auto;padding-top:22px}
 .sheet .mascot{margin:0 auto}
 .actionbar{pointer-events:none}
 .tagline{margin-top:8px}
+/* 한글 줄바꿈: 낱말 중간에서 끊지 않고, 짧은 안내문은 줄 길이를 고르게 */
+html,body{word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3,.bal,.empty p,.sheet h3,.fb,.banner,.toast{text-wrap:balance}
+p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
+.en,.opt,input.blank,.pre{word-break:normal;overflow-wrap:anywhere}
+.item .s{word-break:break-all}
+.acorn-count{display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 12px;border-radius:999px;background:var(--acorn-soft);color:var(--acorn);font-weight:900;font-size:14.5px;flex:none}
+.hero.home{gap:14px}
+.hero.home .mascot{margin:-6px 0 -4px -6px}
+.lvrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;min-height:40px;width:100%;text-align:left}
+@media (max-width:350px){.hero.home .mascot{width:92px !important;height:92px !important}}
 .tagline .chip{white-space:normal;height:auto;min-height:24px;padding:3px 9px;text-align:left}
 .mg-body>.ko{margin:6px 0}
 .sbs .pair .cols.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
@@ -210,7 +221,8 @@ main>.actionbar{margin-top:auto;padding-top:22px}
   main{padding-left:12px;padding-right:12px}
   .top{padding-left:8px;padding-right:8px}
   .top h1{font-size:16px}
-  .pill{padding:0 10px;font-size:12.5px;height:34px}
+  .pill{padding:0 10px;font-size:12.5px;height:40px}
+  .acorn-count{padding:0 9px;font-size:13px}
   .card{padding:13px}
   .en{font-size:17px}
   .btn{padding:0 12px;font-size:14.5px}

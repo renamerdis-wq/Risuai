@@ -23,4 +23,8 @@ export const CONFIG = {
   mastery: { dates: 2, spanDays: 7 },
   /** 이 단어 수를 넘으면 문제에서 짧은 절만 먼저 보여준다 */
   longSentenceWords: 18,
+  /** 도토리 보상 */
+  acorns: { perCard: 1, diagFirst: 5 },
+  /** 아직 열지 않은 학습 유형. 구현되면 true 로 바꾼다. */
+  features: { grammar: false, listening: false },
 } as const;

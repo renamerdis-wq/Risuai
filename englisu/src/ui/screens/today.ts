@@ -1,3 +1,4 @@
+import { CONFIG } from '../../core/config';
 import { addDays, weekdayKo } from '../../core/dates';
 import { effectiveLevel, levelSummary } from '../../core/level';
 import { streak } from '../../core/srs';
@@ -5,8 +6,8 @@ import { resumableSession, startSession, todayCounts } from '../../core/store';
 import type { CardKind } from '../../core/cards';
 import { DOMAIN_LABEL } from '../../core/types';
 import type { App } from '../app';
-import { btn, h } from '../dom';
-import { mascot } from '../mascot';
+import { btn, chip, h } from '../dom';
+import { mascot, type Mood } from '../mascot';
 
 export function today(app: App): HTMLElement {
   const data = app.store.data;
@@ -26,30 +27,54 @@ export function today(app: App): HTMLElement {
   };
 
   let primary: HTMLElement;
-  let mood: 'hungry' | 'idle' | 'complete' = 'idle';
+  const studiedToday = studied.has(day);
+  const goalMet = c.learnedToday >= c.goal;
+  // 잉수 상태: 방금 도토리를 받았으면 기뻐하고, 오늘 받은 적이 있으면 빈 바구니를 내밀지 않는다.
+  let mood: Mood = 'idle';
+  if (app.scratch.justRewarded || app.store.retroBonus) mood = 'reward';
+  else if (goalMet && !c.due && !c.fresh) mood = 'sleep';
+  else if (goalMet) mood = 'complete';
+  else if (!studiedToday && data.acorns.lastOn !== day) mood = 'hungry';
+  const said =
+    mood === 'reward' ? '도토리를 받았어요!' : mood === 'sleep' ? '오늘 몫은 다 했어요. 내일 만나요.' : mood === 'complete' ? '오늘 목표를 채웠어요!' : mood === 'hungry' ? '빈 바구니를 채워 볼까요?' : st ? '오늘도 도토리 한 알!' : '천천히 시작해 볼까요?';
+  if (app.store.retroBonus) {
+    const n = app.store.retroBonus;
+    app.store.retroBonus = 0;
+    setTimeout(() => app.toast(`지난 진단 완료 보상으로 도토리 ${n}알을 받았어요 🌰`, 4200), 400);
+  }
+  delete app.scratch.justRewarded;
   if (resume) primary = btn(`이어 풀기 · ${resume.queue.length}장 남음`, () => app.go('quiz'), 'pri big');
   else if (c.due > 0) primary = btn(`복습 ${c.due}장 시작`, () => begin(), 'pri big');
   else if (c.fresh > 0 && c.learnedToday < c.goal) primary = btn(`새 표현 ${Math.min(c.fresh, c.goal - c.learnedToday)}장 풀기`, () => begin(), 'pri big');
   else {
     primary = btn('오늘의 표현 찾기', () => app.go('find'), 'pri big');
-    mood = c.learnedToday >= c.goal ? 'complete' : 'hungry';
   }
   const findIsPrimary = primary.textContent === '오늘의 표현 찾기';
 
   const goalText = c.learnedToday >= c.goal ? `${c.goal}/${c.goal} 완료${c.extra ? ` · 추가 ${c.extra}개` : ''}` : `${c.learnedToday}/${c.goal}`;
-  const kinds: [string, CardKind | undefined | null][] = [['전체', undefined], ['어휘', 'vocab'], ['표현', 'expression'], ['문법 · 준비 중', null], ['듣기 · 준비 중', null]];
+  // 아직 열지 않은 유형은 기능 플래그(CONFIG.features)가 켜질 때만 보인다.
+  const kinds: [string, CardKind | undefined | null][] = [['전체', undefined], ['어휘', 'vocab'], ['표현', 'expression']];
+  if (CONFIG.features.grammar) kinds.push(['문법', null]);
+  if (CONFIG.features.listening) kinds.push(['듣기', null]);
+  const levelSheet = () =>
+    app.sheet((close) => [
+      h('h3', '오늘의 추천 난도'),
+      h('div.card.flat', (['vocab', 'expression'] as const).map((d) => h('div.kv', h('span', DOMAIN_LABEL[d]), h('b', levelSummary(data.level[d], diagOn) === '아직 측정하지 않았어요' ? `${effectiveLevel(data.level[d])} · 임시 (아직 측정 전)` : levelSummary(data.level[d], diagOn))))),
+      h('p.muted', '문항 수가 적어 잠정 결과예요. 내 실력에서 짧은 점검으로 다듬거나 직접 고를 수 있어요.'),
+      h('div.row', btn('닫기', close, 'grow'), btn('내 실력 열기', () => (close(), app.go('myLevel')), 'grow pri')),
+    ]);
 
   return h(
     'div',
     { style: 'display:flex;flex-direction:column;height:100%;min-height:0' },
-    app.header('잉글리수'),
+    app.header('잉글리수', { acorns: true }),
     h(
       'main.fade',
       app.store.unsaved ? h('div.banner.bad', '아직 저장되지 않았어요. 선택은 그대로 두었어요. 설정에서 백업하고 정리해 주세요.') : null,
       app.store.choice === 'temp' && data.sentences.some((s) => !s.sample) ? h('div.banner.warn', '지금은 임시 보관 중이에요. 화면을 새로 열면 사라져요. 설정 → 저장 위치에서 정해 주세요.') : null,
       h(
         'div.card',
-        h('div.hero', mascot(mood, 76), h('div.grow', h('div.tiny', '연속 학습'), h('div.num', `${st}일`), h('div.muted', st ? '오늘도 도토리 한 알!' : '첫 도토리를 모아 볼까요?'))),
+        h('div.hero.home', mascot(mood, 114), h('div.grow', h('div.tiny', '연속 학습'), h('div.num', `${st}일`), h('div.muted', said))),
         h(
           'div.week',
           [-6, -5, -4, -3, -2, -1, 0].map((off) => {
@@ -64,10 +89,11 @@ export function today(app: App): HTMLElement {
         h('div.bar', { style: 'margin-top:10px' }, h('i', { style: `width:${Math.min(100, (c.learnedToday / Math.max(1, c.goal)) * 100)}%` })),
         h('div.muted', { style: 'margin-top:10px' }, `복습 ${c.due}장 · 새 문장 ${c.fresh}개 · 미분석 ${c.unanalyzed}개`),
         h(
-          'button.tiny',
-          { type: 'button', style: 'margin-top:8px;text-align:left;display:block', onclick: () => app.go('myLevel') },
-          '오늘의 추천 난도  ',
-          (['vocab', 'expression'] as const).map((d) => h('span.chip.pri', { style: 'margin-right:4px' }, `${DOMAIN_LABEL[d]} ${data.level[d].measured || data.level[d].manual ? levelSummary(data.level[d], diagOn) : effectiveLevel(data.level[d]) + ' · ' + (diagOn ? '진단 중' : '임시')}`)),
+          'button.lvrow',
+          { type: 'button', onclick: levelSheet, 'aria-label': '오늘의 추천 난도 자세히 보기' },
+          h('span.tiny', '오늘의 추천 난도'),
+          (['vocab', 'expression'] as const).map((d) => chip(`${DOMAIN_LABEL[d]} ${effectiveLevel(data.level[d])}`, 'pri')),
+          h('span.tiny', '›'),
         ),
       ),
       h(

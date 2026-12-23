@@ -117,11 +117,12 @@ export class App {
   }
 
   /** 화면 머리: 제목 + (뒤로) + 채팅으로 돌아가기 */
-  header(title: string, opt: { back?: boolean; sub?: string; right?: HTMLElement | null } = {}): HTMLElement {
+  header(title: string, opt: { back?: boolean; sub?: string; right?: HTMLElement | null; acorns?: boolean } = {}): HTMLElement {
     return h(
       'header.top',
       opt.back ? h('button.iconbtn', { type: 'button', onclick: () => this.back(), 'aria-label': '뒤로' }, icon('back')) : null,
       h('h1', opt.back ? null : h('span.logo', { html: LOGO }), h('span', title), opt.sub ? h('small', opt.sub) : null),
+      opt.acorns ? h('span.acorn-count', { role: 'img', 'aria-label': `모은 도토리 ${this.store.data.acorns.total}알`, title: '모은 도토리' }, h('span', '🌰'), String(this.store.data.acorns.total)) : null,
       opt.right === undefined ? h('button.pill', { type: 'button', onclick: () => this.closeToChat(), 'aria-label': '채팅으로 돌아가기' }, icon('chat'), '채팅으로') : opt.right,
     );
   }

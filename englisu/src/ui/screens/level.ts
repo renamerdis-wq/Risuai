@@ -1,3 +1,4 @@
+import { awardDiagFirst } from '../../core/acorns';
 import { CONFIG } from '../../core/config';
 import { answerDiag, applyDiagnostic, currentDomain, effectiveLevel, levelSummary, newDiagSession, pinLevel, planCheckup, prepareNext, recordCheck, type CheckKind } from '../../core/level';
 import { startSession } from '../../core/store';
@@ -60,8 +61,8 @@ export function welcome(app: App): HTMLElement {
     app.header('잉글리수'),
     h(
       'main.fade',
-      h('div.center', { style: 'margin-top:18px' }, mascot('idle', 112)),
-      h('div.center', h('h2', { style: 'font-size:23px;margin:10px 0 6px;letter-spacing:-.02em' }, '어느 정도부터 시작할까요?'), h('p.muted', { style: 'margin:0 12px' }, '익숙한 단어가 많은 문장부터 볼 수도 있고, 짧은 문제로 출발점을 찾을 수도 있어요.')),
+      h('div.center', { style: 'margin-top:14px' }, mascot('idle', 148)),
+      h('div.center', h('h2', { style: 'font-size:23px;margin:10px 0 6px;letter-spacing:-.02em' }, '어느 정도부터 시작할까요?'), h('p.muted.bal', { style: 'margin:0 12px' }, '익숙한 단어가 많은 문장부터 볼 수도 있고, 짧은 문제로 출발점을 찾을 수도 있어요.')),
       h(
         'div.stack',
         { style: 'margin-top:26px' },
@@ -98,7 +99,7 @@ export function welcome(app: App): HTMLElement {
           'big',
         ),
       ),
-      h('p.tiny.center', { style: 'margin-top:18px' }, '진단은 3~5분쯤 걸려요. 시간제한은 없고, 건너뛰어도 괜찮아요.'),
+      h('p.tiny.center.bal', { style: 'margin-top:18px' }, '진단은 3~5분쯤 걸려요. 시간제한은 없고, 건너뛰어도 괜찮아요.'),
     ),
   );
 }
@@ -116,9 +117,12 @@ export async function diag(app: App): Promise<HTMLElement> {
     data.level = applyDiagnostic(data.level, s, app.store.now());
     data.diagHistory = s.responses;
     const held = s.held.slice();
+    // 최초 진단을 끝까지 마쳤을 때만 보상(문항 부족으로 보류된 영역이 있으면 주지 않는다). 재진단은 중복 지급하지 않는다.
+    const reward = held.length ? 0 : awardDiagFirst(data, app.store.today());
+    if (reward) app.scratch.justRewarded = true;
     data.diag = undefined;
-    await app.save('level');
-    app.replace('diagResult', { held });
+    await app.save('level', 'core');
+    app.replace('diagResult', { held, reward });
     return h('div');
   }
   await app.save('level');
@@ -203,7 +207,8 @@ export function diagResult(app: App, params: Record<string, any>): HTMLElement {
     app.header('진단 결과', { back: true }),
     h(
       'main.fade',
-      h('div.hero', mascot('complete', 84), h('div', h('h2', { style: 'margin:0;font-size:20px' }, '출발점을 찾았어요!'), h('p.muted', { style: 'margin:4px 0 0' }, '영역별 추천 난도예요. 공인 등급이 아니고, 문항 수가 적어서 모두 잠정이에요.'))),
+      h('div.hero', mascot(params.reward ? 'reward' : 'idle', 104), h('div', h('h2', { style: 'margin:0;font-size:20px' }, '출발점을 찾았어요!'), h('p.muted', { style: 'margin:4px 0 0' }, '영역별 추천 난도예요. 공인 등급이 아니고, 문항 수가 적어서 모두 잠정이에요.'))),
+      params.reward ? h('div.card.acorn.center', h('div.ko.lead', `첫 진단 완료! 도토리 ${params.reward}알을 받았어요 🌰`), h('div.muted', `모은 도토리 ${data.acorns.total}알 · 재진단에는 다시 드리지 않아요.`)) : null,
       h('div.list', rows, h('div.item', h('div.grow', h('div.t', '듣기 · 영작'), h('div.s', '측정 전')))),
       h('p.tiny', '어렵게 느껴지면 바로 한 단계 낮춰도 돼요. 직접 고른 난도는 측정 기록을 바꾸지 않아요.'),
       h('details.fold', h('summary', `해설 보기 (${explain.filter(Boolean).length}문항)`), explain),

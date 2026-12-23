@@ -1,5 +1,6 @@
 import { buildQuestion, cardKind, gradeChoice, gradeTyped, hintStep, type Question } from '../../core/cards';
-import { gradeCard } from '../../core/srs';
+import { awardStudy } from '../../core/acorns';
+import { gradeCard, learnedToday } from '../../core/srs';
 import { deleteCard } from '../../core/store';
 import type { Card, FirstResult, Sentence } from '../../core/types';
 import { normalizeAnswer } from '../../core/text';
@@ -55,7 +56,11 @@ export function quiz(app: App): HTMLElement {
     const out = gradeCard(card, { first: st.first || 'correct', hint: st.hintUsed, mode: q.mode, today: app.store.today(), at: app.store.now() });
     const idx = data.cards.findIndex((x) => x.id === card.id);
     if (idx !== -1) data.cards[idx] = out.card;
-    if (out.log) data.reviews.push(out.log);
+    if (out.log) {
+      data.reviews.push(out.log);
+      // 오늘 처음 채점한 카드에만 도토리 한 알(같은 날 재시도는 더 주지 않는다).
+      app.scratch.sessionAcorns = (app.scratch.sessionAcorns || 0) + awardStudy(data, app.store.today());
+    }
     session.queue.shift();
     if (out.requeue && !session.retry.includes(card.id)) {
       session.retry.push(card.id);
@@ -310,8 +315,12 @@ function finish(app: App): HTMLElement {
     const c = byId.get(id);
     return c ? h('div.item', h('div.grow', h('div.t.en', { style: 'font-size:16px' }, c.answer), h('div.s', c.meaningKo))) : null;
   };
+  const earned: number = app.scratch.sessionAcorns || 0;
+  const goalMet = learnedToday(data.reviews, app.store.today()) >= data.settings.dailyNew;
   const leave = async (toChat: boolean) => {
     data.session = undefined;
+    delete app.scratch.sessionAcorns;
+    if (earned) app.scratch.justRewarded = true;
     delete app.scratch.quiz;
     await app.save('settings');
     app.stack = [{ name: 'today' }];
@@ -324,9 +333,10 @@ function finish(app: App): HTMLElement {
     h('div.quiz-top', h('div.bar', h('i', { style: 'width:100%' }))),
     h(
       'main.fade.center',
-      h('div', { style: 'margin-top:20px' }, mascot(done.length ? 'complete' : 'sleep', 120)),
+      h('div', { style: 'margin-top:20px' }, mascot(!done.length ? 'sleep' : goalMet ? 'complete' : 'reward', 132)),
       h('h2', { style: 'font-size:23px;margin:8px 0 2px' }, done.length ? `${NUM[done.length] || done.length} 장 완료 · 내일 다시 만나요` : '오늘은 여기까지!'),
-      done.length ? h('div.acorns', done.slice(0, 10).map((_, i) => h('span', { style: `animation-delay:${i * 0.12}s` }, '🌰'))) : h('p.muted', '건너뛴 카드는 완료 수에 넣지 않았어요.'),
+      done.length ? h('div.acorns', Array.from({ length: Math.min(10, Math.max(earned, 1)) }, (_, i) => h('span', { style: `animation-delay:${i * 0.12}s` }, '🌰'))) : h('p.muted', '건너뛴 카드는 완료 수에 넣지 않았어요.'),
+      done.length ? h('p.muted', { style: 'margin:0' }, earned ? `도토리 ${earned}알을 받았어요 · 모은 도토리 ${data.acorns.total}알` : `오늘 이미 받은 카드예요 · 모은 도토리 ${data.acorns.total}알`) : null,
       got.length ? [h('div.sec', { style: 'text-align:left' }, '오늘 익힌 표현'), h('div.list.finish-list', { style: 'text-align:left' }, got.map(row))] : null,
       again.length ? [h('div.sec', { style: 'text-align:left' }, '다시 볼 표현'), h('div.list.finish-list', { style: 'text-align:left' }, again.map(row))] : null,
       h('div.stack', { style: 'margin-top:22px' }, btn('채팅으로 돌아가기', () => leave(true), 'pri big'), btn('오늘 화면으로', () => leave(false), 'block ghost')),

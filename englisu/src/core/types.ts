@@ -214,6 +214,16 @@ export interface SessionState {
   kind: 'review' | 'new' | 'mixed';
 }
 
+export interface Acorns {
+  total: number;
+  /** 한 번만 주는 보상의 이름(중복 지급 방지) */
+  bonuses: string[];
+  /** 마지막으로 도토리를 받은 날 */
+  lastOn?: LocalDate;
+  /** 도토리 기능 이전 자료의 소급을 마쳤는지 */
+  migrated?: boolean;
+}
+
 export interface AppData {
   formatVersion: number;
   sentences: Sentence[];
@@ -227,4 +237,5 @@ export interface AppData {
   settings: Settings;
   cache: AnalysisCacheEntry[];
   session?: SessionState;
+  acorns: Acorns;
 }

@@ -74,7 +74,9 @@ async function chooseDevice(page) {
     await p.keyboard.press('Enter');
     await tap(p, '마무리');
     await text(p, '내일 다시 만나요').waitFor();
+    await text(p, '도토리 1알을 받았어요').waitFor();
     await shot(p, '04-finish');
+    expect((await dev(p, () => window.__dev.app.store.data.acorns.total)) === 1, '한 장 = 도토리 1알(오답 뒤 재시도는 더 주지 않음)');
     expect((await dev(p, () => window.__dev.requests.length)) === 0, '외부 요청 0건');
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
@@ -115,6 +117,26 @@ async function chooseDevice(page) {
     await p.locator('details.fold .card').first().waitFor();
     expect((await p.locator('details.fold .card').count()) === 20, '해설 20문항 표시');
     await shot(p, '07b-diag-explain');
+    await text(p, '첫 진단 완료! 도토리 5알').waitFor();
+    expect((await dev(p, () => window.__dev.app.store.data.acorns.total)) === 5, '최초 진단 보상 5알');
+    // 재진단: 다시 주지 않는다
+    await dev(p, async () => {
+      const { app } = window.__dev;
+      app.stack = [{ name: 'today' }];
+      await app.render();
+    });
+    await text(p, '도토리를 받았어요').waitFor(); // 보상 직후 홈: 빈 바구니가 아니라 기뻐하는 잉수
+    expect((await p.locator('.mascot.hungry').count()) === 0 && (await p.locator('.mascot.reward').count()) === 1, '보상 직후 잉수 상태');
+    expect((await p.locator('header .acorn-count').innerText()).includes('5'), '홈 상단 누적 도토리');
+    await shot(p, '07c-home-after-reward');
+    await dev(p, () => window.__dev.app.go('diag'));
+    for (let i = 0; i < 20; i++) {
+      await text(p, `${i + 1}/20`).waitFor();
+      await tap(p, '모르겠어요');
+    }
+    await text(p, '출발점을 찾았어요').waitFor();
+    expect((await text(p, '첫 진단 완료').count()) === 0, '재진단에는 보상 안내 없음');
+    expect((await dev(p, () => window.__dev.app.store.data.acorns.total)) === 5, '재진단 중복 지급 없음');
     const counts = await dev(p, () => ['vocab', 'grammar', 'expression', 'reading'].map((d) => window.__dev.app.store.data.diagHistory.filter((r) => r.domain === d).length));
     expect(counts.join() === '8,5,4,3', '영역별 응답 수 ' + counts);
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
@@ -361,6 +383,46 @@ async function chooseDevice(page) {
     const chat = await dev(p, () => window.__dev.app.host.readChat().then((c) => c.messages.length));
     expect(chat === 2, '원본 채팅 그대로');
     await p.context().close();
+  });
+
+  await test('홈 화면: 요소가 겹치지 않고 터치 영역이 충분하며, 미구현 유형은 숨긴다 (좁은 폭 포함)', async () => {
+    for (const [name, vp] of [['phone', { ...devices['iPhone 13'] }], ['cover', { viewport: { width: 344, height: 760 } }], ['small', { viewport: { width: 320, height: 640 } }]]) {
+      const p = await open('date=2026-12-24&chat=gigatrans', state, vp);
+      await p.waitForSelector('nav.tabs');
+      await p.waitForTimeout(300);
+      const r = await dev(p, () => {
+        const box = (el) => el.getBoundingClientRect();
+        const hit = (a, b) => !(a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1);
+        const hero = document.querySelector('.hero.home');
+        const m = box(hero.querySelector('.mascot'));
+        const txt = box(hero.querySelector('.grow'));
+        const week = box(document.querySelector('.week'));
+        const small = [...document.querySelectorAll('#app button')].filter((b) => b.offsetParent && (box(b).height < 38 || box(b).width < 38)).map((b) => b.textContent.trim().slice(0, 12));
+        return {
+          mascot: Math.round(m.width),
+          overlapText: hit(m, txt),
+          overlapWeek: hit(m, week),
+          small,
+          overflow: document.documentElement.scrollWidth > innerWidth,
+          tabs: [...document.querySelectorAll('.seg button')].map((b) => b.textContent),
+          chips: [...document.querySelectorAll('.lvrow .chip')].map((c) => c.textContent),
+          acorns: document.querySelector('header .acorn-count').textContent,
+        };
+      });
+      expect(!r.overlapText && !r.overlapWeek, `${name}: 잉수가 연속 학습일·요일 기록과 겹치지 않음`);
+      expect(r.mascot >= (name === 'phone' ? 110 : 90), `${name}: 잉수 크기 ${r.mascot}`);
+      expect(r.small.length === 0, `${name}: 작은 터치 영역 ${r.small.join(',')}`);
+      expect(!r.overflow, `${name}: 가로 넘침 없음`);
+      expect(r.tabs.join() === '전체,어휘,표현', `${name}: 유형 탭 ${r.tabs}`);
+      expect(r.chips.join() === '어휘 A2,표현 A2', `${name}: 난도 배지 ${r.chips}`);
+      if (name === 'phone') {
+        await shot(p, '30-home-after');
+        await p.locator('.lvrow').click();
+        await text(p, '내 실력 열기').waitFor();
+        await shot(p, '31-level-sheet');
+      }
+      await p.context().close();
+    }
   });
 
   await test('어두운 테마·넓은 화면 좌우 병기·단어장·서재·통계 화면이 오류 없이 열린다', async () => {
