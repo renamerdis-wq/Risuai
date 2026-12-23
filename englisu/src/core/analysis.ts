@@ -66,6 +66,9 @@ export function buildRequest(kind: AnalysisKind, sentences: RequestSentence[], l
   const common = [
     `Learner level: CEFR ${level}. Prefer ${LEVEL_GUIDE[level[0]]}, useful in daily life as well.`,
     '"quote" must be copied character-for-character from that sentence. Do not rewrite, correct or invent sentences.',
+    // 인용은 다른 장면에서도 다시 쓸 수 있는 덩어리 하나여야 한다(절 전체를 뽑으면 무엇을 외울지 흐려진다).
+    '"quote" is ONE reusable expression of 1-5 words (phrasal verb, collocation or set phrase), never a whole clause. Leave out words that belong only to this scene: from "just to make it known that she could have" quote "make it known".',
+    '"meaningKo" is the dictionary-style meaning of the quote itself (e.g. "~을 알리다"), not a translation of the surrounding clause.',
     'Skip character names and invented world terms. If nothing is worth learning, return fewer items or an empty list.',
     '"meaningKo", "usageKo", "hintKo", "reasonKo" are in Korean. "hintKo" must not contain the answer.',
     '"choiceTarget" is the part of "quote" to blank out (1-3 words, inside quote). "distractors" are 2 wrong options of the same form that clearly do not fit; omit both if unsure.',

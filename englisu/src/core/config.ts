@@ -7,7 +7,7 @@ export const CONFIG = {
   version: 'rules-2026.12-1',
   formatVersion: 1,
   bankVersion: 'bank-2026.12-1',
-  promptVersion: 'prompt-2026.12-2',
+  promptVersion: 'prompt-2026.12-3',
   statsRuleVersion: 'stats-1',
   /** 복습 간격(일) */
   intervals: [1, 3, 7, 14, 30],
