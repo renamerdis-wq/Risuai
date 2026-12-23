@@ -4,13 +4,20 @@
  */
 import type { AppData } from './types';
 
-export const CATEGORIES = ['theme', 'friend', 'effect'] as const;
+/**
+ * 꾸밀 수 있는 자리(슬롯). 왼쪽·오른쪽 소품은 같은 종류(prop)의 아이템을 함께 쓴다:
+ * 한 번 산 소품은 양쪽 어디에나 놓을 수 있고, 양쪽에 같은 소품을 놓아도 값은 한 번만 낸다.
+ */
+export const CATEGORIES = ['theme', 'propL', 'propR', 'friend', 'effect'] as const;
 export type ShopCategory = (typeof CATEGORIES)[number];
-export const CATEGORY_LABEL: Record<ShopCategory, string> = { theme: '서재 테마', friend: '꼬마 친구', effect: '이펙트' };
+export const CATEGORY_LABEL: Record<ShopCategory, string> = { theme: '서재', propL: '왼쪽 소품', propR: '오른쪽 소품', friend: '꼬마 친구', effect: '이펙트' };
+/** 아이템의 종류 */
+export type ItemKind = 'theme' | 'prop' | 'friend' | 'effect';
+export const kindOf = (slot: ShopCategory): ItemKind => (slot === 'propL' || slot === 'propR' ? 'prop' : slot);
 
 export interface ShopItem {
   id: string;
-  category: ShopCategory;
+  category: ItemKind;
   name: string;
   /** 도토리 가격. 0 이면 처음부터 가지고 있는 아이템 */
   price: number;
@@ -23,6 +30,9 @@ export interface ShopItem {
   frames?: number;
   fps?: number;
   aspect?: number;
+  /** 그림의 원래 크기(소품의 가로세로 비율용) */
+  w?: number;
+  h?: number;
 }
 
 export interface ShopLayout {
@@ -30,12 +40,27 @@ export interface ShopLayout {
   shadow?: { left: number; width: number; bottom: number; height: number };
   friend: { left: number; width: number; bottom: number };
   crown?: { width: number };
+  /** 꼬마 친구와 오른쪽 소품이 함께 있을 때: 서로 가리지 않게 잉수와 친구를 조금 왼쪽으로 옮긴다 */
+  crowded?: { mascotLeft: number; friendLeft: number };
+  /** 책상 위 소품 자리(방 너비 기준 %). byItem 은 소품별 보정값 */
+  propL?: PropSpot;
+  propR?: PropSpot;
+}
+
+export interface PropSpot {
+  left?: number;
+  right?: number;
+  width: number;
+  bottom: number;
+  byItem?: Record<string, { left?: number; right?: number; width?: number; bottom?: number }>;
 }
 
 export interface ShopCatalog {
   version: number;
   defaults: Record<ShopCategory, string>;
   layout: ShopLayout;
+  /** 화면 곳곳에서 쓰는 작은 그림 */
+  ui?: { acorn?: string; shop?: string };
   items: ShopItem[];
 }
 
@@ -49,7 +74,7 @@ export interface ShopState {
   purchases: { at: string; items: string[]; cost: number }[];
 }
 
-export const DEFAULT_LOOK: Look = { theme: 'theme.moon', friend: 'friend.none', effect: 'effect.none' };
+export const DEFAULT_LOOK: Look = { theme: 'theme.moon', propL: 'prop.none', propR: 'prop.none', friend: 'friend.none', effect: 'effect.none' };
 
 export function emptyShop(): ShopState {
   return { owned: [], equipped: { ...DEFAULT_LOOK }, purchases: [] };
@@ -59,7 +84,7 @@ export const itemOf = (catalog: ShopCatalog, id: string): ShopItem | undefined =
 
 /** 상점에 보이는 아이템. flags 로 특정 아이템을 켤 수 있다(검토 중인 아이템 시험용). */
 export function visibleItems(catalog: ShopCatalog, category: ShopCategory, flags: Record<string, boolean> = {}): ShopItem[] {
-  return catalog.items.filter((i) => i.category === category && (flags[i.id] ?? i.enabled));
+  return catalog.items.filter((i) => i.category === kindOf(category) && (flags[i.id] ?? i.enabled));
 }
 
 export function owns(state: ShopState, item: ShopItem): boolean {
@@ -78,13 +103,14 @@ export function priceOf(state: ShopState, item: ShopItem): number {
 export function normalizeShop(raw: Partial<ShopState> | undefined, catalog: ShopCatalog, flags: Record<string, boolean> = {}): ShopState {
   const state: ShopState = {
     owned: [...new Set(Array.isArray(raw?.owned) ? raw!.owned.filter((x) => typeof x === 'string') : [])],
-    equipped: { ...catalog.defaults },
+    // 이전 저장에는 소품 자리가 없다 → 양쪽 비움으로 시작한다.
+    equipped: { ...DEFAULT_LOOK, ...catalog.defaults },
     purchases: Array.isArray(raw?.purchases) ? raw!.purchases.filter((p) => p && Array.isArray(p.items) && typeof p.cost === 'number') : [],
   };
   for (const c of CATEGORIES) {
     const id = raw?.equipped?.[c];
     const item = typeof id === 'string' ? itemOf(catalog, id) : undefined;
-    if (item && item.category === c && (flags[item.id] ?? item.enabled) && owns(state, item)) state.equipped[c] = item.id;
+    if (item && item.category === kindOf(c) && (flags[item.id] ?? item.enabled) && owns(state, item)) state.equipped[c] = item.id;
   }
   return state;
 }
@@ -107,11 +133,12 @@ export function quote(state: ShopState, balance: number, catalog: ShopCatalog, p
   let invalid: string | undefined;
   for (const c of CATEGORIES) {
     const item = itemOf(catalog, pick[c]);
-    if (!item || item.category !== c || !(flags[item.id] ?? item.enabled)) {
+    if (!item || item.category !== kindOf(c) || !(flags[item.id] ?? item.enabled)) {
       invalid = '지금은 고를 수 없는 아이템이 있어요.';
       continue;
     }
-    if (!owns(state, item)) buy.push(item);
+    // 같은 소품을 양쪽에 놓아도 한 번만 산다.
+    if (!owns(state, item) && !buy.includes(item)) buy.push(item);
   }
   const cost = buy.reduce((a, i) => a + i.price, 0);
   return { buy, cost, same: CATEGORIES.every((c) => pick[c] === state.equipped[c]), short: Math.max(0, cost - balance), invalid };
@@ -145,6 +172,6 @@ export function mergeShop(current: ShopState, incoming: Partial<ShopState> | und
   const seen = new Set(current.purchases.map(key));
   for (const p of Array.isArray(incoming.purchases) ? incoming.purchases : []) if (p && Array.isArray(p.items) && !seen.has(key(p))) current.purchases.push(p);
   // 지금 기기에서 아직 아무것도 꾸미지 않았다면 백업의 장착 상태를 따른다.
-  const untouched = CATEGORIES.every((c) => current.equipped[c] === DEFAULT_LOOK[c]);
-  if (untouched && incoming.equipped) current.equipped = { ...current.equipped, ...incoming.equipped };
+  const untouched = CATEGORIES.every((c) => (current.equipped[c] ?? DEFAULT_LOOK[c]) === DEFAULT_LOOK[c]);
+  if (untouched && incoming.equipped) current.equipped = { ...DEFAULT_LOOK, ...current.equipped, ...incoming.equipped };
 }

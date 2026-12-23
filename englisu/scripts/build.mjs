@@ -47,6 +47,12 @@ function writeMascotAssets() {
       if (!existsSync(file)) throw new Error(`상점 아이템 ${item.id} 의 그림이 없어요: assets/${item.asset}`);
       return { ...item, uri: `data:${mimeOf(file)};base64,${readFileSync(file).toString('base64')}` };
     });
+    // 화면 곳곳에서 쓰는 작은 그림(도토리, 가게). 묶음 안에 한 번만 들어가고 모두 이 값을 가리킨다.
+    for (const [k, rel] of Object.entries(shop.ui || {})) {
+      const file = join(root, 'assets', rel);
+      if (!existsSync(file)) throw new Error(`그림이 없어요: assets/${rel}`);
+      shop.ui[k] = `data:${mimeOf(file)};base64,${readFileSync(file).toString('base64')}`;
+    }
   }
   const src = readFileSync(join(root, 'src/ui/mascotAssets.ts'), 'utf8');
   const types = src.replace(/export const SPRITES[^\n]*\n/, '').replace(/export const SHOP[^\n]*\n/, '').replace("'../core/shop'", "'../core/shop'");

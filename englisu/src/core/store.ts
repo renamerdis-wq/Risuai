@@ -96,7 +96,7 @@ function unpack(data: AppData, part: Part, raw: string | null): void {
       data.sentences = v.sentences || [];
       data.cards = v.cards || [];
       data.baselines = v.baselines || [];
-      if (v.acorns && typeof v.acorns.total === 'number') data.acorns = { total: v.acorns.total, bonuses: Array.isArray(v.acorns.bonuses) ? v.acorns.bonuses : [], lastOn: v.acorns.lastOn, migrated: !!v.acorns.migrated };
+      if (v.acorns && typeof v.acorns.total === 'number') data.acorns = { total: v.acorns.total, bonuses: Array.isArray(v.acorns.bonuses) ? v.acorns.bonuses : [], lastOn: v.acorns.lastOn, migrated: !!v.acorns.migrated, goalDays: Array.isArray(v.acorns.goalDays) ? v.acorns.goalDays.filter((x: unknown) => typeof x === 'string') : undefined };
       // 상점이 생기기 전의 자료에는 shop 이 없다 → 기본 상태로 시작한다(화면이 카탈로그에 맞춰 다듬는다).
       if (v.shop && typeof v.shop === 'object') data.shop = { ...emptyShop(), ...v.shop, equipped: { ...emptyShop().equipped, ...(v.shop.equipped || {}) } } as ShopState;
       break;
@@ -471,7 +471,7 @@ export function inspectBackup(text: string, current: AppData): BackupInspection 
       level: d.level ? normalizeLevel(d.level) : undefined,
       diagHistory: Array.isArray(d.diagHistory) ? d.diagHistory : undefined,
       settings: d.settings,
-      acorns: d.acorns && isNum(d.acorns.total) && d.acorns.total >= 0 ? { total: Math.floor(d.acorns.total), bonuses: Array.isArray(d.acorns.bonuses) ? d.acorns.bonuses.filter(isStr) : [], lastOn: isStr(d.acorns.lastOn) ? d.acorns.lastOn : undefined, migrated: true } : undefined,
+      acorns: d.acorns && isNum(d.acorns.total) && d.acorns.total >= 0 ? { total: Math.floor(d.acorns.total), bonuses: Array.isArray(d.acorns.bonuses) ? d.acorns.bonuses.filter(isStr) : [], lastOn: isStr(d.acorns.lastOn) ? d.acorns.lastOn : undefined, migrated: true, goalDays: Array.isArray(d.acorns.goalDays) ? d.acorns.goalDays.filter(isStr) : undefined } : undefined,
       shop: d.shop && typeof d.shop === 'object' && Array.isArray(d.shop.owned) ? { owned: d.shop.owned.filter(isStr), equipped: d.shop.equipped && typeof d.shop.equipped === 'object' ? d.shop.equipped : emptyShop().equipped, purchases: Array.isArray(d.shop.purchases) ? d.shop.purchases : [] } : undefined,
     },
   };
@@ -532,6 +532,8 @@ export function mergeBackup(current: AppData, file: BackupFile): { sentences: nu
   if (file.data.acorns) {
     current.acorns.total = Math.max(current.acorns.total, file.data.acorns.total);
     current.acorns.bonuses = [...new Set([...current.acorns.bonuses, ...file.data.acorns.bonuses])];
+    // 도장은 합집합(어느 쪽에서 찍은 도장도 사라지지 않는다).
+    if (file.data.acorns.goalDays || current.acorns.goalDays) current.acorns.goalDays = [...new Set([...(current.acorns.goalDays || []), ...(file.data.acorns.goalDays || [])])].sort();
   } else {
     // 도토리가 없는 이전 형식: 가져온 학습 기록만큼 소급한다.
     current.acorns.migrated = false;

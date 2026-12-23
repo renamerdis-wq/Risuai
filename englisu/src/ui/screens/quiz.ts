@@ -10,7 +10,7 @@ import type { Card, FirstResult, Sentence } from '../../core/types';
 import { normalizeAnswer, tokenize } from '../../core/text';
 import type { App } from '../app';
 import { btn, chip, h, icon } from '../dom';
-import { mascot, type Mood } from '../mascot';
+import { acornIcon, mascot, type Mood } from '../mascot';
 
 interface QState {
   cardId: string;
@@ -649,7 +649,7 @@ function finish(app: App): HTMLElement {
       'main.fade.center',
       h('div', { style: 'margin-top:20px' }, mascot(!done.length ? 'sleep' : goalMet ? 'complete' : 'reward', 132)),
       h('h2', { style: 'font-size:23px;margin:8px 0 2px' }, done.length ? `${NUM[done.length] || done.length} 장 완료 · 내일 다시 만나요` : '오늘은 여기까지!'),
-      done.length ? h('div.acorns', Array.from({ length: Math.min(10, Math.max(earned, 1)) }, (_, i) => h('span', { style: `animation-delay:${i * 0.12}s` }, '🌰'))) : h('p.muted', '건너뛴 카드는 완료 수에 넣지 않았어요.'),
+      done.length ? h('div.acorns', Array.from({ length: Math.min(10, Math.max(earned, 1)) }, (_, i) => h('span', { style: `animation-delay:${i * 0.12}s` }, acornIcon()))) : h('p.muted', '건너뛴 카드는 완료 수에 넣지 않았어요.'),
       done.length ? h('p.muted', { style: 'margin:0' }, earned ? `도토리 ${earned}알을 받았어요 · 모은 도토리 ${data.acorns.total}알` : `오늘 이미 받은 카드예요 · 모은 도토리 ${data.acorns.total}알`) : null,
       got.length ? [h('div.sec', { style: 'text-align:left' }, '오늘 익힌 표현'), h('div.list.finish-list', { style: 'text-align:left' }, got.map(row))] : null,
       again.length ? [h('div.sec', { style: 'text-align:left' }, '다시 볼 표현'), h('div.list.finish-list', { style: 'text-align:left' }, again.map(row))] : null,

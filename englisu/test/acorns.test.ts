@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { awardDiagFirst, awardStudy, migrateAcorns } from '../src/core/acorns';
+import { hasStamp, stampGoalDay, awardDiagFirst, awardStudy, migrateAcorns } from '../src/core/acorns';
 import { makeManualCard } from '../src/core/cards';
 import { CONFIG } from '../src/core/config';
 import { gradeCard } from '../src/core/srs';
@@ -104,5 +104,38 @@ describe('도토리', () => {
     target.acorns.migrated = true;
     mergeBackup(target, inspectBackup(JSON.stringify(file), target).file!);
     expect(target.acorns.total).toBe(1);
+  });
+});
+
+describe('도토리 도장(일일 목표 달성일)', () => {
+  it('이전 자료는 학습한 날을 도장으로 옮긴다(오늘 제외). 오늘은 달성했을 때 한 번만 찍힌다', () => {
+    const d = emptyData();
+    const log = (date: string, cardId = 'c1') => ({ cardId, at: date + 'T10:00:00Z', date, mode: 'recall' as const, first: 'correct' as const, hint: false, stage: 0, nextDue: date, fresh: true });
+    d.reviews.push(log('2026-12-20'), log('2026-12-22'), log('2026-12-22', 'c2'), log('2026-12-24'));
+    expect(stampGoalDay(d, '2026-12-24', false)).toBe(false);
+    expect(d.acorns.goalDays).toEqual(['2026-12-20', '2026-12-22']);
+    expect(stampGoalDay(d, '2026-12-24', true)).toBe(true);
+    expect(stampGoalDay(d, '2026-12-24', true)).toBe(false); // 재방문해도 다시 찍지 않는다
+    expect(hasStamp(d, '2026-12-24')).toBe(true);
+  });
+  it('도장은 보상을 주지 않고, 도토리를 쓰거나 목표를 바꿔도 사라지지 않는다', () => {
+    const d = emptyData();
+    d.acorns.total = 50;
+    stampGoalDay(d, '2026-12-24', true);
+    expect(d.acorns.total).toBe(50);
+    d.acorns.total -= 30;
+    d.settings.dailyNew = 5;
+    expect(stampGoalDay(d, '2026-12-24', false)).toBe(false);
+    expect(hasStamp(d, '2026-12-24')).toBe(true);
+  });
+  it('백업을 합치면 도장은 합집합이다', () => {
+    const a = emptyData();
+    a.acorns.migrated = true;
+    stampGoalDay(a, '2026-12-24', true);
+    const b = emptyData();
+    b.acorns.migrated = true;
+    stampGoalDay(b, '2026-12-23', true);
+    mergeBackup(a, inspectBackup(exportBackup(b, 'x'), a).file!);
+    expect(a.acorns.goalDays).toEqual(['2026-12-23', '2026-12-24']);
   });
 });

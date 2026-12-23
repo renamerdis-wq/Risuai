@@ -7,7 +7,8 @@ import type { CardKind } from '../../core/cards';
 import { DOMAIN_LABEL } from '../../core/types';
 import type { App } from '../app';
 import { btn, chip, h } from '../dom';
-import { studyBanner, type Mood } from '../mascot';
+import { hasStamp, stampGoalDay } from '../../core/acorns';
+import { acornIcon, studyBanner, type Mood } from '../mascot';
 import { syncShop } from './shop';
 
 export function today(app: App): HTMLElement {
@@ -31,6 +32,11 @@ export function today(app: App): HTMLElement {
   let primary: HTMLElement;
   const studiedToday = studied.has(day);
   const goalMet = c.learnedToday >= c.goal;
+  // 도장: 새 표현 목표를 채웠거나, 오늘 학습했고 남은 카드가 없으면 그날 몫을 다 한 것으로 본다(복습만 있는 날).
+  // 처음 찍히는 순간에만 콩! 찍히는 효과를 보여준다. 도장은 보상을 주지 않는다.
+  const hadDays = Array.isArray(data.acorns.goalDays);
+  const newStamp = stampGoalDay(data, day, goalMet || (studiedToday && !c.due && !c.fresh));
+  if (newStamp || !hadDays) void app.save('core');
   // 잉수 상태: 방금 도토리를 받았으면 기뻐하고, 오늘 받은 적이 있으면 빈 바구니를 내밀지 않는다.
   let mood: Mood = 'idle';
   if (app.scratch.justRewarded || app.store.retroBonus) mood = 'reward';
@@ -42,7 +48,7 @@ export function today(app: App): HTMLElement {
   if (app.store.retroBonus) {
     const n = app.store.retroBonus;
     app.store.retroBonus = 0;
-    setTimeout(() => app.toast(`지난 진단 완료 보상으로 도토리 ${n}알을 받았어요 🌰`, 4200), 400);
+    setTimeout(() => app.toast(`지난 진단 완료 보상으로 도토리 ${n}알을 받았어요`, 4200), 400);
   }
   delete app.scratch.justRewarded;
   if (resume) primary = btn(`이어 풀기 · ${resume.queue.length}장 남음`, () => app.go('quiz'), 'pri big');
@@ -69,34 +75,25 @@ export function today(app: App): HTMLElement {
   return h(
     'div',
     { style: 'display:flex;flex-direction:column;height:100%;min-height:0' },
-    app.header('잉글리수', { acorns: true }),
+    app.header('잉글리수', { acorns: true, shop: true }),
     h(
       'main.fade',
       app.store.unsaved ? h('div.banner.bad', '아직 저장되지 않았어요. 선택은 그대로 두었어요. 설정에서 백업하고 정리해 주세요.') : null,
       app.store.choice === 'temp' && data.sentences.some((s) => !s.sample) ? h('div.banner.warn', '지금은 임시 보관 중이에요. 화면을 새로 열면 사라져요. 설정 → 저장 위치에서 정해 주세요.') : null,
-      studyBanner(mood, data.shop.equipped, {
-        label: `잉수의 서재 · ${said}`,
-        action: h(
-          'button.deco',
-          {
-            type: 'button',
-            onclick: () => {
-              delete app.scratch.shop; // 지난 미리보기는 남기지 않는다
-              app.go('shop');
-            },
-          },
-          '🎀 꾸미기',
-        ),
-      }),
+      studyBanner(mood, data.shop.equipped, { label: `잉수의 서재 · ${said}` }),
       // 연속 학습·주간 출석·오늘의 목표를 한 장에 모아, 작은 화면에서도 스크롤 없이 보이게 한다.
       h(
         'div.card.streak',
         h('div.row', h('div.grow', h('span.tiny', '연속 학습 '), h('span.num', `${st}일`)), h('div.said', said)),
         h(
           'div.week',
+          { role: 'list', 'aria-label': '최근 7일 목표 달성' },
           [-6, -5, -4, -3, -2, -1, 0].map((off) => {
             const d = addDays(day, off);
-            return h('div' + (studied.has(d) ? '.hit' : '') + (off === 0 ? '.now' : ''), weekdayKo(d), h('b', studied.has(d) ? '🌰' : ''));
+            // 목표를 달성한 날에만 도토리 도장을 찍는다. 학습은 했지만 목표에 못 미친 날은 옅은 점으로 남긴다.
+            const stamped = hasStamp(data, d);
+            const state = stamped ? '목표 달성' : studied.has(d) ? '학습함' : '쉼';
+            return h('div' + (stamped ? '.hit' : studied.has(d) ? '.part' : '') + (off === 0 ? '.now' : '') + (off === 0 && newStamp ? '.stamp' : ''), { role: 'listitem', 'aria-label': `${weekdayKo(d)}요일 ${state}` }, weekdayKo(d), h('b', stamped ? acornIcon() : ''));
           }),
         ),
         h('div.goal', h('div.row', h('b.grow', '오늘의 목표'), h('b', { style: 'color:var(--pri)' }, goalText)), h('div.bar', { style: 'margin-top:6px' }, h('i', { style: `width:${Math.min(100, (c.learnedToday / Math.max(1, c.goal)) * 100)}%` })), h('div.muted', { style: 'margin-top:6px' }, `복습 ${c.due}장 · 새 문장 ${c.fresh}개 · 미분석 ${c.unanalyzed}개`)),

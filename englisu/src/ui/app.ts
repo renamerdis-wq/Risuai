@@ -5,7 +5,7 @@ import { Store, type Part } from '../core/store';
 import type { BankItem } from '../core/types';
 import type { Host } from '../risu/host';
 import { btn, clear, h, icon, ICON, LOGO, type Child } from './dom';
-import { mascot } from './mascot';
+import { acornIcon, mascot, shopIcon } from './mascot';
 import { CSS, CSS2 } from "./styles";
 
 export type Tab = 'today' | 'library' | 'vocab' | 'settings';
@@ -144,13 +144,28 @@ export class App {
   }
 
   /** 화면 머리: 제목 + (뒤로) + 채팅으로 돌아가기 */
-  header(title: string, opt: { back?: boolean; sub?: string; right?: HTMLElement | null; acorns?: boolean } = {}): HTMLElement {
+  header(title: string, opt: { back?: boolean; sub?: string; right?: HTMLElement | null; acorns?: boolean; shop?: boolean } = {}): HTMLElement {
     return h(
       'header.top',
       opt.back ? h('button.iconbtn', { type: 'button', onclick: () => this.back(), 'aria-label': '뒤로' }, icon('back')) : null,
       h('h1', opt.back ? null : h('span.logo', { html: LOGO }), h('span', title), opt.sub ? h('small', opt.sub) : null),
-      opt.acorns ? h('span.acorn-count', { role: 'img', 'aria-label': `모은 도토리 ${this.store.data.acorns.total}알`, title: '모은 도토리' }, h('span', '🌰'), String(this.store.data.acorns.total)) : null,
-      opt.right === undefined ? h('button.pill', { type: 'button', onclick: () => this.closeToChat(), 'aria-label': '채팅으로 돌아가기' }, icon('chat'), '채팅으로') : opt.right,
+      opt.acorns ? h('span.acorn-count', { role: 'img', 'aria-label': `모은 도토리 ${this.store.data.acorns.total}알`, title: '모은 도토리' }, acornIcon(), String(this.store.data.acorns.total)) : null,
+      opt.shop
+        ? h(
+            'button.shop-btn',
+            {
+              type: 'button',
+              'aria-label': '도토리 상점',
+              onclick: () => {
+                delete this.scratch.shop; // 지난 미리보기는 남기지 않는다
+                this.go('shop');
+              },
+            },
+            shopIcon(),
+            h('span', '상점'),
+          )
+        : null,
+      opt.right === undefined ? h('button.pill.chat', { type: 'button', onclick: () => this.closeToChat(), 'aria-label': '채팅으로 돌아가기' }, icon('chat'), h('span.lbl', '채팅으로')) : opt.right,
     );
   }
 

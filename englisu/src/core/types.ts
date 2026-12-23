@@ -240,6 +240,11 @@ export interface Acorns {
   lastOn?: LocalDate;
   /** 도토리 기능 이전 자료의 소급을 마쳤는지 */
   migrated?: boolean;
+  /**
+   * 일일 목표를 달성한 날(도토리 도장). 한 번 찍힌 도장은 목표를 바꾸거나 도토리를 써도 사라지지 않는다.
+   * undefined 면 아직 옮기지 않은 이전 자료다.
+   */
+  goalDays?: LocalDate[];
 }
 
 export interface AppData {

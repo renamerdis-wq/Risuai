@@ -42,3 +42,30 @@ export function migrateAcorns(data: AppData, today: LocalDate): number {
   data.acorns.total = Math.max(data.acorns.total, studied);
   return hasFinishedDiagnostic(data) ? awardDiagFirst(data, today) : 0;
 }
+
+/* ---------- 도토리 도장: 일일 목표를 달성한 날 ---------- */
+
+/**
+ * 도장 기능이 생기기 전의 자료를 옮긴다. 이전 화면은 학습한 날마다 표시를 했으므로,
+ * 그 기록이 사라지지 않게 지금까지 학습한 날(오늘 제외)을 모두 도장으로 옮긴다.
+ * 오늘은 목표를 실제로 달성했을 때 찍는다.
+ */
+export function migrateGoalDays(data: AppData, today: LocalDate): void {
+  if (Array.isArray(data.acorns.goalDays)) return;
+  data.acorns.goalDays = [...new Set(data.reviews.filter((r) => r.first !== 'skipped' && r.date < today).map((r) => r.date))].sort();
+}
+
+/**
+ * 오늘의 목표를 달성했으면 도장을 찍는다. 새로 찍었을 때만 true (찍기 효과는 그때 한 번만 보여준다).
+ * 도장은 보상을 주지 않으며, 다시 불러도 바뀌지 않는다.
+ */
+export function stampGoalDay(data: AppData, today: LocalDate, met: boolean): boolean {
+  migrateGoalDays(data, today);
+  const days = data.acorns.goalDays!;
+  if (!met || days.includes(today)) return false;
+  days.push(today);
+  if (days.length > 800) days.splice(0, days.length - 800);
+  return true;
+}
+
+export const hasStamp = (data: AppData, date: LocalDate): boolean => !!data.acorns.goalDays?.includes(date);

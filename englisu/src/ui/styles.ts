@@ -230,23 +230,54 @@ p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
 @keyframes fx-drift{0%{opacity:.18;transform:translate(-8px,7px)}34%{opacity:1;transform:translate(12px,-7px)}60%{opacity:.45;transform:translate(5px,-25px)}86%{opacity:.95;transform:translate(-13px,-23px)}100%{opacity:.15;transform:translate(-9px,-38px)}}
 @media (prefers-reduced-motion:reduce){.fx{display:none}}
 /* 서재의 '꾸미기' 버튼 */
+/* (이전 꾸미기 버튼: 0.7.0 에서 상단 상점 버튼으로 옮김) */
 .study .deco{position:absolute;right:10px;bottom:10px;min-height:40px;padding:0 14px;border-radius:999px;background:rgba(255,253,250,.92);color:#5b3aa8;font-weight:800;font-size:13.5px;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 8px rgba(60,30,10,.25);z-index:3}
 .study .deco:active{transform:scale(.96)}
 /* 상점 */
-.shop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-.shop-item{background:var(--card);border:2px solid transparent;border-radius:16px;padding:8px 4px 10px;font-size:13.5px;font-weight:700;position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:var(--shadow);min-height:112px}
+.shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+/* 카드는 세 줄 고정: 그림 61px · 이름 · 가격/보유 20px. 가격과 보유 표시가 섞여도 줄이 맞는다. */
+.shop-item{background:var(--card);border:2px solid transparent;border-radius:16px;padding:9px 2px;font-size:13px;font-weight:700;position:relative;display:grid;grid-template-rows:61px auto 20px;justify-items:center;align-items:center;gap:4px;min-width:0;word-break:keep-all;box-shadow:var(--shadow)}
 .shop-item.on{background:var(--pri-soft);border-color:var(--pri)}
 .shop-item.on::after{content:'✓';position:absolute;right:7px;top:4px;color:var(--pri);font-weight:900}
-.shop-item small{font-size:12px;font-weight:800;color:var(--acorn)}
-.shop-item small.own{color:var(--ink3)}
-.shop-item small.use{color:var(--pri)}
-.thumb{display:grid;place-items:center;width:56px;height:56px;font-size:27px;background-repeat:no-repeat;line-height:1}
-.thumb.pal{background-position:0 0}
-.thumb.room{width:86%;background-size:cover;background-position:center;border-radius:9px}
-.thumb.heart{color:#f381a2}
-.thumb.night{background:radial-gradient(circle at 40% 38%,#fff 1%,#fff382 3%,transparent 17%),radial-gradient(circle at 68% 63%,white 1%,#ffeb77 3%,transparent 15%),radial-gradient(circle at 27% 74%,white 1%,#ffd776 2%,transparent 11%),linear-gradient(135deg,#172441,#547360);border-radius:50%}
-.thumb svg{width:44px;height:auto}
-@media (max-width:350px){.shop-grid{gap:6px}.shop-item{font-size:12.5px;min-height:104px}.thumb{width:48px;height:48px}}
+.shop-item .name{line-height:1.25;text-align:center}
+/* 상품 그림(.thumb)과 가격 아이콘(.cost .acorn-ic)은 규칙을 따로 둔다. */
+.shop-item>.thumb{display:grid;place-items:center;width:56px;height:56px;font-size:27px;background-repeat:no-repeat;line-height:1}
+.shop-item>.thumb.pal{background-position:0 0}
+.shop-item>.thumb.room{width:88%;height:61px;background-size:cover;background-position:center;border-radius:9px}
+.shop-item>.thumb.prop{width:88%;height:61px;background-size:contain;background-position:center}
+.shop-item>.thumb.heart{color:#f381a2}
+.shop-item>.thumb.night{background:radial-gradient(circle at 40% 38%,#fff 1%,#fff382 3%,transparent 17%),radial-gradient(circle at 68% 63%,white 1%,#ffeb77 3%,transparent 15%),radial-gradient(circle at 27% 74%,white 1%,#ffd776 2%,transparent 11%),linear-gradient(135deg,#172441,#547360);border-radius:50%}
+.shop-item>.thumb svg{width:44px;height:auto}
+.cost{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:20px;line-height:20px;font-size:13px;font-weight:800;color:var(--acorn);font-variant-numeric:tabular-nums}
+.cost .acorn-ic{width:15px;height:16px;flex:0 0 15px}
+.cost.own{color:var(--ink3)}
+.cost.use{color:var(--pri)}
+.kv .cost{font-size:14px}
+/* 도토리 그림: 쓰이는 자리마다 크기만 다르다 */
+.acorn-ic{display:inline-block;object-fit:contain;vertical-align:middle;user-select:none;-webkit-user-drag:none}
+.acorn-ic.emoji{width:auto;height:auto}
+.acorn-count .acorn-ic{width:19px;height:22px}
+.acorn-ic.lg{width:20px;height:24px;vertical-align:-5px}
+.acorns .acorn-ic{width:38px;height:46px}
+.week b .acorn-ic{width:20px;height:23px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* 상단 상점 버튼 */
+.shop-btn{display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 13px 0 6px;border-radius:999px;background:var(--pri);color:var(--pri-ink);font-weight:800;font-size:13.5px;box-shadow:0 3px 0 var(--pri-d);flex:none}
+.shop-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--pri-d)}
+.shop-btn .shop-ic{width:30px;height:30px;object-fit:contain}
+/* 상점 탭 다섯 개가 360px 에서도 한 줄에 들어가게 */
+.seg.shop-tabs{gap:4px}
+.seg.shop-tabs button{padding:0 9px;font-size:12.5px;flex:1 0 auto}
+@media (max-width:350px){.seg.shop-tabs button{padding:0 6px;font-size:12px}}
+/* 책상 위 소품 */
+.study .stage .prop{position:absolute;background-size:contain;background-repeat:no-repeat;background-position:center bottom;filter:drop-shadow(0 3px 2px rgba(78,30,18,.27))}
+/* 도토리 도장 */
+.week .part b::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--acorn);opacity:.45}
+@media (prefers-reduced-motion:no-preference){.week .stamp b .acorn-ic{animation:stamp .42s cubic-bezier(.2,.9,.3,1.2) both}}
+@keyframes stamp{0%{transform:scale(1.9) rotate(-20deg);opacity:.1}60%{transform:scale(.82) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+/* 좁은 화면: 채팅으로 버튼은 아이콘만(접근성 이름은 그대로) */
+@media (max-width:430px){.pill.chat{padding:0;width:40px;justify-content:center}.pill.chat .lbl{display:none}.top{gap:6px}}
+@media (max-width:350px){.shop-grid{gap:6px}.shop-item{font-size:12px;padding:8px 1px}.shop-btn{padding:0 10px 0 5px;font-size:12.5px}.shop-btn .shop-ic{width:26px;height:26px}.acorn-count{gap:3px}}
 .streak .num{font-size:22px;font-weight:900;letter-spacing:-.03em;line-height:1.1}
 .streak .said{font-size:13.5px;font-weight:700;color:var(--acorn);background:var(--acorn-soft);border-radius:999px;padding:6px 12px;max-width:62%;text-align:center}
 .streak .week{margin-top:4px}

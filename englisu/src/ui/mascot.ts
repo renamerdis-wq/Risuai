@@ -1,5 +1,5 @@
 import { h } from './dom';
-import { DEFAULT_LOOK, itemOf, type Look, type ShopCatalog, type ShopItem } from '../core/shop';
+import { DEFAULT_LOOK, itemOf, type Look, type PropSpot, type ShopCatalog, type ShopItem } from '../core/shop';
 import { SHOP, SPRITES } from './mascotAssets';
 import { play } from './spritePlayer';
 
@@ -47,8 +47,25 @@ function strip(item: ShopItem, cls: string, style: string): HTMLElement {
   return h('div.' + cls, { style }, sprite);
 }
 
+/**
+ * 도토리 그림. 숫자 옆에 붙는 장식이라 화면 낭독기에는 읽히지 않게 한다(숫자와 '알'이 따로 읽힌다).
+ * 그림 없이 빌드하면 예전 이모지로 대신한다.
+ */
+export function acornIcon(cls = ''): HTMLElement {
+  const uri = SHOP?.ui?.acorn;
+  if (!uri) return h('span.acorn-ic.emoji' + (cls ? '.' + cls : ''), { 'aria-hidden': 'true' }, '🌰');
+  return h('img.acorn-ic' + (cls ? '.' + cls : ''), { src: uri, alt: '', 'aria-hidden': 'true', draggable: 'false' });
+}
+
+/** 가게 그림(상점 버튼용) */
+export function shopIcon(): HTMLElement | null {
+  const uri = SHOP?.ui?.shop;
+  return uri ? h('img.shop-ic', { src: uri, alt: '', 'aria-hidden': 'true', draggable: 'false' }) : null;
+}
+
 /** 아이템의 작은 그림(상점 목록용). 스프라이트는 첫 프레임만 보여준다. */
 export function itemThumb(item: ShopItem): HTMLElement {
+  if (item.category === 'prop' && item.uri) return h('span.thumb.prop', { style: `background-image:url(${item.uri})` });
   if (item.category === 'theme' && item.uri) return h('span.thumb.room', { style: `background-image:url(${item.uri})` });
   if (item.category === 'friend' && item.uri) return h('span.thumb.pal', { style: `background-image:url(${item.uri});background-size:${(item.frames || 1) * 100}% 100%` });
   if (item.effect === 'crown') return h('span.thumb', { html: CROWN_SVG.replace(/egold/g, 'egold2') });
@@ -84,6 +101,14 @@ function effectLayer(kind: string | undefined): HTMLElement | null {
   return fx;
 }
 
+/** 책상 위 소품 한 점. 자리는 방 너비 기준 %이고, 소품별 보정값이 있으면 그것을 쓴다. */
+function propLayer(item: ShopItem | undefined, spot: PropSpot | undefined, side: 'l' | 'r'): HTMLElement | null {
+  if (!item?.uri || !spot) return null;
+  const s = { ...spot, ...(spot.byItem?.[item.id] || {}) };
+  const pos = s.right !== undefined ? `right:${s.right}%` : `left:${s.left ?? 0}%`;
+  return h('i.prop.' + side, { 'data-prop': item.id, style: `${pos};width:${s.width}%;bottom:${s.bottom}%;aspect-ratio:${item.w || 1}/${item.h || 1};background-image:url(${item.uri})` });
+}
+
 export const activeLook = (look?: Partial<Look>): Look => ({ ...DEFAULT_LOOK, ...(SHOP?.defaults || {}), ...(look || {}) });
 
 /**
@@ -103,19 +128,24 @@ export function studyBanner(mood: Mood, look?: Partial<Look>, opt: { label?: str
   const hasFriend = !!friend?.uri;
   const who = mascot(mood, 0, { crown: effect === 'crown', crownWidth: L.crown?.width });
   const bottom = L.mascot.bottomByMood?.[mood] ?? L.mascot.bottom;
-  who.setAttribute('style', `left:${hasFriend ? L.mascot.leftWithFriend ?? L.mascot.left : L.mascot.left}%;width:${L.mascot.width}%;bottom:${bottom}%`);
+  const propR = itemOf(catalog, pick.propR);
+  const crowded = hasFriend && !!propR?.uri ? L.crowded : undefined;
+  who.setAttribute('style', `left:${crowded ? crowded.mascotLeft : hasFriend ? L.mascot.leftWithFriend ?? L.mascot.left : L.mascot.left}%;width:${L.mascot.width}%;bottom:${bottom}%`);
   who.removeAttribute('role');
   return h(
     'div.study',
-    { style: `--study-aspect:${theme.aspect || 1.5}`, 'data-theme-id': theme.id, 'data-friend': friend?.id, 'data-effect': effect || 'none' },
+    { style: `--study-aspect:${theme.aspect || 1.5}`, 'data-theme-id': theme.id, 'data-friend': friend?.id, 'data-effect': effect || 'none', 'data-props': `${pick.propL}|${pick.propR}` },
     h(
       'div.stage',
       { role: 'img', 'aria-label': opt.label || `${theme.name}의 잉수` },
       // 배경·캐릭터·이펙트를 각각 따로 합성되는 레이어로 둔다(이펙트가 움직여도 배경이 다시 그려지지 않게).
       h('i.bg', { style: `background-image:url(${theme.uri})` }),
+      // 겹치는 순서: 배경 → 소품 → 잉수와 친구 → 이펙트
+      propLayer(itemOf(catalog, pick.propL), L.propL, 'l'),
+      propLayer(propR, L.propR, 'r'),
       L.shadow ? h('i.floor', { style: `left:${L.shadow.left}%;width:${L.shadow.width}%;bottom:${L.shadow.bottom}%;height:${L.shadow.height}%` }) : null,
       who,
-      hasFriend ? strip(friend!, 'friend', `left:${L.friend.left}%;width:${L.friend.width}%;bottom:${L.friend.bottom}%`) : null,
+      hasFriend ? strip(friend!, 'friend', `left:${crowded ? crowded.friendLeft : L.friend.left}%;width:${L.friend.width}%;bottom:${L.friend.bottom}%`) : null,
       effectLayer(effect),
     ),
     opt.action || null,

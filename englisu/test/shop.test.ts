@@ -3,7 +3,7 @@ import manifest from '../assets/shop/manifest.json';
 import motion from '../assets/mascot/motion.json';
 import sprites from '../assets/mascot/manifest.json';
 import { awardStudy } from '../src/core/acorns';
-import { CATEGORIES, DEFAULT_LOOK, emptyShop, normalizeShop, owns, priceOf, purchaseAndEquip, quote, visibleItems, type Look, type ShopCatalog } from '../src/core/shop';
+import { CATEGORIES, DEFAULT_LOOK, kindOf, mergeShop, emptyShop, normalizeShop, owns, priceOf, purchaseAndEquip, quote, visibleItems, type Look, type ShopCatalog } from '../src/core/shop';
 import { emptyData, exportBackup, inspectBackup, MemoryKV, mergeBackup, PREFIX, Store } from '../src/core/store';
 
 const catalog = manifest as unknown as ShopCatalog;
@@ -19,18 +19,21 @@ describe('꾸미기 상점 카탈로그', () => {
     const ids = catalog.items.map((i) => i.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const i of catalog.items) {
-      expect(CATEGORIES).toContain(i.category);
+      expect(['theme', 'prop', 'friend', 'effect']).toContain(i.category);
       expect(i.id.startsWith(i.category + '.')).toBe(true);
       expect(typeof i.name === 'string' && i.name.length > 0).toBe(true);
       expect(Number.isInteger(i.price) && i.price >= 0).toBe(true);
       expect(typeof i.enabled).toBe('boolean');
     }
-    for (const c of CATEGORIES) expect(catalog.items.find((i) => i.id === catalog.defaults[c])).toMatchObject({ category: c, price: 0, enabled: true });
+    for (const c of CATEGORIES) expect(catalog.items.find((i) => i.id === catalog.defaults[c])).toMatchObject({ category: kindOf(c), price: 0, enabled: true });
     expect(catalog.defaults).toEqual(DEFAULT_LOOK);
   });
   it('요청한 아이템이 모두 있고, 도토리 왕은 자료는 남기되 기본으로 꺼져 있다', () => {
     const names = (c: any) => visibleItems(catalog, c).map((i) => i.name);
-    expect(names('theme')).toEqual(['달빛 서재', '벚꽃 서재']);
+    expect(names('theme')).toEqual(['달빛 서재', '벚꽃 서재', '햇살 도서관', '단풍 호숫가', '크리스마스 이브']);
+    const props = ['비우기', '보랏빛 홍차', '딸기 케이크', '도토리 바구니', '탁상시계', '데이지 화분', '스노우볼', '꼬마 트리'];
+    expect(names('propL')).toEqual(props);
+    expect(names('propR')).toEqual(props);
     expect(names('friend')).toEqual(['친구 없음', '쮠토끼', '찌삐삐', '클로쨩', '까망이']);
     expect(names('effect')).toEqual(['효과 없음', '반짝반짝', '사랑둥이', '꽃비', '반딧불이']);
     expect(catalog.items.find((i) => i.id === 'effect.crown')).toMatchObject({ enabled: false });
@@ -138,8 +141,9 @@ describe('저장·백업·기존 사용자', () => {
     expect(normalizeShop(st.data.shop, catalog)).toEqual(emptyShop());
   });
   it('카탈로그에서 사라지거나 꺼진 아이템을 장착하고 있으면 기본값으로 돌리되, 소유 기록은 지우지 않는다', () => {
-    const s = normalizeShop({ owned: ['effect.crown', 'effect.butterfly', 'friend.cat', 'friend.cat'], equipped: { theme: 'theme.gone', friend: 'friend.cat', effect: 'effect.crown' }, purchases: [] }, catalog);
-    expect(s.equipped).toEqual({ theme: 'theme.moon', friend: 'friend.cat', effect: 'effect.none' });
+    const s = normalizeShop({ owned: ['effect.crown', 'effect.butterfly', 'friend.cat', 'friend.cat'], equipped: { theme: 'theme.gone', friend: 'friend.cat', effect: 'effect.crown' } as any, purchases: [] }, catalog);
+    // 소품 자리가 없던 이전 저장은 양쪽 비움으로 시작한다
+    expect(s.equipped).toEqual({ theme: 'theme.moon', propL: 'prop.none', propR: 'prop.none', friend: 'friend.cat', effect: 'effect.none' });
     expect(s.owned).toEqual(['effect.crown', 'effect.butterfly', 'friend.cat']);
     // 가지지 않은 유료 아이템을 장착한 상태(손상된 자료)는 받아들이지 않는다
     expect(normalizeShop({ owned: [], equipped: look({ theme: 'theme.spring' }), purchases: [] }, catalog).equipped.theme).toBe('theme.moon');
@@ -171,5 +175,70 @@ describe('저장·백업·기존 사용자', () => {
     expect(r.ok).toBe(true);
     mergeBackup(target, r.file!);
     expect(target.shop).toEqual(emptyShop());
+  });
+});
+
+describe('0.7.0 소품과 신규 서재', () => {
+  const tea = catalog.items.find((i) => i.id === 'prop.tea')!;
+  it('같은 소품을 양쪽에 놓아도 한 번만 사고, 한 번 산 소품은 양쪽에서 무료다', () => {
+    const d = rich(100);
+    const q = quote(d.shop, 100, catalog, look({ propL: 'prop.tea', propR: 'prop.tea' }));
+    expect(q.buy.map((i) => i.id)).toEqual(['prop.tea']);
+    expect(q.cost).toBe(tea.price);
+    expect(purchaseAndEquip(d, catalog, look({ propL: 'prop.tea', propR: 'prop.tea' }), 't1')).toMatchObject({ ok: true, cost: tea.price });
+    expect(d.acorns.total).toBe(100 - tea.price);
+    expect(d.shop.owned).toEqual(['prop.tea']);
+    // 왼쪽만 비우고 오른쪽은 그대로: 무료
+    expect(purchaseAndEquip(d, catalog, look({ propL: 'prop.none', propR: 'prop.tea' }), 't2')).toMatchObject({ ok: true, cost: 0 });
+    expect(d.shop.equipped).toMatchObject({ propL: 'prop.none', propR: 'prop.tea' });
+    // 반대쪽으로 옮겨도 무료
+    expect(quote(d.shop, d.acorns.total, catalog, look({ propL: 'prop.tea', propR: 'prop.none' })).cost).toBe(0);
+    expect(d.acorns.total).toBe(100 - tea.price);
+  });
+  it('좌우는 따로 장착·해제하고, 소품이 아닌 아이템을 소품 자리에 놓을 수 없다', () => {
+    const d = rich(200);
+    purchaseAndEquip(d, catalog, look({ propL: 'prop.clock', propR: 'prop.cake' }), 't');
+    expect(d.shop.equipped).toMatchObject({ propL: 'prop.clock', propR: 'prop.cake' });
+    expect(quote(d.shop, 200, catalog, look({ propL: 'friend.hedge' })).invalid).toBeTruthy();
+    expect(normalizeShop({ ...d.shop, equipped: { ...d.shop.equipped, propR: 'theme.spring' } }, catalog).equipped.propR).toBe('prop.none');
+  });
+  it('잔액이 모자라면 아무것도 바뀌지 않는다', () => {
+    const d = rich(10);
+    const r = purchaseAndEquip(d, catalog, look({ theme: 'theme.xmas', propL: 'prop.tree' }), 't');
+    expect(r.ok).toBe(false);
+    expect(d.acorns.total).toBe(10);
+    expect(d.shop).toEqual(emptyShop());
+  });
+  it('0.6.x 의 저장(소품 자리 없음)을 읽어도 소유·장착·잔액이 그대로다', async () => {
+    const kv = new MemoryKV();
+    const old = emptyData();
+    old.acorns = { total: 77, bonuses: ['diag-first'], migrated: true };
+    old.shop = { owned: ['theme.spring', 'friend.cat', 'effect.love'], equipped: { theme: 'theme.spring', friend: 'friend.cat', effect: 'effect.love' } as any, purchases: [{ at: 'a', items: ['theme.spring'], cost: 120 }] };
+    await kv.set(PREFIX + 'core', JSON.stringify({ formatVersion: old.formatVersion, sentences: [], cards: [], baselines: [], acorns: old.acorns, shop: old.shop }));
+    await kv.set('englisu:where', 'device');
+    const st = new Store({ device: kv, save: new MemoryKV() });
+    await st.init();
+    const s = normalizeShop(st.data.shop, catalog);
+    expect(st.data.acorns.total).toBe(77);
+    expect(s.owned).toEqual(['theme.spring', 'friend.cat', 'effect.love']);
+    expect(s.equipped).toEqual({ theme: 'theme.spring', propL: 'prop.none', propR: 'prop.none', friend: 'friend.cat', effect: 'effect.love' });
+    expect(s.purchases).toHaveLength(1);
+  });
+  it('백업을 합칠 때 이전 형식의 장착 상태에 소품 자리를 채운다', () => {
+    const cur = emptyShop();
+    mergeShop(cur, { owned: ['friend.cat'], equipped: { theme: 'theme.moon', friend: 'friend.cat', effect: 'effect.none' } as any, purchases: [] });
+    expect(cur.equipped).toEqual({ theme: 'theme.moon', propL: 'prop.none', propR: 'prop.none', friend: 'friend.cat', effect: 'effect.none' });
+  });
+  it('소품 자리는 잉수·친구와 겹치지 않는 범위에 있다', () => {
+    const L = catalog.layout;
+    for (const item of catalog.items.filter((i) => i.category === 'prop' && i.asset)) {
+      const l = { ...L.propL!, ...(L.propL!.byItem?.[item.id] || {}) };
+      const r = { ...L.propR!, ...(L.propR!.byItem?.[item.id] || {}) };
+      expect(l.left! + l.width).toBeLessThanOrEqual(30); // 방석(잉수) 왼쪽
+      expect(l.left!).toBeGreaterThanOrEqual(15); // 스탠드 오른쪽
+      expect(r.right!).toBeGreaterThanOrEqual(1.5);
+      expect(r.right! + r.width).toBeLessThanOrEqual(15);
+      expect(item.w! > 0 && item.h! > 0).toBe(true);
+    }
   });
 });

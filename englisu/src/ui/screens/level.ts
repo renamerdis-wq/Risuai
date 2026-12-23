@@ -5,7 +5,7 @@ import { startSession } from '../../core/store';
 import { DOMAINS, DOMAIN_LABEL, LEVELS, type BankItem, type Cefr, type Domain } from '../../core/types';
 import type { App } from '../app';
 import { btn, chip, h, icon } from '../dom';
-import { mascot } from '../mascot';
+import { acornIcon, mascot } from '../mascot';
 import { ensureSample } from '../sample';
 
 const LEVEL_DESC: Record<Cefr, string> = {
@@ -225,7 +225,7 @@ export function diagResult(app: App, params: Record<string, any>): HTMLElement {
     h(
       'main.fade',
       h('div.hero', mascot(params.reward ? 'reward' : 'idle', 104), h('div', h('h2', { style: 'margin:0;font-size:20px' }, '출발점을 찾았어요!'), h('p.muted', { style: 'margin:4px 0 0' }, '영역별 추천 난도예요. 공인 등급이 아니고, 문항 수가 적어서 모두 잠정이에요.'))),
-      params.reward ? h('div.card.acorn.center', h('div.ko.lead', `첫 진단 완료! 도토리 ${params.reward}알을 받았어요 🌰`), h('div.muted', `모은 도토리 ${data.acorns.total}알 · 재진단에는 다시 드리지 않아요.`)) : null,
+      params.reward ? h('div.card.acorn.center', h('div.ko.lead', `첫 진단 완료! 도토리 ${params.reward}알을 받았어요 `, acornIcon('lg')), h('div.muted', `모은 도토리 ${data.acorns.total}알 · 재진단에는 다시 드리지 않아요.`)) : null,
       pinned.length
         ? h(
             'div.banner.warn',
