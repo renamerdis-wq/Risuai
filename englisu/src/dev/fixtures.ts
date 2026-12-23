@@ -14,6 +14,30 @@ const EN_2 = `Tom picked up the old map from the table. He could not figure out 
 const EN_3 = `The shop was closed for the day. Mina decided to take a walk along the beach instead.`;
 const EN_4 = `Dr. Lee came back at 3 p.m. with two cups of tea. "Don't give up yet," he said with a smile.`;
 
+const RISU_EN = [
+  '## Approved', '##', '# Response',
+  'The text came in just as Tom sat back down in the driver seat. The phone buzzed once in his pocket, and for a second he thought about ignoring it.',
+  '',
+  'Then an old habit moved his hand. He pulled the phone out and found one name among the alerts.',
+  '',
+  '<lb-xnai scene="1">{{inlay::marker}}</lb-xnai>',
+  '',
+  '• message sent by 미나: 잘 들어갔어. 오늘 고마웠어.',
+  'AM 22:19',
+  '',
+  'For tonight, that was enough.',
+  '',
+  '[Page 32/200]',
+  '',
+  '[Time: 22:20|Place: parking lot|Phase: LIVE]',
+].join('\n');
+const RISU_KO_HTML =
+  '<div class="frame"><span class="tab">INFO</span><span class="tab">REVIEWS</span><div class="body">' +
+  '<p>톰이 운전석에 다시 앉았을 때 문자가 왔다.</p><p>주머니에서 휴대폰이 한 번 울렸고, 그는 잠깐 무시할까 생각했다.</p>' +
+  '<p>그때 오랜 습관이 그의 손을 움직였다. 그는 휴대폰을 꺼내 알림 속에서 이름 하나를 찾아냈다.</p>' +
+  '<p>• message sent by 미나: 잘 들어갔어. 오늘 고마웠어.</p><p>AM 22:19</p>' +
+  '<p>오늘 밤은 그것으로 충분했다.</p><p>[Page 32/200]</p></div></div>';
+
 export const FIXTURES: Record<string, ChatSnapshot> = {
   /** 영문만 있는 답변 */
   en: {
@@ -104,6 +128,17 @@ export const FIXTURES: Record<string, ChatSnapshot> = {
     title: '가상 채팅 · 대응 불명',
     streaming: false,
     messages: [c('Then he put the phone down and walked slowly across the quiet room to the window.\n<GigaTrans>응.</GigaTrans>', 'q1')],
+  },
+  /**
+   * 리수 기본 번역: 채팅에는 영어 원문만 있고(작중 한국어 문자 메시지 포함), 번역은 캐시에 화면용 HTML 로 있다.
+   * 번역이 문단을 다르게 끊은 경우를 본떴다. 문장은 모두 가상.
+   */
+  risunative: {
+    key: 'risunative',
+    title: '가상 채팅 · 리수 기본 번역',
+    streaming: false,
+    messages: [u('계속'), c(RISU_EN, 'n1')],
+    translations: { [RISU_EN]: RISU_KO_HTML },
   },
   /** 한국어만 저장된 답변 */
   ko: {

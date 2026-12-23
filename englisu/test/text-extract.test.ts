@@ -52,6 +52,23 @@ describe('입력별 처리 기준 (기획서 6장)', () => {
     expect(a.groups.length).toBeGreaterThan(0);
     expect(a.groups.every((g) => g.kind === 'check' || g.approx === true)).toBe(true);
   });
+  it('리수 기본 번역: 번역 캐시의 HTML 과 영어 원문을 길이로 맞춘다(추정)', () => {
+    const chat = FIXTURES.risunative;
+    const a = recentAnswers(chat).answers[0];
+    const all = [...a.enSentences, ...a.koSentences].join(' ');
+    for (const banned of ['Approved', 'Response', 'Page 32', 'INFO', 'REVIEWS', 'inlay', 'Phase']) expect(all).not.toContain(banned);
+    // 영어 본문 속 한국어 문자 메시지는 번역으로 짝짓지 않는다
+    expect(a.koSentences.join(' ')).not.toContain('잘 들어갔어');
+    expect(a.groups.every((g) => g.kind === 'enOnly' || g.approx)).toBe(true);
+    expect(a.groups.find((g) => g.en[0] === 'For tonight, that was enough.')?.ko).toEqual(['오늘 밤은 그것으로 충분했다.']);
+    expect(a.groups.find((g) => g.en[0]?.startsWith('The text came in'))?.ko[0]).toBe('톰이 운전석에 다시 앉았을 때 문자가 왔다.');
+    expect(a.groups.find((g) => g.en[0]?.startsWith('Then an old habit'))?.ko[0]).toBe('그때 오랜 습관이 그의 손을 움직였다.');
+  });
+  it('번역 캐시가 없으면 영어만 보여주고, 작중 한국어 줄 때문에 연결 확인 필요가 되지 않는다', () => {
+    const a = recentAnswers({ ...FIXTURES.risunative, translations: {} }).answers[0];
+    expect(a.groups.every((g) => g.kind === 'enOnly')).toBe(true);
+    expect(a.enSentences).toContain('For tonight, that was enough.');
+  });
   it('길이가 전혀 맞지 않으면 연결 확인 필요로 남긴다', () => {
     const a = extractAnswer(FIXTURES.uncertain.messages[0].data);
     expect(a.groups.map((g) => g.kind)).toEqual(['check']);

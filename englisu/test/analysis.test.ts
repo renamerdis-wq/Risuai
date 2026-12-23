@@ -93,6 +93,15 @@ describe('이름 가리기', () => {
   });
 });
 
+describe('번역 캐시 찾기', () => {
+  it('HTML 로 바뀌어도 남을 글귀만 고른다', async () => {
+    const { cacheProbes } = await import('../src/risu/host');
+    const probes = cacheProbes('## Response\n"Don\'t," he said. The phone buzzed once in his pocket, a small vibration against his hip.\n<lb-x>skip this line entirely please ok</lb-x>');
+    expect(probes.length).toBeGreaterThan(0);
+    for (const p of probes) expect(p).toMatch(/^[A-Za-z ,]+$/);
+  });
+});
+
 describe('연속 탭', () => {
   it('진행 중에는 한 번만 전송한다', async () => {
     const f = new SingleFlight();

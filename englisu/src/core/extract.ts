@@ -139,7 +139,8 @@ export function stripMessage(raw: string, opt: ExtractOptions = DEFAULT_EXTRACT)
         if (l === SECTION) return true;
         const meta =
           /^\|.*\|$/.test(l) || // 표
-          /^#{1,6}\s*Response\s*$/i.test(l) || // 번역 플러그인이 붙이는 머리말
+          /^#{1,6}\s*(Response|Approved)?\s*$/i.test(l) || // 모델·플러그인이 붙이는 머리말
+          /^\[[^\]|:]{0,40}\]$/.test(l) || // [Page 32/200] 같은 표식
           (/^[[\u3010].*[\]\u3011]$/.test(l) && /[:|\uFF1A]/.test(l)) || // [HP: 10 | 장소: 숲]
           /^([^\s:|]{1,16}\s?[:\uFF1A]\s?[^|]{1,30}\|\s?){1,}/.test(l) || // 키: 값 | 키: 값
           /^(OOC|System|Note)\s*[:\uFF1A]/i.test(l);
@@ -175,7 +176,8 @@ function classify(paragraphs: string[], en: string[], ko: string[]) {
         const l = langOf(s);
         if (l === 'en') es.push(s);
         else if (l === 'ko') ks.push(s);
-        else if (l === 'mixed') (/[\uAC00-\uD7A3]/.test(s.slice(0, 12)) ? ks : es).push(s);
+        // 한글이 섞인 문장은 영어 학습 문장으로 쓰지 않는다.
+        else if (l === 'mixed') ks.push(s);
       }
       if (es.length) en.push(es.join(' '));
       if (ks.length) ko.push(ks.join(' '));
@@ -223,6 +225,19 @@ export function alignParagraphs(enParas: string[], koParas: string[]): PairGroup
     }
   }
   return groups;
+}
+
+/** 화면용 HTML(리수 번역 캐시의 값)에서 글자만 꺼낸다. */
+export function htmlToText(html: string): string {
+  const ENT: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+  return html
+    .replace(/<(style|script)\b[\s\S]*?<\/\1\s*>/gi, '\n')
+    .replace(/<(br|hr)\b[^>]*>/gi, '\n')
+    .replace(/<\/?(p|div|li|ul|ol|h[1-6]|tr|td|table|blockquote|section|article|header|footer|nav|aside|span|button|a)\b[^>]*>/gi, '\n')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&#(\d+);/g, (_m, n: string) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_m, n: string) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&([a-z]+);/gi, (m, n: string) => ENT[n.toLowerCase()] ?? m);
 }
 
 const dominant = (t: string): 'en' | 'ko' | 'none' => {
@@ -273,9 +288,9 @@ function alignParagraphPair(enP: string, koP: string, approx = false): PairGroup
  * 장면(구분선)과 문단 수가 같으면 문단을 차례로 짝짓는다. 번역이 문단을 다르게 끊었다면
  * 길이로 순서를 맞추고(추정), 길이가 맞지 않는 곳은 '연결 확인 필요'로 남긴다.
  */
-export function alignBlocks(enParas: string[], koParas: string[]): PairGroup[] {
+export function alignBlocks(enParas: string[], koParas: string[], byLengthOnly = false): PairGroup[] {
   const pairUp = (en: string[], ko: string[]): PairGroup[] => {
-    if (en.length === ko.length) return en.flatMap((e, i) => alignParagraphPair(e, ko[i]));
+    if (en.length === ko.length && !byLengthOnly) return en.flatMap((e, i) => alignParagraphPair(e, ko[i]));
     const out: PairGroup[] = [];
     for (const bead of alignByLength(en, ko)) {
       const e = bead.a.map((i) => en[i]);
@@ -314,14 +329,24 @@ export function extractAnswer(raw: string, opt: ExtractOptions = DEFAULT_EXTRACT
     classify(outer.filter((p) => p !== SECTION), en, ko);
     classify(inner.filter((p) => p !== SECTION), en, ko);
   }
-  if (translation && !ko.length) {
-    const tr = stripMessage(translation, opt);
-    const tko: string[] = [];
-    classify(splitParagraphs(tr.text), [], tko);
-    ko.push(...tko);
-    if (tr.ambiguous) ambiguous = true;
+  // 시각 표기(AM 22:19)처럼 소문자 낱말이 없는 줄은 영어 문장으로 보지 않는다.
+  en = en.filter((p) => /[a-z]{2,}/.test(p));
+  if (!inner.length && lo === 'en') {
+    // 영어 본문 속 한국어 줄(작중 문자 메시지 등)은 번역이 아니라 원문의 일부다. 번역으로 짝짓지 않는다.
+    ko = [];
   }
-  const groups = blockGroups && !(translation && !ko.length) ? blockGroups : alignParagraphs(en, ko);
+  let cacheGroups: PairGroup[] | null = null;
+  if (translation && !ko.length && en.length) {
+    // 리수 기본 번역(캐시): 번역문은 화면용 HTML 이고 문단을 다르게 끊을 수 있으므로 길이로 순서를 맞춘다(추정).
+    const tr = stripMessage(htmlToText(translation), opt);
+    const original = new Set(splitParagraphs(st.text));
+    const tko = splitParagraphs(tr.text).filter((p) => p !== SECTION && dominant(p) === 'ko' && !original.has(p));
+    if (tko.length) {
+      ko = tko;
+      cacheGroups = alignBlocks(en, ko, true).map((g) => (g.kind === 'paired' || g.kind === 'merged' ? { ...g, approx: true } : g));
+    }
+  }
+  const groups = cacheGroups || blockGroups || alignParagraphs(en, ko);
   const enSentences = en.flatMap(splitSentences);
   const koSentences = ko.flatMap(splitSentences);
   const first = koSentences[0] || enSentences[0] || '';

@@ -27,6 +27,8 @@ export interface RisuApi {
   getLocalPluginStorage(): Promise<RisuKV>;
   runLLMModel(options: { messages: { role: string; content: string }[]; staticModel?: string; mode: string; allowPlugins?: boolean }): Promise<any>;
   getTranslationCache?(key: string): Promise<string | null>;
+  /** 번역 캐시에서 키(화면용 HTML)에 주어진 글귀가 들어 있는 항목을 찾는다 */
+  searchTranslationCache?(partialKey: string): Promise<{ key: string; value: string }[]>;
   getColorScheme?(): Promise<{ name: string; scheme: { type?: string; bgcolor?: string } }>;
   getRuntimeInfo?(): Promise<{ apiVersion: string; platform: string; saveMethod: string }>;
   onUnload?(fn: () => void): Promise<void>;

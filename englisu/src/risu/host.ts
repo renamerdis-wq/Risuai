@@ -32,6 +32,23 @@ class RisuKVAdapter implements KV {
   }
 }
 
+/**
+ * 번역 캐시를 찾을 글귀: HTML 로 바뀌어도 그대로 남을, 글자·공백·쉼표만으로 된 영어 구간.
+ * 서로 다른 문장에서 최대 세 개를 고른다.
+ */
+export function cacheProbes(data: string): string[] {
+  const out: string[] = [];
+  for (const line of data.split('\n')) {
+    if (/[<>\[\]{}|#]/.test(line)) continue;
+    const m = line.match(/[A-Za-z][A-Za-z ,]{34,}[A-Za-z]/g);
+    if (!m) continue;
+    const pick = m.sort((a, b) => b.length - a.length)[0].slice(0, 48).trim();
+    if (pick.split(' ').length >= 6) out.push(pick);
+    if (out.length >= 3) break;
+  }
+  return out;
+}
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function toRaw(m: any): RawMessage {
@@ -79,16 +96,22 @@ export function createRisuHost(api: RisuApi): Host {
         const last = again?.message?.[again.message.length - 1];
         if (again?.isStreaming || (last && last.data !== messages[messages.length - 1].data)) streaming = true;
       }
-      // 리수 LLM 번역 캐시에 같은 본문의 번역이 있으면 '기존 번역'으로 쓴다(실험적: 캐시 키가 본문 전체일 때만 맞는다).
+      // 리수 기본(LLM) 번역은 채팅이 아니라 번역 캐시에 있다. 캐시의 키는 화면용 HTML 이라
+      // 본문과 똑같지 않으므로, 본문에서 뽑은 글귀로 찾아 번역문을 가져온다(읽기 전용).
       const translations: Record<string, string> = {};
-      if (api.getTranslationCache) {
-        const recent = messages.filter((m) => m.role === 'char' && m.data).slice(-6);
+      if (api.searchTranslationCache) {
+        const recent = messages.filter((m) => m.role === 'char' && m.data && !m.disabled).slice(-5);
         for (const m of recent) {
-          try {
-            const t = await api.getTranslationCache(m.data);
-            if (typeof t === 'string' && t.trim()) translations[m.data] = t;
-          } catch {
-            /* 번역 캐시는 없어도 된다 */
+          for (const probe of cacheProbes(m.data)) {
+            try {
+              const hit = (await api.searchTranslationCache(probe)).find((r) => /[\uAC00-\uD7A3]/.test(r.value));
+              if (hit) {
+                translations[m.data] = hit.value;
+                break;
+              }
+            } catch {
+              break; // 번역 캐시는 없어도 된다
+            }
           }
         }
       }
