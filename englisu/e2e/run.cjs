@@ -790,6 +790,24 @@ async function chooseDevice(page) {
     }
   });
 
+  await test('입력란에 초점이 가도 한국어 단서가 화면 밖으로 밀리지 않는다 (키보드만큼 낮은 화면)', async () => {
+    // 키보드가 올라온 만큼 낮아진 화면을 흉내 낸다. 실제 키보드는 기기에서만 확인할 수 있다.
+    const p = await open('date=2026-12-23&chat=empty', undefined, { viewport: { width: 390, height: 470 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    await skipOnboarding(p);
+    await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+    await seedCards(p, [{ en: 'Iseol had the taxi app open and her thumb over the button when it hit her.', ko: '이설은 택시 앱을 켜고 엄지를 버튼 위에 올린 순간 문득 깨달았다.', quote: 'hit her', meaning: '(어떤 생각이나 깨달음이) 불현듯 떠올랐을 때, 갑자기 실감이 났을 때' }]);
+    await startReview(p);
+    await p.locator('input.blank').click();
+    await p.waitForTimeout(900);
+    const r = await dev(p, () => {
+      const b = (s) => document.querySelector(s).getBoundingClientRect();
+      return { clue: b('.q-clue').top, top: b('main').top, bar: b('main .actionbar').bottom, h: window.innerHeight, y: window.scrollY };
+    });
+    expect(r.clue >= r.top - 1 && r.bar <= r.h + 1 && r.y === 0, '단서와 제출 버튼이 함께 보임: ' + JSON.stringify(r));
+    await shot(p, '47-focus-keeps-clue');
+    await p.context().close();
+  });
+
   await test('v0.4 사용량: 전송 전 예상치, 요청 1회 뒤 3장 풀이·캐시 재사용에 추가 요청 없음, 지어낸 숫자 없음', async () => {
     const p = await open('date=2026-12-23&chat=en');
     const logs = [];

@@ -215,7 +215,19 @@ export function quiz(app: App): HTMLElement {
       },
       onfocus: () => {
         main.classList.add('typing');
-        setTimeout(() => sentenceBox.scrollIntoView({ block: 'start', behavior: 'smooth' }), 250);
+        // 키보드가 올라오면 버튼이 보일 만큼만 올린다. 문장을 화면 맨 위로 붙이면 한국어 단서가 가려진다.
+        // 키보드가 올라오는 동안 한 번, 다 올라온 뒤 한 번 맞춘다.
+        const settle = () => {
+          if (document.activeElement !== input) return;
+          bar.scrollIntoView({ block: 'nearest' });
+          // 화면이 좁아 단서가 위로 밀려났고 되돌릴 여유가 있으면 단서를 다시 보이게 한다.
+          const top = main.getBoundingClientRect().top;
+          const hidden = top - clue.getBoundingClientRect().top;
+          const spare = main.getBoundingClientRect().bottom - bar.getBoundingClientRect().bottom;
+          if (hidden > 0 && spare > 0) main.scrollTop -= Math.min(hidden + 8, spare);
+        };
+        setTimeout(settle, 300);
+        setTimeout(settle, 700);
       },
       onblur: () => setTimeout(() => main.classList.remove('typing'), 200),
     }) as HTMLInputElement;
