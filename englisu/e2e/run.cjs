@@ -808,6 +808,34 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
+  await test('다시 듣기: 음성 목록이 늦게 도착해도 첫 문제의 정답 화면에 버튼이 붙는다', async () => {
+    const ctx = await browser.newContext({ ...devices['iPhone 13'] });
+    const p = await ctx.newPage();
+    // 처음에는 빈 목록을 주고, 조금 뒤에 기기 영어 음성을 알려주는 브라우저를 흉내 낸다.
+    await p.addInitScript(() => {
+      let voices = [];
+      const t = new EventTarget();
+      const fake = { getVoices: () => { if (!fake.asked) { fake.asked = true; setTimeout(() => { voices = [{ lang: 'en-US', localService: true, name: 'test' }]; t.dispatchEvent(new Event('voiceschanged')); }, 1200); } return voices; }, addEventListener: (n, f) => t.addEventListener(n, f), cancel() {}, speak() { window.__spoke = (window.__spoke || 0) + 1; } };
+      Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true });
+      window.SpeechSynthesisUtterance = function (text) { this.text = text; };
+    });
+    p.errors = [];
+    p.on('pageerror', (e) => p.errors.push(e.message));
+    await p.goto(`${PAGE}?date=2026-12-23&chat=empty`);
+    await p.waitForSelector('#app main');
+    await tap(p, '일단 한 장 풀기');
+    await p.waitForSelector('input.blank');
+    await p.locator('input.blank').fill('let out');
+    await p.keyboard.press('Enter');
+    await text(p, '정답! 원문 그대로예요').waitFor();
+    await p.waitForSelector('#q-listen');
+    await p.locator('#q-listen').click();
+    expect((await dev(p, () => window.__spoke)) === 1, '기기 음성으로 읽음');
+    expect((await dev(p, () => window.__dev.requests.length)) === 0, '외부 요청 없음');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await ctx.close();
+  });
+
   await test('v0.4 사용량: 전송 전 예상치, 요청 1회 뒤 3장 풀이·캐시 재사용에 추가 요청 없음, 지어낸 숫자 없음', async () => {
     const p = await open('date=2026-12-23&chat=en');
     const logs = [];

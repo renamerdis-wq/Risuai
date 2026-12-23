@@ -51,8 +51,33 @@ function localVoice(): SpeechSynthesisVoice | undefined {
   }
 }
 
+/**
+ * 브라우저(특히 안드로이드 크롬)는 음성 목록을 처음 물어본 뒤에야 불러오기 시작한다.
+ * 문제를 여는 순간 미리 물어 두고, 목록이 늦게 도착하면 정답 화면에 버튼을 붙인다.
+ */
+let onVoices: (() => void) | undefined;
+let voicesHooked = false;
+function warmVoices(cb: () => void): void {
+  onVoices = cb;
+  try {
+    if (typeof speechSynthesis === 'undefined') return;
+    speechSynthesis.getVoices();
+    if (!voicesHooked) {
+      voicesHooked = true;
+      speechSynthesis.addEventListener('voiceschanged', () => onVoices?.());
+    }
+  } catch {
+    /* 음성 기능이 막힌 환경에서는 버튼을 보이지 않는다 */
+  }
+}
+
 export function quiz(app: App): HTMLElement {
   const data = app.store.data;
+  warmVoices(() => {
+    const q = app.scratch.quiz as QState | undefined;
+    // 정답 화면에서 버튼 없이 기다리던 경우에만 다시 그린다(입력 중인 화면은 건드리지 않는다).
+    if (q?.finished && !q.practice && !document.getElementById('q-listen') && localVoice()) void app.render();
+  });
   const session = data.session;
   const smap = app.store.sentenceMap();
   // 지워졌거나 출제할 수 없게 된 카드는 건너뛴다.
@@ -328,7 +353,7 @@ export function quiz(app: App): HTMLElement {
                       speechSynthesis.speak(u);
                     },
                     'sm ghost',
-                    { style: 'margin-top:6px' },
+                    { style: 'margin-top:6px', id: 'q-listen' },
                   )
                 : null,
             ]
