@@ -9,6 +9,8 @@ export interface Host {
   readChat(): Promise<ChatSnapshot | null>;
   /** 채팅이 도중에 바뀌었는지 확인하는 키 */
   chatKey(): Promise<string | null>;
+  /** (선택) 이 답변의 기존 번역을 찾는다. 느릴 수 있어 화면을 먼저 그린 뒤 부른다. */
+  findTranslation?(data: string): Promise<string | null>;
   /** 플러그인 화면을 닫고 원래 대화로 돌아간다 */
   close(): Promise<void>;
   adapters: StoreAdapters;
@@ -63,6 +65,7 @@ function toRaw(m: any): RawMessage {
 
 export function createRisuHost(api: RisuApi): Host {
   let localKv: Promise<RisuKV> | null = null;
+  const found = new Map<string, string>();
   const where = async () => {
     const c = await api.getCurrentCharacterIndex();
     if (typeof c !== 'number' || c < 0) return null;
@@ -96,30 +99,36 @@ export function createRisuHost(api: RisuApi): Host {
         const last = again?.message?.[again.message.length - 1];
         if (again?.isStreaming || (last && last.data !== messages[messages.length - 1].data)) streaming = true;
       }
-      // 리수 기본(LLM) 번역은 채팅이 아니라 번역 캐시에 있다. 캐시의 키는 화면용 HTML 이라
-      // 본문과 똑같지 않으므로, 본문에서 뽑은 글귀로 찾아 번역문을 가져온다(읽기 전용).
-      const translations: Record<string, string> = {};
-      if (api.searchTranslationCache) {
-        const recent = messages.filter((m) => m.role === 'char' && m.data && !m.disabled).slice(-5);
-        for (const m of recent) {
-          for (const probe of cacheProbes(m.data)) {
-            try {
-              const hit = (await api.searchTranslationCache(probe)).find((r) => /[\uAC00-\uD7A3]/.test(r.value));
-              if (hit) {
-                translations[m.data] = hit.value;
-                break;
-              }
-            } catch {
-              break; // 번역 캐시는 없어도 된다
-            }
-          }
-        }
-      }
-      return { key: `${w.c}:${w.p}:${chat.id || ''}`, title: typeof chat.name === 'string' ? chat.name : '', messages, streaming, translations };
+      return { key: `${w.c}:${w.p}:${chat.id || ''}`, title: typeof chat.name === 'string' ? chat.name : '', messages, streaming };
     },
 
     async close() {
       await api.hideContainer();
+    },
+
+    /**
+     * 리수 기본(LLM) 번역은 채팅이 아니라 번역 캐시에 있고, 캐시의 키는 화면용 HTML 이라 본문과 똑같지 않다.
+     * 본문에서 뽑은 글귀로 찾아 번역문을 가져온다(읽기 전용).
+     * 캐시 전체를 훑는 느린 작업이라 채팅을 읽을 때 함께 하지 않고, 필요한 답변 하나씩 따로 부른다.
+     */
+    async findTranslation(data: string) {
+      if (!api.searchTranslationCache) return null;
+      if (found.has(data)) return found.get(data)!;
+      const search = async () => {
+        for (const probe of cacheProbes(data).slice(0, 2)) {
+          const hit = (await api.searchTranslationCache!(probe)).find((r) => /[\uAC00-\uD7A3]/.test(r.value));
+          if (hit) return hit.value;
+        }
+        return null;
+      };
+      try {
+        // 오래 걸리면 기다리지 않는다(영어만 보여준다).
+        const value = await Promise.race([search(), sleep(12000).then(() => null)]);
+        if (value) found.set(data, value);
+        return value;
+      } catch {
+        return null;
+      }
     },
 
     adapters: {

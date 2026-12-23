@@ -385,6 +385,28 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
+  await test('리수 기본 번역: 번역 캐시가 느려도 화면이 바로 열리고, 번역은 나중에 붙는다', async () => {
+    const p = await open('date=2026-12-23&chat=risunative&trdelay=4000');
+    await skipOnboarding(p);
+    // 오늘의 표현 찾기는 번역 캐시를 기다리지 않는다
+    let t = Date.now();
+    await tap(p, '오늘의 표현 찾기');
+    await text(p, '기기에서 찾은 후보').waitFor();
+    expect(Date.now() - t < 2500, '표현 찾기가 바로 열림: ' + (Date.now() - t) + 'ms');
+    await p.locator('button.iconbtn').first().click();
+    // 한영 같이 보기: 영어가 먼저 보이고, 번역은 찾는 대로 붙는다
+    t = Date.now();
+    await tap(p, '한영 같이 보기');
+    await text(p, 'For tonight, that was enough.').waitFor();
+    expect(Date.now() - t < 2500, '한영 같이 보기가 바로 열림: ' + (Date.now() - t) + 'ms');
+    await text(p, '리수 번역을 찾는 중').waitFor();
+    await text(p, '오늘 밤은 그것으로 충분했다.').waitFor({ timeout: 9000 });
+    expect((await text(p, '리수 번역을 찾는 중').count()) === 0, '찾은 뒤 안내가 사라짐');
+    await shot(p, '32-native-translation');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
   await test('홈 화면: 요소가 겹치지 않고 터치 영역이 충분하며, 미구현 유형은 숨긴다 (좁은 폭 포함)', async () => {
     for (const [name, vp] of [['phone', { ...devices['iPhone 13'] }], ['cover', { viewport: { width: 344, height: 760 } }], ['small', { viewport: { width: 320, height: 640 } }]]) {
       const p = await open('date=2026-12-24&chat=gigatrans', state, vp);

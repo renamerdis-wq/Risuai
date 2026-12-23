@@ -5,6 +5,7 @@ import { Store, type Part } from '../core/store';
 import type { BankItem } from '../core/types';
 import type { Host } from '../risu/host';
 import { btn, clear, h, icon, ICON, LOGO, type Child } from './dom';
+import { mascot } from './mascot';
 import { CSS, CSS2 } from "./styles";
 
 export type Tab = 'today' | 'library' | 'vocab' | 'settings';
@@ -95,7 +96,32 @@ export class App {
   async render(): Promise<void> {
     const seq = ++this.renderSeq;
     const def = this.screens[this.route.name] || this.screens.today;
-    const el = await def.render(this, this.route.params || {});
+    let el: HTMLElement;
+    try {
+      const pending = def.render(this, this.route.params || {});
+      if (pending instanceof Promise) {
+        // 채팅을 읽는 등 시간이 걸리는 화면: 눌렀다는 것을 바로 보여준다.
+        const slow = setTimeout(() => {
+          if (seq !== this.renderSeq) return;
+          clear(this.root);
+          this.root.appendChild(h('div', { style: 'display:flex;flex-direction:column;height:100%' }, this.header('잉글리수', { back: this.stack.length > 1 }), h('main.center', h('div', { style: 'margin-top:18vh' }, mascot('reading', 120)), h('p.muted', '잉수가 읽는 중이에요…'))));
+        }, 180);
+        try {
+          el = await pending;
+        } finally {
+          clearTimeout(slow);
+        }
+      } else el = pending;
+    } catch (e) {
+      // 화면을 그리다 문제가 생기면 조용히 멈추지 않고 알린다.
+      if (seq !== this.renderSeq) return;
+      el = h(
+        'div',
+        { style: 'display:flex;flex-direction:column;height:100%' },
+        this.header('잉글리수', { back: this.stack.length > 1 }),
+        h('main', h('div.empty', mascot('wrong', 110), h('p', '화면을 여는 중에 문제가 생겼어요.'), h('p.tiny.sel-user', String((e as Error)?.message || e).slice(0, 300)), h('div.stack', btn('오늘 화면으로', () => this.tab('today'), 'pri'), btn('다시 시도', () => void this.render())))),
+      );
+    }
     if (seq !== this.renderSeq) return; // 그 사이 다른 화면으로 넘어감
     // 아래 고정 버튼은 스크롤 영역 밖으로 꺼내 본문을 가리지 않게 한다.
     // (입력형 문제의 버튼은 키보드에 가리지 않도록 본문 안에 둔다: .inline)

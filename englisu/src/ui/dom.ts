@@ -25,7 +25,7 @@ export function h(spec: string, props?: Props | Child, ...children: Child[]): HT
   }
   append(el, kids);
   // 접힌 내용을 펼치면 아래 고정 버튼에 가리지 않게 위로 끌어올린다.
-  if (el.tagName === 'DETAILS') el.addEventListener('toggle', () => (el as HTMLDetailsElement).open && el.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+  if (el.tagName === 'DETAILS') el.addEventListener('toggle', () => (el as HTMLDetailsElement).open && !el.hasAttribute('data-noscroll') && el.scrollIntoView({ block: 'start', behavior: 'smooth' }));
   return el;
 }
 

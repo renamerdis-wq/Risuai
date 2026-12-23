@@ -1,4 +1,5 @@
-import type { ExtractedAnswer, PairGroup } from '../../core/extract';
+import { CONFIG } from '../../core/config';
+import { recentAnswers, type ExtractedAnswer, type PairGroup } from '../../core/extract';
 import { splitSentences } from '../../core/text';
 import type { App } from '../app';
 import { btn, chip, h, ICON } from '../dom';
@@ -12,6 +13,8 @@ interface BiState {
   sel: Map<string, SaveItem>;
   work: string;
   pasted: SaveItem[];
+  /** 답변별 리수 번역 찾기 상태 */
+  tr: Record<string, 'finding' | 'none' | 'found'>;
 }
 
 const CHECK = ICON.check;
@@ -35,7 +38,7 @@ function toItem(g: PairGroup, i: number): SaveItem {
 /** 한영 같이 보기(가져오기): 한국어를 눌러도 연결된 영문이 함께 선택된다. */
 export async function bilingual(app: App): Promise<HTMLElement> {
   const data = app.store.data;
-  const st: BiState = (app.scratch.bi ??= { offset: 0, sel: new Map(), work: '', pasted: [] });
+  const st: BiState = (app.scratch.bi ??= { offset: 0, sel: new Map(), work: '', pasted: [], tr: {} });
   if (!st.loaded && !st.error) {
     const r = await loadRecent(app, st.offset);
     if ('error' in r) st.error = r.error;
@@ -50,7 +53,7 @@ export async function bilingual(app: App): Promise<HTMLElement> {
   const koOnly = mode === 'ko';
   const rerender = () => void app.render();
   const reload = (offset = 0) => {
-    app.scratch.bi = { offset, sel: new Map(), work: st.work, pasted: st.pasted };
+    app.scratch.bi = { offset, sel: new Map(), work: st.work, pasted: st.pasted, tr: {} };
     rerender();
   };
   const frame = (...kids: any[]) => h('div', { style: 'display:flex;flex-direction:column;height:100%;min-height:0' }, app.header('한영 같이 보기', { back: true }), h('main.fade' + (mode === 'side' ? '.sbs' : ''), kids));
@@ -138,7 +141,29 @@ export async function bilingual(app: App): Promise<HTMLElement> {
     }
   };
 
+  /**
+   * 번역이 채팅에 없는 답변(리수 기본 번역)은 화면을 먼저 보여준 뒤 번역 캐시를 찾아본다.
+   * 찾으면 그 답변만 다시 맞춘다. 이미 그 답변에서 고른 문장이 있으면 건드리지 않는다.
+   */
+  const lookup = (a: ExtractedAnswer) => {
+    if (!loaded || !app.host.findTranslation || a.noEnglish || a.koSentences.length || st.tr[a.msgId]) return;
+    const msg = loaded.chat.messages.find((m, i) => (m.id || `i${i}`) === a.msgId);
+    if (!msg) return;
+    st.tr[a.msgId] = 'finding';
+    void app.host.findTranslation(msg.data).then((value) => {
+      if (app.scratch.bi !== st) return; // 화면을 떠났음
+      st.tr[a.msgId] = value ? 'found' : 'none';
+      if (value && ![...st.sel.keys()].some((k) => k.startsWith(a.msgId + ':'))) {
+        loaded.chat.translations = { ...(loaded.chat.translations || {}), [msg.data]: value };
+        loaded.recent = recentAnswers(loaded.chat, CONFIG.recent.answers, { transTags: data.settings.transTags }, st.offset);
+      }
+      if (app.route.name === 'bilingual') rerender();
+    });
+  };
+  const trNote = (a: ExtractedAnswer) =>
+    st.tr[a.msgId] === 'finding' ? h('div.tiny', '리수 번역을 찾는 중이에요… 영어 문장은 지금 바로 담을 수 있어요.') : st.tr[a.msgId] === 'none' ? h('div.tiny', '이 답변의 리수 번역을 찾지 못했어요. 영어만 보여요.') : null;
   const answerBody = (a: ExtractedAnswer) => [
+    trNote(a),
     a.ambiguous ? h('div.banner.warn', '담을 부분을 직접 골라 주세요. 태그 경계가 분명하지 않아 자동 선택을 껐어요.') : null,
     a.noEnglish ? h('div.banner.info', '이 답변에는 한국어만 남아 있어요. 한글 책갈피로 담거나 영문을 직접 붙여넣을 수 있어요.') : null,
     a.excluded ? h('div.tiny', `상태창·OOC 등 부가 구역 ${a.excluded}곳은 뺐어요.`) : null,
@@ -147,10 +172,24 @@ export async function bilingual(app: App): Promise<HTMLElement> {
   // 긴 답변이 많으므로 가장 최근 답변만 펼쳐 두고, 나머지는 눌렀을 때 그린다.
   const sections = answers.map((a, ai) => {
     const label = ai === 0 && st.offset === 0 ? '가장 최근 답변' : `${st.offset + ai + 1}번째 전 답변`;
+    if (ai === 0) lookup(a);
     if (ai === 0) return h('section', h('div.ans-head', chip(label, 'pri'), h('span.tiny.grow', { style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, a.preview)), answerBody(a));
     const box = h('div');
     const det = h('details.fold', h('summary', `${label} · ${a.preview}`), box) as HTMLDetailsElement;
-    det.addEventListener('toggle', () => det.open && !box.firstChild && box.append(...(answerBody(a).flat(3).filter(Boolean) as Node[])));
+    if (st.tr[a.msgId]) {
+      det.setAttribute('data-noscroll', '');
+      det.open = true;
+    }
+    const fill = () => box.firstChild || box.append(...(answerBody(a).flat(3).filter(Boolean) as Node[]));
+    if (det.open) fill();
+    det.addEventListener('toggle', () => {
+      if (!det.open) return;
+      fill();
+      if (!st.tr[a.msgId] && !a.koSentences.length && !a.noEnglish && app.host.findTranslation) {
+        lookup(a);
+        if (st.tr[a.msgId]) rerender();
+      }
+    });
     return det;
   });
 

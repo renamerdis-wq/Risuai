@@ -46,7 +46,12 @@ const clock = () => {
 
 const host: Host = {
   async readChat() {
-    return FIXTURES[dev.chat] ? structuredClone(FIXTURES[dev.chat]) : null;
+    // 실제 플러그인처럼 번역은 따로 찾는다(findTranslation).
+    return FIXTURES[dev.chat] ? { ...structuredClone(FIXTURES[dev.chat]), translations: undefined } : null;
+  },
+  async findTranslation(data) {
+    await new Promise((r) => setTimeout(r, Number(params.get('trdelay') || 300)));
+    return FIXTURES[dev.chat]?.translations?.[data] ?? null;
   },
   async chatKey() {
     return FIXTURES[dev.chat]?.key ?? null;

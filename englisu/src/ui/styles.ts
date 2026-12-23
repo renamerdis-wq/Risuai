@@ -154,7 +154,7 @@ input.blank{font-family:inherit;font-size:inherit;outline:none;border-top:0;bord
 .sheet{background:var(--bg);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom,0px) + 18px);max-height:88%;overflow-y:auto;animation:up .25s cubic-bezier(.2,.8,.2,1) both}
 .sheet .grip{width:40px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 12px}
 .sheet h3{margin:4px 0 8px;font-size:18px;font-weight:800}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;z-index:80;max-width:88%;text-align:center;animation:up .2s both;box-shadow:var(--shadow)}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 62px);pointer-events:none;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;z-index:80;max-width:88%;text-align:center;animation:up .2s both;box-shadow:var(--shadow)}
 .banner{border-radius:14px;padding:12px 14px;font-size:13.5px;font-weight:600;margin:10px 0}
 .banner.warn{background:var(--warn-soft);color:var(--warn)}
 .banner.info{background:var(--pri-soft);color:var(--pri)}
