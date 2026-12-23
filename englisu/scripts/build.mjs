@@ -26,8 +26,25 @@ function writeMascotAssets() {
       out[name] = { uri: `data:${mime};base64,${readFileSync(join(dir, file)).toString('base64')}`, frames: def.frames, fps: def.fps, loop: !!def.loop, alternate: !!def.alternate };
     }
   }
-  const head = readFileSync(join(root, 'src/ui/mascotAssets.ts'), 'utf8').split('export const SPRITES')[0];
-  writeFileSync(join(root, 'src/ui/mascotAssets.generated.ts'), `${head}export const SPRITES: Record<string, SpriteDef> = ${JSON.stringify(out)};\n`);
+  // 서재 배경(테마). 그림은 한 번만 묶는다.
+  const studies = {};
+  const sdir = join(root, 'assets/study');
+  if (existsSync(join(sdir, 'manifest.json'))) {
+    const manifest = JSON.parse(readFileSync(join(sdir, 'manifest.json'), 'utf8'));
+    const files = readdirSync(sdir);
+    for (const [id, def] of Object.entries(manifest)) {
+      const file = files.find((f) => f.replace(/\.(png|webp|jpg)$/, '') === id && /\.(png|webp|jpg)$/.test(f));
+      if (!file) continue;
+      const mime = file.endsWith('.png') ? 'image/png' : file.endsWith('.jpg') ? 'image/jpeg' : 'image/webp';
+      studies[id] = { ...def, uri: `data:${mime};base64,${readFileSync(join(sdir, file)).toString('base64')}` };
+    }
+  }
+  const src = readFileSync(join(root, 'src/ui/mascotAssets.ts'), 'utf8');
+  const types = src.replace(/export const SPRITES[^\n]*\n/, '').replace(/export const STUDIES[^\n]*\n/, '');
+  writeFileSync(
+    join(root, 'src/ui/mascotAssets.generated.ts'),
+    `${types}\nexport const SPRITES: Record<string, SpriteDef> = ${JSON.stringify(out)};\nexport const STUDIES: Record<string, StudyTheme> = ${JSON.stringify(studies)};\n`,
+  );
 }
 writeMascotAssets();
 

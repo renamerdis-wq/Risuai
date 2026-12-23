@@ -48,6 +48,7 @@ export function defaultSettings(): Settings {
     onboarded: false,
     savedNoticeShown: false,
     defaultWork: '',
+    studyTheme: 'treehouse',
     transTags: ['GigaTrans'],
   };
 }

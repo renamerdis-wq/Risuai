@@ -126,7 +126,7 @@ async function chooseDevice(page) {
       await app.render();
     });
     await text(p, '도토리를 받았어요').waitFor(); // 보상 직후 홈: 빈 바구니가 아니라 기뻐하는 잉수
-    expect((await p.locator('.mascot.hungry').count()) === 0 && (await p.locator('.mascot.reward').count()) === 1, '보상 직후 잉수 상태');
+    expect((await p.locator('.study .mascot.hungry').count()) === 0 && (await p.locator('.study .mascot.reward').count()) === 1, '보상 직후 잉수 상태');
     expect((await p.locator('header .acorn-count').innerText()).includes('5'), '홈 상단 누적 도토리');
     await shot(p, '07c-home-after-reward');
     await dev(p, () => window.__dev.app.go('diag'));
@@ -393,15 +393,20 @@ async function chooseDevice(page) {
       const r = await dev(p, () => {
         const box = (el) => el.getBoundingClientRect();
         const hit = (a, b) => !(a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1);
-        const hero = document.querySelector('.hero.home');
-        const m = box(hero.querySelector('.mascot'));
-        const txt = box(hero.querySelector('.grow'));
+        const study = box(document.querySelector('.study'));
+        const stage = box(document.querySelector('.study .stage'));
+        const m = box(document.querySelector('.study .mascot'));
         const week = box(document.querySelector('.week'));
+        const cta = box(document.querySelector('.actionbar .btn'));
         const small = [...document.querySelectorAll('#app button')].filter((b) => b.offsetParent && (box(b).height < 38 || box(b).width < 38)).map((b) => b.textContent.trim().slice(0, 12));
         return {
-          mascot: Math.round(m.width),
-          overlapText: hit(m, txt),
-          overlapWeek: hit(m, week),
+          // 배경 그림 기준 잉수 위치(%) — 화면 크기와 무관하게 같아야 한다
+          pos: [((m.left - stage.left) / stage.width) * 100, (m.width / stage.width) * 100, ((stage.bottom - m.bottom) / stage.height) * 100].map((v) => Math.round(v * 10) / 10).join('/'),
+          inside: m.top >= study.top - 1 && m.bottom <= study.bottom + 1,
+          overlapWeek: hit(study, week),
+          ctaVisible: cta.top > 0 && cta.bottom <= innerHeight,
+          mood: document.querySelector('.study .mascot').className,
+          order: ['header.top', '.study', '.card.streak', '.bar', '.actionbar', 'nav.tabs'].map((q) => Math.round(box(document.querySelector(q)).top)),
           small,
           overflow: document.documentElement.scrollWidth > innerWidth,
           tabs: [...document.querySelectorAll('.seg button')].map((b) => b.textContent),
@@ -409,8 +414,11 @@ async function chooseDevice(page) {
           acorns: document.querySelector('header .acorn-count').textContent,
         };
       });
-      expect(!r.overlapText && !r.overlapWeek, `${name}: 잉수가 연속 학습일·요일 기록과 겹치지 않음`);
-      expect(r.mascot >= (name === 'phone' ? 110 : 90), `${name}: 잉수 크기 ${r.mascot}`);
+      expect(r.pos === '29.5/41/16', `${name}: 잉수가 방석 위 같은 자리에 있음 (${r.pos})`);
+      expect(r.inside && !r.overlapWeek, `${name}: 잉수가 서재 안에 있고 출석 기록과 겹치지 않음`);
+      expect(r.ctaVisible, `${name}: 학습 시작 버튼이 스크롤 없이 보임`);
+      expect(r.mood.includes('hungry'), `${name}: 학습 전에는 빈 바구니(${r.mood})`);
+      expect(r.order.every((v, i) => i === 0 || v > r.order[i - 1]), `${name}: 배치 순서 ${r.order}`);
       expect(r.small.length === 0, `${name}: 작은 터치 영역 ${r.small.join(',')}`);
       expect(!r.overflow, `${name}: 가로 넘침 없음`);
       expect(r.tabs.join() === '전체,어휘,표현', `${name}: 유형 탭 ${r.tabs}`);

@@ -192,10 +192,20 @@ p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
 .en,.opt,input.blank,.pre{word-break:normal;overflow-wrap:anywhere}
 .item .s{word-break:break-all}
 .acorn-count{display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 12px;border-radius:999px;background:var(--acorn-soft);color:var(--acorn);font-weight:900;font-size:14.5px;flex:none}
-.hero.home{gap:14px}
-.hero.home .mascot{margin:-6px 0 -4px -6px}
+/* 잉수의 서재: 배너(.study)가 배경 비율의 무대(.stage)를 잘라 보여준다 */
+.study{--show:1.6;--from:.04;position:relative;overflow:hidden;border-radius:22px;aspect-ratio:var(--show);box-shadow:0 6px 16px rgba(81,46,19,.12);margin:4px 0 12px;background:#8a5a2b}
+.study .stage{position:absolute;left:0;width:100%;aspect-ratio:var(--study-aspect,1.5);top:calc(var(--from) * var(--show) / var(--study-aspect,1.5) * -100%);background-size:100% 100%;background-repeat:no-repeat}
+.study .stage .mascot{position:absolute;height:auto;aspect-ratio:1;filter:drop-shadow(0 3px 3px rgba(79,34,12,.25))}
+.study .stage .floor{position:absolute;background:rgba(69,24,55,.42);border-radius:50%;filter:blur(5px)}
+.study.plain{aspect-ratio:auto;background:none;box-shadow:none;display:flex;justify-content:center;padding:6px 0}
+.streak .num{font-size:26px;font-weight:900;letter-spacing:-.03em;line-height:1.1}
+.streak .said{font-size:13.5px;font-weight:700;color:var(--acorn);background:var(--acorn-soft);border-radius:999px;padding:6px 12px;max-width:62%;text-align:center}
+.streak .week{margin-top:8px}
+.card.streak{padding:12px 16px;margin-top:0}
+@media (min-width:720px){.study{--show:2.1;--from:.16}}
+@media (max-height:700px) and (max-width:719px){.study{--show:1.9;--from:.13}}
 .lvrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;min-height:40px;width:100%;text-align:left}
-@media (max-width:350px){.hero.home .mascot{width:92px !important;height:92px !important}}
+
 .tagline .chip{white-space:normal;height:auto;min-height:24px;padding:3px 9px;text-align:left}
 .mg-body>.ko{margin:6px 0}
 .sbs .pair .cols.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}

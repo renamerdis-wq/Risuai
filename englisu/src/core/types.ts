@@ -194,6 +194,8 @@ export interface Settings {
   onboarded: boolean;
   savedNoticeShown: boolean;
   defaultWork: string;
+  /** 잉수의 서재 배경 테마 */
+  studyTheme: string;
   /** 번역 플러그인이 쓰는 태그 이름 */
   transTags: string[];
 }
