@@ -1,6 +1,6 @@
 {
   "name": "englisu",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "잉글리수(EngliSu) — RisuAI에서 읽은 장면으로 영어 표현을 익히는 API v3 플러그인",
   "license": "MIT",
   "private": true,
@@ -8,8 +8,8 @@
   "englisu": {
     "pluginName": "englisu",
     "displayName": "잉글리수 EngliSu",
-    "updateUrl": "",
-    "homepage": ""
+    "updateUrl": "https://raw.githubusercontent.com/renamerdis-wq/Risuai/claude/peaceful-franklin-fl8f02/englisu/dist/englisu.js",
+    "homepage": "https://github.com/renamerdis-wq/Risuai/tree/claude/peaceful-franklin-fl8f02/englisu"
   },
   "scripts": {
     "build": "node scripts/build.mjs",
