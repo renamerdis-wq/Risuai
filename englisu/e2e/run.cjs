@@ -425,6 +425,7 @@ async function chooseDevice(page) {
           // 배경 그림 기준 잉수 위치(%) — 화면 크기와 무관하게 같아야 한다
           pos: [((m.left - stage.left) / stage.width) * 100, (m.width / stage.width) * 100, ((stage.bottom - m.bottom) / stage.height) * 100].map((v) => Math.round(v * 10) / 10).join('/'),
           inside: m.top >= study.top - 1 && m.bottom <= study.bottom + 1,
+          whole: Math.abs(stage.top - study.top) < 1 && Math.abs(stage.bottom - study.bottom) < 1 && Math.abs(study.width / study.height - 1.5) < 0.02,
           overlapWeek: hit(study, week),
           ctaVisible: cta.top > 0 && cta.bottom <= innerHeight,
           mood: document.querySelector('.study .mascot').className,
@@ -440,6 +441,7 @@ async function chooseDevice(page) {
       const sharp = await dev(p, () => { const sp = document.querySelector('.study .sprite'); if (!sp) return true; const img = new Image(); img.src = getComputedStyle(sp).backgroundImage.slice(5, -2); return img.decode().then(() => img.naturalHeight >= sp.getBoundingClientRect().height * Math.min(devicePixelRatio, 2.5) * 0.9); });
       expect(sharp, `${name}: 잉수 스프라이트 해상도가 표시 크기에 충분함`);
       expect(r.pos === '29.5/41/16', `${name}: 잉수가 방석 위 같은 자리에 있음 (${r.pos})`);
+      expect(r.whole, `${name}: 서재 그림이 잘리지 않고 통째로 보임`);
       expect(r.inside && !r.overlapWeek, `${name}: 잉수가 서재 안에 있고 출석 기록과 겹치지 않음`);
       expect(r.ctaVisible, `${name}: 학습 시작 버튼이 스크롤 없이 보임`);
       expect(r.mood.includes('hungry'), `${name}: 학습 전에는 빈 바구니(${r.mood})`);
