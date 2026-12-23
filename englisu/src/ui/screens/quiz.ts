@@ -245,7 +245,7 @@ export function quiz(app: App): HTMLElement {
   } else if (q.mode === 'choice') {
     bar = h('div.actionbar', btn('제출', submitChoice, 'pri', { disabled: !st.picked }));
   } else {
-    bar = h('div.actionbar', btn(st.hintStep >= 2 ? '정답 보기' : '힌트', useHint), st.attempts >= 2 ? btn('정답 보기', reveal) : null, btn('제출', () => submitTyped(input?.value ?? st.value), 'pri'));
+    bar = h('div.actionbar.inline', btn(st.hintStep >= 2 ? '정답 보기' : '힌트', useHint), st.attempts >= 2 ? btn('정답 보기', reveal) : null, btn('제출', () => submitTyped(input?.value ?? st.value), 'pri'));
   }
 
   const menu = () =>

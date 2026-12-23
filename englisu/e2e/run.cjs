@@ -105,6 +105,16 @@ async function chooseDevice(page) {
     }
     await text(p, '출발점을 찾았어요').waitFor();
     await shot(p, '07-diag-result');
+    // 해설 보기가 아래 고정 버튼에 가려 눌리지 않던 문제의 재발 방지
+    const sum = p.locator('details.fold > summary');
+    await sum.scrollIntoViewIfNeeded();
+    const box = await sum.boundingBox();
+    const hit = await p.evaluate(([x, y]) => document.elementFromPoint(x, y).tagName, [box.x + 40, box.y + box.height / 2]);
+    expect(hit === 'SUMMARY', '해설 보기가 다른 요소에 가려지지 않음: ' + hit);
+    await p.mouse.click(box.x + 40, box.y + box.height / 2);
+    await p.locator('details.fold .card').first().waitFor();
+    expect((await p.locator('details.fold .card').count()) === 20, '해설 20문항 표시');
+    await shot(p, '07b-diag-explain');
     const counts = await dev(p, () => ['vocab', 'grammar', 'expression', 'reading'].map((d) => window.__dev.app.store.data.diagHistory.filter((r) => r.domain === d).length));
     expect(counts.join() === '8,5,4,3', '영역별 응답 수 ' + counts);
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));

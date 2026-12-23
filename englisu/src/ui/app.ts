@@ -97,6 +97,12 @@ export class App {
     const def = this.screens[this.route.name] || this.screens.today;
     const el = await def.render(this, this.route.params || {});
     if (seq !== this.renderSeq) return; // 그 사이 다른 화면으로 넘어감
+    // 아래 고정 버튼은 스크롤 영역 밖으로 꺼내 본문을 가리지 않게 한다.
+    // (입력형 문제의 버튼은 키보드에 가리지 않도록 본문 안에 둔다: .inline)
+    el.querySelectorAll('main > .actionbar:not(.inline)').forEach((bar) => {
+      bar.classList.add('foot');
+      bar.parentElement!.after(bar);
+    });
     clear(this.root);
     this.root.classList.toggle('wide', !!def.wide);
     this.root.appendChild(el);

@@ -184,6 +184,12 @@ main>*{flex:none}
 main>.actionbar{margin-top:auto;padding-top:22px}
 .center .mascot{margin-left:auto;margin-right:auto}
 .sheet .mascot{margin:0 auto}
+.actionbar{pointer-events:none}
+.actionbar.foot{position:static;flex:none;margin:0;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 14px);background:var(--bg);box-shadow:0 -10px 14px -6px var(--bg);z-index:5}
+.actionbar>*{pointer-events:auto}
+details.fold>summary{min-height:44px;display:flex;align-items:center}
+details.fold>summary::after{content:'▾';margin-left:6px}
+details.fold[open]>summary::after{content:'▴'}
 .typing .q-context{display:none}
 .finish-list .item{min-height:48px;padding:10px 16px}
 `;
