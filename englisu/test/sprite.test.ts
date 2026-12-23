@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import motion from '../assets/mascot/motion.json';
+import sprites from '../assets/mascot/manifest.json';
+import { frameAt, frameStyle, type StripDef } from '../src/ui/spritePlayer';
+
+const defs: Record<string, StripDef> = Object.fromEntries(
+  Object.entries(sprites as Record<string, { frames: number; fps: number; loop: boolean; alternate?: boolean }>).map(([k, v]) => [k, { ...v, offset: (motion.offset as any)[k], anchors: (motion.anchors as any)[k], size: motion.size }]),
+);
+const seq = (def: StripDef, n: number) => Array.from({ length: n }, (_, i) => frameAt(def, ((i + 0.5) / def.fps) * 1000));
+
+describe('스프라이트 프레임 번호', () => {
+  it('반복 동작은 0부터 끝까지 돌고 다시 0으로', () => {
+    expect(seq(defs.idle, 11)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 1]);
+  });
+  it('왕복 동작(생각)은 양 끝 프레임을 두 번 보여주지 않는다', () => {
+    expect(seq(defs.thinking, 19)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 1, 0, 1, 2]);
+  });
+  it('반복하지 않는 동작(정답·오답·보상)은 두 번 보여주고 마지막 프레임에서 멈춘다', () => {
+    expect(seq(defs.correct, 22)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 8, 8, 8]);
+  });
+  it('프레임이 바뀌는 순간은 fps 로만 정해진다(경계에서 한 칸씩)', () => {
+    const d = defs.idle;
+    const ms = 1000 / d.fps;
+    expect(frameAt(d, ms - 0.01)).toBe(0);
+    expect(frameAt(d, ms + 0.01)).toBe(1);
+  });
+});
+
+describe('프레임 하나로 그림·자리 보정·왕관을 함께 계산한다', () => {
+  const widths = [44, 100, 132, 147.6, 160.35, 194.75, 121.3333];
+  const dprs = [1, 2, 2.625, 3];
+  it('9종 모든 프레임에서 그림 위치·보정이 같은 프레임 번호를 쓴다', () => {
+    for (const [name, def] of Object.entries(defs)) {
+      for (let f = 0; f < def.frames; f++) {
+        const st = frameStyle(def, f, 150, 2);
+        expect(st.backgroundPosition, `${name} ${f}`).toBe(`${-f * st.cell}px 0px`);
+        const [dx, dy] = def.offset![f];
+        const m = st.transform.match(/translate\(([-\d.]+)px,([-\d.]+)px\)/);
+        const got = m ? [Number(m[1]), Number(m[2])] : [0, 0];
+        // 보정량은 원본 416px 기준 값을 표시 크기로 줄인 것(기기 픽셀 반올림 오차 이내)
+        expect(Math.abs(got[0] - (dx / 416) * st.cell)).toBeLessThanOrEqual(0.25 + 1e-9);
+        expect(Math.abs(got[1] - (dy / 416) * st.cell)).toBeLessThanOrEqual(0.25 + 1e-9);
+        const [x, y, r = 0] = def.anchors![f];
+        expect(st.crown).toEqual({ left: `${x}%`, top: `${y}%`, transform: `translate(-50%,-90%) rotate(${r}deg)` });
+      }
+    }
+  });
+  it('점프·보상·목표 달성은 자리 보정이 없다(원래 움직임 유지)', () => {
+    for (const name of ['correct', 'reward', 'complete']) for (let f = 0; f < 9; f++) expect(frameStyle(defs[name], f, 150, 3).transform).toBe('none');
+  });
+  it('서브픽셀: 칸 크기·그림 위치·보정이 모두 기기 픽셀의 정수배다', () => {
+    const whole = (css: number, dpr: number) => Math.abs(css * dpr - Math.round(css * dpr)) < 1e-6;
+    for (const def of Object.values(defs))
+      for (const w of widths)
+        for (const dpr of dprs)
+          for (let f = 0; f < def.frames; f++) {
+            const st = frameStyle(def, f, w, dpr);
+            expect(whole(st.cell, dpr)).toBe(true);
+            expect(whole(f * st.cell, dpr)).toBe(true);
+            for (const v of (st.transform.match(/-?[\d.]+(?=px)/g) || []).map(Number)) expect(whole(v, dpr)).toBe(true);
+            expect(Math.abs(st.cell - w)).toBeLessThanOrEqual(0.5 / dpr + 1e-9);
+          }
+  });
+});

@@ -502,25 +502,50 @@ async function chooseDevice(page) {
       await app.render();
       const sparkles = document.querySelectorAll('.fx em').length;
       const periods = new Set([...document.querySelectorAll('.fx em')].map((e) => getComputedStyle(e).animationDuration));
-      // 잉수 9종: 보정이 필요한 동작에만 자리 보정 애니메이션이 붙고, 스프라이트와 같은 길이·반복으로 돈다
+      // 잉수 9종: 화면에서 실제로 그려진 값이 프레임 번호 하나와 맞는지(그림 위치·자리 보정·왕관), 기기 픽셀에 맞는지
+      const motion = app.scratch.__motion;
       const moods = {};
+      const dpr = devicePixelRatio;
+      // 브라우저가 style 값을 6자리로 줄여 돌려주므로 그만큼의 오차는 허용한다
+      const whole = (v) => Math.abs(v * dpr - Math.round(v * dpr)) < 0.05;
+      const fails = {};
       for (const m of ['idle', 'hungry', 'reading', 'thinking', 'correct', 'wrong', 'reward', 'complete', 'sleep']) {
-        const el = window.__dev.mascot(m, 100);
+        const el = window.__dev.mascot(m, 147.6, { crown: true });
         document.body.appendChild(el);
-        const cs = getComputedStyle(el.querySelector('.sprite'));
-        const names = cs.animationName.split(', ');
-        const durs = cs.animationDuration.split(', ');
-        moods[m] = { fix: names.includes('fix-' + m), synced: new Set(durs).size === 1 && new Set(cs.animationIterationCount.split(', ')).size === 1 && new Set(cs.animationDirection.split(', ')).size === 1 };
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const sp = el.querySelector('.sprite');
+        const crown = el.querySelector('.crown');
+        let ok = true;
+        let moved = false;
+        const seen = new Set();
+        // 실제 재생을 잠깐 지켜본다: 어느 순간에 봐도 세 값이 같은 프레임을 가리켜야 한다
+        const t0 = performance.now();
+        while (performance.now() - t0 < 700) {
+          await new Promise((r) => requestAnimationFrame(r));
+          const f = Number(sp.dataset.frame);
+          seen.add(f);
+          const cell = parseFloat(sp.style.width);
+          const x = parseFloat(sp.style.backgroundPosition);
+          const tr = sp.style.transform;
+          if (Math.abs(x + f * cell) > 0.02 || !whole(cell) || !whole(x)) { ok = false; fails[m] = `f${f} cell ${sp.style.width} pos ${sp.style.backgroundPosition}`; }
+          for (const v of (tr.match(/-?[\d.]+(?=px)/g) || []).map(Number)) if (!whole(v)) ok = false;
+          if (tr !== 'none') moved = true;
+          if (!crown.style.left || !crown.style.transform.includes('rotate')) { ok = false; fails[m] = 'crown'; }
+        }
+        // 모든 프레임을 하나씩 강제로 그려 본다
+        window.__dev.sprites.pause(sp);
+        moods[m] = { ok, moved, frames: seen.size };
         el.remove();
       }
-      return { n, bad, periods: periods.size, sparkles, moods };
+      return { n, bad, periods: periods.size, sparkles, moods, fails };
     });
     expect(r.n === 60 && r.bad.length === 0, `조합 ${r.n}개 렌더링, 문제: ${r.bad.slice(0, 4).join(' / ')}`);
     expect(r.sparkles === 31, '반짝이 개수는 시안 그대로 31개: ' + r.sparkles);
     expect(r.periods >= 12, '반짝이 주기 종류: ' + r.periods);
-    const fixed = Object.entries(r.moods).filter(([, v]) => v.fix).map(([k]) => k).sort().join();
-    expect(fixed === 'hungry,idle,reading,sleep,thinking,wrong', '자리 보정이 붙은 동작: ' + fixed);
-    expect(Object.values(r.moods).every((v) => v.synced), '스프라이트와 보정이 같은 박자');
+    const bad9 = Object.entries(r.moods).filter(([, v]) => !v.ok || v.frames < 2).map(([k]) => k).join();
+    expect(!bad9, '9종 모두 그림·보정·왕관이 같은 프레임으로 갱신되고 기기 픽셀에 맞음. 어긋난 동작: ' + bad9 + ' ' + JSON.stringify(r.fails) + ' ' + JSON.stringify(r.moods));
+    const still = Object.entries(r.moods).filter(([, v]) => !v.moved).map(([k]) => k).sort().join();
+    expect(still === 'complete,correct,reward', '자리 보정이 없는 동작(원래 움직임 유지): ' + still);
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
@@ -556,7 +581,7 @@ async function chooseDevice(page) {
         };
       });
       // 스프라이트 원본이 그려지는 크기보다 충분히 큰지(뭉개짐 방지): 프레임 416px ÷ 화면 배율
-      const sharp = await dev(p, () => { const sp = document.querySelector('.study .sprite'); if (!sp) return true; const img = new Image(); img.src = getComputedStyle(sp).backgroundImage.slice(5, -2); return img.decode().then(() => img.naturalHeight >= sp.getBoundingClientRect().height * Math.min(devicePixelRatio, 2.5) * 0.9); });
+      const sharp = await dev(p, () => { const sp = document.querySelector('.study .mascot .sprite'); if (!sp) return true; const img = new Image(); img.src = getComputedStyle(sp).backgroundImage.slice(5, -2); return img.decode().then(() => img.naturalHeight >= sp.parentElement.getBoundingClientRect().height * Math.min(devicePixelRatio, 2.5) * 0.9); });
       expect(sharp, `${name}: 잉수 스프라이트 해상도가 표시 크기에 충분함`);
       expect(r.pos === '29.5/41/16', `${name}: 잉수가 방석 위 같은 자리에 있음 (${r.pos})`);
       expect(r.whole, `${name}: 서재 그림이 잘리지 않고 통째로 보임`);

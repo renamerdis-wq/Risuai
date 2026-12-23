@@ -12,6 +12,7 @@ import type { Host } from '../risu/host';
 import { CONFIG } from '../core/config';
 import { createApp } from '../ui';
 import { mascot } from '../ui/mascot';
+import { debug as spriteDebug } from '../ui/spritePlayer';
 import { cannedRecommend, FIXTURES } from './fixtures';
 
 const params = new URLSearchParams(location.search);
@@ -85,6 +86,7 @@ const host: Host = {
 // 검토 중인 아이템을 개발 화면에서만 켜 본다: ?crown=1
 if (params.get('crown')) CONFIG.shopFlags['effect.crown'] = true;
 (dev as any).mascot = mascot;
+(dev as any).sprites = spriteDebug;
 const app = createApp(host, { clock, rng: seededRng(Number(params.get('seed') || 7)) });
 dev.app = app;
 void app.mount();

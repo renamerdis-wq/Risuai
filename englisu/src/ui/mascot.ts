@@ -1,6 +1,7 @@
 import { h } from './dom';
 import { DEFAULT_LOOK, itemOf, type Look, type ShopCatalog, type ShopItem } from '../core/shop';
-import { SHOP, SPRITES, type SpriteDef } from './mascotAssets';
+import { SHOP, SPRITES } from './mascotAssets';
+import { play } from './spritePlayer';
 
 export type Mood = 'idle' | 'hungry' | 'reading' | 'thinking' | 'correct' | 'wrong' | 'reward' | 'complete' | 'sleep';
 
@@ -11,41 +12,6 @@ const FALLBACK: Record<Mood, Mood[]> = {
 };
 const PROP: Record<Mood, string> = { idle: '', hungry: '🧺', reading: '📖', thinking: '💭', correct: '✨', wrong: '❔', reward: '🌰', complete: '🌰', sleep: '💤' };
 
-let styleInjected = false;
-/**
- * 스프라이트 재생과 프레임별 자리 보정을 CSS 애니메이션으로 만든다(타이머 없음 → 화면에서 사라지면 저절로 멈춘다).
- * - sp-run: 스프라이트 시트를 프레임 단위로 넘긴다.
- * - fix-<동작>: 같은 프레임 번호에서 잉수를 [dx, dy] 만큼 옮겨 발과 몸통이 미끄러지지 않게 한다.
- *   두 애니메이션은 길이·반복·방향이 같아 항상 같은 프레임을 가리킨다.
- * - crown-<동작>: 머리 장식을 프레임별 기준점에 붙인다.
- */
-function ensureKeyframes(): void {
-  if (styleInjected) return;
-  styleInjected = true;
-  let css = '@keyframes sp-run{to{background-position:100% 0}}';
-  for (const [name, s] of Object.entries(SPRITES)) {
-    const size = s.size || 416;
-    const at = (i: number) => ((i / s.frames) * 100).toFixed(3);
-    if (s.offset && s.offset.some(([x, y]) => x || y)) {
-      const steps = s.offset.map(([x, y], i) => `${at(i)}%{transform:translate(${((x / size) * 100).toFixed(3)}%,${((y / size) * 100).toFixed(3)}%)}`);
-      const last = s.offset[s.offset.length - 1];
-      css += `@keyframes fix-${name}{${steps.join('')}100%{transform:translate(${((last[0] / size) * 100).toFixed(3)}%,${((last[1] / size) * 100).toFixed(3)}%)}}`;
-    }
-    if (s.anchors) {
-      const pos = ([x, y, r = 0]: number[]) => `left:${x}%;top:${y}%;transform:translate(-50%,-90%) rotate(${r}deg)`;
-      css += `@keyframes crown-${name}{${s.anchors.map((a, i) => `${at(i)}%{${pos(a)}}`).join('')}100%{${pos(s.anchors[s.anchors.length - 1])}}}`;
-    }
-  }
-  document.head.appendChild(h('style', css));
-}
-
-function spriteStyle(key: string, s: SpriteDef): string {
-  const dur = (s.frames / s.fps).toFixed(2);
-  const tail = `${s.loop ? 'infinite' : '2 forwards'}${s.alternate ? ' alternate' : ''}`;
-  const fix = s.offset && s.offset.some(([x, y]) => x || y) ? `,fix-${key} ${dur}s step-end ${tail}` : '';
-  return `background-image:url(${s.uri});background-size:${s.frames * 100}% 100%;animation:sp-run ${dur}s steps(${s.frames},jump-none) ${tail}${fix}`;
-}
-
 const CROWN_SVG =
   '<svg viewBox="0 0 100 70"><defs><linearGradient id="egold"><stop stop-color="#c86a10"/><stop offset=".3" stop-color="#ffe890"/><stop offset=".55" stop-color="#ffb526"/><stop offset=".8" stop-color="#fff2a5"/><stop offset="1" stop-color="#ce7013"/></linearGradient></defs><g stroke="#c4701f" stroke-width="2" fill="url(#egold)"><path d="M17 56L9 17Q33 49 50 9Q65 46 91 17L83 56Q50 65 17 56"/><circle cx="9" cy="17" r="6"/><circle cx="50" cy="9" r="7"/><circle cx="91" cy="17" r="6"/><rect x="14" y="52" width="72" height="11" rx="5"/></g><path d="M50 28l9 11-9 11-9-11Z" fill="#ab67e9" stroke="#fff5c8" stroke-width="3"/></svg>';
 
@@ -54,15 +20,18 @@ export function mascot(mood: Mood, size = 72, opt: { crown?: boolean; crownWidth
   const key = [mood, ...FALLBACK[mood]].find((k) => SPRITES[k]);
   const box = h('div.mascot.' + mood, { style: size ? `width:${size}px;height:${size}px` : undefined, role: 'img', 'aria-label': '잉수' });
   if (key) {
-    ensureKeyframes();
     const s = SPRITES[key];
-    const sprite = h('div.sprite', { style: spriteStyle(key, s) });
+    // 첫 프레임은 바로 보이게 %로 깔아 두고, 재생기가 기기 픽셀에 맞춘 값으로 바꿔 가며 넘긴다.
+    const sprite = h('div.sprite', { 'data-mood': key, style: `background-image:url(${s.uri});background-size:${s.frames * 100}% 100%;background-position:0 0` });
     // 머리 장식은 스프라이트의 자식이라 자리 보정과 함께 움직인다(이동량을 두 번 더하지 않는다).
+    let crown: HTMLElement | null = null;
     if (opt.crown && s.anchors) {
-      const dur = (s.frames / s.fps).toFixed(2);
-      sprite.appendChild(h('i.crown', { html: CROWN_SVG, style: `width:${opt.crownWidth || 26}%;animation:crown-${key} ${dur}s step-end ${s.loop ? 'infinite' : '2 forwards'}${s.alternate ? ' alternate' : ''}` }));
+      const [x, y, r = 0] = s.anchors[0];
+      crown = h('i.crown', { html: CROWN_SVG, style: `width:${opt.crownWidth || 26}%;left:${x}%;top:${y}%;transform:translate(-50%,-90%) rotate(${r}deg)` });
+      sprite.appendChild(crown);
     }
     box.appendChild(sprite);
+    play(sprite, s, crown);
   } else {
     box.appendChild(h('span.face', { style: `font-size:${Math.round((size || 110) * 0.64)}px` }, '🐿️'));
     if (PROP[mood]) box.appendChild(h('span.prop', { style: `font-size:${Math.round((size || 110) * 0.3)}px` }, PROP[mood]));
@@ -73,8 +42,9 @@ export function mascot(mood: Mood, size = 72, opt: { crown?: boolean; crownWidth
 /** 스프라이트 시트 한 장을 프레임 단위로 재생하는 조각(친구 등) */
 function strip(item: ShopItem, cls: string, style: string): HTMLElement {
   const frames = item.frames || 1;
-  const dur = (frames / (item.fps || 5)).toFixed(2);
-  return h('div.' + cls, { style: `${style};background-image:url(${item.uri});background-size:${frames * 100}% 100%;animation:sp-run ${dur}s steps(${frames},jump-none) infinite` });
+  const sprite = h('div.sprite', { style: `background-image:url(${item.uri});background-size:${frames * 100}% 100%;background-position:0 0` });
+  play(sprite, { frames, fps: item.fps || 5, loop: true });
+  return h('div.' + cls, { style }, sprite);
 }
 
 /** 아이템의 작은 그림(상점 목록용). 스프라이트는 첫 프레임만 보여준다. */

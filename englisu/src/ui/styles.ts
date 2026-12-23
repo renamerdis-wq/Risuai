@@ -84,7 +84,7 @@ main.pad-bar{padding-bottom:110px}
 .mascot{width:72px;height:72px;flex:none;display:flex;align-items:center;justify-content:center;position:relative}
 .mascot .face{font-size:46px;line-height:1;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.12))}
 .mascot .prop{position:absolute;right:-2px;bottom:2px;font-size:22px}
-.mascot .sprite{width:100%;height:100%;background-repeat:no-repeat;background-size:auto 100%}
+.mascot .sprite,.friend .sprite{width:100%;height:100%;background-repeat:no-repeat;position:relative;will-change:transform}
 .mascot.idle .face{animation:bob 2.6s ease-in-out infinite}
 .mascot.correct .face,.mascot.complete .face,.mascot.reward .face{animation:hop .7s cubic-bezier(.3,1.6,.5,1) 2}
 .mascot.wrong .face{animation:tilt 1s ease-in-out 1}
@@ -200,8 +200,7 @@ p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
 .study .stage .mascot{position:absolute;height:auto;aspect-ratio:1;filter:drop-shadow(0 3px 3px rgba(79,34,12,.25))}
 .study .stage .floor{position:absolute;background:rgba(69,24,55,.42);border-radius:50%;filter:blur(5px)}
 .study.plain{aspect-ratio:auto;background:none;box-shadow:none;display:flex;justify-content:center;padding:6px 0}
-.study .stage .friend{position:absolute;aspect-ratio:1;background-repeat:no-repeat;filter:drop-shadow(0 3px 2px rgba(69,24,55,.4))}
-.mascot .sprite{position:relative}
+.study .stage .friend{position:absolute;aspect-ratio:1;filter:drop-shadow(0 3px 2px rgba(69,24,55,.4))}
 .mascot .crown{position:absolute;line-height:0;transform-origin:50% 90%;pointer-events:none}
 .mascot .crown svg{width:100%;height:auto;display:block}
 /*
