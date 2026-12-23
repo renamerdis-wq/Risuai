@@ -1,0 +1,1682 @@
+[
+  {
+    "id": "r-a1-01",
+    "domain": "reading",
+    "level": "A1",
+    "q": "My name is Tom. I am ten years old. I have a dog.",
+    "prompt": "톰이 기르는 동물은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "고양이"
+      },
+      {
+        "id": "b",
+        "text": "개"
+      },
+      {
+        "id": "c",
+        "text": "새"
+      },
+      {
+        "id": "d",
+        "text": "물고기"
+      }
+    ],
+    "answer": "b",
+    "explain": "'I have a dog'라고 했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-a1-02",
+    "domain": "reading",
+    "level": "A1",
+    "q": "“What time is the class?” “It is at nine.”",
+    "prompt": "수업은 몇 시에 있나?",
+    "options": [
+      {
+        "id": "a",
+        "text": "8시"
+      },
+      {
+        "id": "b",
+        "text": "10시"
+      },
+      {
+        "id": "c",
+        "text": "7시"
+      },
+      {
+        "id": "d",
+        "text": "9시"
+      }
+    ],
+    "answer": "d",
+    "explain": "'It is at nine'이라고 답했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-a1-03",
+    "domain": "reading",
+    "level": "A1",
+    "q": "Mina goes to school by bus. Her brother walks to school.",
+    "prompt": "미나는 학교에 어떻게 가나?",
+    "options": [
+      {
+        "id": "a",
+        "text": "버스를 타고"
+      },
+      {
+        "id": "b",
+        "text": "걸어서"
+      },
+      {
+        "id": "c",
+        "text": "자전거를 타고"
+      },
+      {
+        "id": "d",
+        "text": "지하철을 타고"
+      }
+    ],
+    "answer": "a",
+    "explain": "미나는 'by bus', 걸어가는 사람은 남자 형제다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-a1-04",
+    "domain": "reading",
+    "level": "A1",
+    "q": "“Where is my bag?” “It is under the table.”",
+    "prompt": "가방은 어디에 있나?",
+    "options": [
+      {
+        "id": "a",
+        "text": "탁자 위"
+      },
+      {
+        "id": "b",
+        "text": "의자 옆"
+      },
+      {
+        "id": "c",
+        "text": "탁자 아래"
+      },
+      {
+        "id": "d",
+        "text": "문 뒤"
+      }
+    ],
+    "answer": "c",
+    "explain": "under the table은 '탁자 아래'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-a1-05",
+    "domain": "reading",
+    "level": "A1",
+    "q": "The shop is open from Monday to Friday. It is closed on weekends.",
+    "prompt": "가게가 문을 닫는 때는?",
+    "options": [
+      {
+        "id": "a",
+        "text": "월요일"
+      },
+      {
+        "id": "b",
+        "text": "금요일"
+      },
+      {
+        "id": "c",
+        "text": "주말"
+      },
+      {
+        "id": "d",
+        "text": "매일 저녁"
+      }
+    ],
+    "answer": "c",
+    "explain": "'closed on weekends'라고 했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-a1-06",
+    "domain": "reading",
+    "level": "A1",
+    "q": "“Do you like apples?” “No, but I like bananas.”",
+    "prompt": "대답한 사람이 좋아하는 과일은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "바나나"
+      },
+      {
+        "id": "b",
+        "text": "사과"
+      },
+      {
+        "id": "c",
+        "text": "포도"
+      },
+      {
+        "id": "d",
+        "text": "오렌지"
+      }
+    ],
+    "answer": "a",
+    "explain": "사과는 No, 바나나는 좋아한다고 했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-a1-07",
+    "domain": "reading",
+    "level": "A1",
+    "q": "Today is Sunday. Ben is at home. He is reading a book in his room.",
+    "prompt": "벤은 지금 무엇을 하고 있나?",
+    "options": [
+      {
+        "id": "a",
+        "text": "TV를 보고 있다"
+      },
+      {
+        "id": "b",
+        "text": "잠을 자고 있다"
+      },
+      {
+        "id": "c",
+        "text": "요리를 하고 있다"
+      },
+      {
+        "id": "d",
+        "text": "책을 읽고 있다"
+      }
+    ],
+    "answer": "d",
+    "explain": "'He is reading a book'이라고 했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-a1-08",
+    "domain": "reading",
+    "level": "A1",
+    "q": "“How much is this pen?” “It is two dollars.”",
+    "prompt": "펜의 가격은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "3달러"
+      },
+      {
+        "id": "b",
+        "text": "2달러"
+      },
+      {
+        "id": "c",
+        "text": "5달러"
+      },
+      {
+        "id": "d",
+        "text": "10달러"
+      }
+    ],
+    "answer": "b",
+    "explain": "'two dollars'라고 답했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-a1-09",
+    "domain": "reading",
+    "level": "A1",
+    "q": "Anna has two sisters and one brother. Her brother is a student.",
+    "prompt": "안나의 여자 형제는 몇 명인가?",
+    "options": [
+      {
+        "id": "a",
+        "text": "2명"
+      },
+      {
+        "id": "b",
+        "text": "1명"
+      },
+      {
+        "id": "c",
+        "text": "3명"
+      },
+      {
+        "id": "d",
+        "text": "없다"
+      }
+    ],
+    "answer": "a",
+    "explain": "'two sisters'라고 했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-a1-10",
+    "domain": "reading",
+    "level": "A1",
+    "q": "“Is it cold today?” “No, it is hot and sunny.”",
+    "prompt": "오늘 날씨는?",
+    "options": [
+      {
+        "id": "a",
+        "text": "춥고 흐리다"
+      },
+      {
+        "id": "b",
+        "text": "비가 온다"
+      },
+      {
+        "id": "c",
+        "text": "눈이 온다"
+      },
+      {
+        "id": "d",
+        "text": "덥고 맑다"
+      }
+    ],
+    "answer": "d",
+    "explain": "'hot and sunny'라고 답했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-a2-01",
+    "domain": "reading",
+    "level": "A2",
+    "q": "“Meet at six?” “I finish work at six. Make it seven.” “OK, see you then.”",
+    "prompt": "최종 약속 시간은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "6시"
+      },
+      {
+        "id": "b",
+        "text": "8시"
+      },
+      {
+        "id": "c",
+        "text": "7시"
+      },
+      {
+        "id": "d",
+        "text": "5시"
+      }
+    ],
+    "answer": "c",
+    "explain": "6시 제안을 7시로 바꾸었고 상대가 동의했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-a2-02",
+    "domain": "reading",
+    "level": "A2",
+    "q": "The picnic was planned for Saturday, but it rained all day. We went on Sunday instead.",
+    "prompt": "소풍을 실제로 간 날은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "일요일"
+      },
+      {
+        "id": "b",
+        "text": "토요일"
+      },
+      {
+        "id": "c",
+        "text": "금요일"
+      },
+      {
+        "id": "d",
+        "text": "가지 않았다"
+      }
+    ],
+    "answer": "a",
+    "explain": "토요일은 비가 와서 대신(instead) 일요일에 갔다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-a2-03",
+    "domain": "reading",
+    "level": "A2",
+    "q": "“Let's take the bus.” “It's only ten minutes on foot, and the weather is nice.” “Good idea.”",
+    "prompt": "두 사람은 어떻게 갈까?",
+    "options": [
+      {
+        "id": "a",
+        "text": "버스로"
+      },
+      {
+        "id": "b",
+        "text": "택시로"
+      },
+      {
+        "id": "c",
+        "text": "지하철로"
+      },
+      {
+        "id": "d",
+        "text": "걸어서"
+      }
+    ],
+    "answer": "d",
+    "explain": "걸어서 10분이라는 말에 'Good idea'라고 동의했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-a2-04",
+    "domain": "reading",
+    "level": "A2",
+    "q": "Tom wanted the blue shirt, but the store only had it in a small size. He bought the green one.",
+    "prompt": "톰이 산 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "파란색 셔츠"
+      },
+      {
+        "id": "b",
+        "text": "초록색 셔츠"
+      },
+      {
+        "id": "c",
+        "text": "흰색 셔츠"
+      },
+      {
+        "id": "d",
+        "text": "아무것도 사지 않았다"
+      }
+    ],
+    "answer": "b",
+    "explain": "파란색은 맞는 사이즈가 없어 초록색을 샀다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-a2-05",
+    "domain": "reading",
+    "level": "A2",
+    "q": "“Can I have a coffee, please?” “Sorry, the machine is broken. We have tea and juice.” “Tea, then.”",
+    "prompt": "손님이 마시게 될 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "차"
+      },
+      {
+        "id": "b",
+        "text": "커피"
+      },
+      {
+        "id": "c",
+        "text": "주스"
+      },
+      {
+        "id": "d",
+        "text": "물"
+      }
+    ],
+    "answer": "a",
+    "explain": "커피 기계가 고장 나서 'Tea, then'이라고 했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-a2-06",
+    "domain": "reading",
+    "level": "A2",
+    "q": "Mina usually gets up at seven. Today she got up an hour earlier because she had a test.",
+    "prompt": "미나가 오늘 일어난 시각은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "7시"
+      },
+      {
+        "id": "b",
+        "text": "8시"
+      },
+      {
+        "id": "c",
+        "text": "6시"
+      },
+      {
+        "id": "d",
+        "text": "5시"
+      }
+    ],
+    "answer": "c",
+    "explain": "평소 7시보다 한 시간 일찍이므로 6시.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-a2-07",
+    "domain": "reading",
+    "level": "A2",
+    "q": "“Is the library open now?” “It closes at five on Fridays, and it's already half past five.”",
+    "prompt": "도서관의 현재 상태는?",
+    "options": [
+      {
+        "id": "a",
+        "text": "아직 열려 있다"
+      },
+      {
+        "id": "b",
+        "text": "이미 문을 닫았다"
+      },
+      {
+        "id": "c",
+        "text": "30분 뒤에 닫는다"
+      },
+      {
+        "id": "d",
+        "text": "방금 문을 열었다"
+      }
+    ],
+    "answer": "b",
+    "explain": "5시에 닫는데 지금은 5시 반이다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-a2-08",
+    "domain": "reading",
+    "level": "A2",
+    "q": "Ben's phone stopped working yesterday. He is using his mother's old phone until he buys a new one.",
+    "prompt": "벤이 지금 쓰는 전화기는?",
+    "options": [
+      {
+        "id": "a",
+        "text": "새로 산 전화기"
+      },
+      {
+        "id": "b",
+        "text": "고장 난 자기 전화기"
+      },
+      {
+        "id": "c",
+        "text": "친구의 전화기"
+      },
+      {
+        "id": "d",
+        "text": "어머니의 예전 전화기"
+      }
+    ],
+    "answer": "d",
+    "explain": "새것을 살 때까지 어머니의 옛 전화기를 쓰고 있다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-a2-09",
+    "domain": "reading",
+    "level": "A2",
+    "q": "“Two tickets for the three o'clock movie, please.” “I'm sorry, it's sold out. There are seats for the five o'clock show.” “We'll take those.”",
+    "prompt": "두 사람이 볼 영화는 몇 시 것인가?",
+    "options": [
+      {
+        "id": "a",
+        "text": "3시"
+      },
+      {
+        "id": "b",
+        "text": "2시"
+      },
+      {
+        "id": "c",
+        "text": "5시"
+      },
+      {
+        "id": "d",
+        "text": "영화를 보지 않는다"
+      }
+    ],
+    "answer": "c",
+    "explain": "3시는 매진이라 5시 표를 사기로 했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-a2-10",
+    "domain": "reading",
+    "level": "A2",
+    "q": "The train to Busan leaves at 10:15 from platform 3. Today it is twenty minutes late.",
+    "prompt": "오늘 기차가 출발하는 시각은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "10시 15분"
+      },
+      {
+        "id": "b",
+        "text": "10시 35분"
+      },
+      {
+        "id": "c",
+        "text": "10시 20분"
+      },
+      {
+        "id": "d",
+        "text": "10시 55분"
+      }
+    ],
+    "answer": "b",
+    "explain": "10시 15분에서 20분 늦어지면 10시 35분.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-b1-01",
+    "domain": "reading",
+    "level": "B1",
+    "q": "“Are you coming to the party tonight?” “I'd love to, but I have an exam first thing tomorrow, so I'd better stay in and study.”",
+    "prompt": "파티에 가지 않으려는 이유는?",
+    "options": [
+      {
+        "id": "a",
+        "text": "파티를 좋아하지 않아서"
+      },
+      {
+        "id": "b",
+        "text": "몸이 아파서"
+      },
+      {
+        "id": "c",
+        "text": "초대를 받지 못해서"
+      },
+      {
+        "id": "d",
+        "text": "내일 아침 일찍 시험이 있어서"
+      }
+    ],
+    "answer": "d",
+    "explain": "가고 싶지만 내일 첫 시간에 시험이 있어 공부하겠다고 했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-b1-02",
+    "domain": "reading",
+    "level": "B1",
+    "q": "Sara moved closer to her office last month. She was tired of spending two hours on the train every day.",
+    "prompt": "사라가 이사한 이유는?",
+    "options": [
+      {
+        "id": "a",
+        "text": "집세가 너무 비싸서"
+      },
+      {
+        "id": "b",
+        "text": "통근 시간이 너무 길어서"
+      },
+      {
+        "id": "c",
+        "text": "새 직장을 구해서"
+      },
+      {
+        "id": "d",
+        "text": "이웃이 시끄러워서"
+      }
+    ],
+    "answer": "b",
+    "explain": "매일 기차에서 두 시간을 보내는 데 지쳤다고 했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-b1-03",
+    "domain": "reading",
+    "level": "B1",
+    "q": "“Why did you bring an umbrella? It's sunny.” “The forecast says it will pour this afternoon, and I don't want to get soaked on the way home.”",
+    "prompt": "우산을 가져온 이유는?",
+    "options": [
+      {
+        "id": "a",
+        "text": "오후에 비가 많이 온다는 예보가 있어서"
+      },
+      {
+        "id": "b",
+        "text": "지금 비가 오고 있어서"
+      },
+      {
+        "id": "c",
+        "text": "햇빛을 가리려고"
+      },
+      {
+        "id": "d",
+        "text": "친구에게 돌려주려고"
+      }
+    ],
+    "answer": "a",
+    "explain": "예보에서 오후에 비가 쏟아진다(pour)고 했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-b1-04",
+    "domain": "reading",
+    "level": "B1",
+    "q": "Jin started cycling to work, not to save money but because his doctor told him to get more exercise.",
+    "prompt": "진이 자전거로 출근하기 시작한 이유는?",
+    "options": [
+      {
+        "id": "a",
+        "text": "교통비를 아끼려고"
+      },
+      {
+        "id": "b",
+        "text": "버스 노선이 없어져서"
+      },
+      {
+        "id": "c",
+        "text": "의사가 운동을 더 하라고 해서"
+      },
+      {
+        "id": "d",
+        "text": "환경을 보호하려고"
+      }
+    ],
+    "answer": "c",
+    "explain": "'not to save money but because his doctor…'라고 이유를 밝혔다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-b1-05",
+    "domain": "reading",
+    "level": "B1",
+    "q": "“Could you turn the music down a bit?” “Oh, sorry. Is it bothering you?” “I'm on a call with a client in five minutes.”",
+    "prompt": "음악 소리를 줄여 달라고 한 이유는?",
+    "options": [
+      {
+        "id": "a",
+        "text": "음악이 취향에 맞지 않아서"
+      },
+      {
+        "id": "b",
+        "text": "곧 고객과 통화해야 해서"
+      },
+      {
+        "id": "c",
+        "text": "잠을 자려고"
+      },
+      {
+        "id": "d",
+        "text": "머리가 아파서"
+      }
+    ],
+    "answer": "b",
+    "explain": "5분 뒤에 고객과 통화가 있다고 했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-b1-06",
+    "domain": "reading",
+    "level": "B1",
+    "q": "The café now closes at 3 p.m. on weekdays. The owner says too few customers come in the late afternoon to cover the cost of staying open.",
+    "prompt": "카페가 일찍 문을 닫는 이유는?",
+    "options": [
+      {
+        "id": "a",
+        "text": "일할 직원을 구하지 못해서"
+      },
+      {
+        "id": "b",
+        "text": "주인의 건강이 나빠져서"
+      },
+      {
+        "id": "c",
+        "text": "건물 공사가 있어서"
+      },
+      {
+        "id": "d",
+        "text": "늦은 오후에는 손님이 적어 비용이 안 맞아서"
+      }
+    ],
+    "answer": "d",
+    "explain": "늦은 오후 손님이 너무 적어 영업 비용을 감당할 수 없다고 했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-b1-07",
+    "domain": "reading",
+    "level": "B1",
+    "q": "“I'm thinking of taking a cooking class.” “Really? I thought you hated cooking.” “I do, but I'm moving out next month and I can't eat out every day.”",
+    "prompt": "요리 수업을 들으려는 이유는?",
+    "options": [
+      {
+        "id": "a",
+        "text": "곧 독립해서 직접 해 먹어야 해서"
+      },
+      {
+        "id": "b",
+        "text": "요리를 좋아하게 되어서"
+      },
+      {
+        "id": "c",
+        "text": "요리사가 되고 싶어서"
+      },
+      {
+        "id": "d",
+        "text": "친구가 같이 듣자고 해서"
+      }
+    ],
+    "answer": "a",
+    "explain": "다음 달에 독립하는데 매일 외식할 수는 없다고 했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-b1-08",
+    "domain": "reading",
+    "level": "B1",
+    "q": "Emma sent the email again on Monday. She had received no reply and worried that the first one had gone to the wrong address.",
+    "prompt": "엠마가 이메일을 다시 보낸 이유는?",
+    "options": [
+      {
+        "id": "a",
+        "text": "내용의 오류를 고치려고"
+      },
+      {
+        "id": "b",
+        "text": "첨부 파일을 빠뜨려서"
+      },
+      {
+        "id": "c",
+        "text": "답장이 없어 잘못 보내졌을까 걱정되어서"
+      },
+      {
+        "id": "d",
+        "text": "상대가 다시 보내 달라고 해서"
+      }
+    ],
+    "answer": "c",
+    "explain": "답이 없어서 첫 메일이 다른 주소로 갔을까 걱정했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-b1-09",
+    "domain": "reading",
+    "level": "B1",
+    "q": "“You're leaving already? The movie hasn't even started.” “I know, but my roommate just texted. He's locked out and I have the only spare key.”",
+    "prompt": "먼저 자리를 뜨는 이유는?",
+    "options": [
+      {
+        "id": "a",
+        "text": "집에 못 들어가는 룸메이트에게 열쇠를 주러"
+      },
+      {
+        "id": "b",
+        "text": "영화가 지루할 것 같아서"
+      },
+      {
+        "id": "c",
+        "text": "표를 잃어버려서"
+      },
+      {
+        "id": "d",
+        "text": "몸이 좋지 않아서"
+      }
+    ],
+    "answer": "a",
+    "explain": "룸메이트가 문이 잠겨 못 들어가는데 여벌 열쇠가 자기에게만 있다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-b1-10",
+    "domain": "reading",
+    "level": "B1",
+    "q": "The museum asks visitors not to use flash. Strong light can slowly damage the colors of old paintings.",
+    "prompt": "플래시 사용을 금지하는 이유는?",
+    "options": [
+      {
+        "id": "a",
+        "text": "다른 관람객에게 방해가 되어서"
+      },
+      {
+        "id": "b",
+        "text": "작품의 저작권을 보호하려고"
+      },
+      {
+        "id": "c",
+        "text": "오래된 그림의 색이 손상될 수 있어서"
+      },
+      {
+        "id": "d",
+        "text": "화재 위험이 있어서"
+      }
+    ],
+    "answer": "c",
+    "explain": "강한 빛이 옛 그림의 색을 서서히 손상시킨다고 했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-b2-01",
+    "domain": "reading",
+    "level": "B2",
+    "q": "“How was the food at the new restaurant?” “Well, the view was lovely.”",
+    "prompt": "대답한 사람이 음식에 대해 암시하는 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "음식은 기대에 못 미쳤다"
+      },
+      {
+        "id": "b",
+        "text": "음식이 아주 훌륭했다"
+      },
+      {
+        "id": "c",
+        "text": "전망이 실망스러웠다"
+      },
+      {
+        "id": "d",
+        "text": "음식 값이 저렴했다"
+      }
+    ],
+    "answer": "a",
+    "explain": "음식을 묻는데 전망만 칭찬한 것은 음식이 별로였다는 뜻이다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-b2-02",
+    "domain": "reading",
+    "level": "B2",
+    "q": "The report was finished on time, though anyone who reads past the first page will notice how quickly it was put together.",
+    "prompt": "글쓴이는 보고서를 어떻게 평가하나?",
+    "options": [
+      {
+        "id": "a",
+        "text": "제때 끝난 훌륭한 보고서다"
+      },
+      {
+        "id": "b",
+        "text": "첫 페이지가 가장 부실하다"
+      },
+      {
+        "id": "c",
+        "text": "급하게 만들어 완성도가 떨어진다"
+      },
+      {
+        "id": "d",
+        "text": "분량이 지나치게 많다"
+      }
+    ],
+    "answer": "c",
+    "explain": "조금만 읽어도 급히 만든 티가 난다고 했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-b2-03",
+    "domain": "reading",
+    "level": "B2",
+    "q": "“Did Mark like your idea?” “He said it was ‘interesting’ and then changed the subject.”",
+    "prompt": "마크의 반응이 뜻하는 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "큰 관심을 보였다"
+      },
+      {
+        "id": "b",
+        "text": "별로 마음에 들어 하지 않았다"
+      },
+      {
+        "id": "c",
+        "text": "이미 알고 있던 아이디어였다"
+      },
+      {
+        "id": "d",
+        "text": "그 자리에서 채택했다"
+      }
+    ],
+    "answer": "b",
+    "explain": "형식적으로 한마디 하고 화제를 돌린 것은 관심이 없다는 신호다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-b2-04",
+    "domain": "reading",
+    "level": "B2",
+    "q": "The company describes the price change as an “adjustment”. Customers, who now pay twenty percent more for the same service, may choose a different word.",
+    "prompt": "글쓴이의 태도는?",
+    "options": [
+      {
+        "id": "a",
+        "text": "가격 변경이 정당하다고 본다"
+      },
+      {
+        "id": "b",
+        "text": "고객의 불만이 지나치다고 본다"
+      },
+      {
+        "id": "c",
+        "text": "서비스가 개선되었다고 인정한다"
+      },
+      {
+        "id": "d",
+        "text": "인상을 완곡하게 포장한 회사를 비판한다"
+      }
+    ],
+    "answer": "d",
+    "explain": "같은 서비스에 20%를 더 내는 고객은 '조정'이라 부르지 않을 것이라고 비꼬았다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-b2-05",
+    "domain": "reading",
+    "level": "B2",
+    "q": "“Are you sure you want Dan to organize the trip?” “Why not?” “Remember who booked the hotel last year? The one with no hot water?”",
+    "prompt": "첫 번째 화자가 댄에 대해 암시하는 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "여행 준비의 적임자다"
+      },
+      {
+        "id": "b",
+        "text": "올해는 여행에 못 간다"
+      },
+      {
+        "id": "c",
+        "text": "작년에 좋은 호텔을 골랐다"
+      },
+      {
+        "id": "d",
+        "text": "여행 준비를 맡기기에 미덥지 않다"
+      }
+    ],
+    "answer": "d",
+    "explain": "작년에 댄이 온수도 안 나오는 호텔을 예약했음을 상기시켰다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-b2-06",
+    "domain": "reading",
+    "level": "B2",
+    "q": "Lisa accepted the job offer, but when friends congratulated her she only smiled and said the salary was good.",
+    "prompt": "리사의 속마음으로 가장 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "새 일이 무척 기대된다"
+      },
+      {
+        "id": "b",
+        "text": "급여 말고는 그 일이 썩 기쁘지 않다"
+      },
+      {
+        "id": "c",
+        "text": "급여가 불만스럽다"
+      },
+      {
+        "id": "d",
+        "text": "제안을 거절할 생각이다"
+      }
+    ],
+    "answer": "b",
+    "explain": "축하에 급여 이야기만 한 것은 다른 점은 내키지 않는다는 암시다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-b2-07",
+    "domain": "reading",
+    "level": "B2",
+    "q": "“I can lend you my notes if you want.” “Thanks, but I've seen your handwriting.”",
+    "prompt": "두 번째 화자가 사양하는 이유로 암시된 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "이미 자기 필기가 있어서"
+      },
+      {
+        "id": "b",
+        "text": "그 수업을 듣지 않아서"
+      },
+      {
+        "id": "c",
+        "text": "상대의 글씨를 알아보기 어려워서"
+      },
+      {
+        "id": "d",
+        "text": "빌리기가 미안해서"
+      }
+    ],
+    "answer": "c",
+    "explain": "'네 글씨를 본 적이 있다'는 말은 읽기 어렵다는 뜻이다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-b2-08",
+    "domain": "reading",
+    "level": "B2",
+    "q": "The city promised the bridge would open in spring. It is now November, and the only thing that has been completed is a new sign announcing the delay.",
+    "prompt": "글쓴이의 어조는?",
+    "options": [
+      {
+        "id": "a",
+        "text": "공사 지연을 비꼬며 못마땅해한다"
+      },
+      {
+        "id": "b",
+        "text": "공사 진척에 만족한다"
+      },
+      {
+        "id": "c",
+        "text": "새 표지판을 칭찬한다"
+      },
+      {
+        "id": "d",
+        "text": "곧 개통되리라 확신한다"
+      }
+    ],
+    "answer": "a",
+    "explain": "완성된 것은 지연 안내 표지판뿐이라는 말로 비꼬고 있다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-b2-09",
+    "domain": "reading",
+    "level": "B2",
+    "q": "“Shall we ask Julia to join the project?” “She's talented, no question. Whether she can meet a deadline is another matter.”",
+    "prompt": "줄리아에 대한 두 번째 화자의 생각은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "능력이 부족하다"
+      },
+      {
+        "id": "b",
+        "text": "능력은 있지만 기한을 지킬지 의심스럽다"
+      },
+      {
+        "id": "c",
+        "text": "반드시 합류시켜야 한다"
+      },
+      {
+        "id": "d",
+        "text": "일을 빨리 끝내는 사람이다"
+      }
+    ],
+    "answer": "b",
+    "explain": "재능은 인정하지만 마감 준수는 '별개의 문제'라고 했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-b2-10",
+    "domain": "reading",
+    "level": "B2",
+    "q": "Sales rose slightly last quarter. However, the increase came almost entirely from one large order that is unlikely to be repeated.",
+    "prompt": "이 글이 암시하는 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "매출이 앞으로도 계속 오를 것이다"
+      },
+      {
+        "id": "b",
+        "text": "대량 주문이 분기마다 들어온다"
+      },
+      {
+        "id": "c",
+        "text": "지난 분기 매출이 줄었다"
+      },
+      {
+        "id": "d",
+        "text": "매출 증가가 이어지기 어렵다"
+      }
+    ],
+    "answer": "d",
+    "explain": "증가분이 반복되기 어려운 일회성 대량 주문에서 나왔다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-c1-01",
+    "domain": "reading",
+    "level": "C1",
+    "q": "The minister called the results “encouraging”, a word that has, in recent years, tended to precede announcements of further cuts.",
+    "prompt": "글쓴이가 암시하는 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "결과가 실제로 고무적이다"
+      },
+      {
+        "id": "b",
+        "text": "삭감은 이제 끝났다"
+      },
+      {
+        "id": "c",
+        "text": "긍정적인 말 뒤에 추가 삭감이 따를 것 같다"
+      },
+      {
+        "id": "d",
+        "text": "장관의 솔직함을 높이 산다"
+      }
+    ],
+    "answer": "c",
+    "explain": "그 단어가 최근 추가 삭감 발표 앞에 쓰이곤 했다고 꼬집었다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-c1-02",
+    "domain": "reading",
+    "level": "C1",
+    "q": "“So you'd recommend the course?” “I wouldn't go so far as to say that. Let's just say I don't regret taking it.”",
+    "prompt": "그 강좌에 대한 화자의 입장은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "적극적으로 추천한다"
+      },
+      {
+        "id": "b",
+        "text": "수강한 것을 후회한다"
+      },
+      {
+        "id": "c",
+        "text": "아직 수강하지 않았다"
+      },
+      {
+        "id": "d",
+        "text": "추천할 정도는 아니지만 나쁘지는 않았다"
+      }
+    ],
+    "answer": "d",
+    "explain": "추천까지는 아니라면서 후회는 없다고 한 미지근한 긍정이다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-c1-03",
+    "domain": "reading",
+    "level": "C1",
+    "q": "It would be premature to conclude that the drug is ineffective; the trial was small, and the dosage arguably too low to show any benefit.",
+    "prompt": "글쓴이의 입장은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "약이 효과 없음이 입증되었다"
+      },
+      {
+        "id": "b",
+        "text": "효과가 없다고 단정하기에는 이르다"
+      },
+      {
+        "id": "c",
+        "text": "약의 효과가 입증되었다"
+      },
+      {
+        "id": "d",
+        "text": "시험 설계에 문제가 없었다"
+      }
+    ],
+    "answer": "b",
+    "explain": "시험 규모가 작고 용량이 낮았으므로 결론이 시기상조(premature)라고 했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-c1-04",
+    "domain": "reading",
+    "level": "C1",
+    "q": "“Your presentation was certainly thorough.” “Is that a polite way of saying it was too long?” “I didn't say that. Though you might think about what could go on a handout.”",
+    "prompt": "첫 번째 화자의 속뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "발표가 길었으니 일부는 줄이는 게 좋겠다"
+      },
+      {
+        "id": "b",
+        "text": "발표가 흠잡을 데 없었다"
+      },
+      {
+        "id": "c",
+        "text": "발표가 너무 짧았다"
+      },
+      {
+        "id": "d",
+        "text": "유인물이 너무 많았다"
+      }
+    ],
+    "answer": "a",
+    "explain": "부인하면서도 일부를 유인물로 돌리라고 한 것은 길었다는 완곡한 지적이다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-c1-05",
+    "domain": "reading",
+    "level": "C1",
+    "q": "The author thanks his critics for their “tireless attention” to his work, noting that some have evidently read it more carefully than others.",
+    "prompt": "저자의 태도는?",
+    "options": [
+      {
+        "id": "a",
+        "text": "모든 비평가에게 진심으로 감사한다"
+      },
+      {
+        "id": "b",
+        "text": "자신의 오류를 인정한다"
+      },
+      {
+        "id": "c",
+        "text": "비평에 전혀 관심이 없다"
+      },
+      {
+        "id": "d",
+        "text": "일부 비평가가 제대로 읽지 않았다고 은근히 꼬집는다"
+      }
+    ],
+    "answer": "d",
+    "explain": "'누구는 더 꼼꼼히 읽었다'는 말은 대충 읽은 비평가를 겨냥한 반어다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-c1-06",
+    "domain": "reading",
+    "level": "C1",
+    "q": "While the new policy has not been without its successes, one might reasonably ask whether these justify the considerable sums spent achieving them.",
+    "prompt": "새 정책에 대한 글쓴이의 입장은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "성과는 일부 인정하나 비용만큼의 가치인지 의문이다"
+      },
+      {
+        "id": "b",
+        "text": "완전히 실패한 정책이다"
+      },
+      {
+        "id": "c",
+        "text": "들인 비용이 충분히 정당하다"
+      },
+      {
+        "id": "d",
+        "text": "예산을 더 투입해야 한다"
+      }
+    ],
+    "answer": "a",
+    "explain": "성과가 없지는 않다고 하면서 막대한 비용을 정당화하는지 묻고 있다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-c1-07",
+    "domain": "reading",
+    "level": "C1",
+    "q": "“How did the interview go?” “Put it this way: they thanked me for my time before I'd finished answering the second question.”",
+    "prompt": "면접에 대해 화자가 암시하는 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "아주 잘 진행되었다"
+      },
+      {
+        "id": "b",
+        "text": "면접관이 친절해서 만족스럽다"
+      },
+      {
+        "id": "c",
+        "text": "일찍 끊겨서 잘되지 않았다"
+      },
+      {
+        "id": "d",
+        "text": "질문이 너무 많았다"
+      }
+    ],
+    "answer": "c",
+    "explain": "두 번째 질문 답을 끝내기도 전에 마무리 인사를 받았다는 것은 결과가 나쁘다는 뜻이다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-c1-08",
+    "domain": "reading",
+    "level": "C1",
+    "q": "The study is frequently cited as proof that the method works. What it actually shows is rather more modest: a small improvement, in one age group, over six weeks.",
+    "prompt": "글쓴이의 주장은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "방법의 효과가 확실히 입증되었다"
+      },
+      {
+        "id": "b",
+        "text": "연구 결과가 실제보다 부풀려져 인용된다"
+      },
+      {
+        "id": "c",
+        "text": "연구 결과가 조작되었다"
+      },
+      {
+        "id": "d",
+        "text": "그 방법은 해롭다"
+      }
+    ],
+    "answer": "b",
+    "explain": "실제 결과는 한 연령대의 6주간 소폭 개선에 그친다고 했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-c1-09",
+    "domain": "reading",
+    "level": "C1",
+    "q": "“I hear the board loved your proposal.” “‘Loved’ may be overstating it. They didn't reject it outright, which, for this board, counts as enthusiasm.”",
+    "prompt": "화자가 전하는 이사회의 반응은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "열렬히 환영했다"
+      },
+      {
+        "id": "b",
+        "text": "단호하게 거절했다"
+      },
+      {
+        "id": "c",
+        "text": "아직 검토하지 않았다"
+      },
+      {
+        "id": "d",
+        "text": "열광은 아니지만 이 이사회치고는 좋은 반응이다"
+      }
+    ],
+    "answer": "d",
+    "explain": "곧바로 거절하지 않은 것만으로도 이 이사회로서는 호의적이라는 말이다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-c1-10",
+    "domain": "reading",
+    "level": "C1",
+    "q": "Supporters insist the stadium will pay for itself within a decade. Similar promises, it should be said, accompanied the last three stadiums, none of which has yet done so.",
+    "prompt": "글쓴이의 태도는?",
+    "options": [
+      {
+        "id": "a",
+        "text": "지지자들의 주장에 회의적이다"
+      },
+      {
+        "id": "b",
+        "text": "경기장 건설을 지지한다"
+      },
+      {
+        "id": "c",
+        "text": "앞선 경기장들이 성공했다고 본다"
+      },
+      {
+        "id": "d",
+        "text": "십 년이면 충분하다고 본다"
+      }
+    ],
+    "answer": "a",
+    "explain": "같은 약속을 한 이전 경기장 세 곳 모두 비용을 회수하지 못했다고 지적했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-c2-01",
+    "domain": "reading",
+    "level": "C2",
+    "q": "To say that the committee's deliberations were unhurried would be to credit them with a sense of direction they did not conspicuously possess.",
+    "prompt": "위원회 논의에 대한 글쓴이의 평가는?",
+    "options": [
+      {
+        "id": "a",
+        "text": "신중하고 체계적이었다"
+      },
+      {
+        "id": "b",
+        "text": "느렸을 뿐 아니라 방향조차 없었다"
+      },
+      {
+        "id": "c",
+        "text": "서둘러 결론을 냈다"
+      },
+      {
+        "id": "d",
+        "text": "방향은 분명했지만 느렸다"
+      }
+    ],
+    "answer": "b",
+    "explain": "'느긋했다'는 표현조차 있지도 않은 방향성을 인정해 주는 셈이라고 했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-c2-02",
+    "domain": "reading",
+    "level": "C2",
+    "q": "“Was the merger a success?” “Well, nobody has been asked to write a case study about it, and I doubt that's modesty on the company's part.”",
+    "prompt": "화자가 암시하는 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "내세울 만한 성공이 아니었다"
+      },
+      {
+        "id": "b",
+        "text": "회사가 겸손해서 알리지 않는다"
+      },
+      {
+        "id": "c",
+        "text": "곧 사례 연구가 나올 것이다"
+      },
+      {
+        "id": "d",
+        "text": "크게 성공한 합병이었다"
+      }
+    ],
+    "answer": "a",
+    "explain": "사례 연구가 없는 까닭이 겸손 때문은 아닐 것이라는 말은 자랑할 성과가 없다는 뜻이다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-c2-03",
+    "domain": "reading",
+    "level": "C2",
+    "q": "His prose has been praised for its restraint, though one occasionally suspects that what passes for restraint is simply the absence of anything to restrain.",
+    "prompt": "글쓴이가 암시하는 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "절제미가 참으로 뛰어나다"
+      },
+      {
+        "id": "b",
+        "text": "문장이 과장되고 장황하다"
+      },
+      {
+        "id": "c",
+        "text": "절제라기보다 담긴 것이 애초에 없는 것일 수 있다"
+      },
+      {
+        "id": "d",
+        "text": "평단의 혹평이 부당하다"
+      }
+    ],
+    "answer": "c",
+    "explain": "절제로 통하는 것이 실은 절제할 대상 자체가 없는 것이라고 의심한다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-c2-04",
+    "domain": "reading",
+    "level": "C2",
+    "q": "The memoir is candid about everyone but its author, whose own conduct is recounted with a delicacy he extends to no one else.",
+    "prompt": "글쓴이가 지적하는 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "모든 사람을 똑같이 솔직하게 다룬다"
+      },
+      {
+        "id": "b",
+        "text": "자신에게 가장 가혹하다"
+      },
+      {
+        "id": "c",
+        "text": "타인의 사생활을 세심하게 배려한다"
+      },
+      {
+        "id": "d",
+        "text": "남에게는 솔직하면서 자신에게만 관대하다"
+      }
+    ],
+    "answer": "d",
+    "explain": "저자 자신의 행동만 남에게는 베풀지 않는 조심스러움으로 서술했다고 했다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-c2-05",
+    "domain": "reading",
+    "level": "C2",
+    "q": "“Did the director take the criticism well?” “He listened with great courtesy, thanked everyone warmly, and has since changed precisely nothing.”",
+    "prompt": "감독의 태도에 대해 암시된 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "겉으로만 받아들이고 실제로는 무시했다"
+      },
+      {
+        "id": "b",
+        "text": "겸허히 받아들여 작품을 고쳤다"
+      },
+      {
+        "id": "c",
+        "text": "화를 내며 반박했다"
+      },
+      {
+        "id": "d",
+        "text": "비판을 듣기를 거부했다"
+      }
+    ],
+    "answer": "a",
+    "explain": "정중히 듣고 감사했지만 그 뒤로 아무것도 바꾸지 않았다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-c2-06",
+    "domain": "reading",
+    "level": "C2",
+    "q": "It is not that the evidence contradicts the theory; rather, the theory has been stated so accommodatingly that it is hard to imagine evidence that could.",
+    "prompt": "글쓴이의 비판 요지는?",
+    "options": [
+      {
+        "id": "a",
+        "text": "증거가 이론과 모순된다"
+      },
+      {
+        "id": "b",
+        "text": "이론이 너무 느슨해 반증할 수가 없다"
+      },
+      {
+        "id": "c",
+        "text": "증거가 이론을 강하게 뒷받침한다"
+      },
+      {
+        "id": "d",
+        "text": "증거가 너무 적어 판단할 수 없다"
+      }
+    ],
+    "answer": "b",
+    "explain": "어떤 증거도 모순될 수 없을 만큼 이론이 두루뭉술하게 진술되었다는 비판이다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-c2-07",
+    "domain": "reading",
+    "level": "C2",
+    "q": "The renovation has left the old library brighter, quieter and considerably more efficient, and regular visitors could be forgiven for wondering where exactly the library went.",
+    "prompt": "이 글이 암시하는 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "보수 공사가 전적으로 성공했다"
+      },
+      {
+        "id": "b",
+        "text": "도서관이 다른 곳으로 이전했다"
+      },
+      {
+        "id": "c",
+        "text": "공사가 아직 끝나지 않았다"
+      },
+      {
+        "id": "d",
+        "text": "나아졌지만 본래의 정취가 사라졌다"
+      }
+    ],
+    "answer": "d",
+    "explain": "단골들이 '도서관이 어디 갔나' 할 만하다는 말은 옛 모습을 잃었다는 뜻이다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-c2-08",
+    "domain": "reading",
+    "level": "C2",
+    "q": "“I gather Professor Hall described my thesis as ambitious.” “She did. I'd wait to hear the rest of the sentence before celebrating.”",
+    "prompt": "두 번째 화자가 암시하는 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "교수가 논문을 극찬했다"
+      },
+      {
+        "id": "b",
+        "text": "교수가 논문을 읽지 않았다"
+      },
+      {
+        "id": "c",
+        "text": "그 말 뒤에 비판이 이어졌을 수 있다"
+      },
+      {
+        "id": "d",
+        "text": "교수가 그런 말을 한 적이 없다"
+      }
+    ],
+    "answer": "c",
+    "explain": "문장의 나머지를 듣고 기뻐하라는 것은 칭찬만은 아니었다는 암시다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-c2-09",
+    "domain": "reading",
+    "level": "C2",
+    "q": "The firm's commitment to transparency is such that its annual report now runs to four hundred pages, in which the one figure investors actually want is, with some effort, discoverable.",
+    "prompt": "글쓴이가 암시하는 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "투명성의 모범 사례다"
+      },
+      {
+        "id": "b",
+        "text": "핵심 수치가 아예 빠져 있다"
+      },
+      {
+        "id": "c",
+        "text": "분량만 늘었을 뿐 핵심 정보는 찾기 어렵다"
+      },
+      {
+        "id": "d",
+        "text": "보고서가 지나치게 짧다"
+      }
+    ],
+    "answer": "c",
+    "explain": "투자자가 원하는 수치를 400쪽 속에서 애써야 찾을 수 있다는 반어다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "r-c2-10",
+    "domain": "reading",
+    "level": "C2",
+    "q": "Few would dispute that the reforms were well intentioned. That this is the most generous thing their defenders now find to say is perhaps its own verdict.",
+    "prompt": "이 글이 암시하는 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "개혁이 성공적이었다"
+      },
+      {
+        "id": "b",
+        "text": "좋은 의도 말고는 내세울 성과가 없다"
+      },
+      {
+        "id": "c",
+        "text": "개혁의 의도가 불순했다"
+      },
+      {
+        "id": "d",
+        "text": "옹호자들이 개혁에 등을 돌렸다"
+      }
+    ],
+    "answer": "b",
+    "explain": "옹호자조차 '의도는 좋았다'는 말밖에 못 한다는 것 자체가 평결이라고 했다.",
+    "review": "reviewed"
+  }
+]

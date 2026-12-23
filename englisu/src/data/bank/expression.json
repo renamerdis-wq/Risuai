@@ -1,0 +1,2018 @@
+[
+  {
+    "id": "e-a1-01",
+    "domain": "expression",
+    "level": "A1",
+    "q": "I **get up** at seven every morning.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "일어난다"
+      },
+      {
+        "id": "b",
+        "text": "잠든다"
+      },
+      {
+        "id": "c",
+        "text": "출발한다"
+      },
+      {
+        "id": "d",
+        "text": "아침을 먹는다"
+      }
+    ],
+    "answer": "a",
+    "explain": "get up은 '(잠자리에서) 일어나다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-a1-02",
+    "domain": "expression",
+    "level": "A1",
+    "q": "**Look at** this picture, please.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~을 그리다"
+      },
+      {
+        "id": "b",
+        "text": "~을 보다"
+      },
+      {
+        "id": "c",
+        "text": "~을 치우다"
+      },
+      {
+        "id": "d",
+        "text": "~을 사다"
+      }
+    ],
+    "answer": "b",
+    "explain": "look at은 '~을 (바라)보다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-a1-03",
+    "domain": "expression",
+    "level": "A1",
+    "q": "Mina has **a lot of** friends at school.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "몇 명의"
+      },
+      {
+        "id": "b",
+        "text": "새로운"
+      },
+      {
+        "id": "c",
+        "text": "많은"
+      },
+      {
+        "id": "d",
+        "text": "좋은"
+      }
+    ],
+    "answer": "c",
+    "explain": "a lot of는 '많은'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-a1-04",
+    "domain": "expression",
+    "level": "A1",
+    "q": "Please **turn on** the light.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "끄다"
+      },
+      {
+        "id": "b",
+        "text": "바꾸다"
+      },
+      {
+        "id": "c",
+        "text": "닦다"
+      },
+      {
+        "id": "d",
+        "text": "켜다"
+      }
+    ],
+    "answer": "d",
+    "explain": "turn on은 '(전등·기계를) 켜다'. 반대는 turn off.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-a1-05",
+    "domain": "expression",
+    "level": "A1",
+    "q": "You can **sit down** here.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "앉다"
+      },
+      {
+        "id": "b",
+        "text": "기다리다"
+      },
+      {
+        "id": "c",
+        "text": "서다"
+      },
+      {
+        "id": "d",
+        "text": "쉬다"
+      }
+    ],
+    "answer": "a",
+    "explain": "sit down은 '앉다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-a1-06",
+    "domain": "expression",
+    "level": "A1",
+    "q": "Dad will **come back** at six.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "출발하다"
+      },
+      {
+        "id": "b",
+        "text": "돌아오다"
+      },
+      {
+        "id": "c",
+        "text": "전화하다"
+      },
+      {
+        "id": "d",
+        "text": "일어나다"
+      }
+    ],
+    "answer": "b",
+    "explain": "come back은 '돌아오다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-a1-07",
+    "domain": "expression",
+    "level": "A1",
+    "q": "Tom **put on** his coat by the door.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "벗었다"
+      },
+      {
+        "id": "b",
+        "text": "걸어 두었다"
+      },
+      {
+        "id": "c",
+        "text": "입었다"
+      },
+      {
+        "id": "d",
+        "text": "찾았다"
+      }
+    ],
+    "answer": "c",
+    "explain": "put on은 '(옷을) 입다'. 여기서는 과거형.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-a1-08",
+    "domain": "expression",
+    "level": "A1",
+    "q": "I **go to bed** at ten.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "집에 온다"
+      },
+      {
+        "id": "b",
+        "text": "숙제를 끝낸다"
+      },
+      {
+        "id": "c",
+        "text": "저녁을 먹는다"
+      },
+      {
+        "id": "d",
+        "text": "잠자리에 든다"
+      }
+    ],
+    "answer": "d",
+    "explain": "go to bed는 '잠자리에 들다, 자러 가다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-a1-09",
+    "domain": "expression",
+    "level": "A1",
+    "q": "We **listen to** music after dinner.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~을 듣는다"
+      },
+      {
+        "id": "b",
+        "text": "~을 연주한다"
+      },
+      {
+        "id": "c",
+        "text": "~을 만든다"
+      },
+      {
+        "id": "d",
+        "text": "~을 끈다"
+      }
+    ],
+    "answer": "a",
+    "explain": "listen to는 '~을 듣다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-a1-10",
+    "domain": "expression",
+    "level": "A1",
+    "q": "**Hurry up**! The bus is here.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "조심해"
+      },
+      {
+        "id": "b",
+        "text": "서둘러"
+      },
+      {
+        "id": "c",
+        "text": "기다려"
+      },
+      {
+        "id": "d",
+        "text": "일어나"
+      }
+    ],
+    "answer": "b",
+    "explain": "hurry up은 '서두르다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-a1-11",
+    "domain": "expression",
+    "level": "A1",
+    "q": "I **wait for** my sister after school.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~를 찾는다"
+      },
+      {
+        "id": "b",
+        "text": "~를 돕는다"
+      },
+      {
+        "id": "c",
+        "text": "~를 기다린다"
+      },
+      {
+        "id": "d",
+        "text": "~와 논다"
+      }
+    ],
+    "answer": "c",
+    "explain": "wait for는 '~를 기다리다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-a1-12",
+    "domain": "expression",
+    "level": "A1",
+    "q": "Please **take off** your shoes here.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "신다"
+      },
+      {
+        "id": "b",
+        "text": "닦다"
+      },
+      {
+        "id": "c",
+        "text": "내려놓다"
+      },
+      {
+        "id": "d",
+        "text": "벗다"
+      }
+    ],
+    "answer": "d",
+    "explain": "take off는 '(옷·신발을) 벗다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-a2-01",
+    "domain": "expression",
+    "level": "A2",
+    "q": "I am **looking for** my keys.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~을 챙기고 있다"
+      },
+      {
+        "id": "b",
+        "text": "~을 찾고 있다"
+      },
+      {
+        "id": "c",
+        "text": "~을 숨기고 있다"
+      },
+      {
+        "id": "d",
+        "text": "~을 복사하고 있다"
+      }
+    ],
+    "answer": "b",
+    "explain": "look for는 '~을 찾다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-a2-02",
+    "domain": "expression",
+    "level": "A2",
+    "q": "The puzzle was hard, but Tom did not **give up**.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "화내다"
+      },
+      {
+        "id": "b",
+        "text": "도움을 청하다"
+      },
+      {
+        "id": "c",
+        "text": "포기하다"
+      },
+      {
+        "id": "d",
+        "text": "실수하다"
+      }
+    ],
+    "answer": "c",
+    "explain": "give up은 '포기하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-a2-03",
+    "domain": "expression",
+    "level": "A2",
+    "q": "Mina **is good at** drawing animals.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~을 좋아한다"
+      },
+      {
+        "id": "b",
+        "text": "~을 배우고 있다"
+      },
+      {
+        "id": "c",
+        "text": "~에 관심이 있다"
+      },
+      {
+        "id": "d",
+        "text": "~을 잘한다"
+      }
+    ],
+    "answer": "d",
+    "explain": "be good at은 '~을 잘하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-a2-04",
+    "domain": "expression",
+    "level": "A2",
+    "q": "I want to **find out** when the store opens.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "알아내다"
+      },
+      {
+        "id": "b",
+        "text": "잊어버리다"
+      },
+      {
+        "id": "c",
+        "text": "결정하다"
+      },
+      {
+        "id": "d",
+        "text": "알려 주다"
+      }
+    ],
+    "answer": "a",
+    "explain": "find out은 '(정보를) 알아내다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-a2-05",
+    "domain": "expression",
+    "level": "A2",
+    "q": "My mom will **pick me up** at the station.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "나를 배웅하다"
+      },
+      {
+        "id": "b",
+        "text": "나를 데리러 오다"
+      },
+      {
+        "id": "c",
+        "text": "나를 내려 주다"
+      },
+      {
+        "id": "d",
+        "text": "나에게 전화하다"
+      }
+    ],
+    "answer": "b",
+    "explain": "pick ~ up은 '~를 (차로) 데리러 오다/가다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-a2-06",
+    "domain": "expression",
+    "level": "A2",
+    "q": "She **takes care of** her little brother on weekends.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~와 놀러 나간다"
+      },
+      {
+        "id": "b",
+        "text": "~를 가르친다"
+      },
+      {
+        "id": "c",
+        "text": "~를 돌본다"
+      },
+      {
+        "id": "d",
+        "text": "~와 다툰다"
+      }
+    ],
+    "answer": "c",
+    "explain": "take care of는 '~를 돌보다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-a2-07",
+    "domain": "expression",
+    "level": "A2",
+    "q": "Can I **try on** this jacket?",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "교환하다"
+      },
+      {
+        "id": "b",
+        "text": "사다"
+      },
+      {
+        "id": "c",
+        "text": "빌리다"
+      },
+      {
+        "id": "d",
+        "text": "입어 보다"
+      }
+    ],
+    "answer": "d",
+    "explain": "try on은 '(옷을) 입어 보다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-a2-08",
+    "domain": "expression",
+    "level": "A2",
+    "q": "He **grew up** in a small town by the sea.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "자랐다"
+      },
+      {
+        "id": "b",
+        "text": "태어났다"
+      },
+      {
+        "id": "c",
+        "text": "일했다"
+      },
+      {
+        "id": "d",
+        "text": "머물렀다"
+      }
+    ],
+    "answer": "a",
+    "explain": "grow up은 '자라다, 성장하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-a2-09",
+    "domain": "expression",
+    "level": "A2",
+    "q": "We **get off** the bus at the next stop.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~을 갈아탄다"
+      },
+      {
+        "id": "b",
+        "text": "~에서 내린다"
+      },
+      {
+        "id": "c",
+        "text": "~에 탄다"
+      },
+      {
+        "id": "d",
+        "text": "~을 기다린다"
+      }
+    ],
+    "answer": "b",
+    "explain": "get off는 '(버스·기차에서) 내리다'. 반대는 get on.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-a2-10",
+    "domain": "expression",
+    "level": "A2",
+    "q": "Don't **throw away** those boxes.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "열다"
+      },
+      {
+        "id": "b",
+        "text": "옮기다"
+      },
+      {
+        "id": "c",
+        "text": "버리다"
+      },
+      {
+        "id": "d",
+        "text": "쌓다"
+      }
+    ],
+    "answer": "c",
+    "explain": "throw away는 '버리다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-a2-11",
+    "domain": "expression",
+    "level": "A2",
+    "q": "I usually go to school **on foot**.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "혼자서"
+      },
+      {
+        "id": "b",
+        "text": "일찍"
+      },
+      {
+        "id": "c",
+        "text": "버스로"
+      },
+      {
+        "id": "d",
+        "text": "걸어서"
+      }
+    ],
+    "answer": "d",
+    "explain": "on foot은 '걸어서'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-a2-12",
+    "domain": "expression",
+    "level": "A2",
+    "q": "My sister **is afraid of** big dogs.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~을 무서워한다"
+      },
+      {
+        "id": "b",
+        "text": "~을 싫어한다"
+      },
+      {
+        "id": "c",
+        "text": "~을 키우고 싶어 한다"
+      },
+      {
+        "id": "d",
+        "text": "~에 익숙하다"
+      }
+    ],
+    "answer": "a",
+    "explain": "be afraid of는 '~을 무서워하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-b1-01",
+    "domain": "expression",
+    "level": "B1",
+    "q": "We **ran out of** milk this morning.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~을 쏟았다"
+      },
+      {
+        "id": "b",
+        "text": "~을 사 왔다"
+      },
+      {
+        "id": "c",
+        "text": "~이 다 떨어졌다"
+      },
+      {
+        "id": "d",
+        "text": "~이 상했다"
+      }
+    ],
+    "answer": "c",
+    "explain": "run out of는 '~을 다 써서 떨어지다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-b1-02",
+    "domain": "expression",
+    "level": "B1",
+    "q": "Because of the rain, they decided to **put off** the picnic.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "취소하다"
+      },
+      {
+        "id": "b",
+        "text": "서둘러 끝내다"
+      },
+      {
+        "id": "c",
+        "text": "장소를 옮기다"
+      },
+      {
+        "id": "d",
+        "text": "미루다"
+      }
+    ],
+    "answer": "d",
+    "explain": "put off는 '미루다, 연기하다'. 취소는 call off.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-b1-03",
+    "domain": "expression",
+    "level": "B1",
+    "q": "Mina **gets along with** everyone in her class.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~와 사이좋게 지낸다"
+      },
+      {
+        "id": "b",
+        "text": "~를 다 알고 있다"
+      },
+      {
+        "id": "c",
+        "text": "~보다 뛰어나다"
+      },
+      {
+        "id": "d",
+        "text": "~와 함께 다닌다"
+      }
+    ],
+    "answer": "a",
+    "explain": "get along with는 '~와 사이좋게 지내다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-b1-04",
+    "domain": "expression",
+    "level": "B1",
+    "q": "I'm **looking forward to** the school festival.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~을 준비하고 있다"
+      },
+      {
+        "id": "b",
+        "text": "~을 기대하고 있다"
+      },
+      {
+        "id": "c",
+        "text": "~을 걱정하고 있다"
+      },
+      {
+        "id": "d",
+        "text": "~을 기억하고 있다"
+      }
+    ],
+    "answer": "b",
+    "explain": "look forward to는 '~을 기대하다, 고대하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-b1-05",
+    "domain": "expression",
+    "level": "B1",
+    "q": "Tom **turned down** the job offer.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "받아들였다"
+      },
+      {
+        "id": "b",
+        "text": "오래 고민했다"
+      },
+      {
+        "id": "c",
+        "text": "거절했다"
+      },
+      {
+        "id": "d",
+        "text": "놓쳤다"
+      }
+    ],
+    "answer": "c",
+    "explain": "turn down은 '(제안을) 거절하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-b1-06",
+    "domain": "expression",
+    "level": "B1",
+    "q": "Our car **broke down** on the way to the airport.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "속도를 줄였다"
+      },
+      {
+        "id": "b",
+        "text": "길을 잃었다"
+      },
+      {
+        "id": "c",
+        "text": "기름이 떨어졌다"
+      },
+      {
+        "id": "d",
+        "text": "고장 났다"
+      }
+    ],
+    "answer": "d",
+    "explain": "break down은 '(차·기계가) 고장 나다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-b1-07",
+    "domain": "expression",
+    "level": "B1",
+    "q": "She finally **made up her mind** about the trip.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "마음을 정했다"
+      },
+      {
+        "id": "b",
+        "text": "생각을 바꿨다"
+      },
+      {
+        "id": "c",
+        "text": "불평을 늘어놓았다"
+      },
+      {
+        "id": "d",
+        "text": "까맣게 잊어버렸다"
+      }
+    ],
+    "answer": "a",
+    "explain": "make up one's mind는 '결심하다, 마음을 정하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-b1-08",
+    "domain": "expression",
+    "level": "B1",
+    "q": "We still **keep in touch** after graduation.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "서로 그리워한다"
+      },
+      {
+        "id": "b",
+        "text": "연락하고 지낸다"
+      },
+      {
+        "id": "c",
+        "text": "같은 동네에 산다"
+      },
+      {
+        "id": "d",
+        "text": "함께 일한다"
+      }
+    ],
+    "answer": "b",
+    "explain": "keep in touch는 '연락하고 지내다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-b1-09",
+    "domain": "expression",
+    "level": "B1",
+    "q": "I think he broke the cup **on purpose**.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "실수로"
+      },
+      {
+        "id": "b",
+        "text": "화가 나서"
+      },
+      {
+        "id": "c",
+        "text": "일부러"
+      },
+      {
+        "id": "d",
+        "text": "몰래"
+      }
+    ],
+    "answer": "c",
+    "explain": "on purpose는 '일부러, 고의로'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-b1-10",
+    "domain": "expression",
+    "level": "B1",
+    "q": "Over fifty students **took part in** the contest.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~을 구경했다"
+      },
+      {
+        "id": "b",
+        "text": "~을 준비했다"
+      },
+      {
+        "id": "c",
+        "text": "~에서 상을 받았다"
+      },
+      {
+        "id": "d",
+        "text": "~에 참가했다"
+      }
+    ],
+    "answer": "d",
+    "explain": "take part in은 '~에 참가하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-b1-11",
+    "domain": "expression",
+    "level": "B1",
+    "q": "I can't **figure out** how this machine works.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "알아내다"
+      },
+      {
+        "id": "b",
+        "text": "설명하다"
+      },
+      {
+        "id": "c",
+        "text": "기억하다"
+      },
+      {
+        "id": "d",
+        "text": "믿다"
+      }
+    ],
+    "answer": "a",
+    "explain": "figure out은 '(생각해서) 알아내다, 이해하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-b1-12",
+    "domain": "expression",
+    "level": "B1",
+    "q": "We waited an hour, but Jake never **showed up**.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "연락했다"
+      },
+      {
+        "id": "b",
+        "text": "나타났다"
+      },
+      {
+        "id": "c",
+        "text": "사과했다"
+      },
+      {
+        "id": "d",
+        "text": "돌아갔다"
+      }
+    ],
+    "answer": "b",
+    "explain": "show up은 '(약속 장소에) 나타나다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-b2-01",
+    "domain": "expression",
+    "level": "B2",
+    "q": "After hours of discussion, Mina **came up with** a new plan.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~에 반대했다"
+      },
+      {
+        "id": "b",
+        "text": "~을 받아들였다"
+      },
+      {
+        "id": "c",
+        "text": "~을 포기했다"
+      },
+      {
+        "id": "d",
+        "text": "~을 생각해 냈다"
+      }
+    ],
+    "answer": "d",
+    "explain": "come up with는 '(아이디어·계획을) 생각해 내다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-b2-02",
+    "domain": "expression",
+    "level": "B2",
+    "q": "Clean water is something we often **take for granted**.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "당연하게 여기다"
+      },
+      {
+        "id": "b",
+        "text": "소중히 아끼다"
+      },
+      {
+        "id": "c",
+        "text": "함부로 낭비하다"
+      },
+      {
+        "id": "d",
+        "text": "얻으려고 애쓰다"
+      }
+    ],
+    "answer": "a",
+    "explain": "take ~ for granted는 '~을 당연하게 여기다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-b2-03",
+    "domain": "expression",
+    "level": "B2",
+    "q": "The small bookstore was **on the verge of** closing.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~한 직후인"
+      },
+      {
+        "id": "b",
+        "text": "~하기 직전인"
+      },
+      {
+        "id": "c",
+        "text": "~하기를 거부하는"
+      },
+      {
+        "id": "d",
+        "text": "~하는 데 익숙한"
+      }
+    ],
+    "answer": "b",
+    "explain": "on the verge of는 '막 ~하려는 참인, ~하기 직전인'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-b2-04",
+    "domain": "expression",
+    "level": "B2",
+    "q": "He parked in front of the gate and thought he could **get away with** it.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~을 되풀이하다"
+      },
+      {
+        "id": "b",
+        "text": "~을 솔직히 털어놓다"
+      },
+      {
+        "id": "c",
+        "text": "~을 하고도 무사히 넘어가다"
+      },
+      {
+        "id": "d",
+        "text": "~을 남에게 떠넘기다"
+      }
+    ],
+    "answer": "c",
+    "explain": "get away with는 '(잘못을 하고도) 벌을 받지 않고 넘어가다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-b2-05",
+    "domain": "expression",
+    "level": "B2",
+    "q": "The sequel did not **live up to** our expectations.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~을 뛰어넘다"
+      },
+      {
+        "id": "b",
+        "text": "~을 낮추다"
+      },
+      {
+        "id": "c",
+        "text": "~을 고려하다"
+      },
+      {
+        "id": "d",
+        "text": "~에 부응하다"
+      }
+    ],
+    "answer": "d",
+    "explain": "live up to는 '(기대에) 부응하다, 미치다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-b2-06",
+    "domain": "expression",
+    "level": "B2",
+    "q": "The doctor **ruled out** a serious illness.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~의 가능성을 배제했다"
+      },
+      {
+        "id": "b",
+        "text": "~을 의심했다"
+      },
+      {
+        "id": "c",
+        "text": "~을 발견했다"
+      },
+      {
+        "id": "d",
+        "text": "~을 치료했다"
+      }
+    ],
+    "answer": "a",
+    "explain": "rule out은 '(가능성을) 배제하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-b2-07",
+    "domain": "expression",
+    "level": "B2",
+    "q": "Buying good tools saves money **in the long run**.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "처음부터"
+      },
+      {
+        "id": "b",
+        "text": "장기적으로 보면"
+      },
+      {
+        "id": "c",
+        "text": "대부분의 경우"
+      },
+      {
+        "id": "d",
+        "text": "당분간은"
+      }
+    ],
+    "answer": "b",
+    "explain": "in the long run은 '장기적으로 보면, 결국에는'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-b2-08",
+    "domain": "expression",
+    "level": "B2",
+    "q": "With so little practice, mistakes **are bound to** happen.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "좀처럼 ~하지 않는다"
+      },
+      {
+        "id": "b",
+        "text": "더 이상 ~하지 않는다"
+      },
+      {
+        "id": "c",
+        "text": "반드시 ~하게 되어 있다"
+      },
+      {
+        "id": "d",
+        "text": "~해서는 안 된다"
+      }
+    ],
+    "answer": "c",
+    "explain": "be bound to는 '반드시 ~하게 되어 있다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-b2-09",
+    "domain": "expression",
+    "level": "B2",
+    "q": "Nobody wanted to **bring up** the budget at dinner.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "줄이다"
+      },
+      {
+        "id": "b",
+        "text": "승인하다"
+      },
+      {
+        "id": "c",
+        "text": "계산하다"
+      },
+      {
+        "id": "d",
+        "text": "(화제로) 꺼내다"
+      }
+    ],
+    "answer": "d",
+    "explain": "bring up은 '(화제를) 꺼내다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-b2-10",
+    "domain": "expression",
+    "level": "B2",
+    "q": "Our plans for a summer trip **fell through** at the last minute.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "무산되었다"
+      },
+      {
+        "id": "b",
+        "text": "확정되었다"
+      },
+      {
+        "id": "c",
+        "text": "바뀌었다"
+      },
+      {
+        "id": "d",
+        "text": "알려졌다"
+      }
+    ],
+    "answer": "a",
+    "explain": "fall through는 '(계획이) 무산되다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-b2-11",
+    "domain": "expression",
+    "level": "B2",
+    "q": "With rising rents, many families struggle to **make ends meet**.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "이사할 집을 구하다"
+      },
+      {
+        "id": "b",
+        "text": "수입 안에서 겨우 생계를 꾸리다"
+      },
+      {
+        "id": "c",
+        "text": "밀린 빚을 갚다"
+      },
+      {
+        "id": "d",
+        "text": "약속을 지키다"
+      }
+    ],
+    "answer": "b",
+    "explain": "make ends meet은 '수입과 지출을 맞추다, 겨우 먹고살다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-b2-12",
+    "domain": "expression",
+    "level": "B2",
+    "q": "My cousin visits us **once in a blue moon**.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "예고 없이"
+      },
+      {
+        "id": "b",
+        "text": "밤늦게"
+      },
+      {
+        "id": "c",
+        "text": "아주 드물게"
+      },
+      {
+        "id": "d",
+        "text": "명절마다"
+      }
+    ],
+    "answer": "c",
+    "explain": "once in a blue moon은 '아주 드물게'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-c1-01",
+    "domain": "expression",
+    "level": "C1",
+    "q": "Stop **beating around the bush** and tell me what happened.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "말을 지어내다"
+      },
+      {
+        "id": "b",
+        "text": "요점을 피해 빙빙 돌려 말하다"
+      },
+      {
+        "id": "c",
+        "text": "같은 말을 되풀이하다"
+      },
+      {
+        "id": "d",
+        "text": "남 탓을 하다"
+      }
+    ],
+    "answer": "b",
+    "explain": "beat around the bush는 '요점을 피해 돌려 말하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-c1-02",
+    "domain": "expression",
+    "level": "C1",
+    "q": "Small shops **bore the brunt of** the road closure.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~의 덕을 가장 많이 보았다"
+      },
+      {
+        "id": "b",
+        "text": "~에 가장 강하게 반대했다"
+      },
+      {
+        "id": "c",
+        "text": "~의 타격을 가장 크게 받았다"
+      },
+      {
+        "id": "d",
+        "text": "~을 가장 먼저 알아차렸다"
+      }
+    ],
+    "answer": "c",
+    "explain": "bear the brunt of는 '~의 타격을 가장 크게 받다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-c1-03",
+    "domain": "expression",
+    "level": "C1",
+    "q": "The finished hotel was **a far cry from** the photos online.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~와 거의 똑같은"
+      },
+      {
+        "id": "b",
+        "text": "~을 본떠 만든"
+      },
+      {
+        "id": "c",
+        "text": "~보다 조금 작은"
+      },
+      {
+        "id": "d",
+        "text": "~와는 거리가 먼"
+      }
+    ],
+    "answer": "d",
+    "explain": "a far cry from은 '~와는 거리가 먼, 전혀 다른'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-c1-04",
+    "domain": "expression",
+    "level": "C1",
+    "q": "The builder **cut corners** to finish before winter.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "절차를 건너뛰며 대충 했다"
+      },
+      {
+        "id": "b",
+        "text": "밤낮없이 일했다"
+      },
+      {
+        "id": "c",
+        "text": "인력을 늘렸다"
+      },
+      {
+        "id": "d",
+        "text": "설계를 바꿨다"
+      }
+    ],
+    "answer": "a",
+    "explain": "cut corners는 '(시간·비용을 아끼려고) 절차를 생략하고 대충 하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-c1-05",
+    "domain": "expression",
+    "level": "C1",
+    "q": "The two sides reached a deal **at the eleventh hour**.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "예상보다 일찍"
+      },
+      {
+        "id": "b",
+        "text": "막판에 가서야"
+      },
+      {
+        "id": "c",
+        "text": "오랜 협상 끝에"
+      },
+      {
+        "id": "d",
+        "text": "비공개로"
+      }
+    ],
+    "answer": "b",
+    "explain": "at the eleventh hour는 '마지막 순간에, 막판에'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-c1-06",
+    "domain": "expression",
+    "level": "C1",
+    "q": "Online reviews should be **taken with a grain of salt**.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "꼼꼼히 읽다"
+      },
+      {
+        "id": "b",
+        "text": "서로 비교하다"
+      },
+      {
+        "id": "c",
+        "text": "곧이곧대로 믿지 않고 걸러 듣다"
+      },
+      {
+        "id": "d",
+        "text": "아예 무시하다"
+      }
+    ],
+    "answer": "c",
+    "explain": "take ~ with a grain of salt는 '~을 곧이곧대로 믿지 않다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-c1-07",
+    "domain": "expression",
+    "level": "C1",
+    "q": "I'm not sure about Sunday yet; let's **play it by ear**.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "미리 꼼꼼히 계획하다"
+      },
+      {
+        "id": "b",
+        "text": "다른 사람 의견을 따르다"
+      },
+      {
+        "id": "c",
+        "text": "집에서 조용히 쉬다"
+      },
+      {
+        "id": "d",
+        "text": "상황을 봐 가며 정하다"
+      }
+    ],
+    "answer": "d",
+    "explain": "play it by ear는 '미리 정하지 않고 상황에 따라 대처하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-c1-08",
+    "domain": "expression",
+    "level": "C1",
+    "q": "The manager **turned a blind eye to** the late arrivals.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~을 못 본 척했다"
+      },
+      {
+        "id": "b",
+        "text": "~을 엄하게 꾸짖었다"
+      },
+      {
+        "id": "c",
+        "text": "~을 꼼꼼히 기록했다"
+      },
+      {
+        "id": "d",
+        "text": "~을 미처 알아채지 못했다"
+      }
+    ],
+    "answer": "a",
+    "explain": "turn a blind eye to는 '~을 (알면서도) 못 본 척하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-c1-09",
+    "domain": "expression",
+    "level": "C1",
+    "q": "On this issue the mayor keeps **sitting on the fence**.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "반대 입장을 고수하다"
+      },
+      {
+        "id": "b",
+        "text": "어느 편도 들지 않고 관망하다"
+      },
+      {
+        "id": "c",
+        "text": "책임을 떠넘기다"
+      },
+      {
+        "id": "d",
+        "text": "말을 자주 바꾸다"
+      }
+    ],
+    "answer": "b",
+    "explain": "sit on the fence는 '어느 쪽도 택하지 않고 관망하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-c1-10",
+    "domain": "expression",
+    "level": "C1",
+    "q": "The company only **pays lip service to** recycling.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~에 큰돈을 들인다"
+      },
+      {
+        "id": "b",
+        "text": "~을 공개적으로 비판한다"
+      },
+      {
+        "id": "c",
+        "text": "~을 말로만 지지한다"
+      },
+      {
+        "id": "d",
+        "text": "~을 의무로 정해 두었다"
+      }
+    ],
+    "answer": "c",
+    "explain": "pay lip service to는 '~을 말로만 지지하다(실천은 하지 않다)'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-c1-11",
+    "domain": "expression",
+    "level": "C1",
+    "q": "New safety rules were introduced **in the wake of** the flood.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~에 대비하여"
+      },
+      {
+        "id": "b",
+        "text": "~에도 불구하고"
+      },
+      {
+        "id": "c",
+        "text": "~이 한창일 때"
+      },
+      {
+        "id": "d",
+        "text": "~의 여파로"
+      }
+    ],
+    "answer": "d",
+    "explain": "in the wake of는 '~에 뒤이어, ~의 여파로'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-c1-12",
+    "domain": "expression",
+    "level": "C1",
+    "q": "I'll **go out on a limb** and say this team will win the league.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "위험을 무릅쓰다"
+      },
+      {
+        "id": "b",
+        "text": "한발 물러서다"
+      },
+      {
+        "id": "c",
+        "text": "말을 아끼다"
+      },
+      {
+        "id": "d",
+        "text": "남의 의견에 기대다"
+      }
+    ],
+    "answer": "a",
+    "explain": "go out on a limb는 '(틀릴) 위험을 무릅쓰고 과감히 나서다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-c2-01",
+    "domain": "expression",
+    "level": "C2",
+    "q": "His long list of excuses **cut no ice with** the committee.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~를 화나게 했다"
+      },
+      {
+        "id": "b",
+        "text": "~를 지루하게 했다"
+      },
+      {
+        "id": "c",
+        "text": "~에게 전혀 먹히지 않았다"
+      },
+      {
+        "id": "d",
+        "text": "~의 동정을 샀다"
+      }
+    ],
+    "answer": "c",
+    "explain": "cut no ice with는 '~에게 아무 효과가 없다, 먹히지 않다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-c2-02",
+    "domain": "expression",
+    "level": "C2",
+    "q": "In the end, the strict editor was **hoist by his own petard**.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "남의 잘못을 대신 책임지다"
+      },
+      {
+        "id": "b",
+        "text": "동료들에게 외면당하다"
+      },
+      {
+        "id": "c",
+        "text": "뒤늦게 공로를 인정받다"
+      },
+      {
+        "id": "d",
+        "text": "제 꾀에 제가 넘어가다"
+      }
+    ],
+    "answer": "d",
+    "explain": "be hoist by one's own petard는 '자기가 놓은 덫에 자기가 걸리다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-c2-03",
+    "domain": "expression",
+    "level": "C2",
+    "q": "The board **gave short shrift to** her proposal.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~을 건성으로 대하고 일축했다"
+      },
+      {
+        "id": "b",
+        "text": "~을 오래 검토했다"
+      },
+      {
+        "id": "c",
+        "text": "~을 조건부로 받아들였다"
+      },
+      {
+        "id": "d",
+        "text": "~을 다음 회의로 넘겼다"
+      }
+    ],
+    "answer": "a",
+    "explain": "give short shrift to는 '~을 제대로 살피지 않고 매몰차게 일축하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-c2-04",
+    "domain": "expression",
+    "level": "C2",
+    "q": "Calling the novel \"competent\" was **damning with faint praise**.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "과장해서 띄워 주기"
+      },
+      {
+        "id": "b",
+        "text": "칭찬하는 척하며 깎아내리기"
+      },
+      {
+        "id": "c",
+        "text": "대놓고 혹평하기"
+      },
+      {
+        "id": "d",
+        "text": "평가를 피하기"
+      }
+    ],
+    "answer": "b",
+    "explain": "damn with faint praise는 '미지근한 칭찬으로 사실상 깎아내리다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-c2-05",
+    "domain": "expression",
+    "level": "C2",
+    "q": "The two departments have been **at loggerheads** over the budget for months.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "긴밀히 협력하는"
+      },
+      {
+        "id": "b",
+        "text": "결정을 미루는"
+      },
+      {
+        "id": "c",
+        "text": "팽팽히 맞서 다투는"
+      },
+      {
+        "id": "d",
+        "text": "서로 눈치만 보는"
+      }
+    ],
+    "answer": "c",
+    "explain": "at loggerheads는 '(의견이 맞서) 심하게 대립하는'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-c2-06",
+    "domain": "expression",
+    "level": "C2",
+    "q": "Residents fear the small parking fee is **the thin end of the wedge**.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "불공정한 부담"
+      },
+      {
+        "id": "b",
+        "text": "일시적인 조치"
+      },
+      {
+        "id": "c",
+        "text": "쓸데없는 절차"
+      },
+      {
+        "id": "d",
+        "text": "더 큰 변화로 이어질 작은 시작"
+      }
+    ],
+    "answer": "d",
+    "explain": "the thin end of the wedge는 '장차 큰 (나쁜) 변화로 번질 작은 발단'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-c2-07",
+    "domain": "expression",
+    "level": "C2",
+    "q": "Adding more decoration to that cake would be **gilding the lily**.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "이미 충분한 것에 쓸데없이 덧보태기"
+      },
+      {
+        "id": "b",
+        "text": "부족한 점을 감추기"
+      },
+      {
+        "id": "c",
+        "text": "남의 솜씨를 흉내 내기"
+      },
+      {
+        "id": "d",
+        "text": "마지막 손질로 완성하기"
+      }
+    ],
+    "answer": "a",
+    "explain": "gild the lily는 '이미 좋은 것에 불필요하게 덧칠하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-c2-08",
+    "domain": "expression",
+    "level": "C2",
+    "q": "I **hold no brief for** the old system, but it did work.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~에 대해 아는 바가 없다"
+      },
+      {
+        "id": "b",
+        "text": "~을 옹호할 생각은 없다"
+      },
+      {
+        "id": "c",
+        "text": "~을 그리워하지 않는다"
+      },
+      {
+        "id": "d",
+        "text": "~을 책임질 입장이 아니다"
+      }
+    ],
+    "answer": "b",
+    "explain": "hold no brief for는 '~을 옹호·지지하지 않다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-c2-09",
+    "domain": "expression",
+    "level": "C2",
+    "q": "By opening a week early, the café **stole a march on** its rivals.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~의 방식을 베꼈다"
+      },
+      {
+        "id": "b",
+        "text": "~의 불만을 샀다"
+      },
+      {
+        "id": "c",
+        "text": "~보다 한발 앞서 유리한 자리를 차지했다"
+      },
+      {
+        "id": "d",
+        "text": "~와 정면으로 맞섰다"
+      }
+    ],
+    "answer": "c",
+    "explain": "steal a march on은 '~을 (몰래) 앞질러 유리한 위치를 차지하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-c2-10",
+    "domain": "expression",
+    "level": "C2",
+    "q": "Tom **made heavy weather of** a simple form.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "~을 대충 처리했다"
+      },
+      {
+        "id": "b",
+        "text": "~을 남에게 맡겼다"
+      },
+      {
+        "id": "c",
+        "text": "~을 순식간에 끝냈다"
+      },
+      {
+        "id": "d",
+        "text": "~을 필요 이상으로 어렵게 했다"
+      }
+    ],
+    "answer": "d",
+    "explain": "make heavy weather of는 '쉬운 일을 필요 이상으로 어렵게 하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-c2-11",
+    "domain": "expression",
+    "level": "C2",
+    "q": "For a chef, cooking at a friend's wedding is **a busman's holiday**.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "평소 하던 일을 하며 보내는 휴일"
+      },
+      {
+        "id": "b",
+        "text": "오랜만에 얻은 꿀 같은 휴식"
+      },
+      {
+        "id": "c",
+        "text": "보수가 넉넉한 부업"
+      },
+      {
+        "id": "d",
+        "text": "거절하기 어려운 부탁"
+      }
+    ],
+    "answer": "a",
+    "explain": "a busman's holiday는 '평소 일과 같은 일을 하며 보내는 휴가'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "e-c2-12",
+    "domain": "expression",
+    "level": "C2",
+    "q": "After a month by the sea, Grandpa was **in fine fettle**.",
+    "prompt": "굵게 표시한 표현의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "몹시 지루해하는"
+      },
+      {
+        "id": "b",
+        "text": "건강하고 기운이 넘치는"
+      },
+      {
+        "id": "c",
+        "text": "집을 그리워하는"
+      },
+      {
+        "id": "d",
+        "text": "햇볕에 그을린"
+      }
+    ],
+    "answer": "b",
+    "explain": "in fine fettle은 '몸과 마음의 상태가 아주 좋은'.",
+    "review": "reviewed"
+  }
+]

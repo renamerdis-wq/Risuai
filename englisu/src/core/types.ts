@@ -1,0 +1,226 @@
+/** 잉글리수 데이터 모델. 리수와 무관한 순수 타입만 둔다. */
+
+export const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
+export type Cefr = (typeof LEVELS)[number];
+
+export const DOMAINS = ['vocab', 'grammar', 'expression', 'reading'] as const;
+export type Domain = (typeof DOMAINS)[number];
+
+export const DOMAIN_LABEL: Record<Domain, string> = {
+  vocab: '어휘',
+  grammar: '문법',
+  expression: '표현',
+  reading: '독해',
+};
+
+/** YYYY-MM-DD (기기 현지 날짜) */
+export type LocalDate = string;
+
+export type KoSource = 'existing' | 'ai' | 'user';
+/** confirmed: 대응 확인됨 · unconfirmed: 연결 확인 필요(출제 보류) · none: 번역 없음 */
+export type LinkState = 'confirmed' | 'unconfirmed' | 'none';
+
+export interface Sentence {
+  id: string;
+  /** 사용자가 고른 영어 원문 사본. 한글 책갈피는 빈 문자열. */
+  en: string;
+  ko?: string;
+  koSource?: KoSource;
+  link: LinkState;
+  /** 작품 별칭 */
+  work: string;
+  savedAt: string;
+  sample?: boolean;
+}
+
+export interface ChoiceSpec {
+  /** 문장 안에서 가릴 범위 */
+  start: number;
+  end: number;
+  /** 정답 포함, 저장 순서는 의미 없음(출제 때 섞는다) */
+  options: string[];
+  correct: string;
+}
+
+export interface SrsState {
+  /** 간격 단계 색인 (config.intervals). -1 = 아직 첫 학습 전 */
+  stage: number;
+  due?: LocalDate;
+  learnedOn?: LocalDate;
+  /** 단계가 마지막으로 바뀐 날. 같은 날 반복 정답으로 여러 단계 오르지 않게 한다. */
+  lastGradedOn?: LocalDate;
+}
+
+export interface Card {
+  id: string;
+  sentenceId: string;
+  /** 원문 속 정답 범위 */
+  start: number;
+  end: number;
+  answer: string;
+  meaningKo: string;
+  hintKo?: string;
+  usageKo?: string;
+  register?: string;
+  choice?: ChoiceSpec;
+  /** 의미상 가능하다고 확인된 다른 답(원문 복원 성공과 따로 기록) */
+  alternates?: string[];
+  source: 'manual' | 'ai' | 'sample';
+  analysisVersion?: string;
+  /** AI가 추정한 난도. 출제 배분 참고용이며 실력 측정에는 쓰지 않는다. */
+  estLevel?: Cefr;
+  active: boolean;
+  /** 이미 아는 표현 → 자동 출제 중단 */
+  known: boolean;
+  createdAt: string;
+  srs: SrsState;
+}
+
+export type FirstResult = 'correct' | 'wrong' | 'revealed' | 'skipped' | 'alternate';
+
+export interface ReviewLog {
+  cardId: string;
+  at: string;
+  date: LocalDate;
+  mode: 'choice' | 'recall';
+  first: FirstResult;
+  hint: boolean;
+  /** 기록 뒤의 단계와 다음 복습일 */
+  stage: number;
+  nextDue?: LocalDate;
+  /** 새 카드 첫 학습인지 */
+  fresh: boolean;
+}
+
+export interface BankOption {
+  id: string;
+  text: string;
+}
+export interface BankItem {
+  id: string;
+  domain: Domain;
+  level: Cefr;
+  q: string;
+  prompt: string;
+  options: BankOption[];
+  answer: string;
+  explain: string;
+  review: 'reviewed' | 'draft';
+}
+
+export type ResponseKind = 'correct' | 'wrong' | 'unknown';
+
+export interface DiagResponse {
+  itemId: string;
+  domain: Domain;
+  /** 실제 출제한 난도 */
+  level: Cefr;
+  kind: ResponseKind;
+  at: string;
+}
+
+export interface DiagSession {
+  bankVersion: string;
+  startedAt: string;
+  responses: DiagResponse[];
+  /** 지금 화면에 낸 문항(응답 전). 닫았다 열어도 같은 문항으로 이어간다. */
+  pending?: { itemId: string; domain: Domain; level: Cefr; order: string[] };
+  done: boolean;
+  /** 문항 부족으로 결과를 보류한 영역 */
+  held: Domain[];
+}
+
+export interface CheckResponse {
+  itemId: string;
+  level: Cefr;
+  /** 1 · 0.5 · 0 */
+  score: number;
+  at: string;
+}
+
+export interface DomainLevel {
+  /** 앱이 측정한 추천 난도 */
+  measured?: Cefr;
+  provisional: boolean;
+  basis?: { kind: 'diagnostic' | 'checkup'; count: number };
+  /** 사용자가 고정한 난도 */
+  manual?: Cefr;
+  /** 현재 추천 난도에서 모으는 점검 묶음 */
+  batch: CheckResponse[];
+  /** 이번 평가 이력에서 이미 본 문항 */
+  usedItemIds: string[];
+  history: { at: string; kind: 'diagnostic' | 'checkup' | 'manual' | 'unpin'; from?: Cefr; to?: Cefr; note?: string }[];
+}
+
+export type LevelState = Record<Domain, DomainLevel>;
+
+export interface StatRecord {
+  date: LocalDate;
+  familiar: number;
+  learning: number;
+  unmeasured: number;
+  total: number;
+}
+
+export interface StatBaseline {
+  id: string;
+  work: string;
+  name: string;
+  createdAt: string;
+  ruleVersion: string;
+  /** 단어별 등장 횟수. 통계용 원문은 따로 보관하지 않는다. */
+  counts: Record<string, number>;
+  excluded: string[];
+  sentenceIds: string[];
+  records: StatRecord[];
+}
+
+export type StorageChoice = 'temp' | 'device' | 'save';
+
+export interface Settings {
+  dailyNew: number;
+  /** 분석 방식: off = 외부 분석 안 함 */
+  provider: 'off' | 'risu';
+  /** 사용자가 직접 확인해 적은 제공자·모델 이름. 비어 있으면 전송을 막는다. */
+  providerLabel: string;
+  /** 전송용 사본에서 가릴 이름 */
+  maskNames: string[];
+  sideBySide: boolean;
+  theme: 'auto' | 'light' | 'dark';
+  onboarded: boolean;
+  savedNoticeShown: boolean;
+  defaultWork: string;
+  /** 번역 플러그인이 쓰는 태그 이름 */
+  transTags: string[];
+}
+
+export interface AnalysisCacheEntry {
+  key: string;
+  at: string;
+  /** 검증을 통과한 후보만 보관 */
+  result: unknown;
+}
+
+export interface SessionState {
+  date: LocalDate;
+  queue: string[];
+  done: string[];
+  retry: string[];
+  skipped: string[];
+  kind: 'review' | 'new' | 'mixed';
+}
+
+export interface AppData {
+  formatVersion: number;
+  sentences: Sentence[];
+  cards: Card[];
+  reviews: ReviewLog[];
+  level: LevelState;
+  diag?: DiagSession;
+  /** 완료한 진단 응답 이력(해설 보기용) */
+  diagHistory: DiagResponse[];
+  baselines: StatBaseline[];
+  settings: Settings;
+  cache: AnalysisCacheEntry[];
+  session?: SessionState;
+}

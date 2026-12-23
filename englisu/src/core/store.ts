@@ -1,0 +1,478 @@
+import { CONFIG } from './config';
+import { localDate, type Clock, systemClock } from './dates';
+import { emptyDomainLevel, emptyLevelState } from './level';
+import { cardKind, type CardKind } from './cards';
+import { dueCards, learnedToday, newCards } from './srs';
+import { DOMAINS, type AppData, type Card, type Sentence, type SessionState, type Settings, type StorageChoice } from './types';
+import { normalizeAnswer } from './text';
+
+/** 저장소 어댑터. 리수 저장소든 메모리든 같은 모양으로 갈아 끼운다. */
+export interface KV {
+  get(key: string): Promise<string | null>;
+  set(key: string, value: string): Promise<void>;
+  remove(key: string): Promise<void>;
+}
+
+export class MemoryKV implements KV {
+  map = new Map<string, string>();
+  /** 테스트용: 저장 공간 부족 재현 */
+  failWrites = false;
+  async get(key: string) {
+    return this.map.has(key) ? this.map.get(key)! : null;
+  }
+  async set(key: string, value: string) {
+    if (this.failWrites) throw new Error('QuotaExceededError');
+    this.map.set(key, value);
+  }
+  async remove(key: string) {
+    this.map.delete(key);
+  }
+}
+
+export const PREFIX = 'englisu:v1:';
+export const WHERE_KEY = 'englisu:where';
+const PARTS = ['core', 'reviews', 'level', 'settings', 'cache'] as const;
+export type Part = (typeof PARTS)[number];
+
+export function defaultSettings(): Settings {
+  return {
+    dailyNew: CONFIG.daily.defaultNew,
+    provider: 'off',
+    providerLabel: '',
+    maskNames: [],
+    sideBySide: false,
+    theme: 'auto',
+    onboarded: false,
+    savedNoticeShown: false,
+    defaultWork: '',
+    transTags: ['GigaTrans'],
+  };
+}
+
+export function emptyData(): AppData {
+  return {
+    formatVersion: CONFIG.formatVersion,
+    sentences: [],
+    cards: [],
+    reviews: [],
+    level: emptyLevelState(),
+    diagHistory: [],
+    baselines: [],
+    settings: defaultSettings(),
+    cache: [],
+  };
+}
+
+function pack(data: AppData, part: Part): string {
+  switch (part) {
+    case 'core':
+      return JSON.stringify({ formatVersion: data.formatVersion, sentences: data.sentences, cards: data.cards, baselines: data.baselines });
+    case 'reviews':
+      return JSON.stringify(data.reviews);
+    case 'level':
+      return JSON.stringify({ level: data.level, diag: data.diag, diagHistory: data.diagHistory });
+    case 'settings':
+      return JSON.stringify({ settings: data.settings, session: data.session });
+    case 'cache':
+      return JSON.stringify(data.cache.slice(-200));
+  }
+}
+
+function unpack(data: AppData, part: Part, raw: string | null): void {
+  if (!raw) return;
+  const v = JSON.parse(raw);
+  switch (part) {
+    case 'core':
+      data.sentences = v.sentences || [];
+      data.cards = v.cards || [];
+      data.baselines = v.baselines || [];
+      break;
+    case 'reviews':
+      data.reviews = Array.isArray(v) ? v : [];
+      break;
+    case 'level':
+      data.level = normalizeLevel(v.level);
+      data.diag = v.diag;
+      data.diagHistory = v.diagHistory || [];
+      break;
+    case 'settings':
+      data.settings = { ...defaultSettings(), ...(v.settings || {}) };
+      data.session = v.session;
+      break;
+    case 'cache':
+      data.cache = Array.isArray(v) ? v : [];
+      break;
+  }
+}
+
+function normalizeLevel(raw: any): AppData['level'] {
+  const out = emptyLevelState();
+  if (raw && typeof raw === 'object') for (const d of DOMAINS) if (raw[d]) out[d] = { ...emptyDomainLevel(), ...raw[d] };
+  return out;
+}
+
+export interface StoreAdapters {
+  /** 이 기기에만 남는 저장소 */
+  device: KV;
+  /** 세이브 파일과 함께 저장되어 기기 사이에 동기화될 수 있는 저장소 */
+  save: KV;
+}
+
+/**
+ * 앱 상태와 저장. 저장 범위를 사용자가 정하기 전에는 메모리에서만 임시로 동작한다.
+ */
+export class Store {
+  data: AppData = emptyData();
+  choice: StorageChoice = 'temp';
+  /** 마지막 저장이 실패했는지. 실패해도 화면의 선택은 유지한다. */
+  unsaved = false;
+  private temp = new MemoryKV();
+
+  constructor(private adapters: StoreAdapters, readonly clock: Clock = systemClock) {}
+
+  private kv(choice: StorageChoice = this.choice): KV {
+    return choice === 'device' ? this.adapters.device : choice === 'save' ? this.adapters.save : this.temp;
+  }
+
+  today() {
+    return localDate(this.clock());
+  }
+  now() {
+    return this.clock().toISOString();
+  }
+
+  async init(): Promise<void> {
+    let where: string | null = null;
+    try {
+      where = await this.adapters.device.get(WHERE_KEY);
+    } catch {
+      /* 기기 저장소를 못 읽으면 임시로 시작 */
+    }
+    if (where !== 'device' && where !== 'save') {
+      // 다른 기기에서 세이브 저장을 골랐다면 동기화된 자료가 있다.
+      try {
+        if (await this.adapters.save.get(PREFIX + 'settings')) where = 'save';
+      } catch {
+        /* ignore */
+      }
+    }
+    this.choice = where === 'device' || where === 'save' ? where : 'temp';
+    this.data = emptyData();
+    if (this.choice !== 'temp') {
+      for (const p of PARTS) {
+        try {
+          unpack(this.data, p, await this.kv().get(PREFIX + p));
+        } catch {
+          /* 손상된 조각은 건너뛴다 */
+        }
+      }
+    }
+  }
+
+  /** 바뀐 조각만 저장한다. 실패하면 false 를 돌려주고 메모리의 상태는 유지한다. */
+  async commit(...parts: Part[]): Promise<boolean> {
+    try {
+      for (const p of parts.length ? parts : PARTS) await this.kv().set(PREFIX + p, pack(this.data, p));
+      this.unsaved = false;
+      return true;
+    } catch {
+      this.unsaved = true;
+      return false;
+    }
+  }
+
+  /** 저장 위치를 정하고 지금까지의 임시 자료를 옮긴다. */
+  async chooseStorage(choice: StorageChoice): Promise<boolean> {
+    const prev = this.choice;
+    this.choice = choice;
+    try {
+      for (const p of PARTS) await this.kv().set(PREFIX + p, pack(this.data, p));
+      if (choice !== 'temp') await this.adapters.device.set(WHERE_KEY, choice);
+      if (prev !== 'temp' && prev !== choice) for (const p of PARTS) await this.kv(prev).remove(PREFIX + p);
+      this.unsaved = false;
+      return true;
+    } catch {
+      this.choice = prev;
+      this.unsaved = true;
+      return false;
+    }
+  }
+
+  /** 전체 삭제: 잉글리수가 만든 키만 지운다. 원본 채팅은 건드리지 않는다. */
+  async wipe(): Promise<void> {
+    for (const kv of [this.adapters.device, this.adapters.save, this.temp]) {
+      for (const p of PARTS) {
+        try {
+          await kv.remove(PREFIX + p);
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+    try {
+      await this.adapters.device.remove(WHERE_KEY);
+    } catch {
+      /* ignore */
+    }
+    this.data = emptyData();
+    this.choice = 'temp';
+    this.unsaved = false;
+  }
+
+  sentenceMap(): Map<string, Sentence> {
+    return new Map(this.data.sentences.map((s) => [s.id, s]));
+  }
+}
+
+/* ---------- 문장·카드 조작 (순수 함수) ---------- */
+
+/** 같은 작품의 같은 문장은 기존 문장으로 연결한다. */
+export function findSameSentence(data: AppData, en: string, work: string): Sentence | undefined {
+  const key = normalizeAnswer(en);
+  if (!key) return undefined;
+  return data.sentences.find((s) => s.work === work && normalizeAnswer(s.en) === key);
+}
+
+export interface DeleteImpact {
+  cards: number;
+  reviews: number;
+  baselines: number;
+}
+
+export function deleteImpact(data: AppData, sentenceIds: string[]): DeleteImpact {
+  const ids = new Set(sentenceIds);
+  const cardIds = new Set(data.cards.filter((c) => ids.has(c.sentenceId)).map((c) => c.id));
+  return {
+    cards: cardIds.size,
+    reviews: data.reviews.filter((r) => cardIds.has(r.cardId)).length,
+    baselines: data.baselines.filter((b) => b.sentenceIds.some((id) => ids.has(id))).length,
+  };
+}
+
+/** 문장을 지우면 연결된 카드·기록·통계 기준도 함께 지운다. */
+export function deleteSentences(data: AppData, sentenceIds: string[]): void {
+  const ids = new Set(sentenceIds);
+  const cardIds = new Set(data.cards.filter((c) => ids.has(c.sentenceId)).map((c) => c.id));
+  data.sentences = data.sentences.filter((s) => !ids.has(s.id));
+  data.cards = data.cards.filter((c) => !cardIds.has(c.id));
+  data.reviews = data.reviews.filter((r) => !cardIds.has(r.cardId));
+  data.baselines = data.baselines.filter((b) => !b.sentenceIds.some((id) => ids.has(id)));
+  if (data.session) data.session = pruneSession(data.session, cardIds);
+}
+
+export function deleteCard(data: AppData, cardId: string): void {
+  data.cards = data.cards.filter((c) => c.id !== cardId);
+  data.reviews = data.reviews.filter((r) => r.cardId !== cardId);
+  if (data.session) data.session = pruneSession(data.session, new Set([cardId]));
+}
+
+function pruneSession(s: SessionState, gone: Set<string>): SessionState {
+  const f = (a: string[]) => a.filter((id) => !gone.has(id));
+  return { ...s, queue: f(s.queue), done: f(s.done), retry: f(s.retry), skipped: f(s.skipped) };
+}
+
+export type SentenceStatus = 'bookmark' | 'unconfirmed' | 'unanalyzed' | 'learning' | 'known';
+
+export function sentenceStatus(s: Sentence, cards: Card[]): SentenceStatus {
+  if (!s.en) return 'bookmark';
+  if (s.link === 'unconfirmed') return 'unconfirmed';
+  const mine = cards.filter((c) => c.sentenceId === s.id);
+  if (!mine.length) return 'unanalyzed';
+  return mine.every((c) => c.known) ? 'known' : 'learning';
+}
+
+/* ---------- 오늘의 학습 ---------- */
+
+export interface TodayCounts {
+  due: number;
+  fresh: number;
+  unanalyzed: number;
+  learnedToday: number;
+  goal: number;
+  extra: number;
+}
+
+export function todayCounts(data: AppData, today: string): TodayCounts {
+  const map = new Map(data.sentences.map((s) => [s.id, s]));
+  const learned = learnedToday(data.reviews, today);
+  return {
+    due: dueCards(data.cards, map, today).length,
+    fresh: newCards(data.cards, map).length,
+    unanalyzed: data.sentences.filter((s) => sentenceStatus(s, data.cards) === 'unanalyzed').length,
+    learnedToday: learned,
+    goal: data.settings.dailyNew,
+    extra: Math.max(0, learned - data.settings.dailyNew),
+  };
+}
+
+/**
+ * 학습 묶음을 만든다. 밀린 복습부터, 이어서 새 카드.
+ * 새 카드는 하루 목표까지만 넣고, extra 를 주면 목표를 넘겨 더 넣는다.
+ */
+export function startSession(data: AppData, today: string, opt: { kind?: CardKind; extra?: number; only?: string[] } = {}): SessionState {
+  const map = new Map(data.sentences.map((s) => [s.id, s]));
+  const match = (c: Card) => !opt.kind || cardKind(c) === opt.kind;
+  if (opt.only) {
+    return { date: today, queue: opt.only.slice(), done: [], retry: [], skipped: [], kind: 'new' };
+  }
+  const due = dueCards(data.cards, map, today).filter(match);
+  const room = Math.max(0, data.settings.dailyNew - learnedToday(data.reviews, today)) + (opt.extra || 0);
+  const fresh = newCards(data.cards, map).filter(match).slice(0, room);
+  return {
+    date: today,
+    queue: [...due, ...fresh].map((c) => c.id),
+    done: [],
+    retry: [],
+    skipped: [],
+    kind: due.length && fresh.length ? 'mixed' : due.length ? 'review' : 'new',
+  };
+}
+
+/** 이어 풀 수 있는 묶음이 남아 있는지(날짜가 바뀌면 버린다) */
+export function resumableSession(data: AppData, today: string): SessionState | undefined {
+  const s = data.session;
+  if (!s || s.date !== today || s.queue.length === 0) return undefined;
+  const ids = new Set(data.cards.map((c) => c.id));
+  const queue = s.queue.filter((id) => ids.has(id));
+  return queue.length ? { ...s, queue } : undefined;
+}
+
+/* ---------- 백업 ---------- */
+
+export interface BackupFile {
+  app: 'englisu';
+  formatVersion: number;
+  exportedAt: string;
+  data: Pick<AppData, 'sentences' | 'cards' | 'reviews' | 'baselines'> & Partial<Pick<AppData, 'level' | 'diagHistory' | 'settings'>>;
+}
+
+/** 백업에는 선택한 원문이 들어간다. 인증 정보와 분석 캐시, 진행 중인 묶음은 넣지 않는다. */
+export function exportBackup(data: AppData, at: string): string {
+  const { providerLabel: _label, ...settings } = data.settings;
+  const file: BackupFile = {
+    app: 'englisu',
+    formatVersion: CONFIG.formatVersion,
+    exportedAt: at,
+    data: {
+      sentences: data.sentences,
+      cards: data.cards,
+      reviews: data.reviews,
+      baselines: data.baselines,
+      level: data.level,
+      diagHistory: data.diagHistory,
+      settings: { ...settings, providerLabel: '' },
+    },
+  };
+  return JSON.stringify(file, null, 1);
+}
+
+export interface BackupInspection {
+  ok: boolean;
+  error?: string;
+  formatVersion?: number;
+  counts?: { sentences: number; cards: number; reviews: number };
+  duplicates?: { sentences: number; cards: number };
+  hasLevel?: boolean;
+  file?: BackupFile;
+}
+
+const isStr = (v: unknown): v is string => typeof v === 'string';
+const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+
+function validSentence(s: any): boolean {
+  return s && isStr(s.id) && isStr(s.en) && isStr(s.work) && isStr(s.savedAt);
+}
+function validCard(c: any, sentences: Map<string, any>): boolean {
+  if (!c || !isStr(c.id) || !isStr(c.sentenceId) || !isNum(c.start) || !isNum(c.end) || !isStr(c.answer) || !isStr(c.meaningKo)) return false;
+  const s = sentences.get(c.sentenceId);
+  // 정답이 원문 범위와 맞지 않는 카드는 받아들이지 않는다.
+  return !!s && s.en.slice(c.start, c.end) === c.answer && !!c.srs && isNum(c.srs.stage);
+}
+
+/** 복원 전에 형식과 버전을 검사하고 중복 건수를 센다. 기존 자료는 건드리지 않는다. */
+export function inspectBackup(text: string, current: AppData): BackupInspection {
+  let file: any;
+  try {
+    file = JSON.parse(text);
+  } catch {
+    return { ok: false, error: '파일을 읽을 수 없어요. JSON 형식이 아니에요.' };
+  }
+  if (!file || file.app !== 'englisu' || !file.data || typeof file.data !== 'object') return { ok: false, error: '잉글리수 백업 파일이 아니에요.' };
+  const version = isNum(file.formatVersion) ? file.formatVersion : 0;
+  if (version > CONFIG.formatVersion) return { ok: false, error: `더 새로운 버전(${version})의 백업이에요. 플러그인을 업데이트한 뒤 복원해 주세요.` };
+  const d = file.data;
+  if (!Array.isArray(d.sentences) || !Array.isArray(d.cards)) return { ok: false, error: '백업이 손상됐어요. 문장·카드 목록이 없어요.' };
+  if (!d.sentences.every(validSentence)) return { ok: false, error: '백업이 손상됐어요. 문장 자료의 형식이 맞지 않아요.' };
+  const smap = new Map<string, any>(d.sentences.map((s: any) => [s.id, s]));
+  if (!d.cards.every((c: any) => validCard(c, smap))) return { ok: false, error: '백업이 손상됐어요. 원문과 맞지 않는 카드가 있어요.' };
+  if (d.reviews !== undefined && !Array.isArray(d.reviews)) return { ok: false, error: '백업이 손상됐어요. 복습 기록의 형식이 맞지 않아요.' };
+  // 이전 형식에는 진단·통계가 없을 수 있다. 없는 값은 만들지 않는다.
+  const clean: BackupFile = {
+    app: 'englisu',
+    formatVersion: version,
+    exportedAt: isStr(file.exportedAt) ? file.exportedAt : '',
+    data: {
+      sentences: d.sentences.map((s: any) => ({ link: s.ko ? 'confirmed' : 'none', ...s })),
+      cards: d.cards.map((c: any) => ({ active: true, known: false, source: 'manual', createdAt: '', ...c })),
+      reviews: d.reviews || [],
+      baselines: Array.isArray(d.baselines) ? d.baselines : [],
+      level: d.level ? normalizeLevel(d.level) : undefined,
+      diagHistory: Array.isArray(d.diagHistory) ? d.diagHistory : undefined,
+      settings: d.settings,
+    },
+  };
+  const curIds = new Set(current.sentences.map((s) => s.id));
+  const curCardIds = new Set(current.cards.map((c) => c.id));
+  const dupS = clean.data.sentences.filter((s) => curIds.has(s.id) || findSameSentence(current, s.en, s.work)).length;
+  const dupC = clean.data.cards.filter((c) => curCardIds.has(c.id)).length;
+  return {
+    ok: true,
+    formatVersion: version,
+    counts: { sentences: clean.data.sentences.length, cards: clean.data.cards.length, reviews: clean.data.reviews.length },
+    duplicates: { sentences: dupS, cards: dupC },
+    hasLevel: !!clean.data.level,
+    file: clean,
+  };
+}
+
+/** 검사를 통과한 백업을 합친다. 중복은 기존 자료를 남긴다. */
+export function mergeBackup(current: AppData, file: BackupFile): { sentences: number; cards: number; reviews: number } {
+  const remap = new Map<string, string>();
+  const curIds = new Set(current.sentences.map((s) => s.id));
+  let ns = 0;
+  for (const s of file.data.sentences) {
+    const same = curIds.has(s.id) ? current.sentences.find((x) => x.id === s.id) : findSameSentence(current, s.en, s.work);
+    if (same) {
+      remap.set(s.id, same.id);
+      continue;
+    }
+    current.sentences.push(s);
+    curIds.add(s.id);
+    ns++;
+  }
+  const cardIds = new Set(current.cards.map((c) => c.id));
+  const added = new Set<string>();
+  let nc = 0;
+  for (const c of file.data.cards) {
+    const sid = remap.get(c.sentenceId) || c.sentenceId;
+    if (cardIds.has(c.id) || current.cards.some((x) => x.sentenceId === sid && x.start === c.start && x.end === c.end)) continue;
+    current.cards.push({ ...c, sentenceId: sid });
+    cardIds.add(c.id);
+    added.add(c.id);
+    nc++;
+  }
+  let nr = 0;
+  for (const r of file.data.reviews) {
+    if (!added.has(r.cardId)) continue;
+    current.reviews.push(r);
+    nr++;
+  }
+  const baseIds = new Set(current.baselines.map((b) => b.id));
+  for (const b of file.data.baselines) if (!baseIds.has(b.id) && b.sentenceIds.every((id) => curIds.has(remap.get(id) || id))) current.baselines.push(b);
+  // 진단 결과는 지금 기기에 측정값이 없을 때만 가져온다.
+  if (file.data.level) {
+    for (const d of DOMAINS) if (!current.level[d].measured && !current.level[d].manual && file.data.level[d]) current.level[d] = file.data.level[d];
+  }
+  if (file.data.diagHistory && !current.diagHistory.length) current.diagHistory = file.data.diagHistory;
+  return { sentences: ns, cards: nc, reviews: nr };
+}

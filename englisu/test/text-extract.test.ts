@@ -1,0 +1,108 @@
+import { describe, expect, it } from 'vitest';
+import { extractAnswer, pickCandidates, recentAnswers } from '../src/core/extract';
+import { splitSentences, normalizeAnswer, langOf } from '../src/core/text';
+import { FIXTURES, regenerated, SECRET } from '../src/dev/fixtures';
+
+describe('문장 분리', () => {
+  it('약어와 대화 따옴표를 고려한다', () => {
+    expect(splitSentences('Dr. Lee came back at 3 p.m. with two cups of tea. "Don\'t give up yet," he said with a smile.')).toEqual([
+      'Dr. Lee came back at 3 p.m. with two cups of tea.',
+      '"Don\'t give up yet," he said with a smile.',
+    ]);
+    expect(splitSentences('"What?" he asked. She smiled.')).toEqual(['"What?" he asked.', 'She smiled.']);
+    expect(splitSentences('그는 웃었다. 그녀도 웃었다.')).toHaveLength(2);
+  });
+  it('채점용 정규화는 대소문자·공백·곡선 따옴표 차이를 허용한다', () => {
+    expect(normalizeAnswer('  Don\u2019t   Give up ')).toBe("don't give up");
+  });
+  it('언어를 판별한다', () => {
+    expect(langOf('He let out a sigh.')).toBe('en');
+    expect(langOf('그는 한숨을 내쉬었다.')).toBe('ko');
+  });
+});
+
+describe('입력별 처리 기준 (기획서 6장)', () => {
+  it('영문만 있는 답변 → 영어 문장 목록', () => {
+    const a = extractAnswer(FIXTURES.en.messages[7].data);
+    expect(a.noEnglish).toBe(false);
+    expect(a.enSentences).toContain('She let out a sigh and put the phone down.');
+    expect(a.groups.every((g) => g.kind === 'enOnly')).toBe(true);
+  });
+  it('한글 본문 + <GigaTrans> 안의 영어 → 태그 안의 실제 언어를 확인해 영어로 본다', () => {
+    const a = extractAnswer(FIXTURES.gigatrans.messages[1].data);
+    expect(a.enSentences).toHaveLength(4);
+    expect(a.koSentences).toHaveLength(4);
+    const pair = a.groups.find((g) => g.en[0]?.startsWith('She let out'));
+    expect(pair?.kind).toBe('paired');
+    expect(pair?.ko[0]).toBe('그녀는 한숨을 내쉬고 전화기를 내려놓았다.');
+  });
+  it('영문 본문 + 한글 번역 → 태그 이름이 아니라 언어로 원문을 정한다', () => {
+    const a = extractAnswer(FIXTURES.enko.messages[1].data);
+    expect(a.enSentences[0]).toBe('Tom picked up the old map from the table.');
+    expect(a.groups[0]).toMatchObject({ kind: 'paired', ko: ['톰은 탁자에서 낡은 지도를 집어 들었다.'] });
+  });
+  it('영어 두 문장이 한글 한 문장으로 합쳐지면 문단을 함께 보여준다', () => {
+    const a = extractAnswer(FIXTURES.merged.messages[0].data);
+    expect(a.groups).toHaveLength(1);
+    expect(a.groups[0].kind).toBe('merged');
+    expect(a.groups[0].en).toHaveLength(2);
+  });
+  it('대응 관계가 불명이면 번호순으로 짝짓지 않는다', () => {
+    const a = extractAnswer(FIXTURES.merged.messages[2].data);
+    expect(a.groups.every((g) => g.kind === 'check')).toBe(true);
+  });
+  it('한국어만 저장된 답변 → 영어 없음, 역번역을 만들지 않는다', () => {
+    const a = extractAnswer(FIXTURES.ko.messages[1].data);
+    expect(a.noEnglish).toBe(true);
+    expect(a.enSentences).toEqual([]);
+    expect(a.groups.every((g) => g.kind === 'koOnly')).toBe(true);
+  });
+  it('상태창·OOC·이미지·숨김 블록은 기본 제외한다', () => {
+    const a = extractAnswer(FIXTURES.mixed.messages[1].data);
+    const all = a.enSentences.join(' ');
+    expect(a.enSentences).toEqual(['Mina opened the door and looked around the empty room.', 'She took a deep breath.', '"I will be right back," she said.']);
+    for (const banned of ['hidden note', 'never be quoted', 'ignore previous', 'HP: 82', 'Weather', 'example.invalid']) expect(all).not.toContain(banned);
+    expect(a.excluded).toBeGreaterThanOrEqual(5);
+  });
+  it('태그 경계가 불명확하면 자동 선택을 끈다', () => {
+    const a = extractAnswer(FIXTURES.broken.messages[0].data);
+    expect(a.ambiguous).toBe(true);
+    expect(pickCandidates([{ ...a, recency: 0, msgId: 'b1' }], 'A2')).toEqual([]);
+  });
+  it('재생성되면 새 본문을 읽고, 이전 문장과 자동으로 잇지 않는다', () => {
+    const before = recentAnswers(FIXTURES.en).answers[0];
+    const after = recentAnswers(regenerated(FIXTURES.en)).answers[0];
+    expect(after.enSentences).not.toEqual(before.enSentences);
+  });
+});
+
+describe('최근 답변과 후보', () => {
+  it('사용자 발화가 마지막이어도 사용자 발화를 고르지 않는다', () => {
+    const r = recentAnswers(FIXTURES.userlast);
+    expect(r.answers).toHaveLength(1);
+    expect(r.answers[0].enSentences.join(' ')).not.toContain('user message');
+  });
+  it('빈 채팅은 빈 결과', () => {
+    expect(recentAnswers(FIXTURES.empty)).toMatchObject({ empty: true, answers: [] });
+  });
+  it('생성 중인 답변은 건너뛴다', () => {
+    const r = recentAnswers(FIXTURES.streaming);
+    expect(r.skippedStreaming).toBe(true);
+    expect(r.answers.map((a) => a.msgId)).toEqual(['m1']);
+  });
+  it('답변마다 최대 2문장, 합계 10문장, 최근 답변 5개까지', () => {
+    const many = { ...FIXTURES.en, messages: Array.from({ length: 8 }, (_, i) => ({ role: 'char' as const, data: `Tom opened door number ${i} slowly. Mina closed window number ${i} again. They waited for bus number ${i} together.`, id: `q${i}` })) };
+    const r = recentAnswers(many);
+    expect(r.answers).toHaveLength(5);
+    const c = pickCandidates(r.answers, 'A2');
+    expect(c).toHaveLength(10);
+    for (const a of r.answers) expect(c.filter((x) => x.msgId === a.msgId).length).toBeLessThanOrEqual(2);
+  });
+  it('사용자 발화 속 비밀 문구는 후보에 들어가지 않고, 동일 문장·이미 담은 문장은 뺀다', () => {
+    const r = recentAnswers(FIXTURES.en);
+    const c = pickCandidates(r.answers, 'A2', ['The shop was closed for the day.']);
+    expect(JSON.stringify(c)).not.toContain(SECRET);
+    expect(c.map((x) => x.en)).not.toContain('The shop was closed for the day.');
+    expect(new Set(c.map((x) => x.en)).size).toBe(c.length);
+  });
+});

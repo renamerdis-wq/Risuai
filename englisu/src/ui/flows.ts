@@ -1,0 +1,247 @@
+import { buildRequest, cacheKey, detectNames, maskNames, unmaskText, validateResponse, type AnalysisKind, type ExpressionCandidate, type RequestSentence } from '../core/analysis';
+import { CONFIG } from '../core/config';
+import { newId } from '../core/dates';
+import { recentAnswers, type ChatSnapshot, type RecentResult } from '../core/extract';
+import { effectiveLevel } from '../core/level';
+import { findSameSentence } from '../core/store';
+import type { Cefr, KoSource, LinkState, Sentence } from '../core/types';
+import { hashString, normalizeAnswer } from '../core/text';
+import type { App } from './app';
+import { btn, h } from './dom';
+import { mascot } from './mascot';
+
+export interface Loaded {
+  chat: ChatSnapshot;
+  recent: RecentResult;
+}
+
+/** 현재 채팅의 최근 답변을 읽는다(읽기 전용). 문제가 있으면 안내 문구를 돌려준다. */
+export async function loadRecent(app: App, offset = 0): Promise<Loaded | { error: string }> {
+  let chat: ChatSnapshot | null;
+  try {
+    chat = await app.host.readChat();
+  } catch {
+    return { error: '채팅을 읽지 못했어요. 리수 화면에서 채팅을 연 뒤 다시 시도해 주세요.' };
+  }
+  if (!chat) return { error: '열려 있는 채팅이 없어요. 채팅을 연 뒤 다시 눌러 주세요.' };
+  const recent = recentAnswers(chat, CONFIG.recent.answers, { transTags: app.store.data.settings.transTags }, offset);
+  return { chat, recent };
+}
+
+/** 읽은 뒤 다른 채팅으로 옮겨 갔는지 확인한다. 옮겼으면 저장과 전송을 멈춘다. */
+export async function sameChat(app: App, key: string): Promise<boolean> {
+  const now = await app.host.chatKey();
+  if (now === key) return true;
+  app.toast('다른 채팅으로 이동했어요. 새 채팅을 다시 읽을게요.', 3600);
+  return false;
+}
+
+export interface SaveItem {
+  en: string;
+  ko?: string;
+  koSource?: KoSource;
+  link: LinkState;
+}
+
+/** 문장을 서재에 담는다. 같은 문장은 기존 문장으로 연결한다. 외부 요청은 하지 않는다. */
+export async function saveSentences(app: App, items: SaveItem[], work: string): Promise<{ saved: Sentence[]; added: number; ok: boolean }> {
+  await app.ensureStorage();
+  const data = app.store.data;
+  const saved: Sentence[] = [];
+  let added = 0;
+  for (const it of items) {
+    const same = it.en ? findSameSentence(data, it.en, work) : data.sentences.find((s) => !s.en && s.work === work && s.ko === it.ko);
+    if (same) {
+      saved.push(same);
+      continue;
+    }
+    const s: Sentence = { id: newId('s', app.store.clock), en: it.en, ko: it.ko, koSource: it.ko ? it.koSource || 'existing' : undefined, link: it.link, work, savedAt: app.store.now() };
+    data.sentences.push(s);
+    saved.push(s);
+    added++;
+  }
+  data.settings.defaultWork = work;
+  const ok = await app.save('core', 'settings');
+  return { saved, added, ok };
+}
+
+export function analysisReady(app: App): { ok: boolean; reason?: string } {
+  const s = app.store.data.settings;
+  if (!app.host.provider) return { ok: false, reason: '이 환경에서는 모델 호출을 쓸 수 없어요.' };
+  if (s.provider === 'off') return { ok: false, reason: 'AI 분석이 꺼져 있어요. 설정 → 분석 방식에서 켤 수 있어요.' };
+  if (!s.providerLabel.trim()) return { ok: false, reason: '제공자·모델 이름을 확인하지 못했어요. 설정 → 분석 방식에 리수 보조 모델 이름을 적어 주세요.' };
+  return { ok: true };
+}
+
+export function learnerLevel(app: App): Cefr {
+  return effectiveLevel(app.store.data.level.expression);
+}
+
+export interface AnalysisOutcome {
+  cands: ExpressionCandidate[];
+  cached: boolean;
+}
+
+/**
+ * 전송 직전 화면. 사용자가 누른 경우에만, 승인한 문장만 한 번에 보낸다.
+ * 보낼 내용(요청 본문 전체)을 펼쳐 확인할 수 있다.
+ */
+export function analysisConsent(app: App, kind: AnalysisKind, sentences: RequestSentence[], onDone: (r: AnalysisOutcome) => void, onFail?: (msg: string) => void): void {
+  const data = app.store.data;
+  const ready = analysisReady(app);
+  if (!ready.ok) {
+    app.sheet((close) => [h('h3', 'AI 분석을 쓸 수 없어요'), h('p.muted', ready.reason!), h('p.muted', '모델 없이도 문장을 담고, 뜻을 직접 적어 빈칸 카드를 만들 수 있어요.'), h('div.row', btn('닫기', close, 'grow'), btn('설정 열기', () => (close(), app.go('settings')), 'grow pri'))]);
+    return;
+  }
+  const level = learnerLevel(app);
+  const label = data.settings.providerLabel.trim();
+  const key = cacheKey(kind, sentences.map((s) => s.en).sort().join('\u0002'), level, label);
+  const known = () => data.cards.map((c) => c.answer);
+  const cached = data.cache.find((c) => c.key === key);
+  if (cached) {
+    // 문장·난이도·모델·지시문 버전이 같으면 저장된 결과를 쓴다(전송 없음).
+    try {
+      onDone({ cands: validateResponse(kind, JSON.stringify(cached.result), sentences, { knownQuotes: known() }), cached: true });
+      return;
+    } catch {
+      /* 캐시가 맞지 않으면 새로 요청 */
+    }
+  }
+  let includeKo = false;
+  const detected = [...new Set([...data.settings.maskNames, ...detectNames(sentences.map((s) => s.en))])];
+  const masked = new Set<string>(data.settings.maskNames);
+  let useMask = masked.size > 0;
+  const hasKo = sentences.some((s) => s.ko);
+
+  app.sheet(
+    (close) => {
+      const preview = h('div.pre');
+      const build = () => {
+        const m = useMask ? maskNames(sentences, [...masked]) : { sentences, restore: {} as Record<string, string> };
+        return { messages: buildRequest(kind, m.sentences, level, includeKo), restore: m.restore };
+      };
+      const refresh = () => {
+        preview.textContent = build()
+          .messages.map((m) => `[${m.role}]\n${m.content}`)
+          .join('\n\n');
+      };
+      refresh();
+      const nameBox = h('div.row.wrap', { style: 'margin:6px 0' });
+      const drawNames = () => {
+        nameBox.replaceChildren(
+          ...detected.map((n) =>
+            h(
+              'button.chip' + (masked.has(n) ? '.pri' : ''),
+              {
+                type: 'button',
+                style: 'height:34px;font-size:13px',
+                onclick: () => {
+                  masked.has(n) ? masked.delete(n) : masked.add(n);
+                  useMask = masked.size > 0;
+                  drawNames();
+                  refresh();
+                },
+              },
+              (masked.has(n) ? '✓ ' : '') + n,
+            ),
+          ),
+          h('input.field', {
+            placeholder: '가릴 이름 추가 후 Enter',
+            style: 'min-height:38px;flex:1;min-width:140px',
+            onkeydown: (e: KeyboardEvent) => {
+              const el = e.target as HTMLInputElement;
+              if (e.key !== 'Enter' || !el.value.trim()) return;
+              detected.push(el.value.trim());
+              masked.add(el.value.trim());
+              useMask = true;
+              drawNames();
+              refresh();
+            },
+          }),
+        );
+      };
+      drawNames();
+      const send = btn(kind === 'recommend' ? `${sentences.length}문장 보내 추천받기` : `${sentences.length}문장 분석하기`, () => go(), 'pri grow');
+      const body = h(
+        'div',
+        h('h3', kind === 'recommend' ? '이 문장들을 보낼까요?' : '선택한 문장을 분석할까요?'),
+        h(
+          'p.muted',
+          kind === 'recommend' ? `추천 후보 ${sentences.length}문장을 보내 표현을 최대 ${CONFIG.recommend.max}개 고릅니다. 결과로 뽑히지 않는 문장도 전송됩니다.` : `${sentences.length}문장을 보내 문장마다 표현을 최대 ${CONFIG.analyze.perSentence}개 찾습니다.`,
+        ),
+        h('div.card.flat', h('div.kv', h('span', '제공자 · 모델'), h('b', label)), h('div.kv', h('span', '경로'), h('b', 'RisuAI 보조 모델')), h('div.tiny', '이용 요금이 발생할 수 있어요. 보관 여부는 제공자 정책에 따라요. 캐릭터 카드·다른 메시지·로어북·프로필은 보내지 않아요.')),
+        hasKo
+          ? h(
+              'button.row',
+              {
+                type: 'button',
+                style: 'padding:8px 0;width:100%;text-align:left',
+                onclick: (e: Event) => {
+                  includeKo = !includeKo;
+                  (e.currentTarget as HTMLElement).classList.toggle('on', includeKo);
+                  refresh();
+                },
+              },
+              h('span.check', { html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' }),
+              h('span', '기존 번역 포함'),
+            )
+          : null,
+        h('label.lab', '이름 가리기 · 누른 이름은 전송용 사본에서만 가명으로 바꿔요'),
+        nameBox,
+        h('details.fold', h('summary', '보낼 내용 펼치기'), preview),
+        h('div.row', { style: 'margin-top:14px' }, btn('취소', close, 'grow'), send),
+      );
+      let cancelled = false;
+      async function go() {
+        // 연속으로 눌러도 한 번만 전송한다.
+        const req = build();
+        send.disabled = true;
+        const wait = h('div.center', { style: 'padding:20px 0' }, mascot('reading', 96), h('p', '잉수가 문장을 읽고 있어요…'), h('p.tiny', '취소하면 결과를 받지 않아요. 이미 보낸 요청은 제공자 쪽에서 되돌릴 수 없어요.'), btn('취소', () => ((cancelled = true), close())));
+        const result = await app.flight.run(async () => {
+          body.replaceWith(wait);
+          app.analysisRequests++;
+          app.scratch.lastRequest = req.messages; // 검증용: 마지막 전송 본문
+          return app.host.provider!.send(req.messages);
+        }).catch((e: Error) => ({ error: e.message || '연결 실패' }));
+        if (cancelled) return;
+        close();
+        if (result === undefined) return; // 이미 다른 요청이 진행 중
+        if (typeof result !== 'string') return fail(`모델 연결에 실패했어요. (${result.error})`);
+        try {
+          const raw = unmaskText(result, req.restore);
+          const cands = validateResponse(kind, raw, sentences, { knownQuotes: known() });
+          // 검증을 통과한 후보만 보관한다. 본문 로그는 남기지 않는다.
+          data.cache = data.cache.filter((c) => c.key !== key);
+          data.cache.push({ key, at: app.store.now(), result: toCacheShape(kind, cands) });
+          await app.store.commit('cache');
+          onDone({ cands, cached: false });
+        } catch {
+          fail('응답을 읽지 못했어요. 문제는 만들지 않았어요.');
+        }
+      }
+      function fail(msg: string) {
+        if (onFail) onFail(msg);
+        else app.toast(msg + ' 자동으로 다시 보내지 않아요.', 4200);
+      }
+      return body;
+    },
+    { dismissable: false },
+  );
+}
+
+function toCacheShape(kind: AnalysisKind, cands: ExpressionCandidate[]): unknown {
+  const one = (c: ExpressionCandidate) => ({ sentenceId: c.sentenceN, quote: c.quote, meaningKo: c.meaningKo, usageKo: c.usageKo, register: c.register, hintKo: c.hintKo, reasonKo: c.reasonKo, choiceTarget: c.choice?.target, distractors: c.choice?.distractors, level: c.estLevel, alternatives: c.alternates });
+  if (kind === 'recommend') return cands.map(one);
+  const by = new Map<string, unknown[]>();
+  for (const c of cands) by.set(c.sentenceN, [...(by.get(c.sentenceN) || []), one(c)]);
+  return [...by.entries()].map(([sentenceId, candidates]) => ({ sentenceId, candidates }));
+}
+
+/** 요청용 임시 번호. 문장 내용과 무관한 값이어야 한다. */
+export function requestNumber(i: number): string {
+  return `s${i + 1}`;
+}
+
+export function sentenceKey(en: string): string {
+  return hashString(normalizeAnswer(en));
+}

@@ -1,0 +1,2018 @@
+[
+  {
+    "id": "g-a1-01",
+    "domain": "grammar",
+    "level": "A1",
+    "q": "My sister ___ a nurse.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "am"
+      },
+      {
+        "id": "b",
+        "text": "is"
+      },
+      {
+        "id": "c",
+        "text": "are"
+      },
+      {
+        "id": "d",
+        "text": "be"
+      }
+    ],
+    "answer": "b",
+    "explain": "주어가 3인칭 단수(My sister)이면 be동사는 is를 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-a1-02",
+    "domain": "grammar",
+    "level": "A1",
+    "q": "I ___ from Korea.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "am"
+      },
+      {
+        "id": "b",
+        "text": "is"
+      },
+      {
+        "id": "c",
+        "text": "are"
+      },
+      {
+        "id": "d",
+        "text": "be"
+      }
+    ],
+    "answer": "a",
+    "explain": "주어 I 뒤의 be동사는 am이다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-a1-03",
+    "domain": "grammar",
+    "level": "A1",
+    "q": "___ you like apples?",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Are"
+      },
+      {
+        "id": "b",
+        "text": "Does"
+      },
+      {
+        "id": "c",
+        "text": "Is"
+      },
+      {
+        "id": "d",
+        "text": "Do"
+      }
+    ],
+    "answer": "d",
+    "explain": "일반동사 의문문에서 주어가 you이면 Do로 시작한다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-a1-04",
+    "domain": "grammar",
+    "level": "A1",
+    "q": "Tom ___ to school by bus every day.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "go"
+      },
+      {
+        "id": "b",
+        "text": "going"
+      },
+      {
+        "id": "c",
+        "text": "goes"
+      },
+      {
+        "id": "d",
+        "text": "gone"
+      }
+    ],
+    "answer": "c",
+    "explain": "3인칭 단수 주어의 현재형은 동사에 -(e)s를 붙인다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-a1-05",
+    "domain": "grammar",
+    "level": "A1",
+    "q": "She has ___ orange in her bag.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "a"
+      },
+      {
+        "id": "b",
+        "text": "an"
+      },
+      {
+        "id": "c",
+        "text": "any"
+      },
+      {
+        "id": "d",
+        "text": "much"
+      }
+    ],
+    "answer": "b",
+    "explain": "모음 소리로 시작하는 단수 명사 앞에는 an을 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-a1-06",
+    "domain": "grammar",
+    "level": "A1",
+    "q": "There ___ two cats under the table.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "is"
+      },
+      {
+        "id": "b",
+        "text": "am"
+      },
+      {
+        "id": "c",
+        "text": "be"
+      },
+      {
+        "id": "d",
+        "text": "are"
+      }
+    ],
+    "answer": "d",
+    "explain": "There is/are는 뒤에 오는 명사에 맞춘다. 복수(two cats)이므로 are.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-a1-07",
+    "domain": "grammar",
+    "level": "A1",
+    "q": "We ___ like spicy food.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "don't"
+      },
+      {
+        "id": "b",
+        "text": "doesn't"
+      },
+      {
+        "id": "c",
+        "text": "isn't"
+      },
+      {
+        "id": "d",
+        "text": "aren't"
+      }
+    ],
+    "answer": "a",
+    "explain": "일반동사의 부정은 do not을 쓴다. 주어 we에는 don't.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-a1-08",
+    "domain": "grammar",
+    "level": "A1",
+    "q": "The keys are ___ my pocket.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "at"
+      },
+      {
+        "id": "b",
+        "text": "to"
+      },
+      {
+        "id": "c",
+        "text": "in"
+      },
+      {
+        "id": "d",
+        "text": "of"
+      }
+    ],
+    "answer": "c",
+    "explain": "어떤 공간 '안에' 있을 때는 전치사 in을 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-a1-09",
+    "domain": "grammar",
+    "level": "A1",
+    "q": "___ do you live?",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Where"
+      },
+      {
+        "id": "b",
+        "text": "Who"
+      },
+      {
+        "id": "c",
+        "text": "What"
+      },
+      {
+        "id": "d",
+        "text": "Which"
+      }
+    ],
+    "answer": "a",
+    "explain": "장소를 물을 때는 의문사 Where를 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-a1-10",
+    "domain": "grammar",
+    "level": "A1",
+    "q": "This is my brother. ___ name is Jun.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "He"
+      },
+      {
+        "id": "b",
+        "text": "Him"
+      },
+      {
+        "id": "c",
+        "text": "He's"
+      },
+      {
+        "id": "d",
+        "text": "His"
+      }
+    ],
+    "answer": "d",
+    "explain": "명사(name) 앞에는 소유격 His를 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-a1-11",
+    "domain": "grammar",
+    "level": "A1",
+    "q": "Mina can ___ very fast.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "swims"
+      },
+      {
+        "id": "b",
+        "text": "swimming"
+      },
+      {
+        "id": "c",
+        "text": "swim"
+      },
+      {
+        "id": "d",
+        "text": "to swim"
+      }
+    ],
+    "answer": "c",
+    "explain": "조동사 can 뒤에는 동사원형이 온다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-a1-12",
+    "domain": "grammar",
+    "level": "A1",
+    "q": "I get up ___ seven o'clock.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "in"
+      },
+      {
+        "id": "b",
+        "text": "at"
+      },
+      {
+        "id": "c",
+        "text": "on"
+      },
+      {
+        "id": "d",
+        "text": "to"
+      }
+    ],
+    "answer": "b",
+    "explain": "정확한 시각 앞에는 전치사 at을 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-a2-01",
+    "domain": "grammar",
+    "level": "A2",
+    "q": "We ___ a movie last night.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "watch"
+      },
+      {
+        "id": "b",
+        "text": "watched"
+      },
+      {
+        "id": "c",
+        "text": "watching"
+      },
+      {
+        "id": "d",
+        "text": "have watch"
+      }
+    ],
+    "answer": "b",
+    "explain": "last night처럼 끝난 과거 시점에는 과거형을 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-a2-02",
+    "domain": "grammar",
+    "level": "A2",
+    "q": "This bag is ___ than that one.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "cheaper"
+      },
+      {
+        "id": "b",
+        "text": "cheap"
+      },
+      {
+        "id": "c",
+        "text": "cheapest"
+      },
+      {
+        "id": "d",
+        "text": "more cheap"
+      }
+    ],
+    "answer": "a",
+    "explain": "than 앞에는 비교급을 쓴다. 짧은 형용사는 -er을 붙인다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-a2-03",
+    "domain": "grammar",
+    "level": "A2",
+    "q": "You ___ to wear a helmet here.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "must"
+      },
+      {
+        "id": "b",
+        "text": "should"
+      },
+      {
+        "id": "c",
+        "text": "have"
+      },
+      {
+        "id": "d",
+        "text": "can"
+      }
+    ],
+    "answer": "c",
+    "explain": "뒤에 to가 있으므로 have to(~해야 한다)가 된다. must, should, can 뒤에는 to가 오지 않는다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-a2-04",
+    "domain": "grammar",
+    "level": "A2",
+    "q": "She ___ TV when the phone rang.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "watches"
+      },
+      {
+        "id": "b",
+        "text": "is watching"
+      },
+      {
+        "id": "c",
+        "text": "has watched"
+      },
+      {
+        "id": "d",
+        "text": "was watching"
+      }
+    ],
+    "answer": "d",
+    "explain": "과거의 한 시점에 진행 중이던 동작은 과거진행형(was -ing)으로 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-a2-05",
+    "domain": "grammar",
+    "level": "A2",
+    "q": "I didn't ___ him at the party.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "saw"
+      },
+      {
+        "id": "b",
+        "text": "seen"
+      },
+      {
+        "id": "c",
+        "text": "see"
+      },
+      {
+        "id": "d",
+        "text": "seeing"
+      }
+    ],
+    "answer": "c",
+    "explain": "didn't 뒤에는 동사원형이 온다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-a2-06",
+    "domain": "grammar",
+    "level": "A2",
+    "q": "There isn't ___ milk in the fridge.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "some"
+      },
+      {
+        "id": "b",
+        "text": "any"
+      },
+      {
+        "id": "c",
+        "text": "many"
+      },
+      {
+        "id": "d",
+        "text": "a"
+      }
+    ],
+    "answer": "b",
+    "explain": "부정문에서는 any를 쓴다. milk는 셀 수 없어 many나 a를 쓸 수 없다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-a2-07",
+    "domain": "grammar",
+    "level": "A2",
+    "q": "It's the ___ building in the city.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "tall"
+      },
+      {
+        "id": "b",
+        "text": "taller"
+      },
+      {
+        "id": "c",
+        "text": "most tall"
+      },
+      {
+        "id": "d",
+        "text": "tallest"
+      }
+    ],
+    "answer": "d",
+    "explain": "the + 최상급. 짧은 형용사는 -est를 붙인다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-a2-08",
+    "domain": "grammar",
+    "level": "A2",
+    "q": "How ___ sugar do you need?",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "much"
+      },
+      {
+        "id": "b",
+        "text": "many"
+      },
+      {
+        "id": "c",
+        "text": "long"
+      },
+      {
+        "id": "d",
+        "text": "few"
+      }
+    ],
+    "answer": "a",
+    "explain": "셀 수 없는 명사(sugar)의 양은 How much로 묻는다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-a2-09",
+    "domain": "grammar",
+    "level": "A2",
+    "q": "I'm going ___ my grandmother this weekend.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "visit"
+      },
+      {
+        "id": "b",
+        "text": "visiting"
+      },
+      {
+        "id": "c",
+        "text": "to visit"
+      },
+      {
+        "id": "d",
+        "text": "visited"
+      }
+    ],
+    "answer": "c",
+    "explain": "예정된 미래는 be going to + 동사원형으로 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-a2-10",
+    "domain": "grammar",
+    "level": "A2",
+    "q": "He was born ___ 2010.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "in"
+      },
+      {
+        "id": "b",
+        "text": "on"
+      },
+      {
+        "id": "c",
+        "text": "at"
+      },
+      {
+        "id": "d",
+        "text": "by"
+      }
+    ],
+    "answer": "a",
+    "explain": "연도 앞에는 전치사 in을 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-a2-11",
+    "domain": "grammar",
+    "level": "A2",
+    "q": "She plays the piano very ___.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "good"
+      },
+      {
+        "id": "b",
+        "text": "nice"
+      },
+      {
+        "id": "c",
+        "text": "best"
+      },
+      {
+        "id": "d",
+        "text": "well"
+      }
+    ],
+    "answer": "d",
+    "explain": "동사를 꾸미는 것은 부사다. good의 부사는 well.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-a2-12",
+    "domain": "grammar",
+    "level": "A2",
+    "q": "Where ___ you go yesterday?",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "do"
+      },
+      {
+        "id": "b",
+        "text": "did"
+      },
+      {
+        "id": "c",
+        "text": "were"
+      },
+      {
+        "id": "d",
+        "text": "are"
+      }
+    ],
+    "answer": "b",
+    "explain": "과거(yesterday)의 일반동사 의문문은 did를 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-b1-01",
+    "domain": "grammar",
+    "level": "B1",
+    "q": "I ___ here since 2019.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "live"
+      },
+      {
+        "id": "b",
+        "text": "lived"
+      },
+      {
+        "id": "c",
+        "text": "have lived"
+      },
+      {
+        "id": "d",
+        "text": "am living"
+      }
+    ],
+    "answer": "c",
+    "explain": "since + 과거 시점은 지금까지 이어지는 일이므로 현재완료를 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-b1-02",
+    "domain": "grammar",
+    "level": "B1",
+    "q": "If it rains tomorrow, the picnic ___ cancelled.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "will be"
+      },
+      {
+        "id": "b",
+        "text": "would be"
+      },
+      {
+        "id": "c",
+        "text": "was"
+      },
+      {
+        "id": "d",
+        "text": "has been"
+      }
+    ],
+    "answer": "a",
+    "explain": "1차 조건문: if + 현재형, 주절은 will + 동사원형.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-b1-03",
+    "domain": "grammar",
+    "level": "B1",
+    "q": "If I ___ more time, I would learn the guitar.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "have"
+      },
+      {
+        "id": "b",
+        "text": "had"
+      },
+      {
+        "id": "c",
+        "text": "will have"
+      },
+      {
+        "id": "d",
+        "text": "would have"
+      }
+    ],
+    "answer": "b",
+    "explain": "2차 조건문(현재의 가정): if + 과거형, 주절은 would + 동사원형.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-b1-04",
+    "domain": "grammar",
+    "level": "B1",
+    "q": "She enjoys ___ in the park on Sundays.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "walk"
+      },
+      {
+        "id": "b",
+        "text": "to walk"
+      },
+      {
+        "id": "c",
+        "text": "walking"
+      },
+      {
+        "id": "d",
+        "text": "walked"
+      }
+    ],
+    "answer": "c",
+    "explain": "enjoy 뒤에는 동명사(-ing)가 온다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-b1-05",
+    "domain": "grammar",
+    "level": "B1",
+    "q": "He decided ___ a new job.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "looking for"
+      },
+      {
+        "id": "b",
+        "text": "to look for"
+      },
+      {
+        "id": "c",
+        "text": "look for"
+      },
+      {
+        "id": "d",
+        "text": "looked for"
+      }
+    ],
+    "answer": "b",
+    "explain": "decide 뒤에는 to부정사가 온다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-b1-06",
+    "domain": "grammar",
+    "level": "B1",
+    "q": "I ___ my keys yesterday, but I found them this morning.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "have lost"
+      },
+      {
+        "id": "b",
+        "text": "lose"
+      },
+      {
+        "id": "c",
+        "text": "had been losing"
+      },
+      {
+        "id": "d",
+        "text": "lost"
+      }
+    ],
+    "answer": "d",
+    "explain": "yesterday처럼 명확한 과거 시점이 있으면 현재완료가 아니라 과거형을 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-b1-07",
+    "domain": "grammar",
+    "level": "B1",
+    "q": "This bridge ___ in 1950.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "was built"
+      },
+      {
+        "id": "b",
+        "text": "built"
+      },
+      {
+        "id": "c",
+        "text": "has built"
+      },
+      {
+        "id": "d",
+        "text": "was building"
+      }
+    ],
+    "answer": "a",
+    "explain": "다리는 '지어지는' 대상이므로 수동태(be + 과거분사)를 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-b1-08",
+    "domain": "grammar",
+    "level": "B1",
+    "q": "I'm looking forward to ___ you next week.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "see"
+      },
+      {
+        "id": "b",
+        "text": "seen"
+      },
+      {
+        "id": "c",
+        "text": "be seeing"
+      },
+      {
+        "id": "d",
+        "text": "seeing"
+      }
+    ],
+    "answer": "d",
+    "explain": "look forward to의 to는 전치사이므로 뒤에 동명사가 온다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-b1-09",
+    "domain": "grammar",
+    "level": "B1",
+    "q": "The man ___ lives next door is a dentist.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "who"
+      },
+      {
+        "id": "b",
+        "text": "which"
+      },
+      {
+        "id": "c",
+        "text": "whose"
+      },
+      {
+        "id": "d",
+        "text": "whom"
+      }
+    ],
+    "answer": "a",
+    "explain": "사람을 가리키는 주격 관계대명사는 who이다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-b1-10",
+    "domain": "grammar",
+    "level": "B1",
+    "q": "Could you tell me where ___?",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "is the station"
+      },
+      {
+        "id": "b",
+        "text": "the station is"
+      },
+      {
+        "id": "c",
+        "text": "does the station"
+      },
+      {
+        "id": "d",
+        "text": "the station does"
+      }
+    ],
+    "answer": "b",
+    "explain": "간접의문문은 '의문사 + 주어 + 동사' 어순으로 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-b1-11",
+    "domain": "grammar",
+    "level": "B1",
+    "q": "I haven't finished my homework ___.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "ago"
+      },
+      {
+        "id": "b",
+        "text": "since"
+      },
+      {
+        "id": "c",
+        "text": "yet"
+      },
+      {
+        "id": "d",
+        "text": "last"
+      }
+    ],
+    "answer": "c",
+    "explain": "현재완료 부정문 끝의 yet은 '아직'이라는 뜻이다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-b1-12",
+    "domain": "grammar",
+    "level": "B1",
+    "q": "He ___ play tennis every week, but now he is too busy.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "is used to"
+      },
+      {
+        "id": "b",
+        "text": "was used"
+      },
+      {
+        "id": "c",
+        "text": "uses to"
+      },
+      {
+        "id": "d",
+        "text": "used to"
+      }
+    ],
+    "answer": "d",
+    "explain": "used to + 동사원형은 '예전에는 ~하곤 했다'는 과거의 습관을 나타낸다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-b2-01",
+    "domain": "grammar",
+    "level": "B2",
+    "q": "If she had left earlier, she ___ the train.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "would catch"
+      },
+      {
+        "id": "b",
+        "text": "would have caught"
+      },
+      {
+        "id": "c",
+        "text": "had caught"
+      },
+      {
+        "id": "d",
+        "text": "will have caught"
+      }
+    ],
+    "answer": "b",
+    "explain": "3차 조건문(과거의 가정): if + had p.p., 주절은 would have p.p.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-b2-02",
+    "domain": "grammar",
+    "level": "B2",
+    "q": "I wish I ___ how to fix this problem.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "know"
+      },
+      {
+        "id": "b",
+        "text": "would know"
+      },
+      {
+        "id": "c",
+        "text": "have known"
+      },
+      {
+        "id": "d",
+        "text": "knew"
+      }
+    ],
+    "answer": "d",
+    "explain": "현재 사실과 반대되는 소망은 wish + 과거형으로 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-b2-03",
+    "domain": "grammar",
+    "level": "B2",
+    "q": "The report ___ by the time the manager arrives.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "will have been finished"
+      },
+      {
+        "id": "b",
+        "text": "will have being finished"
+      },
+      {
+        "id": "c",
+        "text": "will been finished"
+      },
+      {
+        "id": "d",
+        "text": "will be finish"
+      }
+    ],
+    "answer": "a",
+    "explain": "미래완료 수동태는 will have been + 과거분사이다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-b2-04",
+    "domain": "grammar",
+    "level": "B2",
+    "q": "The student ___ essay won the prize is from Busan.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "who"
+      },
+      {
+        "id": "b",
+        "text": "whom"
+      },
+      {
+        "id": "c",
+        "text": "whose"
+      },
+      {
+        "id": "d",
+        "text": "which"
+      }
+    ],
+    "answer": "c",
+    "explain": "뒤의 명사(essay)를 소유 관계로 꾸밀 때는 소유격 관계대명사 whose를 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-b2-05",
+    "domain": "grammar",
+    "level": "B2",
+    "q": "The house is being ___ this week.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "paint"
+      },
+      {
+        "id": "b",
+        "text": "painting"
+      },
+      {
+        "id": "c",
+        "text": "painted"
+      },
+      {
+        "id": "d",
+        "text": "to paint"
+      }
+    ],
+    "answer": "c",
+    "explain": "진행형 수동태는 be being + 과거분사이다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-b2-06",
+    "domain": "grammar",
+    "level": "B2",
+    "q": "He denied ___ the window.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "breaking"
+      },
+      {
+        "id": "b",
+        "text": "to break"
+      },
+      {
+        "id": "c",
+        "text": "break"
+      },
+      {
+        "id": "d",
+        "text": "broken"
+      }
+    ],
+    "answer": "a",
+    "explain": "deny 뒤에는 동명사(-ing)가 온다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-b2-07",
+    "domain": "grammar",
+    "level": "B2",
+    "q": "She told me that she ___ the email the day before.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "has sent"
+      },
+      {
+        "id": "b",
+        "text": "sends"
+      },
+      {
+        "id": "c",
+        "text": "will send"
+      },
+      {
+        "id": "d",
+        "text": "had sent"
+      }
+    ],
+    "answer": "d",
+    "explain": "과거 시점(told)보다 더 이전의 일은 과거완료(had p.p.)로 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-b2-08",
+    "domain": "grammar",
+    "level": "B2",
+    "q": "I had my hair ___ yesterday.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "to cut"
+      },
+      {
+        "id": "b",
+        "text": "cut"
+      },
+      {
+        "id": "c",
+        "text": "cutting"
+      },
+      {
+        "id": "d",
+        "text": "was cut"
+      }
+    ],
+    "answer": "b",
+    "explain": "have + 목적어 + 과거분사는 '(남에게 시켜) ~되게 하다'라는 뜻이다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-b2-09",
+    "domain": "grammar",
+    "level": "B2",
+    "q": "___ the heavy rain, the match continued.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Although"
+      },
+      {
+        "id": "b",
+        "text": "Despite"
+      },
+      {
+        "id": "c",
+        "text": "However"
+      },
+      {
+        "id": "d",
+        "text": "Even"
+      }
+    ],
+    "answer": "b",
+    "explain": "명사구 앞에는 전치사 despite를 쓴다. although는 뒤에 절(주어+동사)이 온다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-b2-10",
+    "domain": "grammar",
+    "level": "B2",
+    "q": "By next June, I ___ at this company for ten years.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "will work"
+      },
+      {
+        "id": "b",
+        "text": "am working"
+      },
+      {
+        "id": "c",
+        "text": "will have been working"
+      },
+      {
+        "id": "d",
+        "text": "have been working"
+      }
+    ],
+    "answer": "c",
+    "explain": "미래의 한 시점까지 계속되는 기간은 미래완료(진행)로 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-b2-11",
+    "domain": "grammar",
+    "level": "B2",
+    "q": "This is the town ___ I grew up.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "which"
+      },
+      {
+        "id": "b",
+        "text": "that"
+      },
+      {
+        "id": "c",
+        "text": "what"
+      },
+      {
+        "id": "d",
+        "text": "where"
+      }
+    ],
+    "answer": "d",
+    "explain": "장소를 꾸미고 뒤에 완전한 문장이 오면 관계부사 where를 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-b2-12",
+    "domain": "grammar",
+    "level": "B2",
+    "q": "The more you practise, ___ you become.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "the better"
+      },
+      {
+        "id": "b",
+        "text": "better"
+      },
+      {
+        "id": "c",
+        "text": "the best"
+      },
+      {
+        "id": "d",
+        "text": "more better"
+      }
+    ],
+    "answer": "a",
+    "explain": "'the + 비교급, the + 비교급'은 '~할수록 더 ...하다'라는 뜻이다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-c1-01",
+    "domain": "grammar",
+    "level": "C1",
+    "q": "Never ___ such a beautiful sunset.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "I have seen"
+      },
+      {
+        "id": "b",
+        "text": "have I seen"
+      },
+      {
+        "id": "c",
+        "text": "I saw"
+      },
+      {
+        "id": "d",
+        "text": "did I seen"
+      }
+    ],
+    "answer": "b",
+    "explain": "부정어 Never가 문장 맨 앞에 오면 주어와 조동사가 도치된다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-c1-02",
+    "domain": "grammar",
+    "level": "C1",
+    "q": "If I had studied medicine, I ___ a doctor now.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "would be"
+      },
+      {
+        "id": "b",
+        "text": "will be"
+      },
+      {
+        "id": "c",
+        "text": "had been"
+      },
+      {
+        "id": "d",
+        "text": "am being"
+      }
+    ],
+    "answer": "a",
+    "explain": "혼합 조건문: 과거의 가정(had p.p.)이 현재 결과(would + 동사원형)로 이어진다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-c1-03",
+    "domain": "grammar",
+    "level": "C1",
+    "q": "___ all day, the hikers were exhausted.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Walked"
+      },
+      {
+        "id": "b",
+        "text": "Having walked"
+      },
+      {
+        "id": "c",
+        "text": "Have walked"
+      },
+      {
+        "id": "d",
+        "text": "To walk"
+      }
+    ],
+    "answer": "b",
+    "explain": "주절보다 먼저 일어난 일은 완료 분사구문(Having p.p.)으로 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-c1-04",
+    "domain": "grammar",
+    "level": "C1",
+    "q": "It was the noise ___ kept me awake, not the heat.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "what"
+      },
+      {
+        "id": "b",
+        "text": "who"
+      },
+      {
+        "id": "c",
+        "text": "that"
+      },
+      {
+        "id": "d",
+        "text": "it"
+      }
+    ],
+    "answer": "c",
+    "explain": "It was ... that 강조 구문에서 강조되는 말 뒤에는 that을 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-c1-05",
+    "domain": "grammar",
+    "level": "C1",
+    "q": "Not until the meeting ended ___ the mistake.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "she noticed"
+      },
+      {
+        "id": "b",
+        "text": "she did notice"
+      },
+      {
+        "id": "c",
+        "text": "noticed she"
+      },
+      {
+        "id": "d",
+        "text": "did she notice"
+      }
+    ],
+    "answer": "d",
+    "explain": "Not until ~이 문장 앞에 오면 주절이 'did + 주어 + 동사원형'으로 도치된다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-c1-06",
+    "domain": "grammar",
+    "level": "C1",
+    "q": "___ I known about the delay, I would have taken a taxi.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Had"
+      },
+      {
+        "id": "b",
+        "text": "If"
+      },
+      {
+        "id": "c",
+        "text": "Have"
+      },
+      {
+        "id": "d",
+        "text": "Should"
+      }
+    ],
+    "answer": "a",
+    "explain": "If I had known에서 if를 생략하면 Had I known으로 도치된다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-c1-07",
+    "domain": "grammar",
+    "level": "C1",
+    "q": "The proposal, ___ by the committee last week, will be reviewed again.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "rejecting"
+      },
+      {
+        "id": "b",
+        "text": "was rejected"
+      },
+      {
+        "id": "c",
+        "text": "rejected"
+      },
+      {
+        "id": "d",
+        "text": "having rejected"
+      }
+    ],
+    "answer": "c",
+    "explain": "제안은 '거절당한' 것이므로 수동의 뜻인 과거분사 구문을 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-c1-08",
+    "domain": "grammar",
+    "level": "C1",
+    "q": "What I need ___ a long holiday.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "are"
+      },
+      {
+        "id": "b",
+        "text": "it is"
+      },
+      {
+        "id": "c",
+        "text": "being"
+      },
+      {
+        "id": "d",
+        "text": "is"
+      }
+    ],
+    "answer": "d",
+    "explain": "What으로 시작하는 명사절이 주어이면 단수로 취급하여 is를 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-c1-09",
+    "domain": "grammar",
+    "level": "C1",
+    "q": "Hardly had we sat down ___ the fire alarm went off.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "than"
+      },
+      {
+        "id": "b",
+        "text": "when"
+      },
+      {
+        "id": "c",
+        "text": "that"
+      },
+      {
+        "id": "d",
+        "text": "then"
+      }
+    ],
+    "answer": "b",
+    "explain": "Hardly had ... when ~은 '~하자마자 ...했다'라는 뜻이다. than은 No sooner와 짝을 이룬다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-c1-10",
+    "domain": "grammar",
+    "level": "C1",
+    "q": "She is said ___ the company in 1998.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "to found"
+      },
+      {
+        "id": "b",
+        "text": "having founded"
+      },
+      {
+        "id": "c",
+        "text": "to have founded"
+      },
+      {
+        "id": "d",
+        "text": "that founded"
+      }
+    ],
+    "answer": "c",
+    "explain": "be said to 뒤에서 더 이전의 일은 완료부정사(to have p.p.)로 나타낸다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-c1-11",
+    "domain": "grammar",
+    "level": "C1",
+    "q": "There is no point ___ about things you cannot change.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "to worry"
+      },
+      {
+        "id": "b",
+        "text": "of worry"
+      },
+      {
+        "id": "c",
+        "text": "for worrying"
+      },
+      {
+        "id": "d",
+        "text": "in worrying"
+      }
+    ],
+    "answer": "d",
+    "explain": "There is no point in -ing는 '~해 봐야 소용없다'라는 뜻이다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-c1-12",
+    "domain": "grammar",
+    "level": "C1",
+    "q": "So ___ was the storm that all flights were cancelled.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "severe"
+      },
+      {
+        "id": "b",
+        "text": "severely"
+      },
+      {
+        "id": "c",
+        "text": "much severe"
+      },
+      {
+        "id": "d",
+        "text": "severity"
+      }
+    ],
+    "answer": "a",
+    "explain": "So + 형용사가 문장 앞에 오면 도치되며, be동사의 보어이므로 형용사를 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-c2-01",
+    "domain": "grammar",
+    "level": "C2",
+    "q": "Little ___ that the decision would change her career.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "she knew"
+      },
+      {
+        "id": "b",
+        "text": "did she know"
+      },
+      {
+        "id": "c",
+        "text": "she did know"
+      },
+      {
+        "id": "d",
+        "text": "knew she"
+      }
+    ],
+    "answer": "b",
+    "explain": "부정의 뜻인 Little이 문장 앞에 오면 'did + 주어 + 동사원형'으로 도치된다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-c2-02",
+    "domain": "grammar",
+    "level": "C2",
+    "q": "___ it not for your advice, I would have given up.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Were"
+      },
+      {
+        "id": "b",
+        "text": "Was"
+      },
+      {
+        "id": "c",
+        "text": "Had"
+      },
+      {
+        "id": "d",
+        "text": "If"
+      }
+    ],
+    "answer": "a",
+    "explain": "Were it not for ~는 If it were not for ~의 도치형으로 '~이 없다면'이라는 뜻이다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-c2-03",
+    "domain": "grammar",
+    "level": "C2",
+    "q": "It is vital that each applicant ___ the form in person.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "submitting"
+      },
+      {
+        "id": "b",
+        "text": "to submit"
+      },
+      {
+        "id": "c",
+        "text": "submitted"
+      },
+      {
+        "id": "d",
+        "text": "submit"
+      }
+    ],
+    "answer": "d",
+    "explain": "vital, essential 등 뒤의 that절에는 가정법 현재(동사원형)를 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-c2-04",
+    "domain": "grammar",
+    "level": "C2",
+    "q": "Try ___ she might, she could not open the jar.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "although"
+      },
+      {
+        "id": "b",
+        "text": "however"
+      },
+      {
+        "id": "c",
+        "text": "as"
+      },
+      {
+        "id": "d",
+        "text": "so"
+      }
+    ],
+    "answer": "c",
+    "explain": "'동사원형 + as + 주어 + might'는 '아무리 ~해도'라는 양보 구문이다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-c2-05",
+    "domain": "grammar",
+    "level": "C2",
+    "q": "Such ___ the demand that the shop sold out within an hour.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "was"
+      },
+      {
+        "id": "b",
+        "text": "did"
+      },
+      {
+        "id": "c",
+        "text": "had"
+      },
+      {
+        "id": "d",
+        "text": "being"
+      }
+    ],
+    "answer": "a",
+    "explain": "Such가 문장 앞에 오면 'Such + be동사 + 주어 + that ~'으로 도치된다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-c2-06",
+    "domain": "grammar",
+    "level": "C2",
+    "q": "He is not so much a teacher ___ a mentor.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "than"
+      },
+      {
+        "id": "b",
+        "text": "as"
+      },
+      {
+        "id": "c",
+        "text": "but"
+      },
+      {
+        "id": "d",
+        "text": "like"
+      }
+    ],
+    "answer": "b",
+    "explain": "not so much A as B는 'A라기보다는 B'라는 뜻이다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-c2-07",
+    "domain": "grammar",
+    "level": "C2",
+    "q": "___ what may, we will finish the project on time.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Comes"
+      },
+      {
+        "id": "b",
+        "text": "Coming"
+      },
+      {
+        "id": "c",
+        "text": "Come"
+      },
+      {
+        "id": "d",
+        "text": "To come"
+      }
+    ],
+    "answer": "c",
+    "explain": "Come what may는 가정법 현재가 남은 굳은 표현으로 '무슨 일이 있어도'라는 뜻이다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-c2-08",
+    "domain": "grammar",
+    "level": "C2",
+    "q": "I've never been there, nor ___ I want to go.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "am"
+      },
+      {
+        "id": "b",
+        "text": "have"
+      },
+      {
+        "id": "c",
+        "text": "does"
+      },
+      {
+        "id": "d",
+        "text": "do"
+      }
+    ],
+    "answer": "d",
+    "explain": "nor 뒤에서는 도치가 일어나며, 일반동사 want에 맞춰 조동사 do를 쓴다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-c2-09",
+    "domain": "grammar",
+    "level": "C2",
+    "q": "They asked me to join the committee, but I'd prefer not ___.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "so"
+      },
+      {
+        "id": "b",
+        "text": "it"
+      },
+      {
+        "id": "c",
+        "text": "to"
+      },
+      {
+        "id": "d",
+        "text": "do"
+      }
+    ],
+    "answer": "c",
+    "explain": "반복되는 to부정사는 to만 남기고 생략할 수 있다(대부정사).",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-c2-10",
+    "domain": "grammar",
+    "level": "C2",
+    "q": "Far ___ it from me to criticise, but the plan has some gaps.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "is"
+      },
+      {
+        "id": "b",
+        "text": "was"
+      },
+      {
+        "id": "c",
+        "text": "being"
+      },
+      {
+        "id": "d",
+        "text": "be"
+      }
+    ],
+    "answer": "d",
+    "explain": "Far be it from me to ~는 가정법 현재가 쓰인 굳은 표현으로 '~할 생각은 없지만'이라는 뜻이다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-c2-11",
+    "domain": "grammar",
+    "level": "C2",
+    "q": "No sooner ___ the door than the phone began to ring.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "had I closed"
+      },
+      {
+        "id": "b",
+        "text": "I had closed"
+      },
+      {
+        "id": "c",
+        "text": "have I closed"
+      },
+      {
+        "id": "d",
+        "text": "I closed"
+      }
+    ],
+    "answer": "a",
+    "explain": "No sooner가 문장 앞에 오면 'had + 주어 + p.p.'로 도치되고 than과 짝을 이룬다.",
+    "review": "reviewed"
+  },
+  {
+    "id": "g-c2-12",
+    "domain": "grammar",
+    "level": "C2",
+    "q": "Suffice ___ to say that the results were disappointing.",
+    "prompt": "빈칸에 알맞은 것은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "that"
+      },
+      {
+        "id": "b",
+        "text": "it"
+      },
+      {
+        "id": "c",
+        "text": "this"
+      },
+      {
+        "id": "d",
+        "text": "them"
+      }
+    ],
+    "answer": "b",
+    "explain": "Suffice it to say는 가정법 현재가 쓰인 굳은 표현으로 '~라고만 말해 두겠다'라는 뜻이다.",
+    "review": "reviewed"
+  }
+]

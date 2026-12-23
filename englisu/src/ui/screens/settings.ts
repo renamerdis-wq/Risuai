@@ -1,0 +1,249 @@
+import { buildRequest } from '../../core/analysis';
+import { CONFIG } from '../../core/config';
+import { firstWeekReport } from '../../core/srs';
+import { exportBackup, inspectBackup, mergeBackup } from '../../core/store';
+import type { StorageChoice } from '../../core/types';
+import type { App } from '../app';
+import { btn, h } from '../dom';
+import { loadRecent } from '../flows';
+
+declare const __VERSION__: string;
+
+const WHERE: Record<StorageChoice, string> = { temp: '임시 (화면을 새로 열면 사라져요)', device: '이 기기에만', save: '리수 세이브와 함께' };
+
+export async function settings(app: App): Promise<HTMLElement> {
+  const data = app.store.data;
+  const s = data.settings;
+  const rerender = () => void app.render();
+  const info = await app.host.describe();
+  const week = firstWeekReport(data.sentences, data.reviews, app.store.today());
+  const set = async (fn: () => void) => {
+    fn();
+    await app.save('settings');
+    rerender();
+  };
+
+  const stepper = h(
+    'div.row',
+    btn('−', () => set(() => (s.dailyNew = Math.max(1, s.dailyNew - 1))), 'sm'),
+    h('b', { style: 'min-width:54px;text-align:center' }, `${s.dailyNew}개`),
+    btn('+', () => set(() => (s.dailyNew = Math.min(10, s.dailyNew + 1))), 'sm'),
+  );
+
+  const label = h('input.field', { value: s.providerLabel, placeholder: '예: OpenRouter · gpt-4o-mini' }) as HTMLInputElement;
+  const names = h('input.field', { value: s.maskNames.join(', '), placeholder: '예: Alex, Mina' }) as HTMLInputElement;
+  const tags = h('input.field', { value: s.transTags.join(', '), placeholder: 'GigaTrans' }) as HTMLInputElement;
+  const split = (v: string) => [...new Set(v.split(',').map((x) => x.trim()).filter(Boolean))];
+
+  /* ----- 백업·복원 ----- */
+  const doExport = () => {
+    const text = exportBackup(data, app.store.now());
+    const name = `englisu-backup-${app.store.today()}.json`;
+    app.sheet((close) => {
+      const ta = h('textarea.field.sel-user', { readOnly: true, value: text, style: 'min-height:140px;font-size:12px' }) as HTMLTextAreaElement;
+      return [
+        h('h3', '백업'),
+        h('p.muted', `백업에는 담은 원문과 번역이 그대로 들어가요(문장 ${data.sentences.length}개 · 카드 ${data.cards.length}장). 인증 정보와 분석 캐시는 넣지 않아요. 다른 사람과 공유할 때 주의해 주세요.`),
+        h(
+          'div.stack',
+          btn(
+            '파일로 내려받기',
+            () => {
+              try {
+                const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+                const a = h('a', { href: url, download: name }) as HTMLAnchorElement;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 4000);
+              } catch {
+                app.toast('내려받기가 막혀 있어요. 아래 내용을 복사해 주세요.');
+              }
+            },
+            'pri block',
+          ),
+          btn(
+            '내용 전체 선택',
+            () => {
+              ta.focus();
+              ta.select();
+              try {
+                document.execCommand('copy');
+                app.toast('복사했어요.');
+              } catch {
+                /* 선택만 해 둔다 */
+              }
+            },
+            'block',
+          ),
+          ta,
+          btn('닫기', close, 'block ghost'),
+        ),
+      ];
+    });
+  };
+
+  const doImport = () =>
+    app.sheet((close) => {
+      const ta = h('textarea.field', { placeholder: '백업 JSON 을 붙여넣거나 파일을 골라 주세요', style: 'font-size:12px' }) as HTMLTextAreaElement;
+      const out = h('div');
+      const file = h('input', {
+        type: 'file',
+        accept: '.json,application/json',
+        style: 'margin:8px 0',
+        onchange: async (e: Event) => {
+          const f = (e.target as HTMLInputElement).files?.[0];
+          if (f) ta.value = await f.text();
+          check();
+        },
+      });
+      const check = () => {
+        if (!ta.value.trim()) return;
+        const r = inspectBackup(ta.value, data);
+        if (!r.ok || !r.file) {
+          out.replaceChildren(h('div.banner.bad', r.error || '읽을 수 없는 파일이에요.', h('div', '기존 자료는 바꾸지 않았어요.')));
+          return;
+        }
+        out.replaceChildren(
+          h(
+            'div.card.flat',
+            h('div.kv', h('span', '형식 버전'), h('b', `v${r.formatVersion}${r.formatVersion! < CONFIG.formatVersion ? ' (이전 형식)' : ''}`)),
+            h('div.kv', h('span', '문장'), h('b', `${r.counts!.sentences}개 · 중복 ${r.duplicates!.sentences}개`)),
+            h('div.kv', h('span', '카드'), h('b', `${r.counts!.cards}장 · 중복 ${r.duplicates!.cards}장`)),
+            h('div.kv', h('span', '복습 기록'), h('b', `${r.counts!.reviews}건`)),
+            h('div.kv', h('span', '진단 결과'), h('b', r.hasLevel ? '있음' : '없음 (만들지 않아요)')),
+            h('div.tiny', '중복은 지금 기기의 자료를 남기고 건너뛰어요.'),
+          ),
+          btn(
+            '복원하기',
+            async () => {
+              await app.ensureStorage();
+              const n = mergeBackup(data, r.file!);
+              await app.save('core', 'reviews', 'level');
+              close();
+              app.toast(`문장 ${n.sentences}개 · 카드 ${n.cards}장을 더했어요.`);
+              rerender();
+            },
+            'pri block',
+          ),
+        );
+      };
+      return [h('h3', '복원'), h('p.muted', '복원 전에 형식과 버전을 검사해요. 손상된 파일은 기존 자료를 바꾸지 않고 거절해요.'), file, ta, btn('검사하기', check, 'block', { style: 'margin:10px 0' }), out];
+    });
+
+  /* ----- 연동 시험표 ----- */
+  const probe = async () => {
+    const r = await loadRecent(app);
+    app.sheet((close) => {
+      if ('error' in r) return [h('h3', '현재 채팅 읽기'), h('p.muted', r.error), btn('닫기', close, 'block')];
+      const roles = r.chat.messages.map((m) => m.role);
+      return [
+        h('h3', '현재 채팅 읽기 (읽기 전용)'),
+        h(
+          'div.card.flat',
+          h('div.kv', h('span', '메시지'), h('b', `${roles.length}개 (캐릭터 ${roles.filter((x) => x === 'char').length})`)),
+          h('div.kv', h('span', '마지막 발화'), h('b', roles.length ? (roles[roles.length - 1] === 'char' ? '캐릭터' : '사용자') : '-')),
+          h('div.kv', h('span', '생성 중'), h('b', r.chat.streaming ? '예' : '아니오')),
+          h('div.kv', h('span', '번역 캐시 일치'), h('b', `${Object.keys(r.chat.translations || {}).length}건`)),
+        ),
+        r.recent.answers.map((a, i) =>
+          h('div.card.flat', h('div.tiny', `최근 ${i + 1}번째 답변`), h('div.kv', h('span', '영어 문장'), h('b', `${a.enSentences.length}개`)), h('div.kv', h('span', '한국어 문장'), h('b', `${a.koSentences.length}개`)), h('div.kv', h('span', '묶음'), h('b', [...new Set(a.groups.map((g) => g.kind))].join(', ') || '-')), h('div.kv', h('span', '경계 불명 / 제외 구역'), h('b', `${a.ambiguous ? '예' : '아니오'} / ${a.excluded}`))),
+        ),
+        h('p.tiny', '본문은 여기 표시하지 않고 개수만 보여줘요. 채팅은 읽기만 하고 바꾸지 않아요.'),
+        btn('닫기', close, 'block'),
+      ];
+    });
+  };
+
+  return h(
+    'div',
+    { style: 'display:flex;flex-direction:column;height:100%;min-height:0' },
+    app.header('설정'),
+    h(
+      'main.fade',
+      h('div.list', h('button.item', { type: 'button', onclick: () => app.go('myLevel') }, h('div.grow', h('div.t', '내 실력'), h('div.s', '영역별 추천 난도 · 진단 · 짧은 점검 · 난도 고정')), '›')),
+
+      h('div.sec', '학습'),
+      h('div.card', h('div.row', h('div.grow', h('div.ko.lead', '하루 새 표현'), h('div.muted', '어려운 날은 복습 한 장으로 끝내도 돼요.')), stepper)),
+
+      h('div.sec', '분석 방식'),
+      h(
+        'div.card',
+        h('div.seg', h('button' + (s.provider === 'off' ? '.on' : ''), { type: 'button', onclick: () => set(() => (s.provider = 'off')) }, '쓰지 않음'), h('button' + (s.provider === 'risu' ? '.on' : ''), { type: 'button', disabled: !app.host.provider, onclick: () => set(() => (s.provider = 'risu')) }, 'RisuAI 보조 모델')),
+        s.provider === 'risu'
+          ? [
+              h('label.lab', '제공자 · 모델 이름 (직접 확인해서 적어 주세요)'),
+              label,
+              h('div.tiny', { style: 'margin-top:6px' }, '플러그인은 리수의 모델 설정을 읽을 수 없어요. 리수 설정 → 기타 봇 → 보조 모델에 지정한 이름을 적으면 전송 전 화면에 그대로 보여줘요. 비워 두면 전송을 막아요.'),
+              btn('저장', () => set(() => (s.providerLabel = label.value.trim())), 'sm', { style: 'margin-top:8px' }),
+            ]
+          : h('p.muted', { style: 'margin:10px 0 0' }, '꺼 두어도 한영 보기, 직접 담기, 수동 빈칸, 복습은 모두 쓸 수 있어요.'),
+        h(
+          'details.fold',
+          h('summary', '무엇을 보내나요?'),
+          h('p.muted', '‘AI로 고르기’나 ‘분석하기’를 누른 때에만, 승인한 문장만 한 번에 보내요. 채팅을 열거나 답변이 생성됐다고 보내지 않아요. 캐릭터 카드·다른 메시지·로어북·프로필은 넣지 않고, 사용량 추적이나 본문 로그도 남기지 않아요. 다만 리수에 설치한 다른 플러그인이 요청을 가로채도록 허용돼 있다면 그 플러그인도 요청을 볼 수 있어요.'),
+          h('div.tiny', '가상 예문으로 만든 요청 본문 예시'),
+          h('div.pre', buildRequest('recommend', [{ n: 'c1', en: 'He let out a sigh and put the phone down.' }], 'A2', false).map((m) => `[${m.role}]\n${m.content}`).join('\n\n')),
+        ),
+        h('label.lab', '항상 가릴 이름 (쉼표로 구분)'),
+        names,
+        btn('저장', () => set(() => (s.maskNames = split(names.value))), 'sm', { style: 'margin-top:8px' }),
+      ),
+
+      h('div.sec', '가져오기'),
+      h('div.card', h('label.lab', { style: 'margin-top:0' }, '번역 플러그인 태그 이름 (쉼표로 구분)'), tags, h('div.tiny', { style: 'margin-top:6px' }, '태그 이름으로 원문을 정하지 않고 안팎의 실제 언어를 확인해요.'), h('div.row', { style: 'margin-top:8px' }, btn('저장', () => set(() => (s.transTags = split(tags.value).map((t) => t.replace(/[^\w-]/g, '')).filter(Boolean))), 'sm'), btn('현재 채팅 읽기 시험', probe, 'sm ghost'))),
+
+      h('div.sec', '저장 위치'),
+      h(
+        'div.card',
+        h('div.kv', h('span', '지금'), h('b', WHERE[app.store.choice])),
+        h('div.kv', h('span', '실행 환경'), h('b', `${info.platform} · ${info.saveMethod}`)),
+        info.syncNote ? h('div.tiny', info.syncNote) : null,
+        h(
+          'div.row.wrap',
+          { style: 'margin-top:10px' },
+          (['device', 'save'] as const).map((c) =>
+            btn(
+              WHERE[c],
+              async () => {
+                if (app.store.choice === c) return;
+                s.savedNoticeShown = true;
+                const ok = await app.store.chooseStorage(c);
+                app.toast(ok ? `${WHERE[c]} 보관해요.` : '아직 저장되지 않았어요. 백업 후 정리해 주세요.');
+                rerender();
+              },
+              'sm' + (app.store.choice === c ? ' pri' : ''),
+            ),
+          ),
+        ),
+        h('div.tiny', { style: 'margin-top:8px' }, '전체 채팅은 저장하지 않고, 고른 문장 사본만 보관해요. 채팅을 지워도 학습 사본은 남아요.'),
+      ),
+
+      h('div.sec', '화면'),
+      h('div.card', h('div.seg', (['auto', 'light', 'dark'] as const).map((t) => h('button' + (s.theme === t ? '.on' : ''), { type: 'button', onclick: async () => (await set(() => (s.theme = t)), void app.applyTheme()) }, { auto: '리수 테마 따르기', light: '밝게', dark: '어둡게' }[t])))),
+
+      h('div.sec', '최근 7일'),
+      h('div.card', h('div.kv', h('span', '문장을 담은 날'), h('b', `${week.savedDays}일`)), h('div.kv', h('span', '다시 열어 푼 날'), h('b', `${week.solvedDays}일`)), h('div.kv', h('span', '복습에서 힌트 없이 맞힌 수'), h('b', `${week.recallCorrect} / ${week.recallTotal}`)), h('div.tiny', '이 기록은 기기 안에서만 계산해요.')),
+
+      h('div.sec', '자료'),
+      h(
+        'div.stack',
+        btn('백업 만들기', doExport, 'block'),
+        btn('복원하기', doImport, 'block'),
+        btn(
+          '전체 삭제',
+          async () => {
+            if (!(await app.confirm('잉글리수 자료를 모두 지울까요?', `문장 ${data.sentences.length}개, 카드 ${data.cards.length}장, 복습 기록 ${data.reviews.length}건, 진단·통계·설정이 지워져요. 원본 채팅은 그대로예요. 되돌릴 수 없어요.`, '모두 삭제', true))) return;
+            await app.store.wipe();
+            app.scratch = {};
+            app.stack = [{ name: 'welcome' }];
+            app.toast('모두 지웠어요.');
+            rerender();
+          },
+          'block danger',
+        ),
+      ),
+      h('p.tiny.center', { style: 'margin-top:20px' }, `EngliSu v${typeof __VERSION__ === 'string' ? __VERSION__ : 'dev'} · 자료 형식 v${CONFIG.formatVersion} · ${CONFIG.promptVersion} · MIT`),
+    ),
+  );
+}

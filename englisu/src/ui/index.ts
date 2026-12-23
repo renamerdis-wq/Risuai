@@ -1,0 +1,40 @@
+import type { Rng } from '../core/dates';
+import type { BankItem } from '../core/types';
+import vocabBank from '../data/bank/vocab.json';
+import grammarBank from '../data/bank/grammar.json';
+import expressionBank from '../data/bank/expression.json';
+import readingBank from '../data/bank/reading.json';
+import type { Host } from '../risu/host';
+import { App } from './app';
+import { bilingual } from './screens/bilingual';
+import { find } from './screens/find';
+import { checkup, diag, diagResult, myLevel, welcome } from './screens/level';
+import { library, workStats } from './screens/library';
+import { quiz } from './screens/quiz';
+import { reading } from './screens/reading';
+import { settings } from './screens/settings';
+import { today } from './screens/today';
+import { vocab } from './screens/vocab';
+
+export const PUBLIC_BANK = [...vocabBank, ...grammarBank, ...expressionBank, ...readingBank] as BankItem[];
+
+export function createApp(host: Host, opts: { rng?: Rng; clock?: () => Date; bank?: BankItem[] } = {}): App {
+  const app = new App(host, opts.bank || PUBLIC_BANK, opts);
+  app.screens = {
+    welcome: { render: welcome },
+    today: { render: today, tabs: true, tab: 'today' },
+    library: { render: library, tabs: true, tab: 'library' },
+    vocab: { render: vocab, tabs: true, tab: 'vocab' },
+    settings: { render: settings, tabs: true, tab: 'settings' },
+    diag: { render: diag },
+    diagResult: { render: diagResult },
+    myLevel: { render: myLevel },
+    checkup: { render: checkup },
+    find: { render: find },
+    bilingual: { render: bilingual, wide: true },
+    reading: { render: reading },
+    quiz: { render: quiz },
+    workStats: { render: workStats },
+  };
+  return app;
+}

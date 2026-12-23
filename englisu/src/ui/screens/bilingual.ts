@@ -1,0 +1,213 @@
+import type { ExtractedAnswer, PairGroup } from '../../core/extract';
+import { splitSentences } from '../../core/text';
+import type { App } from '../app';
+import { btn, chip, h, ICON } from '../dom';
+import { analysisConsent, loadRecent, requestNumber, sameChat, saveSentences, type Loaded, type SaveItem } from '../flows';
+import { mascot } from '../mascot';
+
+interface BiState {
+  loaded?: Loaded;
+  error?: string;
+  offset: number;
+  sel: Map<string, SaveItem>;
+  koOnly: boolean;
+  work: string;
+  pasted: SaveItem[];
+}
+
+const CHECK = ICON.check;
+
+function toItem(g: PairGroup, i: number): SaveItem {
+  if (g.kind === 'paired') return { en: g.en[0], ko: g.ko[0], koSource: 'existing', link: 'confirmed' };
+  if (g.kind === 'merged') return { en: g.en[i], ko: g.ko.join(' '), koSource: 'existing', link: 'confirmed' };
+  if (g.kind === 'check') return g.ko.length ? { en: g.en[i], ko: g.ko.join(' '), koSource: 'existing', link: 'unconfirmed' } : { en: g.en[i], link: 'none' };
+  if (g.kind === 'enOnly') return { en: g.en[0], link: 'none' };
+  return { en: '', ko: g.ko[0], koSource: 'existing', link: 'none' };
+}
+
+/** 한영 같이 보기(가져오기): 한국어를 눌러도 연결된 영문이 함께 선택된다. */
+export async function bilingual(app: App): Promise<HTMLElement> {
+  const data = app.store.data;
+  const st: BiState = (app.scratch.bi ??= { offset: 0, sel: new Map(), koOnly: false, work: '', pasted: [] });
+  if (!st.loaded && !st.error) {
+    const r = await loadRecent(app, st.offset);
+    if ('error' in r) st.error = r.error;
+    else {
+      st.loaded = r;
+      st.work ||= data.settings.defaultWork || r.chat.title || '내 작품';
+    }
+  }
+  const rerender = () => void app.render();
+  const reload = (offset = 0) => {
+    app.scratch.bi = { offset, sel: new Map(), koOnly: st.koOnly, work: st.work, pasted: st.pasted };
+    rerender();
+  };
+  const frame = (...kids: any[]) => h('div', { style: 'display:flex;flex-direction:column;height:100%;min-height:0' }, app.header('한영 같이 보기', { back: true }), h('main.fade' + (data.settings.sideBySide ? '.sbs' : ''), kids));
+
+  const pasteSheet = () =>
+    app.sheet((close) => {
+      const en = h('textarea.field', { placeholder: 'He let out a sigh and put the phone down.' }) as HTMLTextAreaElement;
+      const ko = h('textarea.field', { placeholder: '(선택) 한 문장일 때만 번역을 함께 담아요', style: 'min-height:70px' }) as HTMLTextAreaElement;
+      return [
+        h('h3', '영문 직접 붙여넣기'),
+        h('p.muted', '붙여넣은 영문을 문장으로 나눠 아래 목록에 올려요. 역번역을 원문으로 쓰지 않아요.'),
+        en,
+        h('label.lab', '번역'),
+        ko,
+        h(
+          'div.row',
+          { style: 'margin-top:14px' },
+          btn('취소', close, 'grow'),
+          btn(
+            '목록에 올리기',
+            () => {
+              const ss = splitSentences(en.value);
+              if (!ss.length) return app.toast('영문을 붙여넣어 주세요.');
+              const k = ko.value.trim();
+              st.pasted.push(...ss.map((s): SaveItem => (ss.length === 1 && k ? { en: s, ko: k, koSource: 'user', link: 'confirmed' } : { en: s, link: 'none' })));
+              st.pasted.forEach((p, i) => st.sel.set(`p:${i}`, p));
+              close();
+              rerender();
+            },
+            'grow pri',
+          ),
+        ),
+      ];
+    });
+
+  if (st.error && !st.pasted.length) {
+    return frame(h('div.empty', mascot('hungry', 96), h('p', st.error)), h('div.stack', btn('다시 읽기', () => reload(), 'block'), btn('영문 직접 붙여넣기', pasteSheet, 'block')));
+  }
+  const loaded = st.loaded;
+  const answers: ExtractedAnswer[] = loaded?.recent.answers || [];
+
+  const pairBtn = (key: string, item: SaveItem, ko: string | null, en: string | null, tag?: [string, string]) => {
+    const on = st.sel.has(key);
+    return h(
+      'button.pair' + (on ? '.on' : '') + (st.koOnly && ko ? '.hide-en' : ''),
+      {
+        type: 'button',
+        'aria-pressed': String(on),
+        onclick: (e: Event) => {
+          if (st.sel.has(key)) st.sel.delete(key);
+          else st.sel.set(key, item);
+          (e.currentTarget as HTMLElement).classList.toggle('on', st.sel.has(key));
+          updateBar();
+        },
+      },
+      h('span.check', { html: CHECK }),
+      h('div.grow.cols', ko ? h('div.ko.lead', ko) : null, en ? h('div.en', en) : null, tag ? h('div', { style: 'margin-top:6px' }, chip(tag[0], tag[1])) : null),
+    );
+  };
+
+  const renderGroup = (a: ExtractedAnswer, g: PairGroup, gi: number) => {
+    const k = (i: number) => `${a.msgId}:${gi}:${i}`;
+    switch (g.kind) {
+      case 'paired':
+        return pairBtn(k(0), toItem(g, 0), g.ko[0], g.en[0]);
+      case 'enOnly':
+        return pairBtn(k(0), toItem(g, 0), null, g.en[0], ['영문만', '']);
+      case 'koOnly':
+        return pairBtn(k(0), toItem(g, 0), g.ko[0], null, ['한글 책갈피 · 영문이 연결되면 출제해요', 'warn']);
+      case 'merged':
+        return h('div.group', h('div.tiny', '영어 여러 문장이 한글 한 문단으로 합쳐졌어요. 담을 영어 문장을 고르세요.'), h('div.ko.lead', { style: 'margin:6px 0' }, g.ko.join(' ')), g.en.map((e, i) => pairBtn(k(i), toItem(g, i), null, e)));
+      case 'check':
+        return h(
+          'div.group.check-need',
+          h('div.row', chip('연결 확인 필요', 'warn'), h('span.tiny', '번호순으로 짝짓지 않았어요. 담은 뒤 리수독해에서 번역을 확인해 주세요.')),
+          g.ko.length ? h('div.ko', { style: 'margin:6px 0' }, g.ko.join(' ')) : null,
+          g.en.map((e, i) => pairBtn(k(i), toItem(g, i), null, e)),
+        );
+    }
+  };
+
+  const sections = answers.map((a, ai) =>
+    h(
+      'section',
+      h('div.ans-head', chip(ai === 0 && st.offset === 0 ? '가장 최근 답변' : `${st.offset + ai + 1}번째 전 답변`, 'pri'), h('span.tiny.grow', { style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, a.preview)),
+      a.ambiguous ? h('div.banner.warn', '담을 부분을 직접 골라 주세요. 태그 경계가 분명하지 않아 자동 선택을 껐어요.') : null,
+      a.noEnglish ? h('div.banner.info', '이 답변에는 한국어만 남아 있어요. 한글 책갈피로 담거나 영문을 직접 붙여넣을 수 있어요.') : null,
+      a.excluded ? h('div.tiny', `상태창·OOC 등 부가 구역 ${a.excluded}곳은 뺐어요.`) : null,
+      a.groups.map((g, gi) => renderGroup(a, g, gi)),
+    ),
+  );
+
+  const bar = h('div.actionbar');
+  const updateBar = () => {
+    const n = st.sel.size;
+    bar.replaceChildren(btn(n ? `${n}문장 담고 돌아가기` : '담을 문장을 골라 주세요', () => commit(), 'pri', { disabled: !n }));
+  };
+  updateBar();
+
+  async function commit() {
+    const items = [...st.sel.values()];
+    if (!items.length) return;
+    const fromChat = [...st.sel.keys()].some((k) => !k.startsWith('p:'));
+    if (fromChat && loaded && !(await sameChat(app, loaded.chat.key))) return reload();
+    const work = st.work.trim() || '내 작품';
+    const { saved, added, ok } = await saveSentences(app, items, work);
+    if (!ok) return; // 저장 실패: 선택은 그대로 둔다
+    delete app.scratch.bi;
+    const withEn = saved.filter((s) => s.en && s.link !== 'unconfirmed');
+    app.back();
+    app.sheet((close) => [
+      h('div.center', mascot('reward', 88)),
+      h('h3.center', added === saved.length ? `${saved.length}문장을 담았어요` : `${added}문장을 새로 담았어요 · ${saved.length - added}문장은 이미 있었어요`),
+      h('p.muted.center', '외부로 보낸 것은 없어요. 이제 빈칸을 직접 만들거나 이 문장만 분석할 수 있어요.'),
+      h(
+        'div.stack',
+        withEn.length ? btn('직접 빈칸 만들기', () => (close(), app.go('reading', { id: withEn[0].id })), 'pri block') : null,
+        withEn.length
+          ? btn(
+              '담은 문장만 AI로 분석',
+              () => {
+                close();
+                analysisConsent(app, 'analyze', withEn.map((s, i) => ({ n: requestNumber(i), en: s.en, ko: s.ko })), (r) => {
+                  app.scratch.analysis = { ids: withEn.map((s) => s.id), cands: r.cands };
+                  app.go('reading', { id: withEn[0].id });
+                });
+              },
+              'block',
+            )
+          : btn('리수독해에서 확인하기', () => (close(), app.go('reading', { id: saved[0].id })), 'pri block'),
+        btn('나중에', close, 'block ghost'),
+      ),
+    ]);
+  }
+
+  return frame(
+    h('label.lab', '작품 별칭'),
+    h('input.field', { value: st.work, placeholder: '예: 작품 A', oninput: (e: Event) => (st.work = (e.target as HTMLInputElement).value) }),
+    h(
+      'div.seg',
+      { style: 'margin-top:12px' },
+      h('button' + (!st.koOnly ? '.on' : ''), { type: 'button', onclick: () => ((st.koOnly = false), rerender()) }, '한영 함께'),
+      h('button' + (st.koOnly ? '.on' : ''), { type: 'button', onclick: () => ((st.koOnly = true), rerender()) }, '한국어만 · 영어 접기'),
+      h(
+        'button' + (data.settings.sideBySide ? '.on' : ''),
+        {
+          type: 'button',
+          onclick: async () => {
+            data.settings.sideBySide = !data.settings.sideBySide;
+            await app.save('settings');
+            rerender();
+          },
+        },
+        '좌우 병기',
+      ),
+    ),
+    loaded?.recent.skippedStreaming ? h('div.banner.warn', '아직 쓰고 있는 답변이에요. 완료 후 다시 열거나 아래 직전 답변에서 골라 주세요.') : null,
+    loaded && loaded.recent.empty ? h('div.empty', mascot('hungry', 88), h('p', st.offset ? '더 이전 답변이 없어요.' : '아직 완료된 캐릭터 답변이 없어요.')) : null,
+    st.pasted.length ? h('section', h('div.ans-head', chip('붙여넣은 문장', 'acorn')), st.pasted.map((p, i) => pairBtn(`p:${i}`, p, p.ko || null, p.en))) : null,
+    sections,
+    h(
+      'div.row.wrap',
+      { style: 'margin-top:16px' },
+      btn('답변 변경 · 더 이전 답변', () => reload(st.offset + 5), 'sm'),
+      st.offset ? btn('최근 답변으로', () => reload(0), 'sm') : null,
+      btn('다시 읽기', () => reload(st.offset), 'sm'),
+      btn('영문 직접 붙여넣기', pasteSheet, 'sm'),
+    ),
+    bar,
+  );
+}

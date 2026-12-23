@@ -1,0 +1,102 @@
+import { CONFIG } from './config';
+import { addDays, localDate } from './dates';
+import type { Card, FirstResult, LocalDate, ReviewLog, Sentence } from './types';
+
+export interface GradeInput {
+  first: FirstResult;
+  hint: boolean;
+  mode: 'choice' | 'recall';
+  today: LocalDate;
+  at: string;
+}
+
+export interface GradeOutcome {
+  card: Card;
+  log?: ReviewLog;
+  /** 이번 학습 끝에 한 번 더 볼지 */
+  requeue: boolean;
+}
+
+/**
+ * 첫 응답으로 복습 간격을 정한다.
+ * - 새 카드 학습 완료 → 다음 날 원문 복원형
+ * - 힌트 없이 첫 시도 정답 → 1 → 3 → 7 → 14 → 30일, 이후 30일 유지
+ * - 힌트 사용 또는 오답 → 이번 학습 끝에 한 번 더, 다음 날 1일 단계부터
+ * - 건너뜀 → 기록만 남기지 않고 그대로 둔다(완료 수에서 빠진다)
+ * 같은 날 반복한 정답으로 간격을 여러 단계 올리지 않는다.
+ */
+export function gradeCard(card: Card, g: GradeInput): GradeOutcome {
+  if (g.first === 'skipped') return { card, requeue: false };
+  const fresh = card.srs.stage < 0;
+  const clean = g.first === 'correct' && !g.hint;
+  const srs = { ...card.srs };
+  let requeue = false;
+  if (srs.lastGradedOn === g.today && !fresh) {
+    // 오늘 이미 채점한 카드: 단계는 그대로 둔다.
+    return { card, requeue: false };
+  }
+  if (fresh) {
+    srs.stage = 0;
+    srs.learnedOn = g.today;
+    srs.due = addDays(g.today, CONFIG.intervals[0]);
+    requeue = !clean;
+  } else if (clean) {
+    srs.stage = Math.min(srs.stage + 1, CONFIG.intervals.length - 1);
+    srs.due = addDays(g.today, CONFIG.intervals[srs.stage]);
+  } else {
+    srs.stage = 0;
+    srs.due = addDays(g.today, CONFIG.intervals[0]);
+    requeue = true;
+  }
+  srs.lastGradedOn = g.today;
+  const next: Card = { ...card, srs };
+  const log: ReviewLog = { cardId: card.id, at: g.at, date: g.today, mode: g.mode, first: g.first, hint: g.hint, stage: srs.stage, nextDue: srs.due, fresh };
+  return { card: next, log, requeue };
+}
+
+/** 출제할 수 있는 카드인지: 활성, 아는 표현 아님, 원문 있음, 번역 연결이 확인됨 */
+export function isSchedulable(card: Card, sentence: Sentence | undefined): boolean {
+  return !!sentence && card.active && !card.known && !!sentence.en && sentence.link !== 'unconfirmed';
+}
+
+export function dueCards(cards: Card[], sentences: Map<string, Sentence>, today: LocalDate): Card[] {
+  return cards
+    .filter((c) => c.srs.stage >= 0 && c.srs.due !== undefined && c.srs.due <= today && isSchedulable(c, sentences.get(c.sentenceId)))
+    .sort((a, b) => (a.srs.due! < b.srs.due! ? -1 : a.srs.due! > b.srs.due! ? 1 : a.createdAt < b.createdAt ? -1 : 1)); // 밀린 카드부터
+}
+
+export function newCards(cards: Card[], sentences: Map<string, Sentence>): Card[] {
+  return cards.filter((c) => c.srs.stage < 0 && isSchedulable(c, sentences.get(c.sentenceId))).sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1));
+}
+
+/** 오늘 새로 학습을 끝낸 카드 수 */
+export function learnedToday(reviews: ReviewLog[], today: LocalDate): number {
+  return new Set(reviews.filter((r) => r.fresh && r.date === today).map((r) => r.cardId)).size;
+}
+
+/** 연속 학습일: 오늘(또는 어제)까지 끊기지 않고 푼 날 수 */
+export function streak(reviews: ReviewLog[], today: LocalDate): number {
+  const days = new Set(reviews.map((r) => r.date));
+  let d = days.has(today) ? today : addDays(today, -1);
+  let n = 0;
+  while (days.has(d)) {
+    n++;
+    d = addDays(d, -1);
+  }
+  return n;
+}
+
+/** 첫 주에 판단할 세 가지: 문장을 담은 날, 다시 열어 푼 날, 다음 날 힌트 없이 맞힌 수/시도 수 */
+export function firstWeekReport(sentences: Sentence[], reviews: ReviewLog[], today: LocalDate) {
+  const from = addDays(today, -6);
+  const inWeek = (d: string) => d >= from && d <= today;
+  const savedDays = new Set(sentences.filter((s) => !s.sample).map((s) => localDate(new Date(s.savedAt))).filter(inWeek));
+  const solvedDays = new Set(reviews.map((r) => r.date).filter(inWeek));
+  const recalls = reviews.filter((r) => !r.fresh && r.mode === 'recall' && inWeek(r.date));
+  return {
+    savedDays: savedDays.size,
+    solvedDays: solvedDays.size,
+    recallCorrect: recalls.filter((r) => r.first === 'correct' && !r.hint).length,
+    recallTotal: recalls.length,
+  };
+}

@@ -1,0 +1,2354 @@
+[
+  {
+    "id": "v-a1-01",
+    "domain": "vocab",
+    "level": "A1",
+    "q": "Tom was **hungry** when he came home from school.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "배고픈"
+      },
+      {
+        "id": "b",
+        "text": "졸린"
+      },
+      {
+        "id": "c",
+        "text": "화난"
+      },
+      {
+        "id": "d",
+        "text": "신난"
+      }
+    ],
+    "answer": "a",
+    "explain": "hungry의 뜻은 '배고픈'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a1-02",
+    "domain": "vocab",
+    "level": "A1",
+    "q": "This bag is very **cheap**.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "무거운"
+      },
+      {
+        "id": "b",
+        "text": "예쁜"
+      },
+      {
+        "id": "c",
+        "text": "낡은"
+      },
+      {
+        "id": "d",
+        "text": "값싼"
+      }
+    ],
+    "answer": "d",
+    "explain": "cheap의 뜻은 '값싼'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a1-03",
+    "domain": "vocab",
+    "level": "A1",
+    "q": "My father gets up **early** every day.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "늦게"
+      },
+      {
+        "id": "b",
+        "text": "일찍"
+      },
+      {
+        "id": "c",
+        "text": "천천히"
+      },
+      {
+        "id": "d",
+        "text": "조용히"
+      }
+    ],
+    "answer": "b",
+    "explain": "early의 뜻은 '일찍'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a1-04",
+    "domain": "vocab",
+    "level": "A1",
+    "q": "Mina is in the **kitchen** with her mother.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "침실"
+      },
+      {
+        "id": "b",
+        "text": "정원"
+      },
+      {
+        "id": "c",
+        "text": "부엌"
+      },
+      {
+        "id": "d",
+        "text": "교실"
+      }
+    ],
+    "answer": "c",
+    "explain": "kitchen의 뜻은 '부엌'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a1-05",
+    "domain": "vocab",
+    "level": "A1",
+    "q": "I **wash** my hands before dinner.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "흔들다"
+      },
+      {
+        "id": "b",
+        "text": "씻다"
+      },
+      {
+        "id": "c",
+        "text": "들다"
+      },
+      {
+        "id": "d",
+        "text": "말리다"
+      }
+    ],
+    "answer": "b",
+    "explain": "wash의 뜻은 '씻다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a1-06",
+    "domain": "vocab",
+    "level": "A1",
+    "q": "The box on the table is **heavy**.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "무거운"
+      },
+      {
+        "id": "b",
+        "text": "비어 있는"
+      },
+      {
+        "id": "c",
+        "text": "작은"
+      },
+      {
+        "id": "d",
+        "text": "새로운"
+      }
+    ],
+    "answer": "a",
+    "explain": "heavy의 뜻은 '무거운'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a1-07",
+    "domain": "vocab",
+    "level": "A1",
+    "q": "She looks **tired** today.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "슬픈"
+      },
+      {
+        "id": "b",
+        "text": "바쁜"
+      },
+      {
+        "id": "c",
+        "text": "아픈"
+      },
+      {
+        "id": "d",
+        "text": "피곤한"
+      }
+    ],
+    "answer": "d",
+    "explain": "tired의 뜻은 '피곤한'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a1-08",
+    "domain": "vocab",
+    "level": "A1",
+    "q": "We **buy** bread at this shop.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "팔다"
+      },
+      {
+        "id": "b",
+        "text": "만들다"
+      },
+      {
+        "id": "c",
+        "text": "사다"
+      },
+      {
+        "id": "d",
+        "text": "먹다"
+      }
+    ],
+    "answer": "c",
+    "explain": "buy의 뜻은 '사다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a1-09",
+    "domain": "vocab",
+    "level": "A1",
+    "q": "The **weather** is nice today.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "음식"
+      },
+      {
+        "id": "b",
+        "text": "날씨"
+      },
+      {
+        "id": "c",
+        "text": "공원"
+      },
+      {
+        "id": "d",
+        "text": "선생님"
+      }
+    ],
+    "answer": "b",
+    "explain": "weather의 뜻은 '날씨'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a1-10",
+    "domain": "vocab",
+    "level": "A1",
+    "q": "Please **open** the window.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "닫다"
+      },
+      {
+        "id": "b",
+        "text": "닦다"
+      },
+      {
+        "id": "c",
+        "text": "열다"
+      },
+      {
+        "id": "d",
+        "text": "고치다"
+      }
+    ],
+    "answer": "c",
+    "explain": "open의 뜻은 '열다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a1-11",
+    "domain": "vocab",
+    "level": "A1",
+    "q": "My aunt **teaches** music at a school.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "가르친다"
+      },
+      {
+        "id": "b",
+        "text": "배운다"
+      },
+      {
+        "id": "c",
+        "text": "듣는다"
+      },
+      {
+        "id": "d",
+        "text": "연주한다"
+      }
+    ],
+    "answer": "a",
+    "explain": "teach의 뜻은 '가르치다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a1-12",
+    "domain": "vocab",
+    "level": "A1",
+    "q": "The children were **thirsty** after the game.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "졸린"
+      },
+      {
+        "id": "b",
+        "text": "신난"
+      },
+      {
+        "id": "c",
+        "text": "조용한"
+      },
+      {
+        "id": "d",
+        "text": "목마른"
+      }
+    ],
+    "answer": "d",
+    "explain": "thirsty의 뜻은 '목마른'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a1-13",
+    "domain": "vocab",
+    "level": "A1",
+    "q": "He **often** visits his grandmother.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "자주"
+      },
+      {
+        "id": "b",
+        "text": "가끔"
+      },
+      {
+        "id": "c",
+        "text": "함께"
+      },
+      {
+        "id": "d",
+        "text": "곧"
+      }
+    ],
+    "answer": "a",
+    "explain": "often의 뜻은 '자주'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a1-14",
+    "domain": "vocab",
+    "level": "A1",
+    "q": "His shoes are **dirty**.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "젖은"
+      },
+      {
+        "id": "b",
+        "text": "큰"
+      },
+      {
+        "id": "c",
+        "text": "더러운"
+      },
+      {
+        "id": "d",
+        "text": "비싼"
+      }
+    ],
+    "answer": "c",
+    "explain": "dirty의 뜻은 '더러운'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a2-01",
+    "domain": "vocab",
+    "level": "A2",
+    "q": "The bus was **crowded** this morning.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "늦은"
+      },
+      {
+        "id": "b",
+        "text": "조용한"
+      },
+      {
+        "id": "c",
+        "text": "깨끗한"
+      },
+      {
+        "id": "d",
+        "text": "붐비는"
+      }
+    ],
+    "answer": "d",
+    "explain": "crowded의 뜻은 '붐비는'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a2-02",
+    "domain": "vocab",
+    "level": "A2",
+    "q": "Can you **lend** me your umbrella?",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "빌리다"
+      },
+      {
+        "id": "b",
+        "text": "빌려주다"
+      },
+      {
+        "id": "c",
+        "text": "찾아 주다"
+      },
+      {
+        "id": "d",
+        "text": "사 주다"
+      }
+    ],
+    "answer": "b",
+    "explain": "lend의 뜻은 '빌려주다'. 반대로 '빌리다'는 borrow.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a2-03",
+    "domain": "vocab",
+    "level": "A2",
+    "q": "The train will **arrive** at six.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "도착하다"
+      },
+      {
+        "id": "b",
+        "text": "출발하다"
+      },
+      {
+        "id": "c",
+        "text": "멈추다"
+      },
+      {
+        "id": "d",
+        "text": "돌아가다"
+      }
+    ],
+    "answer": "a",
+    "explain": "arrive의 뜻은 '도착하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a2-04",
+    "domain": "vocab",
+    "level": "A2",
+    "q": "The street outside my room is **noisy** at night.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "어두운"
+      },
+      {
+        "id": "b",
+        "text": "시끄러운"
+      },
+      {
+        "id": "c",
+        "text": "미끄러운"
+      },
+      {
+        "id": "d",
+        "text": "텅 빈"
+      }
+    ],
+    "answer": "b",
+    "explain": "noisy의 뜻은 '시끄러운'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a2-05",
+    "domain": "vocab",
+    "level": "A2",
+    "q": "Mina wants to **invite** her classmates on Saturday.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "만나다"
+      },
+      {
+        "id": "b",
+        "text": "도와주다"
+      },
+      {
+        "id": "c",
+        "text": "초대하다"
+      },
+      {
+        "id": "d",
+        "text": "방문하다"
+      }
+    ],
+    "answer": "c",
+    "explain": "invite의 뜻은 '초대하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a2-06",
+    "domain": "vocab",
+    "level": "A2",
+    "q": "My uncle can **repair** old bikes.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "판매하다"
+      },
+      {
+        "id": "b",
+        "text": "수집하다"
+      },
+      {
+        "id": "c",
+        "text": "색칠하다"
+      },
+      {
+        "id": "d",
+        "text": "수리하다"
+      }
+    ],
+    "answer": "d",
+    "explain": "repair의 뜻은 '수리하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a2-07",
+    "domain": "vocab",
+    "level": "A2",
+    "q": "Swimming in this river is **dangerous**.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "재미있는"
+      },
+      {
+        "id": "b",
+        "text": "어려운"
+      },
+      {
+        "id": "c",
+        "text": "위험한"
+      },
+      {
+        "id": "d",
+        "text": "금지된"
+      }
+    ],
+    "answer": "c",
+    "explain": "dangerous의 뜻은 '위험한'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a2-08",
+    "domain": "vocab",
+    "level": "A2",
+    "q": "Our **neighbor** has two cats.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "이웃"
+      },
+      {
+        "id": "b",
+        "text": "사촌"
+      },
+      {
+        "id": "c",
+        "text": "손님"
+      },
+      {
+        "id": "d",
+        "text": "반 친구"
+      }
+    ],
+    "answer": "a",
+    "explain": "neighbor의 뜻은 '이웃'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a2-09",
+    "domain": "vocab",
+    "level": "A2",
+    "q": "I always **forget** her birthday.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "축하하다"
+      },
+      {
+        "id": "b",
+        "text": "잊다"
+      },
+      {
+        "id": "c",
+        "text": "기다리다"
+      },
+      {
+        "id": "d",
+        "text": "준비하다"
+      }
+    ],
+    "answer": "b",
+    "explain": "forget의 뜻은 '잊다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a2-10",
+    "domain": "vocab",
+    "level": "A2",
+    "q": "We need to **decide** where to eat.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "물어보다"
+      },
+      {
+        "id": "b",
+        "text": "검색하다"
+      },
+      {
+        "id": "c",
+        "text": "기억하다"
+      },
+      {
+        "id": "d",
+        "text": "결정하다"
+      }
+    ],
+    "answer": "d",
+    "explain": "decide의 뜻은 '결정하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a2-11",
+    "domain": "vocab",
+    "level": "A2",
+    "q": "The hotel near the beach was **expensive**.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "오래된"
+      },
+      {
+        "id": "b",
+        "text": "비싼"
+      },
+      {
+        "id": "c",
+        "text": "편안한"
+      },
+      {
+        "id": "d",
+        "text": "먼"
+      }
+    ],
+    "answer": "b",
+    "explain": "expensive의 뜻은 '비싼'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a2-12",
+    "domain": "vocab",
+    "level": "A2",
+    "q": "The teacher **explained** the game to us.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "설명했다"
+      },
+      {
+        "id": "b",
+        "text": "추천했다"
+      },
+      {
+        "id": "c",
+        "text": "보여 줬다"
+      },
+      {
+        "id": "d",
+        "text": "금지했다"
+      }
+    ],
+    "answer": "a",
+    "explain": "explain의 뜻은 '설명하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a2-13",
+    "domain": "vocab",
+    "level": "A2",
+    "q": "My grandmother eats **healthy** food.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "맛있는"
+      },
+      {
+        "id": "b",
+        "text": "매운"
+      },
+      {
+        "id": "c",
+        "text": "신선한"
+      },
+      {
+        "id": "d",
+        "text": "건강에 좋은"
+      }
+    ],
+    "answer": "d",
+    "explain": "healthy의 뜻은 '건강에 좋은'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-a2-14",
+    "domain": "vocab",
+    "level": "A2",
+    "q": "May I **borrow** your pen for a minute?",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "빌려주다"
+      },
+      {
+        "id": "b",
+        "text": "고르다"
+      },
+      {
+        "id": "c",
+        "text": "빌리다"
+      },
+      {
+        "id": "d",
+        "text": "치우다"
+      }
+    ],
+    "answer": "c",
+    "explain": "borrow의 뜻은 '빌리다'. 반대로 '빌려주다'는 lend.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b1-01",
+    "domain": "vocab",
+    "level": "B1",
+    "q": "Tom was **reluctant** to join the school play.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "간절히 원하는"
+      },
+      {
+        "id": "b",
+        "text": "준비가 된"
+      },
+      {
+        "id": "c",
+        "text": "허락받은"
+      },
+      {
+        "id": "d",
+        "text": "꺼리는"
+      }
+    ],
+    "answer": "d",
+    "explain": "reluctant의 뜻은 '꺼리는, 내키지 않는'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b1-02",
+    "domain": "vocab",
+    "level": "B1",
+    "q": "We can't **afford** a new car this year.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "살 필요가 있다"
+      },
+      {
+        "id": "b",
+        "text": "살 계획이 있다"
+      },
+      {
+        "id": "c",
+        "text": "살 여유가 있다"
+      },
+      {
+        "id": "d",
+        "text": "살 자격이 있다"
+      }
+    ],
+    "answer": "c",
+    "explain": "afford의 뜻은 '(~할) 여유가 있다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b1-03",
+    "domain": "vocab",
+    "level": "B1",
+    "q": "She tries to **avoid** the main road in the morning.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "건너다"
+      },
+      {
+        "id": "b",
+        "text": "피하다"
+      },
+      {
+        "id": "c",
+        "text": "이용하다"
+      },
+      {
+        "id": "d",
+        "text": "찾다"
+      }
+    ],
+    "answer": "b",
+    "explain": "avoid의 뜻은 '피하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b1-04",
+    "domain": "vocab",
+    "level": "B1",
+    "q": "Several guests **complained** about the room.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "불평했다"
+      },
+      {
+        "id": "b",
+        "text": "문의했다"
+      },
+      {
+        "id": "c",
+        "text": "농담했다"
+      },
+      {
+        "id": "d",
+        "text": "감탄했다"
+      }
+    ],
+    "answer": "a",
+    "explain": "complain의 뜻은 '불평하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b1-05",
+    "domain": "vocab",
+    "level": "B1",
+    "q": "Mina **convinced** her brother to come along.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "허락했다"
+      },
+      {
+        "id": "b",
+        "text": "부탁했다"
+      },
+      {
+        "id": "c",
+        "text": "설득했다"
+      },
+      {
+        "id": "d",
+        "text": "명령했다"
+      }
+    ],
+    "answer": "c",
+    "explain": "convince의 뜻은 '설득하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b1-06",
+    "domain": "vocab",
+    "level": "B1",
+    "q": "Our new manager is **generous** with her team.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "엄격한"
+      },
+      {
+        "id": "b",
+        "text": "솔직한"
+      },
+      {
+        "id": "c",
+        "text": "참을성 있는"
+      },
+      {
+        "id": "d",
+        "text": "후한"
+      }
+    ],
+    "answer": "d",
+    "explain": "generous의 뜻은 '후한, 인심 좋은'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b1-07",
+    "domain": "vocab",
+    "level": "B1",
+    "q": "They **eventually** found the hotel.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "결국"
+      },
+      {
+        "id": "b",
+        "text": "우연히"
+      },
+      {
+        "id": "c",
+        "text": "금방"
+      },
+      {
+        "id": "d",
+        "text": "간신히"
+      }
+    ],
+    "answer": "a",
+    "explain": "eventually의 뜻은 '결국'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b1-08",
+    "domain": "vocab",
+    "level": "B1",
+    "q": "It was an **ordinary** Tuesday at the office.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "바쁜"
+      },
+      {
+        "id": "b",
+        "text": "평범한"
+      },
+      {
+        "id": "c",
+        "text": "지루한"
+      },
+      {
+        "id": "d",
+        "text": "특별한"
+      }
+    ],
+    "answer": "b",
+    "explain": "ordinary의 뜻은 '평범한'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b1-09",
+    "domain": "vocab",
+    "level": "B1",
+    "q": "He **apologized** to the waiter.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "고마워했다"
+      },
+      {
+        "id": "b",
+        "text": "사과했다"
+      },
+      {
+        "id": "c",
+        "text": "손짓했다"
+      },
+      {
+        "id": "d",
+        "text": "속삭였다"
+      }
+    ],
+    "answer": "b",
+    "explain": "apologize의 뜻은 '사과하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b1-10",
+    "domain": "vocab",
+    "level": "B1",
+    "q": "The fans were **disappointed** with the final score.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "만족한"
+      },
+      {
+        "id": "b",
+        "text": "놀란"
+      },
+      {
+        "id": "c",
+        "text": "실망한"
+      },
+      {
+        "id": "d",
+        "text": "혼란스러운"
+      }
+    ],
+    "answer": "c",
+    "explain": "disappointed의 뜻은 '실망한'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b1-11",
+    "domain": "vocab",
+    "level": "B1",
+    "q": "Can you **recommend** a restaurant near the station?",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "추천하다"
+      },
+      {
+        "id": "b",
+        "text": "예약하다"
+      },
+      {
+        "id": "c",
+        "text": "찾아보다"
+      },
+      {
+        "id": "d",
+        "text": "기억하다"
+      }
+    ],
+    "answer": "a",
+    "explain": "recommend의 뜻은 '추천하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b1-12",
+    "domain": "vocab",
+    "level": "B1",
+    "q": "The storm **damaged** the roof of the old barn.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "뒤덮었다"
+      },
+      {
+        "id": "b",
+        "text": "흔들었다"
+      },
+      {
+        "id": "c",
+        "text": "적셨다"
+      },
+      {
+        "id": "d",
+        "text": "손상시켰다"
+      }
+    ],
+    "answer": "d",
+    "explain": "damage의 뜻은 '손상시키다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b1-13",
+    "domain": "vocab",
+    "level": "B1",
+    "q": "She felt **confident** before the interview.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "긴장한"
+      },
+      {
+        "id": "b",
+        "text": "자신 있는"
+      },
+      {
+        "id": "c",
+        "text": "차분한"
+      },
+      {
+        "id": "d",
+        "text": "피곤한"
+      }
+    ],
+    "answer": "b",
+    "explain": "confident의 뜻은 '자신 있는'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b1-14",
+    "domain": "vocab",
+    "level": "B1",
+    "q": "He finally **achieved** his goal last year.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "포기했다"
+      },
+      {
+        "id": "b",
+        "text": "바꿨다"
+      },
+      {
+        "id": "c",
+        "text": "세웠다"
+      },
+      {
+        "id": "d",
+        "text": "달성했다"
+      }
+    ],
+    "answer": "d",
+    "explain": "achieve의 뜻은 '달성하다, 이루다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b2-01",
+    "domain": "vocab",
+    "level": "B2",
+    "q": "Some delays were **inevitable** during the move.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "예상 밖의"
+      },
+      {
+        "id": "b",
+        "text": "받아들일 수 없는"
+      },
+      {
+        "id": "c",
+        "text": "피할 수 없는"
+      },
+      {
+        "id": "d",
+        "text": "눈에 띄지 않는"
+      }
+    ],
+    "answer": "c",
+    "explain": "inevitable의 뜻은 '피할 수 없는'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b2-02",
+    "domain": "vocab",
+    "level": "B2",
+    "q": "The rumor could **undermine** trust in the team.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "약화시키다"
+      },
+      {
+        "id": "b",
+        "text": "회복시키다"
+      },
+      {
+        "id": "c",
+        "text": "시험하다"
+      },
+      {
+        "id": "d",
+        "text": "드러내다"
+      }
+    ],
+    "answer": "a",
+    "explain": "undermine의 뜻은 '약화시키다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b2-03",
+    "domain": "vocab",
+    "level": "B2",
+    "q": "The company made a **substantial** profit last year.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "뜻밖의"
+      },
+      {
+        "id": "b",
+        "text": "약간의"
+      },
+      {
+        "id": "c",
+        "text": "안정적인"
+      },
+      {
+        "id": "d",
+        "text": "상당한"
+      }
+    ],
+    "answer": "d",
+    "explain": "substantial의 뜻은 '상당한'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b2-04",
+    "domain": "vocab",
+    "level": "B2",
+    "q": "The mayor's plan is **controversial**.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "야심 찬"
+      },
+      {
+        "id": "b",
+        "text": "논란이 많은"
+      },
+      {
+        "id": "c",
+        "text": "비용이 많이 드는"
+      },
+      {
+        "id": "d",
+        "text": "시대에 뒤떨어진"
+      }
+    ],
+    "answer": "b",
+    "explain": "controversial의 뜻은 '논란이 많은'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b2-05",
+    "domain": "vocab",
+    "level": "B2",
+    "q": "We did not **anticipate** so many visitors.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "환영하다"
+      },
+      {
+        "id": "b",
+        "text": "수용하다"
+      },
+      {
+        "id": "c",
+        "text": "예상하다"
+      },
+      {
+        "id": "d",
+        "text": "감당하다"
+      }
+    ],
+    "answer": "c",
+    "explain": "anticipate의 뜻은 '예상하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b2-06",
+    "domain": "vocab",
+    "level": "B2",
+    "q": "The instructions on the box were **ambiguous**.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "모호한"
+      },
+      {
+        "id": "b",
+        "text": "상세한"
+      },
+      {
+        "id": "c",
+        "text": "잘못된"
+      },
+      {
+        "id": "d",
+        "text": "불완전한"
+      }
+    ],
+    "answer": "a",
+    "explain": "ambiguous의 뜻은 '모호한'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b2-07",
+    "domain": "vocab",
+    "level": "B2",
+    "q": "Young trees are **vulnerable** to strong winds.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "익숙한"
+      },
+      {
+        "id": "b",
+        "text": "잘 견디는"
+      },
+      {
+        "id": "c",
+        "text": "취약한"
+      },
+      {
+        "id": "d",
+        "text": "무감각한"
+      }
+    ],
+    "answer": "c",
+    "explain": "vulnerable의 뜻은 '취약한'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b2-08",
+    "domain": "vocab",
+    "level": "B2",
+    "q": "He had a **persistent** cough all winter.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "가벼운"
+      },
+      {
+        "id": "b",
+        "text": "심한"
+      },
+      {
+        "id": "c",
+        "text": "갑작스러운"
+      },
+      {
+        "id": "d",
+        "text": "계속되는"
+      }
+    ],
+    "answer": "d",
+    "explain": "persistent의 뜻은 '끈질기게 계속되는'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b2-09",
+    "domain": "vocab",
+    "level": "B2",
+    "q": "The festival **coincides** with the school holidays.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "동시에 일어난다"
+      },
+      {
+        "id": "b",
+        "text": "경쟁한다"
+      },
+      {
+        "id": "c",
+        "text": "이어진다"
+      },
+      {
+        "id": "d",
+        "text": "연관된다"
+      }
+    ],
+    "answer": "a",
+    "explain": "coincide의 뜻은 '동시에 일어나다, 시기가 겹치다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b2-10",
+    "domain": "vocab",
+    "level": "B2",
+    "q": "The new rule **restricts** parking near the school.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "허용한다"
+      },
+      {
+        "id": "b",
+        "text": "제한한다"
+      },
+      {
+        "id": "c",
+        "text": "장려한다"
+      },
+      {
+        "id": "d",
+        "text": "관리한다"
+      }
+    ],
+    "answer": "b",
+    "explain": "restrict의 뜻은 '제한하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b2-11",
+    "domain": "vocab",
+    "level": "B2",
+    "q": "The team decided to **abandon** the project.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "포기하다"
+      },
+      {
+        "id": "b",
+        "text": "연기하다"
+      },
+      {
+        "id": "c",
+        "text": "검토하다"
+      },
+      {
+        "id": "d",
+        "text": "확대하다"
+      }
+    ],
+    "answer": "a",
+    "explain": "abandon의 뜻은 '(도중에) 포기하다, 버리다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b2-12",
+    "domain": "vocab",
+    "level": "B2",
+    "q": "Her parents were **skeptical** about the plan.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "열광적인"
+      },
+      {
+        "id": "b",
+        "text": "무관심한"
+      },
+      {
+        "id": "c",
+        "text": "불안해하는"
+      },
+      {
+        "id": "d",
+        "text": "회의적인"
+      }
+    ],
+    "answer": "d",
+    "explain": "skeptical의 뜻은 '회의적인'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b2-13",
+    "domain": "vocab",
+    "level": "B2",
+    "q": "The airline will **compensate** passengers for the delay.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "통보하다"
+      },
+      {
+        "id": "b",
+        "text": "보상하다"
+      },
+      {
+        "id": "c",
+        "text": "안내하다"
+      },
+      {
+        "id": "d",
+        "text": "비난하다"
+      }
+    ],
+    "answer": "b",
+    "explain": "compensate의 뜻은 '보상하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-b2-14",
+    "domain": "vocab",
+    "level": "B2",
+    "q": "He **deliberately** left the door open.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "무심코"
+      },
+      {
+        "id": "b",
+        "text": "급하게"
+      },
+      {
+        "id": "c",
+        "text": "고의로"
+      },
+      {
+        "id": "d",
+        "text": "조용히"
+      }
+    ],
+    "answer": "c",
+    "explain": "deliberately의 뜻은 '고의로'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c1-01",
+    "domain": "vocab",
+    "level": "C1",
+    "q": "She keeps **meticulous** records of every expense.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "간략한"
+      },
+      {
+        "id": "b",
+        "text": "비공개의"
+      },
+      {
+        "id": "c",
+        "text": "꼼꼼한"
+      },
+      {
+        "id": "d",
+        "text": "임시의"
+      }
+    ],
+    "answer": "c",
+    "explain": "meticulous의 뜻은 '꼼꼼한'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c1-02",
+    "domain": "vocab",
+    "level": "C1",
+    "q": "Skipping meals may **exacerbate** her headaches.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "악화시키다"
+      },
+      {
+        "id": "b",
+        "text": "유발하다"
+      },
+      {
+        "id": "c",
+        "text": "완화하다"
+      },
+      {
+        "id": "d",
+        "text": "예방하다"
+      }
+    ],
+    "answer": "a",
+    "explain": "exacerbate의 뜻은 '(이미 나쁜 상태를) 악화시키다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c1-03",
+    "domain": "vocab",
+    "level": "C1",
+    "q": "Coffee shops have become **ubiquitous** in the city.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "유행하는"
+      },
+      {
+        "id": "b",
+        "text": "어디에나 있는"
+      },
+      {
+        "id": "c",
+        "text": "값비싼"
+      },
+      {
+        "id": "d",
+        "text": "드문"
+      }
+    ],
+    "answer": "b",
+    "explain": "ubiquitous의 뜻은 '어디에나 있는'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c1-04",
+    "domain": "vocab",
+    "level": "C1",
+    "q": "A short walk can **alleviate** stress.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "가중시키다"
+      },
+      {
+        "id": "b",
+        "text": "드러내다"
+      },
+      {
+        "id": "c",
+        "text": "측정하다"
+      },
+      {
+        "id": "d",
+        "text": "완화하다"
+      }
+    ],
+    "answer": "d",
+    "explain": "alleviate의 뜻은 '완화하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c1-05",
+    "domain": "vocab",
+    "level": "C1",
+    "q": "His excuse sounded **plausible** to the teacher.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "터무니없는"
+      },
+      {
+        "id": "b",
+        "text": "익숙한"
+      },
+      {
+        "id": "c",
+        "text": "진심 어린"
+      },
+      {
+        "id": "d",
+        "text": "그럴듯한"
+      }
+    ],
+    "answer": "d",
+    "explain": "plausible의 뜻은 '그럴듯한'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c1-06",
+    "domain": "vocab",
+    "level": "C1",
+    "q": "The committee will **scrutinize** every application.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "신속히 처리하다"
+      },
+      {
+        "id": "b",
+        "text": "일괄 승인하다"
+      },
+      {
+        "id": "c",
+        "text": "면밀히 검토하다"
+      },
+      {
+        "id": "d",
+        "text": "따로 보관하다"
+      }
+    ],
+    "answer": "c",
+    "explain": "scrutinize의 뜻은 '면밀히 검토하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c1-07",
+    "domain": "vocab",
+    "level": "C1",
+    "q": "Too little sleep is **detrimental** to memory.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "필수적인"
+      },
+      {
+        "id": "b",
+        "text": "해로운"
+      },
+      {
+        "id": "c",
+        "text": "무관한"
+      },
+      {
+        "id": "d",
+        "text": "유익한"
+      }
+    ],
+    "answer": "b",
+    "explain": "detrimental의 뜻은 '해로운'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c1-08",
+    "domain": "vocab",
+    "level": "C1",
+    "q": "Mina feels **ambivalent** about moving abroad.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "마음이 엇갈리는"
+      },
+      {
+        "id": "b",
+        "text": "기대에 부푼"
+      },
+      {
+        "id": "c",
+        "text": "겁을 먹은"
+      },
+      {
+        "id": "d",
+        "text": "확신에 찬"
+      }
+    ],
+    "answer": "a",
+    "explain": "ambivalent의 뜻은 '상반된 감정이 함께 있는, 마음이 엇갈리는'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c1-09",
+    "domain": "vocab",
+    "level": "C1",
+    "q": "Selling handmade soap turned out to be **lucrative**.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "수익성이 좋은"
+      },
+      {
+        "id": "b",
+        "text": "손이 많이 가는"
+      },
+      {
+        "id": "c",
+        "text": "경쟁이 치열한"
+      },
+      {
+        "id": "d",
+        "text": "보람 있는"
+      }
+    ],
+    "answer": "a",
+    "explain": "lucrative의 뜻은 '수익성이 좋은'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c1-10",
+    "domain": "vocab",
+    "level": "C1",
+    "q": "They set a **tentative** date for the wedding.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "확정된"
+      },
+      {
+        "id": "b",
+        "text": "편리한"
+      },
+      {
+        "id": "c",
+        "text": "잠정적인"
+      },
+      {
+        "id": "d",
+        "text": "이른"
+      }
+    ],
+    "answer": "c",
+    "explain": "tentative의 뜻은 '잠정적인'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c1-11",
+    "domain": "vocab",
+    "level": "C1",
+    "q": "He wanted a break from his **mundane** routine.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "힘들고 고된"
+      },
+      {
+        "id": "b",
+        "text": "엄격하고 빡빡한"
+      },
+      {
+        "id": "c",
+        "text": "불규칙하고 바쁜"
+      },
+      {
+        "id": "d",
+        "text": "평범하고 지루한"
+      }
+    ],
+    "answer": "d",
+    "explain": "mundane의 뜻은 '평범하고 지루한'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c1-12",
+    "domain": "vocab",
+    "level": "C1",
+    "q": "The coach **conceded** that the other team had played better.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "부인했다"
+      },
+      {
+        "id": "b",
+        "text": "인정했다"
+      },
+      {
+        "id": "c",
+        "text": "의심했다"
+      },
+      {
+        "id": "d",
+        "text": "예측했다"
+      }
+    ],
+    "answer": "b",
+    "explain": "concede의 뜻은 '(마지못해) 인정하다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c1-13",
+    "domain": "vocab",
+    "level": "C1",
+    "q": "A good night's sleep remained **elusive** for him.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "좀처럼 얻기 힘든"
+      },
+      {
+        "id": "b",
+        "text": "무엇보다 중요한"
+      },
+      {
+        "id": "c",
+        "text": "더 이상 필요 없는"
+      },
+      {
+        "id": "d",
+        "text": "언제나 가능한"
+      }
+    ],
+    "answer": "a",
+    "explain": "elusive의 뜻은 '좀처럼 얻기 힘든'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c1-14",
+    "domain": "vocab",
+    "level": "C1",
+    "q": "The mayor gave an **eloquent** speech at the ceremony.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "짧고 형식적인"
+      },
+      {
+        "id": "b",
+        "text": "길고 지루한"
+      },
+      {
+        "id": "c",
+        "text": "감정적이고 격한"
+      },
+      {
+        "id": "d",
+        "text": "유창하고 설득력 있는"
+      }
+    ],
+    "answer": "d",
+    "explain": "eloquent의 뜻은 '유창하고 설득력 있는'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c2-01",
+    "domain": "vocab",
+    "level": "C2",
+    "q": "The guard gave our tickets a **perfunctory** glance.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "의심스러운"
+      },
+      {
+        "id": "b",
+        "text": "형식적인"
+      },
+      {
+        "id": "c",
+        "text": "꼼꼼한"
+      },
+      {
+        "id": "d",
+        "text": "호기심 어린"
+      }
+    ],
+    "answer": "b",
+    "explain": "perfunctory의 뜻은 '형식적인, 건성으로 하는'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c2-02",
+    "domain": "vocab",
+    "level": "C2",
+    "q": "The report seems written to **obfuscate** the real costs.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "실제보다 부풀리다"
+      },
+      {
+        "id": "b",
+        "text": "그럴듯하게 정당화하다"
+      },
+      {
+        "id": "c",
+        "text": "알기 어렵게 흐리다"
+      },
+      {
+        "id": "d",
+        "text": "간단히 요약하다"
+      }
+    ],
+    "answer": "c",
+    "explain": "obfuscate의 뜻은 '(일부러) 알기 어렵게 흐리다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c2-03",
+    "domain": "vocab",
+    "level": "C2",
+    "q": "Fame on the internet is often **ephemeral**.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "과장된"
+      },
+      {
+        "id": "b",
+        "text": "덧없는"
+      },
+      {
+        "id": "c",
+        "text": "우연한"
+      },
+      {
+        "id": "d",
+        "text": "부담스러운"
+      }
+    ],
+    "answer": "b",
+    "explain": "ephemeral의 뜻은 '덧없는, 오래가지 않는'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c2-04",
+    "domain": "vocab",
+    "level": "C2",
+    "q": "The **recalcitrant** horse would not enter the stable.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "겁에 질린"
+      },
+      {
+        "id": "b",
+        "text": "기진맥진한"
+      },
+      {
+        "id": "c",
+        "text": "고집스럽게 반항하는"
+      },
+      {
+        "id": "d",
+        "text": "다친"
+      }
+    ],
+    "answer": "c",
+    "explain": "recalcitrant의 뜻은 '고집스럽게 반항하는, 말을 듣지 않는'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c2-05",
+    "domain": "vocab",
+    "level": "C2",
+    "q": "Her reply to my long email was **laconic**.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "간결한"
+      },
+      {
+        "id": "b",
+        "text": "냉소적인"
+      },
+      {
+        "id": "c",
+        "text": "장황한"
+      },
+      {
+        "id": "d",
+        "text": "애매한"
+      }
+    ],
+    "answer": "a",
+    "explain": "laconic의 뜻은 '말수가 적고 간결한'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c2-06",
+    "domain": "vocab",
+    "level": "C2",
+    "q": "When asked about the budget, the director **equivocated**.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "발끈했다"
+      },
+      {
+        "id": "b",
+        "text": "침묵했다"
+      },
+      {
+        "id": "c",
+        "text": "반박했다"
+      },
+      {
+        "id": "d",
+        "text": "얼버무렸다"
+      }
+    ],
+    "answer": "d",
+    "explain": "equivocate의 뜻은 '(분명히 답하지 않고) 얼버무리다'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c2-07",
+    "domain": "vocab",
+    "level": "C2",
+    "q": "He is **fastidious** about how his desk is arranged.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "까다로운"
+      },
+      {
+        "id": "b",
+        "text": "무심한"
+      },
+      {
+        "id": "c",
+        "text": "융통성 있는"
+      },
+      {
+        "id": "d",
+        "text": "비밀스러운"
+      }
+    ],
+    "answer": "a",
+    "explain": "fastidious의 뜻은 '세세한 데까지 까다로운'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c2-08",
+    "domain": "vocab",
+    "level": "C2",
+    "q": "Despite the poor sales, the owner remained **sanguine**.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "침착한"
+      },
+      {
+        "id": "b",
+        "text": "완고한"
+      },
+      {
+        "id": "c",
+        "text": "조심스러운"
+      },
+      {
+        "id": "d",
+        "text": "낙관적인"
+      }
+    ],
+    "answer": "d",
+    "explain": "sanguine의 뜻은 '낙관적인'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c2-09",
+    "domain": "vocab",
+    "level": "C2",
+    "q": "The waiter's **obsequious** manner made us uncomfortable.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "지나치게 무뚝뚝한"
+      },
+      {
+        "id": "b",
+        "text": "지나치게 서두르는"
+      },
+      {
+        "id": "c",
+        "text": "지나치게 굽실거리는"
+      },
+      {
+        "id": "d",
+        "text": "지나치게 느긋한"
+      }
+    ],
+    "answer": "c",
+    "explain": "obsequious의 뜻은 '지나치게 굽실거리는'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c2-10",
+    "domain": "vocab",
+    "level": "C2",
+    "q": "My uncle is **parsimonious**, even with his own family.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "무뚝뚝한"
+      },
+      {
+        "id": "b",
+        "text": "인색한"
+      },
+      {
+        "id": "c",
+        "text": "엄격한"
+      },
+      {
+        "id": "d",
+        "text": "비밀이 많은"
+      }
+    ],
+    "answer": "b",
+    "explain": "parsimonious의 뜻은 '인색한'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c2-11",
+    "domain": "vocab",
+    "level": "C2",
+    "q": "Our **garrulous** neighbor stopped us at the gate again.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "참견하기 좋아하는"
+      },
+      {
+        "id": "b",
+        "text": "의심 많은"
+      },
+      {
+        "id": "c",
+        "text": "심술궂은"
+      },
+      {
+        "id": "d",
+        "text": "수다스러운"
+      }
+    ],
+    "answer": "d",
+    "explain": "garrulous의 뜻은 '수다스러운'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c2-12",
+    "domain": "vocab",
+    "level": "C2",
+    "q": "She was an **assiduous** student of local history.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "끈기 있고 부지런한"
+      },
+      {
+        "id": "b",
+        "text": "타고난 재능이 있는"
+      },
+      {
+        "id": "c",
+        "text": "마지못해 하는"
+      },
+      {
+        "id": "d",
+        "text": "뒤늦게 시작한"
+      }
+    ],
+    "answer": "a",
+    "explain": "assiduous의 뜻은 '끈기 있고 부지런한'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c2-13",
+    "domain": "vocab",
+    "level": "C2",
+    "q": "Rumors can have a **pernicious** effect on a small town.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "금방 사라지는"
+      },
+      {
+        "id": "b",
+        "text": "뜻밖에 이로운"
+      },
+      {
+        "id": "c",
+        "text": "서서히 큰 해를 끼치는"
+      },
+      {
+        "id": "d",
+        "text": "거의 눈에 띄지 않는"
+      }
+    ],
+    "answer": "c",
+    "explain": "pernicious의 뜻은 '서서히 큰 해를 끼치는'.",
+    "review": "reviewed"
+  },
+  {
+    "id": "v-c2-14",
+    "domain": "vocab",
+    "level": "C2",
+    "q": "The winner was **magnanimous** toward her rivals.",
+    "prompt": "굵게 표시한 단어의 뜻은?",
+    "options": [
+      {
+        "id": "a",
+        "text": "냉담한"
+      },
+      {
+        "id": "b",
+        "text": "관대한"
+      },
+      {
+        "id": "c",
+        "text": "거만한"
+      },
+      {
+        "id": "d",
+        "text": "경계하는"
+      }
+    ],
+    "answer": "b",
+    "explain": "magnanimous의 뜻은 '(이긴 쪽이 상대에게) 관대한, 도량이 큰'.",
+    "review": "reviewed"
+  }
+]

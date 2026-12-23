@@ -1,0 +1,5 @@
+node_modules/
+dist-dev/
+e2e/shots/
+*.log
+src/ui/mascotAssets.generated.ts

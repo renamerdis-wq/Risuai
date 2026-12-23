@@ -1,0 +1,80 @@
+/**
+ * 가상 채팅으로 여는 개발 화면. 실제 플러그인과 같은 화면 코드를 쓰고,
+ * 리수 연결부(Host)만 가짜로 바꿔 끼운다. e2e 시험도 이 화면을 쓴다.
+ *   ?chat=en|gigatrans|enko|merged|ko|mixed|broken|userlast|empty|streaming
+ *   ?date=2026-12-24   (시계 고정)
+ *   ?ai=ok|fail|bad|slow
+ */
+import type { ChatMessage } from '../core/analysis';
+import { seededRng } from '../core/dates';
+import type { KV } from '../core/store';
+import type { Host } from '../risu/host';
+import { createApp } from '../ui';
+import { cannedRecommend, FIXTURES } from './fixtures';
+
+const params = new URLSearchParams(location.search);
+
+class LocalKV implements KV {
+  constructor(private ns: string) {}
+  async get(key: string) {
+    return localStorage.getItem(this.ns + key);
+  }
+  async set(key: string, value: string) {
+    if ((window as any).__dev.quotaFull) throw new Error('QuotaExceededError');
+    localStorage.setItem(this.ns + key, value);
+  }
+  async remove(key: string) {
+    localStorage.removeItem(this.ns + key);
+  }
+}
+
+const dev = ((window as any).__dev = {
+  chat: params.get('chat') || 'en',
+  date: params.get('date') || '',
+  ai: params.get('ai') || 'ok',
+  requests: [] as ChatMessage[][],
+  closed: 0,
+  quotaFull: false,
+  app: null as unknown,
+});
+
+const clock = () => {
+  if (!dev.date) return new Date();
+  const [y, m, d] = dev.date.split('-').map(Number);
+  return new Date(y, m - 1, d, 10, 0, 0);
+};
+
+const host: Host = {
+  async readChat() {
+    return FIXTURES[dev.chat] ? structuredClone(FIXTURES[dev.chat]) : null;
+  },
+  async chatKey() {
+    return FIXTURES[dev.chat]?.key ?? null;
+  },
+  async close() {
+    dev.closed++;
+    document.body.setAttribute('data-closed', String(dev.closed));
+  },
+  adapters: { device: new LocalKV('dev:'), save: new LocalKV('save:') },
+  provider: {
+    id: 'mock',
+    async send(messages) {
+      dev.requests.push(messages);
+      if (dev.ai === 'slow') await new Promise((r) => setTimeout(r, 1500));
+      else await new Promise((r) => setTimeout(r, 120));
+      if (dev.ai === 'fail') throw new Error('network down');
+      if (dev.ai === 'bad') return 'Sure! Here are some ideas: 1) let out a sigh';
+      return cannedRecommend(messages[messages.length - 1].content);
+    },
+  },
+  async theme() {
+    return (params.get('theme') as 'dark' | 'light' | null) || null;
+  },
+  async describe() {
+    return { platform: '가상 채팅', saveMethod: 'localStorage', syncNote: '개발 화면에서는 브라우저 localStorage 에 저장돼요.' };
+  },
+};
+
+const app = createApp(host, { clock, rng: seededRng(Number(params.get('seed') || 7)) });
+dev.app = app;
+void app.mount();

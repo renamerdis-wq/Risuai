@@ -1,0 +1,207 @@
+import { SingleFlight } from '../core/analysis';
+import { seededRng, type Rng } from '../core/dates';
+import { Bank } from '../core/level';
+import { Store, type Part } from '../core/store';
+import type { BankItem } from '../core/types';
+import type { Host } from '../risu/host';
+import { btn, clear, h, icon, ICON, LOGO, type Child } from './dom';
+import { CSS, CSS2 } from "./styles";
+
+export type Tab = 'today' | 'library' | 'vocab' | 'settings';
+export interface Route {
+  name: string;
+  params?: Record<string, any>;
+}
+export type Screen = (app: App, params: Record<string, any>) => HTMLElement | Promise<HTMLElement>;
+
+export interface ScreenDef {
+  render: Screen;
+  /** 하단 탭을 보일지 */
+  tabs?: boolean;
+  tab?: Tab;
+  wide?: boolean;
+}
+
+const TAB_LABEL: [Tab, string, keyof typeof ICON][] = [
+  ['today', '오늘', 'today'],
+  ['library', '리수서재', 'library'],
+  ['vocab', '단어장', 'vocab'],
+  ['settings', '설정', 'settings'],
+];
+
+export class App {
+  root!: HTMLElement;
+  store: Store;
+  bank: Bank;
+  stack: Route[] = [{ name: 'today' }];
+  screens: Record<string, ScreenDef> = {};
+  flight = new SingleFlight();
+  /** 화면을 닫으면 버리는 임시 자료(저장하지 않은 후보 등) */
+  scratch: Record<string, any> = {};
+  /** 외부 분석 요청 횟수(이번 실행). 담기·취소·복습에서는 0 이어야 한다. */
+  analysisRequests = 0;
+  rng: Rng;
+  private renderSeq = 0;
+
+  constructor(readonly host: Host, bankItems: BankItem[], opts: { rng?: Rng; clock?: () => Date } = {}) {
+    this.store = new Store(host.adapters, opts.clock);
+    this.bank = new Bank(bankItems);
+    this.rng = opts.rng || seededRng(Date.now());
+  }
+
+  async mount(doc: Document = document): Promise<void> {
+    doc.head.appendChild(h('meta', { name: 'viewport', content: 'width=device-width,initial-scale=1,viewport-fit=cover' }));
+    doc.head.appendChild(h("style", CSS + CSS2));
+    this.root = h('div#app');
+    doc.body.appendChild(this.root);
+    await this.store.init();
+    await this.applyTheme();
+    if (!this.store.data.settings.onboarded) this.stack = [{ name: 'welcome' }];
+    await this.render();
+  }
+
+  async applyTheme(): Promise<void> {
+    let t = this.store.data.settings.theme;
+    if (t === 'auto') {
+      const fromHost = await this.host.theme();
+      t = fromHost || (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    }
+    document.documentElement.setAttribute('data-theme', t);
+  }
+
+  get route(): Route {
+    return this.stack[this.stack.length - 1];
+  }
+
+  go(name: string, params?: Record<string, any>): void {
+    this.stack.push({ name, params });
+    void this.render();
+  }
+  replace(name: string, params?: Record<string, any>): void {
+    this.stack[this.stack.length - 1] = { name, params };
+    void this.render();
+  }
+  /** 탭 전환은 쌓인 화면을 비운다 */
+  tab(name: Tab): void {
+    this.stack = [{ name }];
+    void this.render();
+  }
+  back(): void {
+    if (this.stack.length > 1) this.stack.pop();
+    else this.stack = [{ name: 'today' }];
+    void this.render();
+  }
+
+  async render(): Promise<void> {
+    const seq = ++this.renderSeq;
+    const def = this.screens[this.route.name] || this.screens.today;
+    const el = await def.render(this, this.route.params || {});
+    if (seq !== this.renderSeq) return; // 그 사이 다른 화면으로 넘어감
+    clear(this.root);
+    this.root.classList.toggle('wide', !!def.wide);
+    this.root.appendChild(el);
+    if (def.tabs) {
+      this.root.appendChild(
+        h(
+          'nav.tabs',
+          TAB_LABEL.map(([t, label, ic]) => h('button' + (def.tab === t ? '.on' : ''), { type: 'button', onclick: () => this.tab(t), 'aria-current': def.tab === t ? 'page' : undefined }, icon(ic), label)),
+        ),
+      );
+    }
+  }
+
+  /** 화면 머리: 제목 + (뒤로) + 채팅으로 돌아가기 */
+  header(title: string, opt: { back?: boolean; sub?: string; right?: HTMLElement | null } = {}): HTMLElement {
+    return h(
+      'header.top',
+      opt.back ? h('button.iconbtn', { type: 'button', onclick: () => this.back(), 'aria-label': '뒤로' }, icon('back')) : null,
+      h('h1', opt.back ? null : h('span.logo', { html: LOGO }), h('span', title), opt.sub ? h('small', opt.sub) : null),
+      opt.right === undefined ? h('button.pill', { type: 'button', onclick: () => this.closeToChat(), 'aria-label': '채팅으로 돌아가기' }, icon('chat'), '채팅으로') : opt.right,
+    );
+  }
+
+  async closeToChat(): Promise<void> {
+    // 저장하지 않은 후보는 화면을 닫으면 폐기한다.
+    this.scratch = {};
+    await this.host.close();
+  }
+
+  toast(msg: string, ms = 2600): void {
+    document.querySelectorAll('.toast').forEach((t) => t.remove());
+    const t = h('div.toast', { role: 'status' }, msg);
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), ms);
+  }
+
+  /** 아래에서 올라오는 시트. close() 를 돌려준다. */
+  sheet(build: (close: () => void) => Child, opt: { dismissable?: boolean } = {}): () => void {
+    const overlay = h('div.overlay');
+    const close = () => overlay.remove();
+    const body = h('div.sheet', { role: 'dialog', 'aria-modal': 'true' }, h('div.grip'), build(close));
+    overlay.appendChild(body);
+    if (opt.dismissable !== false) overlay.addEventListener('click', (e) => e.target === overlay && close());
+    document.body.appendChild(overlay);
+    return close;
+  }
+
+  confirm(title: string, body: string | HTMLElement, okLabel = '확인', danger = false): Promise<boolean> {
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (v: boolean, close: () => void) => {
+        if (done) return;
+        done = true;
+        close();
+        resolve(v);
+      };
+      this.sheet(
+        (close) => [
+          h('h3', title),
+          typeof body === 'string' ? h('p.muted', body) : body,
+          h('div.row', { style: 'margin-top:16px' }, btn('취소', () => finish(false, close), 'grow'), btn(okLabel, () => finish(true, close), 'grow ' + (danger ? 'danger' : 'pri'))),
+        ],
+        { dismissable: false },
+      );
+    });
+  }
+
+  /** 바뀐 조각을 저장한다. 실패하면 선택을 유지한 채 알린다. */
+  async save(...parts: Part[]): Promise<boolean> {
+    const ok = await this.store.commit(...parts);
+    if (!ok) this.toast('아직 저장되지 않았어요. 설정에서 백업과 정리를 해 주세요.', 4200);
+    return ok;
+  }
+
+  /**
+   * 처음 저장할 때 저장 범위를 묻는다. 정하기 전에는 임시(메모리)로만 동작한다.
+   * 채팅을 지워도 학습 사본이 남는다는 점도 이때 알린다.
+   */
+  async ensureStorage(): Promise<void> {
+    const s = this.store.data.settings;
+    if (this.store.choice !== 'temp' || s.savedNoticeShown) return;
+    const info = await this.host.describe();
+    await new Promise<void>((resolve) => {
+      const pick = async (choice: 'device' | 'save' | 'temp', close: () => void) => {
+        s.savedNoticeShown = true;
+        if (choice !== 'temp') {
+          const ok = await this.store.chooseStorage(choice);
+          if (!ok) this.toast('아직 저장되지 않았어요. 임시로 계속할게요.', 4000);
+        }
+        close();
+        resolve();
+      };
+      this.sheet(
+        (close) => [
+          h('h3', '어디에 보관할까요?'),
+          h('p.muted', '담은 문장은 원본 채팅과 따로 보관돼요. 나중에 채팅을 지워도 학습 사본은 남아요.'),
+          h(
+            'div.stack',
+            h('button.pair', { type: 'button', onclick: () => pick('device', close) }, h('div.grow', h('div.ko.lead', '이 기기에만'), h('div.muted', '이 브라우저·앱 안에만 남아요. 다른 기기로는 옮겨지지 않아요.'))),
+            h('button.pair', { type: 'button', onclick: () => pick('save', close) }, h('div.grow', h('div.ko.lead', '리수 세이브와 함께'), h('div.muted', info.syncNote || '리수 세이브 파일에 함께 저장돼요.'))),
+            h('button.pair', { type: 'button', onclick: () => pick('temp', close) }, h('div.grow', h('div.ko.lead', '지금은 임시로'), h('div.muted', '화면을 새로 열면 사라져요. 설정에서 언제든 바꿀 수 있어요.'))),
+          ),
+        ],
+        { dismissable: false },
+      );
+    });
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "englisu",
+  "version": "0.3.0",
+  "description": "잉글리수(EngliSu) — RisuAI에서 읽은 장면으로 영어 표현을 익히는 API v3 플러그인",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "englisu": {
+    "pluginName": "englisu",
+    "displayName": "잉글리수 EngliSu",
+    "updateUrl": "",
+    "homepage": ""
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --dev --serve",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "node scripts/build.mjs --dev && node e2e/run.cjs",
+    "verify": "npm run check && npm run test && npm run build && npm run test:e2e"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  }
+}

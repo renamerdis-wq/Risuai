@@ -1,0 +1,40 @@
+/**
+ * 잉글리수가 실제로 쓰는 RisuAI API v3 의 부분집합.
+ * 공식 타입 정의(src/ts/plugins/apiV3/risuai.d.ts)와 구현(v3.svelte.ts)에서 확인한 것만 적는다.
+ * 채팅 쓰기 API(setChatToIndex, sendChat, setCharacter 등)는 일부러 선언하지 않는다.
+ */
+export interface RisuKV {
+  getItem(key: string): Promise<any>;
+  setItem(key: string, value: any): Promise<void>;
+  removeItem(key: string): Promise<void>;
+}
+
+export interface RisuApi {
+  apiVersion?: string;
+  showContainer(mode: 'fullscreen'): Promise<void>;
+  hideContainer(): Promise<void>;
+  registerButton(
+    arg: { name: string; icon: string; iconType: 'html' | 'img' | 'none'; location?: 'action' | 'chat' | 'hamburger'; id?: string },
+    callback: () => void,
+  ): Promise<{ id: string }>;
+  registerSetting(name: string, callback: () => void, icon?: string, iconType?: 'html' | 'img' | 'none', id?: string): Promise<{ id: string }>;
+  getCurrentCharacterIndex(): Promise<number>;
+  getCurrentChatIndex(): Promise<number>;
+  getChatFromIndex(characterIndex: number, chatIndex: number): Promise<any | null>;
+  /** 세이브 파일에 묶여 기기 사이에 동기화된다. 모든 플러그인이 키 공간을 함께 쓴다. */
+  pluginStorage: RisuKV;
+  /** 기기 로컬 저장소 */
+  getLocalPluginStorage(): Promise<RisuKV>;
+  runLLMModel(options: { messages: { role: string; content: string }[]; staticModel?: string; mode: string; allowPlugins?: boolean }): Promise<any>;
+  getTranslationCache?(key: string): Promise<string | null>;
+  getColorScheme?(): Promise<{ name: string; scheme: { type?: string; bgcolor?: string } }>;
+  getRuntimeInfo?(): Promise<{ apiVersion: string; platform: string; saveMethod: string }>;
+  onUnload?(fn: () => void): Promise<void>;
+}
+
+declare global {
+  // eslint-disable-next-line no-var
+  var Risuai: RisuApi | undefined;
+  // eslint-disable-next-line no-var
+  var risuai: RisuApi | undefined;
+}
