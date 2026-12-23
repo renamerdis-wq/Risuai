@@ -150,6 +150,19 @@ async function chooseDevice(page) {
     await text(p, '출발점을 찾았어요').waitFor();
     expect((await text(p, '첫 진단 완료').count()) === 0, '재진단에는 보상 안내 없음');
     expect((await dev(p, () => window.__dev.app.store.data.acorns.total)) === 5, '재진단 중복 지급 없음');
+    // 난도를 고정한 채 재진단해도 결과 화면은 측정값을 보여주고, 고정 중임을 따로 알린다
+    await dev(p, () => {
+      const a = window.__dev.app;
+      const lv = a.store.data.level;
+      lv.vocab = { ...lv.vocab, manual: lv.vocab.measured === 'A2' ? 'A1' : 'A2' };
+      return a.render();
+    });
+    const lvNow = await dev(p, () => window.__dev.app.store.data.level.vocab);
+    const row = await p.locator('[data-domain="vocab"]').innerText();
+    expect(row.includes('진단 결과 ' + lvNow.measured) && row.includes(lvNow.manual + '로 고정 중'), '측정값과 고정값을 구분해 표시: ' + row);
+    await p.locator('#pin-notice .btn').click();
+    await p.waitForSelector('#pin-notice', { state: 'detached' });
+    expect((await dev(p, () => window.__dev.app.store.data.level.vocab.manual)) === undefined, '고정을 풀면 진단 결과대로');
     const counts = await dev(p, () => ['vocab', 'grammar', 'expression', 'reading'].map((d) => window.__dev.app.store.data.diagHistory.filter((r) => r.domain === d).length));
     expect(counts.join() === '8,5,4,3', '영역별 응답 수 ' + counts);
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));

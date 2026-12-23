@@ -1,6 +1,6 @@
 import { awardDiagFirst } from '../../core/acorns';
 import { CONFIG } from '../../core/config';
-import { answerDiag, applyDiagnostic, currentDomain, effectiveLevel, levelSummary, newDiagSession, pinLevel, planCheckup, prepareNext, recordCheck, type CheckKind } from '../../core/level';
+import { answerDiag, applyDiagnostic, currentDomain, effectiveLevel, newDiagSession, pinLevel, planCheckup, prepareNext, recordCheck, type CheckKind } from '../../core/level';
 import { startSession } from '../../core/store';
 import { DOMAINS, DOMAIN_LABEL, LEVELS, type BankItem, type Cefr, type Domain } from '../../core/types';
 import type { App } from '../app';
@@ -174,19 +174,36 @@ export async function diag(app: App): Promise<HTMLElement> {
 export function diagResult(app: App, params: Record<string, any>): HTMLElement {
   const data = app.store.data;
   const held: Domain[] = params.held || [];
+  // 진단 결과 화면은 '이번에 측정한 추천 난도'를 먼저 보여준다.
+  // 직접 고른 난도가 있으면 실제 출제에는 그 값을 쓰므로, 고정 중이라는 사실과 해제 방법을 따로 알린다.
+  const pinned = DOMAINS.filter((d) => data.level[d].manual);
+  const unpin = async (list: Domain[]) => {
+    for (const d of list) data.level = pinLevel(data.level, d, undefined, app.store.now());
+    await app.save('level');
+    void app.render();
+  };
   const rows = DOMAINS.map((d) => {
     const lv = data.level[d];
+    const result = held.includes(d) ? '문항이 부족해 결과를 보류했어요. 직접 골라 주세요.' : lv.measured ? `진단 결과 ${lv.measured}${lv.provisional ? ' · 잠정' : ''}${lv.basis ? ` · ${lv.basis.count}문제 기준` : ''}` : '아직 측정하지 않았어요';
     return h(
       'div.item',
-      h('div.grow', h('div.t', DOMAIN_LABEL[d]), h('div.s', held.includes(d) ? '문항이 부족해 결과를 보류했어요. 직접 골라 주세요.' : levelSummary(lv, false))),
+      { 'data-domain': d },
+      h(
+        'div.grow',
+        h('div.t', DOMAIN_LABEL[d]),
+        h('div.s', result),
+        lv.manual ? h('div.s', { style: 'color:var(--warn);font-weight:700' }, lv.manual === lv.measured ? `${lv.manual}로 고정 중` : `지금은 ${lv.manual}로 고정 중 · 문제는 ${lv.manual}로 나와요`) : null,
+      ),
       btn(
-        lv.manual ? `${lv.manual} 고정` : '바꾸기',
+        lv.manual ? '고정 풀기' : '바꾸기',
         () =>
-          levelPicker(app, `${DOMAIN_LABEL[d]} 난도`, effectiveLevel(lv), async (l) => {
-            data.level = pinLevel(data.level, d, l, app.store.now());
-            await app.save('level');
-            void app.render();
-          }),
+          lv.manual
+            ? void unpin([d])
+            : levelPicker(app, `${DOMAIN_LABEL[d]} 난도`, effectiveLevel(lv), async (l) => {
+                data.level = pinLevel(data.level, d, l, app.store.now());
+                await app.save('level');
+                void app.render();
+              }),
         'sm',
       ),
     );
@@ -209,8 +226,16 @@ export function diagResult(app: App, params: Record<string, any>): HTMLElement {
       'main.fade',
       h('div.hero', mascot(params.reward ? 'reward' : 'idle', 104), h('div', h('h2', { style: 'margin:0;font-size:20px' }, '출발점을 찾았어요!'), h('p.muted', { style: 'margin:4px 0 0' }, '영역별 추천 난도예요. 공인 등급이 아니고, 문항 수가 적어서 모두 잠정이에요.'))),
       params.reward ? h('div.card.acorn.center', h('div.ko.lead', `첫 진단 완료! 도토리 ${params.reward}알을 받았어요 🌰`), h('div.muted', `모은 도토리 ${data.acorns.total}알 · 재진단에는 다시 드리지 않아요.`)) : null,
+      pinned.length
+        ? h(
+            'div.banner.warn',
+            { id: 'pin-notice' },
+            `전에 직접 고른 난도가 ${pinned.length}개 영역에 고정돼 있어요. 진단 결과는 새로 기록했지만, 고정을 풀기 전까지 문제는 고른 난도로 나와요.`,
+            h('div', { style: 'margin-top:8px' }, btn('모두 풀고 진단 결과대로', () => void unpin(pinned), 'sm')),
+          )
+        : null,
       h('div.list', rows, h('div.item', h('div.grow', h('div.t', '듣기 · 영작'), h('div.s', '측정 전')))),
-      h('p.tiny', '어렵게 느껴지면 바로 한 단계 낮춰도 돼요. 직접 고른 난도는 측정 기록을 바꾸지 않아요.'),
+      h('p.tiny', '어렵게 느껴지면 ‘바꾸기’로 바로 한 단계 낮춰도 돼요. 직접 고른 난도는 측정 기록을 바꾸지 않아요.'),
       h('details.fold', h('summary', `해설 보기 (${explain.filter(Boolean).length}문항)`), explain),
       h('div.actionbar', btn('오늘의 학습으로', () => app.tab('today'), 'pri')),
     ),
