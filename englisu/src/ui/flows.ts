@@ -75,8 +75,7 @@ export function analysisReady(app: App): { ok: boolean; reason?: string } {
 /** 전송 전 화면에 보여줄 모델 설명. 실제 모델 이름은 리수 설정에서만 알 수 있다. */
 export function modelLabel(app: App): string {
   const s = app.store.data.settings;
-  const base = s.modelMode === 'main' ? 'RisuAI 메인 모델' : 'RisuAI 보조 모델';
-  return s.providerLabel.trim() ? `${base} · ${s.providerLabel.trim()}` : base;
+  return s.modelMode === 'main' ? 'RisuAI 메인 모델' : 'RisuAI 보조 모델';
 }
 
 export function learnerLevel(app: App): Cefr {

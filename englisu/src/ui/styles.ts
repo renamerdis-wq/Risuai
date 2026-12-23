@@ -118,8 +118,7 @@ label.lab{display:block;font-size:12.5px;font-weight:800;color:var(--ink2);margi
 .pair.hide-en .en{display:none}
 .group{border-left:3px solid var(--line);padding-left:10px;margin:14px 0}
 .group.check-need{border-color:var(--warn)}
-.sbs .pair .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.sbs .pair .en{margin-top:0}
+
 .ans-head{display:flex;align-items:center;gap:8px;margin:20px 2px 4px}
 .tok{display:inline;padding:3px 1px;border-radius:6px;cursor:pointer;transition:background .12s}
 .tok.w{padding:3px 2px}
@@ -185,6 +184,47 @@ main>.actionbar{margin-top:auto;padding-top:22px}
 .center .mascot{margin-left:auto;margin-right:auto}
 .sheet .mascot{margin:0 auto}
 .actionbar{pointer-events:none}
+.tagline{margin-top:8px}
+.tagline .chip{white-space:normal;height:auto;min-height:24px;padding:3px 9px;text-align:left}
+.mg-body>.ko{margin:6px 0}
+.sbs .pair .cols.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.sbs .pair .cols.two .en{margin-top:0}
+.sbs .mg-body{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.sbs .mg-body>.ko{margin:14px 0 0 14px}
+.sbs .mg-body .pair{margin-top:0}
+/* 넓은 화면: 접이식 펼친 화면, 태블릿, PC */
+@media (min-width:720px){
+  #app{max-width:720px}
+  #app.wide{max-width:1120px}
+  main{padding-left:28px;padding-right:28px}
+  .top{padding-left:24px;padding-right:24px}
+  .actionbar.foot{padding-left:28px;padding-right:28px}
+  .actionbar.foot .btn{max-width:520px;margin:0 auto}
+  .sheet{border-radius:24px;margin-bottom:5vh;max-height:84%}
+  .overlay{align-items:center}
+  .tabs{justify-content:center;gap:24px}
+  .tabs button{flex:0 1 150px}
+}
+/* 아주 좁은 화면: 접이식 커버 화면 */
+@media (max-width:350px){
+  main{padding-left:12px;padding-right:12px}
+  .top{padding-left:8px;padding-right:8px}
+  .top h1{font-size:16px}
+  .pill{padding:0 10px;font-size:12.5px;height:34px}
+  .card{padding:13px}
+  .en{font-size:17px}
+  .btn{padding:0 12px;font-size:14.5px}
+  .btn.big{min-height:52px;font-size:15.5px}
+  .week b{width:26px;height:26px;font-size:12px}
+  .hero .num{font-size:26px}
+  .opt{font-size:15.5px;padding:8px 12px}
+  .tabs button{font-size:10px}
+  .tabs .ico{padding:2px 8px}
+  .pair{padding:11px;gap:9px}
+  .actionbar.foot{padding-left:12px;padding-right:12px}
+  .stat3 b{font-size:18px}
+  input.blank{max-width:60vw}
+}
 .actionbar.foot{position:static;flex:none;margin:0;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 14px);background:var(--bg);box-shadow:0 -10px 14px -6px var(--bg);z-index:5}
 .actionbar>*{pointer-events:auto}
 details.fold>summary{min-height:44px;display:flex;align-items:center}

@@ -369,7 +369,7 @@ async function chooseDevice(page) {
     const ctx = p.context();
     await p.waitForSelector('nav.tabs');
     await tap(p, '한영 같이 보기');
-    await tap(p, '좌우 병기');
+    await tap(p, '좌우로');
     await shot(p, '26-wide-dark');
     await p.locator('button.iconbtn').first().click();
     await tap(p, '단어장');

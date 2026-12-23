@@ -42,6 +42,7 @@ export function defaultSettings(): Settings {
     providerLabel: '',
     maskNames: [],
     sideBySide: false,
+    biMode: 'stack',
     theme: 'auto',
     onboarded: false,
     savedNoticeShown: false,

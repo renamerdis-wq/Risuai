@@ -188,6 +188,8 @@ export interface Settings {
   /** 전송용 사본에서 가릴 이름 */
   maskNames: string[];
   sideBySide: boolean;
+  /** 한영 같이 보기 배치: 위아래 · 좌우 · 한국어만 */
+  biMode: 'stack' | 'side' | 'ko';
   theme: 'auto' | 'light' | 'dark';
   onboarded: boolean;
   savedNoticeShown: boolean;
