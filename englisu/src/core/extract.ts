@@ -32,6 +32,8 @@ export interface PairGroup {
   ko: string[];
   /** 문단 구조가 달라 길이로 순서를 맞춘 추정 결과 */
   approx?: boolean;
+  /** 의역된 번역(리수 기본 번역)과 문단 단위로만 맞춘 결과. 문장 하나의 뜻으로 쓰지 않는다. */
+  loose?: boolean;
 }
 
 export interface ExtractedAnswer {
@@ -308,6 +310,25 @@ export function alignBlocks(enParas: string[], koParas: string[], byLengthOnly =
   return pairUp(es.flat(), ks.flat());
 }
 
+/**
+ * 의역된 번역과 맞추기. 리수 기본 번역은 문장을 합치거나 줄여 옮기는 일이 많아
+ * 문장끼리 일대일로 짝지으면 한두 문장씩 밀린다. 그래서 문단 묶음까지만 맞추고,
+ * 양쪽이 한 문장씩이고 길이가 잘 맞을 때만 문장 쌍으로 본다.
+ */
+export function alignLoose(enParas: string[], koParas: string[]): PairGroup[] {
+  const out: PairGroup[] = [];
+  for (const bead of alignByLength(enParas, koParas)) {
+    const en = bead.a.flatMap((i) => splitSentences(enParas[i]));
+    const ko = bead.b.flatMap((i) => splitSentences(koParas[i]));
+    if (!en.length) continue; // 영어 짝이 없는 번역 문단은 보여주지 않는다
+    if (!ko.length) out.push(...en.map((e): PairGroup => ({ kind: 'enOnly', en: [e], ko: [] })));
+    else if (bead.delta > TRUST) out.push({ kind: 'check', en, ko });
+    else if (en.length === 1 && ko.length === 1 && bead.delta < 1.2) out.push({ kind: 'paired', en, ko, approx: true, loose: true });
+    else out.push({ kind: 'merged', en, ko, approx: true, loose: true });
+  }
+  return out;
+}
+
 export function extractAnswer(raw: string, opt: ExtractOptions = DEFAULT_EXTRACT, translation?: string): Omit<ExtractedAnswer, 'recency' | 'msgId'> {
   const st = stripMessage(raw, opt);
   let en: string[] = [];
@@ -343,7 +364,7 @@ export function extractAnswer(raw: string, opt: ExtractOptions = DEFAULT_EXTRACT
     const tko = splitParagraphs(tr.text).filter((p) => p !== SECTION && dominant(p) === 'ko' && !original.has(p));
     if (tko.length) {
       ko = tko;
-      cacheGroups = alignBlocks(en, ko, true).map((g) => (g.kind === 'paired' || g.kind === 'merged' ? { ...g, approx: true } : g));
+      cacheGroups = alignLoose(en, ko);
     }
   }
   const groups = cacheGroups || blockGroups || alignParagraphs(en, ko);
@@ -423,7 +444,8 @@ export function pickCandidates(answers: ExtractedAnswer[], level: Cefr, alreadyS
   for (const a of answers) {
     if (a.ambiguous) continue;
     const koOf = new Map<string, string>();
-    for (const g of a.groups) if (g.kind === 'paired') koOf.set(g.en[0], g.ko[0]);
+    // 의역 번역과 문단 단위로만 맞춘 결과는 후보 문장의 뜻으로 붙이지 않는다(한두 문장씩 밀릴 수 있다).
+    for (const g of a.groups) if (g.kind === 'paired' && !g.loose) koOf.set(g.en[0], g.ko[0]);
     const ranked = a.enSentences
       .filter((s) => {
         const n = wordCount(s);

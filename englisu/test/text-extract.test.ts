@@ -63,6 +63,9 @@ describe('입력별 처리 기준 (기획서 6장)', () => {
     expect(a.groups.find((g) => g.en[0] === 'For tonight, that was enough.')?.ko).toEqual(['오늘 밤은 그것으로 충분했다.']);
     expect(a.groups.find((g) => g.en[0]?.startsWith('The text came in'))?.ko[0]).toBe('톰이 운전석에 다시 앉았을 때 문자가 왔다.');
     expect(a.groups.find((g) => g.en[0]?.startsWith('Then an old habit'))?.ko[0]).toBe('그때 오랜 습관이 그의 손을 움직였다.');
+    // 의역 번역은 문단 단위로만 맞추고, 후보 문장의 뜻으로는 붙이지 않는다
+    expect(a.groups.filter((g) => g.ko.length).every((g) => g.loose)).toBe(true);
+    expect(pickCandidates([a], 'B1').every((c) => c.ko === undefined)).toBe(true);
   });
   it('번역 캐시가 없으면 영어만 보여주고, 작중 한국어 줄 때문에 연결 확인 필요가 되지 않는다', () => {
     const a = recentAnswers({ ...FIXTURES.risunative, translations: {} }).answers[0];

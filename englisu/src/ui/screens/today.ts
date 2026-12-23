@@ -73,9 +73,10 @@ export function today(app: App): HTMLElement {
       app.store.unsaved ? h('div.banner.bad', '아직 저장되지 않았어요. 선택은 그대로 두었어요. 설정에서 백업하고 정리해 주세요.') : null,
       app.store.choice === 'temp' && data.sentences.some((s) => !s.sample) ? h('div.banner.warn', '지금은 임시 보관 중이에요. 화면을 새로 열면 사라져요. 설정 → 저장 위치에서 정해 주세요.') : null,
       studyBanner(mood, data.settings.studyTheme, `잉수의 서재 · ${said}`),
+      // 연속 학습·주간 출석·오늘의 목표를 한 장에 모아, 작은 화면에서도 스크롤 없이 보이게 한다.
       h(
         'div.card.streak',
-        h('div.row', h('div.grow', h('div.tiny', '연속 학습'), h('div.num', `${st}일`)), h('div.said', said)),
+        h('div.row', h('div.grow', h('span.tiny', '연속 학습 '), h('span.num', `${st}일`)), h('div.said', said)),
         h(
           'div.week',
           [-6, -5, -4, -3, -2, -1, 0].map((off) => {
@@ -83,12 +84,7 @@ export function today(app: App): HTMLElement {
             return h('div' + (studied.has(d) ? '.hit' : '') + (off === 0 ? '.now' : ''), weekdayKo(d), h('b', studied.has(d) ? '🌰' : ''));
           }),
         ),
-      ),
-      h(
-        'div.card',
-        h('div.row', h('h2.grow', { style: 'margin:0' }, '오늘의 목표'), h('b', { style: 'color:var(--pri)' }, goalText)),
-        h('div.bar', { style: 'margin-top:10px' }, h('i', { style: `width:${Math.min(100, (c.learnedToday / Math.max(1, c.goal)) * 100)}%` })),
-        h('div.muted', { style: 'margin-top:10px' }, `복습 ${c.due}장 · 새 문장 ${c.fresh}개 · 미분석 ${c.unanalyzed}개`),
+        h('div.goal', h('div.row', h('b.grow', '오늘의 목표'), h('b', { style: 'color:var(--pri)' }, goalText)), h('div.bar', { style: 'margin-top:6px' }, h('i', { style: `width:${Math.min(100, (c.learnedToday / Math.max(1, c.goal)) * 100)}%` })), h('div.muted', { style: 'margin-top:6px' }, `복습 ${c.due}장 · 새 문장 ${c.fresh}개 · 미분석 ${c.unanalyzed}개`)),
         h(
           'button.lvrow',
           { type: 'button', onclick: levelSheet, 'aria-label': '오늘의 추천 난도 자세히 보기' },
@@ -114,15 +110,13 @@ export function today(app: App): HTMLElement {
           ),
         ),
       ),
+      c.fresh > 0 && c.learnedToday >= c.goal && !resume ? btn(`목표를 넘겨 ${Math.min(c.fresh, 3)}장 더 풀기`, () => begin(Math.min(c.fresh, 3)), 'block ghost', { style: 'margin-top:12px' }) : null,
+      // 문장을 찾고 담는 두 입구와 학습 시작 버튼은 화면 아래에 늘 보이게 둔다(스크롤하지 않아도 닿는다).
       h(
-        'div.stack',
-        { style: 'margin-top:16px' },
-        findIsPrimary ? null : btn('오늘의 표현 찾기', () => app.go('find'), 'block'),
-        btn('한영 같이 보기', () => app.go('bilingual'), 'block'),
-        c.fresh > 0 && c.learnedToday >= c.goal && !resume ? btn(`목표를 넘겨 ${Math.min(c.fresh, 3)}장 더 풀기`, () => begin(Math.min(c.fresh, 3)), 'block ghost') : null,
+        'div.actionbar.home',
+        findIsPrimary ? null : primary,
+        h('div.row', btn('한영 같이 보기', () => app.go('bilingual'), 'grow'), findIsPrimary ? h('div.grow2', primary) : btn('오늘의 표현 찾기', () => app.go('find'), 'grow')),
       ),
-      // 학습 시작 버튼은 화면 아래에 늘 보이게 둔다(스크롤하지 않아도 닿는다).
-      h('div.actionbar', primary),
     ),
   );
 }

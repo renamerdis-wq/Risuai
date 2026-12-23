@@ -414,6 +414,9 @@ async function chooseDevice(page) {
           acorns: document.querySelector('header .acorn-count').textContent,
         };
       });
+      // 스프라이트 원본이 그려지는 크기보다 충분히 큰지(뭉개짐 방지): 프레임 416px ÷ 화면 배율
+      const sharp = await dev(p, () => { const sp = document.querySelector('.study .sprite'); if (!sp) return true; const img = new Image(); img.src = getComputedStyle(sp).backgroundImage.slice(5, -2); return img.decode().then(() => img.naturalHeight >= sp.getBoundingClientRect().height * Math.min(devicePixelRatio, 2.5) * 0.9); });
+      expect(sharp, `${name}: 잉수 스프라이트 해상도가 표시 크기에 충분함`);
       expect(r.pos === '29.5/41/16', `${name}: 잉수가 방석 위 같은 자리에 있음 (${r.pos})`);
       expect(r.inside && !r.overlapWeek, `${name}: 잉수가 서재 안에 있고 출석 기록과 겹치지 않음`);
       expect(r.ctaVisible, `${name}: 학습 시작 버튼이 스크롤 없이 보임`);

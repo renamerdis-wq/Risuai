@@ -193,17 +193,28 @@ p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
 .item .s{word-break:break-all}
 .acorn-count{display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 12px;border-radius:999px;background:var(--acorn-soft);color:var(--acorn);font-weight:900;font-size:14.5px;flex:none}
 /* 잉수의 서재: 배너(.study)가 배경 비율의 무대(.stage)를 잘라 보여준다 */
-.study{--show:1.6;--from:.04;position:relative;overflow:hidden;border-radius:22px;aspect-ratio:var(--show);box-shadow:0 6px 16px rgba(81,46,19,.12);margin:4px 0 12px;background:#8a5a2b}
-.study .stage{position:absolute;left:0;width:100%;aspect-ratio:var(--study-aspect,1.5);top:calc(var(--from) * var(--show) / var(--study-aspect,1.5) * -100%);background-size:100% 100%;background-repeat:no-repeat}
+.study{position:relative;overflow:hidden;border-radius:22px;aspect-ratio:1.6;max-height:30vh;min-height:min(calc((100vw - 32px) / 2.3),290px);box-shadow:0 6px 16px rgba(81,46,19,.12);margin:4px 0 12px;background:#8a5a2b;container-type:size}
+.study .stage{position:absolute;left:0;top:0;width:100%;aspect-ratio:var(--study-aspect,1.5);background-size:100% 100%;background-repeat:no-repeat}
+/* 배너 높이가 달라져도 잉수와 방석이 가운데 오도록 무대를 위아래로 맞춘다 */
+@supports (width:1cqw){.study .stage{--hs:calc(100cqw / var(--study-aspect,1.5));top:clamp(calc(100cqh - var(--hs)),calc(50cqh - var(--hs) * .57),0px)}}
 .study .stage .mascot{position:absolute;height:auto;aspect-ratio:1;filter:drop-shadow(0 3px 3px rgba(79,34,12,.25))}
 .study .stage .floor{position:absolute;background:rgba(69,24,55,.42);border-radius:50%;filter:blur(5px)}
 .study.plain{aspect-ratio:auto;background:none;box-shadow:none;display:flex;justify-content:center;padding:6px 0}
-.streak .num{font-size:26px;font-weight:900;letter-spacing:-.03em;line-height:1.1}
+.streak .num{font-size:22px;font-weight:900;letter-spacing:-.03em;line-height:1.1}
 .streak .said{font-size:13.5px;font-weight:700;color:var(--acorn);background:var(--acorn-soft);border-radius:999px;padding:6px 12px;max-width:62%;text-align:center}
-.streak .week{margin-top:8px}
+.streak .week{margin-top:4px}
+.streak .week b{width:26px;height:26px;font-size:12px;margin-top:2px}
+.streak .goal{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:14.5px}
+.streak .lvrow{margin-top:4px;min-height:38px}
 .card.streak{padding:12px 16px;margin-top:0}
-@media (min-width:720px){.study{--show:2.1;--from:.16}}
-@media (max-height:700px) and (max-width:719px){.study{--show:1.9;--from:.13}}
+.actionbar.home{flex-direction:column;gap:8px}
+.actionbar.home .row{gap:8px;width:100%}
+.actionbar.home .row>*{flex:1;min-width:0}
+.actionbar.home .grow2{flex:1.5;display:flex}
+.actionbar.home .grow2>.btn{flex:1;min-height:48px;font-size:15.5px;border-radius:15px}
+.actionbar.home .row .btn{padding:0 8px}
+.actionbar.home>.btn{max-width:none}
+@media (min-width:720px){.study{aspect-ratio:2.1;max-height:38vh}}
 .lvrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;min-height:40px;width:100%;text-align:left}
 
 .tagline .chip{white-space:normal;height:auto;min-height:24px;padding:3px 9px;text-align:left}

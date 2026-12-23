@@ -18,7 +18,11 @@ const CHECK = ICON.check;
 
 function toItem(g: PairGroup, i: number): SaveItem {
   if (g.kind === 'paired') return { en: g.en[0], ko: g.ko[0], koSource: 'existing', link: 'confirmed' };
-  if (g.kind === 'merged') return { en: g.en[i], ko: g.ko.join(' '), koSource: 'existing', link: 'confirmed' };
+  if (g.kind === 'merged') {
+    // 의역 번역의 문단은 문장 하나의 뜻이 아니므로, 문단이 길면 붙이지 않는다.
+    const ko = g.ko.join(' ');
+    return g.loose && (g.en.length > 2 || ko.length > 160) ? { en: g.en[i], link: 'none' } : { en: g.en[i], ko, koSource: 'existing', link: 'confirmed' };
+  }
   if (g.kind === 'check') {
     // 번역 덩어리가 너무 길면 한 문장의 뜻으로 붙이지 않는다.
     const ko = g.ko.join(' ');
@@ -121,7 +125,7 @@ export async function bilingual(app: App): Promise<HTMLElement> {
         if (koOnly) return pairBtn(`${a.msgId}:${gi}:all`, { en: g.en.join(' '), ko: g.ko.join(' '), koSource: 'existing', link: 'confirmed' }, g.ko.join(' '), g.en.join(' '));
         return h(
           'div.group.mg',
-          h('div.tiny', g.approx ? '문장 수가 달라 묶어서 보여드려요. 담을 영어 문장을 고르세요.' : '영어 여러 문장이 한글 한 문단으로 합쳐졌어요. 담을 영어 문장을 고르세요.'),
+          h('div.tiny', g.loose ? '리수 번역은 문장을 합치거나 줄여 옮겨서 문단 단위로 맞췄어요. 담을 영어 문장을 고르세요.' : g.approx ? '문장 수가 달라 묶어서 보여드려요. 담을 영어 문장을 고르세요.' : '영어 여러 문장이 한글 한 문단으로 합쳐졌어요. 담을 영어 문장을 고르세요.'),
           h('div.mg-body', h('div.ko.lead', g.ko.join(' ')), h('div', g.en.map((e, i) => pairBtn(k(i), toItem(g, i), null, e)))),
         );
       case 'check':

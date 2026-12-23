@@ -5,4 +5,4 @@
 
 상태: idle(대기) · hungry(학습 전) · reading(AI 분석 중) · thinking(문제 풀이) · correct(정답) · wrong(오답) · reward(보상) · complete(목표 달성) · sleep(학습 종료)
 
-현재 파일은 프로젝트 소유자가 제공한 416px 원본을 176px WebP로 줄인 것이다.
+현재 파일은 프로젝트 소유자가 제공한 416px 원본을 크기 그대로 WebP로 바꾼 것이다(서재에서 크게 보여도 선명하도록 줄이지 않는다).
