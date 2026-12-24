@@ -477,7 +477,7 @@ v0.6.2 · v0.6.3 에서 더 확인한 것: 모션 5종의 프레임별 접지(�
 
 ## 20. 1.6.0 뜻 확인 화면 · 2단계
 
-실행: `npm run check` 통과 · `npm test` 328개 통과 · `npm run build` → `dist/englisu.js` 5,683 KB(`<!--` 0개) · `npm run test:e2e` 49/49 통과
+실행: `npm run check` 통과 · `npm test` 328개 통과 · `npm run build` → `dist/englisu.js` 5,680 KB(`<!--` 0개) · `npm run test:e2e` 49/49 통과
 
 ### 들어간 것
 
