@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ensureCare, mergeCare, metersOf } from '../src/core/care';
-import { cleanPantry, countOf, eatPouch, feedFood, FOODS, grantGoalSnack, pantryOf, planFeed, returnPouch, stash, snackLine, walkStamp, walkState } from '../src/core/pantry';
+import { cleanPantry, countOf, eatPouch, feedFood, FOODS, grantGoalSnack, pantryOf, planFeed, returnPouch, stash, snackLine, walkStamp, walkState, walkSeen, basketsOf } from '../src/core/pantry';
 import type { AppData } from '../src/core/types';
 
 const T0 = Date.UTC(2026, 5, 10, 3);
@@ -122,6 +122,21 @@ describe('작은 저장고', () => {
     expect(p.stock.strawberry).toBe(98);
     expect(snackLine(full, '오늘의 목표 선물로')).toBe('딸기가 99개라 더 담을 수 없어요.');
     expect(snackLine({ id: 'walnut', added: true }, '산책길에서')).toBe('산책길에서 호두 1개를 받았어요.');
+  });
+  it('산책 장면: 바구니가 열린 그때의 친구와 간식을 적어 두고, 담기는 수량을 바꾸지 않는다', () => {
+    const d = fresh();
+    walkStamp(d, '2026-06-01', T0, 'friend.cat');
+    expect(pantryOf(d.care!).walkShow).toBeUndefined();
+    walkStamp(d, '2026-06-02', T0, 'friend.cat');
+    walkStamp(d, '2026-06-03', T0, 'friend.hedge');
+    const p = pantryOf(d.care!);
+    expect(p.walkShow).toEqual({ food: 'walnut', added: true, friend: 'friend.hedge' });
+    expect(basketsOf(p)).toBe(1);
+    const before = JSON.stringify(p.stock);
+    expect(walkSeen(d, T0)).toBe(true);
+    expect(walkSeen(d, T0)).toBe(false);
+    expect(JSON.stringify(p.stock)).toBe(before);
+    expect(p.walkShow).toBeUndefined();
   });
 });
 

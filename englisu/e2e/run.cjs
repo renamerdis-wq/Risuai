@@ -2885,12 +2885,41 @@ async function chooseDevice(page) {
     await p.locator('.btn.pri', { hasText: /다음 문제|마무리/ }).first().click();
     await p.waitForTimeout(300);
     w = await dev(p, () => window.__dev.app.store.data.care.pantry);
-    expect(w.walkN === 3 && w.stock.walnut === 1, '같은 학습일에는 한 번만 ' + JSON.stringify(w));
-    await dev(p, () => { const a = window.__dev.app; document.querySelectorAll('.overlay').forEach((o) => o.remove()); a.tab('today'); a.go('care'); });
+    expect(w.walkN === 3 && w.stock.walnut === 1 && w.walkShow.food === 'walnut' && w.walkShow.friend === undefined, '같은 학습일에는 한 번만, 장면이 기다림 ' + JSON.stringify(w));
+    // 다시 나온 카드를 마저 풀면 완료 화면에 받은 간식을 한 줄로 알린다
+    for (let n = 0; n < 4 && !(await p.locator('#finish-snacks').count()); n++) {
+      for (let k = 0; k < 3 && !(await p.locator('#q-known').count()); k++) { await p.locator('#q-hint').click(); await p.waitForTimeout(150); }
+      await p.locator('.btn.pri', { hasText: /다음 문제|마무리/ }).first().click();
+      await p.waitForTimeout(300);
+    }
+    expect((await p.locator('#finish-snacks').innerText()).includes('산책길에서 호두 1개'), '완료 화면의 한 줄: ' + (await p.locator('#finish-snacks').innerText()));
+    await dev(p, () => { const a = window.__dev.app; document.querySelectorAll('.overlay').forEach((o) => o.remove()); a.store.data.session = undefined; a.stack = [{ name: 'today' }]; return a.render(); });
+    // 오늘 화면에 한 줄: 혼자 다녀온 잉수(친구 없음). 담기는 수량을 바꾸지 않는다
+    await p.waitForSelector('#walk-hint');
+    await p.locator('#walk-hint').click();
+    await p.waitForSelector('#walk-scene');
+    let sc = await dev(p, () => ({ mode: document.querySelector('#walk-scene').dataset.mode, imgs: [...document.querySelectorAll('#walk-scene img')].every((i) => i.naturalWidth > 0), btn: document.querySelector('#walk-take').textContent, title: document.querySelector('.sheet h3').textContent }));
+    expect(sc.mode === 'solo' && sc.imgs && /호두|콕/.test(sc.btn), '혼자 다녀온 장면: ' + JSON.stringify(sc));
+    await shot(p, '88-walk-solo');
+    if (sc.btn.includes('콕')) { await p.locator('#walk-take').click(); await p.waitForTimeout(150); }
+    await p.locator('#walk-take').click();
+    await p.waitForTimeout(300);
+    w = await dev(p, () => window.__dev.app.store.data.care.pantry);
+    expect(w.stock.walnut === 1 && w.walkShow === undefined && (await p.locator('#walk-hint').count()) === 0, '담기: 수량 그대로 1개, 장면은 한 번만 ' + JSON.stringify(w));
+    // 친구가 있을 때와 자는 중의 장면(그림만 다르고 받는 것은 같다)
+    await dev(p, () => { const a = window.__dev.app; a.store.data.care.pantry.walkShow = { food: 'carrot', added: true, friend: 'friend.hedge' }; return a.render(); });
+    await p.locator('#walk-hint').click();
+    sc = await dev(p, () => ({ mode: document.querySelector('#walk-scene').dataset.mode, title: document.querySelector('.sheet h3').textContent, sniff: !!document.querySelector('.walk-actor.sniff'), food: document.querySelector('.walk-food').naturalWidth > 0 }));
+    expect(sc.mode === 'friend' && sc.title === '밤송이, 기다렸어?' && sc.sniff && sc.food, '친구가 가져온 장면(기본 별명): ' + JSON.stringify(sc));
+    await shot(p, '89-walk-friend');
+    await p.locator('#walk-take').click();
+    await p.waitForTimeout(200);
+    expect((await dev(p, () => window.__dev.app.store.data.care.pantry.stock.carrot)) === undefined, '장면은 수량을 주지 않음(지급은 채점 때 한 번)');
+    await dev(p, () => { const a = window.__dev.app; a.tab('today'); a.go('care'); });
     await p.waitForSelector('#care-feed');
     await p.locator('#care-feed').click();
     await p.waitForSelector('#pantry');
-    expect((await p.locator('#pantry-new').innerText()).includes('산책길에서 호두 1개') && (await p.locator('#pantry-walk').innerText()) === '산책 도장 0/3 · 다음은 블루베리', '저장고에서 알림과 다음 도장: ' + (await p.locator('#pantry-walk').innerText()));
+    expect((await p.locator('#pantry-walk').innerText()) === '산책 도장 0/3 · 다음은 블루베리', '저장고의 다음 도장: ' + (await p.locator('#pantry-walk').innerText()));
     await p.locator('.sheet').getByRole('button', { name: '닫기' }).click();
     // 편지를 보내고 재운 뒤, 한 시간 넘게 지나 돌아오면: 잉수는 자고 있고 선물은 상자로 알린다
     await p.locator('#gift-give').click();

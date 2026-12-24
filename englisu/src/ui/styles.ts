@@ -181,6 +181,23 @@ input.blank{font-family:inherit;font-size:inherit;outline:none;border-top:0;bord
 .pouch-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);margin-top:10px;font-size:13.5px;font-weight:700}
 .pouch-row img{width:28px;height:28px;object-fit:contain}
 .pouch-row .grow{flex:1;min-width:120px}
+.walk-scene{position:relative;width:min(240px,70%);aspect-ratio:1;margin:6px auto 4px}
+.walk-scene .mascot{position:absolute;inset:0;width:100%!important;height:100%!important}
+.walk-actor{position:absolute;inset:3% 0 -3%;background-repeat:no-repeat;background-position:0 0}
+.walk-tray{position:absolute;width:48%;left:-14%;bottom:-3%}
+.walk-scene.sleep .walk-tray{left:auto;right:-10%;width:40%}
+.walk-tray>img:first-child{display:block;width:100%}
+.walk-food{position:absolute;width:45%;left:50%;bottom:51%;transform:translateX(-50%)}
+.walk-solo{position:absolute;inset:0;width:100%;height:100%}
+.walk-food.solo{width:24%;left:46%;bottom:28%;transform:none}
+@media (prefers-reduced-motion:no-preference){
+.walk-actor:not(.sniff){animation:walkframes 2s steps(9) infinite}
+.walk-actor.sniff{animation:walksniff 3s steps(1) infinite}
+.walk-tray.offer{animation:walkoffer 3s ease-in-out infinite}
+@keyframes walkframes{to{background-position:112.5% 0}}
+@keyframes walksniff{0%,62%,76%,100%{background-position:0 0}58%,72%{background-position:50% 0}88%{background-position:100% 0}}
+@keyframes walkoffer{50%{transform:translateY(-4%)}}
+}
 .gift-box{display:flex;align-items:center;justify-content:center;gap:8px}
 .gift-box img{width:40px;height:40px;object-fit:contain}
 .letters .item.on{outline:2px solid var(--pri)}

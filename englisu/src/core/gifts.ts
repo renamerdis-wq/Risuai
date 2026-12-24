@@ -52,6 +52,8 @@ export interface Gifts {
   generalDay?: string;
   /** 기념 편지를 챙긴 가장 높은 친밀도 단계 */
   bondSeen?: number;
+  /** 지금까지 만든 산책 보물 수(산책 바구니가 열린 횟수를 따라간다) */
+  walkMade?: number;
 }
 
 export const giftsOf = (c: CareState): Gifts => (c.gifts ||= { memories: [] });
@@ -124,6 +126,15 @@ export const BOND_LETTERS: Record<number, string> = {
   6: '오래오래 같이 읽자. 다음 장도, 그다음 장도.',
 };
 
+/** 산책 보물: 산책 바구니가 열릴 때마다 차례로 하나씩(다섯 가지를 돌아가며) */
+export const WALK_TREASURES = [
+  { item: 'button', title: '달빛 단추', text: '달이 떨어진 줄 알았어! 근데 구멍이 네 개나 있더라.' },
+  { item: 'twig', title: '꼬부랑 가지', text: '여기 갈라진 데 봐. 내 발가락이랑 똑같지?' },
+  { item: 'feather', title: '파란 깃털', text: '바람이 자꾸 가져가려길래 꼭 쥐고 왔어.' },
+  { item: 'tiny', title: '꼬마 도토리', text: '이건 안 먹고 너 주려고 참았어. …딱 한 번 냄새만 맡았어!' },
+  { item: 'leaf', title: '하트 잎사귀', text: '살금살금 걸어왔어. 저 물방울도 같이 주고 싶어서!' },
+] as const;
+
 const known = (g: Gifts, id: string) => has(g, id) || (g.queue || []).some((o) => o.id === id);
 const withName = (text: string, nickname?: string) => ((nickname || '').trim() ? (nickname || '').trim() + ', ' : '') + text;
 
@@ -131,9 +142,10 @@ const withName = (text: string, nickname?: string) => ((nickname || '').trim() ?
  * 서재에 들렀을 때 새로 준비할 선물을 챙긴다(순수 계산, 여러 번 불러도 같은 선물을 두 번 만들지 않는다).
  * - 친밀도 편지: 2~6단계에 처음 닿을 때마다 한 통. 이 기능이 생기기 전에 이미 올라 있었으면 지금 단계의 한 통만.
  * - 계절 선물: 그 계절에 한 번. 일반 선물이라 학습일당 하나만 만들고, 받지 않은 일반 선물이 있으면 새로 만들지 않는다.
+ * - 산책 보물: 산책 바구니가 열린 횟수(baskets)를 따라 차례로 하나씩.
  * 바뀐 것이 있으면 true.
  */
-export function prepareOffers(data: AppData, now: number, day: string, bondLevel: number, nickname?: string): boolean {
+export function prepareOffers(data: AppData, now: number, day: string, bondLevel: number, nickname?: string, baskets = 0): boolean {
   const c = ensureCare(data, now);
   const g = giftsOf(c);
   const queue = (g.queue ||= []);
@@ -154,6 +166,17 @@ export function prepareOffers(data: AppData, now: number, day: string, bondLevel
   if (g.generalDay !== day && !queue.some((o) => o.tier === 1) && !known(g, s.id)) {
     const def = SEASON_GIFTS[s.season];
     queue.push({ id: s.id, tier: 1, kind: 'gift', item: def.item, title: def.title, text: withName(def.text, nickname), day });
+    g.generalDay = day;
+    changed = true;
+  }
+  // 산책 보물: 열린 산책 바구니 수만큼 차례로 남긴다. 일반 선물이라 학습일당 하나, 다른 일반 선물이 기다리면 다음으로 미룬다
+  // (미뤄도 순번을 건너뛰지 않는다. 새 보물을 만들었을 때만 순번이 오른다). 계절 선물이 먼저다.
+  const made = g.walkMade || 0;
+  if (baskets > made && g.generalDay !== day && !queue.some((o) => o.tier === 1)) {
+    const def = WALK_TREASURES[made % WALK_TREASURES.length];
+    const id = `walk-${made + 1}`;
+    if (!known(g, id)) queue.push({ id, tier: 1, kind: 'gift', item: def.item, title: def.title, text: withName(def.text, nickname), day });
+    g.walkMade = made + 1;
     g.generalDay = day;
     changed = true;
   }
@@ -213,6 +236,7 @@ export function cleanGifts(v: unknown): Gifts | undefined {
   if (queue.length) out.queue = queue;
   if (typeof raw.generalDay === 'string') out.generalDay = raw.generalDay.slice(0, 12);
   if (typeof raw.bondSeen === 'number' && raw.bondSeen > 0) out.bondSeen = Math.min(6, Math.floor(raw.bondSeen));
+  if (typeof raw.walkMade === 'number' && raw.walkMade > 0) out.walkMade = Math.floor(raw.walkMade);
   if (typeof raw.letterAt === 'number' && Number.isFinite(raw.letterAt)) out.letterAt = raw.letterAt;
   if (typeof raw.letterDay === 'string') out.letterDay = raw.letterDay.slice(0, 12);
   return out;
@@ -233,5 +257,8 @@ export function mergeGifts(mine: Gifts | undefined, theirs: Gifts | undefined): 
   if (gd) out.generalDay = gd;
   const bs = Math.max(mine.bondSeen || 0, theirs.bondSeen || 0);
   if (bs) out.bondSeen = bs;
+  // 만든 산책 보물 수는 ID(walk-N)에서 다시 센다: 두 기기의 수가 달라도 어긋나지 않는다.
+  const wm = Math.max(mine.walkMade || 0, theirs.walkMade || 0, ...[...memories, ...(out.queue || [])].map((x) => (/^walk-(\d+)$/.exec(x.id) ? Number(RegExp.$1) : 0)));
+  if (wm) out.walkMade = wm;
   return out;
 }

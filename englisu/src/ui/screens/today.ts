@@ -1,7 +1,8 @@
 import { acceptOffer, nextOffer, prepareOffers, acceptReply, canWrite, firstReplyText, giftsOf, LETTERS, memoriesOf, replyReady, writeLetter, type MemoryTab } from '../../core/gifts';
-import { snackLine, walkState, countOf, eatPouch, feedFood, food as foodOf, FOODS, grantGoalSnack, pantryOf, planFeed, returnPouch, stash, type FoodId } from '../../core/pantry';
+import { basketsOf, walkSeen, snackLine, walkState, countOf, eatPouch, feedFood, food as foodOf, FOODS, grantGoalSnack, pantryOf, planFeed, returnPouch, stash, type FoodId } from '../../core/pantry';
 import { CHEEK_QUIPS, cheeksIdleSteps, crackSteps, eatSteps, pouchSteps, surpriseSteps, takeOutSteps, writingSteps, snackLayer, stepsMs, strainSteps, type SnackStep } from '../snack';
-import { GIFT_ART, PANTRY_ART, REPLY_ART } from '../mascotAssets';
+import { namedFriend } from '../../core/shop';
+import { GIFT_ART, PANTRY_ART, REPLY_ART, WALK_ART } from '../mascotAssets';
 import { CONFIG } from '../../core/config';
 import { addDays, weekdayKo } from '../../core/dates';
 import { effectiveLevel, levelSummary } from '../../core/level';
@@ -371,7 +372,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const gifts = giftsOf(care);
   const ready = replyReady(care, nowMs(), day);
   // 잉수가 먼저 준비하는 선물(친밀도 편지, 계절 선물): 들를 때 챙겨 둔다. 여러 번 그려도 같은 선물을 두 번 만들지 않는다.
-  if (CONFIG.features.ingsuGifts && !previewing && prepareOffers(data, nowMs(), day, bondLevel(care.bond?.pts || 0).level, data.settings.nickname)) void app.save('core');
+  if (CONFIG.features.ingsuGifts && !previewing && prepareOffers(data, nowMs(), day, bondLevel(care.bond?.pts || 0).level, data.settings.nickname, basketsOf(care.pantry))) void app.save('core');
   // 한 번에 하나만 보여 준다: 첫 답례 → 기념 편지 → 일반 선물.
   const offer = ready ? undefined : nextOffer(gifts);
   const waiting = ready || !!offer;
@@ -427,6 +428,53 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       ];
     });
   };
+  /* ----- 산책에서 돌아온 장면: 간식은 채점할 때 이미 저장고에 들어갔다. 여기서는 보여 주고 '담기'로 닫을 뿐이다 ----- */
+  const walk = care.pantry?.walkShow;
+  const openWalk = () => {
+    if (!walk) return;
+    const f = foodOf(walk.food)!;
+    const base = walk.friend ? SHOP?.items.find((i) => i.id === walk.friend) : undefined;
+    const pal = base ? namedFriend(base, data.settings.friendNames) : undefined;
+    // 혼자 호두를 가져온 날은 가끔 볼에 숨기고 시치미를 뗀다(연출뿐이고 받는 것은 같다).
+    let puff = !pal && !cs.asleep && walk.food === 'walnut' && basketsOf(care.pantry) % 8 === 1;
+    const mode = cs.asleep ? 'sleep' : pal ? 'friend' : 'solo';
+    app.sheet(
+      (close) => {
+        const scene = h('div.walk-scene.' + mode, { id: 'walk-scene', 'data-mode': mode, 'data-food': walk.food });
+        const title = h('h3');
+        const sayEl = h('p.muted');
+        const take = btn('', () => void 0, 'pri block', { id: 'walk-take' });
+        const draw = () => {
+          const foodImg = h('img.walk-food', { src: PANTRY_ART[walk.food] || '', alt: f.name });
+          if (mode === 'sleep') scene.replaceChildren(mascot('sleep', 0), h('div.walk-tray', h('img', { src: WALK_ART.basket || '', alt: '' }), foodImg));
+          else if (pal) {
+            const hedge = pal.id === 'friend.hedge';
+            const actor = h('div.walk-actor' + (hedge ? '.sniff' : ''), { style: `background-image:url(${hedge ? WALK_ART.sniff : pal.uri || ''});background-size:${hedge ? 300 : (pal.frames || 9) * 100}% 100%;--n:${hedge ? 3 : pal.frames || 9}` });
+            scene.replaceChildren(actor, h('div.walk-tray.offer', h('img', { src: WALK_ART.basket || '', alt: '' }), foodImg));
+          } else scene.replaceChildren(h('img.walk-solo', { src: (puff ? WALK_ART.puffy : WALK_ART.solo) || '', alt: '' }), ...(puff ? [] : [h('img.walk-food.solo', { src: PANTRY_ART[walk.food] || '', alt: f.name })]));
+          scene.dataset.puff = puff ? '1' : '0';
+          title.textContent = mode === 'sleep' ? '머리맡에 작은 선물이 있어요' : pal ? `${pal.name}, 기다렸어?` : puff ? '잉수야, 볼에 뭐 들었어?' : '잉수가 산책을 다녀왔어요';
+          sayEl.textContent = mode === 'sleep' ? '잉수가 잠들기 전에 챙겨 뒀어요.' : pal ? '공부 끝났어? 이거 봐!' : puff ? '……안 먹었는데?' : walk.food === 'walnut' && scene.dataset.revealed ? '짜잔! 호두였지롱!' : '이거 봐! 내가 직접 찾았어!';
+          take.textContent = puff ? '잉수 볼을 살짝 콕!' : walk.added ? `${f.name} 1개 저장고에 담기` : '확인';
+        };
+        take.onclick = async () => {
+          if (puff) {
+            puff = false;
+            scene.dataset.revealed = '1';
+            return draw();
+          }
+          if (walkSeen(data, nowMs())) await app.save('core');
+          close();
+          app.toast(walk.added ? `${f.name} 1개를 담았어요!` : snackLine({ id: walk.food, added: false }, ''));
+          rerender();
+        };
+        draw();
+        return [h('div.center', title, sayEl), scene, h('p.tiny.center', { id: 'walk-note' }, walk.added ? '산책 도장 세 개를 모아서 받은 간식이에요. 이미 저장고에 들어 있어요.' : snackLine({ id: walk.food, added: false }, '')), take];
+      },
+    );
+  };
+  // 산책 간식이 기다리면 먼저 알린다(오늘 화면과 잉수의 방 모두).
+  const walkHint = walk && !previewing ? h('button.care-hint', { type: 'button', id: 'walk-hint', onclick: openWalk }, h('img', { src: WALK_ART.basket || '', alt: '', 'aria-hidden': 'true', draggable: 'false' }), h('span', cs.asleep ? '머리맡에 산책 간식이 있어요' : '산책에서 뭔가 가져왔어요'), h('em', '보기 〉')) : null;
   /** 첫 답례 받기: 상자를 열어 보고 '고마워'를 눌러야 추억에 남는다(그 전에 닫으면 선물은 그대로 기다린다) */
   const openReply = () =>
     app.sheet((close) => [
@@ -504,6 +552,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
             ? h('div.pouch-row', { id: 'care-pouch', style: 'margin-bottom:10px' }, h('img', { src: foodPic(pantry.pouch) || '', alt: '' }), h('span.grow', band(meters.full) >= 2 ? `아 맞다, 내 ${foodOf(pantry.pouch)!.name}!` : `볼에 ${foodOf(pantry.pouch)!.name} 보관 중`), btn('꺼내 먹기', wakeFirst('깨우고 꺼내 먹일까요?', () => void pouchEat()), 'sm pri', { id: 'care-pouch-eat' }), btn('돌려놓기', () => void pouchBack(), 'sm', { id: 'care-pouch-back' }))
             : null,
           // 첫 답례가 기다리고 있으면 맨 위에 알린다.
+          room && walkHint ? h('div', { style: 'margin-bottom:10px' }, walkHint) : null,
           // 깨어 있으면 잉수가 직접 내밀고, 자는 중이면 방석 옆 상자로 알린다(같은 선물이고, 잉수를 깨우지 않는다).
           waiting && !cst.snack
             ? cs.asleep
@@ -703,7 +752,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const HINT_PIC = { full: SHOP?.ui?.acorn, clean: SHOP?.ui?.careBath, fun: SHOP?.ui?.carePlay, energy: SHOP?.ui?.careSleep };
   // 첫 답례가 기다리고 있으면 오늘 화면에서도 한 줄로 알린다(돌봄 재촉보다 먼저, 자는 중에는 알리지 않는다).
   const giftHint = !room && waiting && !previewing ? h('button.care-hint', { type: 'button', id: 'gift-hint', onclick: () => app.go('care') }, pic(PANTRY_ART.gift), h('span', cs.asleep ? '방석 옆에 선물이 있어요' : '잉수가 뭔가 준비했어요'), h('em', '보러 가기 〉')) : null;
-  const hint = giftHint ? giftHint : !room && need ? h('button.care-hint', { type: 'button', id: 'care-hint', 'data-need': need, onclick: () => app.go('care') }, pic(HINT_PIC[need]), h('span', HINT_LINE[need]), h('em', '돌봐주기 〉')) : null;
+  const hint = !room && walkHint ? walkHint : giftHint ? giftHint : !room && need ? h('button.care-hint', { type: 'button', id: 'care-hint', 'data-need': need, onclick: () => app.go('care') }, pic(HINT_PIC[need]), h('span', HINT_LINE[need]), h('em', '돌봐주기 〉')) : null;
 
   if (room)
     return h(

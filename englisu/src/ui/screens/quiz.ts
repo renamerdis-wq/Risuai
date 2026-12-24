@@ -1,6 +1,6 @@
 import { needsBlankPick } from '../../core/blank';
 import { act } from '../../core/care';
-import { snackLine, walkStamp } from '../../core/pantry';
+import { food as foodOf, grantGoalSnack, snackLine, walkStamp, type FoodId } from '../../core/pantry';
 import { noteCardDone, syncBook } from '../../core/book';
 import { welcomeGift, winterCardDone, type Unlock } from '../../core/rewards';
 import { SHOP } from '../mascotAssets';
@@ -180,8 +180,9 @@ export function quiz(app: App): HTMLElement {
       // 오늘 처음 채점한 카드에만 도토리 한 알(같은 날 재시도는 더 주지 않는다).
       app.scratch.sessionAcorns = (app.scratch.sessionAcorns || 0) + awardStudy(data, app.store.today());
       // 산책 도장: 그 학습일의 첫 채점에 하나. 세 날마다 산책 간식이 하나 생긴다(저장고를 열면 알려 준다).
-      const walked = walkStamp(data, app.store.today(), app.store.clock().getTime());
-      if (walked) app.scratch.newSnacks = [...(app.scratch.newSnacks || []), snackLine(walked, '산책길에서')];
+      const pal = data.shop?.equipped?.friend;
+      const walked = walkStamp(data, app.store.today(), app.store.clock().getTime(), pal && pal !== 'friend.none' ? pal : undefined);
+      if (walked) app.scratch.sessionSnacks = [...(app.scratch.sessionSnacks || []), { ...walked, walk: true }];
       // 그날 처음 유효하게 완료한 카드에만 기념장을 판정한다(재시도·연습·정답 다시 보기는 여기 오지 않는다).
       // 열린 것은 학습을 마친 뒤 한 장에 모아 보여준다.
       const gift = welcomeGift(data, app.store.today());
@@ -758,7 +759,18 @@ function finish(app: App): HTMLElement {
   const earned: number = app.scratch.sessionAcorns || 0;
   const unlocks: Unlock[] = app.scratch.unlocks || [];
   const goalMet = learnedToday(data.reviews, app.store.today()) >= data.settings.dailyNew;
+  // 오늘의 목표를 처음 채운 날의 간식(학습일마다 한 번). 산책 간식과 함께 한 줄로 알린다.
+  if (goalMet && done.length) {
+    const snack = grantGoalSnack(data, app.store.today(), app.store.clock().getTime());
+    if (snack) {
+      app.scratch.sessionSnacks = [{ ...snack, walk: false }, ...(app.scratch.sessionSnacks || [])];
+      void app.save('core');
+    }
+  }
+  const snacks: { id: FoodId; added: boolean; walk: boolean }[] = app.scratch.sessionSnacks || [];
+  const snackText = snacks.map((x) => (x.added ? `${x.walk ? '산책길에서 ' : ''}${foodOf(x.id)!.name} 1개` : snackLine(x, ''))).join(' · ');
   const leave = async (toChat: boolean) => {
+    delete app.scratch.sessionSnacks;
     delete app.scratch.unlocks;
     data.session = undefined;
     delete app.scratch.sessionAcorns;
@@ -778,6 +790,7 @@ function finish(app: App): HTMLElement {
       h('div', { style: 'margin-top:20px' }, mascot(!done.length ? 'sleep' : goalMet ? 'complete' : 'reward', 132)),
       h('h2', { style: 'font-size:23px;margin:8px 0 2px' }, done.length ? `${NUM[done.length] || done.length} 장 완료 · 내일 다시 만나요` : '오늘은 여기까지!'),
       done.length ? h('div.acorns', Array.from({ length: Math.min(10, Math.max(earned, 1)) }, (_, i) => h('span', { style: `animation-delay:${i * 0.12}s` }, acornIcon()))) : h('p.muted', '건너뛴 카드는 완료 수에 넣지 않았어요.'),
+      snackText ? h('p', { id: 'finish-snacks', style: 'margin:6px 0 0;font-weight:800' }, '🧺 ' + snackText) : null,
       done.length ? h('p.muted', { style: 'margin:0' }, earned ? `도토리 ${earned}알을 받았어요 · 모은 도토리 ${data.acorns.total}알` : `오늘 이미 받은 카드예요 · 모은 도토리 ${data.acorns.total}알`) : null,
       unlocks.length
         ? h(

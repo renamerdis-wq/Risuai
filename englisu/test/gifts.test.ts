@@ -126,5 +126,32 @@ describe('선물과 추억', () => {
     prepareOffers(a, T0 + 10 * H, '2026-06-11', 2);
     expect(giftsOf(a.care!).queue!.map((o) => o.id)).toEqual(['summer-2026']); // bond-2 를 다시 만들지 않는다
   });
+  it('산책 보물: 바구니가 열린 수만큼 차례로, 하루에 하나, 다른 일반 선물이 기다리면 미루되 순번은 건너뛰지 않는다', () => {
+    const d = fresh();
+    // 첫 바구니가 열린 날: 계절 선물이 먼저라 보물은 미뤄진다
+    prepareOffers(d, T0, '2026-06-10', 1, undefined, 1);
+    expect(giftsOf(d.care!).queue!.map((o) => o.id)).toEqual(['summer-2026']);
+    acceptOffer(d, 'summer-2026', T0, '2026-06-10');
+    prepareOffers(d, T0, '2026-06-10', 1, undefined, 1); // 같은 학습일에는 일반 선물을 더 만들지 않는다
+    expect(giftsOf(d.care!).queue).toEqual([]);
+    prepareOffers(d, T0, '2026-06-11', 1, undefined, 1);
+    expect(giftsOf(d.care!).queue!.map((o) => o.id + ':' + o.title)).toEqual(['walk-1:달빛 단추']);
+    // 받지 않은 채 바구니가 더 열려도 하나만 기다리고, 받은 뒤 다음 날 이어서 나온다
+    prepareOffers(d, T0, '2026-06-12', 1, undefined, 3);
+    expect(giftsOf(d.care!).queue).toHaveLength(1);
+    acceptOffer(d, 'walk-1', T0, '2026-06-12');
+    prepareOffers(d, T0, '2026-06-13', 1, undefined, 3);
+    expect(giftsOf(d.care!).queue!.map((o) => o.title)).toEqual(['꼬부랑 가지']);
+    acceptOffer(d, 'walk-2', T0, '2026-06-13');
+    prepareOffers(d, T0, '2026-06-14', 1, undefined, 3);
+    expect(giftsOf(d.care!).queue!.map((o) => o.title)).toEqual(['파란 깃털']);
+    acceptOffer(d, 'walk-3', T0, '2026-06-14');
+    prepareOffers(d, T0, '2026-06-15', 1, undefined, 3); // 바구니 수만큼 다 만들었다
+    expect(giftsOf(d.care!).queue).toEqual([]);
+    // 여섯 번째는 다시 달빛 단추(다른 날의 추억으로 따로 남는다)
+    giftsOf(d.care!).walkMade = 5;
+    prepareOffers(d, T0, '2026-06-16', 1, undefined, 6);
+    expect(giftsOf(d.care!).queue!.map((o) => o.id + ':' + o.title)).toEqual(['walk-6:달빛 단추']);
+  });
 });
 

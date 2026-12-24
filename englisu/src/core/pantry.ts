@@ -56,6 +56,8 @@ export interface Pantry {
   /** 산책 도장: 마지막으로 찍은 학습일과 지금까지 찍은 날 수(세 날마다 산책 바구니가 열린다) */
   walkDay?: string;
   walkN?: number;
+  /** 산책에서 가져온 간식을 아직 보여 주지 않았으면 적어 둔다(간식은 이미 저장고에 들어 있다. 장면만 남은 것) */
+  walkShow?: { food: FoodId; added: boolean; friend?: string };
 }
 
 /** 저장고를 꺼낸다. 처음이면 딸기 한 개(첫 체험)를 넣어 만든다 */
@@ -78,6 +80,8 @@ export function cleanPantry(v: unknown): Pantry | undefined {
   if (typeof raw.goalN === 'number' && raw.goalN > 0) out.goalN = Math.floor(raw.goalN);
   if (typeof raw.walkDay === 'string') out.walkDay = raw.walkDay;
   if (typeof raw.walkN === 'number' && raw.walkN > 0) out.walkN = Math.floor(raw.walkN);
+  const ws = raw.walkShow as { food?: unknown; added?: unknown; friend?: unknown } | undefined;
+  if (ws && typeof ws.food === 'string' && food(ws.food) && !food(ws.food)!.free) out.walkShow = { food: ws.food as FoodId, added: ws.added !== false, ...(typeof ws.friend === 'string' ? { friend: ws.friend.slice(0, 40) } : {}) };
   return out;
 }
 
@@ -199,7 +203,7 @@ export function walkState(p: Pantry): { stamps: number; next: FoodId } {
  * 서로 다른 학습일 세 날마다 산책 바구니가 열려 호두 → 블루베리 → 당근 → 밤을 차례로 하나 준다.
  * 실제 위치나 걸음 수는 읽지 않는다. 받은 간식이 있으면 돌려준다.
  */
-export function walkStamp(data: AppData, day: string, now: number): { id: FoodId; added: boolean } | undefined {
+export function walkStamp(data: AppData, day: string, now: number, friend?: string): { id: FoodId; added: boolean } | undefined {
   const c = ensureCare(data, now);
   const p = pantryOf(c);
   if (p.walkDay === day) return undefined;
@@ -207,8 +211,22 @@ export function walkStamp(data: AppData, day: string, now: number): { id: FoodId
   p.walkDay = day;
   p.walkN = (p.walkN || 0) + 1;
   if (p.walkN % WALK_EVERY !== 0) return undefined;
-  return { id: next, added: give(p, next) };
+  const got = { id: next, added: give(p, next) };
+  // 공부를 마친 그때의 친구와 간식을 적어 둔다(나중에 친구를 바꿔도 장면은 그때 그대로).
+  p.walkShow = { food: next, added: got.added, ...(friend ? { friend } : {}) };
+  return got;
 }
+
+/** 산책 장면을 봤다(담기). 간식은 이미 들어 있으므로 수량은 바꾸지 않는다 */
+export function walkSeen(data: AppData, now: number): boolean {
+  const p = pantryOf(ensureCare(data, now));
+  if (!p.walkShow) return false;
+  delete p.walkShow;
+  return true;
+}
+
+/** 열린 산책 바구니 수 */
+export const basketsOf = (p: Pantry | undefined): number => Math.floor((p?.walkN || 0) / WALK_EVERY);
 
 /** 백업을 합칠 때: 더 늦게 바뀐 쪽의 저장고를 통째로 쓴다(수량을 더하지 않는다 — 같은 간식이 두 번 생기지 않게) */
 export function pickPantry(mine: Pantry | undefined, theirs: Pantry | undefined, theirsNewer: boolean): Pantry | undefined {
