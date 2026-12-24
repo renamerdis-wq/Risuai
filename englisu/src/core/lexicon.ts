@@ -558,8 +558,11 @@ export interface WordMatch {
   answer: string;
 }
 
-/** 바로 앞 낱말이 이것이면 뒤의 낱말을 명사로 본다: 관사·지시사·소유격(my, 's)·수량사 */
-const NOUN_LEAD = /(?:^|[^A-Za-z'’])(?:the|a|an|this|that|these|those|my|your|his|her|its|our|their|no|some|any|every|each|another|[A-Za-z]+['’]s)[ \t\u00a0]+$/i;
+/**
+ * 바로 앞 낱말이 이것이면 뒤의 낱말을 명사로 본다: 관사·지시사·소유격(my, 's)·수량사.
+ * that 은 넣지 않는다. 관계대명사일 때가 많아(the plan that turns out…) 동사의 주의 정보까지 빠진다.
+ */
+const NOUN_LEAD = /(?:^|[^A-Za-z'’])(?:the|a|an|this|these|those|my|your|his|her|its|our|their|no|some|any|every|each|another|[A-Za-z]+['’]s)[ \t\u00a0]+$/i;
 
 /**
  * 한 문장에서 사전 낱말을 찾는다.

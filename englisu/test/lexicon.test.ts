@@ -364,6 +364,8 @@ describe('verbOnlyForms: 명사로도 쓰이는 형태의 구동사 주의', () 
     expect(note('Somebody turned the place over.', v)).toBeUndefined();
     expect(note("They searched Dana's place over the weekend.", v)).toBeUndefined();
     expect(note('He kept his places back then.', v)).toBeUndefined();
+    // that 은 관계대명사일 수 있으므로 명사 자리로 보지 않는다
+    expect(note('It was the vase that places back on the shelf.', v)).toBe('back');
   });
   it('동사로만 쓰이는 형태와, 명사 자리가 아닌 겸용 형태에는 붙는다. 낱말 자체는 빠지지 않는다', () => {
     const v = ['placed', 'placing'];
