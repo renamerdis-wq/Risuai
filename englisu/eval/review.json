@@ -983,5 +983,1829 @@
   "kind": "confirm",
   "note": "보여 주는 뜻이 문맥에 맞음",
   "lexicon": "확장 60"
+ },
+ "b01|en.bite_poss_lip#main|33|She read the first paragraph and bit her": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "b02|en.for_the_first_time#main|37|Outside, the rain keeps falling, but for": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "b02|en.step_closer#main|16|When you take a step closer, his heart s": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "b03|en.for_a_long_moment#main|0|For a long moment, nobody breathed.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "b03|en.by_then#main|53|\"Four,\" Kaelen said, \"and the pass will ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "b04|en.wrinkle_poss_nose#main|25|She bent to sniff it and wrinkled her no": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "b05|en.raise_an_eyebrow#main|6|Menon raises an eyebrow.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "b09|en.crouch_down#main|12|Coach Abara crouched down so she was lev": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "b10|en.for_a_while#main|25|Tom poked at the machine for a while, mo": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "b11|en.press_poss_lips_together#main|4|She presses her lips together, but the s": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "b13|en.shift_poss_weight#main|52|“The director, the head curator, and me.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "b15|en.for_the_first_time#main|65|He glanced at the red light of the camer": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "b19|en.step_closer#main|90|\"It is if it's why you're sitting on my ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "b25|en.for_the_first_time#main|0|For the first time, something like doubt": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "b29|en.in_a_hurry#main|49|\"Cities wear you down after a while. Eve": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "b34|en.for_the_first_time#main|34|\"I'll bring coffee,\" he said, and for th": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "b37|en.in_relief#main|34|Bryn closed his eyes for a second in rel": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "b37|en.in_a_hurry#main|127|Gethin's handwriting was neat, almost fu": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "b40|en.burst_into_tears#main|60|Hiro crossed the line with his arms in t": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "b42|en.for_the_first_time#main|53|\"Ah.\" He looked down at his shoes, then ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "b48|en.for_the_first_time#main|0|For the first time in her adult life she": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "b50|en.by_then#main|40|“Ask me again in the morning. I’ll know ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "b01|en.across_from#main|47|\"A job application?\" Mina pulled out the": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b01|en.even_though#main|48|Mina wiped down the counter for the thir": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b02|en.under_poss_breath#main|31|Behind him, he hears you laugh under you": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b03|en.lean_against#main|8|Then he leaned against the wall and star": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b03|en.as_if#main|20|Kaelen nodded once, as if he had expecte": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b03|en.keep_poss_voice_down#main|34|\"Through it is, then. Stay close, keep y": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b03|en.in_the_end#main|109|\"Four,\" Kaelen said, \"and the pass will ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b03|en.tighten_poss_grip#main|44|Behind him, Tessa let out a low whistle ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b04|en.in_the_doorway#main|10|She stood in the doorway of the study an": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b05|en.for_once#main|56|\"Down, I think.\" Menon sets her mug on t": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b06|en.in_front_of#main|46|\"I get it from both of you.\" Daniel set ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b06|en.get_out_of#main|27|\"Your mother wanted you to get out of he": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b09|en.put_obj_on#main|27|\"So miss a fifth. I didn't put you on th": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "put you on this team = 팀에 넣다. 보여 주는 뜻(착용하다)과 다르다",
+  "lexicon": "RP300"
+ },
+ "b09|en.put_obj_on#main|3|\"I put you on it because you don't quit.": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "put you on it = 팀에 넣다",
+  "lexicon": "RP300"
+ },
+ "b09|en.raise_poss_voice#main|19|Coach Abara didn't raise her voice at ha": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b09|en.in_the_middle_of#main|15|She just stood in the middle of the lock": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b11|en.at_the_edge_of#main|10|She picks at the edge of a cookie and do": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b11|en.lose_track_of#main|93|She stands by the snack table with a pap": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b12|en.open_poss_mouth#main|11|\"I saw you open your mouth. Thank you fo": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b13|en.open_poss_mouth#main|10|The guard opened his mouth, then closed ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b13|en.point_at#main|64|Theo Marsh walked the length of the east": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b13|en.in_front_of#main|38|“See for yourself.” The guard stopped in": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b14|en.point_at#main|25|Hana sat up straight and pointed at the ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b14|en.as_if#main|45|Hana sat up straight and pointed at the ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b14|en.next_to#main|33|Hana dropped her bag on the desk next to": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b14|en.wait_for_an_answer#main|11|She didn't wait for an answer.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b16|en.open_poss_mouth#main|8|Colette opened her mouth and shut it aga": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b16|en.for_once#main|0|For once in her life, she seemed to have": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b16|en.on_either_side_of#main|90|Marguerite had not spoken to her sister ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b17|en.in_front_of#main|9|Jo stood in front of the open fridge wit": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b18|en.lift_poss_chin#main|96|\"I'm sure he is. I'm told he owns a grea": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b18|en.as_though#main|112|\"I'm sure he is. I'm told he owns a grea": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b19|en.at_least#main|29|\"We've got a barn. It's dry, at least.\"": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b19|en.in_the_end#main|28|It let her look at the wing in the end, ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b19|en.out_of_sight#main|42|The dragon shifted, tucking the torn win": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b20|en.change_poss_mind#main|35|No amount of heroic shouting could chang": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b20|en.look_back_at#main|31|A large and extremely calm cow looked ba": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b21|en.of_course#main|21|Agnes is already up, of course, sitting ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b21|en.all_at_once#main|16|The sea appears all at once, flat and si": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b21|en.as_if#main|30|She tells you about the route as if she ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b22|en.across_from#main|31|Sam Okafor slid into the booth across fr": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b23|en.of_course#main|8|\"Right. Of course.\"": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b24|en.as_if#main|44|She is patting the empty cushion beside ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b24|en.next_to#main|24|\"He was literally right next to me a sec": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b24|en.down_the_hall#main|66|\"He probably went to check the breaker.\"": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b24|en.all_at_once#main|15|The wind drops all at once, and in the s": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b24|en.in_the_middle_of#main|35|The power goes out at 11:40, right in th": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b24|en.after_all#main|42|The wind has been picking up all evening": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b25|en.step_forward#main|6|Orrin stepped forward and bowed, as he h": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b26|en.hand_obj_back#main|52|The ambassador accepted it gravely, snif": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b27|en.as_if#main|42|With the door off, the couch slid throug": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b27|en.in_the_doorway#main|43|He looked at the couch, wedged at an ang": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b28|en.in_the_middle_of#main|62|\"You made me too thin,\" she said at last": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b29|en.as_though#main|31|He slings it over his shoulder as though": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b29|en.walk_obj_home#main|8|\"Let me walk you home,\" he says.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b29|en.at_least#main|30|\"I'm here until the new year, at least,\"": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b29|en.change_poss_mind#main|6|\"What changed my mind? Honestly, I'm not": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b30|en.in_the_end#main|77|She had seen a great many secrets pass a": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b31|en.in_front_of#main|21|Leo sat on the floor in front of it, dra": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b31|en.lean_against#main|8|The dog leaned against his leg and sighe": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b31|en.hold_out_poss_hand#main|51|\"Hey, buddy. Where's your person?\" He cr": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b32|en.in_the_doorway#main|12|Rain hissed in the doorway.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b33|en.as_if#main|22|He was staring at her as if she had pull": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b33|en.on_either_side_of#main|20|Gwen and Milo stood on either side of th": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b33|en.stop_in_poss_tracks#main|10|The bride stopped in her tracks.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b33|en.step_back#main|116|\"Then the dentist's office was near a la": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b34|en.put_obj_down#main|41|In two years of classes together she had": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "put him down as arrogant = ~라고 여기다. 보여 주는 뜻(내려놓다)과 다르다",
+  "lexicon": "RP300"
+ },
+ "b34|en.on_purpose#main|78|It had not occurred to her that the stil": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b34|en.as_if#main|10|\"You play as if someone is chasing you,\"": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b34|en.in_front_of#main|48|\"I lost a competition I should have won.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b34|en.hold_poss_gaze#main|56|\"You don't have time not to.\" His tone w": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b36|en.after_all#main|79|Ellie drains the cup and decides that Mo": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "not … after all = 예상과 달리 결국. 보여 주는 뜻(어쨌든)과 다르다",
+  "lexicon": "RP300"
+ },
+ "b36|en.by_the_way#main|20|\"Thanks. I'm Ellie, by the way. We've ha": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b36|en.check_poss_phone#main|43|Ellie stamps her feet against the cold a": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b37|en.tighten_poss_grip#main|27|Then he opened them again, tightened his": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b37|en.as_though#main|101|Gethin's handwriting was neat, almost fu": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b37|en.for_once#main|17|The sea was calm for once, which he didn": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b38|en.in_front_of#main|33|Around midnight he set the plate in fron": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b38|en.in_the_middle_of#main|75|Her knees hurt all the time now, and las": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b38|en.next_to#main|40|“I’m not ‘somebody.’ I’ve been standing ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b38|en.hand_obj_over#main|177|“I know how you like your stock. I know ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b38|en.across_from#main|65|Chef Beatriz Amaral stood at the pass wi": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b38|en.put_obj_on#main|69|“It’s not about the hotel.” Paulo folded": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "put it on the counter = 올려놓다. 보여 주는 뜻(착용하다)과 다르다",
+  "lexicon": "RP300"
+ },
+ "b40|en.out_of_sight#main|29|Ahead of him, bobbing in and out of sigh": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b41|en.at_least#main|63|He said that an instrument ought to be w": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b41|en.make_up_poss_mind#main|4|She made up her mind to look for a teach": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b42|en.catch_up_with#main|3|He caught up with her at the coat rack.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b43|en.break_the_silence#main|51|\"Which floor are you going to?\" you ask,": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b44|en.in_the_end#main|0|In the end it was not the evidence that ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b44|en.in_front_of#main|36|“You have.” Dalia opened the folder in f": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b44|en.of_course#main|1|“Of course it was.”": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b45|en.in_front_of#main|51|She called everyone into the living room": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b46|en.in_front_of#main|57|\"Well, well.\" He reached for the amber b": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b47|en.in_the_middle_of#main|40|On the screen, his wife is still caught ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b47|en.change_poss_mind#main|86|\"About a third of the people who sit in ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b48|en.next_to#main|0|Next to her, a very large man in a Hawai": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b49|en.next_to#main|65|\"Here's the deal. You tell them on Sunda": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "b50|en.in_the_middle_of#main|58|Then she started to laugh too, and so di": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n04|en.for_a_long_moment#main|0|For a long moment the only sound was the": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "n06|en.for_the_first_time#main|0|For the first time all day, the tightnes": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "n07|en.for_a_while#main|0|For a while neither of them said anythin": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "n13|en.for_the_first_time#main|154|\"You'll sleep in the stable loft from no": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "n15|en.for_a_while#main|22|Neither of you talked for a while.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "n17|en.step_closer#main|4|She stepped closer, until her shoulder r": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "n27|en.step_closer#main|3|He stepped closer and held the torch alm": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "n27|en.in_a_hurry#main|115|\"Look at the dog's ear. On the real one ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "RP300"
+ },
+ "n01|en.pick_up#it_unsure|4|You picked it up for her.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n02|en.across_from#main|34|Teodor sat down on the step stool across": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n03|en.hold_back#extend|64|Kaelen moved ahead, one hand trailing al": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n03|en.as_if#main|14|Kaelen nodded as if he had expected noth": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n03|en.look_back_at#main|3|He looked back at you over his shoulder.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n04|en.in_front_of#main|12|She stopped in front of the fireplace an": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n05|en.as_if#main|34|Jonah pressed a hand to his chest as if ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n06|en.under_poss_breath#main|20|She counted hatches under her breath unt": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n06|en.as_if#main|80|A thin red line branched off the main co": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n07|en.all_at_once#main|87|She stood with her mouth half open, and ": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "all at once = 한꺼번에. 보여 주는 뜻(갑자기)과 다르다",
+  "lexicon": "RP300"
+ },
+ "n07|en.keep_up_with#main|9|\"I can't keep up with the stairs, Dana. ": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "keep up with the stairs = 감당하다. 보여 주는 뜻(보조를 맞추다)과 다르다",
+  "lexicon": "RP300"
+ },
+ "n07|en.set_down#place|33|\"You've already signed it.\" Dana set the": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n07|en.as_if#main|87|\"You've already signed it.\" Dana set the": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n08|en.as_though#main|27|Both of them looked at you as though you": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n08|en.bend_down#main|45|\"And who gets the top shelf? Because I'm": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n09|en.make_up_poss_mind#main|13|At sixty she makes up her mind.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n09|en.as_if#main|30|She takes it out to show you, as if you ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n10|en.at_least#main|70|\"Somewhere without a dessert menu. I ref": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n10|en.for_once#main|0|For once, Camille Okafor, who had an ans": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n10|en.set_down#place|8|Camille set the tray down on the judging": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n12|en.pick_up#it_unsure|160|“If you had lifted the violin out, you w": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n12|en.turn_down#bed|305|“If you had lifted the violin out, you w": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n12|en.in_the_middle_of#main|59|Snow lay heaped against the windows of t": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n12|en.as_though#main|152|Snow lay heaped against the windows of t": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n13|en.as_if#main|36|The hatchling climbed into your lap as i": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n14|en.in_the_middle_of#main|9|He knelt in the middle of the huddle wit": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n14|en.wave_obj_off#main|97|\"Tasha, you've been open on the left sid": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "wave it off = 손사래 치며 사양하다. 보여 주는 뜻(배웅하다)과 다르다",
+  "lexicon": "RP300"
+ },
+ "n15|en.next_to#main|13|You sat down next to her.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n16|en.in_front_of#main|66|It heated two ration trays, though it ne": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n16|en.across_from#main|27|You dropped into the chair across from i": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n17|en.without_thinking#main|56|A man was selling paper fish on sticks; ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n17|en.of_course#main|8|\"Right. Of course.\" Noor laughed and tuc": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n17|en.tuck_poss_hair_behind_poss_ear#main|37|\"Right. Of course.\" Noor laughed and tuc": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n18|en.ask_for#main|15|\"No, you never ask for anything. You jus": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n18|en.on_the_other_side_of#main|52|\"I had a job, Marcus. I had two kids and": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n18|en.put_obj_down#main|4|She put it down.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n19|en.point_at#main|21|\"Sit,\" she told you, pointing at an uptu": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n20|en.at_least#main|21|\"I think I've earned at least one sittin": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n20|en.by_the_way#main|13|\"I'm Odette, by the way. 3B. Nice to mee": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n21|en.in_the_middle_of#main|8|You are in the middle of telling him tha": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n21|en.as_long_as#main|82|\"While he's busy being offended, I go th": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "as long as it takes = ~하는 데 걸리는 만큼. 보여 주는 뜻(~하는 한)과 다르다",
+  "lexicon": "RP300"
+ },
+ "n21|en.under_poss_breath#main|65|Sabriye crouches beside you on the bridg": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n22|en.as_if#main|19|It came out rough, as if the word had be": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n22|en.as_though#main|34|She closed her eyes for a moment, as tho": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n22|en.ask_for#main|62|“You may call me by my name when we are ": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "ask | for a year: ask for 가 아니다",
+  "lexicon": "RP300"
+ },
+ "n22|en.point_at#main|12|So when she pointed at the bench beside ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n23|en.get_out_of#main|5|Hana got out of bed and knelt by the wal": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n23|en.on_the_other_side_of#main|23|Hana was already awake on the other side": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n26|en.point_at#main|65|Sunmi actually smiled, which was rare en": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n26|en.light_up#screen|14|Dev's message lit up your phone at 11:42": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n27|en.hand_obj_back#main|30|Quist read the page twice and handed it ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n27|en.walk_past#main|26|The same painting you had walked past a ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n28|en.hold_out_poss_hand#main|119|\"Then we'll make a bad one. A really ter": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n28|en.across_from#main|135|\"Nobody knew. I only found out on Wednes": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n28|en.from_behind#main|26|\"So that's it,\" said Cass from behind th": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n29|en.as_though#main|11|She nodded as though that were exactly w": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "n30|en.even_though#main|129|Kit stood at the back with a paper cup o": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300"
+ },
+ "m02|en.look_away#avert|113|The groom kept forgetting which hand to ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m03|en.clear_throat#throat|11|The tinker cleared his throat.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m20|en.clear_throat#throat|21|She found she had to clear her throat be": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m02|en.let_out#emit|31|When she reached the front she let out a": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "숨을 내쉬다. 보여 주는 뜻(소리를 내다)과 다르다",
+  "set": "독립 자료 3차"
+ },
+ "m03|en.reach_for#extend|3|He reached for the nearest saddlebag, an": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m04|en.pick_up#lift|15|Mrs. Abernathy picked up on the sixth ri": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "picked up on the sixth ring = 전화를 받다. 보여 주는 뜻(집어 들다)과 다르다",
+  "set": "독립 자료 3차"
+ },
+ "m11|en.pick_up#lift|52|\"For keeping a suitcase out of politenes": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m18|en.light_up#brighten|16|\"Plankton. They light up when they're di": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "플랑크톤이 빛나다. 보여 주는 뜻(눈빛이 환해지다)과 다르다",
+  "set": "독립 자료 3차"
+ },
+ "m23|en.pick_up#lift|12|She did not pick it up.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m27|en.reach_for#extend|21|Mr. Lyle was already reaching for the te": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m27|en.set_down#place|49|Across the room Miss Ashby, who had been": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m29|en.pick_up#lift|19|Hollis walks down, picks it up, and trie": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m29|en.let_out#emit|4|She lets out her breath and feels silly.": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "숨을 내쉬다",
+  "set": "독립 자료 3차"
+ },
+ "m30|en.run_out_of#deplete|98|With five hundred metres to go, the Grey": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m02|en.let_out#exhale|31|When she reached the front she let out a": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m29|en.let_out#exhale|4|She lets out her breath and feels silly.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m01|en.stare_at#main|6|Dario stared at the row of machines as i": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m02|en.sit_down#main|21|During the break she sat down on the alt": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m02|en.lean_back#main|4|She leaned back on her hands.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m02|en.look_down_at#main|106|\"Then I feel sorry for whoever gets your": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m03|en.stare_at#main|5|Wren stared at him.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m03|en.close_one_eyes#main|5|Wren closed her eyes for a moment.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m03|en.for_a_moment#main|21|Wren closed her eyes for a moment.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m03|en.without_a_word#main|24|The girl handed them up without a word.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m06|en.sit_down#main|6|Vance sat down very slowly in a room wit": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m07|en.for_a_second#main|15|“But I can ask for a second season of me": {
+  "ok": false,
+  "kind": "auto",
+  "note": "for a second season = 두 번째. 보여 주는 뜻(잠깐)과 다르다",
+  "set": "독립 자료 3차"
+ },
+ "m08|en.rub_one_eyes#main|113|\"I needed the money. I should have said ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m10|en.hold_one_breath#main|4|She held her breath.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m11|en.sit_down#main|1|\"Sit down before you fall down, and tell": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m13|en.sit_down#main|11|She had to sit down on a stool with her ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m15|en.for_a_second#main|26|That stopped both of them for a second.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m16|en.sit_down#main|4|Jun sat down heavily in the chair beside": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m16|en.close_one_eyes#main|3|He closed his eyes.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m19|en.lower_one_voice#main|134|“It’s silver, ma’am. And it’s the third ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m21|en.for_a_moment#main|110|The night guard looked up from his cross": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m21|en.stare_at#main|4|You stared at him.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m21|en.glance_at#main|41|On your last day, returning the key, you": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m23|en.for_a_moment#main|0|For a moment her face was not gentle at ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m24|en.tilt_one_head#main|4|She tilted her head.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m24|en.for_a_moment#main|18|Yuna said nothing for a moment.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m27|en.sit_down#main|9|Mr. Lyle sat down.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m29|en.stare_at#main|30|She finds Hollis in the lobby staring at": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m30|en.for_a_second#main|0|For a second she had no idea which boat ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m04|en.stand_up#main|4|She stood up and brushed off her knees.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m07|en.turn_around#main|56|“Then it’s lucky the keeper has arrived.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m16|en.reach_out#main|13|Their father reached out at last and pul": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m23|en.reach_out#main|4|She reached out, slowly, and turned the ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m03|en.for_a_while#main|44|He waved the rest of them through and st": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m03|en.in_a_low_voice#main|98|\"There's a shepherd's track that leaves ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m06|en.for_a_while#main|24|He did not say anything for a while.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m07|en.for_the_first_time#main|152|“But I can ask for a second season of me": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m25|en.for_a_while#main|0|For a while no words came, only the thin": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m25|en.squint_at#main|40|“You have lead under your nails and you ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 3차"
+ },
+ "m01|en.as_if#main|36|Dario stared at the row of machines as i": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m02|en.hold_out_poss_hand#main|35|\"You almost dropped it twice.\" She held ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m02|en.push_the_door_open#main|38|\"Save me a seat at dinner,\" she said, pu": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m02|en.next_to#main|5|\"Not next to the grandmother. And tomorr": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m02|en.catch_poss_eye#main|77|The groom kept forgetting which hand to ": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "caught your eye = 눈이 마주치다. 보여 주는 뜻(시선을 끌다)과 다르다",
+  "set": "독립 자료 3차"
+ },
+ "m02|en.as_though#main|85|\"So you're the one who taught him the ri": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m02|en.under_poss_breath#main|105|Ines walked up the aisle in step with th": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m03|en.at_the_edge_of#main|0|At the edge of the lantern's reach Wren ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m03|en.raise_poss_hand#main|61|At the edge of the lantern's reach Wren ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m03|en.take_obj_off#main|46|\"To a man who breaks them open for the d": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "took it off his cart = 수레에서 가져가다. 보여 주는 뜻(벗다)과 다르다",
+  "set": "독립 자료 3차"
+ },
+ "m03|en.lift_poss_chin#main|88|\"To a man who breaks them open for the d": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m03|en.roll_poss_eyes#main|16|The animal kept rolling its eyes toward ": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "동물이 겁먹어 눈을 굴리다. 보여 주는 뜻(못마땅해서)과 다르다",
+  "set": "독립 자료 3차"
+ },
+ "m03|en.as_if#main|59|The animal kept rolling its eyes toward ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m05|en.as_if#main|24|\"I made that,\" he says, as if someone mi": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m06|en.put_obj_on#main|32|Vance took his glasses down and put them": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m07|en.set_down#place|51|“I know you would. That’s rather the tro": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m08|en.ask_for#main|7|\"She's asking for someone called Biscuit": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m08|en.across_from#main|0|Across from her, her brother Idris sat w": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m08|en.in_the_middle_of#main|61|\"I know that. I'm saying you didn't have": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m08|en.of_course#main|66|\"You called me, Noor. You haven't called": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m10|en.as_if#main|48|It was lighter than it looked and faintl": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m10|en.at_the_edge_of#main|21|Something pale stood at the edge of the ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m10|en.as_long_as#main|100|\"And take this.\" The man in grey reached": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "as long as Tamsin's arm = ~만큼 긴. 보여 주는 뜻(~하는 한)과 다르다",
+  "set": "독립 자료 3차"
+ },
+ "m11|en.lean_closer#main|8|Leopold leaned closer in spite of himsel": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m11|en.in_case#main|111|\"Usually it's laundry. This one had a co": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m11|en.in_case#main|1|\"In case of what?\"": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m11|en.in_case#main|15|\"I don't know. In case he came back.\" He": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m12|en.as_though#main|159|Juniper worked at the far bench on somet": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m12|en.as_if#main|28|“The thread. You’re pulling as if it owe": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m12|en.hand_obj_back#main|149|“The thread. You’re pulling as if it owe": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m13|en.in_the_end#main|0|In the end the whole class cooked Gideon": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m13|en.put_obj_on#main|12|\"And then I put it on the hob. I thought": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "put it on the hob = 올려놓다. 보여 주는 뜻(착용하다)과 다르다",
+  "set": "독립 자료 3차"
+ },
+ "m14|en.in_front_of#main|106|Desmond said something easy about the ti": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m14|en.as_though#main|74|Desmond gave her a thumbs up and carried": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m14|en.as_though#main|66|The phone went black on the word \"fourte": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m14|en.in_front_of#main|173|\"Good. Now listen. Don't do a voice. Eve": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m14|en.point_at#main|43|Desmond, mid-sentence about road closure": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m16|en.wipe_poss_face#main|8|Mei-Lin wiped her face with a napkin.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m16|en.for_once#main|0|For once he had nothing clever to say.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m16|en.as_if#main|24|\"Consult,\" he repeated, as if it were a ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m17|en.next_to#main|81|Sabine paid it in old square coins and t": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m17|en.of_course#main|1|\"Of course we have. I've been robbed at ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m17|en.hand_obj_over#main|103|\"Which is why the jar in my coat is full": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m17|en.as_if#main|33|He named another, and she turned as if t": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m18|en.in_case#main|21|\"The eleven o'clock. In case you find yo": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m18|en.through_the_window#main|0|Through the window she holds up the last": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m18|en.point_at#main|41|\"You'll have to explain that,\" she says,": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m19|en.through_the_window#main|90|“Open an inch. For the air. But we’re do": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m20|en.for_some_reason#main|163|\"Four screws at the bottom post. Everyon": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m21|en.as_if#main|35|It let you out at the ground floor as if": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m21|en.as_though#main|25|Your voice sounded flat, as though the s": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m22|en.as_if#main|33|Then a patch of them, spreading, as if t": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m22|en.in_front_of#main|51|Then the first drop strikes the dome its": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m23|en.pick_up#it_unsure|12|She did not pick it up.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m23|en.in_front_of#main|88|\"When I was seventeen I wanted to be a p": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m23|en.as_if#main|1|\"As if I'm sulking. I'm not sulking. I p": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m23|en.next_to#main|24|She set it on the table next to the brea": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m23|en.put_obj_on#main|5|\"You put it on the table.\"": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "put it on the table = 올려놓다",
+  "set": "독립 자료 3차"
+ },
+ "m25|en.change_poss_mind#main|13|“A wall that changed its mind,” it repea": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m25|en.as_though#main|121|At the far side she turned to call her t": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m25|en.change_poss_mind#main|25|“A window is a wall that changed its min": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m25|en.look_back_at#main|26|“It is the house’s way of looking back a": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m25|en.as_if#main|61|“You have lead under your nails and you ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m27|en.in_front_of#main|115|\"This is not something knocked up in an ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m28|en.open_poss_mouth#main|8|Fenwick opened his mouth to say fine.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
+ },
+ "m29|en.pick_up#it_unsure|19|Hollis walks down, picks it up, and trie": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 3차"
  }
 }

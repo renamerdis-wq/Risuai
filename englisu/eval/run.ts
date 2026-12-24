@@ -74,7 +74,9 @@ export function evaluate(bundles: Bundle[], lexicon: LexEntry[], annotations: An
 
   for (const b of bundles) {
     const answers = answersOf(b);
-    const own = b.replies.join('\n').replace(/\s+/g, ' ');
+    // 추출기가 강조 표시(*…*)를 걷어 내므로 같은 방식으로 맞춘 뒤 견준다
+    const flat = (t: string) => t.replace(/[*_]/g, '').replace(/\s+/g, ' ');
+    const own = flat(b.replies.join('\n'));
     const hasEnglish = answers.some((a) => !a.noEnglish && a.enSentences.length > 0);
     const picked = pickCandidates(answers, LEVEL);
     const oldR = scanPicked(picked, index, { level: LEVEL });
@@ -91,7 +93,7 @@ export function evaluate(bundles: Bundle[], lexicon: LexEntry[], annotations: An
         for (const m of ms) {
           if (!validMatch(en, m)) badPositions++;
           // 방 간 누출: 결과의 글은 모두 이 묶음 안에서 나온 것이어야 한다
-          if (!own.includes(en.slice(m.start, m.end))) leaks++;
+          if (!own.includes(flat(en.slice(m.start, m.end)))) leaks++;
           perExpr[m.exprId] = perExpr[m.exprId] || { auto: 0, confirm: 0 };
           if (m.auto) {
             counts.autoMatches++;
@@ -108,7 +110,7 @@ export function evaluate(bundles: Bundle[], lexicon: LexEntry[], annotations: An
         for (const l of looseHits(en, lexicon, ms)) loose.push({ bundle: b.id, expr: l.display, en });
       }
     }
-    for (const r of [oldR, fullR]) for (const p of [...r.picks, ...r.confirm]) if (!own.includes(p.en)) leaks++;
+    for (const r of [oldR, fullR]) for (const p of [...r.picks, ...r.confirm]) if (!own.includes(flat(p.en))) leaks++;
 
     // 검수 결과를 반영한 유효 카드 수(검수하지 않은 항목은 세지 않는다)
     const valid = (r: ScanResult) => r.picks.filter((p) => review[reviewKey(b.id, p.en, p.match)]?.ok).length;

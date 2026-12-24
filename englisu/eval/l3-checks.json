@@ -1,0 +1,133 @@
+[
+  {
+    "en": "Stop cutting her off.",
+    "exprId": "en.cut_obj_off",
+    "sense": "main",
+    "answer": "cutting",
+    "auto": false
+  },
+  {
+    "en": "A map was held back toward you.",
+    "exprId": "en.hold_back",
+    "sense": "extend",
+    "answer": "held",
+    "auto": false
+  },
+  {
+    "en": "She held back tears.",
+    "exprId": "en.hold_back_tears",
+    "sense": "suppress",
+    "answer": "held",
+    "auto": true
+  },
+  {
+    "en": "The cloth picked it up.",
+    "exprId": "en.pick_up",
+    "sense": "it_unsure",
+    "answer": "up",
+    "auto": false
+  },
+  {
+    "en": "The rag picked up grease.",
+    "exprId": "en.pick_up",
+    "sense": "transfer",
+    "answer": "up",
+    "auto": false
+  },
+  {
+    "en": "I picked up the bag.",
+    "exprId": "en.pick_up",
+    "sense": "lift",
+    "answer": "up",
+    "auto": false
+  },
+  {
+    "en": "They turn down the bed.",
+    "exprId": "en.turn_down",
+    "sense": "bed",
+    "answer": "down",
+    "auto": false
+  },
+  {
+    "en": "She turned down the offer.",
+    "exprId": "en.turn_down",
+    "sense": "reject",
+    "answer": "down",
+    "auto": false
+  },
+  {
+    "en": "That alert lit up your phone.",
+    "exprId": "en.light_up",
+    "sense": "screen",
+    "answer": "up",
+    "auto": false
+  },
+  {
+    "en": "Her eyes lit up.",
+    "exprId": "en.light_up",
+    "sense": "brighten",
+    "answer": "up",
+    "auto": true
+  },
+  {
+    "en": "I set the folder down.",
+    "exprId": "en.set_down",
+    "sense": "place",
+    "answer": "down",
+    "auto": false
+  },
+  {
+    "en": "She sets her blue folder down.",
+    "exprId": "en.set_down",
+    "sense": "place",
+    "answer": "down",
+    "auto": false
+  },
+  {
+    "en": "Set the clock back.",
+    "exprId": null
+  },
+  {
+    "en": "I set the folder, down below.",
+    "exprId": null
+  },
+  {
+    "en": "She set the folder\ndown.",
+    "exprId": null
+  },
+  {
+    "en": "He shook his head.",
+    "exprId": "en.shake_one_head",
+    "sense": "main",
+    "answer": "shook",
+    "auto": true
+  },
+  {
+    "en": "I pulled myself together.",
+    "exprId": "en.pull_oneself_together",
+    "sense": "main",
+    "answer": "pulled",
+    "auto": false
+  },
+  {
+    "en": "He burst into tears.",
+    "exprId": "en.burst_into_tears",
+    "sense": "main",
+    "answer": "burst",
+    "auto": true
+  },
+  {
+    "en": "She stood on tiptoe.",
+    "exprId": "en.stand_on_tiptoe",
+    "sense": "main",
+    "answer": "stood",
+    "auto": true
+  },
+  {
+    "en": "We spoke without missing a beat.",
+    "exprId": "en.without_missing_a_beat",
+    "sense": "main",
+    "answer": "beat",
+    "auto": true
+  }
+]

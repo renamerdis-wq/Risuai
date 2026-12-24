@@ -41,8 +41,9 @@ if (!process.argv.includes('--compare')) console.log(JSON.stringify({ traps: { .
 if (process.argv.includes('--compare')) {
   const { lint } = await import(pathToFileURL(join(out, 'run.mjs')).href);
   const l2 = read('src/data/lexicon/lexicon-30-l2.json', []);
-  const variants = { '기존': lexicon, '기존+조건': lex2, L2: l2, '확장 60': read('src/data/lexicon/lexicon-60.json', []) };
-  const sets = { '개발용 50묶음': { b: bundles, a: annotations }, '새 독립 자료': { b: read('eval/corpus2/bundles.json', []), a: [] } };
+  const variants = { '기존': lexicon, '기존+조건': lex2, L2: l2, '확장 60': read('src/data/lexicon/lexicon-60.json', []), 'RP300': read('src/data/lexicon/lexicon-300.json', []) };
+  // 독립 30묶음(corpus2)은 L3 수정에 참고했으므로 회귀 시험용이다. 새 독립 자료는 corpus3.
+  const sets = { '개발용 50묶음': { b: bundles, a: annotations }, '새 독립 자료': { b: read('eval/corpus2/bundles.json', []), a: [] }, '독립 자료 3차': { b: read('eval/corpus3/bundles.json', []), a: [] } };
   const table = {};
   for (const [vn, lx] of Object.entries(variants)) {
     const row = (table[vn] = { lint: lint(lx), traps: brief(checkTraps(traps, lx)), controls: brief(checkTraps(controls, lx)) });
@@ -50,7 +51,7 @@ if (process.argv.includes('--compare')) {
       if (!d.b.length) continue;
       const r = evaluate(d.b, lx, d.a, review);
       const f = r.summary.full;
-      row[sn] = { scanned: f.scannedTotal, auto1: f.atLeast1, auto3: f.atLeast3, autoDist: f.dist, withConfirm1: f.withConfirmAtLeast1, withConfirmDist: f.withConfirmDist, confirmOnly: f.confirmOnly, nothing: f.nothing, autoMatches: r.summary.counts.autoMatches, confirmMatches: r.summary.counts.confirmMatches, accuracy: r.summary.accuracy.text, confirmFit: r.summary.confirmFit.text, unreviewed: r.summary.unreviewed, bad: r.summary.badPositions, leaks: r.summary.leaks, old: { auto1: r.summary.old.atLeast1, withConfirm1: r.summary.old.withConfirmAtLeast1 } };
+      row[sn] = { scanned: f.scannedTotal, auto1: f.atLeast1, auto3: f.atLeast3, autoDist: f.dist, withConfirm1: f.withConfirmAtLeast1, withConfirmDist: f.withConfirmDist, confirmOnly: f.confirmOnly, nothing: f.nothing, autoMatches: r.summary.counts.autoMatches, confirmMatches: r.summary.counts.confirmMatches, accuracy: r.summary.accuracy.text, confirmFit: r.summary.confirmFit.text, unreviewed: r.summary.unreviewed, raw: { auto1: f.rawAtLeast1, picks: f.picksTotal, auto3: `${r.rows.filter((x) => x.full.picks >= 3).length}/${r.rows.length}`, dist: [0, 1, 2, 3].map((n) => r.rows.filter((x) => x.full.picks === n).length) }, bad: r.summary.badPositions, leaks: r.summary.leaks, old: { auto1: r.summary.old.atLeast1, withConfirm1: r.summary.old.withConfirmAtLeast1 } };
       if (process.argv.includes('--todo')) for (const x of [...r.autoList.map((y) => ({ ...y, kind: 'auto' })), ...r.confirmList.map((y) => ({ ...y, kind: 'confirm' }))]) if (!review[x.key]) console.log(`TODO ${x.kind} ${x.key}\n      [${x.span}] 뜻:${x.ko}\n      ${x.en}`);
     }
   }

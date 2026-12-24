@@ -35,7 +35,8 @@
   "kind": "경계",
   "en": "All of a — sudden noise cut him off.",
   "expect": "none",
-  "note": "줄표를 넘지 않는다"
+  "note": "줄표를 넘지 않는다",
+  "expr": "en.all_of_a_sudden"
  },
  {
   "kind": "경계",
@@ -47,7 +48,8 @@
   "kind": "경계",
   "en": "The noise died… down the hall, someone laughed.",
   "expect": "none",
-  "note": "말줄임표를 넘지 않는다"
+  "note": "말줄임표를 넘지 않는다",
+  "expr": "en.die_down"
  },
  {
   "kind": "부분 낱말",
