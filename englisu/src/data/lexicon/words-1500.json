@@ -3068,7 +3068,7 @@
   },
   {
     "id": "w.swing",
-    "revision": 3,
+    "revision": 4,
     "lemma": "swing",
     "pos": "verb",
     "level": "B2",
@@ -3081,7 +3081,7 @@
     "senses": [
       {
         "id": "main",
-        "ko": "흔들리다 / 휘두르다 / 그네"
+        "ko": "흔들리다 / 휘두르다 / 그네 / 변동 폭"
       }
     ],
     "source": "original",
@@ -9956,7 +9956,7 @@
   },
   {
     "id": "w.grief",
-    "revision": 1,
+    "revision": 2,
     "lemma": "grief",
     "pos": "noun",
     "level": "B2",
@@ -9966,7 +9966,7 @@
     "senses": [
       {
         "id": "main",
-        "ko": "비통함"
+        "ko": "비통함 / Good grief는 아이고, 세상에"
       }
     ],
     "source": "original",
@@ -18964,7 +18964,7 @@
   },
   {
     "id": "w.space",
-    "revision": 1,
+    "revision": 2,
     "lemma": "space",
     "pos": "noun",
     "level": "B2",
@@ -18975,7 +18975,7 @@
     "senses": [
       {
         "id": "main",
-        "ko": "공간 / 우주"
+        "ko": "공간 / 우주 / for the space of는 ~ 동안"
       }
     ],
     "source": "original",
@@ -21550,7 +21550,7 @@
   },
   {
     "id": "w.charge",
-    "revision": 1,
+    "revision": 2,
     "lemma": "charge",
     "pos": "verb",
     "level": "B2",
@@ -21563,7 +21563,7 @@
     "senses": [
       {
         "id": "main",
-        "ko": "청구하다 / 돌진하다 / 요금 / 혐의"
+        "ko": "요금 / 혐의 / 청구하다 / 돌진하다 / in charge of는 ~을 맡은"
       }
     ],
     "source": "original",
@@ -23116,7 +23116,7 @@
   },
   {
     "id": "w.record",
-    "revision": 1,
+    "revision": 2,
     "lemma": "record",
     "pos": "verb",
     "level": "B2",
@@ -23129,7 +23129,7 @@
     "senses": [
       {
         "id": "main",
-        "ko": "기록하다 / 기록"
+        "ko": "기록 / 기록하다 / 음반"
       }
     ],
     "source": "original",
@@ -27248,7 +27248,7 @@
   },
   {
     "id": "w.drain",
-    "revision": 1,
+    "revision": 2,
     "lemma": "drain",
     "pos": "verb",
     "level": "C1",
@@ -27261,7 +27261,7 @@
     "senses": [
       {
         "id": "main",
-        "ko": "빼내다 / 기진맥진하게 하다 / 배수구"
+        "ko": "빼내다 / 다 마시다 / 기진맥진하게 하다 / 배수구"
       }
     ],
     "source": "original",
@@ -28491,7 +28491,7 @@
   },
   {
     "id": "w.propose",
-    "revision": 1,
+    "revision": 2,
     "lemma": "propose",
     "pos": "verb",
     "level": "C1",
@@ -28504,7 +28504,7 @@
     "senses": [
       {
         "id": "main",
-        "ko": "제안하다"
+        "ko": "제안하다 / 청혼하다"
       }
     ],
     "source": "original",
@@ -30977,7 +30977,7 @@
   },
   {
     "id": "w.wound",
-    "revision": 1,
+    "revision": 2,
     "lemma": "wound",
     "pos": "noun",
     "level": "C1",
@@ -30988,7 +30988,7 @@
     "senses": [
       {
         "id": "main",
-        "ko": "상처"
+        "ko": "상처 / wound는 wind(감다)의 과거·과거분사"
       }
     ],
     "source": "original",

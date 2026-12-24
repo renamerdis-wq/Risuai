@@ -32,6 +32,8 @@ export interface LexPattern {
    * 낱말 또는 묶음 이름(@det · @poss · @obj)을 적는다.
    */
   notNext?: string[];
+  /** 뜻 확인 전용. 바로 앞 낱말과 가로 공백으로 이어진 경우만 제외한다. */
+  notPrev?: string[];
   /** 바로 뒤에 이 낱말이 오면 일치는 하되 뜻 확인으로 보낸다(뜻이 불확실할 때). */
   confirmIfNext?: string[];
   /** 뒤에 이어지는 말이 없으면 뜻 확인(예: 독립 감탄사 As if!). */
@@ -106,9 +108,10 @@ export function validateLexicon(entries: LexEntry[]): string[] {
       if (nps.length && p.auto !== false) at(`패턴 ${i}: np 가 든 패턴은 auto:false 여야 한다`);
       if (nps.length && (p.mask || []).includes(nps[0])) at(`패턴 ${i}: np 자리는 빈칸으로 가릴 수 없다`);
       if (!senses.has(p.sense)) at(`패턴 ${i}: 없는 뜻 ${p.sense}`);
+      if (p.notPrev && p.auto !== false) at(`패턴 ${i}: notPrev는 뜻 확인 전용`);
       const [a, b] = p.span || [0, n - 1];
       if (!(Number.isInteger(a) && Number.isInteger(b) && a >= 0 && b < n && a <= b)) at(`패턴 ${i}: span`);
-      for (const key of ['notNext', 'confirmIfNext'] as const) {
+      for (const key of ['notNext', 'notPrev', 'confirmIfNext'] as const) {
         const list = p[key];
         if (list !== undefined && !(Array.isArray(list) && list.length && list.every((w) => word.test(w) || !!CLASSES[w]))) at(`패턴 ${i}: ${key}`);
       }
@@ -124,14 +127,14 @@ export function validateLexicon(entries: LexEntry[]): string[] {
 
 /**
  * 형식은 맞지만 손봐야 할 곳을 알려 준다(색인에는 그대로 넣는다).
- * - notNext 는 대신 잡아 줄 일반 패턴(같은 표현의 auto:false 패턴)이 있을 때만 쓴다. 없으면 정상 문장을 통째로 잃는다.
+ * - 자동 패턴의 notNext 는 대신 잡아 줄 일반 패턴(같은 표현의 auto:false 패턴)이 있을 때만 쓴다. 없으면 정상 문장을 통째로 잃는다.
  */
 export function lintLexicon(entries: LexEntry[]): string[] {
   const out: string[] = [];
   for (const e of entries) {
     (e.patterns || []).forEach((p, i) => {
-      if (!p.notNext?.length) return;
-      const fallback = e.patterns.some((q, j) => j !== i && q.auto === false && !q.notNext?.length && q.t.length < p.t.length);
+      if (!p.notNext?.length || p.auto === false) return;
+      const fallback = e.patterns.some((q, j) => j !== i && q.auto === false && !q.notNext?.length && !q.notPrev?.length && q.t.length < p.t.length);
       if (!fallback) out.push(`${e.id}: 패턴 ${i}: notNext 를 쓰는데 대신 잡아 줄 일반 패턴이 없다(confirmIfNext 를 권한다)`);
     });
   }
@@ -145,6 +148,7 @@ interface Compiled {
   /** 토큰 자리마다 허용하는 낱말 */
   sets: Set<string>[];
   notNext?: Set<string>;
+  notPrev?: Set<string>;
   confirmIfNext?: Set<string>;
   /** np 자리의 번호(없으면 -1) */
   np: number;
@@ -172,7 +176,7 @@ export function buildIndex(entries: LexEntry[]): LexIndex {
     if (bad.has(entry.id)) continue;
     count++;
     entry.patterns.forEach((pattern, index) => {
-      const c: Compiled = { entry, pattern, index, sets: pattern.t.map((t) => new Set(options(t))), notNext: nextSet(pattern.notNext), confirmIfNext: nextSet(pattern.confirmIfNext), np: pattern.t.findIndex(isNp) };
+      const c: Compiled = { entry, pattern, index, sets: pattern.t.map((t) => new Set(options(t))), notNext: nextSet(pattern.notNext), notPrev: nextSet(pattern.notPrev), confirmIfNext: nextSet(pattern.confirmIfNext), np: pattern.t.findIndex(isNp) };
       patterns++;
       for (const w of c.sets[0]) {
         const list = byFirst.get(w);
@@ -286,6 +290,10 @@ export function matchSentence(en: string, index: LexIndex): LexMatch[] {
       const after = words[at[n - 1][1] + 1];
       const next = after && HSPACE.test(en.slice(last.end, after.start)) ? norm(after.text) : undefined;
       if (next && c.notNext?.has(next)) continue;
+      if (c.notPrev && i > 0) {
+        const prev = words[i - 1];
+        if (HSPACE.test(en.slice(prev.end, first.start)) && c.notPrev.has(norm(prev.text))) continue;
+      }
       const p = c.pattern;
       const doubt = (p.confirmIfNegated && negated) ||
         (next ? p.confirmIfContinued || c.confirmIfNext?.has(next) : p.confirmIfEnd);

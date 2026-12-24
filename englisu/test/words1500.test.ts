@@ -45,3 +45,32 @@ it.each([
 ])('뜻 확인 %s', (en, meaning) => {
   expect(matchSentence(en, phrases)).toContainEqual(expect.objectContaining({auto:false, ko:expect.stringContaining(meaning)}));
 });
+
+it.each([
+  ['wound', '감다'], ['wounds', '상처'], ['charge', '맡은'], ['record', '음반'],
+  ['proposed', '청혼'], ['drained', '다 마시다'], ['swing', '변동 폭'],
+  ['space', '동안'], ['grief', '세상에'],
+])('9차 낱말 뜻 확인 %s', (form, ko) => {
+  const [hit] = matchWords(form, index);
+  expect(hit.auto).toBe(false);
+  expect(hit.ko).toContain(ko);
+});
+
+it.each([
+  ['A cardigan pulled over the top.', 'en.pull_over'],
+  ['His rucksack pulled over his legs.', 'en.pull_over'],
+  ['TUCKING in the end with a thumb.', 'en.in_the_end'],
+  ['Tie in the end of the rope.', 'en.in_the_end'],
+  ['Tying\tin the end.', 'en.in_the_end'],
+])('문맥상 다른 뜻인 후보 제외 %s', (en, id) => {
+  expect(matchSentence(en, phrases).some(m => m.exprId === id)).toBe(false);
+});
+
+it.each([
+  ['Pull over!', 'en.pull_over'], ['We pulled over near the bridge.', 'en.pull_over'],
+  ['Pull over, the engine is smoking.', 'en.pull_over'],
+  ['In the end, it worked.', 'en.in_the_end'], ['They tied, in the end.', 'en.in_the_end'],
+  ['They tied. In the end we lost.', 'en.in_the_end'],
+])('정상 뜻 확인 유지 %s', (en, exprId) => {
+  expect(matchSentence(en, phrases)).toContainEqual(expect.objectContaining({ exprId, auto: false }));
+});
