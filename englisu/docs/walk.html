@@ -21,18 +21,49 @@ label{font-size:13px;margin-top:12px}input{width:60%}footer{text-align:center;ma
 @media(max-width:365px){#pals img{width:32px}}
 [hidden]{display:none!important}
 #mode{margin-top:17px}
-#sleep{position:absolute;inset:0;background:url(../assets/mascot/sleep.webp) left center/900% 100%}
-.night #pet{position:absolute;width:42%;left:-27%;bottom:0}
+
+
 .night p{font-size:12px}
 @media(prefers-reduced-motion:no-preference){
  #food.pop{animation:drop .55s ease-out}
- @keyframes drop{from{translate:-75% -130%;scale:.45}50%{translate:-35% -100%}to{translate:0 0}}
+ @keyframes drop{from{translate:-105% -110%;scale:.45}50%{translate:-35% -100%}to{translate:0 0}}
+}
+
+#actor{position:absolute;inset:3% 0 -3%;background-size:900% 100%;transform-origin:50% 92%}
+#tray{position:absolute;width:48%;left:-27%;bottom:-3%;transform-origin:50% 100%}
+#tray img{display:block;width:100%}
+#tray #food{width:45%;left:50%;bottom:51%}
+#tray.solo{inset:0;width:100%}
+#tray.solo #food{width:24%;left:46%;bottom:28%}
+#pals span{display:inline-block;width:40%;aspect-ratio:1;background-size:900% 100%;vertical-align:middle}
+#pals span+small{font-size:inherit}
+#spark{pointer-events:none;position:absolute;top:20%;right:0;color:#ffeb8b;font-size:24px;text-shadow:0 0 5px orange;opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ #actor{animation:frames var(--speed,2s) steps(9) infinite}
+ #actor.sniff{animation:sniff 3s steps(1) infinite}
+ #actor.bounce{animation:frames 2s steps(9) infinite,hop 2s infinite}
+ #actor.tilt{animation:frames 2.6s steps(9) infinite,tilt 2.6s infinite}
+ #actor.happy{animation:frames 1.5s steps(9) infinite,hop 1.5s 1}
+ #actor.sniff.happy{animation:hop 1.5s 1;background-position:100% 0}
+ #actor.nap{animation-duration:3.6s}
+ #tray.offer{animation:offer 3s ease-in-out infinite}
+ #tray.puff{animation:fill 2.5s ease-in-out infinite}
+ #tray.peek{animation:peek .4s}
+ #spark.shine{animation:shine 1.75s ease-out 1}
+ @keyframes shine{25%,55%{opacity:1}to{transform:translateY(-15px) rotate(45deg);opacity:0}}
+ @keyframes fill{40%{transform:translateY(-1%)}50%{transform:translateY(-2%)}60%{transform:translateY(-1%)}}
+ @keyframes peek{35%{transform:translateY(-4%)}}
+ @keyframes frames{to{background-position:112.5% 0}}
+ @keyframes sniff{0%,62%,76%,100%{background-position:0 0}58%,72%{background-position:50% 0}88%{background-position:100% 0}}
+ @keyframes hop{0%,24%,48%,100%{transform:none}12%{transform:translateY(-6%)}36%{transform:translateY(-3%)}}
+ @keyframes tilt{35%,53%{transform:rotate(-5deg)}}
+ @keyframes offer{45%,60%{transform:translate(12%,4%) scale(1.1)}}
 }
 </style>
 <main>
 <header>잉글리수　/　산책 체험판<b id="stamp">산책 도장 ● ● ●</b></header>
 <h1 id="title"></h1>
-<article><aside><div id="sleep" hidden></div><img id="pet" alt=""><img id="food" alt=""></aside><p id="say" aria-live="polite"></p></article>
+<article><aside><div id="actor"></div><div id="tray"><img id="pet" alt=""><img id="food" alt=""></div><div id="spark">✦</div></aside><p id="say" aria-live="polite"></p></article>
 <button id="take"></button>
 <section id="mode"><button>친구 없음</button><button>친구와 함께</button><button>자는 중</button></section>
 <h2 id="choose">함께 산책할 친구</h2><section id="pals"></section>
@@ -42,21 +73,26 @@ label{font-size:13px;margin-top:12px}input{width:60%}footer{text-align:center;ma
 </main>
 <script>
 const friends=[
- ['../assets/walk/bunny.webp','모찌','토끼',219,352],
- ['../assets/walk/hedge.webp','밤송이','고슴도치',190,350],
- ['../assets/walk/lamb.webp','몽실이','양',220,322],
- ['../assets/walk/cat.webp','까망이','고양이',208,349],
- ['../assets/walk/retriever.webp','누렁이','리트리버',213,352],
- ['../assets/walk/maltipoo.webp','솜솜이','말티푸',216,347]
+ ['../assets/friends/bunny.webp','모찌','토끼'],
+ ['../assets/walk/sniff.webp','밤송이','고슴도치'],
+ ['../assets/friends/lamb.webp','몽실이','양'],
+ ['../assets/friends/cat.webp','까망이','고양이'],
+ ['../assets/friends/retriever.webp','누렁이','리트리버'],
+ ['../assets/friends/maltipoo.webp','솜솜이','말티푸']
 ];
 const foods=[['../assets/pantry/walnut.webp','호두'],['../assets/pantry/blueberry.webp','블루베리'],['../assets/pantry/carrot.webp','당근'],['../assets/pantry/chestnut.webp','밤']];
 const el=id=>document.getElementById(id), names=[];
-let pet=1, snack=0, taken=false, mode=0, revealed=false;
+let pet=1, snack=1, taken=false, mode=1, revealed=false;
 Array.from(el('mode').children).forEach((b,i)=>b.onclick=()=>{mode=i;render()});
 function choices(id,list,select){
  list.forEach(([url,label],i)=>{
   const b=document.createElement('button'),img=new Image();
-  img.src=url;img.alt='';b.append(img,label);b.onclick=()=>{select(i);render()};el(id).append(b)
+  if(id==='pals'){
+   const icon=document.createElement('span');
+   icon.style.backgroundImage='url('+url+')';
+   if(i===1)icon.style.backgroundSize='300% 100%';
+   b.append(icon,label)
+  }else{img.src=url;img.alt='';b.append(img,label)}b.onclick=()=>{select(i);render()};el(id).append(b)
  })
 }
 choices('pals',friends,i=>{pet=i;el('alias').value=names[i]||''});
@@ -67,12 +103,19 @@ function puff(){return mode===0&&snack===0&&!taken&&!revealed}
 el('take').onclick=()=>{
  if(puff()){revealed=true;render();el('food').classList.add('pop');return}
  if(taken){snack=(snack+1)%4;revealed=false}
+ if(!taken&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const food=el('food'), box=food.getBoundingClientRect(), ghost=food.cloneNode();
+  ghost.removeAttribute('id');ghost.removeAttribute('class');
+  Object.assign(ghost.style,{position:'fixed',left:box.x+'px',top:box.y+'px',width:box.width+'px',pointerEvents:'none'});
+  document.body.append(ghost);
+  ghost.animate([{transform:'none'},{transform:'translateY(-32px) scale(1.2)'},{transform:'translateY(65px) scale(.4)',opacity:0}],550).finished.then(()=>ghost.remove())
+ }
  taken=!taken;render()
 };
 function render(){
- const [url,n,s,x,y]=friends[pet], [icon,label]=foods[snack];
- el('pet').src=url;el('food').src=icon;el('food').hidden=taken;
- Object.assign(el('food').style,{left:x/512*100+'%',bottom:(1-y/512)*100+'%'});
+ const [url,n,s]=friends[pet], [icon,label]=foods[snack];
+ el('food').src=icon;el('food').hidden=taken;
+
  el('alias').placeholder=n;el('species').textContent=s+' 별명';
  el('title').textContent=taken?label+' 1개를 담았어요!':(names[pet]?.trim()||n)+', 기다렸어?';
  el('say').textContent=taken?'다음엔 뭘 주워 올까?':'공부 끝났어? 이거 봐!';
@@ -81,16 +124,25 @@ function render(){
  el('food').classList.remove('pop');
  const night=mode===2;
  document.querySelector('article').classList.toggle('night',night);
- el('sleep').hidden=!night;
+ const actor=el('actor'),tray=el('tray'),solo=mode===0;
+ actor.hidden=solo&&!taken;
+ actor.className=night?'nap':solo?'happy':(pet===1?'sniff':pet===2?'tilt':pet===5?'bounce':'')+(taken?' happy':'');
+ actor.style.backgroundImage='url('+(night?'../assets/mascot/sleep.webp':solo?'../assets/mascot/correct.webp':url)+')';
+ actor.style.backgroundSize=mode===1&&pet===1?'300% 100%':'900% 100%';
+ actor.style.setProperty('--speed',[1.85,3,2.6,2.3,1.15,2][pet]+'s');
+ tray.hidden=taken;
+ tray.className=solo?'solo '+(puff()?'puff':revealed?'peek':''):night?'':'offer';
+ el('spark').className=night?'':'shine';
+ el('pet').src='../assets/walk/basket.webp';
  for(const node of [el('choose'),el('pals'),document.querySelector('label')])node.hidden=mode!==1;
  if(mode!==1){
   el('pet').src=night?'../assets/walk/basket.webp':puff()?'../assets/walk/puffy.webp':'../assets/walk/solo.webp';
-  Object.assign(el('food').style,night?{left:'-6%',bottom:'20%',width:'18%'}:{left:'46%',bottom:'28%',width:'24%'});
+
   el('food').hidden=taken||puff();
   if(!taken)el('title').textContent=night?'머리맡에 작은 선물이 있어요':puff()?'잉수야, 볼에 뭐 들었어?':'잉수가 산책을 다녀왔어요';
   el('say').textContent=night?(taken?'잉수는 아직 꿈나라에 있어요':'잉수가 잠들기 전에 챙겨 뒀어요.'):taken?'다음엔 뭘 주워 올까?':puff()?'……안 먹었는데?':revealed?'짜잔! 호두였지롱!':['나도 산책 다녀왔어!','이거 봐! 내가 직접 찾았어!','큰 걸로 골라 왔지롱!','하나 먹을까 하다가 참았어…'][snack];
   if(puff())el('take').textContent='잉수 볼을 살짝 콕!';
- }else el('food').style.width='17%';
+ }
  for(const [id,index] of [['mode',mode],['pals',pet],['snacks',snack]])
   Array.from(el(id).children).forEach((b,i)=>{b.setAttribute('aria-pressed',i===index);b.disabled=taken&&id==='snacks'})
 }
