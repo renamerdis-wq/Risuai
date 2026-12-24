@@ -40,7 +40,7 @@ export function scriptFor(s: FloatState): FloatScript {
   const base0 = baseScript(s);
   // 심야가 가장 먼저다. 그다음 돌봄 상태가 얼굴·자세와 첫 대사를 바꾼다. 자동 말풍선의 한도(하루 1회)는 그대로 함께 쓴다.
   if (s.hour < 6 || !s.care || s.care.pose === 'normal') return base0;
-  const mood: FloatMood = s.care.pose === 'asleep' || s.care.pose === 'curled' || s.care.pose === 'flop' ? 'sleep' : s.care.pose.startsWith('hungry') ? 'hungry' : 'thinking';
+  const mood: FloatMood = s.care.pose === 'asleep' || s.care.pose === 'curled' || s.care.pose === 'tired' ? 'sleep' : s.care.pose.startsWith('hungry') || s.care.pose === 'dirty' ? 'hungry' : s.care.pose === 'grin' ? 'idle' : 'thinking';
   return { mood, lines: s.care.line ? [s.care.line, ...base0.lines] : base0.lines, auto: base0.auto };
 }
 

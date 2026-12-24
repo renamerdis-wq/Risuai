@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { act, ensureCare, greetOnce, lineOf, mergeCare, needsOf, nextChangeIn, poseOf, statusOf, wantsOf } from '../src/core/care';
+import { act, ensureCare, giftEligible, greetOnce, lineOf, mergeCare, needsOf, nextChangeIn, poseOf, statusOf, wantsOf } from '../src/core/care';
 import { scriptFor } from '../src/float/lines';
 import { emptyData, exportBackup, inspectBackup, mergeBackup } from '../src/core/store';
 
@@ -28,10 +28,10 @@ describe('돌봄: 시간과 상태', () => {
     expect(one(d, 12 - eps)).toBe('0/0/0/normal');
     expect(one(d, 12)).toBe('1/0/0/hungry');
     expect(one(d, 24 - eps)).toBe('1/0/0/hungry');
-    expect(one(d, 24)).toBe('2/1/1/hungry2');
-    expect(one(d, 48 - eps)).toBe('2/1/1/hungry2');
-    expect(one(d, 48)).toBe('2/2/2/flop');
-    expect(one(d, 72 - eps)).toBe('2/2/2/flop');
+    expect(one(d, 24)).toBe('2/1/1/dirty'); // 꼬질하고 배고픔
+    expect(one(d, 48 - eps)).toBe('2/1/1/dirty');
+    expect(one(d, 48)).toBe('2/2/2/tired');
+    expect(one(d, 72 - eps)).toBe('2/2/2/tired');
     expect(one(d, 72)).toBe('2/2/3/curled');
     // 상한 이후에는 몇 달이 지나도 더 나빠지지 않는다
     expect(one(d, 24 * 90)).toBe('2/2/3/curled');
@@ -40,17 +40,29 @@ describe('돌봄: 시간과 상태', () => {
     const d = fresh();
     expect(needsOf(st(d, 80))).toEqual(['배고파요', '목욕할 때예요', '기운이 없어요']);
     expect(wantsOf(st(d, 80))).toHaveLength(3);
-    d.care!.asleep = true;
+    d.care!.manualSleep = true;
     expect(poseOf(st(d, 80))).toBe('asleep');
     expect(needsOf(st(d, 80))).toHaveLength(3); // 재우는 중에도 필요한 것은 그대로 보인다
   });
-  it('대사: 표의 문구를 쓰고, 호칭은 별명이 있을 때만 넣는다', () => {
+  it('대사: 표의 문구를 쓰고, 호칭은 직접 적었을 때만 넣는다', () => {
     const d = fresh();
     expect(lineOf(st(d, 12))).toBe('나 배고파잉…');
-    expect(lineOf(st(d, 50), '쮠')).toBe('쮠… 왔어…?');
     expect(lineOf(st(d, 50))).toBe('왔어…?');
-    expect(lineOf(st(d, 80), '쮠')).toBe('…쮠 냄새 난다.');
+    expect(lineOf(st(d, 80))).toBe('…익숙한 냄새 난다.');
     expect(lineOf(st(d, 0))).toBe('');
+    expect(lineOf(st(d, 50), '리수')).toBe('리수, 왔어…?');
+    expect(lineOf(st(d, 50), '  ')).toBe('왔어…?');
+  });
+  it('연결표: 꼬질하고 배고프면 dirty, 배만 고프면 기존 빈 바구니, 꼬질하기만 하면 grin, 얼룩 그림은 더러울 때만', () => {
+    const d = fresh();
+    d.care!.lastBathAt = T0 + 20 * H; // 20시간째에 목욕함
+    expect(one(d, 30)).toBe('2/0/1/hungry2'); // 깨끗한데 배고픔 → 기존 배고픔 모션
+    const e = fresh();
+    e.care!.lastFedAt = T0 + 26 * H;
+    e.care!.lastInteractionAt = T0 + 26 * H;
+    expect(one(e, 30)).toBe('0/1/0/grin'); // 배부르고 기운 있는데 꼬질
+    const dirtyPoses = new Set(['tired', 'dirty', 'grin']);
+    for (let h = 0; h < 100; h += 3) for (const x of [d, e, fresh()]) { const s = st(x, h); if (dirtyPoses.has(poseOf(s))) expect(s.dirt).toBeGreaterThan(0); }
   });
   it('시계가 뒤로 가도 경과는 0 이고, 잘못된 미래 시각은 지금으로 고친다. 날짜·시간대와 무관하다', () => {
     const d = fresh();
@@ -74,9 +86,9 @@ describe('돌봄: 행동', () => {
     const now = T0 + 80 * H;
     expect(one(d, 80)).toBe('2/2/3/curled');
     act(d, 'pat', now);
-    expect(one(d, 80)).toBe('2/2/0/hungry2');
+    expect(one(d, 80)).toBe('2/2/0/dirty');
     act(d, 'feed', now);
-    expect(one(d, 80)).toBe('0/2/0/normal');
+    expect(one(d, 80)).toBe('0/2/0/grin');
     expect(lineOf(st(d, 80))).toBe('거품 목욕 할래!');
     act(d, 'bathe', now);
     expect(one(d, 80)).toBe('0/0/0/normal');
@@ -94,7 +106,7 @@ describe('돌봄: 행동', () => {
   it('학습만 해도 활력은 돌아오지만 배고픔과 얼룩은 남는다', () => {
     const d = fresh();
     act(d, 'study', T0 + 80 * H);
-    expect(one(d, 80)).toBe('2/2/0/hungry2');
+    expect(one(d, 80)).toBe('2/2/0/dirty');
   });
   it('30일 공백, 도토리 0알: 무료 행동 세 번으로 회복하고 잃는 것이 없다', () => {
     const d = fresh();
@@ -119,6 +131,8 @@ describe('돌봄: 행동', () => {
     act(d, 'sleep', T0 + 72 * H);
     act(d, 'study', T0 + 73 * H); // 학습은 직접 재운 잠을 깨우지 않는다
     expect(st(d, 73).asleep).toBe(true);
+    expect(d.care!.manualSleep).toBe(true);
+    expect(fresh().care!.manualSleep).toBeUndefined(); // 기본은 꺼짐
   });
   it('48시간 넘게 비운 뒤의 인사는 그 공백에 한 번만. 인사만으로는 기운이 돌아오지 않는다', () => {
     const d = fresh();
@@ -129,6 +143,34 @@ describe('돌봄: 행동', () => {
     act(d, 'pat', T0 + 75 * H);
     expect(greetOnce(d.care!, T0 + 76 * H)).toBe(false);
     expect(greetOnce(d.care!, T0 + 75 * H + 49 * H)).toBe(true); // 다음 공백에는 다시 한 번
+  });
+  it('찌삐삐의 도토리: 고슴도치가 있고 식사·교류가 모두 48시간 넘었을 때만. 직접 재운 동안은 보류', () => {
+    const d = fresh();
+    const c = d.care!;
+    expect(giftEligible(c, T0 + 47 * H, 'friend.hedge')).toBe(false);
+    expect(giftEligible(c, T0 + 48 * H, 'friend.hedge')).toBe(true);
+    expect(giftEligible(c, T0 + 80 * H, 'friend.cat')).toBe(false); // 다른 친구
+    expect(giftEligible(c, T0 + 80 * H, 'friend.none')).toBe(false); // 친구 없음
+    // 식사는 오래됐지만 어제 학습했다 → 교류 조건이 안 된다
+    act(d, 'study', T0 + 60 * H);
+    expect(giftEligible(c, T0 + 80 * H, 'friend.hedge')).toBe(false);
+    const e = fresh();
+    act(e, 'sleep', T0);
+    expect(giftEligible(e.care!, T0 + 80 * H, 'friend.hedge')).toBe(false);
+  });
+  it('선물은 어느 경로로 먹이든 한 번만 처리하고 지운다. 쓰다듬기·재우기·학습으로는 남는다', () => {
+    const d = fresh();
+    d.acorns.total = 0;
+    d.care!.pendingGift = true;
+    const now = T0 + 80 * H;
+    for (const a of ['pat', 'study', 'sleep', 'wake', 'bathe'] as const) act(d, a, now);
+    expect(d.care!.pendingGift).toBe(true);
+    act(d, 'feed', now);
+    expect(d.care!.pendingGift).toBeUndefined();
+    act(d, 'feed', now); // 선물과 먹이 버튼을 함께 눌러도 식사는 같은 한 번
+    expect(d.care!.lastFedAt).toBe(now);
+    expect(d.acorns.total).toBe(0); // 지급·지출 없음
+    expect(d.book).toBeUndefined();
   });
 });
 
@@ -146,6 +188,25 @@ describe('돌봄: 저장과 백업', () => {
     act(mine, 'bathe', T0 + 20 * H);
     mergeCare(mine, file.data.care, T0 + 21 * H);
     expect(mine.care).toMatchObject({ lastFedAt: T0 + 5 * H, lastBathAt: T0 + 20 * H, lastInteractionAt: T0 + 20 * H });
+  });
+  it('수동 잠과 선물은 더 최근에 돌봄을 바꾼 쪽의 것을 한 묶음으로 가져온다', () => {
+    const a = fresh();
+    act(a, 'sleep', T0 + 10 * H); // a: 10시간째에 재움
+    const b = fresh();
+    b.care!.pendingGift = true;
+    act(b, 'pat', T0 + 20 * H); // b: 20시간째에 쓰다듬음(잠 아님, 선물 있음)
+    mergeCare(a, JSON.parse(JSON.stringify(b.care)), T0 + 30 * H);
+    expect([a.care!.manualSleep, a.care!.pendingGift, a.care!.changedAt]).toEqual([undefined, true, T0 + 20 * H]);
+    const c = fresh();
+    act(c, 'sleep', T0 + 25 * H);
+    mergeCare(c, JSON.parse(JSON.stringify(b.care)), T0 + 30 * H); // 내 쪽이 더 최근 → 내 것을 유지
+    expect([c.care!.manualSleep, c.care!.pendingGift]).toEqual([true, undefined]);
+    // 1.2.0 의 이름(asleep)으로 저장된 값도 읽는다
+    const old = fresh();
+    (old.care as any).asleep = true;
+    ensureCare(old, T0 + H);
+    expect(old.care).toMatchObject({ manualSleep: true });
+    expect('asleep' in old.care!).toBe(false);
   });
   it('돌봄 기록이 없는 이전 백업은 첫 활성화와 같다. 다른 기록은 건드리지 않는다', () => {
     const old = emptyData();
@@ -165,7 +226,7 @@ describe('돌봄: 저장과 백업', () => {
 describe('돌봄: 플로팅 잉수', () => {
   const base = { today: '2026-06-10', hour: 14, studied: false, goalMet: false, week: false, winter: false, sidetracked: false, playful: false };
   it('작은 배너에서는 얼굴·자세와 첫 대사만 바꾼다. 심야가 먼저이고 자동 말풍선 한도는 그대로다', () => {
-    const s = scriptFor({ ...base, care: { pose: 'flop', line: '왔어…?' } });
+    const s = scriptFor({ ...base, care: { pose: 'tired', line: '왔어…?' } });
     expect([s.mood, s.lines[0], s.auto]).toEqual(['sleep', '왔어…?', true]);
     expect(scriptFor({ ...base, care: { pose: 'hungry', line: '나 배고파잉…' } }).mood).toBe('hungry');
     expect(scriptFor({ ...base, hour: 3, care: { pose: 'hungry', line: '나 배고파잉…' } }).lines[0]).toBe('난 먼저 잘게. 내일 또 만나자…');

@@ -23,6 +23,10 @@ export interface StripDef {
   anchors?: number[][];
   /** 원본 프레임 한 변의 px */
   size?: number;
+  /** 반복하지 않는 동작을 몇 번 보여줄지(기본 2) */
+  plays?: number;
+  /** 동작 줄이기에서 보여줄 프레임(기본 0) */
+  still?: number;
 }
 
 /** 반복하지 않는 동작을 몇 번 보여주고 멈출지 */
@@ -34,18 +38,19 @@ const PLAYS = 2;
  * - 왕복: 0,1,…,N-1,N-2,…,1,0,1,… (양 끝 프레임을 두 번 보여주지 않는다)
  * - 반복 안 함: 두 번 보여준 뒤 마지막 프레임에서 멈춘다
  */
-export function frameAt(def: Pick<StripDef, 'frames' | 'fps' | 'loop' | 'alternate'>, elapsedMs: number): number {
+export function frameAt(def: Pick<StripDef, 'frames' | 'fps' | 'loop' | 'alternate' | 'plays'>, elapsedMs: number): number {
   const n = def.frames;
   if (n <= 1) return 0;
   const step = Math.max(0, Math.floor((elapsedMs / 1000) * def.fps));
+  const plays = def.plays || PLAYS;
   if (def.alternate) {
     const period = 2 * (n - 1);
-    const k = def.loop ? step % period : Math.min(step, PLAYS * period);
+    const k = def.loop ? step % period : Math.min(step, plays * period);
     const m = k % period;
     return m < n ? m : period - m;
   }
   if (def.loop) return step % n;
-  return step >= PLAYS * n ? n - 1 : step % n;
+  return step >= plays * n ? n - 1 : step % n;
 }
 
 /** 값을 기기 픽셀 격자에 맞춘다 */
@@ -85,6 +90,8 @@ interface Playing {
   frame: number;
   width: number;
   seen: boolean;
+  /** 이미 시작된 동작을 이어서 그릴 때: 시작한 시각(Date.now) */
+  since?: number;
 }
 
 const playing = new Set<Playing>();
@@ -126,10 +133,11 @@ function tick(now: number): void {
     if ((p as Playing & { held?: boolean }).held) continue;
     if (!p.seen) {
       p.seen = true;
-      p.start = now;
+      // 화면을 다시 그려도 진행 중인 동작이 처음부터 되풀이되지 않게 한다.
+      p.start = p.since ? now - Math.max(0, Date.now() - p.since) : now;
       p.frame = -1;
     }
-    const frame = still() ? 0 : frameAt(p.def, now - p.start);
+    const frame = still() ? Math.min(p.def.frames - 1, p.def.still || 0) : frameAt(p.def, now - p.start);
     // 프레임이 바뀌었을 때만 손댄다. 크기가 달라졌으면(화면 회전 등) 같은 프레임이라도 다시 맞춘다.
     if (frame !== p.frame || (p.el.parentElement && Math.abs(p.el.parentElement.getBoundingClientRect().width - p.width) > 0.01)) apply(p, frame);
   }
@@ -137,8 +145,8 @@ function tick(now: number): void {
 }
 
 /** 스프라이트 요소를 재생 목록에 올린다. 요소가 화면에서 사라지면 저절로 빠진다. */
-export function play(el: HTMLElement, def: StripDef, crown?: HTMLElement | HTMLElement[] | null): void {
-  playing.add({ el, def, crown, start: 0, frame: -1, width: 0, seen: false });
+export function play(el: HTMLElement, def: StripDef, crown?: HTMLElement | HTMLElement[] | null, since?: number): void {
+  playing.add({ el, def, crown, start: 0, frame: -1, width: 0, seen: false, since });
   if (!raf && typeof requestAnimationFrame === 'function') raf = requestAnimationFrame(tick);
 }
 

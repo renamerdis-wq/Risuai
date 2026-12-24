@@ -1,0 +1,52 @@
+{
+ "_": "정지 포즈(416x416 한 컷). contact 는 방석에 닿는 점(좌상단 원점 px). dirty 는 얼룩이 그려진 그림. 같은 이름의 스프라이트 시트가 assets/mascot 에 있으면 그쪽을 쓰므로 여기에는 중복해서 두지 않는다. curled·peek·dirty 는 0.6.3 수정본이며, 그림이 프레임 안에서 옮겨진 만큼 contact 를 보정했다.",
+ "size": 416,
+ "reference": [
+  200,
+  396
+ ],
+ "poses": {
+  "curled": {
+   "file": "curled.webp",
+   "contact": [
+    232,
+    398
+   ],
+   "subject": "ingsu"
+  },
+  "peek": {
+   "file": "peek.webp",
+   "contact": [
+    236,
+    400
+   ],
+   "subject": "ingsu"
+  },
+  "dirty": {
+   "file": "dirty.webp",
+   "contact": [
+    220,
+    399
+   ],
+   "subject": "ingsu",
+   "dirty": true
+  },
+  "grin": {
+   "file": "grin.webp",
+   "contact": [
+    203,
+    400
+   ],
+   "subject": "ingsu",
+   "dirty": true
+  },
+  "towel": {
+   "file": "towel.webp",
+   "contact": [
+    202,
+    402
+   ],
+   "subject": "ingsu"
+  }
+ }
+}

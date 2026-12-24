@@ -40,7 +40,12 @@ describe('꾸미기 상점 카탈로그', () => {
     expect(visibleItems(catalog, 'effect', { 'effect.crown': true }).map((i) => i.id)).toContain('effect.crown');
   });
   it('자리 보정 자료가 실제 스프라이트 9종의 프레임 수와 맞는다', () => {
-    for (const [name, def] of Object.entries(sprites as Record<string, { frames: number }>)) {
+    for (const [name, def] of Object.entries(sprites as Record<string, { frames: number; contact?: number[] }>)) {
+      // 돌봄 모션(v0.6.2)은 공통 접지점 하나로 놓는다. 머리 좌표가 없어 왕관·얼룩을 붙이지 않는다.
+      if (def.contact) {
+        expect((motion.anchors as any)[name], name).toBeUndefined();
+        continue;
+      }
       expect((motion.offset as any)[name], name).toHaveLength(def.frames);
       expect((motion.anchors as any)[name], name).toHaveLength(def.frames);
     }

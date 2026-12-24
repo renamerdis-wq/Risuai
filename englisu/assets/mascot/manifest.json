@@ -44,5 +44,62 @@
   "frames": 9,
   "fps": 6.7,
   "loop": false
+ },
+ "tired": {
+  "frames": 9,
+  "fps": 4.35,
+  "loop": true,
+  "still": 0,
+  "contact": [
+   208,
+   400
+  ],
+  "dirty": true
+ },
+ "eat": {
+  "frames": 9,
+  "fps": 6.45,
+  "loop": false,
+  "still": 7,
+  "contact": [
+   198,
+   400
+  ],
+  "plays": 1
+ },
+ "bite": {
+  "frames": 9,
+  "fps": 6.45,
+  "loop": false,
+  "still": 7,
+  "contact": [
+   198,
+   400
+  ],
+  "plays": 1,
+  "dirty": true
+ },
+ "bath": {
+  "frames": 9,
+  "fps": 6.9,
+  "loop": true,
+  "still": 4,
+  "contact": [
+   208,
+   400
+  ]
+ },
+ "offer": {
+  "frames": 9,
+  "fps": 6.45,
+  "loop": false,
+  "still": 8,
+  "contact": [
+   199,
+   398
+  ],
+  "plays": 1,
+  "subject": "hedgehog",
+  "releaseFrame": 6
  }
 }

@@ -24,15 +24,34 @@ function writeMascotAssets() {
       if (!file) continue;
       const mime = file.endsWith('.png') ? 'image/png' : 'image/webp';
       out[name] = { uri: `data:${mime};base64,${readFileSync(join(dir, file)).toString('base64')}`, frames: def.frames, fps: def.fps, loop: !!def.loop, alternate: !!def.alternate };
+      // 돌봄 모션(v0.6.2): 반복 횟수, 동작 줄이기용 정지 프레임, 얼룩 여부, 도토리를 놓는 프레임
+      for (const k of ['plays', 'still', 'dirty', 'releaseFrame']) if (def[k] !== undefined) out[name][k] = def[k];
+      // 공통 접지점(contact)이 기존 그림의 접지점 [200, 396] 에 오도록 모든 프레임을 같은 양만큼 옮긴다(프레임마다 다시 가운데 맞추지 않는다).
+      if (def.contact) out[name].offset = Array.from({ length: def.frames }, () => [200 - def.contact[0], 396 - def.contact[1]]);
     }
   }
   // 프레임별 자리 보정과 머리 기준점
   if (existsSync(join(dir, 'motion.json'))) {
     const motion = JSON.parse(readFileSync(join(dir, 'motion.json'), 'utf8'));
     for (const name of Object.keys(out)) {
-      if (motion.offset?.[name]) out[name].offset = motion.offset[name];
+      if (motion.offset?.[name] && !out[name].offset) out[name].offset = motion.offset[name];
       if (motion.anchors?.[name]) out[name].anchors = motion.anchors[name];
       out[name].size = motion.size || 416;
+    }
+  }
+  // 정지 포즈: 한 컷짜리 그림은 프레임을 복제하지 않고 따로 묶는다(재생기를 거치지 않는다).
+  const poses = {};
+  const poseDir = join(dir, 'poses');
+  if (existsSync(join(poseDir, 'manifest.json'))) {
+    const pm = JSON.parse(readFileSync(join(poseDir, 'manifest.json'), 'utf8'));
+    const [rx, ry] = pm.reference || [200, 396];
+    const size = pm.size || 416;
+    for (const [name, def] of Object.entries(pm.poses || {})) {
+      const file = join(poseDir, def.file);
+      if (!existsSync(file)) continue;
+      // 방석에 닿는 점이 기존 그림의 접지점과 같은 자리에 오도록 옮길 양(그림 한 변에 대한 %)
+      const shift = def.contact ? [((rx - def.contact[0]) / size) * 100, ((ry - def.contact[1]) / size) * 100] : [0, 0];
+      poses[name] = { uri: `data:image/webp;base64,${readFileSync(file).toString('base64')}`, shift, subject: def.subject || 'ingsu', dirty: !!def.dirty };
     }
   }
   // 꾸미기 상점 카탈로그. 아이템 그림은 한 번씩만 묶는다(잉수 스프라이트는 위의 것을 그대로 쓴다).
@@ -55,10 +74,10 @@ function writeMascotAssets() {
     }
   }
   const src = readFileSync(join(root, 'src/ui/mascotAssets.ts'), 'utf8');
-  const types = src.replace(/export const SPRITES[^\n]*\n/, '').replace(/export const SHOP[^\n]*\n/, '').replace("'../core/shop'", "'../core/shop'");
+  const types = src.replace(/export const SPRITES[^\n]*\n/, '').replace(/export const SHOP[^\n]*\n/, '').replace(/export const POSES[^\n]*\n/, '').replace("'../core/shop'", "'../core/shop'");
   writeFileSync(
     join(root, 'src/ui/mascotAssets.generated.ts'),
-    `${types}\nexport const SPRITES: Record<string, SpriteDef> = ${JSON.stringify(out)};\nexport const SHOP: ShopCatalog | null = ${JSON.stringify(shop)};\n`,
+    `${types}\nexport const SPRITES: Record<string, SpriteDef> = ${JSON.stringify(out)};\nexport const SHOP: ShopCatalog | null = ${JSON.stringify(shop)};\nexport const POSES: Record<string, PoseDef> = ${JSON.stringify(poses)};\n`,
   );
 }
 writeMascotAssets();

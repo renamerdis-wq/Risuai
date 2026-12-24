@@ -18,6 +18,24 @@ export interface SpriteDef {
   anchors?: number[][];
   /** 원본 프레임 한 변의 px */
   size?: number;
+  /** 반복하지 않는 동작을 몇 번 보여줄지(기본 2) */
+  plays?: number;
+  /** 동작 줄이기에서 보여줄 프레임(기본 0) */
+  still?: number;
+  /** 얼룩이 그려진 그림(깨끗한 상태에는 쓰지 않는다) */
+  dirty?: boolean;
+  /** 찌삐삐가 도토리를 놓는 프레임 */
+  releaseFrame?: number;
+}
+/** 정지 포즈(한 컷). 연속 애니메이션이 준비되기 전에 쓰고, 같은 이름의 스프라이트가 생기면 그쪽이 우선한다. */
+export interface PoseDef {
+  uri: string;
+  /** 접지점을 기존 그림과 맞추기 위한 이동량 [x%, y%] */
+  shift: number[];
+  subject: string;
+  /** 얼룩이 그려진 그림(깨끗한 상태에는 쓰지 않는다) */
+  dirty: boolean;
 }
 export const SPRITES: Record<string, SpriteDef> = {};
 export const SHOP: ShopCatalog | null = null;
+export const POSES: Record<string, PoseDef> = {};

@@ -34,6 +34,7 @@ export async function settings(app: App): Promise<HTMLElement> {
     rerender();
   };
 
+  const nick = h('input.field', { id: 'nickname', value: s.nickname || '', maxlength: 12, placeholder: '예: 도토리' }) as HTMLInputElement;
   const stepper = h(
     'div.row',
     btn('−', () => set(() => (s.dailyNew = Math.max(1, s.dailyNew - 1))), 'sm'),
@@ -41,7 +42,6 @@ export async function settings(app: App): Promise<HTMLElement> {
     btn('+', () => set(() => (s.dailyNew = Math.min(10, s.dailyNew + 1))), 'sm'),
   );
 
-  const nick = h('input.field', { id: 'nickname', value: s.nickname || '', maxlength: 12, placeholder: '예: 쮠' }) as HTMLInputElement;
   const names = h('input.field', { value: s.maskNames.join(', '), placeholder: '예: Alex, Mina' }) as HTMLInputElement;
   const tags = h('input.field', { value: s.transTags.join(', '), placeholder: 'GigaTrans' }) as HTMLInputElement;
   const split = (v: string) => [...new Set(v.split(',').map((x) => x.trim()).filter(Boolean))];
@@ -218,7 +218,7 @@ export async function settings(app: App): Promise<HTMLElement> {
         { id: 'care-card' },
         h('label.lab', { style: 'margin-top:0' }, '잉수가 부를 이름 (선택)'),
         nick,
-        h('div.row', { style: 'margin-top:8px' }, btn('저장', () => set(() => (s.nickname = nick.value.trim().slice(0, 12) || undefined)), 'sm'), h('span.tiny.grow', '비워 두면 호칭 없이 말해요.')),
+        h('div.row', { style: 'margin-top:8px' }, btn('저장', () => set(() => (s.nickname = nick.value.trim().slice(0, 12) || undefined)), 'sm'), h('span.tiny.grow', '비워 두면 호칭 없이 말해요. 직접 적은 이름만 써요.')),
         h('div.tiny', { id: 'care-debug', style: 'margin-top:8px' }, careLine(app)),
       ),
 

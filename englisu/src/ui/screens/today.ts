@@ -8,7 +8,7 @@ import { DOMAIN_LABEL } from '../../core/types';
 import type { App } from '../app';
 import { btn, chip, h } from '../dom';
 import { hasStamp, stampGoalDay } from '../../core/acorns';
-import { act, ensureCare, greetOnce, lineOf, needsOf, nextChangeIn, poseOf, statusOf, wantsOf, type CareAction } from '../../core/care';
+import { act, ensureCare, GIFT_FRIEND, GIFT_LINE, giftEligible, greetOnce, lineOf, needsOf, nextChangeIn, poseOf, statusOf, wantsOf, type CareAction } from '../../core/care';
 import { evaluate, migrateBook, notePoke, noteShopVisit, spotlight, syncBook } from '../../core/book';
 import { dailyGoalGift, winterVisit, snowProgress } from '../../core/rewards';
 import { showUnlocks } from './book';
@@ -74,7 +74,7 @@ export function today(app: App): HTMLElement {
   if (!hadCare) void app.save('core'); // 첫 활성화: 세 시각을 지금으로
   const cs = statusOf(care, nowMs());
   const pose = poseOf(cs);
-  const cst: { open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number }; bath?: { n: number }; busy?: boolean; failed?: CareAction; want?: number } = (app.scratch.care ??= {});
+  const cst: { open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; offerAt?: number; bath?: { n: number }; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; offerUntil?: number; rollUntil?: number; giftShown?: boolean } = (app.scratch.care ??= {});
   const rerender = () => void app.render();
   const onHome = () => app.stack[app.stack.length - 1]?.name === 'today';
   const later = (ms: number) => setTimeout(() => onHome() && rerender(), ms);
@@ -83,13 +83,43 @@ export function today(app: App): HTMLElement {
     cst.say = { text, until: Date.now() + ms };
     later(ms + 60);
   };
+  // 찌삐삐가 도토리를 놓는 순간: offer 시트의 releaseFrame 이 시작될 때
+  const GIFT_RELEASE_MS = SPRITES.offer?.releaseFrame ? Math.round((SPRITES.offer.releaseFrame / SPRITES.offer.fps) * 1000) : 0;
+  const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hedge = data.shop.equipped.friend === GIFT_FRIEND;
   // 48시간 넘게 비웠다가 처음 들어온 홈: 한 번만 인사한다(인사만으로는 기운이 돌아오지 않는다).
+  // 찌삐삐의 도토리도 같은 공백에 한 번만 자동으로 보여준다(같은 키).
   if (greetOnce(care, nowMs())) {
-    void app.save('core');
     cst.say = { text: lineOf(cs, data.settings.nickname), until: Date.now() + 5200 };
-    // 귀 쫑긋 인사(새 그림 'welcome' 이 오면 그 그림이 한 번 재생된다). 동작 줄이기에서는 대사만 보여준다.
-    if (SPRITES.welcome && !matchMedia('(prefers-reduced-motion: reduce)').matches) cst.anim = { mood: 'welcome', until: Date.now() + 1600 };
     later(5300);
+    if (giftEligible(care, nowMs(), data.shop.equipped.friend)) {
+      // 선물은 눌러 먹일 수 있는지를 따로 적어 둔다. 보기만 해서는 잉수가 회복되지 않는다.
+      care.pendingGift = true;
+      care.changedAt = nowMs();
+      // 잠깐 뒤 찌삐삐가 손을 내밀고 도토리가 방석 가장자리로 굴러온다. 동작 줄이기에서는 움직임 없이 바로 보여준다.
+      const start = () => {
+        const now = Date.now();
+        cst.offerAt = now;
+        cst.offerUntil = now + 2600; // 한 번 재생(약 1.4초)한 뒤 빈손인 마지막 컷으로 잠깐 머문다
+        // 도토리는 찌삐삐가 손을 펴는 프레임이 시작될 때 굴러 나온다. 동작 줄이기에서는 바로 놓여 있다.
+        cst.rollUntil = calm ? 0 : now + GIFT_RELEASE_MS + 1200;
+        cst.giftShown = true;
+        cst.say = { text: GIFT_LINE, until: now + 5600 };
+        later(2700);
+        later(5700);
+      };
+      if (calm) start();
+      else {
+        cst.giftShown = false;
+        clearTimeout(app.scratch.giftTimer);
+        app.scratch.giftTimer = setTimeout(() => {
+          if (!onHome()) return; // 방을 떠났으면 연출하지 않는다(선물은 그대로 남아 있다)
+          start();
+          rerender();
+        }, 1500);
+      }
+    }
+    void app.save('core');
   }
   if (cst.say && cst.say.until < Date.now()) delete cst.say;
   if (cst.anim && cst.anim.until < Date.now()) delete cst.anim;
@@ -99,18 +129,36 @@ export function today(app: App): HTMLElement {
     clearTimeout(app.scratch.careTimer);
     app.scratch.careTimer = later(nextIn + 500);
   }
-  // 몸동작 하나를 고른다: 돌봄 동작 → 직접 재운 잠 → 72시간 잠 → 48시간 엎드림 → 배고픔 → 졸림 → 평소
-  const POSE_MOOD: Record<string, Mood> = { asleep: 'sleep', curled: 'curled', flop: 'flop', hungry2: 'hungry2', hungry: 'hungry', drowsy: 'drowsy' };
+  // 72시간: 웅크리고 있다가 약 1.5초 뒤 눈만 뜬다(동작 줄이기에서는 바로).
+  if (pose !== 'curled') delete cst.peeked;
+  else if (!cst.peeked) {
+    if (calm) cst.peeked = true;
+    else if (!cst.peekTimer) {
+      cst.peekTimer = true;
+      setTimeout(() => {
+        cst.peekTimer = false;
+        if (app.scratch.care !== cst) return;
+        cst.peeked = true;
+        if (onHome()) rerender();
+      }, 1500);
+    }
+  }
+  // 도토리를 실제로 받았을 때만 짧게 기뻐하고 원래 모습으로 돌아온다. 돌봄 동작 중에는 끼어들지 않는다.
+  if ((app.scratch.justRewarded || app.store.retroBonus) && !cst.bath && !cst.anim) {
+    cst.anim = { mood: 'reward', until: Date.now() + 1700 };
+    later(1760);
+  }
+  // 몸동작 하나를 고른다(v0.6.1 연결표): 돌봄 동작 → 직접 재운 잠 → 72시간 → 48시간 → 꼬질하고 배고픔 → 배고픔 → 졸림 → 꼬질 → 평소.
+  // 학습 전이라고 배고파하지 않고, 학습을 마쳤다고 잠들지 않는다.
+  const POSE_MOOD: Record<string, Mood> = { asleep: 'sleep', curled: cst.peeked ? 'peek' : 'curled', tired: 'tired', dirty: 'dirty', hungry2: 'hungry2', hungry: 'hungry', drowsy: 'drowsy', grin: 'grin' };
   let mood: Mood = 'idle';
   if (cst.bath) mood = 'bath';
   else if (cst.anim) mood = cst.anim.mood;
   else if (POSE_MOOD[pose]) mood = POSE_MOOD[pose];
-  else if (app.scratch.justRewarded || app.store.retroBonus) mood = 'reward';
-  else if (goalMet) mood = 'complete';
   const needs = needsOf(cs);
   // 서재 그림의 설명에는 필요한 것을 모두 적고, 좁은 말풍선 칸에는 한 가지만 짧게 적는다(카드가 길어지지 않게).
   const saidFull = needs.join(' · ');
-  const said = needs.length ? (needs.length === 1 ? needs[0] : `${needs[0]} 외 ${needs.length - 1}`) : mood === 'reward' ? '도토리를 받았어요!' : mood === 'complete' ? '오늘 목표를 채웠어요!' : st ? '오늘도 도토리 한 알!' : '천천히 시작해 볼까요?';
+  const said = needs.length ? (needs.length === 1 ? needs[0] : `${needs[0]} 외 ${needs.length - 1}`) : mood === 'reward' ? '도토리를 받았어요!' : goalMet ? '오늘 목표를 채웠어요!' : st ? '오늘도 도토리 한 알!' : '천천히 시작해 볼까요?';
   /** 돌봄 행동을 확정한다. 도토리는 쓰지 않는다. 저장에 실패하면 원래 상태로 되돌리고 다시 시도할 수 있게 한다. */
   const doCare = async (action: CareAction, anim?: Mood, line?: string, animMs = 1700) => {
     if (cst.busy) return; // 연속 탭은 무시한다
@@ -128,14 +176,28 @@ export function today(app: App): HTMLElement {
     delete cst.bath;
     // 확정한 뒤에는 연출 도중 화면을 닫아도 회복은 남는다.
     if (anim) {
-      cst.anim = { mood: anim, until: Date.now() + animMs };
+      cst.anim = { mood: anim, until: Date.now() + animMs, at: Date.now() };
       later(animMs + 60);
     }
     if (line) say(line, 3200);
     rerender();
   };
-  const feed = () => doCare('feed', 'eat', cs.hunger ? '냠냠… 살 것 같아!' : '한 입만 맛볼게. 냠!');
-  const pat = () => doCare('pat', 'pat', cs.tired >= 2 ? '헤헤… 기다렸어.' : '헤헤, 좋아.');
+  // 먹기: 더러우면 bite, 깨끗하면 eat. 쓰다듬기: 더러우면 grin, 깨끗하면 기존 정답 모션. 끝나면 필요한 상태를 다시 판정한다.
+  const feed = () => doCare('feed', cs.dirt ? 'bite' : 'eat', cs.hunger ? '냠냠… 살 것 같아!' : '한 입만 맛볼게. 냠!');
+  // 비밀 업적의 횟수: 잉수를 직접 누른 것과 쓰다듬기를 함께 센다(기존 카운터와 스무 번 기준 그대로). 스무 번째면 true.
+  const countPoke = (): boolean => {
+    const n = (app.scratch.pokes = (app.scratch.pokes || 0) + 1);
+    if (n !== 20 || data.book?.got.H06) return false;
+    notePoke(data);
+    const got = syncBook(data, SHOP, day);
+    void app.save('core');
+    showUnlocks(app, got);
+    return true;
+  };
+  const pat = () => {
+    if (!cst.busy) countPoke();
+    return doCare('pat', cs.dirt ? 'grin' : 'correct', cs.tired >= 2 ? '헤헤… 기다렸어.' : '헤헤, 좋아.');
+  };
   const tuck = () => doCare('sleep', undefined, '잘 자… 쿨쿨');
   const wake = () => doCare('wake', undefined, '으음… 잘 잤다!');
   const scrub = () => {
@@ -248,23 +310,16 @@ export function today(app: App): HTMLElement {
   const pokeable = (banner: HTMLElement) => {
     const who = banner.querySelector('.mascot') as HTMLElement | null;
     if (!who) return banner;
-    let taps = 0;
     who.style.pointerEvents = 'auto';
     who.addEventListener('click', () => {
       // 잉수를 누르면 돌봄 메뉴가 펼쳐지고, 지금 필요한 것을 한 가지씩 말한다(누를 때만 말한다).
-      const tapsNow = (app.scratch.pokes = (app.scratch.pokes || 0) + 1);
-      taps = tapsNow;
+      const twentieth = countPoke();
       if (!cst.bath) {
         const wants = wantsOf(statusOf(care, nowMs()));
         cst.open = true;
         if (wants.length) say(cs.asleep ? '쿨쿨…' : wants[(cst.want = (cst.want ?? -1) + 1) % wants.length]);
-        if (taps !== 20 || data.book?.got.H06) return rerender();
+        if (!twentieth) rerender();
       }
-      if (taps !== 20 || data.book?.got.H06) return;
-      notePoke(data);
-      const got = syncBook(data, SHOP, day);
-      void app.save('core');
-      showUnlocks(app, got);
     });
     // 욕조 위에서 시작한 쓸기만 인식한다(나머지 화면의 스크롤은 그대로).
     const tub = banner.querySelector('#tub') as HTMLElement | null;
@@ -289,6 +344,12 @@ export function today(app: App): HTMLElement {
       tub.addEventListener('pointerup', end);
       tub.addEventListener('pointercancel', end);
     }
+    // 메뉴는 닫기 버튼이나 바깥(서재의 빈 곳)을 눌러 닫는다. 잉수·선물·욕조를 누른 것은 바깥이 아니다.
+    banner.addEventListener('click', (e) => {
+      if (!cst.open || cst.bath || (e.target as HTMLElement).closest('.mascot, .gift, .tub-hit')) return;
+      cst.open = false;
+      rerender();
+    });
     return banner;
   };
   if (resume) primary = btn(`이어 풀기 · ${resume.queue.length}장 남음`, () => app.go('quiz'), 'pri big');
@@ -331,7 +392,16 @@ export function today(app: App): HTMLElement {
       'main.fade',
       app.store.unsaved ? h('div.banner.bad', '아직 저장되지 않았어요. 선택은 그대로 두었어요. 설정에서 백업하고 정리해 주세요.') : null,
       app.store.choice === 'temp' && data.sentences.some((s) => !s.sample) ? h('div.banner.warn', '지금은 임시 보관 중이에요. 화면을 새로 열면 사라져요. 설정 → 저장 위치에서 정해 주세요.') : null,
-      pokeable(studyBanner(mood, data.shop.equipped, { label: `잉수의 서재 · ${saidFull || said}`, glow: data.shop.glow, decorOff: data.shop.decorOff, dirt: cs.dirt, bath: cst.bath?.n, say: cst.bath ? undefined : cst.say?.text })),
+      pokeable(studyBanner(mood, data.shop.equipped, { label: `잉수의 서재 · ${saidFull || said}`, glow: data.shop.glow, decorOff: data.shop.decorOff, dirt: cs.dirt, bath: cst.bath?.n, say: cst.bath ? undefined : cst.say?.text,
+        sayFrom: cst.say?.text === GIFT_LINE ? 'friend' : undefined,
+        // 찌삐삐의 도토리: 고슴도치가 장착돼 있을 때만 그림을 보여준다(친구를 빼면 그림만 숨기고 선물은 남는다).
+        friendPose: hedge && cst.offerUntil && cst.offerUntil > Date.now() && !cst.bath ? 'offer' : undefined,
+        gift: care.pendingGift && hedge && !cst.bath && cst.giftShown !== false ? (cst.rollUntil && cst.rollUntil > Date.now() ? 'roll' : 'rest') : undefined,
+        giftDelay: cst.offerAt ? cst.offerAt + GIFT_RELEASE_MS - Date.now() : 0,
+        friendSince: cst.offerAt,
+        since: cst.bath ? undefined : cst.anim?.at,
+        onGift: feed,
+      })),
       careFail,
       carePanel,
       inviteCard,

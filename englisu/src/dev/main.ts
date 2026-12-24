@@ -16,7 +16,7 @@ import type { KV } from '../core/store';
 import type { Host } from '../risu/host';
 import { CONFIG } from '../core/config';
 import { createApp } from '../ui';
-import { mascot } from '../ui/mascot';
+import { mascot, studyBanner } from '../ui/mascot';
 import { debug as spriteDebug } from '../ui/spritePlayer';
 import { cannedRecommend, FIXTURES } from './fixtures';
 
@@ -113,6 +113,7 @@ const host: Host = {
 // 검토 중인 아이템을 개발 화면에서만 켜 본다: ?crown=1
 if (params.get('crown')) CONFIG.shopFlags['effect.crown'] = true;
 (dev as any).mascot = mascot;
+(dev as any).banner = studyBanner; // 장면을 서재에 올려 눈으로 확인하는 용도
 (dev as any).sprites = spriteDebug;
 // ?season=off : 계절 무료 기간과 기념장을 끈다(계절과 무관한 시험용)
 if (params.get('season') === 'off') setSeasonCalendar([]);

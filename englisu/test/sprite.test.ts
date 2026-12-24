@@ -4,7 +4,8 @@ import sprites from '../assets/mascot/manifest.json';
 import { frameAt, frameStyle, type StripDef } from '../src/ui/spritePlayer';
 
 const defs: Record<string, StripDef> = Object.fromEntries(
-  Object.entries(sprites as Record<string, { frames: number; fps: number; loop: boolean; alternate?: boolean }>).map(([k, v]) => [k, { ...v, offset: (motion.offset as any)[k], anchors: (motion.anchors as any)[k], size: motion.size }]),
+  // 돌봄 모션은 공통 접지점 하나로 모든 프레임을 같은 양만큼 옮긴다(빌드 스크립트와 같은 계산).
+  Object.entries(sprites as Record<string, { frames: number; fps: number; loop: boolean; alternate?: boolean; contact?: number[] }>).map(([k, v]) => [k, { ...v, offset: v.contact ? Array.from({ length: v.frames }, () => [200 - v.contact![0], 396 - v.contact![1]]) : (motion.offset as any)[k], anchors: (motion.anchors as any)[k], size: motion.size }]),
 );
 const seq = (def: StripDef, n: number) => Array.from({ length: n }, (_, i) => frameAt(def, ((i + 0.5) / def.fps) * 1000));
 
@@ -40,7 +41,11 @@ describe('프레임 하나로 그림·자리 보정·왕관을 함께 계산한�
         // 보정량은 원본 416px 기준 값을 표시 크기로 줄인 것(기기 픽셀 반올림 오차 이내)
         expect(Math.abs(got[0] - (dx / 416) * st.cell)).toBeLessThanOrEqual(0.25 + 1e-9);
         expect(Math.abs(got[1] - (dy / 416) * st.cell)).toBeLessThanOrEqual(0.25 + 1e-9);
-        const [x, y, r = 0] = def.anchors![f];
+        if (!def.anchors) {
+          expect(st.crown, name).toBeUndefined(); // 머리 좌표가 없는 돌봄 모션에는 왕관을 붙이지 않는다
+          continue;
+        }
+        const [x, y, r = 0] = def.anchors[f];
         expect(st.crown).toEqual({ left: `${x}%`, top: `${y}%`, transform: `translate(-50%,-90%) rotate(${r}deg)` });
       }
     }
@@ -60,5 +65,20 @@ describe('프레임 하나로 그림·자리 보정·왕관을 함께 계산한�
             for (const v of (st.transform.match(/-?[\d.]+(?=px)/g) || []).map(Number)) expect(whole(v, dpr)).toBe(true);
             expect(Math.abs(st.cell - w)).toBeLessThanOrEqual(0.5 / dpr + 1e-9);
           }
+  });
+});
+
+describe('돌봄 모션(v0.6.2)', () => {
+  it('한 번만 재생하는 동작은 마지막 프레임에서 멈춘다', () => {
+    const eat = { frames: 9, fps: 1000 / 155, loop: false, plays: 1 };
+    expect([0, 160, 930, 1300, 1400, 5000].map((t) => frameAt(eat, t))).toEqual([0, 1, 6, 8, 8, 8]);
+    // 값을 주지 않으면 기존처럼 두 번
+    expect(frameAt({ frames: 9, fps: 10, loop: false }, 1000)).toBe(1);
+  });
+  it('공통 접지점으로 모든 프레임을 같은 양만큼 옮긴다(프레임마다 다시 맞추지 않는다)', () => {
+    const def = { frames: 9, fps: 5, loop: true, size: 416, offset: Array.from({ length: 9 }, () => [-8, -4]) };
+    const all = Array.from({ length: 9 }, (_, f) => frameStyle(def, f, 208, 2).transform);
+    expect(new Set(all).size).toBe(1);
+    expect(all[0]).toBe('translate(-4px,-2px)');
   });
 });
