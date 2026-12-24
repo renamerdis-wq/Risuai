@@ -32,3 +32,70 @@ node_modules/.bin/esbuild eval/words1000.ts --bundle --platform=node --outfile=e
 node eval/out/words1000.cjs
 node scripts/lexicon-eval.mjs --compare --todo
 ```
+
+## 🐑 독립 평가 (7차 자료 · 앱 1.10.0)
+
+찌삐삐의 커밋 `1337498` 을 합쳤다. 엔진 변경은 없고 사전 두 개와 읽는 파일 이름만 바뀌었다. 단위 시험 399개 통과.
+
+평가에는 사전·기존 자료를 보지 않은 별도 작성자가 새로 쓴 **7차 독립 자료 30묶음**(`eval/corpus7/`, 답변 102개, 탐색 문장 1,062개)을 썼다. 전수 검수했고 검수자는 나다(사람 검수가 아니다). 6차까지는 회귀 자료다.
+
+### RP300 (문맥별 뜻 보완판)
+
+| 7차 독립 자료 | 3차 보완 | **이번 판** |
+|---|---|---|
+| 자동 1장 이상 · 3장 이상 | 29/30 · 10/30 | 29/30 · 10/30 |
+| 자동 출제 정확도 | 67/68 | **67/68 (98.5%)** |
+| 뜻 확인 후보의 적합성 | 66/73 | 66/73 (90.4%) |
+| 뜻 확인까지 거치면 1장 · 3장 이상 | 30 · 23 | 30 · 23 |
+
+- **자동 오답 1건**: `"Then I'll stop holding my breath."` 기대하며 기다리지 않겠다는 관용 표현인데 뜻은 글자 그대로 "숨을 참다"다. `stop holding … breath` · `don't hold your breath` 를 뜻 확인으로 보내면 된다.
+- **정상 문장 손실 0건**: 정상 대조 37문장 중 빠진 것 없음(뜻 확인 7건은 이전과 같다). 함정 64문장의 잘못된 자동 0건. 회귀 자료(1~6차)의 자동 장수와 정확도는 모두 그대로다.
+- **이번에 고친 3건은 효과 확인**: 6차의 뜻 확인 적합이 33/37 → 36/37, 3차가 50/55 → 51/55 로 올랐다. 7차에서도 `They light up when they're disturbed`(플랑크톤)가 "불이 켜지다 / 환하게 빛나다"로 맞게 나온다.
+- 뜻 확인에서 뜻이 맞지 않은 7건: `a routine check on`(명사), `pick up our bad habits`(버릇이 들다), `The rain picks up`(거세지다. 바람은 잡히는데 비는 안 잡힌다), `microphones won't pick it up`(소리를 잡다), `Heading for the gully after all`(결국), `breaking down the tent poles`(해체하다), `won't stand up on its own`(버티다).
+
+### Words1000: 앱이 실제로 보여 줄 후보
+
+| | B1 학습자 | B2 학습자 |
+|---|---|---|
+| 보인 후보(30묶음) | 90건(전 묶음 3개) | 90건(전 묶음 3개) |
+| 수준 구성 | B2 90 | C1 50 · B2 40 |
+| **뜻·품사가 문맥에 맞음** | **84/90 (93%)** | **88/90 (98%)** |
+
+형식 오류 0건, 겹치는 형태 0건, 원문 위치 오류 0건. **B2 학습자가 3개를 못 채우던 문제(6차 14/30)는 7차에서 30/30** 으로 해결됐다.
+
+틀린 8건은 거의 다 **품사**다.
+
+| 문장 | 실제 | 보여 준 뜻 |
+|---|---|---|
+| The hum in the floor | 명사(윙윙거리는 소리) | 동사만 |
+| lands in a crouch | 명사 | 동사만 |
+| The pass is perfect | 패스(명사) | 지나가다 / 건네다 / 통과하다 |
+| Don't let it trail | 끌리다(동사) | 흔적 / 오솔길 |
+| spitting a stone (B1·B2 모두) | 과일 씨 | 돌 / 석재 |
+| the stern rope | 선미 | 엄한 / 단호한 |
+| shrugs off a defender | 뿌리치다 | 어깨를 으쓱하다 (주의 문구 붙음) |
+
+**난도**(내 판단, 공식 등급과 견주지 않았다)
+
+- C1로 보인 50건 중 20건쯤은 C1로 보기 어렵다: corridor ×3, glow ×3, counter ×2, tone ×2, rhythm ×2, horizon, scent, odd, oddly, pulse, practically, promptly, fragment. B1~B2가 맞아 보인다.
+- 반대로 잘 맞는 C1: muffle, stifle, quiver, shudder, clatter, thud, nudge, flick, dart, coil, numb, stride, conviction, deliberate.
+- B2로 보인 것 중 쉬운 낱말이 20건 남짓: smoke ×3, rope ×3, dust, stone, metal, order, pass, miss, fail, deal, block, cross, frame, mark, draw, matter. A2~B1로 보인다. B1 학습자에게 "한 단계 위"로 나오기에는 쉽다.
+
+**구동사 주의 정보**: 7차 전체에서 59건.
+
+| 판단 | 건수 | 예 |
+|---|---:|---|
+| 뜻이 실제로 달라진다 | 18 | turn out ×5, turn up ×3, hang up ×2, move out ×2, hold up(버티다 · 잠깐), shrug off, pull out(차가 출발하다), leave out, cross out |
+| 원래 뜻 그대로 | 39 | drift down, step over, hold out, glance over, float up… |
+| **잘못 붙음(명사 뒤)** | 2 | turned the **place over** · snatches the **sound away** |
+
+`pull` 의 "차를 세우다" 선택지는 들어가 있다(시험으로 확인). 다만 7차에는 pull up 이 "무를 뽑다"로만 나와 실제 문장에서는 보지 못했다.
+
+### 찌삐삐에게
+
+1. `hold … breath` 의 관용 쓰임(`stop holding`, `don't hold your breath`)을 뜻 확인으로.
+2. 명사·동사 양쪽으로 쓰이는 낱말에 빠진 쪽 뜻 더하기: hum, crouch, pass, trail. stone 에 "씨", stern 에 "선미".
+3. C1 → B2, B2 → B1 난도 조정(위 목록).
+4. `pick up` 에 "버릇이 들다 · 소리를 잡다 · (비·바람이) 거세지다", `break down` 에 "해체하다", `stand up` 에 "버티다".
+5. (엔진, 🐑 몫) 주의 정보는 품사가 동사일 때만 붙게 할 수 있다. place·sound 같은 명사 겸용 낱말에서 잘못 붙는 2건이 그 대상이다. 다만 명사인지 엔진이 알 수 없어서, 사전에 "동사로만 쓰이는 형태" 표시가 있어야 한다.
+
