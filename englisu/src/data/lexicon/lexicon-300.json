@@ -114,7 +114,7 @@
   },
   {
     "id": "en.pick_up",
-    "revision": 4,
+    "revision": 5,
     "display": "pick up",
     "senses": [
       {
@@ -124,7 +124,7 @@
       },
       {
         "id": "strengthen",
-        "ko": "바람이 거세지다",
+        "ko": "비나 바람이 거세지다",
         "levelHint": "B1"
       },
       {
@@ -139,7 +139,7 @@
       },
       {
         "id": "it_unsure",
-        "ko": "그것을 집어 들다 / 전화를 받다 / 앞서 말한 것이 묻다 등 (문맥 확인)",
+        "ko": "그것을 집어 들다 / 전화를 받다 / 소리를 잡다 / 묻다 (문맥 확인)",
         "levelHint": "B1"
       },
       {
@@ -151,9 +151,178 @@
         "id": "learn",
         "ko": "~에게서 배우다 / 습관이 옮다",
         "levelHint": "B1"
+      },
+      {
+        "id": "detect",
+        "ko": "소리나 신호를 감지하다",
+        "levelHint": "B2"
       }
     ],
     "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "pick",
+              "picks",
+              "picked",
+              "picking"
+            ]
+          },
+          "up",
+          {
+            "slot": "poss"
+          },
+          {
+            "oneOf": [
+              "bad",
+              "new",
+              "strange"
+            ]
+          },
+          {
+            "oneOf": [
+              "habit",
+              "habits"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "acquire",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "pick",
+              "picks",
+              "picked",
+              "picking"
+            ]
+          },
+          "up",
+          {
+            "oneOf": [
+              "bad",
+              "new",
+              "strange"
+            ]
+          },
+          {
+            "oneOf": [
+              "habit",
+              "habits"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "acquire",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "pick",
+              "picks",
+              "picked",
+              "picking"
+            ]
+          },
+          "up",
+          {
+            "slot": "poss"
+          },
+          {
+            "oneOf": [
+              "habit",
+              "habits"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "acquire",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "pick",
+              "picks",
+              "picked",
+              "picking"
+            ]
+          },
+          "up",
+          {
+            "oneOf": [
+              "habit",
+              "habits"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "acquire",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "pick",
+              "picks",
+              "picked",
+              "picking"
+            ]
+          },
+          "up",
+          {
+            "oneOf": [
+              "sound",
+              "sounds",
+              "noise",
+              "noises",
+              "signals",
+              "audio"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "detect",
+        "auto": false
+      },
       {
         "t": [
           {
@@ -252,7 +421,9 @@
             "oneOf": [
               "wind",
               "winds",
-              "breeze"
+              "breeze",
+              "rain",
+              "rainfall"
             ]
           },
           {
@@ -409,7 +580,9 @@
             "oneOf": [
               "wind",
               "winds",
-              "breeze"
+              "breeze",
+              "rain",
+              "rainfall"
             ]
           },
           {
@@ -446,7 +619,9 @@
             "oneOf": [
               "wind",
               "winds",
-              "breeze"
+              "breeze",
+              "rain",
+              "rainfall"
             ]
           },
           {
@@ -1820,16 +1995,65 @@
   },
   {
     "id": "en.break_down",
-    "revision": 2,
+    "revision": 3,
     "display": "break down",
     "senses": [
       {
         "id": "fail",
         "ko": "고장 나다",
         "levelHint": "B1"
+      },
+      {
+        "id": "dismantle",
+        "ko": "분해하다 / 해체하다",
+        "levelHint": "B2"
       }
     ],
     "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "break",
+              "breaks",
+              "broke",
+              "broken",
+              "breaking"
+            ]
+          },
+          "down",
+          {
+            "oneOf": [
+              "a",
+              "the",
+              "our",
+              "their",
+              "your",
+              "my",
+              "his",
+              "her"
+            ]
+          },
+          {
+            "oneOf": [
+              "tent",
+              "tents",
+              "equipment",
+              "stage",
+              "scaffolding"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "dismantle",
+        "auto": false
+      },
       {
         "t": [
           {
@@ -2384,16 +2608,47 @@
   },
   {
     "id": "en.hold_one_breath",
-    "revision": 1,
+    "revision": 2,
     "display": "hold one's breath",
     "senses": [
       {
         "id": "main",
         "ko": "숨을 참다",
         "levelHint": "A2"
+      },
+      {
+        "id": "expect",
+        "ko": "기대하며 기다리다 / 숨을 참다 (문맥 확인)",
+        "levelHint": "B2"
       }
     ],
     "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "stop",
+              "stops",
+              "stopped",
+              "stopping"
+            ]
+          },
+          "holding",
+          {
+            "slot": "poss"
+          },
+          "breath"
+        ],
+        "span": [
+          1,
+          3
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "expect",
+        "auto": false
+      },
       {
         "t": [
           {
@@ -2412,7 +2667,8 @@
         "mask": [
           0
         ],
-        "sense": "main"
+        "sense": "main",
+        "confirmIfNegated": true
       }
     ],
     "tags": [
@@ -2913,16 +3169,48 @@
   },
   {
     "id": "en.stand_up",
-    "revision": 1,
+    "revision": 2,
     "display": "stand up",
     "senses": [
       {
         "id": "main",
         "ko": "일어서다",
         "levelHint": "A2"
+      },
+      {
+        "id": "support",
+        "ko": "쓰러지지 않고 버티다",
+        "levelHint": "B2"
       }
     ],
     "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "stand",
+              "stands",
+              "stood",
+              "standing"
+            ]
+          },
+          "up",
+          "on",
+          {
+            "slot": "poss"
+          },
+          "own"
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "support",
+        "auto": false
+      },
       {
         "t": [
           {

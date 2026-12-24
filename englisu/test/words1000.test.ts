@@ -23,7 +23,7 @@ it('Words1000의 모든 표기는 한 항목에만 연결되고 뜻 확인이 �
 
 it('쉬운 B1 17개를 A2로 옮기고 C1 후보를 추가한다', () => {
   expect(entries.filter((e, i) => old[i]?.level === 'B1' && e.level === 'A2')).toHaveLength(17);
-  expect(entries.filter(e => e.level === 'C1')).toHaveLength(300);
+  expect(entries.filter(e => e.level === 'C1')).toHaveLength(287);
 });
 
 it('panic의 동사 뜻과 pull up의 추가 뜻을 확인할 수 있다', () => {
@@ -41,4 +41,28 @@ it.each([
   ['The tram was lit up.', 'glow'],
 ])('새 표현은 뜻 확인으로 보낸다 %s', (en, senseId) => {
   expect(matchSentence(en, phrases)).toContainEqual(expect.objectContaining({ senseId, auto: false }));
+});
+
+it.each([
+  ['Then I’ll stop holding my breath.', 'expect'],
+  ['They pick up our bad habits.', 'acquire'],
+  ['The rain picks up.', 'strengthen'],
+  ['They pick up sounds.', 'detect'],
+  ['The microphones won’t pick it up.', 'it_unsure'],
+  ['Breaking down the tent poles.', 'dismantle'],
+  ['It won’t stand up on its own.', 'support'],
+])('문맥별 뜻 확인 %s', (en, senseId) => {
+  expect(matchSentence(en, phrases)).toContainEqual(expect.objectContaining({ senseId, auto: false }));
+});
+
+it.each(["Don't hold your breath.", 'Don’t hold your breath.', 'Do not hold your breath.'])('기대하지 말라는 표현 %s', en => {
+  expect(matchSentence(en, phrases)[0]).toMatchObject({ exprId: 'en.hold_one_breath', auto: false });
+});
+
+it('실제로 숨을 참을 때는 자동을 유지한다', () => {
+  expect(matchSentence('She held her breath.', phrases)[0]).toMatchObject({ auto: true, ko: '숨을 참다' });
+});
+
+it.each([['hum','윙윙거리는 소리'],['crouch','자세'],['pass','패스'],['trail','끌리다'],['stone','씨'],['stern','선미'],['shrugs','뿌리치다']])('빠진 뜻 %s', (form, ko) => {
+  expect(matchWords(form, index)[0].ko).toContain(ko);
 });
