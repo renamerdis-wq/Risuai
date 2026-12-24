@@ -320,3 +320,128 @@
 
 - `'s` 는 소유격과 축약형(she's, it's)을 구별할 수 없으므로 **일괄 제거하지 않는다.** 11절의 "토큰 끝의 `'s` 만 떼고 찾는다"는 제안은 거둔다. `'s` 가 붙은 낱말은 찾지 않고 건너뛴다.
 - 채우는 순서: 자동 표현 → 자동 낱말, 최대 3장. 뜻 확인 후보는 별도 선택으로 두고 자동 적중에 더하지 않는다. 복습은 새 카드 수와 따로 센다.
+
+
+## 14. 확장 60개 비교 평가 (RP60)
+
+찌삐삐의 `src/data/lexicon/lexicon-60.json`(L2 30개 + 새 30개). 형식 검사·규칙 검사 통과. 실험용 파일로만 썼고 앱에는 넣지 않았다. 찌삐삐가 따로 돌린 실제 자료 분석의 수치는 이 저장소에 옮기지 않았다(여기의 수치는 모두 가상 자료에서 내가 잰 것이다).
+
+| | L2 30개 | **확장 60개** |
+|---|---|---|
+| **새 독립 자료 30묶음**: 자동 1장 이상 | 6/30 (20%) | **18/30 (60%)** |
+| 자동 3장 이상 | 0/30 | 2/30 (6.7%) |
+| 자동 0 / 1 / 2 / 3장 묶음 수 | 24 / 5 / 1 / 0 | 12 / 10 / 6 / 2 |
+| 뜻 확인만 나온 묶음 · 아무것도 없음 | 9 · 15 | 5 · 7 |
+| 자동 후보 정확도 | 7/7 | 34/34 · 표본 부족 |
+| 뜻 확인에서 틀린 뜻을 보여 준 후보 | 4/15 | 4/19 |
+| (참고) 뜻 확인까지 거치면 1장 이상 | 13/30 | 22/30 (73%) |
+| (참고) 기존 10문장 방식의 자동 1장 이상 | 0/30 | 5/30 (17%) |
+| **개발용 50묶음**: 자동 1장 이상 | 9/50 (18%) | 35/50 (70%) |
+| 자동 3장 이상 | 0/50 | 5/50 (10%) |
+| 자동 후보 정확도 | 9/9 | 61/64 (95.3%) |
+| 뜻 확인에서 틀린 뜻을 보여 준 후보 | 3/27 | 6/43 |
+| 함정 52문장: 잘못된 자동 후보 | 0 | 0 |
+
+위치 오류 0건, 방 간 누출 0건. 검수는 내가 했다(새 일치 102건).
+
+### 읽는 법
+
+- **확보율이 크게 올랐다.** 독립 자료에서 자동 한 장 이상이 20% → 60%다. 다만 세 장 확보는 7%에 그친다.
+- **오른 몫은 대부분 A2 표현이다.** 새 30개 중 24개가 A2(sit down, stand up, for a moment, stare at…)다. A2를 빼고 재면 독립 자료의 자동 한 장 이상은 60% → **30%**(9/30), 개발용은 70% → 34%다. 앱은 학습자 수준에 가까운 것부터 추천하므로, B1 이상 학습자가 실제로 받는 추천은 이 사이 어딘가다. **수준별 확보율을 따로 재야 한다.**
+- **자동 후보의 오탐이 처음 나왔다**(개발용 3건). 모두 새 표현이다.
+
+| 문장 | 보여 준 뜻 | 실제 |
+|---|---|---|
+| …in too deep to **walk away**. | 걸어서 자리를 뜨다 | 손을 떼다(비유) |
+| She did not believe **for a moment** that… | 잠시 | 한순간도 |
+| …leaving the house **at the same time** every day… | 동시에 | 같은 시각에 |
+
+### 새 30개에서 손볼 곳 (내가 따로 쓴 함정 10문장 중 7문장이 잘못된 자동 후보)
+
+| 표현 | 걸리는 문장 | 제안 |
+|---|---|---|
+| for a second | for a second **helping** / **time** | `confirmIfNext`: time, helping, chance, opinion, look, cup… (second 가 '두 번째'일 때) |
+| at the same time | at the same time **every day** | `confirmIfNext`: every, each, as, tomorrow… |
+| for a moment | did **not**… for a moment | 앞말은 지금 볼 수 없다. 부정문이 드물지 않으면 뜻 확인으로 |
+| walk away | walk away **from** the deal | `confirmIfNext`: from |
+| close one's eyes | close its eyes **to** that | `confirmIfNext`: to |
+| sit down | sit down **the** baby | `confirmIfNext`: @det, @poss (타동사) |
+
+뜻 확인 후보 가운데 틀린 뜻: `stand up for`(편들다), `hair… stand up`(곤두서다), `the green jersey pulled away`(앞서 나가다).
+
+그 밖에: `cross one's arms` 와 기존 `fold one's arms` 는 뜻이 같다(둘 다 두어도 되지만 같은 묶음에서 둘이 나란히 추천될 수 있다). 새 표현의 빈칸이 모두 첫 낱말(동사)이라 `look up at` · `look down at` 은 둘 다 답이 looked 가 된다. 배울 곳이 up/down 이라면 빈칸을 그쪽으로 옮기는 편이 낫다.
+
+## 15. 일반 어휘 80개 검토 (Words80)
+
+`src/data/lexicon/words-80.json`. 11절의 구조와 **그대로 호환된다**(id · revision · lemma · pos · level · forms · senses · auto). 형식 오류 0건, 두 항목에 겹치는 형태 0건. 시험용 낱말 찾기(`matchWords`)를 격리된 엔진에 넣어 새 독립 자료 30묶음에서 쟀다.
+
+| | 결과 |
+|---|---|
+| 탐색 문장 750개에서 걸린 낱말 | 518건(표현 안에 있어 빠진 것 16건 제외) |
+| 묶음당 | 최소 7 · 중앙값 17 · 최대 36. 낱말이 0건인 묶음 없음 |
+| 한 번도 안 나온 낱말 | 6개(grip, offer, remain, together, barely, immediately) |
+| 원문 위치 오류 | 0건 |
+| **대표 뜻·품사가 문맥에 맞은 비율** | **44/52 (84.6%)** · 열 번째마다 하나 뽑은 표본, 표본 부족 |
+
+틀린 8건은 한 건을 빼고 모두 **동사**다.
+
+| 낱말 | 문맥 | 대표 뜻 |
+|---|---|---|
+| follow | The silence that followed(뒤따르다) | 따라가다 |
+| drop | shoulders dropped(처지다) | 떨어뜨리다 |
+| reach | until she reached one(이르다) | 손을 뻗다 |
+| leave | four seconds left(남은) | 떠나다 |
+| turn | turned the closet into an office(바꾸다) | 돌리다 |
+| step | on the step(계단, 명사) | 발을 내딛다 |
+| pause | a long pause(멈춤, 명사) | 잠시 멈추다 |
+| hold | held out his hand(내밀다, 구동사) | 잡다 |
+
+### 판단
+
+- **전부 뜻 확인으로 두자는 찌삐삐의 제안에 동의한다.** 85%는 자동 출제 기준(95%)에 못 미친다. 80개 모두 `auto:false` 인 지금 상태가 맞다.
+- **활용형**: 불규칙형까지 `forms` 에 잘 들어 있다(held, left, caught, wore/worn, hung, rose/risen, bent, leaned/leant). 빠진 것: 형용사의 비교급·최상급(smaller, colder, darkest…)과 `close` 의 closer/closest. 넣을지 정해야 한다.
+- **다의어·품사**: 동사 35개 가운데 상당수가 명사로도 흔히 쓰인다(step, pause, turn, touch, smile, laugh, glance, grip, drop, shift, return, offer, notice, sound). 문장 구조를 보지 않으므로 가릴 수 없다. 방법은 둘이다: ① 품사를 가리지 않는 뜻으로 적는다(`pause` = "잠시 멈추다 / 멈춤"), ② 뜻을 둘로 나눠 확인 화면에서 고르게 한다. `leave` 의 left(남은·왼쪽), `rise` 의 rose(장미), `close`(가까운/닫다), `light`(빛/가벼운/불을 켜다)는 특히 자주 틀릴 낱말이다.
+- **구동사와 겹침**: `held out`, `pulled away`, `turned around` 처럼 표현 사전에 없는 구동사의 동사가 낱말로 잡힌다. 바로 뒤가 흔한 부사·전치사(out, up, off, away, down, back, over, around)면 낱말 추천에서 빼는 규칙을 엔진에 둘 수 있다(미구현, 제안).
+- **수준**: 명사 22개가 A2(door, table, wall, floor, phone…)다. 자주 나오지만 B1 학습자에게는 배울 것이 적다. 묶음마다 낱말이 7~36건씩 걸리므로 **확보율은 문제가 아니고 무엇을 고르느냐가 문제다.** 1,000개로 늘릴 때는 빈도보다 "학습자 수준 +1"에 무게를 두기를 권한다.
+- **`'s`**: 아포스트로피가 든 토큰은 건너뛴다(떼지 않는다). 이름일 수 있는 문장 중간의 대문자 낱말과 하이픈으로 이어진 낱말도 건너뛴다.
+- **채우는 순서**(L1a): 자동 표현 → 자동 낱말, 최대 3장. 지금은 낱말이 모두 뜻 확인이라 자동 낱말은 0건이고, 낱말은 "뜻 확인 후보"에만 나온다. 문장당 한 장, 표현이 잡힌 범위 안의 낱말은 뺀다.
+
+## 16. 명사 목적어가 낀 분리 구동사: `np` 자리 (뜻 확인 전용)
+
+격리된 엔진에 넣고 시험했다(단위 시험 포함). 찌삐삐에게 넘기는 명세다.
+
+### 명세
+
+```json
+{"id":"en.set_down","revision":2,"display":"set down",
+ "senses":[{"id":"place","ko":"~을 내려놓다","levelHint":"B1"}],
+ "patterns":[
+  {"t":[{"oneOf":["set","sets","setting"]},{"slot":"obj"},"down"],"mask":[2],"sense":"place","auto":false},
+  {"t":[{"oneOf":["set","sets","setting"]},"down"],"mask":[1],"sense":"place","auto":false},
+  {"t":[{"oneOf":["set","sets","setting"]},{"slot":"np"},"down"],"mask":[2],"sense":"place","auto":false}
+ ]}
+```
+
+- `{"slot":"np"}` 는 **낱말 1~3개짜리 짧은 목적어**다. 다음 중 하나여야 한다.
+  1. 관사·지시어·소유격 + 낱말 1~2개: `the folder`, `your umbrella`, `the grocery bags`
+  2. 지시어 하나: `those`, `this`
+  3. 문장 중간의 대문자로 시작하는 이름 하나: `Tom`
+- **규칙** (어기면 형식 검사에서 걸린다)
+  - `auto:false` 필수. 자동 후보가 될 수 없다.
+  - 패턴의 처음이나 끝에 둘 수 없고, 한 패턴에 하나만 쓴다.
+  - `mask` 에 np 자리를 넣을 수 없다(목적어는 빈칸이 아니다).
+- 번호는 지금처럼 **패턴 자리 기준**이다. np 가 낱말 세 개를 차지해도 한 자리로 센다. 위 예에서 down 은 2번이다.
+- 강조 범위는 목적어를 포함한 전체(`set the folder down`), 첫 빈칸은 `mask`(down)다.
+- 목적어 안에 패턴의 다음 낱말이 들어 있으면 잇지 않는다(`set the down pillow…`).
+- **잡지 않는 것**(설계상): 관사 없는 보통 명사 하나(`set off down the road` 를 막으려는 것), 낱말 4개 이상, 전치사구가 낀 목적어(`set the cup of tea down`), 쉼표를 넘는 것.
+
+### 시험 삼아 넣어 본 결과
+
+확장 60개의 pick up · set down · put off · turn down 네 표현에만 np 패턴을 덧붙여 쟀다.
+
+| | 뜻 확인 후보 | 새로 잡힌 것 | 틀린 것 |
+|---|---|---|---|
+| 개발용 50묶음 | 43 → 47 | set your umbrella down, set the grocery bags down, picking those up, set the whetstone down | 0 |
+| 새 독립 자료 30묶음 | 19 → 23 | set the folder / tray / chair / cable down | 0 |
+
+13절에서 놓쳤다고 적은 7건이 모두 잡혔고(독립 자료에서 하나 더), 위치 오류는 0건이다. 잘못 잡은 것도 이 자료에서는 없었다. 표본이 작다(8건).

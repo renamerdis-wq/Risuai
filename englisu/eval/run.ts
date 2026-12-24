@@ -6,7 +6,7 @@
 import { CONFIG } from '../src/core/config';
 import { lemma } from '../src/core/cards';
 import { extractAnswer, pickCandidates, type ExtractedAnswer } from '../src/core/extract';
-import { lintLexicon, buildIndex, matchSentence, scanAll, scanPicked, validMatch, validateLexicon, type LexEntry, type LexMatch, type ScanResult } from '../src/core/lexicon';
+import { buildWordIndex, matchWords, validateWords, type WordEntry, lintLexicon, buildIndex, matchSentence, scanAll, scanPicked, validMatch, validateLexicon, type LexEntry, type LexMatch, type ScanResult } from '../src/core/lexicon';
 import { tokenize } from '../src/core/text';
 
 export interface Bundle {
@@ -277,3 +277,36 @@ export function withOverlay(lexicon: LexEntry[], overlay: Record<string, { notNe
 }
 
 export const lint = (lexicon: LexEntry[]) => [...validateLexicon(lexicon), ...lintLexicon(lexicon)];
+
+/** 낱말 사전 조사: 묶음마다 걸리는 수, 표현과 겹쳐 빠지는 수, 검수용 표본 */
+export function surveyWords(bundles: Bundle[], lexicon: LexEntry[], words: WordEntry[], sampleEvery = 1) {
+  const ix = buildIndex(lexicon);
+  const wx = buildWordIndex(words);
+  const perBundle: number[] = [];
+  const perEntry: Record<string, number> = {};
+  const all: { key: string; bundle: string; lemma: string; ko: string; answer: string; ctx: string }[] = [];
+  let sentences = 0;
+  let inExpr = 0;
+  let badPos = 0;
+  for (const b of bundles) {
+    let n = 0;
+    const seen = new Set<string>();
+    for (const a of answersOf(b)) {
+      for (const en of a.enSentences) {
+        if (seen.has(en)) continue;
+        seen.add(en);
+        sentences++;
+        const taken = matchSentence(en, ix).map((m) => m.ctx);
+        inExpr += matchWords(en, wx).length - matchWords(en, wx, taken).length;
+        for (const m of matchWords(en, wx, taken)) {
+          if (en.slice(m.start, m.end) !== m.answer) badPos++;
+          n++;
+          perEntry[m.exprId] = (perEntry[m.exprId] || 0) + 1;
+          all.push({ key: `${b.id}|${m.exprId}#${m.senseId}|${m.start}|${en.slice(0, 40)}`, bundle: b.id, lemma: m.lemma, ko: m.ko, answer: m.answer, ctx: en.slice(Math.max(0, m.start - 38), m.end + 38) });
+        }
+      }
+    }
+    perBundle.push(n);
+  }
+  return { errors: validateWords(words), shared: wx.shared, sentences, matches: all.length, inExpr, badPos, perBundle: { min: Math.min(...perBundle), median: quant(perBundle, 0.5), max: Math.max(...perBundle), zero: perBundle.filter((x) => !x).length }, perEntry, sample: all.filter((_, i) => i % sampleEvery === 0) };
+}

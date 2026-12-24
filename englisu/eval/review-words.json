@@ -1,0 +1,263 @@
+{
+ "_": "낱말 사전 표본 검수(새 독립 자료에서 열 번째마다 하나). 검수자: 클로쨩. ok = 사전의 대표 뜻과 품사가 문맥에 맞는다.",
+ "n01|w.laugh#main|4|You laughed, and she grinned, clearly pl": {
+  "ok": true,
+  "lemma": "laugh",
+  "note": ""
+ },
+ "n02|w.follow#main|17|The silence that followed was not uncomf": {
+  "ok": false,
+  "lemma": "follow",
+  "note": "뒤따르다(이어지다)"
+ },
+ "n02|w.knee#main|40|He turned the mug a quarter turn on his ": {
+  "ok": true,
+  "lemma": "knee",
+  "note": ""
+ },
+ "n03|w.simply#main|27|It did not fade gently; it simply ended,": {
+  "ok": true,
+  "lemma": "simply",
+  "note": ""
+ },
+ "n03|w.rise#main|29|Halfway across, a low rumble rose from t": {
+  "ok": true,
+  "lemma": "rise",
+  "note": ""
+ },
+ "n03|w.finger#main|138|\"Either there's a hot spring under us, w": {
+  "ok": true,
+  "lemma": "finger",
+  "note": ""
+ },
+ "n04|w.drop#main|29|Then the old man's shoulders dropped, an": {
+  "ok": false,
+  "lemma": "drop",
+  "note": "어깨가 처지다(자동사)"
+ },
+ "n04|w.finger#main|127|\"Monday. It is now Thursday, and there h": {
+  "ok": true,
+  "lemma": "finger",
+  "note": ""
+ },
+ "n05|w.press#main|6|Jonah pressed a hand to his chest as if ": {
+  "ok": true,
+  "lemma": "press",
+  "note": ""
+ },
+ "n05|w.window#main|76|Jonah stood on a chair, flapping a dish ": {
+  "ok": true,
+  "lemma": "window",
+  "note": ""
+ },
+ "n06|w.reach#main|47|She counted hatches under her breath unt": {
+  "ok": false,
+  "lemma": "reach",
+  "note": "~에 이르다"
+ },
+ "n06|w.turn#main|41|She pulled up a diagram on her slate and": {
+  "ok": true,
+  "lemma": "turn",
+  "note": ""
+ },
+ "n07|w.small#main|69|\"I know.\" He patted her back, awkwardly,": {
+  "ok": true,
+  "lemma": "small",
+  "note": ""
+ },
+ "n07|w.table#main|68|\"You've already signed it.\" Dana set the": {
+  "ok": true,
+  "lemma": "table",
+  "note": ""
+ },
+ "n08|w.instead#main|113|\"Nobody wants your yogurt, Gareth. It's ": {
+  "ok": true,
+  "lemma": "instead",
+  "note": ""
+ },
+ "n09|w.pull#main|27|Ines grabs your sleeve and pulls you awa": {
+  "ok": true,
+  "lemma": "pull",
+  "note": ""
+ },
+ "n09|w.move#main|67|It goes on for a long time, slow and pat": {
+  "ok": true,
+  "lemma": "move",
+  "note": ""
+ },
+ "n09|w.door#main|15|\"I locked that door myself,\" she says.": {
+  "ok": true,
+  "lemma": "door",
+  "note": ""
+ },
+ "n10|w.leave#main|39|You got the tart out with four seconds l": {
+  "ok": false,
+  "lemma": "leave",
+  "note": "남은(leave 의 다른 뜻)"
+ },
+ "n10|w.smile#main|8|She was smiling, though, and it was not ": {
+  "ok": true,
+  "lemma": "smile",
+  "note": ""
+ },
+ "n11|w.notice#main|4|She notices you staring at the machine t": {
+  "ok": true,
+  "lemma": "notice",
+  "note": ""
+ },
+ "n12|w.lift#main|12|“If you had lifted the violin out, you w": {
+  "ok": true,
+  "lemma": "lift",
+  "note": ""
+ },
+ "n12|w.empty#main|36|Back at the table, Mbeki opened the empt": {
+  "ok": true,
+  "lemma": "empty",
+  "note": ""
+ },
+ "n12|w.smile#main|241|“The platform at Brennau was thick with ": {
+  "ok": true,
+  "lemma": "smile",
+  "note": ""
+ },
+ "n13|w.smile#main|212|\"You'll sleep in the stable loft from no": {
+  "ok": true,
+  "lemma": "smile",
+  "note": ""
+ },
+ "n13|w.again#main|54|The hatchling had wedged itself under th": {
+  "ok": true,
+  "lemma": "again",
+  "note": ""
+ },
+ "n14|w.simply#main|107|Over their heads you saw Brannigan stand": {
+  "ok": true,
+  "lemma": "simply",
+  "note": ""
+ },
+ "n15|w.small#main|38|\"That is the whole secret. You do the sm": {
+  "ok": true,
+  "lemma": "small",
+  "note": ""
+ },
+ "n15|w.small#main|13|\"The seed is small. It gets tired if it ": {
+  "ok": true,
+  "lemma": "small",
+  "note": ""
+ },
+ "n16|w.move#main|24|\"So I will sit here and move the food ar": {
+  "ok": true,
+  "lemma": "move",
+  "note": ""
+ },
+ "n16|w.table#main|28|The android sat at the long table instea": {
+  "ok": true,
+  "lemma": "table",
+  "note": ""
+ },
+ "n17|w.step#main|4|She stepped closer, until her shoulder r": {
+  "ok": true,
+  "lemma": "step",
+  "note": ""
+ },
+ "n17|w.hold#main|40|\"You probably don't want to walk around ": {
+  "ok": true,
+  "lemma": "hold",
+  "note": ""
+ },
+ "n17|w.breathe#main|172|The festival lanterns had already been s": {
+  "ok": true,
+  "lemma": "breathe",
+  "note": ""
+ },
+ "n18|w.fold#main|33|Marcus stopped with a chair half folded.": {
+  "ok": true,
+  "lemma": "fold",
+  "note": ""
+ },
+ "n18|w.chair#main|59|\"You weren't here.\" Marcus said it flatl": {
+  "ok": true,
+  "lemma": "chair",
+  "note": ""
+ },
+ "n19|w.turn#main|72|The science club's trophy had been missi": {
+  "ok": false,
+  "lemma": "turn",
+  "note": "~으로 바꾸다"
+ },
+ "n20|w.step#main|268|wipes forehead with sleeve \"Right. New i": {
+  "ok": false,
+  "lemma": "step",
+  "note": "계단(명사)"
+ },
+ "n21|w.small#main|21|The moneylender is a small man with ink ": {
+  "ok": true,
+  "lemma": "small",
+  "note": ""
+ },
+ "n22|w.door#main|5|“The door is not open now, Tobias.”": {
+  "ok": true,
+  "lemma": "door",
+  "note": ""
+ },
+ "n22|w.moment#main|130|So when she pointed at the bench beside ": {
+  "ok": true,
+  "lemma": "moment",
+  "note": ""
+ },
+ "n23|w.wall#main|24|It came from inside the wall behind your": {
+  "ok": true,
+  "lemma": "wall",
+  "note": ""
+ },
+ "n24|w.pause#main|17|There was a long pause.": {
+  "ok": false,
+  "lemma": "pause",
+  "note": "멈춤(명사)"
+ },
+ "n25|w.instead#main|117|Much later, when the hall had been warme": {
+  "ok": true,
+  "lemma": "instead",
+  "note": ""
+ },
+ "n25|w.touch#main|86|Solheim lifted her own hand, hesitated, ": {
+  "ok": true,
+  "lemma": "touch",
+  "note": ""
+ },
+ "n25|w.turn#main|4|She turned to you with an expression you": {
+  "ok": true,
+  "lemma": "turn",
+  "note": ""
+ },
+ "n26|w.close#main|29|Dev opened it with something close to re": {
+  "ok": true,
+  "lemma": "close",
+  "note": ""
+ },
+ "n27|w.wall#main|61|He stepped closer and held the torch alm": {
+  "ok": true,
+  "lemma": "wall",
+  "note": ""
+ },
+ "n28|w.hold#main|119|\"Then we'll make a bad one. A really ter": {
+  "ok": false,
+  "lemma": "hold",
+  "note": "hold out = 내밀다(구동사)"
+ },
+ "n29|w.pull#main|76|“Walk the fields at dawn, when the groun": {
+  "ok": true,
+  "lemma": "pull",
+  "note": ""
+ },
+ "n29|w.floor#main|85|“Sit by the fire. Your boots are soaked ": {
+  "ok": true,
+  "lemma": "floor",
+  "note": ""
+ },
+ "n30|w.leave#main|105|He put the cup down on somebody's abando": {
+  "ok": true,
+  "lemma": "leave",
+  "note": ""
+ }
+}

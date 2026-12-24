@@ -1,0 +1,1652 @@
+[
+  {
+    "id": "w.hold",
+    "revision": 1,
+    "lemma": "hold",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "hold",
+      "holds",
+      "held",
+      "holding"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "잡다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.leave",
+    "revision": 1,
+    "lemma": "leave",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "leave",
+      "leaves",
+      "left",
+      "leaving"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "떠나다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.move",
+    "revision": 1,
+    "lemma": "move",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "move",
+      "moves",
+      "moved",
+      "moving"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "움직이다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.turn",
+    "revision": 1,
+    "lemma": "turn",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "turn",
+      "turns",
+      "turned",
+      "turning"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "돌리다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.reach",
+    "revision": 1,
+    "lemma": "reach",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "reach",
+      "reaches",
+      "reached",
+      "reaching"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "손을 뻗다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.sound",
+    "revision": 1,
+    "lemma": "sound",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "sound",
+      "sounds",
+      "sounded",
+      "sounding"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~처럼 들리다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.pull",
+    "revision": 1,
+    "lemma": "pull",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "pull",
+      "pulls",
+      "pulled",
+      "pulling"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "당기다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.catch",
+    "revision": 1,
+    "lemma": "catch",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "catch",
+      "catches",
+      "caught",
+      "catching"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "붙잡다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.press",
+    "revision": 1,
+    "lemma": "press",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "press",
+      "presses",
+      "pressed",
+      "pressing"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "누르다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.drop",
+    "revision": 1,
+    "lemma": "drop",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "drop",
+      "drops",
+      "dropped",
+      "dropping"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "떨어뜨리다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.shift",
+    "revision": 1,
+    "lemma": "shift",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "shift",
+      "shifts",
+      "shifted",
+      "shifting"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "자세를 바꾸다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.step",
+    "revision": 1,
+    "lemma": "step",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "step",
+      "steps",
+      "stepped",
+      "stepping"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "발을 내딛다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.fold",
+    "revision": 1,
+    "lemma": "fold",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "fold",
+      "folds",
+      "folded",
+      "folding"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "접다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.lift",
+    "revision": 1,
+    "lemma": "lift",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "lift",
+      "lifts",
+      "lifted",
+      "lifting"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "들어 올리다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.touch",
+    "revision": 1,
+    "lemma": "touch",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "touch",
+      "touches",
+      "touched",
+      "touching"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "만지다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.settle",
+    "revision": 1,
+    "lemma": "settle",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "settle",
+      "settles",
+      "settled",
+      "settling"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "자리를 잡다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.lower",
+    "revision": 1,
+    "lemma": "lower",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "lower",
+      "lowers",
+      "lowered",
+      "lowering"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "낮추다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.laugh",
+    "revision": 1,
+    "lemma": "laugh",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "laugh",
+      "laughs",
+      "laughed",
+      "laughing"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "웃다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.return",
+    "revision": 1,
+    "lemma": "return",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "return",
+      "returns",
+      "returned",
+      "returning"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "돌아오다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.lean",
+    "revision": 1,
+    "lemma": "lean",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "lean",
+      "leans",
+      "leaned",
+      "leant",
+      "leaning"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "기대다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.pause",
+    "revision": 1,
+    "lemma": "pause",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "pause",
+      "pauses",
+      "paused",
+      "pausing"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "잠시 멈추다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.grip",
+    "revision": 1,
+    "lemma": "grip",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "grip",
+      "grips",
+      "gripped",
+      "gripping"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "꽉 잡다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.wear",
+    "revision": 1,
+    "lemma": "wear",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "wear",
+      "wears",
+      "wore",
+      "worn",
+      "wearing"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "입고 있다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.offer",
+    "revision": 1,
+    "lemma": "offer",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "offer",
+      "offers",
+      "offered",
+      "offering"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "건네다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.notice",
+    "revision": 1,
+    "lemma": "notice",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "notice",
+      "notices",
+      "noticed",
+      "noticing"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "알아차리다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.hang",
+    "revision": 1,
+    "lemma": "hang",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "hang",
+      "hangs",
+      "hung",
+      "hanging"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "걸려 있다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.glance",
+    "revision": 1,
+    "lemma": "glance",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "glance",
+      "glances",
+      "glanced",
+      "glancing"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "흘끗 보다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.breathe",
+    "revision": 1,
+    "lemma": "breathe",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "breathe",
+      "breathes",
+      "breathed",
+      "breathing"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "숨을 쉬다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.smile",
+    "revision": 1,
+    "lemma": "smile",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "smile",
+      "smiles",
+      "smiled",
+      "smiling"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "미소 짓다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.follow",
+    "revision": 1,
+    "lemma": "follow",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "follow",
+      "follows",
+      "followed",
+      "following"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "따라가다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.rise",
+    "revision": 1,
+    "lemma": "rise",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "rise",
+      "rises",
+      "rose",
+      "risen",
+      "rising"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "올라가다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.tap",
+    "revision": 1,
+    "lemma": "tap",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "tap",
+      "taps",
+      "tapped",
+      "tapping"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "톡 두드리다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.bend",
+    "revision": 1,
+    "lemma": "bend",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "bend",
+      "bends",
+      "bent",
+      "bending"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "구부리다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.remain",
+    "revision": 1,
+    "lemma": "remain",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "remain",
+      "remains",
+      "remained",
+      "remaining"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "남아 있다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.swallow",
+    "revision": 1,
+    "lemma": "swallow",
+    "pos": "verb",
+    "level": "B1",
+    "forms": [
+      "swallow",
+      "swallows",
+      "swallowed",
+      "swallowing"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "삼키다"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.finger",
+    "revision": 1,
+    "lemma": "finger",
+    "pos": "noun",
+    "level": "A2",
+    "forms": [
+      "finger",
+      "fingers"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "손가락"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.door",
+    "revision": 1,
+    "lemma": "door",
+    "pos": "noun",
+    "level": "A2",
+    "forms": [
+      "door",
+      "doors"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "문"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.light",
+    "revision": 1,
+    "lemma": "light",
+    "pos": "noun",
+    "level": "A2",
+    "forms": [
+      "light",
+      "lights"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "빛"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.voice",
+    "revision": 1,
+    "lemma": "voice",
+    "pos": "noun",
+    "level": "A2",
+    "forms": [
+      "voice",
+      "voices"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "목소리"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.shoulder",
+    "revision": 1,
+    "lemma": "shoulder",
+    "pos": "noun",
+    "level": "A2",
+    "forms": [
+      "shoulder",
+      "shoulders"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "어깨"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.weight",
+    "revision": 1,
+    "lemma": "weight",
+    "pos": "noun",
+    "level": "A2",
+    "forms": [
+      "weight",
+      "weights"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "무게"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.table",
+    "revision": 1,
+    "lemma": "table",
+    "pos": "noun",
+    "level": "A2",
+    "forms": [
+      "table",
+      "tables"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "탁자"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.phone",
+    "revision": 1,
+    "lemma": "phone",
+    "pos": "noun",
+    "level": "A2",
+    "forms": [
+      "phone",
+      "phones"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "전화기"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.edge",
+    "revision": 1,
+    "lemma": "edge",
+    "pos": "noun",
+    "level": "A2",
+    "forms": [
+      "edge",
+      "edges"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "가장자리"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.minute",
+    "revision": 1,
+    "lemma": "minute",
+    "pos": "noun",
+    "level": "A2",
+    "forms": [
+      "minute",
+      "minutes"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "분"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.wall",
+    "revision": 1,
+    "lemma": "wall",
+    "pos": "noun",
+    "level": "A2",
+    "forms": [
+      "wall",
+      "walls"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "벽"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.window",
+    "revision": 1,
+    "lemma": "window",
+    "pos": "noun",
+    "level": "A2",
+    "forms": [
+      "window",
+      "windows"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "창문"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.floor",
+    "revision": 1,
+    "lemma": "floor",
+    "pos": "noun",
+    "level": "A2",
+    "forms": [
+      "floor",
+      "floors"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "바닥"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.palm",
+    "revision": 1,
+    "lemma": "palm",
+    "pos": "noun",
+    "level": "A2",
+    "forms": [
+      "palm",
+      "palms"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "손바닥"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.thumb",
+    "revision": 1,
+    "lemma": "thumb",
+    "pos": "noun",
+    "level": "A2",
+    "forms": [
+      "thumb",
+      "thumbs"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "엄지손가락"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.moment",
+    "revision": 1,
+    "lemma": "moment",
+    "pos": "noun",
+    "level": "A2",
+    "forms": [
+      "moment",
+      "moments"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "순간"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.corner",
+    "revision": 1,
+    "lemma": "corner",
+    "pos": "noun",
+    "level": "A2",
+    "forms": [
+      "corner",
+      "corners"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "모퉁이"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.silence",
+    "revision": 1,
+    "lemma": "silence",
+    "pos": "noun",
+    "level": "A2",
+    "forms": [
+      "silence",
+      "silences"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "침묵"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.knee",
+    "revision": 1,
+    "lemma": "knee",
+    "pos": "noun",
+    "level": "A2",
+    "forms": [
+      "knee",
+      "knees"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "무릎"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.kitchen",
+    "revision": 1,
+    "lemma": "kitchen",
+    "pos": "noun",
+    "level": "A2",
+    "forms": [
+      "kitchen",
+      "kitchens"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "부엌"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.chair",
+    "revision": 1,
+    "lemma": "chair",
+    "pos": "noun",
+    "level": "A2",
+    "forms": [
+      "chair",
+      "chairs"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "의자"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.pocket",
+    "revision": 1,
+    "lemma": "pocket",
+    "pos": "noun",
+    "level": "A2",
+    "forms": [
+      "pocket",
+      "pockets"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "주머니"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.already",
+    "revision": 1,
+    "lemma": "already",
+    "pos": "adv",
+    "level": "B1",
+    "forms": [
+      "already"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "이미"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.again",
+    "revision": 1,
+    "lemma": "again",
+    "pos": "adv",
+    "level": "B1",
+    "forms": [
+      "again"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "다시"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.exactly",
+    "revision": 1,
+    "lemma": "exactly",
+    "pos": "adv",
+    "level": "B1",
+    "forms": [
+      "exactly"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "정확히"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.instead",
+    "revision": 1,
+    "lemma": "instead",
+    "pos": "adv",
+    "level": "B1",
+    "forms": [
+      "instead"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "그 대신"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.almost",
+    "revision": 1,
+    "lemma": "almost",
+    "pos": "adv",
+    "level": "B1",
+    "forms": [
+      "almost"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "거의"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.slightly",
+    "revision": 1,
+    "lemma": "slightly",
+    "pos": "adv",
+    "level": "B1",
+    "forms": [
+      "slightly"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "약간"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.slowly",
+    "revision": 1,
+    "lemma": "slowly",
+    "pos": "adv",
+    "level": "B1",
+    "forms": [
+      "slowly"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "천천히"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.together",
+    "revision": 1,
+    "lemma": "together",
+    "pos": "adv",
+    "level": "B1",
+    "forms": [
+      "together"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "함께"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.probably",
+    "revision": 1,
+    "lemma": "probably",
+    "pos": "adv",
+    "level": "B1",
+    "forms": [
+      "probably"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "아마"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.actually",
+    "revision": 1,
+    "lemma": "actually",
+    "pos": "adv",
+    "level": "B1",
+    "forms": [
+      "actually"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "실제로"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.finally",
+    "revision": 1,
+    "lemma": "finally",
+    "pos": "adv",
+    "level": "B1",
+    "forms": [
+      "finally"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "마침내"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.simply",
+    "revision": 1,
+    "lemma": "simply",
+    "pos": "adv",
+    "level": "B1",
+    "forms": [
+      "simply"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "그저"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.barely",
+    "revision": 1,
+    "lemma": "barely",
+    "pos": "adv",
+    "level": "B1",
+    "forms": [
+      "barely"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "간신히"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.carefully",
+    "revision": 1,
+    "lemma": "carefully",
+    "pos": "adv",
+    "level": "B1",
+    "forms": [
+      "carefully"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "조심스럽게"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.immediately",
+    "revision": 1,
+    "lemma": "immediately",
+    "pos": "adv",
+    "level": "B1",
+    "forms": [
+      "immediately"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "즉시"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.small",
+    "revision": 1,
+    "lemma": "small",
+    "pos": "adj",
+    "level": "B1",
+    "forms": [
+      "small"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "작은"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.cold",
+    "revision": 1,
+    "lemma": "cold",
+    "pos": "adj",
+    "level": "B1",
+    "forms": [
+      "cold"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "차가운"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.dark",
+    "revision": 1,
+    "lemma": "dark",
+    "pos": "adj",
+    "level": "B1",
+    "forms": [
+      "dark"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "어두운"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.warm",
+    "revision": 1,
+    "lemma": "warm",
+    "pos": "adj",
+    "level": "B1",
+    "forms": [
+      "warm"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "따뜻한"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.quiet",
+    "revision": 1,
+    "lemma": "quiet",
+    "pos": "adj",
+    "level": "B1",
+    "forms": [
+      "quiet"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "조용한"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.different",
+    "revision": 1,
+    "lemma": "different",
+    "pos": "adj",
+    "level": "B1",
+    "forms": [
+      "different"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "다른"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.empty",
+    "revision": 1,
+    "lemma": "empty",
+    "pos": "adj",
+    "level": "B1",
+    "forms": [
+      "empty"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "텅 빈"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.close",
+    "revision": 1,
+    "lemma": "close",
+    "pos": "adj",
+    "level": "B1",
+    "forms": [
+      "close"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "가까운"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  }
+]

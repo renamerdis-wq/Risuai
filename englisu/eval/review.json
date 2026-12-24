@@ -371,5 +371,617 @@
   "kind": "confirm",
   "note": "보여 주는 뜻이 문맥에 맞음",
   "set": "새 독립 자료"
+ },
+ "b01|en.sit_down#main|67|\"A job application?\" Mina pulled out the": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b01|en.glance_at#main|4|She glanced at the corner table, where y": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b01|en.stare_at#main|13|\"You've been staring at that screen for ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b01|en.for_a_second#main|13|She lingered for a second, twisting the ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b02|en.for_a_moment#main|0|For a moment he lets himself imagine tha": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b04|en.stare_at#main|5|Pell stared at her.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b06|en.sit_down#main|74|\"I get it from both of you.\" Daniel set ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b06|en.sit_down#main|30|Daniel pulled out a chair and sat down h": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b07|en.stare_at#main|6|Benny stared at the smoking remains of w": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b07|en.for_a_moment#main|13|He lay there for a moment and considered": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b08|en.hold_one_breath#main|4|You hold your breath and listen.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b09|en.stare_at#main|5|Riya stared at her shoelaces.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b10|en.shake_one_head#main|6|Priya shook her head, grinning, and push": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b11|en.look_down_at#main|28|\"You walked? In this?\" Sora looks down a": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b12|en.sit_down#main|102|She checked the window, the chimney, and": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b13|en.raise_one_eyebrows#main|5|Theo raised his eyebrows.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b15|en.shake_one_head#main|29|He let out a long breath and shook his h": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b15|en.glance_at#main|3|He glanced at the red light of the camer": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b15|en.rub_one_eyes#main|3|He rubbed his eyes with the heels of his": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b17|en.stare_at#main|5|They stared at each other.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b17|en.for_a_second#main|0|For a second they both looked at the env": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b19|en.sit_down#main|25|\"So I've been told.\" She sat down beside": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b22|en.lower_one_voice#main|8|She had lowered her voice, and her hands": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b22|en.walk_away#main|152|\"I used to keep the books for them. I th": {
+  "ok": false,
+  "kind": "auto",
+  "note": "in too deep to walk away = 손을 떼다(비유). 보여 주는 뜻(걸어서 자리를 뜨다)과 다르다",
+  "lexicon": "확장 60"
+ },
+ "b22|en.look_down_at#main|4|Sam looked down at the photograph again.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b23|en.for_a_moment#main|58|Marco caught her by the elbows before sh": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b24|en.for_a_second#main|0|For a second nobody speaks.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b24|en.look_down_at#main|4|She looks down at her feet.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b25|en.in_silence#main|29|“Because words kept too long in silence ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b27|en.sit_down#main|6|Grace sat down on the front step of her ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b28|en.sit_down#main|1|\"Sit down, Tariq,\" said his mother.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b29|en.for_a_moment#main|27|Callum straightens up, and for a moment ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b29|en.glance_at#main|143|\"And I kept having this stupid dream abo": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b30|en.for_a_moment#main|20|She did not believe for a moment that Ba": {
+  "ok": false,
+  "kind": "auto",
+  "note": "not … for a moment = 한순간도. 보여 주는 뜻(잠시)과 다르다",
+  "lexicon": "확장 60"
+ },
+ "b32|en.shake_one_head#main|4|She shook her head.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b33|en.stare_at#main|7|He was staring at her as if she had pull": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b34|en.out_of_the_corner_of_one_eye#main|16|She studied him out of the corner of her": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b34|en.sit_down#main|91|Instead he set his violin case on the fl": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b36|en.for_a_second#main|16|He looks at her for a second and then cr": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b37|en.close_one_eyes#main|5|Bryn closed his eyes for a second in rel": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b37|en.for_a_second#main|21|Bryn closed his eyes for a second in rel": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b38|en.for_a_moment#main|0|For a moment she thought she had left it": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b38|en.stare_at#main|51|Beatriz stood with her hands flat on the": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b39|en.stare_at#main|7|Tobias stared at the bean until his eyes": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b39|en.hold_one_breath#main|3|He held his breath.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b40|en.sit_down#main|64|He bent over with his hands on his thigh": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b41|en.sit_down#main|31|Walt laughed so hard he had to sit down ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b42|en.look_down_at#main|9|\"Ah.\" He looked down at his shoes, then ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b42|en.tilt_one_head#main|8|Gabriel tilted his head at it.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b44|en.lean_back#main|6|Dalia leaned back.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b47|en.close_one_eyes#main|3|He closes his eyes.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b47|en.sit_down#main|69|She sets her tablet aside, which is cert": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b49|en.at_the_same_time#main|61|\"They cut the whole night shift. I've be": {
+  "ok": false,
+  "kind": "auto",
+  "note": "at the same time every day = 같은 시각에. 보여 주는 뜻(동시에)과 다르다",
+  "lexicon": "확장 60"
+ },
+ "b50|en.stare_at#main|5|Yuki stared at him.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b50|en.for_a_moment#main|48|She swatted him on the arm, and he laugh": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "b02|en.turn_around#main|56|“I didn’t expect you to come,” he says a": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "확장 60"
+ },
+ "b09|en.stand_up#main|83|\"So miss a fifth. I didn't put you on th": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "확장 60"
+ },
+ "b12|en.stand_up#main|51|\"It isn't that I don't appreciate it. Bu": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "stand up for = 편들다. 보여 주는 뜻(일어서다)과 다르다",
+  "lexicon": "확장 60"
+ },
+ "b14|en.turn_around#main|39|She was halfway to the door before she t": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "확장 60"
+ },
+ "b15|en.stand_up#main|195|\"The test asks me to choose which of two": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "털이 곤두서다. 보여 주는 뜻(일어서다)과 다르다",
+  "lexicon": "확장 60"
+ },
+ "b17|en.stand_up#main|29|She tore it open and read it standing up": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "확장 60"
+ },
+ "b24|en.stand_up#main|116|Chris is standing on the porch with a ma": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "확장 60"
+ },
+ "b25|en.turn_around#main|132|“What is written here will not comfort y": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "확장 60"
+ },
+ "b25|en.take_a_step_back#main|70|The Archivist rose at last, unfolding to": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "확장 60"
+ },
+ "b28|en.reach_out#main|4|She reached out and touched the dark scr": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "확장 60"
+ },
+ "b28|en.stand_up#main|35|\"Because you've never had to!\" She stood": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "확장 60"
+ },
+ "b32|en.pull_away#main|58|Brannoch reached over, slowly, giving he": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "확장 60"
+ },
+ "b34|en.turn_around#main|11|She didn't turn around.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "확장 60"
+ },
+ "b37|en.stand_up#main|5|Bryn stood up slowly, and that was when ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "확장 60"
+ },
+ "b40|en.pull_away#main|17|The green jersey pulled away and vanishe": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "경주에서 앞서 나가다. 보여 주는 뜻(몸을 떼다)과 다르다",
+  "lexicon": "확장 60"
+ },
+ "b49|en.stand_up#main|16|Neither of them stood up.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "확장 60"
+ },
+ "n01|en.for_a_second#main|86|Mina flipped the sign on the door to CLO": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n02|en.sit_down#main|7|Teodor sat down on the step stool across": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n02|en.for_a_moment#main|39|He disappeared behind the counter, and f": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n04|en.glance_at#main|6|Finch glanced at you, and there was the ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n04|en.sit_down#main|29|Inspector Orla Finch did not sit down.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n04|en.tilt_one_head#main|42|She stopped in front of the fireplace an": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n05|en.for_a_second#main|22|He thought about that for a second, chew": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n05|en.stare_at#main|55|Once the alarm finally gave up, Jonah cl": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n08|en.sit_down#main|15|\"You're taller sitting down, which is a ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n11|en.stare_at#main|16|She notices you staring at the machine t": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n12|en.for_a_moment#main|99|“The platform at Brennau was thick with ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n13|en.sit_down#main|1|\"Sit down. Turn your back to it. Be extr": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n14|en.look_up_at#main|68|\"They know the play. They've known it si": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n15|en.sit_down#main|4|You sat down next to her.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n17|en.for_a_moment#main|111|The festival lanterns had already been s": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n18|en.sit_down#main|3|He sat down heavily on the chair he had ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n18|en.stare_at#main|58|He sat down heavily on the chair he had ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n22|en.close_one_eyes#main|4|She closed her eyes for a moment, as tho": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n22|en.for_a_moment#main|20|She closed her eyes for a moment, as tho": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n22|en.look_down_at#main|3|He looked down at his hands, scarred acr": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n22|en.sit_down#main|103|Captain Halloran had guarded the Lady Ys": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n25|en.lean_forward#main|16|But the visitor leaned forward.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n25|en.for_a_second#main|111|Each breath left a brief shimmer in the ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n26|en.without_a_word#main|27|Sunmi slid her binder over without a wor": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n27|en.for_a_moment#main|34|Quist switched off the torch, and for a ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n28|en.shake_one_head#main|4|You shook your head.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n28|en.sit_down#main|113|\"Nobody knew. I only found out on Wednes": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "lexicon": "확장 60"
+ },
+ "n02|en.reach_out#main|7|Teodor reached out, slowly enough that y": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "확장 60"
+ },
+ "n07|en.turn_around#main|34|He shut off the water but did not turn a": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "확장 60"
+ },
+ "n13|en.turn_around#main|7|\"Don't turn around yet,\" Yevra warned, t": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "확장 60"
+ },
+ "n17|en.reach_out#main|9|Then you reached out and straightened th": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "확장 60"
  }
 }

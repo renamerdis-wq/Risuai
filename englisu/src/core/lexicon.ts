@@ -17,7 +17,7 @@ import { normalizeAnswer, tokenize, wordCount } from './text';
 import type { Card, Cefr, Sentence } from './types';
 import { LEVELS } from './types';
 
-export type LexToken = string | { oneOf: string[] } | { slot: 'poss' | 'obj' };
+export type LexToken = string | { oneOf: string[] } | { slot: 'poss' | 'obj' | 'np' };
 export interface LexPattern {
   t: LexToken[];
   mask: number[];
@@ -51,6 +51,13 @@ export interface LexEntry {
   review?: string;
 }
 
+/**
+ * poss · obj 는 낱말 하나짜리 닫힌 목록이다.
+ * np 는 구동사 사이에 끼는 짧은 명사 목적어다(set the folder down). 낱말 1~3개이며 다음 중 하나여야 한다.
+ *   ① 관사·지시어·소유격 + 낱말 1~2개 (the folder, her paper boat)
+ *   ② 지시어 하나 (those)   ③ 문장 중간의 대문자로 시작하는 이름 하나 (Tom)
+ * np 가 든 패턴은 뜻 확인 전용이다(auto:false 필수). 패턴의 처음이나 끝에는 올 수 없고 한 패턴에 하나만 쓴다.
+ */
 export const SLOTS: Record<'poss' | 'obj', string[]> = {
   poss: ['my', 'your', 'his', 'her', 'its', 'our', 'their'],
   obj: ['me', 'you', 'him', 'her', 'it', 'us', 'them'],
@@ -86,8 +93,12 @@ export function validateLexicon(entries: LexEntry[]): string[] {
           if (!word.test(t)) at(`패턴 ${i}: 토큰 "${t}"`);
         } else if ('oneOf' in t) {
           if (!t.oneOf?.length || !t.oneOf.every((w) => word.test(w))) at(`패턴 ${i}: oneOf`);
-        } else if (!SLOTS[t.slot]) at(`패턴 ${i}: slot`);
+        } else if (t.slot !== 'np' && !SLOTS[t.slot]) at(`패턴 ${i}: slot`);
       }
+      const nps = (p.t || []).map((t, k) => (typeof t === 'object' && 'slot' in t && t.slot === 'np' ? k : -1)).filter((k) => k >= 0);
+      if (nps.length > 1 || nps[0] === 0 || nps[0] === n - 1) at(`패턴 ${i}: np 는 패턴 가운데에 하나만 둘 수 있다`);
+      if (nps.length && p.auto !== false) at(`패턴 ${i}: np 가 든 패턴은 auto:false 여야 한다`);
+      if (nps.length && (p.mask || []).includes(nps[0])) at(`패턴 ${i}: np 자리는 빈칸으로 가릴 수 없다`);
       if (!senses.has(p.sense)) at(`패턴 ${i}: 없는 뜻 ${p.sense}`);
       const [a, b] = p.span || [0, n - 1];
       if (!(Number.isInteger(a) && Number.isInteger(b) && a >= 0 && b < n && a <= b)) at(`패턴 ${i}: span`);
@@ -126,6 +137,8 @@ interface Compiled {
   sets: Set<string>[];
   notNext?: Set<string>;
   confirmIfNext?: Set<string>;
+  /** np 자리의 번호(없으면 -1) */
+  np: number;
 }
 export interface LexIndex {
   byFirst: Map<string, Compiled[]>;
@@ -137,7 +150,8 @@ export interface LexIndex {
 export const CLASSES: Record<string, string[]> = { '@det': ['the', 'a', 'an', 'this', 'that', 'these', 'those'], '@poss': SLOTS.poss, '@obj': SLOTS.obj };
 const nextSet = (list?: string[]): Set<string> | undefined => (list?.length ? new Set(list.flatMap((w) => CLASSES[w] || [w])) : undefined);
 
-const options = (t: LexToken): string[] => (typeof t === 'string' ? [t] : 'oneOf' in t ? t.oneOf : SLOTS[t.slot]);
+const isNp = (t: LexToken) => typeof t === 'object' && 'slot' in t && t.slot === 'np';
+const options = (t: LexToken): string[] => (typeof t === 'string' ? [t] : 'oneOf' in t ? t.oneOf : t.slot === 'np' ? [] : SLOTS[t.slot]);
 
 /** 첫 토큰으로 찾는 색인을 만든다. 저장하지 않고 메모리에서 다시 만든다. */
 export function buildIndex(entries: LexEntry[]): LexIndex {
@@ -149,7 +163,7 @@ export function buildIndex(entries: LexEntry[]): LexIndex {
     if (bad.has(entry.id)) continue;
     count++;
     entry.patterns.forEach((pattern, index) => {
-      const c: Compiled = { entry, pattern, index, sets: pattern.t.map((t) => new Set(options(t))), notNext: nextSet(pattern.notNext), confirmIfNext: nextSet(pattern.confirmIfNext) };
+      const c: Compiled = { entry, pattern, index, sets: pattern.t.map((t) => new Set(options(t))), notNext: nextSet(pattern.notNext), confirmIfNext: nextSet(pattern.confirmIfNext), np: pattern.t.findIndex(isNp) };
       patterns++;
       for (const w of c.sets[0]) {
         const list = byFirst.get(w);
@@ -191,6 +205,47 @@ const HSPACE = /^[ \t\u00A0]+$/;
 const JOIN = /[-\u2010\u2011_0-9A-Za-z'\u2019]/;
 const norm = (w: string) => w.toLowerCase().replace(/\u2019/g, "'");
 
+const DET = new Set([...CLASSES['@det'], ...SLOTS.poss]);
+const DEMO = new Set(['this', 'that', 'these', 'those']);
+type Word = { text: string; start: number; end: number };
+
+/** i 번째 낱말에서 시작해 패턴을 맞춰 본다. 맞으면 자리별 낱말 범위를, 아니면 null 을 준다. */
+function align(en: string, words: Word[], i: number, c: Compiled): [number, number][] | null {
+  const n = c.sets.length;
+  const gap = (a: number, b: number) => HSPACE.test(en.slice(words[a].end, words[b].start));
+  const fixed = (from: number, k0: number, k1: number): [number, number][] | null => {
+    const out: [number, number][] = [];
+    for (let k = k0; k < k1; k++) {
+      const w = from + (k - k0);
+      if (w >= words.length || !c.sets[k].has(norm(words[w].text)) || (w > i && !gap(w - 1, w))) return null;
+      out.push([w, w]);
+    }
+    return out;
+  };
+  if (c.np < 0) return fixed(i, 0, n);
+  const head = fixed(i, 0, c.np);
+  if (!head) return null;
+  const from = i + c.np;
+  // 짧은 것부터: 낱말 1~3개
+  for (let len = 1; len <= 3; len++) {
+    const to = from + len - 1;
+    if (to + (n - c.np - 1) >= words.length) break;
+    let ok = gap(from - 1, from);
+    for (let w = from + 1; w <= to && ok; w++) ok = gap(w - 1, w);
+    if (!ok) break;
+    const w0 = norm(words[from].text);
+    const good = len === 1 ? DEMO.has(w0) || /^[A-Z]/.test(words[from].text) : DET.has(w0) && !DET.has(norm(words[to].text));
+    if (!good) continue;
+    // 목적어 안에 패턴의 다음 낱말이 들어 있으면 그 자리는 목적어가 아니다
+    let clean = true;
+    for (let w = from + (len === 1 ? 0 : 1); w <= to && clean; w++) clean = !c.sets[c.np + 1].has(norm(words[w].text));
+    if (!clean) continue;
+    const tail = fixed(to + 1, c.np + 1, n);
+    if (tail) return [...head, [from, to], ...tail];
+  }
+  return null;
+}
+
 /** 한 문장에서 사전 표현을 찾는다. 겹침을 정리한 결과를 문장 속 순서대로 돌려준다. */
 export function matchSentence(en: string, index: LexIndex): LexMatch[] {
   const words = tokenize(en).filter((t) => t.word);
@@ -200,22 +255,21 @@ export function matchSentence(en: string, index: LexIndex): LexMatch[] {
     if (!list) continue;
     for (const c of list) {
       const n = c.sets.length;
-      if (i + n > words.length) continue;
-      let ok = true;
-      for (let k = 1; k < n && ok; k++) ok = c.sets[k].has(norm(words[i + k].text)) && HSPACE.test(en.slice(words[i + k - 1].end, words[i + k].start));
-      if (!ok) continue;
+      // 패턴의 각 자리가 차지하는 낱말 범위 [처음, 끝]. np 자리만 낱말 여러 개를 차지할 수 있다.
+      const at = align(en, words, i, c);
+      if (!at) continue;
       const first = words[i];
-      const last = words[i + n - 1];
+      const last = words[at[n - 1][1]];
       if ((first.start > 0 && JOIN.test(en[first.start - 1])) || (last.end < en.length && JOIN.test(en[last.end]))) continue;
       // 바로 뒤의 낱말(같은 문장 안, 가로 공백만 사이에 둔 것)
-      const after = words[i + n];
+      const after = words[at[n - 1][1] + 1];
       const next = after && HSPACE.test(en.slice(last.end, after.start)) ? norm(after.text) : undefined;
       if (next && c.notNext?.has(next)) continue;
       const doubt = !!next && !!c.confirmIfNext?.has(next);
       const p = c.pattern;
       const [a, b] = p.span || [0, n - 1];
       const sense = c.entry.senses.find((s) => s.id === p.sense)!;
-      const mask = { start: words[i + p.mask[0]].start, end: words[i + p.mask[p.mask.length - 1]].end };
+      const mask = { start: words[at[p.mask[0]][0]].start, end: words[at[p.mask[p.mask.length - 1]][1]].end };
       raw.push({
         exprId: c.entry.id,
         senseId: sense.id,
@@ -226,8 +280,8 @@ export function matchSentence(en: string, index: LexIndex): LexMatch[] {
         pattern: c.index,
         auto: p.auto !== false && !doubt,
         why: p.auto === false ? 'pattern' : doubt ? 'context' : undefined,
-        start: words[i + a].start,
-        end: words[i + b].end,
+        start: words[at[a][0]].start,
+        end: words[at[b][1]].end,
         mask,
         answer: en.slice(mask.start, mask.end),
         ctx: { start: first.start, end: last.end },
@@ -398,5 +452,101 @@ export function cardFromMatch(sentence: Sentence, m: LexMatch, opt: { id: string
 export function knownKeys(cards: Card[]): Set<string> {
   const out = new Set<string>();
   for (const c of cards) if (c.exprId && c.senseId && c.active) out.add(`${c.exprId}#${c.senseId}`);
+  return out;
+}
+
+
+/* ───────── 일반 어휘(낱말 하나) · v0.7.1 시험 ───────── */
+
+export interface WordEntry {
+  id: string;
+  revision: number;
+  lemma: string;
+  pos?: string;
+  level: Cefr;
+  /** 글에 나올 수 있는 형태를 모두 적는다. 앱은 활용형을 추측하지 않는다 */
+  forms: string[];
+  senses: { id: string; ko: string }[];
+  auto?: boolean;
+  source?: string;
+  review?: string;
+}
+
+export function validateWords(entries: WordEntry[]): string[] {
+  const errors: string[] = [];
+  const ids = new Set<string>();
+  const word = /^[a-z]+$/;
+  for (const e of entries) {
+    const at = (m: string) => errors.push(`${e?.id || '?'}: ${m}`);
+    if (!e?.id) {
+      errors.push('id 없음');
+      continue;
+    }
+    if (ids.has(e.id)) at('id 중복');
+    ids.add(e.id);
+    if (!Number.isInteger(e.revision) || e.revision < 1) at('revision');
+    if (!LEVELS.includes(e.level)) at('level');
+    if (!e.forms?.length || !e.forms.every((f) => word.test(f))) at('forms');
+    else if (!e.forms.includes(e.lemma)) at('forms 에 기본형이 없다');
+    if (new Set(e.forms).size !== (e.forms || []).length) at('forms 중복');
+    if (!e.senses?.length || !e.senses.every((x) => x.id && x.ko?.trim())) at('senses');
+  }
+  return errors;
+}
+
+export interface WordIndex {
+  byForm: Map<string, WordEntry[]>;
+  /** 두 항목 이상에 속한 형태(뜻 확인으로 보낸다) */
+  shared: string[];
+}
+export function buildWordIndex(entries: WordEntry[]): WordIndex {
+  const bad = new Set(validateWords(entries).map((e) => e.split(':')[0]));
+  const byForm = new Map<string, WordEntry[]>();
+  for (const e of entries) {
+    if (bad.has(e.id)) continue;
+    for (const f of e.forms) byForm.set(f, [...(byForm.get(f) || []), e]);
+  }
+  return { byForm, shared: [...byForm].filter(([, v]) => v.length > 1).map(([k]) => k) };
+}
+
+export interface WordMatch {
+  exprId: string;
+  senseId: string;
+  dictRev: number;
+  lemma: string;
+  ko: string;
+  level: Cefr;
+  auto: boolean;
+  why?: 'entry' | 'tie' | 'senses';
+  start: number;
+  end: number;
+  answer: string;
+}
+
+/**
+ * 한 문장에서 사전 낱말을 찾는다.
+ * - 이미 잡힌 표현의 일치 범위 안에 있는 낱말은 건너뛴다(표현이 먼저다).
+ * - 아포스트로피가 든 토큰(she's, girl's, don't)은 건너뛴다. 소유격과 축약형을 구별할 수 없어서 's 를 떼지 않는다.
+ * - 문장 첫머리가 아닌 자리의 대문자 낱말(이름일 수 있다)과 하이픈으로 이어진 낱말은 건너뛴다.
+ * - 한 형태가 두 항목에 속하거나 뜻이 둘 이상이면 뜻 확인으로 보낸다.
+ */
+export function matchWords(en: string, index: WordIndex, taken: { start: number; end: number }[] = []): WordMatch[] {
+  const out: WordMatch[] = [];
+  let first = true;
+  for (const t of tokenize(en)) {
+    if (!t.word) continue;
+    const isFirst = first;
+    first = false;
+    if (/['’]/.test(t.text)) continue;
+    if (!isFirst && /^[A-Z]/.test(t.text)) continue;
+    if ((t.start > 0 && /[-‐‑_0-9]/.test(en[t.start - 1])) || (t.end < en.length && /[-‐‑_0-9]/.test(en[t.end]))) continue;
+    if (taken.some((r) => t.start < r.end && r.start < t.end)) continue;
+    const list = index.byForm.get(t.text.toLowerCase());
+    if (!list) continue;
+    const e = list[0];
+    const tie = list.length > 1;
+    const many = e.senses.length > 1;
+    out.push({ exprId: e.id, senseId: e.senses[0].id, dictRev: e.revision, lemma: e.lemma, ko: e.senses[0].ko, level: e.level, auto: e.auto !== false && !tie && !many, why: tie ? 'tie' : many ? 'senses' : e.auto === false ? 'entry' : undefined, start: t.start, end: t.end, answer: en.slice(t.start, t.end) });
+  }
   return out;
 }

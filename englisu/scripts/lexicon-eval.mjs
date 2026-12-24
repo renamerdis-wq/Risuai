@@ -41,7 +41,7 @@ if (!process.argv.includes('--compare')) console.log(JSON.stringify({ traps: { .
 if (process.argv.includes('--compare')) {
   const { lint } = await import(pathToFileURL(join(out, 'run.mjs')).href);
   const l2 = read('src/data/lexicon/lexicon-30-l2.json', []);
-  const variants = { '기존': lexicon, '기존+조건': lex2, L2: l2 };
+  const variants = { '기존': lexicon, '기존+조건': lex2, L2: l2, '확장 60': read('src/data/lexicon/lexicon-60.json', []) };
   const sets = { '개발용 50묶음': { b: bundles, a: annotations }, '새 독립 자료': { b: read('eval/corpus2/bundles.json', []), a: [] } };
   const table = {};
   for (const [vn, lx] of Object.entries(variants)) {
@@ -56,6 +56,18 @@ if (process.argv.includes('--compare')) {
   }
   writeFileSync(join(out, 'compare.json'), JSON.stringify(table, null, 1));
   console.log('COMPARE ' + JSON.stringify(table));
+}
+if (process.argv.includes('--words')) {
+  const { surveyWords } = await import(pathToFileURL(join(out, 'run.mjs')).href);
+  const words = read('src/data/lexicon/words-80.json', []);
+  const lex60 = read('src/data/lexicon/lexicon-60.json', []);
+  const fresh = read('eval/corpus2/bundles.json', []);
+  const r = surveyWords(fresh, lex60, words, 10);
+  const wr = read('eval/review-words.json', {});
+  const judged = r.sample.filter((x) => wr[x.key]);
+  writeFileSync(join(out, 'words.json'), JSON.stringify(r, null, 1));
+  console.log(JSON.stringify({ errors: r.errors, shared: r.shared, sentences: r.sentences, matches: r.matches, inExpr: r.inExpr, badPos: r.badPos, perBundle: r.perBundle, sampled: r.sample.length, judged: judged.length, fit: judged.filter((x) => wr[x.key].ok).length, never: words.filter((w) => !r.perEntry[w.id]).map((w) => w.lemma), top: Object.entries(r.perEntry).sort((a, b) => b[1] - a[1]).slice(0, 12) }));
+  if (process.argv.includes('--sample')) r.sample.forEach((x, i) => console.log(`${String(i + 1).padStart(3)} ${wr[x.key] ? (wr[x.key].ok ? 'OK ' : 'BAD') : '???'} ${x.lemma}=${x.ko} [${x.answer}] :: ${x.ctx}`));
 }
 if (process.argv.includes('--list')) {
   console.log('\n# 자동 후보(검수 대상)');

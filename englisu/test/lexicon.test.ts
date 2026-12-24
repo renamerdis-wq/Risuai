@@ -251,3 +251,54 @@ describe('L2 수정 후보(시험용)', () => {
   });
 });
 
+describe('명사 목적어가 낀 분리 구동사(np · 뜻 확인 전용)', () => {
+  const verb = { oneOf: ['set', 'sets', 'setting'] };
+  const lex: LexEntry[] = [
+    {
+      id: 't.set_down', revision: 1, display: 'set down', senses: [{ id: 'place', ko: '~을 내려놓다' }],
+      patterns: [
+        { t: [verb, { slot: 'obj' }, 'down'], mask: [2], sense: 'place', auto: false },
+        { t: [verb, 'down'], mask: [1], sense: 'place', auto: false },
+        { t: [verb, { slot: 'np' }, 'down'], mask: [2], sense: 'place', auto: false },
+      ],
+    },
+    { id: 't.pick_up', revision: 1, display: 'pick up', senses: [{ id: 'lift', ko: '~을 집어 들다' }], patterns: [{ t: [{ oneOf: ['pick', 'picking', 'picked'] }, { slot: 'np' }, 'up'], mask: [2], sense: 'lift', auto: false }] },
+  ];
+  const ix = buildIndex(lex);
+  const got = (en: string) => matchSentence(en, ix).map((m) => `${en.slice(m.start, m.end)}|${m.answer}|${m.auto ? 'auto' : 'confirm'}`);
+  it.each([
+    ['Dana set the folder down on the table.', ['set the folder down|down|confirm']],
+    ['Daniel set the grocery bags down.', ['set the grocery bags down|down|confirm']],
+    ['He hears you set your umbrella down by the door.', ['set your umbrella down|down|confirm']],
+    ['"You\'re picking those up," she said.', ['picking those up|up|confirm']],
+    ['She set Tom down gently.', ['set Tom down|down|confirm']],
+    ['He set it down.', ['set it down|down|confirm']],
+    ['He set down the trowel.', ['set down|down|confirm']],
+  ])('%s', (en, want) => {
+    expect(got(en)).toEqual(want);
+    for (const m of matchSentence(en, ix)) expect(validMatch(en, m)).toBe(true);
+  });
+  it('목적어로 볼 수 없는 것은 잇지 않는다', () => {
+    expect(got('They set off down the road.')).toEqual([]); // 관사 없는 낱말 하나
+    expect(got('She set the very old heavy box down.')).toEqual([]); // 낱말 4개
+    expect(got('He set the cup, down by the sink.')).toEqual([]); // 쉼표
+    expect(got('She set the down pillow aside.')).toEqual([]); // 목적어 안에 down
+    expect(got('He set the cup of tea down.')).toEqual([]); // 전치사구가 낀 긴 목적어(설계상 놓침)
+  });
+  it('카드: 강조는 목적어까지, 첫 빈칸은 뒤의 낱말', () => {
+    const en = 'Dana set the folder down.';
+    const s: Sentence = { id: 's', en, link: 'none', work: '', savedAt: 'x' };
+    const card = cardFromMatch(s, matchSentence(en, ix)[0], { id: 'c', at: 'x' })!;
+    const levels = blankLevels(card, s).map((r) => en.slice(r.start, r.end));
+    expect(card.answer).toBe('set the folder down');
+    expect(levels[0]).toBe('down');
+  });
+  it('np 패턴은 자동 후보가 될 수 없고, 처음·끝·빈칸 자리에 둘 수 없다', () => {
+    const bad = (p: object) => validateLexicon([{ id: 'x', revision: 1, display: 'a', senses: [{ id: 's', ko: '뜻' }], patterns: [p as never] }]).length;
+    expect(bad({ t: ['set', { slot: 'np' }, 'down'], mask: [2], sense: 's' })).toBe(1);
+    expect(bad({ t: [{ slot: 'np' }, 'set', 'down'], mask: [2], sense: 's', auto: false })).toBe(1);
+    expect(bad({ t: ['set', { slot: 'np' }, 'down'], mask: [1], sense: 's', auto: false })).toBeGreaterThanOrEqual(1);
+    expect(bad({ t: ['set', { slot: 'np' }, 'down'], mask: [2], sense: 's', auto: false })).toBe(0);
+  });
+});
+
