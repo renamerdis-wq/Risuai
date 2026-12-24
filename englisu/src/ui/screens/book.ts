@@ -77,6 +77,7 @@ export function book(app: App): HTMLElement {
     return h(
       'div.ach' + (ys.length ? '.got' : ''),
       { 'data-ach': id },
+      badgeIcon(id, ys.length > 0),
       h('div.grow', h('div.t', w.name, id === 'W04' && b?.title === 'W04' ? chip('대표 칭호', 'pri') : null), h('div.s', w.how), ys.length ? h('div.tiny', { style: 'margin-top:3px' }, `획득: ${ys.map((y) => `${y}년 겨울`).join(' · ')}`) : null),
       id === 'W04' && ys.length
         ? btn(

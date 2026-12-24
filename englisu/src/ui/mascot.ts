@@ -93,7 +93,7 @@ export function acornIcon(cls = ''): HTMLElement {
 export function badgeIcon(id: string, got: boolean): HTMLElement | null {
   // 배지 그림이 없는 것(시즌 기념장, 환영 선물 등)은 그리지 않는다. 받은 것을 잠금으로 보여 주면 안 된다.
   const uri = got ? BADGES[id] : BADGES.locked;
-  return uri ? h('img.badge' + (got ? '' : '.locked'), { src: uri, alt: '', 'aria-hidden': 'true', draggable: 'false', 'data-badge': got && BADGES[id] ? id : 'locked' }) : null;
+  return uri ? h('img.ach-badge' + (got ? '' : '.locked'), { src: uri, alt: '', 'aria-hidden': 'true', draggable: 'false', 'data-badge': got && BADGES[id] ? id : 'locked' }) : null;
 }
 
 /** 가게 그림(상점 버튼용) */

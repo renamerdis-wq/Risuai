@@ -933,6 +933,11 @@ async function chooseDevice(page) {
     await skipOnboarding(p);
     await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.acorns.total = 200; await a.store.commit('core'); return a.render(); });
     // 상점: 두 친구가 80알로 보이고, 사면 서재에 나온다
+    // 상점 버튼의 작은 알림이 업적 배지 크기를 물려받아 버튼을 덮지 않는다(1.7.0에서 생긴 문제)
+    await dev(p, () => { const b = document.querySelector('header .shop-btn'); if (!b.querySelector('.badge')) { const i = document.createElement('i'); i.className = 'badge'; i.textContent = '무료'; b.appendChild(i); } });
+    const note = await dev(p, () => { const r = document.querySelector('header .shop-btn .badge').getBoundingClientRect(); const b = document.querySelector('header .shop-btn').getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), bw: Math.round(b.width) }; });
+    expect(note.h <= 20 && note.w <= 44 && note.w < note.bw / 2, '상점 버튼의 알림은 작게: ' + JSON.stringify(note));
+    await dev(p, () => window.__dev.app.render());
     await p.locator('header .shop-btn').click();
     await p.getByRole('tab', { name: '친구' }).click();
     expect((await p.locator('[data-item="friend.retriever"]').innerText()).includes('누렁이') && (await p.locator('[data-item="friend.maltipoo"]').innerText()).includes('솜솜이'), '상점에 누렁이와 솜솜이');
@@ -954,7 +959,7 @@ async function chooseDevice(page) {
     await closeUnlocks(p);
     await dev(p, async () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; await a.go('book'); });
     await p.waitForSelector('.ach');
-    const rows = async () => dev(p, () => [...document.querySelectorAll('.ach')].map((r) => ({ id: r.dataset.ach, got: r.classList.contains('got'), badge: (r.querySelector('.badge') || { dataset: {} }).dataset.badge, w: r.querySelector('.badge') ? r.querySelector('.badge').getBoundingClientRect().width : 0 })));
+    const rows = async () => dev(p, () => [...document.querySelectorAll('.ach')].map((r) => ({ id: r.dataset.ach, got: r.classList.contains('got'), badge: (r.querySelector('.ach-badge') || { dataset: {} }).dataset.badge, w: r.querySelector('.ach-badge') ? r.querySelector('.ach-badge').getBoundingClientRect().width : 0 })));
     let all = [];
     for (const tab of await p.locator('.chips button, .seg button, .tabrow button').all()) { await tab.click(); await p.waitForTimeout(120); all = all.concat(await rows()); }
     if (!all.length) all = await rows();

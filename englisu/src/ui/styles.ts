@@ -315,9 +315,10 @@ p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
 /* 덕질 수첩 */
 .ach{display:flex;align-items:center;gap:10px;padding:13px 14px;border-bottom:1px solid var(--line)}
 .ach:last-child{border-bottom:0}
-.badge{width:44px;height:44px;flex:none;object-fit:contain}
-.badge.locked{opacity:.7}
-.memento .badge{width:32px;height:32px}
+/* 업적 배지. 상점 버튼의 작은 알림(.shop-btn .badge)과 이름이 겹치지 않게 따로 둔다 */
+.ach-badge{width:44px;height:44px;flex:none;object-fit:contain}
+.ach-badge.locked{opacity:.7}
+.memento .ach-badge{width:32px;height:32px}
 .ach .t{font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .ach .s{font-size:13px;color:var(--ink2);margin-top:2px}
 .ach:not(.got) .t{color:var(--ink2)}
