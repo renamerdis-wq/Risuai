@@ -86,6 +86,16 @@ export const FIXTURES: Record<string, ChatSnapshot> = {
     ],
   },
   /** 영어 두 문장이 한글 한 문장으로 합쳐짐 + 대응 불명 */
+  /** 문단 전체 해석 시험용(가상): 영어 두 문장을 한국어 한 문장으로 합쳐 옮긴 문단과, 한 문장씩 맞는 문단 */
+  para: {
+    key: 'para',
+    title: '가상 채팅 · 합쳐 옮긴 문단',
+    streaming: false,
+    messages: [
+      u('가게 앞에 선다.'),
+      c(`The shop was closed for the day. Mina stared at the sign for a moment.\n<GigaTrans>가게가 문을 닫아서 미나는 잠시 간판을 바라보았다.</GigaTrans>`, 'x1'),
+    ],
+  },
   merged: {
     key: 'merged',
     title: '가상 채팅 · 합쳐진 번역',

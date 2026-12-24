@@ -335,16 +335,39 @@ export function validMatch(en: string, m: LexMatch): boolean {
   return m.start >= 0 && m.end <= en.length && m.start <= m.mask.start && m.mask.end <= m.end && m.mask.start < m.mask.end && en.slice(m.mask.start, m.mask.end) === m.answer && !!m.answer.trim();
 }
 
+/** 문단 전체 해석을 붙일 수 있는 가장 긴 길이(글자). 이보다 길면 붙이지 않는다 */
+export const PARA_MAX = 400;
+
+/**
+ * 문장 하나의 정확한 번역이 없을 때 쓸 '문단 전체 해석'.
+ * 리수 번역이 문장을 합치거나 나눠 옮긴 문단(merged·느슨한 짝)에서, 그 문단의 한국어를 통째로 돌려준다.
+ * 한 문장의 번역이 아니므로 카드의 뜻이나 강조에는 쓰지 않고, 접어 둔 참고로만 보여 준다.
+ */
+export function paraMap(groups: ExtractedAnswer['groups']): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const g of groups) {
+    if (!(g.kind === 'merged' || (g.kind === 'paired' && g.loose))) continue;
+    const ko = g.ko.join(' ').trim();
+    if (!ko || ko.length > PARA_MAX) continue;
+    for (const en of g.en) if (!out.has(en)) out.set(en, ko);
+  }
+  return out;
+}
+
 export interface Found {
   en: string;
   msgId: string;
   ko?: string;
+  /** 정확한 문장 번역이 없을 때의 문단 전체 해석 */
+  koPara?: string;
   matches: LexMatch[];
 }
 export interface LexPick {
   en: string;
   msgId: string;
   ko?: string;
+  /** 정확한 문장 번역이 없을 때의 문단 전체 해석 */
+  koPara?: string;
   match: LexMatch;
 }
 export interface ScanResult {
@@ -381,7 +404,7 @@ function choose(found: Found[], opt: ScanOptions): Pick<ScanResult, 'picks' | 'c
   const again: LexPick[] = [];
   for (const f of found) {
     for (const m of f.matches) {
-      const p = { en: f.en, msgId: f.msgId, ko: f.ko, match: m };
+      const p = { en: f.en, msgId: f.msgId, ko: f.ko, koPara: f.koPara, match: m };
       if (known.has(keyOf(m))) again.push(p);
       else if (m.auto) autos.push(p);
       else confirm.push(p);
@@ -417,12 +440,13 @@ export function scanAll(answers: ExtractedAnswer[], index: LexIndex, opt: ScanOp
     if (a.ambiguous) continue;
     const koOf = new Map<string, string>();
     for (const g of a.groups) if (g.kind === 'paired' && !g.loose) koOf.set(g.en[0], g.ko[0]);
+    const para = paraMap(a.groups);
     for (const s of a.enSentences) {
       if (!usable(s)) continue;
       const key = normalizeAnswer(s);
       if (seen.has(key)) continue;
       seen.add(key);
-      all.push({ en: s, msgId: a.msgId, ko: koOf.get(s), matches: matchSentence(s, index) });
+      all.push({ en: s, msgId: a.msgId, ko: koOf.get(s), koPara: koOf.has(s) ? undefined : para.get(s), matches: matchSentence(s, index) });
     }
   }
   const known = opt.known || new Set<string>();
@@ -438,7 +462,7 @@ export function scanAll(answers: ExtractedAnswer[], index: LexIndex, opt: ScanOp
 
 /** 비교용: 기존 방식대로 먼저 고른 문장(최대 10)에서만 찾는다. */
 export function scanPicked(picked: { en: string; msgId: string; ko?: string }[], index: LexIndex, opt: ScanOptions): ScanResult {
-  const found = picked.map((c) => ({ en: c.en, msgId: c.msgId, ko: c.ko, matches: matchSentence(c.en, index) }));
+  const found = picked.map((c) => ({ en: c.en, msgId: c.msgId, ko: c.ko, koPara: (c as { koPara?: string }).koPara, matches: matchSentence(c.en, index) }));
   const candidates = found.filter((f) => f.matches.length);
   return { scanned: picked.length, candidates, ...choose(candidates, opt) };
 }
@@ -611,6 +635,7 @@ export interface WordPick {
   en: string;
   msgId: string;
   ko?: string;
+  koPara?: string;
   match: WordMatch;
 }
 export interface WordPickOptions {
@@ -641,6 +666,7 @@ export function chooseWords(answers: ExtractedAnswer[], phrases: LexIndex, words
     if (a.ambiguous) continue;
     const koOf = new Map<string, string>();
     for (const g of a.groups) if (g.kind === 'paired' && !g.loose) koOf.set(g.en[0], g.ko[0]);
+    const para = paraMap(a.groups);
     for (const en of a.enSentences) {
       if (!usable(en)) continue;
       const key = normalizeAnswer(en);
@@ -650,7 +676,7 @@ export function chooseWords(answers: ExtractedAnswer[], phrases: LexIndex, words
       for (const m of matchWords(en, words)) {
         const up = LEVELS.indexOf(m.level) - me;
         if (up < 0 || up > 1 || opt.known?.has(m.exprId)) continue;
-        pool.push({ p: { en, msgId: a.msgId, ko: koOf.get(en), match: m }, up, order: order++ });
+        pool.push({ p: { en, msgId: a.msgId, ko: koOf.get(en), koPara: koOf.has(en) ? undefined : para.get(en), match: m }, up, order: order++ });
       }
     }
   }

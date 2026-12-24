@@ -43,3 +43,5 @@ export const SHOP: ShopCatalog | null = null;
 export const POSES: Record<string, PoseDef> = {};
 /** 업적 배지 그림(업적 ID → data URI). locked 는 아직 받지 못한 업적용 */
 export const BADGES: Record<string, string> = {};
+/** 자랑 카드 전용 정지 그림(assets/card) */
+export const CARD_ART: Record<string, string> = {};

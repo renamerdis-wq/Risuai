@@ -40,6 +40,8 @@ export async function sameChat(app: App, key: string): Promise<boolean> {
 export interface SaveItem {
   en: string;
   ko?: string;
+  /** 정확한 번역이 없을 때의 문단 전체 해석 */
+  koPara?: string;
   koSource?: KoSource;
   link: LinkState;
   /** 직접 붙여넣은 문장이면 true (RP 출처가 아니다) */
@@ -59,7 +61,7 @@ export async function saveSentences(app: App, items: SaveItem[], work: string): 
       saved.push(same);
       continue;
     }
-    const s: Sentence = { id: newId('s', app.store.clock), en: it.en, ko: it.ko, koSource: it.ko ? it.koSource || 'existing' : undefined, link: it.link, work, savedAt: app.store.now() };
+    const s: Sentence = { id: newId('s', app.store.clock), en: it.en, ko: it.ko, koPara: it.ko ? undefined : it.koPara, koSource: it.ko ? it.koSource || 'existing' : undefined, link: it.link, work, savedAt: app.store.now() };
     // 출처: 채팅에서 담았는지 붙여넣었는지와, 채팅·캐릭터를 구분하는 불투명한 값만 남긴다(이름·본문은 남기지 않는다).
     if (it.pasted) s.src = 'paste';
     else if (chatKey) {

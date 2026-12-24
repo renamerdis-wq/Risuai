@@ -26,7 +26,9 @@ export interface Sentence {
   en: string;
   ko?: string;
   koSource?: KoSource;
-  link: LinkState;
+/** 정확한 문장 번역(ko)이 없을 때의 '문단 전체 해석'. 이 문장만의 번역이 아니다. 접어 둔 참고로만 보여 준다 */
+  koPara?: string;
+    link: LinkState;
   /** 작품 별칭 */
   work: string;
   savedAt: string;

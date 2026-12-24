@@ -319,6 +319,18 @@ p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
 .ach-badge{width:44px;height:44px;flex:none;object-fit:contain}
 .ach-badge.locked{opacity:.7}
 .ach-badge.big{width:56px;height:56px}
+.card-stage{position:sticky;top:0;z-index:3;margin:0 auto 8px;max-width:250px;border-radius:18px;overflow:hidden;box-shadow:0 6px 22px rgba(60,40,90,.14);background:#fff}
+.card-stage.tall{max-width:210px}
+.card-stage canvas{display:block;width:100%;height:auto}
+.card-opt{margin-top:14px}
+.card-opt-label{margin-bottom:6px;font-weight:700}
+.card-opt .seg{flex-wrap:wrap}
+.card-stat{display:flex;align-items:center;gap:10px;padding:8px 0;min-height:44px}
+.card-check{width:28px;height:28px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);color:var(--pri-ink);font-weight:900;flex:none;cursor:pointer}
+.card-stat.on .card-check{background:var(--pri);border-color:var(--pri)}
+.card-check[disabled]{opacity:.45}
+.card-select{width:100%;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:inherit;font:inherit;padding:0 12px}
+.card-toggle{gap:8px;margin-top:8px;align-items:center;min-height:36px}
 .memento .ach-badge{width:32px;height:32px}
 .ach .t{font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .ach .s{font-size:13px;color:var(--ink2);margin-top:2px}

@@ -3,9 +3,10 @@ import raw from '../src/data/lexicon/lexicon-30.json';
 import rawL2 from '../src/data/lexicon/lexicon-30-l2.json';
 import { blankLevels, currentBlank } from '../src/core/blank';
 import { buildQuestion } from '../src/core/cards';
+import { rpIndex } from '../src/core/lexiconData';
 import { extractAnswer } from '../src/core/extract';
 import { grade } from '../src/core/grade';
-import { validateWords, buildWordIndex, cardFromWord, chooseWords, knownWordIds, matchWords, wordAsMatch, type WordEntry, lintLexicon, buildIndex, cardFromMatch, knownKeys, matchSentence, scanAll, scanPicked, validMatch, validateLexicon, type LexEntry, type LexMatch } from '../src/core/lexicon';
+import { validateWords, buildWordIndex, cardFromWord, chooseWords, knownWordIds, matchWords, wordAsMatch, type WordEntry, lintLexicon, buildIndex, cardFromMatch, knownKeys, matchSentence, scanAll, scanPicked, validMatch, validateLexicon, type LexEntry, type LexMatch , paraMap, PARA_MAX } from '../src/core/lexicon';
 import { pickCandidates } from '../src/core/extract';
 import type { Sentence } from '../src/core/types';
 
@@ -394,6 +395,35 @@ describe('긴 문장을 짧게 보여 줄 때 학습 표현이 잘리지 않는�
     const shown = q.clause!.before + q.target + q.clause!.after;
     expect(shown.startsWith('as though to let')).toBe(true);
     expect(en.slice(q.range.start - q.clause!.before.length, q.range.start)).toBe('as ');
+  });
+});
+
+describe('문단 전체 해석: 정확한 문장 번역이 없을 때만', () => {
+  // 가상 문장. 영어 두 문장을 한국어 한 문장으로 합쳐 옮긴 문단과, 한 문장씩 맞는 문단.
+  const merged = 'The shop was closed for the day. Mina stared at the sign for a moment.\n<GigaTrans>가게가 문을 닫아서 미나는 잠시 간판을 바라보았다.</GigaTrans>';
+  const exact = 'He looked away for a moment.\n<GigaTrans>그는 잠시 시선을 돌렸다.</GigaTrans>';
+  it('합쳐 옮긴 문단의 문장에는 그 문단의 한국어를 통째로 붙인다', () => {
+    const a = extractAnswer(merged);
+    const para = paraMap(a.groups);
+    expect(para.get('Mina stared at the sign for a moment.')).toBe('가게가 문을 닫아서 미나는 잠시 간판을 바라보았다.');
+    const scan = scanAll([{ ...a, recency: 0, msgId: 'm0' }], rpIndex(), { level: 'B1' });
+    const hit = [...scan.picks, ...scan.confirm].find((p) => p.en.startsWith('Mina stared'))!;
+    expect(hit.ko).toBeUndefined();
+    expect(hit.koPara).toBe('가게가 문을 닫아서 미나는 잠시 간판을 바라보았다.');
+  });
+  it('정확한 문장 번역이 있으면 문단 해석은 붙이지 않는다', () => {
+    const a = extractAnswer(exact);
+    expect(paraMap(a.groups).size).toBe(0);
+    const scan = scanAll([{ ...a, recency: 0, msgId: 'm0' }], rpIndex(), { level: 'B1' });
+    const hit = [...scan.picks, ...scan.confirm][0];
+    expect(hit.ko).toBe('그는 잠시 시선을 돌렸다.');
+    expect(hit.koPara).toBeUndefined();
+  });
+  it('너무 긴 문단은 붙이지 않는다', () => {
+    const long = '가'.repeat(PARA_MAX + 1);
+    expect(paraMap([{ kind: 'merged', en: ['A b c.'], ko: [long] }]).size).toBe(0);
+    expect(paraMap([{ kind: 'merged', en: ['A b c.', 'D e f.'], ko: ['짧은 번역.', '둘째.'] }]).get('D e f.')).toBe('짧은 번역. 둘째.');
+    expect(paraMap([{ kind: 'check', en: ['A b c.'], ko: ['확인이 필요한 것.'] }]).size).toBe(0);
   });
 });
 

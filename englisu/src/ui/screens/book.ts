@@ -104,6 +104,8 @@ export function book(app: App): HTMLElement {
     { id: 'book-title' },
     h('div.row', { style: 'gap:12px;align-items:center' }, big, h('div.grow', h('div.tiny', '대표 칭호'), h('div.ko.lead', { id: 'book-title-name' }, title ? title.name : '좋아하는 업적을 칭호로 골라 봐요'))),
     h('div.tiny', { style: 'margin-top:8px' }, '수첩에만 보여요. 채팅에는 넣지 않아요.'),
+    // 자랑 카드: 열 때마다 수첩에서 새로 가져온다.
+    btn('자랑 카드 만들기', () => ((app.scratch.card = undefined), app.go('card')), 'pri', { id: 'card-make', style: 'margin-top:12px;width:100%' }),
   );
 
   return h(

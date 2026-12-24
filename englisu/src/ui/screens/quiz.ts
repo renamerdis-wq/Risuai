@@ -38,6 +38,8 @@ interface QState {
   full: boolean;
   /** 전체 번역을 펼쳤는지. 정하지 않았으면 접힘 */
   showKo?: boolean;
+  /** 문단 전체 해석을 펼쳤는지(기본 접힘) */
+  showPara?: boolean;
   mood: Mood;
   busy: boolean;
   /** 내 대사로 써보기(연습). 기록에 반영하지 않는다 */
@@ -362,7 +364,13 @@ export function quiz(app: App): HTMLElement {
               )
             : null,
         ]
-      : null,
+      : sentence.koPara
+        ? [
+            // 정확한 문장 번역이 없을 때만: 문단 전체 해석을 접어 둔 채로 준다. 이 문장만의 번역이 아니라는 것을 밝힌다.
+            h('button.ko-toggle', { type: 'button', id: 'q-para-toggle', 'aria-expanded': String(!!st.showPara), onclick: () => ((st.showPara = !st.showPara), rerender()) }, st.showPara ? '문단 전체 해석 접기 ▴' : '문단 전체 해석 보기 ▾'),
+            st.showPara ? h('div.ko.q-context', { id: 'q-para' }, sentence.koPara, h('div.tiny', { style: 'margin-top:4px' }, '이 문장만의 번역이 아니라, 이 문장이 든 문단 전체의 번역이에요.')) : null,
+          ]
+        : null,
   );
 
   /* ----- 단서: 짧은 뜻 하나 ----- */

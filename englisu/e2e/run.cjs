@@ -2255,6 +2255,107 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
+  await test('자랑 카드: 수첩에서 열어 테마·기록·칭호·잉수·비율을 고르고 PNG 로 저장한다. 수첩과 기록은 바뀌지 않는다 (외부 요청 0회)', async () => {
+    const p = await open('date=2026-06-10');
+    await skipOnboarding(p);
+    await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); const d = app.store.data; d.book.got = { ...d.book.got, R01: '2026-06-01', L01: '2026-06-02' }; d.book.title = 'R01';
+      const day = (n) => new Date(Date.UTC(2026, 5, 10 - n)).toISOString().slice(0, 10);
+      for (let i = 0; i < 3; i++) for (let k = 0; k < 4; k++) d.reviews.push({ cardId: 'v' + k, at: day(i) + 'T10:00:00Z', date: day(i), mode: 'recall', first: k === 3 ? 'skipped' : 'correct', hint: false, stage: 1, fresh: i === 2 });
+      await app.store.commit('core', 'reviews'); app.go('book'); });
+    const before = await dev(p, () => { const d = window.__dev.app.store.data; return JSON.stringify([d.book, d.acorns, d.reviews.length, d.shop]); });
+    await p.locator('#card-make').click();
+    const ready = async () => { await p.waitForFunction(() => { const c = document.querySelector('#card-canvas'); return c && c.dataset.ready; }); await p.waitForTimeout(120); };
+    await ready();
+    const px = (x, y) => dev(p, ([x, y]) => [...document.querySelector('#card-canvas').getContext('2d').getImageData(x, y, 1, 1).data].slice(0, 3).join(), [x, y]);
+    const size = () => dev(p, () => { const c = document.querySelector('#card-canvas'); return c.width + 'x' + c.height; });
+    // 처음: 딸기 소풍, 정사각형, 연속 학습과 누적 풀이, 수첩의 칭호
+    const first = await dev(p, () => ({ theme: document.querySelector('#card-theme .on').dataset.v, ratio: document.querySelector('#card-ratio .on').dataset.v, stats: [...document.querySelectorAll('.card-stat.on')].map((e) => e.dataset.stat), title: document.querySelector('.card-select').value, mascot: document.querySelector('#card-mascot .on').dataset.v, text: document.querySelector('#card-stats').innerText }));
+    expect(first.theme === 'strawberry' && first.ratio === 'square' && first.stats.join() === 'streak,solves' && first.title === 'R01' && first.mascot === 'strawberry', '기본 구성: ' + JSON.stringify(first));
+    expect(/연속 학습\s*3일/.test(first.text) && /누적 풀이\s*9회/.test(first.text) && /풀어 본 카드\s*3장/.test(first.text), '숫자: 3일 · 9회(건너뛴 3건 제외) · 3장: ' + first.text.replace(/\n/g, ' '));
+    expect((await size()) === '1080x1080', '정사각형 1080×1080');
+    expect((await px(10, 10)) === '255,190,207' && (await px(540, 110)) === '255,249,245', '딸기 소풍: 체크무늬 교차색과 크림색 종이: ' + (await px(10, 10)) + ' / ' + (await px(540, 110)));
+    await p.locator('#card-canvas').screenshot({ path: SHOTS + '/91-card-strawberry.png' });
+    // 테마를 바꾸면 잉수가 따라가고, 직접 고른 뒤에는 그대로 둔다
+    await p.locator('#card-theme button[data-v="cream"]').click();
+    await ready();
+    expect((await px(10, 10)) === '255,248,233' && (await dev(p, () => document.querySelector('#card-mascot .on').dataset.v)) === 'reading', '크림 서재: 바탕색과 책 읽는 잉수');
+    expect((await px(912, 60)) === '150,113,185', '오른쪽 위의 보라색 책갈피: ' + (await px(912, 60)));
+    await p.locator('#card-mascot button[data-v="none"]').click();
+    await p.locator('#card-theme button[data-v="strawberry"]').click();
+    await ready();
+    expect((await dev(p, () => document.querySelector('#card-mascot .on').dataset.v)) === 'none', '직접 고른 잉수(숨김)는 테마를 바꿔도 유지');
+    // 기록: 하나에서 네 개까지, 대표로 올리기
+    await p.locator('[data-stat="cards"] .card-check').click();
+    await p.locator('[data-stat="words"] .card-check').click();
+    expect(await p.locator('[data-stat="badges"] .card-check').isDisabled(), '네 개를 채우면 더 고를 수 없음');
+    await p.locator('[data-stat="cards"]').getByText('대표로').click();
+    expect((await dev(p, () => window.__dev.app.scratch.card.spec.stats.join())) === 'cards,streak,solves,words', '대표로 올리면 맨 앞');
+    // 칭호 숨김 · 세로형
+    await p.locator('.card-select').selectOption('__none');
+    await p.locator('#card-ratio button[data-v="portrait"]').click();
+    await ready();
+    expect((await size()) === '1080x1350' && (await p.locator('#card-badge').count()) === 0, '세로형 1080×1350, 칭호를 숨기면 배지 선택도 사라짐');
+    // 저장: PNG 파일, 정해진 이름, 미리보기와 같은 크기
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.locator('#card-save').click()]);
+    const file = await dl.path();
+    const buf = fs.readFileSync(file);
+    expect(dl.suggestedFilename() === 'EngliSu-card.png' && buf.slice(1, 4).toString() === 'PNG' && buf.readUInt32BE(16) === 1080 && buf.readUInt32BE(20) === 1350, '파일 이름과 PNG 크기: ' + dl.suggestedFilename());
+    // 크게 보기(길게 눌러 저장하는 길)
+    await p.locator('#card-open').click();
+    await p.waitForSelector('#card-big');
+    expect((await dev(p, () => document.querySelector('#card-big').src.startsWith('data:image/png'))), '크게 보기는 같은 그림');
+    await tap(p, '닫기');
+    // 수첩·보상·기록은 그대로, 외부 요청 없음
+    expect((await dev(p, () => { const d = window.__dev.app.store.data; return JSON.stringify([d.book, d.acorns, d.reviews.length, d.shop]); })) === before, '카드를 꾸미고 저장해도 수첩·도토리·기록·상점은 그대로');
+    expect((await dev(p, () => window.__dev.requests.length)) === 0, '외부 요청 0회');
+    // 닫았다 다시 열면 수첩에서 새로 가져온다
+    await p.getByRole('button', { name: '뒤로' }).click();
+    await p.waitForSelector('#card-make');
+    await p.locator('#card-make').click();
+    await ready();
+    expect((await dev(p, () => { const s = window.__dev.app.scratch.card.spec; return s.theme + s.ratio + s.titleId + s.mascot; })) === 'strawberrysquareR01strawberry', '다시 열면 기본 구성으로');
+    // 좁은 화면에서도 선택 항목이 넘치지 않는다
+    await p.setViewportSize({ width: 320, height: 640 });
+    const over = await dev(p, () => { const m = document.querySelector('main'); return m.scrollWidth - m.clientWidth; });
+    expect(over <= 1, '320px 에서 가로로 넘치지 않음: ' + over);
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('자랑 카드: 칭호·배지·기록이 없는 첫 사용자도 만들 수 있고, 잠금 그림이나 비밀 업적 이름이 나오지 않는다', async () => {
+    const p = await open('date=2026-06-10');
+    await skipOnboarding(p);
+    await dev(p, () => { window.__dev.app.scratch.card = undefined; window.__dev.app.go('card'); });
+    await p.waitForFunction(() => { const c = document.querySelector('#card-canvas'); return c && c.dataset.ready; });
+    const st = await dev(p, () => ({ title: document.querySelector('#card-title').innerText, select: !!document.querySelector('.card-select'), line: document.querySelector('#card-line .on').textContent, text: document.querySelector('main').innerText, w: document.querySelector('#card-canvas').width }));
+    expect(!st.select && st.title.includes('칭호를 얻으면') && st.line === '우리의 첫 페이지' && st.w === 1080, '칭호 없이도 열림, 첫 문구: ' + JSON.stringify({ title: st.title, line: st.line }));
+    expect(!/\?\?\?|아직 비밀/.test(st.text), '비밀 업적의 이름·자리가 보이지 않음');
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.locator('#card-save').click()]);
+    expect(dl.suggestedFilename() === 'EngliSu-card.png', '저장됨');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('문단 전체 해석: 정확한 문장 번역이 없을 때만, 접힌 채로 제공한다 (AI 요청 0회)', async () => {
+    const p = await open('date=2026-06-10&chat=para&lex=on');
+    await skipOnboarding(p);
+    await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); app.store.data.settings.savedNoticeShown = true; await app.store.commit('core', 'settings'); return app.render(); });
+    await p.locator('.actionbar .btn.pri').click();
+    await p.waitForSelector('#lex-head');
+    await p.locator('.actionbar .btn.pri').click();
+    await p.waitForSelector('.q-line');
+    const s = await dev(p, () => { const d = window.__dev.app.store.data.sentences[0]; return { ko: d.ko || null, para: d.koPara || null, link: d.link }; });
+    expect(s.ko === null && s.para === '가게가 문을 닫아서 미나는 잠시 간판을 바라보았다.' && s.link === 'none', '문장 번역은 없고 문단 해석만 저장: ' + JSON.stringify(s));
+    const q = await dev(p, () => ({ exact: !!document.querySelector('#q-ko-toggle'), t: document.querySelector('#q-para-toggle').textContent, open: !!document.querySelector('#q-para'), marks: document.querySelectorAll('.q-context mark').length }));
+    expect(!q.exact && q.t === '문단 전체 해석 보기 ▾' && !q.open, '문단 전체 해석은 접혀 있음(문장 번역 자리는 없음): ' + JSON.stringify(q));
+    await p.locator('#q-para-toggle').click();
+    const body = await p.locator('#q-para').innerText();
+    expect(body.includes('가게가 문을 닫아서') && body.includes('문단 전체의 번역'), '펼치면 문단과, 문장 번역이 아니라는 안내: ' + body.replace(/\n/g, ' '));
+    expect((await p.locator('#q-para mark').count()) === 0, '문단 해석에는 강조를 칠하지 않음');
+    expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, 'AI 요청 0회, 오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
   await test('모습 미리 보기: 설정에서 고르면 홈에서 그 모습으로 보이고, 돌봄 기록은 바뀌지 않는다', async () => {
     const p = await open('date=2026-06-10');
     await skipOnboarding(p);

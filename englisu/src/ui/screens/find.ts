@@ -67,7 +67,7 @@ export async function find(app: App): Promise<HTMLElement> {
       if (CONFIG.features.localLexicon) st.scan = scanAll(r.recent.answers, rpIndex(), { level: learnerLevel(app), saved: data.sentences.map((s) => s.en), known: knownKeys(data.cards) });
       // 낱말은 표현이 잡히지 않은 문장에서만, 학습자 수준과 같거나 한 단계 위인 것을 최대 세 개 고른다. 전부 뜻 확인을 거친다.
       if (st.scan && CONFIG.features.localWords)
-        st.words = chooseWords(r.recent.answers, rpIndex(), wordIndex(), { level: learnerLevel(app), saved: data.sentences.map((s) => s.en), known: knownWordIds(data.cards), takenSentences: new Set(st.scan.candidates.map((c) => c.en)), max: 3 }).map((w) => ({ en: w.en, msgId: w.msgId, ko: w.ko, match: wordAsMatch(w.match) }));
+        st.words = chooseWords(r.recent.answers, rpIndex(), wordIndex(), { level: learnerLevel(app), saved: data.sentences.map((s) => s.en), known: knownWordIds(data.cards), takenSentences: new Set(st.scan.candidates.map((c) => c.en)), max: 3 }).map((w) => ({ en: w.en, msgId: w.msgId, ko: w.ko, koPara: w.koPara, match: wordAsMatch(w.match) }));
     }
   }
   const rerender = () => void app.render();
@@ -109,7 +109,7 @@ export async function find(app: App): Promise<HTMLElement> {
     app.stack = [{ name: 'today' }];
     app.go('quiz');
   };
-  const sentenceItem = (p: LexPick) => ({ en: p.en, ko: p.ko, koSource: 'existing' as const, link: p.ko ? ('confirmed' as const) : ('none' as const) });
+  const sentenceItem = (p: LexPick) => ({ en: p.en, ko: p.ko, koPara: p.koPara, koSource: 'existing' as const, link: p.ko ? ('confirmed' as const) : ('none' as const) });
 
   /* ----- 뜻 확인 한 건 ----- */
   if (scan && st.cf && !st.recs) {

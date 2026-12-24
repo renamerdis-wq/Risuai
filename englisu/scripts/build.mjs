@@ -77,11 +77,15 @@ function writeMascotAssets() {
   const badges = {};
   const badgeDir = join(root, 'assets/badges');
   if (existsSync(badgeDir)) for (const f of readdirSync(badgeDir).sort()) if (f.endsWith('.webp')) badges[f.replace(/\.webp$/, '')] = `data:image/webp;base64,${readFileSync(join(badgeDir, f)).toString('base64')}`;
+  // 자랑 카드 전용 정지 그림(assets/card). 딸기 잉수는 카드에서만 쓴다(의상 장착은 아직 없다).
+  const cardArt = {};
+  const cardDir = join(root, 'assets/card');
+  if (existsSync(cardDir)) for (const f of readdirSync(cardDir).sort()) if (f.endsWith('.webp')) cardArt[f.replace(/\.webp$/, '')] = `data:image/webp;base64,${readFileSync(join(cardDir, f)).toString('base64')}`;
   const src = readFileSync(join(root, 'src/ui/mascotAssets.ts'), 'utf8');
-  const types = src.replace(/export const SPRITES[^\n]*\n/, '').replace(/export const SHOP[^\n]*\n/, '').replace(/export const POSES[^\n]*\n/, '').replace(/export const BADGES[^\n]*\n/, '').replace("'../core/shop'", "'../core/shop'");
+  const types = src.replace(/export const SPRITES[^\n]*\n/, '').replace(/export const SHOP[^\n]*\n/, '').replace(/export const POSES[^\n]*\n/, '').replace(/export const BADGES[^\n]*\n/, '').replace(/export const CARD_ART[^\n]*\n/, '').replace("'../core/shop'", "'../core/shop'");
   writeFileSync(
     join(root, 'src/ui/mascotAssets.generated.ts'),
-    `${types}\nexport const SPRITES: Record<string, SpriteDef> = ${JSON.stringify(out)};\nexport const SHOP: ShopCatalog | null = ${JSON.stringify(shop)};\nexport const POSES: Record<string, PoseDef> = ${JSON.stringify(poses)};\nexport const BADGES: Record<string, string> = ${JSON.stringify(badges)};\n`,
+    `${types}\nexport const SPRITES: Record<string, SpriteDef> = ${JSON.stringify(out)};\nexport const SHOP: ShopCatalog | null = ${JSON.stringify(shop)};\nexport const POSES: Record<string, PoseDef> = ${JSON.stringify(poses)};\nexport const BADGES: Record<string, string> = ${JSON.stringify(badges)};\nexport const CARD_ART: Record<string, string> = ${JSON.stringify(cardArt)};\n`,
   );
 }
 writeMascotAssets();
