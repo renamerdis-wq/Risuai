@@ -1,3 +1,4 @@
+import { namedFriend } from '../core/shop';
 import { h } from './dom';
 import { DEFAULT_LOOK, itemOf, type Look, type ShopCatalog, type ShopItem } from '../core/shop';
 import { BADGES, POSES, SHOP, SPRITES } from './mascotAssets';
@@ -180,14 +181,15 @@ export const activeLook = (look?: Partial<Look>): Look => ({ ...DEFAULT_LOOK, ..
  * 잉수와 친구는 각자 자기 속도로 움직인다.
  * 배경이 없으면(그림을 빼고 빌드한 경우) 잉수만 가운데에 보여준다.
  */
-export function studyBanner(mood: Mood, look?: Partial<Look>, opt: { label?: string; action?: HTMLElement | null; glow?: boolean; decorOff?: string[]; dirt?: number; bath?: number; say?: string; sayFrom?: 'friend'; friendPose?: string; since?: number; friendSince?: number; gift?: 'roll' | 'rest'; giftDelay?: number; onGift?: () => void } = {}): HTMLElement {
+export function studyBanner(mood: Mood, look?: Partial<Look>, opt: { label?: string; action?: HTMLElement | null; glow?: boolean; decorOff?: string[]; dirt?: number; bath?: number; say?: string; sayFrom?: 'friend'; friendPose?: string; since?: number; friendSince?: number; gift?: 'roll' | 'rest'; friendNames?: Record<string, string>; giftDelay?: number; onGift?: () => void } = {}): HTMLElement {
   const catalog: ShopCatalog | null = SHOP;
   const pick = activeLook(look);
   const theme = catalog ? itemOf(catalog, pick.theme) || itemOf(catalog, catalog.defaults.theme) : undefined;
   if (!catalog || !theme?.uri) return h('div.study.plain', { role: 'img', 'aria-label': opt.label || '잉수' }, mascot(mood, 132));
   const L = catalog.layout;
   const R = theme.room || ROOM;
-  const friend = itemOf(catalog, pick.friend);
+  const baseFriend = itemOf(catalog, pick.friend);
+  const friend = baseFriend && namedFriend(baseFriend, opt.friendNames);
   const effect = itemOf(catalog, pick.effect)?.effect;
   const hasFriend = !!friend?.uri;
   const who = mascot(mood, 0, { crown: effect === 'crown', crownWidth: L.crown?.width, since: opt.since });
@@ -245,7 +247,7 @@ export function studyBanner(mood: Mood, look?: Partial<Look>, opt: { label?: str
       opt.gift && hasFriend
         ? h(
             'button.gift' + (opt.gift === 'roll' ? '.roll' : ''),
-            { type: 'button', id: 'gift', 'aria-label': '찌삐삐가 준 도토리를 잉수에게 건네기', style: `left:${seatLeft + L.mascot.width * 0.3}%;bottom:${seatBottom - 1}%;--from:${friendLeft - (seatLeft + L.mascot.width * 0.3)};--delay:${Math.max(0, Math.round(opt.giftDelay || 0))}ms`, onclick: (e: Event) => (e.stopPropagation(), opt.onGift?.()) },
+            { type: 'button', id: 'gift', 'aria-label': `도토리를 잉수에게 건네기 · 선물한 친구 ${friend?.name || '고슴도치'}`, style: `left:${seatLeft + L.mascot.width * 0.3}%;bottom:${seatBottom - 1}%;--from:${friendLeft - (seatLeft + L.mascot.width * 0.3)};--delay:${Math.max(0, Math.round(opt.giftDelay || 0))}ms`, onclick: (e: Event) => (e.stopPropagation(), opt.onGift?.()) },
             acornIcon(),
           )
         : null,

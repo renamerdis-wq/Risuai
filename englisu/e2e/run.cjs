@@ -985,7 +985,24 @@ async function chooseDevice(page) {
 
   /* ===================== 1.7.0 업적 배지 · 멍뭉이 ===================== */
 
-  await test('업적 배지와 멍뭉이: 받은 업적만 제 배지를 보여 주고, 누렁이·솜솜이를 사서 서재에 둘 수 있다', async () => {
+  await test('친구 이름 설정과 초기화', async () => {
+    const p = await open('date=2026-06-10&chat=empty');
+    await skipOnboarding(p);
+    await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); return a.render(); });
+    for (const name of ['찌삐삐','']) {
+      await tap(p, '설정');
+      await p.locator('#care-card summary').first().click();
+      await p.locator('#nick-friend-hedge').fill(name);
+      await p.locator('#nickname').fill('하늘');
+      await p.getByRole('button',{name:'이름 저장',exact:true}).click();
+      await p.locator('nav.tabs button', { hasText: '오늘' }).click();
+      await p.locator('header .shop-btn').click();
+      await p.getByRole('tab',{name:'친구'}).click();
+      expect((await p.locator('[data-item="friend.hedge"]').innerText()).includes(name || '고슴도치'), '친구 표시 이름');
+      await dev(p, () => window.__dev.app.back());
+    }
+  });
+  await test('업적 배지와 멍뭉이: 받은 업적만 제 배지를 보여 주고, 리트리버·말티푸를 사서 서재에 둘 수 있다', async () => {
     const p = await open('date=2026-06-10&chat=empty');
     await skipOnboarding(p);
     await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.acorns.total = 200; await a.store.commit('core'); return a.render(); });
@@ -997,9 +1014,9 @@ async function chooseDevice(page) {
     await dev(p, () => window.__dev.app.render());
     await p.locator('header .shop-btn').click();
     await p.getByRole('tab', { name: '친구' }).click();
-    expect((await p.locator('[data-item="friend.retriever"]').innerText()).includes('누렁이') && (await p.locator('[data-item="friend.maltipoo"]').innerText()).includes('솜솜이'), '상점에 누렁이와 솜솜이');
+    expect((await p.locator('[data-item="friend.retriever"]').innerText()).includes('리트리버') && (await p.locator('[data-item="friend.maltipoo"]').innerText()).includes('말티푸'), '상점에 리트리버와 말티푸');
     await p.locator('[data-item="friend.retriever"]').click();
-    expect((await p.locator('#shop-buy').innerText()).includes('80알'), '누렁이 80알');
+    expect((await p.locator('#shop-buy').innerText()).includes('80알'), '리트리버 80알');
     await p.locator('#shop-buy').click();
     await text(p, '도토리 80알을 쓸까요').waitFor();
     await p.locator('.sheet').getByText('구매하고 적용', { exact: true }).click();
@@ -1010,7 +1027,7 @@ async function chooseDevice(page) {
     await dev(p, async () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; await a.render(); });
     await p.waitForSelector('.study .friend');
     const fr = await dev(p, () => { const f = document.querySelector('.study .friend').getBoundingClientRect(); const st = document.querySelector('.study .stage').getBoundingClientRect(); return f.width > 20 && f.left >= st.left && f.right <= st.right && f.bottom <= st.bottom; });
-    expect(fr, '누렁이가 서재 안에 보임');
+    expect(fr, '리트리버가 서재 안에 보임');
     await shot(p, 'b0-puppy');
     // 수첩: 받은 업적은 제 배지, 나머지는 잠금 배지. 비밀 업적의 배지는 받기 전에 드러나지 않는다
     await closeUnlocks(p);

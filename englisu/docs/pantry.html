@@ -11,7 +11,7 @@ header{margin:0 2px 12px}header small{background:#f5e7d6;border-radius:16px;padd
 #room{position:relative;overflow:hidden;aspect-ratio:1.82;border-radius:24px;background:center bottom/cover url(../assets/study/moon.webp)}
 #mascot{position:absolute;width:37%;left:31.5%;bottom:16%;aspect-ratio:1;overflow:hidden}
 #mascot img{position:absolute;width:900%;left:0;top:0;transform:translateX(calc(var(--f,0)*-100%/9))}
-#speech{position:absolute;top:5%;left:50%;transform:translateX(-50%);background:#fff9ef;border-radius:18px;padding:6px 14px;white-space:nowrap;font-weight:bold;font-size:13px}
+#speech{position:absolute;top:5%;left:50%;transform:translateX(-50%);background:#fff9ef;border-radius:18px;padding:6px 14px;white-space:normal;max-width:94%;width:max-content;text-align:center;overflow-wrap:anywhere;font-weight:bold;font-size:13px}
 section{margin:12px 3px;font-weight:700;font-size:14px}meter{flex:1}#bar{background:#f3e5d6;flex:1;border-radius:10px;height:10px;margin:0 5px}#fill{background:linear-gradient(90deg,#ee915a,#ffbe59);height:100%;border-radius:10px}
 nav{padding:4px;background:#f4e9dc;border-radius:17px;margin:14px 0}nav button{flex:1;background:none;border:0;color:#806351;padding:9px 0}
 nav .on{background:white;color:#7547ad;box-shadow:0 2px 5px #80421e18}
@@ -30,6 +30,7 @@ footer{margin-top:16px;flex-wrap:wrap}dialog{color:inherit;width:min(90%,360px)}
 </style>
 <main>
 <header><h1>잉수의 작은 서재</h1><small>돌봄 체험판</small></header>
+<label style="display:flex;align-items:center;gap:8px;margin:10px 0;font-size:13px">잉수가 부를 이름<input id="nickname" maxlength="12" placeholder="비우면 호칭 생략" style="min-width:0;flex:1;padding:8px;border:1px solid #eadbce;border-radius:10px;font:inherit"></label>
 <div id="room"><div id="mascot"></div><div id="speech" aria-live="polite"></div></div>
 <div id="action"></div>
 <section>포만감<div id="bar"><div id="fill"></div></div><span id="score"></span></section>
@@ -38,6 +39,9 @@ footer{margin-top:16px;flex-wrap:wrap}dialog{color:inherit;width:min(90%,360px)}
 </main>
 <dialog id="modal"></dialog>
 <script>
+const nick=()=>document.getElementById('nickname').value.trim()
+const callName=text=>nick()?nick()+', '+text:text
+
 const $=id=>document.getElementById(id)
 const icons={"album":"../assets/pantry/album.webp","apple":"../assets/pantry/apple.webp","blueberry":"../assets/pantry/blueberry.webp","carrot":"../assets/pantry/carrot.webp","chestnut":"../assets/pantry/chestnut.webp","flowers":"../assets/pantry/flowers.webp","gift":"../assets/pantry/gift.webp","letter":"../assets/pantry/letter.webp","peanut":"../assets/pantry/peanut.webp","pebble":"../assets/pantry/pebble.webp","strawberry":"../assets/pantry/strawberry.webp","sunflower":"../assets/pantry/sunflower.webp","walnut":"../assets/pantry/walnut.webp","acorn":"../assets/ui/acorn.webp"}, sheets={kernel:"../assets/snacks/kernel.webp","apple":"../assets/snacks/apple.webp","blueberry":"../assets/snacks/blueberry.webp","body":"../assets/snacks/body.webp","carrot":"../assets/snacks/carrot.webp","chestnut":"../assets/snacks/chestnut.webp","paws":"../assets/snacks/paws.webp","peanut":"../assets/snacks/peanut.webp","pouch":"../assets/snacks/pouch.webp","strawberry":"../assets/snacks/strawberry.webp","sunflower":"../assets/snacks/sunflower.webp","walnut":"../assets/snacks/walnut.webp","acorn":"../assets/mascot/eat.webp","idle":"../assets/mascot/idle.webp"}
 const foods={
@@ -164,7 +168,7 @@ function pantry(){
 function advance(i){
  if(gift===0)letter=letters[i]
  if(gift<4)gift++
- if(!busy)idle(['','편지다! 소중히 간직할게.','쮠아, 눈 감고 손 내밀어 봐!','하트가 꼭 너 닮았지?','우리 추억이 하나 더 생겼네!'][gift])
+ if(!busy)idle(['','편지다! 소중히 간직할게.',callName('눈 감고 손 내밀어 봐!'),'하트가 꼭 너 닮았지?','우리 추억이 하나 더 생겼네!'][gift])
  if(gift===4)tab=2
  render()
 }
@@ -173,12 +177,12 @@ function presents(){
  return [
  '',pic('flowers')+'<h2>편지를 건넸어요</h2><p>'+letter+'</p>'+btn('다음 방문 체험','advance()',true),
  pic('gift')+'<h2>잉수가 선물을 준비했어요</h2>'+btn('살짝 열어 보기','advance()',true),
- pic('pebble')+'<h2>하트 돌멩이</h2><p>산책하다가 발견했는데, 쮠이 생각이 났어!</p>'+btn('고마워, 잉수야!','advance()',true),
+ pic('pebble')+'<h2>하트 돌멩이</h2><p>산책하다가 발견했는데, 네 생각이 났어!</p>'+btn('고마워, 잉수야!','advance()',true),
  pic('letter')+'<h2>오늘은 편지를 건넸어요</h2>'+btn('추억 펼치기','tab=2;render()')
  ][gift]
 }
 function memories(){
- return gift===4?'<small>'+new Date().toLocaleDateString('ko-KR')+' · 첫 선물</small>'+pic('pebble')+'<h2>하트 돌멩이</h2><p>“산책하다가 발견했는데, 쮠이 생각이 났어!”</p><hr><small>내가 건넨 손편지</small><p>'+letter+'</p>':pic('album')+'<h2>우리의 첫 추억을 기다려요</h2><p>잉수와 선물을 주고받으면 여기에 남아요.</p>'+btn('선물 보러 가기','tab=1;render()')
+ return gift===4?'<small>'+new Date().toLocaleDateString('ko-KR')+' · 첫 선물</small>'+pic('pebble')+'<h2>하트 돌멩이</h2><p>“산책하다가 발견했는데, 네 생각이 났어!”</p><hr><small>내가 건넨 손편지</small><p>'+letter+'</p>':pic('album')+'<h2>우리의 첫 추억을 기다려요</h2><p>잉수와 선물을 주고받으면 여기에 남아요.</p>'+btn('선물 보러 가기','tab=1;render()')
 }
 function render(){
  $('score').textContent=level+' / 100';$('fill').style.width=level+'%'

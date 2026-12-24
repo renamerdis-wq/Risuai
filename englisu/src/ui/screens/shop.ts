@@ -1,5 +1,5 @@
 import { CONFIG } from '../../core/config';
-import { CATEGORIES, CATEGORY_LABEL, itemOf, normalizeShop, owns, priceOf, purchaseAndEquip, quote, usable, visibleItems, type Look, type ShopCategory } from '../../core/shop';
+import { CATEGORIES, CATEGORY_LABEL, namedFriend, itemOf, normalizeShop, owns, priceOf, purchaseAndEquip, quote, usable, visibleItems, type Look, type ShopCategory } from '../../core/shop';
 import { dayShort, freeToday } from '../../core/season';
 import { noteLook, syncBook } from '../../core/book';
 import type { App } from '../app';
@@ -28,7 +28,7 @@ export function syncShop(app: App): void {
  */
 export function shop(app: App): HTMLElement {
   const data = app.store.data;
-  const catalog = SHOP;
+  const catalog = SHOP && { ...SHOP, items: SHOP.items.map(item => namedFriend(item, data.settings.friendNames)) };
   const frame = (...kids: any[]) => h('div', { style: 'display:flex;flex-direction:column;height:100%;min-height:0' }, app.header('도토리 상점', { back: true, acorns: true, right: null }), h('main.fade', kids));
   if (!catalog) return frame(h('div.empty', h('p', '이 빌드에는 꾸미기 자료가 들어 있지 않아요.')));
   syncShop(app);

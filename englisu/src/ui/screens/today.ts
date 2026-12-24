@@ -272,7 +272,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     rerender();
   };
   const meters = metersOf(care, nowMs());
-  const bond = bondLevel(care.bond?.pts || 0);
+  const bond = bondLevel(care.bond?.pts || 0, data.settings.nickname);
   /* ----- 작은 저장고: 먹이를 고르고, 배부르면 볼에 넣어 둔다 ----- */
   const pantry = pantryOf(care);
   const foodPic = (id: FoodId) => (id === 'acorn' ? SHOP?.ui?.acorn : PANTRY_ART[id]);
@@ -576,6 +576,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
         friendSince: cst.offerAt,
         since: cst.bath ? undefined : cst.anim ? cst.anim.at : cst.poseAt,
         onGift: feed,
+        friendNames: data.settings.friendNames,
       }));
   // 간식 동작과 볼 빵빵: 잉수 그림 위에 같은 크기로 겹친다(방에서만). 씻는 중·자는 중·다른 동작 중에는 볼 빵빵을 그리지 않는다.
   {

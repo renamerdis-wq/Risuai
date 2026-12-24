@@ -1,3 +1,5 @@
+import { SHOP } from '../mascotAssets';
+import { namedFriend } from '../../core/shop';
 import { RP_LEXICON, WORD_LEXICON } from '../../core/lexiconData';
 import { unmute } from '../../core/lexUser';
 import { buildRequest } from '../../core/analysis';
@@ -38,6 +40,11 @@ export async function settings(app: App): Promise<HTMLElement> {
     rerender();
   };
 
+  const friends = (SHOP?.items || []).filter(i => i.category === 'friend' && i.enabled && i.id !== 'friend.none').map(item => {
+    const current = namedFriend(item, s.friendNames);
+    const field = h('input.field', { id: 'nick-' + item.id.replace('.', '-'), maxlength: 12, placeholder: item.name, value: current === item ? '' : current.name }) as HTMLInputElement;
+    return { item, field };
+  });
   const nick = h('input.field', { id: 'nickname', value: s.nickname || '', maxlength: 12, placeholder: '예: 도토리' }) as HTMLInputElement;
   const stepper = h(
     'div.row',
@@ -282,7 +289,21 @@ export async function settings(app: App): Promise<HTMLElement> {
         { id: 'care-card' },
         h('label.lab', { style: 'margin-top:0' }, '잉수가 부를 이름 (선택)'),
         nick,
-        h('div.row', { style: 'margin-top:8px' }, btn('저장', () => set(() => (s.nickname = nick.value.trim().slice(0, 12) || undefined)), 'sm'), h('span.tiny.grow', '비워 두면 호칭 없이 말해요. 직접 적은 이름만 써요.')),
+        h('div.tiny', '직접 적은 이름만 써요. 비워 두면 호칭 없이 말해요.'),
+        friends.length ? h('details', { style: 'margin:12px 0' },
+          h('summary', '꼬마 친구 이름 짓기'),
+          h('div.tiny', '각각 12자까지 적을 수 있어요. 이름을 지우고 저장하면 동물 이름으로 돌아가요.'),
+          friends.map(({ item, field }) => h('label.lab', item.name, field)),
+        ) : null,
+        btn('이름 저장', () => set(() => {
+          s.nickname = nick.value.trim() || undefined;
+          const names = { ...s.friendNames };
+          for (const { item, field } of friends) {
+            if (field.value.trim()) names[item.id] = field.value.trim();
+            else delete names[item.id];
+          }
+          s.friendNames = Object.keys(names).length ? names : undefined;
+        }), 'sm'),
         h('div.tiny', { id: 'care-debug', style: 'margin-top:8px' }, careLine(app)),
         // 시간이 지나야 보이는 모습을 바로 본다. 저장된 돌봄 시각은 건드리지 않고 홈 화면에서 1분 동안만 그렇게 그린다.
         h('div.ko', { style: 'margin-top:12px;font-weight:700' }, '모습 미리 보기'),

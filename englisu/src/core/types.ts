@@ -231,6 +231,7 @@ export interface Settings {
   sourceNames?: 'read' | 'alias' | 'hide';
   /** 잉수가 부를 이름(선택). 없으면 호칭을 생략한다 */
   nickname?: string;
+  friendNames?: Record<string, string>;
   /** 해설·추가 예문 생략(예전 이름: 절약 모드): 예상 오답 설명과 예문을 요청하지 않는다 */
   aiLean: boolean;
   /**

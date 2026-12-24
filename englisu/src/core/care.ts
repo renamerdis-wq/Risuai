@@ -190,7 +190,7 @@ export const BOND_LEVELS: { at: number; name: string }[] = [
   { at: 50, name: '친해지는 중' },
   { at: 150, name: '공부 단짝' },
   { at: 350, name: '소중한 친구' },
-  { at: 700, name: '쮠이 바라기' },
+  { at: 700, name: '세상에서 제일 친한 사이' },
   { at: 1200, name: '평생 가족' },
 ];
 /** 행동마다 얻는 점수와 하루 횟수 */
@@ -203,13 +203,13 @@ export const BOND_GAIN: Record<string, { pts: number; perDay: number }> = {
   wake: { pts: 3, perDay: 1 },
   play: { pts: 3, perDay: 1 },
 };
-export function bondLevel(pts: number): { level: number; name: string; hearts: number; toNext?: number } {
+export function bondLevel(pts: number, nickname?: string): { level: number; name: string; hearts: number; toNext?: number } {
   let i = 0;
   while (i + 1 < BOND_LEVELS.length && pts >= BOND_LEVELS[i + 1].at) i++;
   const next = BOND_LEVELS[i + 1];
   if (!next) return { level: i + 1, name: BOND_LEVELS[i].name, hearts: 5 };
   const ratio = (pts - BOND_LEVELS[i].at) / (next.at - BOND_LEVELS[i].at);
-  return { level: i + 1, name: BOND_LEVELS[i].name, hearts: Math.floor(ratio * 5 + 1e-9), toNext: next.at - pts };
+  return { level: i + 1, name: i === 4 && nickname?.trim() ? nickname.trim() + ' 바라기' : BOND_LEVELS[i].name, hearts: Math.floor(ratio * 5 + 1e-9), toNext: next.at - pts };
 }
 /** 친밀도를 올린다(하루 횟수 안에서만). 올린 점수를 돌려준다. 내려가는 일은 없다 */
 export function gainBond(c: CareState, kind: string, day: string): number {
