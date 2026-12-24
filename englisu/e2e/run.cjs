@@ -2914,6 +2914,31 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
+  await test('친밀도 편지: 좁은 화면에서 마지막 편지를 받고 추억에서 문단 그대로 다시 읽는다', async () => {
+    const p = await careSetup('date=2026-12-24&chat=empty&gifts=on');
+    await p.setViewportSize({ width: 320, height: 640 });
+    await dev(p, () => {
+      const a = window.__dev.app;
+      a.store.data.care.bond = { pts: 1200 };
+      a.store.data.care.gifts.bondSeen = 5;
+      a.store.data.settings.nickname = '도토리';
+      return a.store.commit('core', 'settings').then(() => a.render());
+    });
+    await toRoom(p);
+    await p.locator('#gift-open').click();
+    const letter = p.locator('#reply[data-gift="bond-6"] .reply-text');
+    const words = await letter.innerText();
+    expect(words.startsWith('도토리, ') && words.includes('\n\n'), '호칭과 문단 구분');
+    expect(await letter.evaluate(e => e.scrollWidth <= e.clientWidth), '편지 너비');
+    await p.locator('#reply-thanks').click();
+    await p.locator('#gift-memories').click();
+    const memory = p.locator('.mem[data-id="bond-6"] p');
+    expect(await memory.innerText() === words, '다시 읽는 내용 일치');
+    expect(await memory.evaluate(e => e.scrollWidth <= e.clientWidth), '추억 너비');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
   await test('계절 선물과 친밀도 편지: 들르면 그 계절의 선물이 한 번 준비되고, 친밀도 단계에 닿으면 편지가 먼저 나오며, 하나씩 받아 추억에 남는다', async () => {
     const p = await careSetup('date=2026-12-24&chat=empty&gifts=on');
     const g = () => dev(p, () => { const x = window.__dev.app.store.data.care.gifts || {}; return { q: (x.queue || []).map((o) => o.id).join(), m: (x.memories || []).map((o) => o.id).join() }; });
