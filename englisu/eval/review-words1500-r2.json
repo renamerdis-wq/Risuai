@@ -1,0 +1,1249 @@
+{
+ "_": "Words1500 2차(난도 조정 포함)를 앱의 규칙으로 골랐을 때 실제로 보이는 후보 전수 검수(새 독립 자료 10차). B1 학습자 90건 + B2 학습자 88건. 검수자: 클로쨩(사람 검수 아님).",
+ "B1|m01|w.shrug#main|4|She shrugged, wiping her hands on a rag.": {
+  "ok": true,
+  "lemma": "shrug",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m01|w.leak#main|48|\"My own first is still on the shelf at h": {
+  "ok": true,
+  "lemma": "leak",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m01|w.sharply#main|28|\"Keep it turning,\" she said sharply.": {
+  "ok": true,
+  "lemma": "sharply",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m02|w.hesitate#main|4|You hesitate, then let it fall.": {
+  "ok": true,
+  "lemma": "hesitate",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m02|w.satisfy#main|56|There is a small splash, and, you could ": {
+  "ok": true,
+  "lemma": "satisfy",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m02|w.clutch#main|35|You sit on the bench with your bag clutc": {
+  "ok": true,
+  "lemma": "clutch",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m03|w.smooth#main|33|\"Sorry,\" she whispers, trying to smooth ": {
+  "ok": false,
+  "lemma": "smooth",
+  "level": "B2",
+  "particle": null,
+  "note": "trying to smooth them flat(동사: 펴다). 보여 주는 뜻은 형용사뿐"
+ },
+ "B1|m03|w.grin#main|31|\"Keep them. Frame them.\" He is grinning,": {
+  "ok": true,
+  "lemma": "grin",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m03|w.competition#main|96|\"But whatever happens, you made them wor": {
+  "ok": true,
+  "lemma": "competition",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m04|w.chase#main|30|They spent the next half hour chasing es": {
+  "ok": true,
+  "lemma": "chase",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m04|w.trap#main|6|Kwame trapped them in a net meant for sa": {
+  "ok": true,
+  "lemma": "trap",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m04|w.report#main|11|\"We should report it,\" he said eventuall": {
+  "ok": true,
+  "lemma": "report",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m05|w.protest#main|28|\"I can't just take it,\" you protest.": {
+  "ok": true,
+  "lemma": "protest",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m05|w.hesitate#main|57|\"You can, and you will. I am too busy to": {
+  "ok": true,
+  "lemma": "hesitate",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m05|w.clutch#main|9|You nod, clutching the bundle to your ch": {
+  "ok": true,
+  "lemma": "clutch",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m06|w.apparently#main|63|\"She passed away in the spring. But the ": {
+  "ok": true,
+  "lemma": "apparently",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m06|w.dark#main|44|The bakery turns out to be shut, its win": {
+  "ok": true,
+  "lemma": "dark",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m06|w.somehow#main|63|When he climbs back in, his eyes are red": {
+  "ok": true,
+  "lemma": "somehow",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m07|w.stagger#main|81|They carried the last panel out on a str": {
+  "ok": true,
+  "lemma": "stagger",
+  "level": "B2",
+  "particle": "up",
+  "note": ""
+ },
+ "B1|m07|w.demand#main|19|\"What?\" the doctor demanded, though she ": {
+  "ok": true,
+  "lemma": "demand",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m07|w.crouch#main|4|She crouched beside the panel and peeled": {
+  "ok": true,
+  "lemma": "crouch",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m08|w.shock#main|46|The first time the head comes off, there": {
+  "ok": true,
+  "lemma": "shock",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m08|w.hollow#main|38|It lands on the workshop floor with a ho": {
+  "ok": true,
+  "lemma": "hollow",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m08|w.faintly#main|16|\"That,\" he says faintly, \"was not suppos": {
+  "ok": true,
+  "lemma": "faintly",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m09|w.snap#main|29|\"One jab. Just one. Step in, snap it out": {
+  "ok": false,
+  "lemma": "snap",
+  "level": "B2",
+  "particle": null,
+  "note": "snap it out(잽을 빠르게 뻗다). 보여 주는 뜻과 다르다"
+ },
+ "B1|m09|w.satisfy#main|96|Somewhere around the thirtieth, somethin": {
+  "ok": true,
+  "lemma": "satisfy",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m09|w.guard#main|35|Your shoulders ache from holding a guard": {
+  "ok": false,
+  "lemma": "guard",
+  "level": "B2",
+  "particle": null,
+  "note": "holding a guard(권투의 가드 자세). 보여 주는 뜻(지키다 / 경비원)과 다르다"
+ },
+ "B1|m10|w.pace#main|65|He took a crate without looking at Leoca": {
+  "ok": true,
+  "lemma": "pace",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m10|w.storm#main|95|Everybody crowded in after it, breathles": {
+  "ok": true,
+  "lemma": "storm",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m10|w.announce#main|28|\"I picked seven crates,\" he announced.": {
+  "ok": true,
+  "lemma": "announce",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m11|w.question#main|19|Ines fills it with questions.": {
+  "ok": true,
+  "lemma": "question",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m11|w.stumble#main|38|Wren spells it out, letter by letter, st": {
+  "ok": true,
+  "lemma": "stumble",
+  "level": "B2",
+  "particle": "over",
+  "note": ""
+ },
+ "B1|m11|w.faintly#main|6|Then, faintly, down the line: a siren.": {
+  "ok": true,
+  "lemma": "faintly",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m12|w.fade#main|12|The ink was faded, but the numbers were ": {
+  "ok": true,
+  "lemma": "fade",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m12|w.exist#main|45|\"So it is not a map of a street that use": {
+  "ok": true,
+  "lemma": "exist",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m12|w.question#main|59|\"I rather think it is a map of one that ": {
+  "ok": true,
+  "lemma": "question",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m13|w.furious#main|40|The fish comes up thrashing, silver and ": {
+  "ok": true,
+  "lemma": "furious",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m13|w.gasp#main|33|It lands on the ice between you, gasping": {
+  "ok": true,
+  "lemma": "gasp",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m13|w.roughly#main|6|It is roughly the size of a loaf of brea": {
+  "ok": true,
+  "lemma": "roughly",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m14|w.audience#main|159|Cornelius took himself off behind the ba": {
+  "ok": true,
+  "lemma": "audience",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m14|w.swing#main|9|The door swung shut.": {
+  "ok": true,
+  "lemma": "swing",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m14|w.lock#main|1|\"Lock up for me, would you?\" he said at ": {
+  "ok": true,
+  "lemma": "lock",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m15|w.murmur#main|20|Mirela leans in and murmurs that home-ma": {
+  "ok": true,
+  "lemma": "murmur",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m15|w.border#main|82|He thinks about his own grandmother, who": {
+  "ok": true,
+  "lemma": "border",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m15|w.tightly#main|62|Underneath are eleven jars with handwrit": {
+  "ok": true,
+  "lemma": "tightly",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m16|w.scene#main|35|Brannagh came running, took in the scene": {
+  "ok": true,
+  "lemma": "scene",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m16|w.affectionate#main|136|\"To the fellow who clips her claws.\" She": {
+  "ok": true,
+  "lemma": "affectionate",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m16|w.thoughtful#main|40|Smoke curled from her nostrils in thin, ": {
+  "ok": true,
+  "lemma": "thoughtful",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m17|w.crack#main|62|There is a scuffling noise, a thud, and ": {
+  "ok": true,
+  "lemma": "crack",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m17|w.bury#main|24|Behind her, the desk is buried under pap": {
+  "ok": true,
+  "lemma": "bury",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m17|w.gaze#main|18|She follows their gaze and winces.": {
+  "ok": true,
+  "lemma": "gaze",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m18|w.hesitantly#main|0|Hesitantly at first, then with more and ": {
+  "ok": true,
+  "lemma": "hesitantly",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m18|w.luggage#main|80|The heating cuts out, and people begin d": {
+  "ok": true,
+  "lemma": "luggage",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m18|w.signal#main|4|\"No signal. I've tried holding my phone ": {
+  "ok": true,
+  "lemma": "signal",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m19|w.flush#main|7|He was flushed and slightly breathless.": {
+  "ok": true,
+  "lemma": "flush",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m19|w.chin#main|36|Marisol buttoned her coat up to the chin": {
+  "ok": true,
+  "lemma": "chin",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m19|w.tremble#main|45|Her hands, she realised, had finally sto": {
+  "ok": true,
+  "lemma": "tremble",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m20|w.chuckle#main|12|Mr Halloran chuckles.": {
+  "ok": true,
+  "lemma": "chuckle",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m20|w.place#main|56|You lower the frame into its slot and se": {
+  "ok": true,
+  "lemma": "place",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m20|w.sleeve#main|116|Only when it is done do you notice that ": {
+  "ok": true,
+  "lemma": "sleeve",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m21|w.stiff#main|13|The wick was stiff, the glass was furred": {
+  "ok": true,
+  "lemma": "stiff",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m21|w.stubborn#main|21|\"It'll catch. She is stubborn, but she h": {
+  "ok": true,
+  "lemma": "stubborn",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m21|w.beam#main|65|Old Teague was halfway up the stairs wit": {
+  "ok": true,
+  "lemma": "beam",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m22|w.sweep#main|19|The bride's mother sweeps over, glitteri": {
+  "ok": true,
+  "lemma": "sweep",
+  "level": "B2",
+  "particle": "over",
+  "note": ""
+ },
+ "B1|m22|w.declare#main|20|\"It's perfect,\" she declares.": {
+  "ok": true,
+  "lemma": "declare",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m22|w.consider#main|16|\"Tall cakes are considered a bit showy.\"": {
+  "ok": true,
+  "lemma": "consider",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m23|w.thread#main|22|It was like trying to thread a needle we": {
+  "ok": true,
+  "lemma": "thread",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m23|w.trail#main|81|The net sagged, peeled away from the thr": {
+  "ok": true,
+  "lemma": "trail",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m23|w.smooth#main|12|It whirred, smooth and even.": {
+  "ok": true,
+  "lemma": "smooth",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m24|w.floorboard#main|135|She explains, between bites, that she ha": {
+  "ok": true,
+  "lemma": "floorboard",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m24|w.measure#main|113|\"He said some relative from the city wou": {
+  "ok": true,
+  "lemma": "measure",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m24|w.lock#main|22|The key sticks in the lock, exactly as t": {
+  "ok": true,
+  "lemma": "lock",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m25|w.hum#main|64|They walked under a sky so crowded with ": {
+  "ok": true,
+  "lemma": "hum",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m25|w.dawn#main|5|Near dawn on the second night, the anima": {
+  "ok": true,
+  "lemma": "dawn",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m25|w.murmur#main|25|\"They smell it,\" Zenobia murmured.": {
+  "ok": true,
+  "lemma": "murmur",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m26|w.handle#main|25|A robin that sits on the handle of her s": {
+  "ok": true,
+  "lemma": "handle",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m26|w.murmur#main|17|\"Midsummer,\" she murmurs.": {
+  "ok": true,
+  "lemma": "murmur",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m26|w.tuck#main|45|He waits until her breathing has evened ": {
+  "ok": true,
+  "lemma": "tuck",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m27|w.emerge#main|50|She tapped the bottom edge, where a sign": {
+  "ok": true,
+  "lemma": "emerge",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m27|w.crowd#main|33|\"She did. She put herself in the crowd, ": {
+  "ok": true,
+  "lemma": "crowd",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m27|w.grin#main|72|\"The council can lump it.\" She lowered h": {
+  "ok": true,
+  "lemma": "grin",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m28|w.eyebrow#main|75|\"Same time next week?\" Gideon asks in th": {
+  "ok": true,
+  "lemma": "eyebrow",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m28|w.match#main|27|\"And Oswin, eat before the match.\"": {
+  "ok": true,
+  "lemma": "match",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m28|w.protest#main|23|\"I was peckish,\" Oswin protests.": {
+  "ok": true,
+  "lemma": "protest",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m29|w.charge#main|41|\"Do stay for breakfast. There will be no": {
+  "ok": true,
+  "lemma": "charge",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m29|w.corridor#main|4|The corridor on the second floor seems l": {
+  "ok": true,
+  "lemma": "corridor",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m29|w.hum#main|36|Behind number fourteen, somebody is humm": {
+  "ok": true,
+  "lemma": "hum",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m30|w.blink#main|72|But one did, and then a second, and with": {
+  "ok": true,
+  "lemma": "blink",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m30|w.audience#main|108|At eleven fifty on its final night, Radi": {
+  "ok": true,
+  "lemma": "audience",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B1|m30|w.report#main|20|\"With worse weather reports.\" She sighed": {
+  "ok": true,
+  "lemma": "report",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m01|w.twitch#main|119|\"My own first is still on the shelf at h": {
+  "ok": true,
+  "lemma": "twitch",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m01|w.creak#main|34|She did not look up when the door creake": {
+  "ok": true,
+  "lemma": "creak",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m01|w.apprentice#main|0|Apprentices who were late did not deserv": {
+  "ok": true,
+  "lemma": "apprentice",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m02|w.loom#main|8|A jetty looms out of the grey.": {
+  "ok": true,
+  "lemma": "loom",
+  "level": "C1",
+  "particle": "out",
+  "note": ""
+ },
+ "B2|m02|w.flick#main|69|The ferryman steers alongside and loops ": {
+  "ok": true,
+  "lemma": "flick",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m02|w.hesitate#main|4|You hesitate, then let it fall.": {
+  "ok": true,
+  "lemma": "hesitate",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m03|w.nudge#main|4|She nudges his shoulder with hers.": {
+  "ok": true,
+  "lemma": "nudge",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m03|w.rustle#main|89|The lights are hotter than she expected,": {
+  "ok": true,
+  "lemma": "rustle",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m03|w.smooth#main|33|\"Sorry,\" she whispers, trying to smooth ": {
+  "ok": false,
+  "lemma": "smooth",
+  "level": "B2",
+  "particle": null,
+  "note": "smooth(동사)"
+ },
+ "B2|m04|w.drift#main|33|Ilse let go of the basket, which drifted": {
+  "ok": true,
+  "lemma": "drift",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m04|w.chase#main|30|They spent the next half hour chasing es": {
+  "ok": true,
+  "lemma": "chase",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m04|w.trap#main|6|Kwame trapped them in a net meant for sa": {
+  "ok": true,
+  "lemma": "trap",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m05|w.protest#main|28|\"I can't just take it,\" you protest.": {
+  "ok": true,
+  "lemma": "protest",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m05|w.hesitate#main|57|\"You can, and you will. I am too busy to": {
+  "ok": true,
+  "lemma": "hesitate",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m05|w.clutch#main|9|You nod, clutching the bundle to your ch": {
+  "ok": true,
+  "lemma": "clutch",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m06|w.apparently#main|63|\"She passed away in the spring. But the ": {
+  "ok": true,
+  "lemma": "apparently",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m07|w.crumble#main|16|\"The mortar has crumbled away.\"": {
+  "ok": true,
+  "lemma": "crumble",
+  "level": "C1",
+  "particle": "away",
+  "note": ""
+ },
+ "B2|m07|w.stagger#main|81|They carried the last panel out on a str": {
+  "ok": true,
+  "lemma": "stagger",
+  "level": "B2",
+  "particle": "up",
+  "note": ""
+ },
+ "B2|m07|w.demand#main|19|\"What?\" the doctor demanded, though she ": {
+  "ok": true,
+  "lemma": "demand",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m08|w.shock#main|46|The first time the head comes off, there": {
+  "ok": true,
+  "lemma": "shock",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m08|w.hollow#main|38|It lands on the workshop floor with a ho": {
+  "ok": true,
+  "lemma": "hollow",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m08|w.faintly#main|16|\"That,\" he says faintly, \"was not suppos": {
+  "ok": true,
+  "lemma": "faintly",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m09|w.rattle#main|128|Somewhere around the thirtieth, somethin": {
+  "ok": true,
+  "lemma": "rattle",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m09|w.snap#main|29|\"One jab. Just one. Step in, snap it out": {
+  "ok": false,
+  "lemma": "snap",
+  "level": "B2",
+  "particle": null,
+  "note": "snap it out"
+ },
+ "B2|m09|w.guard#main|35|Your shoulders ache from holding a guard": {
+  "ok": false,
+  "lemma": "guard",
+  "level": "B2",
+  "particle": null,
+  "note": "holding a guard"
+ },
+ "B2|m10|w.pace#main|65|He took a crate without looking at Leoca": {
+  "ok": true,
+  "lemma": "pace",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m10|w.storm#main|95|Everybody crowded in after it, breathles": {
+  "ok": true,
+  "lemma": "storm",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m10|w.announce#main|28|\"I picked seven crates,\" he announced.": {
+  "ok": true,
+  "lemma": "announce",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m11|w.question#main|19|Ines fills it with questions.": {
+  "ok": true,
+  "lemma": "question",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m11|w.stumble#main|38|Wren spells it out, letter by letter, st": {
+  "ok": true,
+  "lemma": "stumble",
+  "level": "B2",
+  "particle": "over",
+  "note": ""
+ },
+ "B2|m11|w.faintly#main|6|Then, faintly, down the line: a siren.": {
+  "ok": true,
+  "lemma": "faintly",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m12|w.peculiar#main|9|\"That is peculiar.\"": {
+  "ok": true,
+  "lemma": "peculiar",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m12|w.exquisite#main|37|It showed their own city, drawn with exq": {
+  "ok": true,
+  "lemma": "exquisite",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m12|w.fade#main|12|The ink was faded, but the numbers were ": {
+  "ok": true,
+  "lemma": "fade",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m13|w.plunge#main|10|Your aunt plunges her bare arm into the ": {
+  "ok": false,
+  "lemma": "plunge",
+  "level": "C1",
+  "particle": null,
+  "note": "plunges her bare arm into the water = 푹 담그다. 보여 주는 뜻(뛰어들다 / 급락하다)과 어긋난다"
+ },
+ "B2|m13|w.twitch#main|38|To your annoyance, it works: the line tw": {
+  "ok": true,
+  "lemma": "twitch",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m13|w.furious#main|40|The fish comes up thrashing, silver and ": {
+  "ok": true,
+  "lemma": "furious",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m14|w.falter#main|21|It climbed a little, faltered, and came ": {
+  "ok": true,
+  "lemma": "falter",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m14|w.audience#main|159|Cornelius took himself off behind the ba": {
+  "ok": true,
+  "lemma": "audience",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m14|w.swing#main|9|The door swung shut.": {
+  "ok": true,
+  "lemma": "swing",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m15|w.flick#main|8|Bhaskar flicks through the regulations w": {
+  "ok": true,
+  "lemma": "flick",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m15|w.drift#main|15|Bhaskar's hand drifts towards the alarm ": {
+  "ok": true,
+  "lemma": "drift",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m15|w.murmur#main|20|Mirela leans in and murmurs that home-ma": {
+  "ok": true,
+  "lemma": "murmur",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m16|w.nudge#main|9|Then she nudged him with her snout, hard": {
+  "ok": true,
+  "lemma": "nudge",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m16|w.curl#main|6|Smoke curled from her nostrils in thin, ": {
+  "ok": true,
+  "lemma": "curl",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m16|w.doorway#main|23|He stood in the stable doorway with a bu": {
+  "ok": true,
+  "lemma": "doorway",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m17|w.thud#main|30|There is a scuffling noise, a thud, and ": {
+  "ok": true,
+  "lemma": "thud",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m17|w.indignation#main|8|Yusra's indignation drains away.": {
+  "ok": true,
+  "lemma": "indignation",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m17|w.bury#main|24|Behind her, the desk is buried under pap": {
+  "ok": true,
+  "lemma": "bury",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m18|w.carriage#main|73|Hesitantly at first, then with more and ": {
+  "ok": true,
+  "lemma": "carriage",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m18|w.seize#main|39|\"I'd practise, to keep my fingers from s": {
+  "ok": false,
+  "lemma": "seize",
+  "level": "C1",
+  "particle": "up",
+  "note": "seizing up = 굳다. 주의 문구(up)가 붙는다"
+ },
+ "B2|m18|w.shudder#main|10|The train shudders, groans, and comes to": {
+  "ok": true,
+  "lemma": "shudder",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m19|w.startle#main|29|The lift doors closed on his startled la": {
+  "ok": true,
+  "lemma": "startle",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m19|w.witness#main|15|On Tuesday the witness had sworn that he": {
+  "ok": true,
+  "lemma": "witness",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m19|w.tug#main|3|He tugged at his collar and looked towar": {
+  "ok": true,
+  "lemma": "tug",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m20|w.brood#main|62|\"And these ones in the middle, the darke": {
+  "ok": false,
+  "lemma": "brood",
+  "level": "C1",
+  "particle": null,
+  "note": "the brood = 벌의 유충(명사). 보여 주는 뜻(골똘히 걱정하다)과 다르다"
+ },
+ "B2|m20|w.drift#main|78|You lift the lid of the hive the way the": {
+  "ok": true,
+  "lemma": "drift",
+  "level": "C1",
+  "particle": "over",
+  "note": ""
+ },
+ "B2|m20|w.chuckle#main|12|Mr Halloran chuckles.": {
+  "ok": true,
+  "lemma": "chuckle",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m21|w.clatter#main|30|His granddaughter was already clattering": {
+  "ok": true,
+  "lemma": "clatter",
+  "level": "C1",
+  "particle": "down",
+  "note": ""
+ },
+ "B2|m21|w.stiff#main|13|The wick was stiff, the glass was furred": {
+  "ok": true,
+  "lemma": "stiff",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m21|w.stubborn#main|21|\"It'll catch. She is stubborn, but she h": {
+  "ok": true,
+  "lemma": "stubborn",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m22|w.venture#main|42|\"The roses on this side are squashed,\" h": {
+  "ok": true,
+  "lemma": "venture",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m22|w.hazard#main|67|It is twenty to two, and the van is doub": {
+  "ok": true,
+  "lemma": "hazard",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m22|w.sweep#main|19|The bride's mother sweeps over, glitteri": {
+  "ok": true,
+  "lemma": "sweep",
+  "level": "B2",
+  "particle": "over",
+  "note": ""
+ },
+ "B2|m23|w.drift#main|105|Once it snagged the net and dragged the ": {
+  "ok": true,
+  "lemma": "drift",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m23|w.blade#main|4|The blade bit through one strand, then a": {
+  "ok": true,
+  "lemma": "blade",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m23|w.proceed#main|21|\"Minor delay. We are proceeding to the v": {
+  "ok": true,
+  "lemma": "proceed",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m24|w.flicker#main|48|At the bottom she pulls a cord, and a ba": {
+  "ok": true,
+  "lemma": "flicker",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m24|w.floorboard#main|135|She explains, between bites, that she ha": {
+  "ok": true,
+  "lemma": "floorboard",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m24|w.measure#main|113|\"He said some relative from the city wou": {
+  "ok": true,
+  "lemma": "measure",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m25|w.oblige#main|20|\"The desert is very obliging in that res": {
+  "ok": true,
+  "lemma": "oblige",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m25|w.dusk#main|71|\"If you want it buried deep, you had bet": {
+  "ok": true,
+  "lemma": "dusk",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m25|w.hum#main|64|They walked under a sky so crowded with ": {
+  "ok": true,
+  "lemma": "hum",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m26|w.drift#main|9|Her eyes drift shut.": {
+  "ok": true,
+  "lemma": "drift",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m26|w.fierce#main|88|Mrs Lindqvist is sitting bolt upright wi": {
+  "ok": true,
+  "lemma": "fierce",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m26|w.handle#main|25|A robin that sits on the handle of her s": {
+  "ok": true,
+  "lemma": "handle",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m27|w.emerge#main|50|She tapped the bottom edge, where a sign": {
+  "ok": true,
+  "lemma": "emerge",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m27|w.crowd#main|33|\"She did. She put herself in the crowd, ": {
+  "ok": true,
+  "lemma": "crowd",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m27|w.grin#main|72|\"The council can lump it.\" She lowered h": {
+  "ok": true,
+  "lemma": "grin",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m28|w.eyebrow#main|75|\"Same time next week?\" Gideon asks in th": {
+  "ok": true,
+  "lemma": "eyebrow",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m28|w.match#main|27|\"And Oswin, eat before the match.\"": {
+  "ok": true,
+  "lemma": "match",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m28|w.protest#main|23|\"I was peckish,\" Oswin protests.": {
+  "ok": true,
+  "lemma": "protest",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m29|w.absurd#main|10|It sounds absurd in daylight.": {
+  "ok": true,
+  "lemma": "absurd",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m29|w.soften#main|38|Then, to your surprise, his long face so": {
+  "ok": true,
+  "lemma": "soften",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m29|w.muffle#main|54|\"Is that the new guest?\" The voice is an": {
+  "ok": true,
+  "lemma": "muffle",
+  "level": "C1",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m30|w.blink#main|72|But one did, and then a second, and with": {
+  "ok": true,
+  "lemma": "blink",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m30|w.audience#main|108|At eleven fifty on its final night, Radi": {
+  "ok": true,
+  "lemma": "audience",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "B2|m30|w.report#main|20|\"With worse weather reports.\" She sighed": {
+  "ok": true,
+  "lemma": "report",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ }
+}

@@ -33,3 +33,44 @@ node eval/out/words1500-r2.cjs
 npm run check
 npm test
 ```
+
+
+## 🐑 독립 평가 (10차 자료 · 앱 1.13.1)
+
+`6f6f528`(뜻·문맥·엔진의 notPrev)과 `b990eae`(난도 25개)를 그 순서로 하나씩 골라 넣었다. 엔진 변경은 뜻 확인 전용 패턴에 "바로 앞 낱말" 조건을 더한 것뿐이고, 읽어 보니 가로 공백으로 이어진 앞 낱말만 본다. 단위 시험 485개 통과.
+
+새로 쓴 **10차 독립 자료 30묶음**(`eval/corpus10/`, 답변 90개, 탐색 문장 903개)으로 전수 검수했다. 검수자는 나다(사람 검수 아님). 9차까지는 회귀 자료다.
+
+### RP300 7차
+
+| | 6차 | **7차** |
+|---|---|---|
+| 10차 자동 정확도 | 66/68 | 66/68 (97%) |
+| 10차 자동 1장 이상 · 3장 이상 | 26/30 · 7/30 | 26/30 · 7/30 |
+| 10차 뜻 확인 적합 | 33/42 | 33/42 (79%) |
+| 9차 뜻 확인 적합(회귀) | 69/73 | **69/70** |
+
+- **정상 문장 손실 0건.** 1~9차의 자동 장수·정확도는 모두 그대로이고, 9차에서 지적한 `pulled over the top` · `pulled over his legs` · `tucking in the end` 세 건만 사라졌다. 대조 37문장 손실 0건, 함정의 잘못된 자동 0건.
+- 10차에서는 6차와 7차의 결과가 같다(고친 문맥이 이 자료에 나오지 않았다).
+- **10차의 자동 오답 2건**: `"As if we came all this way to turn round."`(반어: 설마 ~하겠냐), `The revolving door turns with a sigh.`(사물의 소리). 앞의 것은 문장 첫머리의 `As if` + 주어 꼴이라 가려내기 어렵다. 따옴표 안에서 문장을 시작하는 `As if` 만 뜻 확인으로 보내는 방법이 있다.
+- **뜻 확인 적합이 79%로 낮다.** 안 맞은 9건: `the calling trails off`(잦아들다. 앞말 목록에 calling 이 없다), `the lantern lights up nothing but…`(비추다), `pulls away from the kerb`(차가 출발하다), `radio turned down`(소리를 줄이다), `the point at which`(point at 이 아니다), `lets out the breath`(숨을 내쉬다 ↔ 소리를 내다), `the flame stood up tall`, `sweat running into his beard`(흘러들다), `masts after all`(결국). 탈것·소리·사물이 주어인 문장이 많았다.
+
+### Words1500 2차: 실제로 보이는 후보
+
+| | B1 학습자 | B2 학습자 |
+|---|---|---|
+| 보인 후보 | 90건(30묶음 모두 3개) | 88건(29묶음이 3개) |
+| 뜻·품사가 문맥에 맞음 | **87/90 (97%)** | **82/88 (93%)** |
+
+안 맞은 것: `smooth them flat`(동사), `holding a guard`(권투 자세), `snap it out`(잽), `plunges her arm into the water`(담그다), `seizing up`(굳다. 주의 문구 붙음), `the brood`(벌의 유충). 9차에서 지적한 charge(`There will be no charge` → 요금) · swing · flush 는 보완된 뜻으로 맞게 나왔다. wound 는 이번 자료에 나오지 않았다(단위 시험으로만 확인).
+
+### 난도 25개: 채택
+
+10차에서 난도만 이전 값으로 되돌린 판과 비교했다. 세 개 채운 묶음 수는 같고(B1 30/30, B2 29/30), B2 학습자의 C1 추천이 45건 → 44건으로 한 건 줄었다. 바뀐 추천은 여섯 건뿐이다. 잃는 것이 거의 없고 방향이 2차 때와 같아서 채택했다(1.13.1에 들어 있다).
+
+### 찌삐삐에게
+
+1. 표현: `trail off` 앞말에 calling · call · music, `turn … down` 에 "소리를 줄이다", `pull away` 에 "(차가) 출발하다", `let out` + breath 는 숨을 내쉬다, `light up` + 목적어는 "비추다", `run into` 는 주어가 사람이 아닐 때 "흘러들다", `after all` 에 "결국".
+2. `the point at which` 는 `point at` 에서 빼기(뒤에 which 가 오면).
+3. 따옴표 안에서 문장을 시작하는 `As if` 는 뜻 확인으로.
+4. 낱말: smooth(동사: 펴다), guard(방어 자세), plunge(담그다), seize up(굳다), brood(새끼 · 유충).
