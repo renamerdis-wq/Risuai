@@ -32,6 +32,8 @@ export interface RisuApi {
   getColorScheme?(): Promise<{ name: string; scheme: { type?: string; bgcolor?: string } }>;
   getRuntimeInfo?(): Promise<{ apiVersion: string; platform: string; saveMethod: string }>;
   onUnload?(fn: () => void): Promise<void>;
+  /** 본화면의 제한된 DOM(SafeDocument). 사용자에게 mainDom 권한을 묻고, 거절하면 null. 플로팅 잉수만 쓴다. */
+  getRootDocument?(): Promise<unknown | null>;
 }
 
 declare global {

@@ -4,10 +4,13 @@
  *   ?chat=en|gigatrans|enko|merged|ko|mixed|broken|userlast|empty|streaming
  *   ?date=2026-12-24   (시계 고정)
  *   ?season=off        (계절 무료 기간·기념장 끄기)
+ *   ?float=grant|deny  (리수 본화면 접근 흉내: 플로팅 잉수 시험)
  *   ?ai=ok|fail|bad|slow|blocked|key
  */
 import type { ChatMessage } from '../core/analysis';
 import { seededRng } from '../core/dates';
+import { FloatManager } from '../float/manager';
+import { mockChatPage, mockDoc, mockStats } from './mockDoc';
 import { setSeasonCalendar } from '../core/season';
 import type { KV } from '../core/store';
 import type { Host } from '../risu/host';
@@ -39,14 +42,19 @@ const dev = ((window as any).__dev = {
   ai: params.get('ai') || 'ok',
   requests: [] as ChatMessage[][],
   closed: 0,
+  open: true,
+  permissionAsked: 0,
+  hour: 10,
+  mockStats,
   quotaFull: false,
   app: null as unknown,
 });
 
+const floatMode = params.get('float');
 const clock = () => {
   if (!dev.date) return new Date();
   const [y, m, d] = dev.date.split('-').map(Number);
-  return new Date(y, m - 1, d, 10, 0, 0);
+  return new Date(y, m - 1, d, dev.hour, 0, 0);
 };
 
 const host: Host = {
@@ -64,7 +72,19 @@ const host: Host = {
   async close() {
     dev.closed++;
     document.body.setAttribute('data-closed', String(dev.closed));
+    // 플로팅 시험에서는 실제처럼 플러그인 화면을 숨긴다
+    if (floatMode) {
+      (document.getElementById('app') as HTMLElement).style.display = 'none';
+      dev.open = false;
+    }
   },
+  // ?float=grant|deny : 리수 본화면 접근을 흉내 낸다(없으면 지원하지 않는 호스트)
+  rootDoc: floatMode
+    ? async () => {
+        dev.permissionAsked++;
+        return floatMode === 'grant' ? mockDoc() : null;
+      }
+    : undefined,
   adapters: { device: new LocalKV('dev:'), save: new LocalKV('save:') },
   provider: {
     id: 'mock',
@@ -96,4 +116,17 @@ if (params.get('crown')) CONFIG.shopFlags['effect.crown'] = true;
 if (params.get('season') === 'off') setSeasonCalendar([]);
 const app = createApp(host, { clock, rng: seededRng(Number(params.get('seed') || 7)) });
 dev.app = app;
-void app.mount();
+if (floatMode) {
+  mockChatPage();
+  const openApp = async () => {
+    (document.getElementById('app') as HTMLElement).style.display = '';
+    dev.open = true;
+    await app.render();
+  };
+  // 시험에서는 기다리는 시간을 줄인다. ?fver= 로 '승인받은 뒤 업데이트된' 상황을 만든다.
+  app.float = new FloatManager(app, { rootDoc: host.rootDoc, isOpen: () => dev.open, open: openApp, hide: () => host.close() }, host.adapters.device, params.get('fver') || 'dev-1', { poll: 150, autoAfter: Number(params.get('auto') || 1500), autoFor: 900, longPress: 350, bubbleFor: 2500 });
+}
+void app.mount().then(() => {
+  if (floatMode) (document.getElementById('app') as HTMLElement).style.cssText += ';position:fixed;inset:0;z-index:10;background:var(--bg,#fbf8f3)';
+  return app.float?.boot();
+});

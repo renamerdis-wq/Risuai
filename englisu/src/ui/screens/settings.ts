@@ -200,6 +200,9 @@ export async function settings(app: App): Promise<HTMLElement> {
 
       h('div.list', { style: 'margin-top:10px' }, h('button.item', { type: 'button', id: 'open-usage', onclick: () => app.go('usage') }, h('div.grow', h('div.t', 'AI 사용량'), h('div.s', '요청 기록 · 단가와 예산 · 오류 진단')), '›')),
 
+      h('div.sec', '채팅에 잉수 띄우기'),
+      floatCard(app),
+
       h('div.sec', '가져오기'),
       h('div.card', h('label.lab', { style: 'margin-top:0' }, '번역 플러그인 태그 이름 (쉼표로 구분)'), tags, h('div.tiny', { style: 'margin-top:6px' }, '태그 이름으로 원문을 정하지 않고 안팎의 실제 언어를 확인해요.'), h('div.row', { style: 'margin-top:8px' }, btn('저장', () => set(() => (s.transTags = split(tags.value).map((t) => t.replace(/[^\w-]/g, '')).filter(Boolean))), 'sm'), btn('현재 채팅 읽기 시험', probe, 'sm ghost'))),
 
@@ -245,6 +248,7 @@ export async function settings(app: App): Promise<HTMLElement> {
           async () => {
             if (!(await app.confirm('잉글리수 자료를 모두 지울까요?', `문장 ${data.sentences.length}개, 카드 ${data.cards.length}장, 복습 기록 ${data.reviews.length}건, 진단·통계·설정이 지워져요. 원본 채팅은 그대로예요. 되돌릴 수 없어요.`, '모두 삭제', true))) return;
             await app.store.wipe();
+            await app.float?.wipe(); // 배너 설정까지 지운다
             app.scratch = {};
             app.stack = [{ name: 'welcome' }];
             app.toast('모두 지웠어요.');
@@ -255,5 +259,78 @@ export async function settings(app: App): Promise<HTMLElement> {
       ),
       h('p.tiny.center', { style: 'margin-top:20px' }, `EngliSu v${typeof __VERSION__ === 'string' ? __VERSION__ : 'dev'} · 자료 형식 v${CONFIG.formatVersion} · ${CONFIG.promptVersion} · MIT`),
     ),
+  );
+}
+
+
+const FLOAT_STATUS: Record<string, string> = {
+  off: '꺼져 있어요.',
+  on: '켜져 있어요. 채팅 화면에서 잉수를 끌어 옮기거나, 길게 눌러 접기·오늘 그만 보기·끄기를 고를 수 있어요.',
+  unsupported: '이 리수에서는 쓸 수 없어요. 메뉴의 잉글리수 버튼으로 여는 방법은 그대로예요.',
+  denied: '권한을 받지 못해서 꺼 두었어요. 잉글리수의 다른 기능은 그대로 쓸 수 있어요.',
+  reapprove: '잉글리수가 업데이트돼서 멈췄어요. 다시 켜면 리수가 권한을 한 번 더 물어볼 수 있어요.',
+  error: '리수 화면에 잉수를 놓지 못했어요. 리수가 바뀌었을 수 있어요. 메뉴의 잉글리수 버튼은 그대로 쓸 수 있어요.',
+};
+
+/** 플로팅 잉수 설정. 기본은 꺼짐이고, 안내를 읽고 '계속하기'를 눌렀을 때만 리수에 권한을 요청한다. */
+function floatCard(app: App): HTMLElement {
+  const f = app.float;
+  const rerender = () => void app.render();
+  if (!f) return h('div.card', { id: 'float-card' }, h('p.muted', { style: 'margin:0' }, FLOAT_STATUS.unsupported));
+  const on = f.status === 'on';
+  const ask = () =>
+    app.sheet((close) => [
+      h('h3', '채팅 화면에 잉수를 띄울까요?'),
+      h('p.muted', { id: 'float-consent' }, '리수가 요청하는 권한은 채팅 본문까지 볼 수 있는 넓은 권한이에요. 잉수는 위치를 잡는 데 필요한 화면 요소와 상태만 확인해요. 이 기능은 대화 내용이나 입력 중인 글을 수집하거나 전송하지 않아요. 업데이트 후 다시 승인이 필요할 수 있어요.'),
+      h('p.tiny', '계속하기를 누르면 잉글리수 화면이 잠깐 내려가고 리수의 확인 창이 떠요. 답하면 이 화면으로 돌아와요.'),
+      h('p.tiny', '화면을 누른 위치는 잉수를 눌렀는지 가리는 데만 쓰고, 잉수 밖을 누른 것은 바로 버려요. 입력 중·답변 생성 중·설정 화면에서는 숨어요.'),
+      h(
+        'div.row',
+        { style: 'margin-top:12px' },
+        btn('나중에', close, 'grow'),
+        btn(
+          '계속하기',
+          async () => {
+            close();
+            const st = await f.enable();
+            if (st !== 'on') app.toast(FLOAT_STATUS[st] || FLOAT_STATUS.error, 4200);
+            rerender();
+          },
+          'grow pri',
+        ),
+      ),
+    ]);
+  return h(
+    'div.card',
+    { id: 'float-card', 'data-status': f.status },
+    h(
+      'div.row',
+      h('div.grow', h('div.ko.lead', '채팅 화면의 작은 잉수'), h('div.muted', FLOAT_STATUS[f.status] || '')),
+      f.supported
+        ? btn(
+            on ? '끄기' : '켜기',
+            async () => {
+              if (on) {
+                await f.disable();
+                rerender();
+              } else ask();
+            },
+            on ? 'sm' : 'sm pri',
+            { id: 'float-toggle' },
+          )
+        : null,
+    ),
+    on
+      ? [
+          h(
+            'button.row',
+            { type: 'button', id: 'float-playful', class: f.playful ? 'on' : '', style: 'padding:10px 0 0;width:100%;text-align:left', onclick: async () => (await f.setPlayful(!f.playful), rerender()) },
+            h('span.check', { html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' }),
+            h('span', '장난 대사도 듣기'),
+          ),
+          h('div.tiny', `진단 코드: ${f.code}`),
+        ]
+      : null,
+    h('div.tiny', { style: 'margin-top:6px' }, '기본은 꺼져 있어요. 상점·수첩·학습은 이 권한 없이 쓸 수 있어요. 이 설정은 이 기기에만 저장하고 백업으로 옮기지 않아요.'),
   );
 }

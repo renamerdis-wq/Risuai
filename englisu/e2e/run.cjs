@@ -33,6 +33,8 @@ const expect = (cond, msg) => {
   if (!cond) throw new Error('기대와 다름: ' + msg);
 };
 async function test(name, fn) {
+  // E2E_ONLY=글귀 : 이름에 그 글귀가 든 시험만 돈다(고칠 때 빠르게 확인하는 용도)
+  if (process.env.E2E_ONLY && !name.includes(process.env.E2E_ONLY)) return;
   try {
     await fn();
     results.push(['통과', name]);
@@ -1250,6 +1252,239 @@ async function chooseDevice(page) {
     await p.waitForSelector('#unlock-sheet');
     expect((await p.locator('#unlock-sheet').innerText()).includes('잉수 괴롭히지 마세요'), 'H06');
     expect((await dev(p, () => window.__dev.requests.length)) === 0, '모델 요청 없음');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+
+  /* ===================== 1.0.0 플로팅 잉수 B ===================== */
+
+  /** 플로팅 시험용: 온보딩을 마치고 설정 화면까지 */
+  async function floatSetup(query, storage, vp) {
+    const p = await open(query, storage, vp);
+    if (await p.getByText('직접 고르기').count()) await skipOnboarding(p);
+    await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+    return p;
+  }
+  const fl = (p) => dev(p, () => {
+    const root = document.querySelector('[x-englisu-float="root"]');
+    if (!root) return { exists: false, all: document.querySelectorAll('[x-englisu-float]').length };
+    const sp = root.querySelector('.englisu-sp');
+    const r = sp.getBoundingClientRect();
+    const inp = document.querySelector('#fake-bar textarea').getBoundingClientRect();
+    const b = root.querySelector('.englisu-bubble');
+    return { exists: true, all: document.querySelectorAll('[x-englisu-float]').length, shown: getComputedStyle(root).display !== 'none', sprite: getComputedStyle(sp).display !== 'none', x: Math.round(r.left), y: Math.round(r.top), w: r.width, h: r.height, right: r.right, bottom: r.bottom, inputTop: inp.top, vw: innerWidth, bubble: getComputedStyle(b).display !== 'none' ? b.textContent : null, menu: getComputedStyle(root.querySelector('.englisu-menu')).display !== 'none', tab: getComputedStyle(root.querySelector('.englisu-tab')).display !== 'none', z: getComputedStyle(root).zIndex, code: window.__dev.app.float.code, status: window.__dev.app.float.status, anim: getComputedStyle(sp).animationName };
+  });
+  const tapAt = async (p, x, y) => { await p.mouse.move(x, y); await p.mouse.down(); await p.waitForTimeout(40); await p.mouse.up(); await p.waitForTimeout(200); };
+  const turnOn = async (p) => {
+    await tap(p, '설정');
+    await p.locator('#float-toggle').scrollIntoViewIfNeeded();
+    await p.locator('#float-toggle').click();
+    await p.waitForSelector('#float-consent');
+    await p.locator('.sheet').getByRole('button', { name: '계속하기' }).click();
+    await p.waitForTimeout(500);
+  };
+  const toChat = async (p) => { await p.locator('header .pill.chat').click(); await p.waitForTimeout(500); };
+
+  await test('플로팅 잉수: 기본 꺼짐 → 안내 뒤 계속하기에서만 권한 요청 → 입력창 위에 표시, 탭·말풍선·드래그·길게 누르기', async () => {
+    const p = await floatSetup('date=2026-06-10&chat=en&float=grant');
+    let f = await fl(p);
+    expect(!f.exists && f.all === 0 && (await dev(p, () => window.__dev.permissionAsked)) === 0, '기본은 꺼짐, 권한 요청 없음');
+    // 안내: 나중에 → 요청하지 않음
+    await tap(p, '설정');
+    await p.locator('#float-toggle').scrollIntoViewIfNeeded();
+    await p.locator('#float-toggle').click();
+    const consent = await p.locator('#float-consent').innerText();
+    expect(consent.includes('채팅 본문까지 볼 수 있는 넓은 권한') && consent.includes('수집하거나 전송하지 않아요') && consent.includes('업데이트 후 다시 승인'), '권한 안내 문구');
+    await shot(p, '80-float-consent');
+    await p.locator('.sheet').getByRole('button', { name: '나중에' }).click();
+    expect((await dev(p, () => window.__dev.permissionAsked)) === 0 && (await fl(p)).all === 0, '나중에: 요청·요소 없음');
+    await p.locator('#float-toggle').click();
+    await p.locator('.sheet').getByRole('button', { name: '계속하기' }).click();
+    await p.waitForTimeout(500);
+    f = await fl(p);
+    expect((await dev(p, () => window.__dev.permissionAsked)) === 1 && f.status === 'on' && f.exists && !f.shown && f.code === 'APP_OPEN', '승인 뒤 켜짐. 잉글리수가 열려 있는 동안은 숨김: ' + JSON.stringify(f));
+    // 채팅으로 → 오른쪽 아래, 입력창 위
+    await toChat(p);
+    f = await fl(p);
+    expect(f.shown && f.w === 64 && f.h === 64 && f.right <= f.vw - 7 && f.bottom <= f.inputTop - 7 && f.x > f.vw / 2, '입력창과 전송 버튼을 가리지 않고 오른쪽 아래에: ' + JSON.stringify(f));
+    expect(f.all === 2 && Number(f.z) < 50 && f.anim === 'englisu-walk', '요소는 잉수 하나(+스타일), 리수 모달보다 아래, CSS 애니메이션');
+    expect(await dev(p, () => { const r = document.querySelector('[x-englisu-float="root"]').getBoundingClientRect(); return r.width <= 70 && r.height <= 70; }), '전체 화면 덮개가 아님');
+    await shot(p, '81-float-chat');
+    // 탭 → 한 줄 대사
+    await tapAt(p, f.x + 32, f.y + 32);
+    f = await fl(p);
+    expect(f.bubble === '잉잉… 오늘 한 문장만 같이 읽자!', '탭하면 로컬 대사: ' + f.bubble);
+    await shot(p, '82-float-bubble');
+    await tapAt(p, f.x + 32, f.y + 32);
+    expect((await fl(p)).bubble === '한 장이면 돼. 금방이야!', '다시 누르면 다음 대사');
+    // 드래그: 8px 이상 움직이면 탭으로 치지 않는다
+    await p.waitForTimeout(2700);
+    f = await fl(p);
+    await p.mouse.move(f.x + 32, f.y + 32);
+    await p.mouse.down();
+    await p.waitForTimeout(80);
+    for (let i = 1; i <= 8; i++) { await p.mouse.move(f.x + 32 - i * 22, f.y + 32 - i * 30); await p.waitForTimeout(25); }
+    await p.mouse.up();
+    await p.waitForTimeout(400);
+    const g = await fl(p);
+    expect(g.x < f.x - 120 && g.y < f.y - 180 && g.bubble === null, '드래그로 이동, 뗄 때 탭 없음: ' + JSON.stringify([f.x, f.y, g.x, g.y, g.bubble]));
+    expect((await dev(p, () => window.__dev.mockStats.listeners)) === 1, '이동 감시는 드래그 중에만(평소에는 누름 하나만 듣는다)');
+    // 화면 크기가 바뀌어도 경계 안, 비율 유지
+    await p.setViewportSize({ width: 740, height: 360 });
+    await p.waitForTimeout(500);
+    const land = await fl(p);
+    expect(land.shown ? land.x >= 8 && land.right <= 740 - 7 && land.y >= 8 && land.bottom <= land.inputTop - 7 : land.code === 'NO_ROOM', '가로 화면에서도 경계 안: ' + JSON.stringify(land));
+    await p.setViewportSize({ width: 390, height: 664 });
+    await p.waitForTimeout(500);
+    const back = await fl(p);
+    expect(Math.abs(back.x - g.x) <= 2 && Math.abs(back.y - g.y) <= 2, '돌아오면 같은 자리(비율로 기억): ' + JSON.stringify([g.x, g.y, back.x, back.y]));
+    // 말풍선 탭 → 오늘의 학습
+    await tapAt(p, back.x + 32, back.y + 32);
+    const b = await dev(p, () => { const r = document.querySelector('.englisu-bubble').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.left >= 0 && r.right <= innerWidth]; });
+    expect(b[2], '말풍선이 화면 안쪽으로 나옴');
+    await tapAt(p, b[0], b[1]);
+    await p.waitForTimeout(400);
+    expect((await dev(p, () => window.__dev.open)) && (await p.locator('nav.tabs').count()) === 1 && !(await fl(p)).shown, '말풍선을 누르면 오늘 화면이 열리고 잉수는 숨음');
+    expect((await dev(p, () => window.__dev.requests.length)) === 0, 'AI 요청 없음');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('플로팅 잉수: 입력 중·생성 중·모달·구조 변경에서는 숨고, 접기·오늘 그만 보기·끄기가 동작한다', async () => {
+    const p = await floatSetup('date=2026-06-10&chat=en&float=grant&auto=60000');
+    await turnOn(p);
+    await toChat(p);
+    let f = await fl(p);
+    expect(f.shown, '표시됨');
+    const codeAfter = async (fn) => { await dev(p, fn); await p.waitForTimeout(450); const s = await fl(p); return [s.shown, s.code]; };
+    expect((await codeAfter(() => document.querySelector('.text-input-area').focus())).join() === 'false,TYPING', '입력 중에는 숨김');
+    const draft = await dev(p, () => { const t = document.querySelector('.text-input-area'); t.value = '작성 중인 가상 문장'; return t.value; });
+    expect((await codeAfter(() => document.querySelector('.text-input-area').blur())).join() === 'true,OK', '입력을 마치면 다시 표시');
+    expect((await dev(p, () => document.querySelector('.text-input-area').value)) === draft, '작성 중인 글은 그대로');
+    expect((await codeAfter(() => { window.__send = document.querySelector('.button-icon-send'); window.__send.remove(); })).join() === 'false,GENERATING', '생성 중에는 숨김');
+    expect((await codeAfter(() => document.querySelector('#fake-bar').appendChild(window.__send))).join() === 'true,OK', '생성이 끝나면 표시');
+    expect((await codeAfter(() => { const m = document.createElement('div'); m.id = 'fake-modal'; m.className = 'absolute w-full h-full z-50'; document.querySelector('#fake-risu').appendChild(m); })).join() === 'false,MODAL', '모달이 뜨면 숨김');
+    await dev(p, () => document.querySelector('#fake-modal').remove());
+    // 호스트 구조가 바뀜(입력창 표지가 사라짐): 판정할 수 없으면 표시하지 않고, 본체는 그대로 쓴다
+    expect((await codeAfter(() => document.querySelector('.text-input-area').classList.remove('text-input-area'))).join() === 'false,NO_INPUT', '구조가 바뀌면 숨김');
+    expect((await dev(p, () => window.__dev.app.float.status)) === 'on', '상태는 유지(오류로 죽지 않음)');
+    await codeAfter(() => document.querySelector('#fake-bar textarea').classList.add('text-input-area'));
+    // 길게 누르기 → 메뉴 → 접기
+    f = await fl(p);
+    const longPress = async () => { const s = await fl(p); await p.mouse.move(s.x + 32, s.y + 32); await p.mouse.down(); await p.waitForTimeout(520); await p.mouse.up(); await p.waitForTimeout(250); return fl(p); };
+    f = await longPress();
+    expect(f.menu && f.bubble === null, '길게 누르면 메뉴(탭 대사는 안 나옴)');
+    await shot(p, '83-float-menu');
+    const item = (i) => dev(p, (n) => { const r = document.querySelectorAll('.englisu-mi')[n].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.height]; }, i);
+    let m = await item(0);
+    expect(m[2] >= 44, '메뉴 조작 영역 44px 이상');
+    await tapAt(p, m[0], m[1]);
+    f = await fl(p);
+    expect(f.tab && !f.sprite && !f.menu, '접으면 작은 탭만');
+    const tabBox = await dev(p, () => { const r = document.querySelector('.englisu-tab').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.height]; });
+    expect(tabBox[2] >= 44, '탭 조작 영역 44px');
+    await tapAt(p, tabBox[0], tabBox[1]);
+    f = await fl(p);
+    expect(f.sprite && !f.tab, '탭을 누르면 다시 펴짐');
+    // 오늘 그만 보기 → 자정까지
+    await longPress();
+    m = await item(1);
+    await tapAt(p, m[0], m[1]);
+    await p.waitForTimeout(300);
+    f = await fl(p);
+    expect(!f.shown && f.code === 'HIDDEN_TODAY', '오늘 그만 보기');
+    await dev(p, () => { window.__dev.date = '2026-06-11'; });
+    await p.waitForTimeout(450);
+    expect((await fl(p)).shown, '다음 날에는 다시 표시');
+    // 끄기 → 요소와 이벤트 제거
+    await longPress();
+    m = await item(2);
+    await tapAt(p, m[0], m[1]);
+    await p.waitForTimeout(500);
+    f = await fl(p);
+    expect(f.all === 0 && (await dev(p, () => window.__dev.mockStats.listeners)) === 0 && (await dev(p, () => window.__dev.app.float.status)) === 'off', '끄면 요소·이벤트가 남지 않음: ' + JSON.stringify(f));
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('플로팅 잉수: 자동 말풍선은 하루 한 번, 완료·심야에는 없음. 20번 켰다 꺼도 잔여 요소·리스너 없음. 본문·입력은 저장하지 않음', async () => {
+    const p = await floatSetup('date=2026-06-10&chat=en&float=grant&auto=700');
+    await turnOn(p);
+    await toChat(p);
+    await p.waitForFunction(() => { const b = document.querySelector('.englisu-bubble'); return b && getComputedStyle(b).display !== 'none'; }, null, { timeout: 4000 });
+    expect((await fl(p)).bubble === '잉잉… 오늘 한 문장만 같이 읽자!', '미완료인 날 자동 말풍선');
+    await p.waitForTimeout(1300);
+    expect((await fl(p)).bubble === null, '잠깐 뒤 사라짐');
+    await p.waitForTimeout(1500);
+    expect((await fl(p)).bubble === null, '하루 한 번만');
+    // 심야에는 자는 잉수, 자동 말풍선 없음
+    await dev(p, () => { window.__dev.date = '2026-06-11'; window.__dev.hour = 2; });
+    await p.waitForTimeout(1600);
+    let f = await fl(p);
+    expect(f.shown && f.bubble === null, '심야에는 자동 말풍선 없음');
+    await tapAt(p, f.x + 32, f.y + 32);
+    expect((await fl(p)).bubble === '난 먼저 잘게. 내일 또 만나자…', '심야 대사');
+    // 20번 켰다 끄기
+    await dev(p, async () => { const m = window.__dev.app.float; for (let i = 0; i < 20; i++) { await m.disable(); await m.enable(); } await m.disable(); });
+    await p.waitForTimeout(300);
+    const left = await dev(p, () => ({ els: document.querySelectorAll('[x-englisu-float]').length, ls: window.__dev.mockStats.listeners, c: window.__dev.app.float.debugCounts }));
+    expect(left.els === 0 && left.ls === 0 && left.c.timers === 0 && left.c.listeners === 0, '잔여 요소·리스너·타이머 없음: ' + JSON.stringify(left));
+    await dev(p, () => window.__dev.app.float.enable());
+    await p.waitForTimeout(400);
+    expect((await fl(p)).all === 2, '다시 켜면 요소는 한 벌');
+    // 본문과 입력값은 어디에도 저장하지 않는다
+    await dev(p, () => { document.querySelector('.text-input-area').value = 'DRAFT-SECRET-OTTER'; });
+    await p.waitForTimeout(500);
+    const stored = await dev(p, () => JSON.stringify(Object.entries(localStorage)));
+    expect(!/ZEBRA|OTTER|hit me/.test(stored) && /englisu:float/.test(stored), '채팅 본문·입력값을 저장하지 않음');
+    expect((await dev(p, () => window.__dev.requests.length)) === 0, 'AI·외부 요청 없음');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('플로팅 잉수: 권한 거부·업데이트 뒤 재승인 필요·미지원에서도 본체는 그대로, 권한 창이 반복되지 않는다', async () => {
+    // 거부
+    let p = await floatSetup('date=2026-06-10&chat=en&float=deny');
+    await turnOn(p);
+    let st = await dev(p, () => ({ s: window.__dev.app.float.status, asked: window.__dev.permissionAsked, els: document.querySelectorAll('[x-englisu-float]').length }));
+    expect(st.s === 'denied' && st.asked === 1 && st.els === 0, '거부: 꺼 두고 요소 없음 ' + JSON.stringify(st));
+    expect((await p.locator('#float-card').innerText()).includes('다른 기능은 그대로'), '거부 안내');
+    await p.locator('nav.tabs button', { hasText: '오늘' }).click();
+    await tap(p, '오늘의 표현 찾기');
+    await text(p, 'AI로 고르기').waitFor(); // 본체의 학습 진입은 그대로
+    const stored = await dev(p, () => Object.fromEntries(Object.entries(localStorage)));
+    await p.context().close();
+    // 다시 실행: 꺼져 있으므로 묻지 않는다
+    p = await open('date=2026-06-10&chat=en&float=deny', stored);
+    await p.waitForSelector('nav.tabs');
+    await p.waitForTimeout(400);
+    expect((await dev(p, () => window.__dev.permissionAsked)) === 0, '다시 실행해도 권한 창을 띄우지 않음');
+    await p.context().close();
+    // 승인받은 뒤 플러그인이 업데이트됨: 멈추고, 사용자가 다시 켤 때만 요청
+    const old = { ...stored, 'dev:englisu:float': JSON.stringify({ on: true, ver: 'dev-0', rx: 1, ry: 1, collapsed: false }) };
+    p = await open('date=2026-06-10&chat=en&float=grant&fver=dev-9', old);
+    await p.waitForSelector('nav.tabs');
+    await p.waitForTimeout(500);
+    st = await dev(p, () => ({ s: window.__dev.app.float.status, asked: window.__dev.permissionAsked, els: document.querySelectorAll('[x-englisu-float]').length }));
+    expect(st.s === 'reapprove' && st.asked === 0 && st.els === 0, '업데이트 뒤: 멈춤, 요청 없음 ' + JSON.stringify(st));
+    await tap(p, '설정');
+    expect((await p.locator('#float-card').innerText()).includes('업데이트돼서 멈췄어요'), '재승인 안내');
+    await p.locator('#float-toggle').scrollIntoViewIfNeeded();
+    await p.locator('#float-toggle').click();
+    await p.locator('.sheet').getByRole('button', { name: '계속하기' }).click();
+    await p.waitForTimeout(500);
+    st = await dev(p, () => ({ s: window.__dev.app.float.status, asked: window.__dev.permissionAsked, els: document.querySelectorAll('[x-englisu-float]').length }));
+    expect(st.s === 'on' && st.asked === 1 && st.els === 2, '다시 켜면 한 번 요청하고 동작 ' + JSON.stringify(st));
+    // 전체 삭제는 배너 설정까지 지운다
+    await dev(p, async () => { const a = window.__dev.app; await a.store.wipe(); await a.float.wipe(); });
+    expect((await dev(p, () => localStorage.getItem('dev:englisu:float'))) === null && (await dev(p, () => document.querySelectorAll('[x-englisu-float]').length)) === 0, '전체 삭제: 배너 설정과 요소 제거');
+    await p.context().close();
+    // 미지원 호스트(본화면 접근 API 없음)
+    p = await open('date=2026-06-10&chat=en');
+    await skipOnboarding(p);
+    await tap(p, '설정');
+    expect((await p.locator('#float-card').innerText()).includes('쓸 수 없어요') && (await p.locator('#float-toggle').count()) === 0, '미지원: 켜기 버튼 없음');
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });

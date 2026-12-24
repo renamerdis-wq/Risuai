@@ -57,13 +57,23 @@ export class App {
     doc.head.appendChild(h("style", CSS + CSS2));
     this.root = h('div#app');
     doc.body.appendChild(this.root);
-    await this.store.init();
-    // 덕질 수첩: 처음이면 기존 기록으로 확인되는 업적을 보상·알림 없이 옮긴다(어느 화면에서 시작하든 한 번).
-    if (migrateBook(this.store.data, SHOP, this.store.today()) && this.store.choice !== 'temp') void this.store.commit('core');
+    // 저장된 자료를 읽는다. 덕질 수첩은 처음이면 기존 기록으로 확인되는 업적을 보상·알림 없이 옮긴다.
+    await this.ensureData();
     await this.applyTheme();
     if (!this.store.data.settings.onboarded) this.stack = [{ name: 'welcome' }];
     await this.render();
   }
+
+  /** 화면을 그리지 않고 저장된 자료만 읽는다(플로팅 잉수가 표정을 정할 때 쓴다). 한 번만 읽는다. */
+  private dataReady?: Promise<void>;
+  ensureData(): Promise<void> {
+    return (this.dataReady ||= this.store.init().then(() => {
+      if (migrateBook(this.store.data, SHOP, this.store.today()) && this.store.choice !== 'temp') void this.store.commit('core');
+    }));
+  }
+
+  /** 플로팅 잉수(선택 기능). 호스트가 붙여 준다 */
+  float?: import('../float/manager').FloatManager;
 
   async applyTheme(): Promise<void> {
     let t = this.store.data.settings.theme;

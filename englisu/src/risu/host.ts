@@ -18,6 +18,8 @@ export interface Host {
   theme(): Promise<'dark' | 'light' | null>;
   /** 설정 화면에 보여줄 실행 환경 설명 */
   describe(): Promise<{ platform: string; saveMethod: string; syncNote: string }>;
+  /** (선택) 리수 본화면 접근. 플로팅 잉수만 쓴다. 사용자가 권한을 거절하면 null */
+  rootDoc?: () => Promise<import('../float/floating').FloatDoc | null>;
 }
 
 class RisuKVAdapter implements KV {
@@ -147,6 +149,9 @@ export function createRisuHost(api: RisuApi): Host {
         return null;
       }
     },
+
+    // 리수가 mainDom 권한을 물어본 뒤 SafeDocument 를 준다(거절하면 null). 호출하는 쪽은 사용자가 켰을 때만 부른다.
+    rootDoc: typeof api.getRootDocument === 'function' ? async () => ((await api.getRootDocument!()) as any) || null : undefined,
 
     async describe() {
       try {
