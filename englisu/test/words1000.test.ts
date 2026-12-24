@@ -66,3 +66,16 @@ it('실제로 숨을 참을 때는 자동을 유지한다', () => {
 it.each([['hum','윙윙거리는 소리'],['crouch','자세'],['pass','패스'],['trail','끌리다'],['stone','씨'],['stern','선미'],['shrugs','뿌리치다']])('빠진 뜻 %s', (form, ko) => {
   expect(matchWords(form, index)[0].ko).toContain(ko);
 });
+
+it.each(['turned the place over', 'snatches the sound away', 'his step back', 'a glance down', 'the drops around'])('명사 후보를 유지한다 %s', en => {
+  const noun = en.split(' ').slice(-2)[0];
+  const hit = matchWords(en, index).find(m => m.answer === noun);
+  expect(hit).toBeDefined();
+  expect(hit?.particle).toBeUndefined();
+});
+
+it.each(['move out', 'hold up', 'pull away', 'turn around', 'she placed down', 'they sound out'])('동사와 겸용 형태의 안내 %s', en => {
+  const [form, particle] = en.split(' ').slice(-2);
+  const hit = matchWords(en, index).find(m => m.answer === form);
+  expect(hit?.particle).toBe(particle);
+});

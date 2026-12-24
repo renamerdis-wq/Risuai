@@ -1,7 +1,7 @@
 [
   {
     "id": "w.hold",
-    "revision": 4,
+    "revision": 5,
     "lemma": "hold",
     "pos": "verb",
     "level": "A2",
@@ -19,11 +19,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "held",
+      "holding"
+    ]
   },
   {
     "id": "w.leave",
-    "revision": 4,
+    "revision": 5,
     "lemma": "leave",
     "pos": "verb",
     "level": "A2",
@@ -41,11 +45,14 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "leaving"
+    ]
   },
   {
     "id": "w.move",
-    "revision": 3,
+    "revision": 4,
     "lemma": "move",
     "pos": "verb",
     "level": "B1",
@@ -63,7 +70,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "moved",
+      "moving"
+    ]
   },
   {
     "id": "w.turn",
@@ -89,7 +100,7 @@
   },
   {
     "id": "w.reach",
-    "revision": 3,
+    "revision": 4,
     "lemma": "reach",
     "pos": "verb",
     "level": "B1",
@@ -107,7 +118,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "reached",
+      "reaching"
+    ]
   },
   {
     "id": "w.sound",
@@ -137,7 +152,7 @@
   },
   {
     "id": "w.pull",
-    "revision": 4,
+    "revision": 5,
     "lemma": "pull",
     "pos": "verb",
     "level": "A2",
@@ -159,11 +174,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "pulled",
+      "pulling"
+    ]
   },
   {
     "id": "w.catch",
-    "revision": 4,
+    "revision": 5,
     "lemma": "catch",
     "pos": "verb",
     "level": "A2",
@@ -181,11 +200,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "caught",
+      "catching"
+    ]
   },
   {
     "id": "w.press",
-    "revision": 4,
+    "revision": 5,
     "lemma": "press",
     "pos": "verb",
     "level": "A2",
@@ -203,11 +226,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "pressed",
+      "pressing"
+    ]
   },
   {
     "id": "w.drop",
-    "revision": 4,
+    "revision": 5,
     "lemma": "drop",
     "pos": "verb",
     "level": "A2",
@@ -225,11 +252,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "dropped",
+      "dropping"
+    ]
   },
   {
     "id": "w.shift",
-    "revision": 3,
+    "revision": 4,
     "lemma": "shift",
     "pos": "verb",
     "level": "B1",
@@ -247,11 +278,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "shifted",
+      "shifting"
+    ]
   },
   {
     "id": "w.step",
-    "revision": 3,
+    "revision": 4,
     "lemma": "step",
     "pos": "verb",
     "level": "B1",
@@ -269,11 +304,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "stepped",
+      "stepping"
+    ]
   },
   {
     "id": "w.fold",
-    "revision": 3,
+    "revision": 4,
     "lemma": "fold",
     "pos": "verb",
     "level": "B1",
@@ -291,11 +330,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "folded",
+      "folding"
+    ]
   },
   {
     "id": "w.lift",
-    "revision": 3,
+    "revision": 4,
     "lemma": "lift",
     "pos": "verb",
     "level": "B1",
@@ -313,11 +356,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "lifted",
+      "lifting"
+    ]
   },
   {
     "id": "w.touch",
-    "revision": 3,
+    "revision": 4,
     "lemma": "touch",
     "pos": "verb",
     "level": "B1",
@@ -335,7 +382,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "touched",
+      "touching"
+    ]
   },
   {
     "id": "w.settle",
@@ -383,7 +434,7 @@
   },
   {
     "id": "w.laugh",
-    "revision": 3,
+    "revision": 4,
     "lemma": "laugh",
     "pos": "verb",
     "level": "B1",
@@ -401,11 +452,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "laughed",
+      "laughing"
+    ]
   },
   {
     "id": "w.return",
-    "revision": 3,
+    "revision": 4,
     "lemma": "return",
     "pos": "verb",
     "level": "B1",
@@ -423,11 +478,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "returned",
+      "returning"
+    ]
   },
   {
     "id": "w.lean",
-    "revision": 3,
+    "revision": 4,
     "lemma": "lean",
     "pos": "verb",
     "level": "B1",
@@ -446,11 +505,16 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "leaned",
+      "leant",
+      "leaning"
+    ]
   },
   {
     "id": "w.pause",
-    "revision": 3,
+    "revision": 4,
     "lemma": "pause",
     "pos": "verb",
     "level": "B1",
@@ -468,11 +532,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "paused",
+      "pausing"
+    ]
   },
   {
     "id": "w.grip",
-    "revision": 3,
+    "revision": 4,
     "lemma": "grip",
     "pos": "verb",
     "level": "B1",
@@ -490,11 +558,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "gripped",
+      "gripping"
+    ]
   },
   {
     "id": "w.wear",
-    "revision": 4,
+    "revision": 5,
     "lemma": "wear",
     "pos": "verb",
     "level": "A2",
@@ -513,11 +585,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "worn",
+      "wearing"
+    ]
   },
   {
     "id": "w.offer",
-    "revision": 3,
+    "revision": 4,
     "lemma": "offer",
     "pos": "verb",
     "level": "B1",
@@ -535,11 +611,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "offered",
+      "offering"
+    ]
   },
   {
     "id": "w.notice",
-    "revision": 3,
+    "revision": 4,
     "lemma": "notice",
     "pos": "verb",
     "level": "B1",
@@ -557,11 +637,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "noticed",
+      "noticing"
+    ]
   },
   {
     "id": "w.hang",
-    "revision": 3,
+    "revision": 4,
     "lemma": "hang",
     "pos": "verb",
     "level": "B1",
@@ -579,11 +663,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "hung",
+      "hanging"
+    ]
   },
   {
     "id": "w.glance",
-    "revision": 3,
+    "revision": 4,
     "lemma": "glance",
     "pos": "verb",
     "level": "B1",
@@ -601,7 +689,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "glanced",
+      "glancing"
+    ]
   },
   {
     "id": "w.breathe",
@@ -627,7 +719,7 @@
   },
   {
     "id": "w.smile",
-    "revision": 3,
+    "revision": 4,
     "lemma": "smile",
     "pos": "verb",
     "level": "B1",
@@ -645,11 +737,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "smiled",
+      "smiling"
+    ]
   },
   {
     "id": "w.follow",
-    "revision": 3,
+    "revision": 4,
     "lemma": "follow",
     "pos": "verb",
     "level": "B1",
@@ -667,11 +763,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "followed",
+      "following"
+    ]
   },
   {
     "id": "w.rise",
-    "revision": 3,
+    "revision": 4,
     "lemma": "rise",
     "pos": "verb",
     "level": "B1",
@@ -690,11 +790,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "risen",
+      "rising"
+    ]
   },
   {
     "id": "w.tap",
-    "revision": 3,
+    "revision": 4,
     "lemma": "tap",
     "pos": "verb",
     "level": "B1",
@@ -712,11 +816,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "tapped",
+      "tapping"
+    ]
   },
   {
     "id": "w.bend",
-    "revision": 3,
+    "revision": 4,
     "lemma": "bend",
     "pos": "verb",
     "level": "B1",
@@ -734,7 +842,10 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "bending"
+    ]
   },
   {
     "id": "w.remain",
@@ -760,7 +871,7 @@
   },
   {
     "id": "w.swallow",
-    "revision": 3,
+    "revision": 4,
     "lemma": "swallow",
     "pos": "verb",
     "level": "B1",
@@ -778,7 +889,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "swallowed",
+      "swallowing"
+    ]
   },
   {
     "id": "w.finger",
@@ -1685,7 +1800,7 @@
   },
   {
     "id": "w.nod",
-    "revision": 2,
+    "revision": 3,
     "lemma": "nod",
     "pos": "verb",
     "level": "B1",
@@ -1703,11 +1818,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "nodded",
+      "nodding"
+    ]
   },
   {
     "id": "w.whisper",
-    "revision": 2,
+    "revision": 3,
     "lemma": "whisper",
     "pos": "verb",
     "level": "B1",
@@ -1725,11 +1844,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "whispered",
+      "whispering"
+    ]
   },
   {
     "id": "w.sigh",
-    "revision": 2,
+    "revision": 3,
     "lemma": "sigh",
     "pos": "verb",
     "level": "B1",
@@ -1747,11 +1870,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "sighed",
+      "sighing"
+    ]
   },
   {
     "id": "w.stare",
-    "revision": 2,
+    "revision": 3,
     "lemma": "stare",
     "pos": "verb",
     "level": "B1",
@@ -1769,11 +1896,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "stared",
+      "staring"
+    ]
   },
   {
     "id": "w.shake",
-    "revision": 2,
+    "revision": 3,
     "lemma": "shake",
     "pos": "verb",
     "level": "B1",
@@ -1792,11 +1923,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "shaken",
+      "shaking"
+    ]
   },
   {
     "id": "w.rush",
-    "revision": 2,
+    "revision": 3,
     "lemma": "rush",
     "pos": "verb",
     "level": "B1",
@@ -1814,11 +1949,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "rushed",
+      "rushing"
+    ]
   },
   {
     "id": "w.wave",
-    "revision": 2,
+    "revision": 3,
     "lemma": "wave",
     "pos": "verb",
     "level": "B1",
@@ -1836,11 +1975,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "waved",
+      "waving"
+    ]
   },
   {
     "id": "w.knock",
-    "revision": 2,
+    "revision": 3,
     "lemma": "knock",
     "pos": "verb",
     "level": "B1",
@@ -1858,11 +2001,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "knocked",
+      "knocking"
+    ]
   },
   {
     "id": "w.shout",
-    "revision": 2,
+    "revision": 3,
     "lemma": "shout",
     "pos": "verb",
     "level": "B1",
@@ -1880,11 +2027,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "shouted",
+      "shouting"
+    ]
   },
   {
     "id": "w.hide",
-    "revision": 2,
+    "revision": 3,
     "lemma": "hide",
     "pos": "verb",
     "level": "B1",
@@ -1903,11 +2054,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "hidden",
+      "hiding"
+    ]
   },
   {
     "id": "w.slide",
-    "revision": 2,
+    "revision": 3,
     "lemma": "slide",
     "pos": "verb",
     "level": "B1",
@@ -1925,11 +2080,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "slid",
+      "sliding"
+    ]
   },
   {
     "id": "w.slip",
-    "revision": 2,
+    "revision": 3,
     "lemma": "slip",
     "pos": "verb",
     "level": "B1",
@@ -1947,7 +2106,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "slipped",
+      "slipping"
+    ]
   },
   {
     "id": "w.pour",
@@ -1973,7 +2136,7 @@
   },
   {
     "id": "w.spread",
-    "revision": 2,
+    "revision": 3,
     "lemma": "spread",
     "pos": "verb",
     "level": "B1",
@@ -1990,11 +2153,14 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "spreading"
+    ]
   },
   {
     "id": "w.tear",
-    "revision": 2,
+    "revision": 3,
     "lemma": "tear",
     "pos": "verb",
     "level": "B1",
@@ -2013,11 +2179,16 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "tore",
+      "torn",
+      "tearing"
+    ]
   },
   {
     "id": "w.throw",
-    "revision": 2,
+    "revision": 3,
     "lemma": "throw",
     "pos": "verb",
     "level": "B1",
@@ -2036,7 +2207,12 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "threw",
+      "thrown",
+      "throwing"
+    ]
   },
   {
     "id": "w.choose",
@@ -2063,7 +2239,7 @@
   },
   {
     "id": "w.freeze",
-    "revision": 2,
+    "revision": 3,
     "lemma": "freeze",
     "pos": "verb",
     "level": "B1",
@@ -2082,7 +2258,12 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "froze",
+      "frozen",
+      "freezing"
+    ]
   },
   {
     "id": "w.avoid",
@@ -2130,7 +2311,7 @@
   },
   {
     "id": "w.refuse",
-    "revision": 2,
+    "revision": 3,
     "lemma": "refuse",
     "pos": "verb",
     "level": "B1",
@@ -2148,7 +2329,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "refused",
+      "refusing"
+    ]
   },
   {
     "id": "w.suggest",
@@ -2174,7 +2359,7 @@
   },
   {
     "id": "w.wonder",
-    "revision": 2,
+    "revision": 3,
     "lemma": "wonder",
     "pos": "verb",
     "level": "B1",
@@ -2192,7 +2377,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "wondered",
+      "wondering"
+    ]
   },
   {
     "id": "w.pretend",
@@ -2292,7 +2481,7 @@
   },
   {
     "id": "w.reply",
-    "revision": 2,
+    "revision": 3,
     "lemma": "reply",
     "pos": "verb",
     "level": "B1",
@@ -2310,11 +2499,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "replied",
+      "replying"
+    ]
   },
   {
     "id": "w.promise",
-    "revision": 2,
+    "revision": 3,
     "lemma": "promise",
     "pos": "verb",
     "level": "B1",
@@ -2331,7 +2524,10 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "promised"
+    ]
   },
   {
     "id": "w.warn",
@@ -2379,7 +2575,7 @@
   },
   {
     "id": "w.mutter",
-    "revision": 2,
+    "revision": 3,
     "lemma": "mutter",
     "pos": "verb",
     "level": "B2",
@@ -2397,11 +2593,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "muttered",
+      "muttering"
+    ]
   },
   {
     "id": "w.murmur",
-    "revision": 2,
+    "revision": 3,
     "lemma": "murmur",
     "pos": "verb",
     "level": "B2",
@@ -2419,11 +2619,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "murmured",
+      "murmuring"
+    ]
   },
   {
     "id": "w.frown",
-    "revision": 2,
+    "revision": 3,
     "lemma": "frown",
     "pos": "verb",
     "level": "B2",
@@ -2441,11 +2645,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "frowned",
+      "frowning"
+    ]
   },
   {
     "id": "w.shrug",
-    "revision": 3,
+    "revision": 4,
     "lemma": "shrug",
     "pos": "verb",
     "level": "B2",
@@ -2463,11 +2671,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "shrugged",
+      "shrugging"
+    ]
   },
   {
     "id": "w.flinch",
-    "revision": 2,
+    "revision": 3,
     "lemma": "flinch",
     "pos": "verb",
     "level": "B2",
@@ -2485,11 +2697,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "flinched",
+      "flinching"
+    ]
   },
   {
     "id": "w.tremble",
-    "revision": 2,
+    "revision": 3,
     "lemma": "tremble",
     "pos": "verb",
     "level": "B2",
@@ -2507,11 +2723,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "trembled",
+      "trembling"
+    ]
   },
   {
     "id": "w.shiver",
-    "revision": 2,
+    "revision": 3,
     "lemma": "shiver",
     "pos": "verb",
     "level": "B2",
@@ -2529,11 +2749,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "shivered",
+      "shivering"
+    ]
   },
   {
     "id": "w.squeeze",
-    "revision": 2,
+    "revision": 3,
     "lemma": "squeeze",
     "pos": "verb",
     "level": "B2",
@@ -2551,11 +2775,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "squeezed",
+      "squeezing"
+    ]
   },
   {
     "id": "w.clutch",
-    "revision": 2,
+    "revision": 3,
     "lemma": "clutch",
     "pos": "verb",
     "level": "B2",
@@ -2573,11 +2801,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "clutched",
+      "clutching"
+    ]
   },
   {
     "id": "w.grasp",
-    "revision": 2,
+    "revision": 3,
     "lemma": "grasp",
     "pos": "verb",
     "level": "B2",
@@ -2595,11 +2827,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "grasped",
+      "grasping"
+    ]
   },
   {
     "id": "w.drag",
-    "revision": 2,
+    "revision": 3,
     "lemma": "drag",
     "pos": "verb",
     "level": "B1",
@@ -2617,11 +2853,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "dragged",
+      "dragging"
+    ]
   },
   {
     "id": "w.tuck",
-    "revision": 2,
+    "revision": 3,
     "lemma": "tuck",
     "pos": "verb",
     "level": "B2",
@@ -2639,11 +2879,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "tucked",
+      "tucking"
+    ]
   },
   {
     "id": "w.brush",
-    "revision": 2,
+    "revision": 3,
     "lemma": "brush",
     "pos": "verb",
     "level": "B2",
@@ -2661,11 +2905,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "brushed",
+      "brushing"
+    ]
   },
   {
     "id": "w.trace",
-    "revision": 2,
+    "revision": 3,
     "lemma": "trace",
     "pos": "verb",
     "level": "B2",
@@ -2683,7 +2931,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "traced",
+      "tracing"
+    ]
   },
   {
     "id": "w.wander",
@@ -2709,7 +2961,7 @@
   },
   {
     "id": "w.approach",
-    "revision": 2,
+    "revision": 3,
     "lemma": "approach",
     "pos": "verb",
     "level": "B1",
@@ -2727,7 +2979,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "approached",
+      "approaching"
+    ]
   },
   {
     "id": "w.withdraw",
@@ -2754,7 +3010,7 @@
   },
   {
     "id": "w.retreat",
-    "revision": 2,
+    "revision": 3,
     "lemma": "retreat",
     "pos": "verb",
     "level": "B2",
@@ -2772,11 +3028,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "retreated",
+      "retreating"
+    ]
   },
   {
     "id": "w.sink",
-    "revision": 2,
+    "revision": 3,
     "lemma": "sink",
     "pos": "verb",
     "level": "B1",
@@ -2795,11 +3055,16 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "sank",
+      "sunk",
+      "sinking"
+    ]
   },
   {
     "id": "w.swing",
-    "revision": 2,
+    "revision": 3,
     "lemma": "swing",
     "pos": "verb",
     "level": "B2",
@@ -2817,11 +3082,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "swung",
+      "swinging"
+    ]
   },
   {
     "id": "w.twist",
-    "revision": 2,
+    "revision": 3,
     "lemma": "twist",
     "pos": "verb",
     "level": "B2",
@@ -2839,11 +3108,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "twisted",
+      "twisting"
+    ]
   },
   {
     "id": "w.wrap",
-    "revision": 2,
+    "revision": 3,
     "lemma": "wrap",
     "pos": "verb",
     "level": "B1",
@@ -2861,7 +3134,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "wrapped",
+      "wrapping"
+    ]
   },
   {
     "id": "w.tighten",
@@ -2909,7 +3186,7 @@
   },
   {
     "id": "w.release",
-    "revision": 2,
+    "revision": 3,
     "lemma": "release",
     "pos": "verb",
     "level": "B2",
@@ -2927,7 +3204,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "released",
+      "releasing"
+    ]
   },
   {
     "id": "w.exhale",
@@ -2975,7 +3256,7 @@
   },
   {
     "id": "w.gaze",
-    "revision": 2,
+    "revision": 3,
     "lemma": "gaze",
     "pos": "verb",
     "level": "B2",
@@ -2993,11 +3274,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "gazed",
+      "gazing"
+    ]
   },
   {
     "id": "w.blink",
-    "revision": 2,
+    "revision": 3,
     "lemma": "blink",
     "pos": "verb",
     "level": "B2",
@@ -3015,11 +3300,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "blinked",
+      "blinking"
+    ]
   },
   {
     "id": "w.grin",
-    "revision": 2,
+    "revision": 3,
     "lemma": "grin",
     "pos": "verb",
     "level": "B2",
@@ -3037,7 +3326,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "grinned",
+      "grinning"
+    ]
   },
   {
     "id": "w.interrupt",
@@ -3151,7 +3444,7 @@
   },
   {
     "id": "w.suspect",
-    "revision": 2,
+    "revision": 3,
     "lemma": "suspect",
     "pos": "verb",
     "level": "B2",
@@ -3169,11 +3462,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "suspected",
+      "suspecting"
+    ]
   },
   {
     "id": "w.doubt",
-    "revision": 2,
+    "revision": 3,
     "lemma": "doubt",
     "pos": "verb",
     "level": "B1",
@@ -3191,11 +3488,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "doubted",
+      "doubting"
+    ]
   },
   {
     "id": "w.regret",
-    "revision": 2,
+    "revision": 3,
     "lemma": "regret",
     "pos": "verb",
     "level": "B1",
@@ -3213,7 +3514,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "regretted",
+      "regretting"
+    ]
   },
   {
     "id": "w.forgive",
@@ -3239,7 +3544,7 @@
   },
   {
     "id": "w.comfort",
-    "revision": 2,
+    "revision": 3,
     "lemma": "comfort",
     "pos": "verb",
     "level": "B2",
@@ -3257,7 +3562,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "comforted",
+      "comforting"
+    ]
   },
   {
     "id": "w.reassure",
@@ -3349,7 +3658,7 @@
   },
   {
     "id": "w.attempt",
-    "revision": 2,
+    "revision": 3,
     "lemma": "attempt",
     "pos": "verb",
     "level": "B1",
@@ -3367,7 +3676,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "attempted",
+      "attempting"
+    ]
   },
   {
     "id": "w.ignore",
@@ -3415,7 +3728,7 @@
   },
   {
     "id": "w.escape",
-    "revision": 2,
+    "revision": 3,
     "lemma": "escape",
     "pos": "verb",
     "level": "B1",
@@ -3433,7 +3746,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "escaped",
+      "escaping"
+    ]
   },
   {
     "id": "w.vanish",
@@ -3459,7 +3776,7 @@
   },
   {
     "id": "w.reveal",
-    "revision": 2,
+    "revision": 3,
     "lemma": "reveal",
     "pos": "verb",
     "level": "B2",
@@ -3477,7 +3794,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "revealed",
+      "revealing"
+    ]
   },
   {
     "id": "w.conceal",
@@ -3657,7 +3978,7 @@
   },
   {
     "id": "w.exchange",
-    "revision": 2,
+    "revision": 3,
     "lemma": "exchange",
     "pos": "verb",
     "level": "B1",
@@ -3675,7 +3996,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "exchanged",
+      "exchanging"
+    ]
   },
   {
     "id": "w.breath",
@@ -6259,7 +6584,7 @@
   },
   {
     "id": "w.guess",
-    "revision": 1,
+    "revision": 2,
     "lemma": "guess",
     "pos": "verb",
     "level": "B1",
@@ -6277,7 +6602,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "guessed",
+      "guessing"
+    ]
   },
   {
     "id": "w.expect",
@@ -6435,7 +6764,7 @@
   },
   {
     "id": "w.mention",
-    "revision": 1,
+    "revision": 2,
     "lemma": "mention",
     "pos": "verb",
     "level": "B1",
@@ -6453,7 +6782,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "mentioned",
+      "mentioning"
+    ]
   },
   {
     "id": "w.accept",
@@ -6479,7 +6812,7 @@
   },
   {
     "id": "w.invite",
-    "revision": 1,
+    "revision": 2,
     "lemma": "invite",
     "pos": "verb",
     "level": "B1",
@@ -6497,11 +6830,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "invited",
+      "inviting"
+    ]
   },
   {
     "id": "w.support",
-    "revision": 1,
+    "revision": 2,
     "lemma": "support",
     "pos": "verb",
     "level": "B1",
@@ -6519,7 +6856,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "supported",
+      "supporting"
+    ]
   },
   {
     "id": "w.protect",
@@ -6809,7 +7150,7 @@
   },
   {
     "id": "w.envy",
-    "revision": 1,
+    "revision": 2,
     "lemma": "envy",
     "pos": "verb",
     "level": "B2",
@@ -6827,11 +7168,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "envied",
+      "envying"
+    ]
   },
   {
     "id": "w.blame",
-    "revision": 1,
+    "revision": 2,
     "lemma": "blame",
     "pos": "verb",
     "level": "B2",
@@ -6849,7 +7194,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "blamed",
+      "blaming"
+    ]
   },
   {
     "id": "w.accuse",
@@ -6963,7 +7312,7 @@
   },
   {
     "id": "w.protest",
-    "revision": 1,
+    "revision": 2,
     "lemma": "protest",
     "pos": "verb",
     "level": "B2",
@@ -6981,7 +7330,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "protested",
+      "protesting"
+    ]
   },
   {
     "id": "w.plead",
@@ -7030,7 +7383,7 @@
   },
   {
     "id": "w.demand",
-    "revision": 1,
+    "revision": 2,
     "lemma": "demand",
     "pos": "verb",
     "level": "B2",
@@ -7047,11 +7400,14 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "demanded"
+    ]
   },
   {
     "id": "w.urge",
-    "revision": 1,
+    "revision": 2,
     "lemma": "urge",
     "pos": "verb",
     "level": "B2",
@@ -7069,7 +7425,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "urged",
+      "urging"
+    ]
   },
   {
     "id": "w.yearn",
@@ -7117,7 +7477,7 @@
   },
   {
     "id": "w.dread",
-    "revision": 1,
+    "revision": 2,
     "lemma": "dread",
     "pos": "verb",
     "level": "B2",
@@ -7135,7 +7495,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "dreaded",
+      "dreading"
+    ]
   },
   {
     "id": "w.endure",
@@ -7183,7 +7547,7 @@
   },
   {
     "id": "w.struggle",
-    "revision": 1,
+    "revision": 2,
     "lemma": "struggle",
     "pos": "verb",
     "level": "B2",
@@ -7201,7 +7565,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "struggled",
+      "struggling"
+    ]
   },
   {
     "id": "w.recover",
@@ -7249,7 +7617,7 @@
   },
   {
     "id": "w.abandon",
-    "revision": 1,
+    "revision": 2,
     "lemma": "abandon",
     "pos": "verb",
     "level": "B2",
@@ -7267,11 +7635,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "abandoned",
+      "abandoning"
+    ]
   },
   {
     "id": "w.surrender",
-    "revision": 1,
+    "revision": 2,
     "lemma": "surrender",
     "pos": "verb",
     "level": "B2",
@@ -7289,11 +7661,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "surrendered",
+      "surrendering"
+    ]
   },
   {
     "id": "w.retort",
-    "revision": 1,
+    "revision": 2,
     "lemma": "retort",
     "pos": "verb",
     "level": "B2",
@@ -7311,11 +7687,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "retorted",
+      "retorting"
+    ]
   },
   {
     "id": "w.remark",
-    "revision": 1,
+    "revision": 2,
     "lemma": "remark",
     "pos": "verb",
     "level": "B2",
@@ -7333,11 +7713,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "remarked",
+      "remarking"
+    ]
   },
   {
     "id": "w.tease",
-    "revision": 1,
+    "revision": 2,
     "lemma": "tease",
     "pos": "verb",
     "level": "B2",
@@ -7355,11 +7739,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "teased",
+      "teasing"
+    ]
   },
   {
     "id": "w.chuckle",
-    "revision": 1,
+    "revision": 2,
     "lemma": "chuckle",
     "pos": "verb",
     "level": "B2",
@@ -7377,11 +7765,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "chuckled",
+      "chuckling"
+    ]
   },
   {
     "id": "w.giggle",
-    "revision": 1,
+    "revision": 2,
     "lemma": "giggle",
     "pos": "verb",
     "level": "B2",
@@ -7399,11 +7791,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "giggled",
+      "giggling"
+    ]
   },
   {
     "id": "w.sob",
-    "revision": 1,
+    "revision": 2,
     "lemma": "sob",
     "pos": "verb",
     "level": "B2",
@@ -7421,7 +7817,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "sobbed",
+      "sobbing"
+    ]
   },
   {
     "id": "w.weep",
@@ -7447,7 +7847,7 @@
   },
   {
     "id": "w.gasp",
-    "revision": 1,
+    "revision": 2,
     "lemma": "gasp",
     "pos": "verb",
     "level": "B2",
@@ -7465,11 +7865,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "gasped",
+      "gasping"
+    ]
   },
   {
     "id": "w.groan",
-    "revision": 1,
+    "revision": 2,
     "lemma": "groan",
     "pos": "verb",
     "level": "B2",
@@ -7487,11 +7891,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "groaned",
+      "groaning"
+    ]
   },
   {
     "id": "w.stammer",
-    "revision": 1,
+    "revision": 2,
     "lemma": "stammer",
     "pos": "verb",
     "level": "B2",
@@ -7509,11 +7917,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "stammered",
+      "stammering"
+    ]
   },
   {
     "id": "w.hum",
-    "revision": 2,
+    "revision": 3,
     "lemma": "hum",
     "pos": "verb",
     "level": "B2",
@@ -7531,11 +7943,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "hummed",
+      "humming"
+    ]
   },
   {
     "id": "w.mumble",
-    "revision": 1,
+    "revision": 2,
     "lemma": "mumble",
     "pos": "verb",
     "level": "B2",
@@ -7553,11 +7969,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "mumbled",
+      "mumbling"
+    ]
   },
   {
     "id": "w.snap",
-    "revision": 1,
+    "revision": 2,
     "lemma": "snap",
     "pos": "verb",
     "level": "B2",
@@ -7575,11 +7995,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "snapped",
+      "snapping"
+    ]
   },
   {
     "id": "w.glare",
-    "revision": 1,
+    "revision": 2,
     "lemma": "glare",
     "pos": "verb",
     "level": "B2",
@@ -7597,11 +8021,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "glared",
+      "glaring"
+    ]
   },
   {
     "id": "w.peer",
-    "revision": 1,
+    "revision": 2,
     "lemma": "peer",
     "pos": "verb",
     "level": "B2",
@@ -7619,11 +8047,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "peered",
+      "peering"
+    ]
   },
   {
     "id": "w.squint",
-    "revision": 1,
+    "revision": 2,
     "lemma": "squint",
     "pos": "verb",
     "level": "B2",
@@ -7641,11 +8073,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "squinted",
+      "squinting"
+    ]
   },
   {
     "id": "w.wince",
-    "revision": 1,
+    "revision": 2,
     "lemma": "wince",
     "pos": "verb",
     "level": "B2",
@@ -7663,11 +8099,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "winced",
+      "wincing"
+    ]
   },
   {
     "id": "w.blush",
-    "revision": 1,
+    "revision": 2,
     "lemma": "blush",
     "pos": "verb",
     "level": "B2",
@@ -7685,11 +8125,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "blushed",
+      "blushing"
+    ]
   },
   {
     "id": "w.flush",
-    "revision": 1,
+    "revision": 2,
     "lemma": "flush",
     "pos": "verb",
     "level": "B2",
@@ -7707,7 +8151,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "flushed",
+      "flushing"
+    ]
   },
   {
     "id": "w.clench",
@@ -7755,7 +8203,7 @@
   },
   {
     "id": "w.tilt",
-    "revision": 1,
+    "revision": 2,
     "lemma": "tilt",
     "pos": "verb",
     "level": "B2",
@@ -7773,11 +8221,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "tilted",
+      "tilting"
+    ]
   },
   {
     "id": "w.crouch",
-    "revision": 2,
+    "revision": 3,
     "lemma": "crouch",
     "pos": "verb",
     "level": "B2",
@@ -7795,7 +8247,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "crouched",
+      "crouching"
+    ]
   },
   {
     "id": "w.kneel",
@@ -7822,7 +8278,7 @@
   },
   {
     "id": "w.stumble",
-    "revision": 1,
+    "revision": 2,
     "lemma": "stumble",
     "pos": "verb",
     "level": "B2",
@@ -7840,11 +8296,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "stumbled",
+      "stumbling"
+    ]
   },
   {
     "id": "w.stagger",
-    "revision": 1,
+    "revision": 2,
     "lemma": "stagger",
     "pos": "verb",
     "level": "B2",
@@ -7862,11 +8322,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "staggered",
+      "staggering"
+    ]
   },
   {
     "id": "w.pace",
-    "revision": 1,
+    "revision": 2,
     "lemma": "pace",
     "pos": "verb",
     "level": "B2",
@@ -7884,7 +8348,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "paced",
+      "pacing"
+    ]
   },
   {
     "id": "w.linger",
@@ -7932,7 +8400,7 @@
   },
   {
     "id": "w.dodge",
-    "revision": 1,
+    "revision": 2,
     "lemma": "dodge",
     "pos": "verb",
     "level": "B2",
@@ -7950,11 +8418,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "dodged",
+      "dodging"
+    ]
   },
   {
     "id": "w.fling",
-    "revision": 1,
+    "revision": 2,
     "lemma": "fling",
     "pos": "verb",
     "level": "B2",
@@ -7972,7 +8444,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "flung",
+      "flinging"
+    ]
   },
   {
     "id": "w.cling",
@@ -7998,7 +8474,7 @@
   },
   {
     "id": "w.embrace",
-    "revision": 1,
+    "revision": 2,
     "lemma": "embrace",
     "pos": "verb",
     "level": "B2",
@@ -8016,7 +8492,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "embraced",
+      "embracing"
+    ]
   },
   {
     "id": "w.friendship",
@@ -12289,7 +12769,7 @@
   },
   {
     "id": "w.recoil",
-    "revision": 1,
+    "revision": 2,
     "lemma": "recoil",
     "pos": "verb",
     "level": "C1",
@@ -12307,7 +12787,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "recoiled",
+      "recoiling"
+    ]
   },
   {
     "id": "w.waver",
@@ -12333,7 +12817,7 @@
   },
   {
     "id": "w.quiver",
-    "revision": 1,
+    "revision": 2,
     "lemma": "quiver",
     "pos": "verb",
     "level": "C1",
@@ -12351,11 +12835,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "quivered",
+      "quivering"
+    ]
   },
   {
     "id": "w.shudder",
-    "revision": 1,
+    "revision": 2,
     "lemma": "shudder",
     "pos": "verb",
     "level": "C1",
@@ -12373,11 +12861,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "shuddered",
+      "shuddering"
+    ]
   },
   {
     "id": "w.twitch",
-    "revision": 1,
+    "revision": 2,
     "lemma": "twitch",
     "pos": "verb",
     "level": "C1",
@@ -12395,7 +12887,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "twitched",
+      "twitching"
+    ]
   },
   {
     "id": "w.falter",
@@ -12531,7 +13027,7 @@
   },
   {
     "id": "w.dart",
-    "revision": 1,
+    "revision": 2,
     "lemma": "dart",
     "pos": "verb",
     "level": "C1",
@@ -12549,11 +13045,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "darted",
+      "darting"
+    ]
   },
   {
     "id": "w.flick",
-    "revision": 1,
+    "revision": 2,
     "lemma": "flick",
     "pos": "verb",
     "level": "C1",
@@ -12571,11 +13071,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "flicked",
+      "flicking"
+    ]
   },
   {
     "id": "w.flutter",
-    "revision": 1,
+    "revision": 2,
     "lemma": "flutter",
     "pos": "verb",
     "level": "C1",
@@ -12593,11 +13097,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "fluttered",
+      "fluttering"
+    ]
   },
   {
     "id": "w.flicker",
-    "revision": 1,
+    "revision": 2,
     "lemma": "flicker",
     "pos": "verb",
     "level": "C1",
@@ -12615,11 +13123,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "flickered",
+      "flickering"
+    ]
   },
   {
     "id": "w.glimmer",
-    "revision": 1,
+    "revision": 2,
     "lemma": "glimmer",
     "pos": "verb",
     "level": "C1",
@@ -12637,11 +13149,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "glimmered",
+      "glimmering"
+    ]
   },
   {
     "id": "w.glint",
-    "revision": 1,
+    "revision": 2,
     "lemma": "glint",
     "pos": "verb",
     "level": "C1",
@@ -12659,11 +13175,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "glinted",
+      "glinting"
+    ]
   },
   {
     "id": "w.gleam",
-    "revision": 1,
+    "revision": 2,
     "lemma": "gleam",
     "pos": "verb",
     "level": "C1",
@@ -12681,11 +13201,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "gleamed",
+      "gleaming"
+    ]
   },
   {
     "id": "w.shimmer",
-    "revision": 1,
+    "revision": 2,
     "lemma": "shimmer",
     "pos": "verb",
     "level": "C1",
@@ -12703,11 +13227,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "shimmered",
+      "shimmering"
+    ]
   },
   {
     "id": "w.loom",
-    "revision": 1,
+    "revision": 2,
     "lemma": "loom",
     "pos": "verb",
     "level": "C1",
@@ -12725,7 +13253,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "loomed",
+      "looming"
+    ]
   },
   {
     "id": "w.muffle",
@@ -12817,7 +13349,7 @@
   },
   {
     "id": "w.rustle",
-    "revision": 1,
+    "revision": 2,
     "lemma": "rustle",
     "pos": "verb",
     "level": "C1",
@@ -12835,11 +13367,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "rustled",
+      "rustling"
+    ]
   },
   {
     "id": "w.creak",
-    "revision": 1,
+    "revision": 2,
     "lemma": "creak",
     "pos": "verb",
     "level": "C1",
@@ -12857,11 +13393,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "creaked",
+      "creaking"
+    ]
   },
   {
     "id": "w.rattle",
-    "revision": 1,
+    "revision": 2,
     "lemma": "rattle",
     "pos": "verb",
     "level": "C1",
@@ -12879,11 +13419,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "rattled",
+      "rattling"
+    ]
   },
   {
     "id": "w.clatter",
-    "revision": 1,
+    "revision": 2,
     "lemma": "clatter",
     "pos": "verb",
     "level": "C1",
@@ -12901,11 +13445,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "clattered",
+      "clattering"
+    ]
   },
   {
     "id": "w.thud",
-    "revision": 1,
+    "revision": 2,
     "lemma": "thud",
     "pos": "verb",
     "level": "C1",
@@ -12923,11 +13471,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "thudded",
+      "thudding"
+    ]
   },
   {
     "id": "w.drift",
-    "revision": 1,
+    "revision": 2,
     "lemma": "drift",
     "pos": "verb",
     "level": "C1",
@@ -12945,11 +13497,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "drifted",
+      "drifting"
+    ]
   },
   {
     "id": "w.inch",
-    "revision": 1,
+    "revision": 2,
     "lemma": "inch",
     "pos": "verb",
     "level": "C1",
@@ -12967,11 +13523,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "inched",
+      "inching"
+    ]
   },
   {
     "id": "w.lurch",
-    "revision": 1,
+    "revision": 2,
     "lemma": "lurch",
     "pos": "verb",
     "level": "C1",
@@ -12989,11 +13549,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "lurched",
+      "lurching"
+    ]
   },
   {
     "id": "w.stride",
-    "revision": 1,
+    "revision": 2,
     "lemma": "stride",
     "pos": "verb",
     "level": "C1",
@@ -13012,11 +13576,16 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "strode",
+      "stridden",
+      "striding"
+    ]
   },
   {
     "id": "w.stroll",
-    "revision": 1,
+    "revision": 2,
     "lemma": "stroll",
     "pos": "verb",
     "level": "C1",
@@ -13034,7 +13603,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "strolled",
+      "strolling"
+    ]
   },
   {
     "id": "w.saunter",
@@ -13082,7 +13655,7 @@
   },
   {
     "id": "w.sway",
-    "revision": 1,
+    "revision": 2,
     "lemma": "sway",
     "pos": "verb",
     "level": "C1",
@@ -13100,7 +13673,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "swayed",
+      "swaying"
+    ]
   },
   {
     "id": "w.stiffen",
@@ -13148,7 +13725,7 @@
   },
   {
     "id": "w.wrench",
-    "revision": 1,
+    "revision": 2,
     "lemma": "wrench",
     "pos": "verb",
     "level": "C1",
@@ -13166,11 +13743,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "wrenched",
+      "wrenching"
+    ]
   },
   {
     "id": "w.yank",
-    "revision": 1,
+    "revision": 2,
     "lemma": "yank",
     "pos": "verb",
     "level": "C1",
@@ -13188,11 +13769,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "yanked",
+      "yanking"
+    ]
   },
   {
     "id": "w.tug",
-    "revision": 1,
+    "revision": 2,
     "lemma": "tug",
     "pos": "verb",
     "level": "C1",
@@ -13210,11 +13795,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "tugged",
+      "tugging"
+    ]
   },
   {
     "id": "w.nudge",
-    "revision": 1,
+    "revision": 2,
     "lemma": "nudge",
     "pos": "verb",
     "level": "C1",
@@ -13232,11 +13821,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "nudged",
+      "nudging"
+    ]
   },
   {
     "id": "w.prod",
-    "revision": 1,
+    "revision": 2,
     "lemma": "prod",
     "pos": "verb",
     "level": "C1",
@@ -13254,7 +13847,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "prodded",
+      "prodding"
+    ]
   },
   {
     "id": "w.pry",
@@ -13280,7 +13877,7 @@
   },
   {
     "id": "w.graze",
-    "revision": 1,
+    "revision": 2,
     "lemma": "graze",
     "pos": "verb",
     "level": "C1",
@@ -13298,11 +13895,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "grazed",
+      "grazing"
+    ]
   },
   {
     "id": "w.caress",
-    "revision": 1,
+    "revision": 2,
     "lemma": "caress",
     "pos": "verb",
     "level": "C1",
@@ -13320,11 +13921,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "caressed",
+      "caressing"
+    ]
   },
   {
     "id": "w.cradle",
-    "revision": 1,
+    "revision": 2,
     "lemma": "cradle",
     "pos": "verb",
     "level": "C1",
@@ -13342,11 +13947,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "cradled",
+      "cradling"
+    ]
   },
   {
     "id": "w.clasp",
-    "revision": 1,
+    "revision": 2,
     "lemma": "clasp",
     "pos": "verb",
     "level": "C1",
@@ -13364,7 +13973,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "clasped",
+      "clasping"
+    ]
   },
   {
     "id": "w.entwine",
@@ -13436,7 +14049,7 @@
   },
   {
     "id": "w.drape",
-    "revision": 1,
+    "revision": 2,
     "lemma": "drape",
     "pos": "verb",
     "level": "C1",
@@ -13454,11 +14067,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "draped",
+      "draping"
+    ]
   },
   {
     "id": "w.coil",
-    "revision": 1,
+    "revision": 2,
     "lemma": "coil",
     "pos": "verb",
     "level": "C1",
@@ -13476,7 +14093,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "coiled",
+      "coiling"
+    ]
   },
   {
     "id": "w.suspend",
@@ -13502,7 +14123,7 @@
   },
   {
     "id": "w.plunge",
-    "revision": 1,
+    "revision": 2,
     "lemma": "plunge",
     "pos": "verb",
     "level": "C1",
@@ -13520,7 +14141,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "plunged",
+      "plunging"
+    ]
   },
   {
     "id": "w.recede",
@@ -13634,7 +14259,7 @@
   },
   {
     "id": "w.counter",
-    "revision": 2,
+    "revision": 3,
     "lemma": "counter",
     "pos": "verb",
     "level": "B2",
@@ -13652,7 +14277,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "countered",
+      "countering"
+    ]
   },
   {
     "id": "w.interject",
@@ -13678,7 +14307,7 @@
   },
   {
     "id": "w.recount",
-    "revision": 1,
+    "revision": 2,
     "lemma": "recount",
     "pos": "verb",
     "level": "C1",
@@ -13696,7 +14325,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "recounted",
+      "recounting"
+    ]
   },
   {
     "id": "w.imply",
@@ -13898,7 +14531,7 @@
   },
   {
     "id": "w.overlook",
-    "revision": 1,
+    "revision": 2,
     "lemma": "overlook",
     "pos": "verb",
     "level": "C1",
@@ -13916,7 +14549,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "overlooked",
+      "overlooking"
+    ]
   },
   {
     "id": "w.perceive",
@@ -14034,7 +14671,7 @@
   },
   {
     "id": "w.grapple",
-    "revision": 1,
+    "revision": 2,
     "lemma": "grapple",
     "pos": "verb",
     "level": "C1",
@@ -14052,7 +14689,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "grappled",
+      "grappling"
+    ]
   },
   {
     "id": "w.negotiate",
@@ -14078,7 +14719,7 @@
   },
   {
     "id": "w.bargain",
-    "revision": 1,
+    "revision": 2,
     "lemma": "bargain",
     "pos": "verb",
     "level": "C1",
@@ -14096,7 +14737,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "bargained",
+      "bargaining"
+    ]
   },
   {
     "id": "w.compel",
@@ -14254,7 +14899,7 @@
   },
   {
     "id": "w.exploit",
-    "revision": 1,
+    "revision": 2,
     "lemma": "exploit",
     "pos": "verb",
     "level": "C1",
@@ -14272,7 +14917,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "exploited",
+      "exploiting"
+    ]
   },
   {
     "id": "w.deceive",
@@ -14562,7 +15211,7 @@
   },
   {
     "id": "w.balance",
-    "revision": 1,
+    "revision": 2,
     "lemma": "balance",
     "pos": "verb",
     "level": "B2",
@@ -14580,11 +15229,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "balanced",
+      "balancing"
+    ]
   },
   {
     "id": "w.block",
-    "revision": 2,
+    "revision": 3,
     "lemma": "block",
     "pos": "verb",
     "level": "B1",
@@ -14602,11 +15255,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "blocked",
+      "blocking"
+    ]
   },
   {
     "id": "w.bother",
-    "revision": 1,
+    "revision": 2,
     "lemma": "bother",
     "pos": "verb",
     "level": "B2",
@@ -14624,11 +15281,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "bothered",
+      "bothering"
+    ]
   },
   {
     "id": "w.burst",
-    "revision": 1,
+    "revision": 2,
     "lemma": "burst",
     "pos": "verb",
     "level": "B2",
@@ -14645,11 +15306,14 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "bursting"
+    ]
   },
   {
     "id": "w.capture",
-    "revision": 1,
+    "revision": 2,
     "lemma": "capture",
     "pos": "verb",
     "level": "B2",
@@ -14667,11 +15331,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "captured",
+      "capturing"
+    ]
   },
   {
     "id": "w.chase",
-    "revision": 1,
+    "revision": 2,
     "lemma": "chase",
     "pos": "verb",
     "level": "B2",
@@ -14689,11 +15357,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "chased",
+      "chasing"
+    ]
   },
   {
     "id": "w.claim",
-    "revision": 1,
+    "revision": 2,
     "lemma": "claim",
     "pos": "verb",
     "level": "B2",
@@ -14711,11 +15383,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "claimed",
+      "claiming"
+    ]
   },
   {
     "id": "w.combine",
-    "revision": 1,
+    "revision": 2,
     "lemma": "combine",
     "pos": "verb",
     "level": "B2",
@@ -14733,7 +15409,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "combined",
+      "combining"
+    ]
   },
   {
     "id": "w.confirm",
@@ -14847,7 +15527,7 @@
   },
   {
     "id": "w.cross",
-    "revision": 2,
+    "revision": 3,
     "lemma": "cross",
     "pos": "verb",
     "level": "B1",
@@ -14865,11 +15545,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "crossed",
+      "crossing"
+    ]
   },
   {
     "id": "w.crush",
-    "revision": 1,
+    "revision": 2,
     "lemma": "crush",
     "pos": "verb",
     "level": "B2",
@@ -14887,11 +15571,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "crushed",
+      "crushing"
+    ]
   },
   {
     "id": "w.deal",
-    "revision": 2,
+    "revision": 3,
     "lemma": "deal",
     "pos": "verb",
     "level": "B1",
@@ -14909,11 +15597,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "dealt",
+      "dealing"
+    ]
   },
   {
     "id": "w.delay",
-    "revision": 1,
+    "revision": 2,
     "lemma": "delay",
     "pos": "verb",
     "level": "B2",
@@ -14931,7 +15623,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "delayed",
+      "delaying"
+    ]
   },
   {
     "id": "w.deliver",
@@ -15001,7 +15697,7 @@
   },
   {
     "id": "w.draw",
-    "revision": 2,
+    "revision": 3,
     "lemma": "draw",
     "pos": "verb",
     "level": "B1",
@@ -15020,11 +15716,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "drawn",
+      "drawing"
+    ]
   },
   {
     "id": "w.ease",
-    "revision": 1,
+    "revision": 2,
     "lemma": "ease",
     "pos": "verb",
     "level": "B2",
@@ -15042,7 +15742,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "eased",
+      "easing"
+    ]
   },
   {
     "id": "w.examine",
@@ -15112,7 +15816,7 @@
   },
   {
     "id": "w.fade",
-    "revision": 1,
+    "revision": 2,
     "lemma": "fade",
     "pos": "verb",
     "level": "B2",
@@ -15130,11 +15834,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "faded",
+      "fading"
+    ]
   },
   {
     "id": "w.fail",
-    "revision": 2,
+    "revision": 3,
     "lemma": "fail",
     "pos": "verb",
     "level": "B1",
@@ -15152,11 +15860,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "failed",
+      "failing"
+    ]
   },
   {
     "id": "w.fix",
-    "revision": 1,
+    "revision": 2,
     "lemma": "fix",
     "pos": "verb",
     "level": "B2",
@@ -15174,11 +15886,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "fixed",
+      "fixing"
+    ]
   },
   {
     "id": "w.float",
-    "revision": 1,
+    "revision": 2,
     "lemma": "float",
     "pos": "verb",
     "level": "B2",
@@ -15196,11 +15912,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "floated",
+      "floating"
+    ]
   },
   {
     "id": "w.flow",
-    "revision": 1,
+    "revision": 2,
     "lemma": "flow",
     "pos": "verb",
     "level": "B2",
@@ -15218,11 +15938,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "flowed",
+      "flowing"
+    ]
   },
   {
     "id": "w.focus",
-    "revision": 1,
+    "revision": 2,
     "lemma": "focus",
     "pos": "verb",
     "level": "B2",
@@ -15242,11 +15966,17 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "focused",
+      "focusing",
+      "focussed",
+      "focussing"
+    ]
   },
   {
     "id": "w.force",
-    "revision": 1,
+    "revision": 2,
     "lemma": "force",
     "pos": "verb",
     "level": "B2",
@@ -15264,7 +15994,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "forced",
+      "forcing"
+    ]
   },
   {
     "id": "w.gather",
@@ -15290,7 +16024,7 @@
   },
   {
     "id": "w.grant",
-    "revision": 1,
+    "revision": 2,
     "lemma": "grant",
     "pos": "verb",
     "level": "B2",
@@ -15308,11 +16042,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "granted",
+      "granting"
+    ]
   },
   {
     "id": "w.guard",
-    "revision": 1,
+    "revision": 2,
     "lemma": "guard",
     "pos": "verb",
     "level": "B2",
@@ -15330,11 +16068,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "guarded",
+      "guarding"
+    ]
   },
   {
     "id": "w.handle",
-    "revision": 1,
+    "revision": 2,
     "lemma": "handle",
     "pos": "verb",
     "level": "B2",
@@ -15352,7 +16094,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "handled",
+      "handling"
+    ]
   },
   {
     "id": "w.identify",
@@ -15422,7 +16168,7 @@
   },
   {
     "id": "w.judge",
-    "revision": 1,
+    "revision": 2,
     "lemma": "judge",
     "pos": "verb",
     "level": "B2",
@@ -15440,11 +16186,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "judged",
+      "judging"
+    ]
   },
   {
     "id": "w.limit",
-    "revision": 1,
+    "revision": 2,
     "lemma": "limit",
     "pos": "verb",
     "level": "B2",
@@ -15462,7 +16212,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "limited",
+      "limiting"
+    ]
   },
   {
     "id": "w.maintain",
@@ -15488,7 +16242,7 @@
   },
   {
     "id": "w.mark",
-    "revision": 2,
+    "revision": 3,
     "lemma": "mark",
     "pos": "verb",
     "level": "B1",
@@ -15506,11 +16260,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "marked",
+      "marking"
+    ]
   },
   {
     "id": "w.matter",
-    "revision": 2,
+    "revision": 3,
     "lemma": "matter",
     "pos": "verb",
     "level": "B1",
@@ -15528,11 +16286,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "mattered",
+      "mattering"
+    ]
   },
   {
     "id": "w.measure",
-    "revision": 1,
+    "revision": 2,
     "lemma": "measure",
     "pos": "verb",
     "level": "B2",
@@ -15550,11 +16312,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "measured",
+      "measuring"
+    ]
   },
   {
     "id": "w.miss",
-    "revision": 2,
+    "revision": 3,
     "lemma": "miss",
     "pos": "verb",
     "level": "B1",
@@ -15572,7 +16338,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "missed",
+      "missing"
+    ]
   },
   {
     "id": "w.obtain",
@@ -15620,7 +16390,7 @@
   },
   {
     "id": "w.order",
-    "revision": 2,
+    "revision": 3,
     "lemma": "order",
     "pos": "verb",
     "level": "B1",
@@ -15638,11 +16408,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "ordered",
+      "ordering"
+    ]
   },
   {
     "id": "w.pass",
-    "revision": 2,
+    "revision": 3,
     "lemma": "pass",
     "pos": "verb",
     "level": "B1",
@@ -15660,7 +16434,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "passed",
+      "passing"
+    ]
   },
   {
     "id": "w.perform",
@@ -15779,7 +16557,7 @@
   },
   {
     "id": "w.raise",
-    "revision": 1,
+    "revision": 2,
     "lemma": "raise",
     "pos": "verb",
     "level": "B2",
@@ -15797,11 +16575,15 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "raised",
+      "raising"
+    ]
   },
   {
     "id": "w.recall",
-    "revision": 1,
+    "revision": 2,
     "lemma": "recall",
     "pos": "verb",
     "level": "B2",
@@ -15819,7 +16601,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "recalled",
+      "recalling"
+    ]
   },
   {
     "id": "w.apprehension",
