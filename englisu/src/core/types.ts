@@ -84,7 +84,12 @@ export interface Card {
   noteKo?: string;
   /** 짧은 예문 */
   example?: { en: string; ko: string };
-  source: 'manual' | 'ai' | 'sample';
+  /** dict = 내장 사전에서 찾은 표현(v0.7.1 시험) */
+  source: 'manual' | 'ai' | 'sample' | 'dict';
+  /** 내장·개인 사전의 표현 ID와 의미 ID, 만들 당시의 사전 개정 번호(선택. 이전 카드에는 없다) */
+  exprId?: string;
+  senseId?: string;
+  dictRev?: number;
   analysisVersion?: string;
   /** AI가 추정한 난도. 출제 배분 참고용이며 실력 측정에는 쓰지 않는다. */
   estLevel?: Cefr;

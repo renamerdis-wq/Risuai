@@ -1,0 +1,3497 @@
+[
+ {
+  "id": "b01",
+  "expressions": [
+   {
+    "text": "wiped down",
+    "base": "wipe down",
+    "category": "action"
+   },
+   {
+    "text": "on the house",
+    "base": "on the house",
+    "category": "daily"
+   },
+   {
+    "text": "give up on",
+    "base": "give up on",
+    "category": "daily"
+   },
+   {
+    "text": "pulled out the chair",
+    "base": "pull out a chair",
+    "category": "action"
+   },
+   {
+    "text": "bit her lip",
+    "base": "bite one's lip",
+    "category": "action"
+   },
+   {
+    "text": "talked my ear off",
+    "base": "talk someone's ear off",
+    "category": "speech"
+   },
+   {
+    "text": "Start over",
+    "base": "start over",
+    "category": "daily"
+   },
+   {
+    "text": "looked up",
+    "base": "look up",
+    "category": "gaze"
+   },
+   {
+    "text": "out of habit",
+    "base": "out of habit",
+    "category": "narrative"
+   },
+   {
+    "text": "reading over your shoulder",
+    "base": "read over someone's shoulder",
+    "category": "gaze"
+   },
+   {
+    "text": "on the spot",
+    "base": "on the spot",
+    "category": "narrative"
+   },
+   {
+    "text": "Let me know",
+    "base": "let someone know",
+    "category": "speech"
+   },
+   {
+    "text": "turn you down",
+    "base": "turn someone down",
+    "category": "daily"
+   }
+  ]
+ },
+ {
+  "id": "b02",
+  "expressions": [
+   {
+    "text": "let up",
+    "base": "let up",
+    "category": "narrative"
+   },
+   {
+    "text": "fallen apart",
+    "base": "fall apart",
+    "category": "narrative"
+   },
+   {
+    "text": "at last",
+    "base": "at last",
+    "category": "narrative"
+   },
+   {
+    "text": "knocks the breath out of him",
+    "base": "knock the breath out of someone",
+    "category": "emotion"
+   },
+   {
+    "text": "takes off his glasses",
+    "base": "take off",
+    "category": "action"
+   },
+   {
+    "text": "rubs the bridge of his nose",
+    "base": "rub the bridge of one's nose",
+    "category": "action"
+   },
+   {
+    "text": "buying time",
+    "base": "buy time",
+    "category": "narrative"
+   },
+   {
+    "text": "his heart starts to pound",
+    "base": "one's heart pounds",
+    "category": "emotion"
+   },
+   {
+    "text": "tugs at the corner of his mouth",
+    "base": "tug at the corner of one's mouth",
+    "category": "action"
+   },
+   {
+    "text": "laugh under your breath",
+    "base": "laugh under one's breath",
+    "category": "speech"
+   },
+   {
+    "text": "glancing back at you over his shoulder",
+    "base": "glance back over one's shoulder",
+    "category": "gaze"
+   },
+   {
+    "text": "make a big deal out of it",
+    "base": "make a big deal out of",
+    "category": "speech"
+   }
+  ]
+ },
+ {
+  "id": "b03",
+  "expressions": [
+   {
+    "text": "came to a halt",
+    "base": "come to a halt",
+    "category": "action"
+   },
+   {
+    "text": "let out a low whistle",
+    "base": "let out a whistle",
+    "category": "speech"
+   },
+   {
+    "text": "tightened her grip on",
+    "base": "tighten one's grip on",
+    "category": "action"
+   },
+   {
+    "text": "gave nothing away",
+    "base": "give nothing away",
+    "category": "emotion"
+   },
+   {
+    "text": "Your call",
+    "base": "your call",
+    "category": "speech"
+   },
+   {
+    "text": "Stay close",
+    "base": "stay close",
+    "category": "action"
+   },
+   {
+    "text": "led the way",
+    "base": "lead the way",
+    "category": "action"
+   },
+   {
+    "text": "stopped dead",
+    "base": "stop dead",
+    "category": "action"
+   },
+   {
+    "text": "fast asleep",
+    "base": "fast asleep",
+    "category": "daily"
+   },
+   {
+    "text": "pressed a finger to his lips",
+    "base": "press a finger to one's lips",
+    "category": "action"
+   },
+   {
+    "text": "One at a time",
+    "base": "one at a time",
+    "category": "narrative"
+   },
+   {
+    "text": "came loose",
+    "base": "come loose",
+    "category": "narrative"
+   },
+   {
+    "text": "froze in place",
+    "base": "freeze in place",
+    "category": "action"
+   },
+   {
+    "text": "the better part of an hour",
+    "base": "the better part of",
+    "category": "narrative"
+   },
+   {
+    "text": "wipe his eyes",
+    "base": "wipe one's eyes",
+    "category": "action"
+   },
+   {
+    "text": "grinning from ear to ear",
+    "base": "grin from ear to ear",
+    "category": "emotion"
+   }
+  ]
+ },
+ {
+  "id": "b04",
+  "expressions": [
+   {
+    "text": "let her eyes travel",
+    "base": "let one's eyes travel",
+    "category": "gaze"
+   },
+   {
+    "text": "flipped through his notebook",
+    "base": "flip through",
+    "category": "action"
+   },
+   {
+    "text": "came down to",
+    "base": "come down to",
+    "category": "narrative"
+   },
+   {
+    "text": "pulled on her gloves",
+    "base": "pull on",
+    "category": "action"
+   },
+   {
+    "text": "wrinkled her nose",
+    "base": "wrinkle one's nose",
+    "category": "action"
+   },
+   {
+    "text": "shot him a look",
+    "base": "shoot someone a look",
+    "category": "gaze"
+   },
+   {
+    "text": "turned red",
+    "base": "turn red",
+    "category": "emotion"
+   },
+   {
+    "text": "jump to conclusions",
+    "base": "jump to conclusions",
+    "category": "speech"
+   },
+   {
+    "text": "Write down",
+    "base": "write down",
+    "category": "daily"
+   },
+   {
+    "text": "Find out",
+    "base": "find out",
+    "category": "daily"
+   },
+   {
+    "text": "stared at her",
+    "base": "stare at",
+    "category": "gaze"
+   },
+   {
+    "text": "allowed herself a thin smile",
+    "base": "allow oneself a smile",
+    "category": "emotion"
+   }
+  ]
+ },
+ {
+  "id": "b05",
+  "expressions": [
+   {
+    "text": "brings up",
+    "base": "bring up",
+    "category": "action"
+   },
+   {
+    "text": "leans in",
+    "base": "lean in",
+    "category": "action"
+   },
+   {
+    "text": "The back of her neck prickles",
+    "base": "the back of one's neck prickles",
+    "category": "emotion"
+   },
+   {
+    "text": "straightens up",
+    "base": "straighten up",
+    "category": "action"
+   },
+   {
+    "text": "plot a course",
+    "base": "plot a course",
+    "category": "narrative"
+   },
+   {
+    "text": "tells her off",
+    "base": "tell someone off",
+    "category": "speech"
+   },
+   {
+    "text": "goes very quiet",
+    "base": "go quiet",
+    "category": "narrative"
+   },
+   {
+    "text": "folds her arms",
+    "base": "fold one's arms",
+    "category": "action"
+   },
+   {
+    "text": "turn the ship around",
+    "base": "turn around",
+    "category": "action"
+   },
+   {
+    "text": "raises an eyebrow",
+    "base": "raise an eyebrow",
+    "category": "action"
+   },
+   {
+    "text": "went to a lot of trouble",
+    "base": "go to a lot of trouble",
+    "category": "daily"
+   },
+   {
+    "text": "find out",
+    "base": "find out",
+    "category": "daily"
+   }
+  ]
+ },
+ {
+  "id": "b06",
+  "expressions": [
+   {
+    "text": "set the grocery bags down",
+    "base": "set down",
+    "category": "action"
+   },
+   {
+    "text": "right away",
+    "base": "right away",
+    "category": "narrative"
+   },
+   {
+    "text": "turned the envelope over",
+    "base": "turn over",
+    "category": "action"
+   },
+   {
+    "text": "caught him off guard",
+    "base": "catch someone off guard",
+    "category": "emotion"
+   },
+   {
+    "text": "rubbed his face with both hands",
+    "base": "rub one's face",
+    "category": "action"
+   },
+   {
+    "text": "sort it out",
+    "base": "sort out",
+    "category": "daily"
+   },
+   {
+    "text": "came out sharper than he intended",
+    "base": "come out (of words)",
+    "category": "speech"
+   },
+   {
+    "text": "His voice cracked",
+    "base": "one's voice cracks",
+    "category": "speech"
+   },
+   {
+    "text": "at last",
+    "base": "at last",
+    "category": "narrative"
+   },
+   {
+    "text": "switched on the light",
+    "base": "switch on",
+    "category": "daily"
+   },
+   {
+    "text": "putting the groceries away",
+    "base": "put away",
+    "category": "daily"
+   },
+   {
+    "text": "put the kettle on",
+    "base": "put the kettle on",
+    "category": "daily"
+   },
+   {
+    "text": "braced himself for",
+    "base": "brace oneself for",
+    "category": "emotion"
+   },
+   {
+    "text": "there's no point in arguing",
+    "base": "there's no point in doing",
+    "category": "speech"
+   }
+  ]
+ },
+ {
+  "id": "b07",
+  "expressions": [
+   {
+    "text": "In my defense",
+    "base": "in one's defense",
+    "category": "speech"
+   },
+   {
+    "text": "gave up",
+    "base": "give up",
+    "category": "daily"
+   },
+   {
+    "text": "got to his feet",
+    "base": "get to one's feet",
+    "category": "action"
+   },
+   {
+    "text": "had no idea",
+    "base": "have no idea",
+    "category": "daily"
+   },
+   {
+    "text": "Change of plans",
+    "base": "change of plans",
+    "category": "speech"
+   },
+   {
+    "text": "hear me out",
+    "base": "hear someone out",
+    "category": "speech"
+   },
+   {
+    "text": "pacing back and forth",
+    "base": "pace back and forth",
+    "category": "action"
+   },
+   {
+    "text": "hung up",
+    "base": "hang up",
+    "category": "daily"
+   },
+   {
+    "text": "pleased with himself",
+    "base": "pleased with oneself",
+    "category": "emotion"
+   },
+   {
+    "text": "caught sight of",
+    "base": "catch sight of",
+    "category": "gaze"
+   },
+   {
+    "text": "his face fell",
+    "base": "one's face falls",
+    "category": "emotion"
+   }
+  ]
+ },
+ {
+  "id": "b08",
+  "expressions": [
+   {
+    "text": "hangs open",
+    "base": "hang open",
+    "category": "narrative"
+   },
+   {
+    "text": "Come on up",
+    "base": "come on up",
+    "category": "speech"
+   },
+   {
+    "text": "reach for it",
+    "base": "reach for",
+    "category": "action"
+   },
+   {
+    "text": "one at a time",
+    "base": "one at a time",
+    "category": "narrative"
+   },
+   {
+    "text": "Don't be shy",
+    "base": "don't be shy",
+    "category": "speech"
+   },
+   {
+    "text": "pull your fingers away",
+    "base": "pull away",
+    "category": "action"
+   },
+   {
+    "text": "lose your balance",
+    "base": "lose one's balance",
+    "category": "action"
+   },
+   {
+    "text": "clicks shut",
+    "base": "click shut",
+    "category": "narrative"
+   },
+   {
+    "text": "hold your breath",
+    "base": "hold one's breath",
+    "category": "action"
+   },
+   {
+    "text": "goes out",
+    "base": "go out (of a light)",
+    "category": "narrative"
+   },
+   {
+    "text": "all on its own",
+    "base": "on its own",
+    "category": "narrative"
+   }
+  ]
+ },
+ {
+  "id": "b09",
+  "expressions": [
+   {
+    "text": "raise her voice",
+    "base": "raise one's voice",
+    "category": "speech"
+   },
+   {
+    "text": "tucked under her arm",
+    "base": "tuck under one's arm",
+    "category": "action"
+   },
+   {
+    "text": "stared at her shoelaces",
+    "base": "stare at",
+    "category": "gaze"
+   },
+   {
+    "text": "went on",
+    "base": "go on",
+    "category": "speech"
+   },
+   {
+    "text": "gotten into your heads",
+    "base": "get into someone's head",
+    "category": "emotion"
+   },
+   {
+    "text": "crouched down",
+    "base": "crouch down",
+    "category": "action"
+   },
+   {
+    "text": "passed every one of them up",
+    "base": "pass up",
+    "category": "daily"
+   },
+   {
+    "text": "Riya's face burned",
+    "base": "one's face burns",
+    "category": "emotion"
+   },
+   {
+    "text": "clapped her hands",
+    "base": "clap one's hands",
+    "category": "action"
+   },
+   {
+    "text": "prove me right",
+    "base": "prove someone right",
+    "category": "speech"
+   },
+   {
+    "text": "let it fly",
+    "base": "let fly",
+    "category": "action"
+   },
+   {
+    "text": "lost count",
+    "base": "lose count",
+    "category": "narrative"
+   }
+  ]
+ },
+ {
+  "id": "b10",
+  "expressions": [
+   {
+    "text": "gave it a look",
+    "base": "give something a look",
+    "category": "gaze"
+   },
+   {
+    "text": "to no one in particular",
+    "base": "to no one in particular",
+    "category": "speech"
+   },
+   {
+    "text": "minding your own business",
+    "base": "mind one's own business",
+    "category": "speech"
+   },
+   {
+    "text": "take a look",
+    "base": "take a look",
+    "category": "gaze"
+   },
+   {
+    "text": "for show",
+    "base": "for show",
+    "category": "narrative"
+   },
+   {
+    "text": "in spite of herself",
+    "base": "in spite of oneself",
+    "category": "emotion"
+   },
+   {
+    "text": "hand out",
+    "base": "hand out",
+    "category": "daily"
+   },
+   {
+    "text": "set up the meeting room",
+    "base": "set up",
+    "category": "daily"
+   },
+   {
+    "text": "You're a lifesaver",
+    "base": "be a lifesaver",
+    "category": "speech"
+   },
+   {
+    "text": "fill out",
+    "base": "fill out",
+    "category": "daily"
+   },
+   {
+    "text": "with six minutes to spare",
+    "base": "with time to spare",
+    "category": "narrative"
+   },
+   {
+    "text": "out of breath",
+    "base": "out of breath",
+    "category": "action"
+   },
+   {
+    "text": "shook her head",
+    "base": "shake one's head",
+    "category": "action"
+   }
+  ]
+ },
+ {
+  "id": "b11",
+  "expressions": [
+   {
+    "text": "lost track of",
+    "base": "lose track of",
+    "category": "daily"
+   },
+   {
+    "text": "nodding along",
+    "base": "nod along",
+    "category": "action"
+   },
+   {
+    "text": "her stomach does a slow, traitorous flip",
+    "base": "one's stomach does a flip",
+    "category": "emotion"
+   },
+   {
+    "text": "clears her throat",
+    "base": "clear one's throat",
+    "category": "speech"
+   },
+   {
+    "text": "presses her lips together",
+    "base": "press one's lips together",
+    "category": "action"
+   },
+   {
+    "text": "wet through",
+    "base": "wet through",
+    "category": "daily"
+   },
+   {
+    "text": "pulls her hand back",
+    "base": "pull one's hand back",
+    "category": "action"
+   },
+   {
+    "text": "end up",
+    "base": "end up",
+    "category": "narrative"
+   },
+   {
+    "text": "knees drawn up to her chest",
+    "base": "draw one's knees up to one's chest",
+    "category": "action"
+   },
+   {
+    "text": "hangs in the air",
+    "base": "hang in the air",
+    "category": "narrative"
+   },
+   {
+    "text": "chokes on",
+    "base": "choke on",
+    "category": "action"
+   },
+   {
+    "text": "move away",
+    "base": "move away",
+    "category": "action"
+   },
+   {
+    "text": "reaches for your hand",
+    "base": "reach for someone's hand",
+    "category": "action"
+   }
+  ]
+ },
+ {
+  "id": "b12",
+  "expressions": [
+   {
+    "text": "slammed the tankard down",
+    "base": "slam down",
+    "category": "action"
+   },
+   {
+    "text": "jerked his chin at",
+    "base": "jerk one's chin at",
+    "category": "action"
+   },
+   {
+    "text": "pushed back her hood",
+    "base": "push back",
+    "category": "action"
+   },
+   {
+    "text": "A hush fell over",
+    "base": "a hush falls over",
+    "category": "narrative"
+   },
+   {
+    "text": "darted around the room",
+    "base": "dart around",
+    "category": "gaze"
+   },
+   {
+    "text": "talk themselves into a corner",
+    "base": "talk oneself into a corner",
+    "category": "speech"
+   },
+   {
+    "text": "at last",
+    "base": "at last",
+    "category": "narrative"
+   },
+   {
+    "text": "took off her sword belt",
+    "base": "take off",
+    "category": "action"
+   },
+   {
+    "text": "glanced up",
+    "base": "glance up",
+    "category": "gaze"
+   },
+   {
+    "text": "stand up for",
+    "base": "stand up for",
+    "category": "daily"
+   },
+   {
+    "text": "gone hungry",
+    "base": "go hungry",
+    "category": "daily"
+   },
+   {
+    "text": "Get some sleep",
+    "base": "get some sleep",
+    "category": "daily"
+   },
+   {
+    "text": "take the first watch",
+    "base": "take the first watch",
+    "category": "narrative"
+   },
+   {
+    "text": "For what it's worth",
+    "base": "for what it's worth",
+    "category": "speech"
+   },
+   {
+    "text": "speak up for",
+    "base": "speak up for",
+    "category": "speech"
+   }
+  ]
+ },
+ {
+  "id": "b13",
+  "expressions": [
+   {
+    "text": "keep up",
+    "base": "keep up",
+    "category": "action"
+   },
+   {
+    "text": "See for yourself",
+    "base": "see for oneself",
+    "category": "speech"
+   },
+   {
+    "text": "raised his eyebrows",
+    "base": "raise one's eyebrows",
+    "category": "action"
+   },
+   {
+    "text": "tidied up",
+    "base": "tidy up",
+    "category": "daily"
+   },
+   {
+    "text": "shifted his weight from foot to foot",
+    "base": "shift one's weight from foot to foot",
+    "category": "action"
+   },
+   {
+    "text": "play games",
+    "base": "play games",
+    "category": "speech"
+   },
+   {
+    "text": "scared out of his wits",
+    "base": "scared out of one's wits",
+    "category": "emotion"
+   },
+   {
+    "text": "got to his feet",
+    "base": "get to one's feet",
+    "category": "action"
+   },
+   {
+    "text": "frame by frame",
+    "base": "frame by frame",
+    "category": "narrative"
+   },
+   {
+    "text": "let out a shaky breath",
+    "base": "let out a breath",
+    "category": "action"
+   },
+   {
+    "text": "inside and out",
+    "base": "inside and out",
+    "category": "narrative"
+   },
+   {
+    "text": "All the color drained from his face",
+    "base": "the color drains from one's face",
+    "category": "emotion"
+   }
+  ]
+ },
+ {
+  "id": "b14",
+  "expressions": [
+   {
+    "text": "slumped into her seat",
+    "base": "slump into one's seat",
+    "category": "action"
+   },
+   {
+    "text": "digging through",
+    "base": "dig through",
+    "category": "action"
+   },
+   {
+    "text": "fell asleep",
+    "base": "fall asleep",
+    "category": "daily"
+   },
+   {
+    "text": "made a face",
+    "base": "make a face",
+    "category": "action"
+   },
+   {
+    "text": "copied down",
+    "base": "copy down",
+    "category": "daily"
+   },
+   {
+    "text": "To her credit",
+    "base": "to one's credit",
+    "category": "narrative"
+   },
+   {
+    "text": "take my phone away",
+    "base": "take away",
+    "category": "daily"
+   },
+   {
+    "text": "sat up straight",
+    "base": "sit up straight",
+    "category": "action"
+   },
+   {
+    "text": "on her own",
+    "base": "on one's own",
+    "category": "narrative"
+   },
+   {
+    "text": "packing up",
+    "base": "pack up",
+    "category": "daily"
+   },
+   {
+    "text": "I owe you one",
+    "base": "owe someone one",
+    "category": "speech"
+   },
+   {
+    "text": "Lunch is on me",
+    "base": "be on someone",
+    "category": "speech"
+   },
+   {
+    "text": "save me a seat",
+    "base": "save someone a seat",
+    "category": "daily"
+   },
+   {
+    "text": "bumped straight into",
+    "base": "bump into",
+    "category": "action"
+   }
+  ]
+ },
+ {
+  "id": "b15",
+  "expressions": [
+   {
+    "text": "rubbed his eyes",
+    "base": "rub one's eyes",
+    "category": "action"
+   },
+   {
+    "text": "reached for",
+    "base": "reach for",
+    "category": "action"
+   },
+   {
+    "text": "looked up",
+    "base": "look up",
+    "category": "gaze"
+   },
+   {
+    "text": "Go ahead",
+    "base": "go ahead",
+    "category": "speech"
+   },
+   {
+    "text": "the hair on his arms stand up",
+    "base": "the hair on one's arms stands up",
+    "category": "emotion"
+   },
+   {
+    "text": "sat back in his chair",
+    "base": "sit back",
+    "category": "action"
+   },
+   {
+    "text": "choosing his words with care",
+    "base": "choose one's words with care",
+    "category": "speech"
+   },
+   {
+    "text": "thinking it over",
+    "base": "think over",
+    "category": "daily"
+   },
+   {
+    "text": "Rook's mouth had gone dry",
+    "base": "one's mouth goes dry",
+    "category": "emotion"
+   },
+   {
+    "text": "turn me off",
+    "base": "turn off",
+    "category": "daily"
+   },
+   {
+    "text": "let out a long breath",
+    "base": "let out a breath",
+    "category": "action"
+   },
+   {
+    "text": "shook his head",
+    "base": "shake one's head",
+    "category": "action"
+   },
+   {
+    "text": "figure out",
+    "base": "figure out",
+    "category": "daily"
+   }
+  ]
+ },
+ {
+  "id": "b16",
+  "expressions": [
+   {
+    "text": "couldn't be bothered to",
+    "base": "can't be bothered to",
+    "category": "speech"
+   },
+   {
+    "text": "keep her temper",
+    "base": "keep one's temper",
+    "category": "emotion"
+   },
+   {
+    "text": "for their mother's sake",
+    "base": "for someone's sake",
+    "category": "narrative"
+   },
+   {
+    "text": "For once in her life",
+    "base": "for once in one's life",
+    "category": "narrative"
+   },
+   {
+    "text": "run out of words",
+    "base": "run out of",
+    "category": "speech"
+   },
+   {
+    "text": "sank down into",
+    "base": "sink down into",
+    "category": "action"
+   },
+   {
+    "text": "go on believing",
+    "base": "go on doing",
+    "category": "narrative"
+   },
+   {
+    "text": "come back from",
+    "base": "come back from",
+    "category": "narrative"
+   },
+   {
+    "text": "her arms wrapped around herself",
+    "base": "wrap one's arms around oneself",
+    "category": "action"
+   },
+   {
+    "text": "wake up",
+    "base": "wake up",
+    "category": "daily"
+   },
+   {
+    "text": "start to cry",
+    "base": "start to cry",
+    "category": "emotion"
+   },
+   {
+    "text": "pulled the second chair over",
+    "base": "pull over",
+    "category": "action"
+   }
+  ]
+ },
+ {
+  "id": "b17",
+  "expressions": [
+   {
+    "text": "one hand on her hip",
+    "base": "with a hand on one's hip",
+    "category": "action"
+   },
+   {
+    "text": "weighing his options",
+    "base": "weigh one's options",
+    "category": "narrative"
+   },
+   {
+    "text": "doing you a favor",
+    "base": "do someone a favor",
+    "category": "daily"
+   },
+   {
+    "text": "knocked over",
+    "base": "knock over",
+    "category": "action"
+   },
+   {
+    "text": "picking those up",
+    "base": "pick up",
+    "category": "daily"
+   },
+   {
+    "text": "got down on his knees",
+    "base": "get down on one's knees",
+    "category": "action"
+   },
+   {
+    "text": "Jo's stomach dropped",
+    "base": "one's stomach drops",
+    "category": "emotion"
+   },
+   {
+    "text": "tore it open",
+    "base": "tear open",
+    "category": "action"
+   },
+   {
+    "text": "chewing on her thumbnail",
+    "base": "chew on one's thumbnail",
+    "category": "action"
+   },
+   {
+    "text": "stared at each other",
+    "base": "stare at each other",
+    "category": "gaze"
+   },
+   {
+    "text": "My treat",
+    "base": "my treat",
+    "category": "speech"
+   },
+   {
+    "text": "passing cartons back and forth",
+    "base": "pass back and forth",
+    "category": "action"
+   },
+   {
+    "text": "with her mouth full",
+    "base": "with one's mouth full",
+    "category": "speech"
+   },
+   {
+    "text": "I'm kidding",
+    "base": "be kidding",
+    "category": "speech"
+   }
+  ]
+ },
+ {
+  "id": "b18",
+  "expressions": [
+   {
+    "text": "taken to hiding",
+    "base": "take to doing",
+    "category": "narrative"
+   },
+   {
+    "text": "catch cold",
+    "base": "catch cold",
+    "category": "daily"
+   },
+   {
+    "text": "kept his eyes on",
+    "base": "keep one's eyes on",
+    "category": "gaze"
+   },
+   {
+    "text": "before he could stop himself",
+    "base": "before one can stop oneself",
+    "category": "narrative"
+   },
+   {
+    "text": "put a name to",
+    "base": "put a name to",
+    "category": "narrative"
+   },
+   {
+    "text": "took off one glove",
+    "base": "take off",
+    "category": "action"
+   },
+   {
+    "text": "set down the trowel",
+    "base": "set down",
+    "category": "action"
+   },
+   {
+    "text": "I see",
+    "base": "I see",
+    "category": "speech"
+   },
+   {
+    "text": "Her voice shook",
+    "base": "one's voice shakes",
+    "category": "speech"
+   },
+   {
+    "text": "lifted her chin",
+    "base": "lift one's chin",
+    "category": "action"
+   },
+   {
+    "text": "wiped them on his apron",
+    "base": "wipe one's hands on",
+    "category": "action"
+   }
+  ]
+ },
+ {
+  "id": "b19",
+  "expressions": [
+   {
+    "text": "planted her feet",
+    "base": "plant one's feet",
+    "category": "action"
+   },
+   {
+    "text": "squared her shoulders",
+    "base": "square one's shoulders",
+    "category": "action"
+   },
+   {
+    "text": "put off",
+    "base": "put off",
+    "category": "emotion"
+   },
+   {
+    "text": "none of your concern",
+    "base": "none of one's concern",
+    "category": "speech"
+   },
+   {
+    "text": "Her heart was hammering",
+    "base": "one's heart hammers",
+    "category": "emotion"
+   },
+   {
+    "text": "in the end",
+    "base": "in the end",
+    "category": "narrative"
+   },
+   {
+    "text": "the whole time",
+    "base": "the whole time",
+    "category": "narrative"
+   },
+   {
+    "text": "hold still",
+    "base": "hold still",
+    "category": "action"
+   },
+   {
+    "text": "chased out of",
+    "base": "chase out of",
+    "category": "action"
+   },
+   {
+    "text": "in bits and pieces",
+    "base": "in bits and pieces",
+    "category": "narrative"
+   },
+   {
+    "text": "have a fit",
+    "base": "have a fit",
+    "category": "emotion"
+   },
+   {
+    "text": "heaved a sigh",
+    "base": "heave a sigh",
+    "category": "speech"
+   },
+   {
+    "text": "got to its feet",
+    "base": "get to one's feet",
+    "category": "action"
+   },
+   {
+    "text": "stepped aside",
+    "base": "step aside",
+    "category": "action"
+   }
+  ]
+ },
+ {
+  "id": "b20",
+  "expressions": [
+   {
+    "text": "warming up",
+    "base": "warm up",
+    "category": "daily"
+   },
+   {
+    "text": "get to the bottom of it",
+    "base": "get to the bottom of",
+    "category": "narrative"
+   },
+   {
+    "text": "change her mind",
+    "base": "change one's mind",
+    "category": "daily"
+   },
+   {
+    "text": "wandered off",
+    "base": "wander off",
+    "category": "action"
+   },
+   {
+    "text": "of her own accord",
+    "base": "of one's own accord",
+    "category": "narrative"
+   },
+   {
+    "text": "after a while",
+    "base": "after a while",
+    "category": "narrative"
+   },
+   {
+    "text": "wrote something down",
+    "base": "write down",
+    "category": "daily"
+   },
+   {
+    "text": "by far",
+    "base": "by far",
+    "category": "narrative"
+   },
+   {
+    "text": "help you down",
+    "base": "help someone down",
+    "category": "action"
+   },
+   {
+    "text": "blinking up at the sky",
+    "base": "blink up at",
+    "category": "gaze"
+   }
+  ]
+ },
+ {
+  "id": "b21",
+  "expressions": [
+   {
+    "text": "pulls out of",
+    "base": "pull out of",
+    "category": "narrative"
+   },
+   {
+    "text": "steady yourself",
+    "base": "steady oneself",
+    "category": "action"
+   },
+   {
+    "text": "on her way to",
+    "base": "on one's way to",
+    "category": "daily"
+   },
+   {
+    "text": "skin and bones",
+    "base": "skin and bones",
+    "category": "daily"
+   },
+   {
+    "text": "passes one over",
+    "base": "pass over",
+    "category": "action"
+   },
+   {
+    "text": "slide by",
+    "base": "slide by",
+    "category": "narrative"
+   },
+   {
+    "text": "wake up",
+    "base": "wake up",
+    "category": "daily"
+   },
+   {
+    "text": "Set an alarm",
+    "base": "set an alarm",
+    "category": "daily"
+   },
+   {
+    "text": "sleep through",
+    "base": "sleep through",
+    "category": "daily"
+   },
+   {
+    "text": "goes off",
+    "base": "go off (of an alarm)",
+    "category": "daily"
+   },
+   {
+    "text": "make room",
+    "base": "make room",
+    "category": "action"
+   },
+   {
+    "text": "Any minute now",
+    "base": "any minute now",
+    "category": "speech"
+   },
+   {
+    "text": "all at once",
+    "base": "all at once",
+    "category": "narrative"
+   },
+   {
+    "text": "It still gets me every time",
+    "base": "get someone every time",
+    "category": "emotion"
+   }
+  ]
+ },
+ {
+  "id": "b22",
+  "expressions": [
+   {
+    "text": "slid into the booth",
+    "base": "slide into",
+    "category": "action"
+   },
+   {
+    "text": "hand this over",
+    "base": "hand over",
+    "category": "action"
+   },
+   {
+    "text": "lose your nerve",
+    "base": "lose one's nerve",
+    "category": "emotion"
+   },
+   {
+    "text": "one by one",
+    "base": "one by one",
+    "category": "narrative"
+   },
+   {
+    "text": "taking his time",
+    "base": "take one's time",
+    "category": "narrative"
+   },
+   {
+    "text": "kept his face blank",
+    "base": "keep one's face blank",
+    "category": "emotion"
+   },
+   {
+    "text": "flicked toward the door",
+    "base": "one's eyes flick toward",
+    "category": "gaze"
+   },
+   {
+    "text": "lowered her voice",
+    "base": "lower one's voice",
+    "category": "speech"
+   },
+   {
+    "text": "worked out",
+    "base": "work out",
+    "category": "daily"
+   },
+   {
+    "text": "in too deep",
+    "base": "in too deep",
+    "category": "narrative"
+   },
+   {
+    "text": "walk away",
+    "base": "walk away",
+    "category": "action"
+   },
+   {
+    "text": "met his eyes",
+    "base": "meet someone's eyes",
+    "category": "gaze"
+   },
+   {
+    "text": "anything left to lose",
+    "base": "have nothing left to lose",
+    "category": "emotion"
+   },
+   {
+    "text": "For the record",
+    "base": "for the record",
+    "category": "speech"
+   },
+   {
+    "text": "give yourself credit for",
+    "base": "give oneself credit for",
+    "category": "speech"
+   }
+  ]
+ },
+ {
+  "id": "b23",
+  "expressions": [
+   {
+    "text": "as a favor",
+    "base": "as a favor",
+    "category": "daily"
+   },
+   {
+    "text": "stepped on his feet",
+    "base": "step on someone's feet",
+    "category": "action"
+   },
+   {
+    "text": "getting in the way",
+    "base": "get in the way",
+    "category": "narrative"
+   },
+   {
+    "text": "fixed her eyes on",
+    "base": "fix one's eyes on",
+    "category": "gaze"
+   },
+   {
+    "text": "let out the breath she'd been holding",
+    "base": "let out a breath",
+    "category": "action"
+   },
+   {
+    "text": "tripped over nothing",
+    "base": "trip over",
+    "category": "action"
+   },
+   {
+    "text": "let go of",
+    "base": "let go of",
+    "category": "action"
+   },
+   {
+    "text": "laughed out loud",
+    "base": "laugh out loud",
+    "category": "speech"
+   },
+   {
+    "text": "came undone",
+    "base": "come undone",
+    "category": "emotion"
+   },
+   {
+    "text": "that's on you",
+    "base": "be on someone",
+    "category": "speech"
+   },
+   {
+    "text": "ran through it",
+    "base": "run through",
+    "category": "daily"
+   },
+   {
+    "text": "lock up",
+    "base": "lock up",
+    "category": "daily"
+   },
+   {
+    "text": "off the hook",
+    "base": "off the hook",
+    "category": "daily"
+   },
+   {
+    "text": "rubbing the back of his neck",
+    "base": "rub the back of one's neck",
+    "category": "action"
+   }
+  ]
+ },
+ {
+  "id": "b24",
+  "expressions": [
+   {
+    "text": "goes out",
+    "base": "go out (of power)",
+    "category": "daily"
+   },
+   {
+    "text": "picking up",
+    "base": "pick up (of wind)",
+    "category": "narrative"
+   },
+   {
+    "text": "pulls her knees up",
+    "base": "pull one's knees up",
+    "category": "action"
+   },
+   {
+    "text": "a second ago",
+    "base": "a second ago",
+    "category": "narrative"
+   },
+   {
+    "text": "gone pale",
+    "base": "go pale",
+    "category": "emotion"
+   },
+   {
+    "text": "stay put",
+    "base": "stay put",
+    "category": "action"
+   },
+   {
+    "text": "out of your mind",
+    "base": "out of one's mind",
+    "category": "speech"
+   },
+   {
+    "text": "one by one",
+    "base": "one by one",
+    "category": "narrative"
+   },
+   {
+    "text": "Leah's blood runs cold",
+    "base": "one's blood runs cold",
+    "category": "emotion"
+   },
+   {
+    "text": "skids to a stop",
+    "base": "skid to a stop",
+    "category": "action"
+   },
+   {
+    "text": "takes off one sneaker",
+    "base": "take off",
+    "category": "action"
+   },
+   {
+    "text": "slow down",
+    "base": "slow down",
+    "category": "action"
+   },
+   {
+    "text": "the whole time",
+    "base": "the whole time",
+    "category": "narrative"
+   },
+   {
+    "text": "trails off",
+    "base": "trail off",
+    "category": "speech"
+   }
+  ]
+ },
+ {
+  "id": "b25",
+  "expressions": [
+   {
+    "text": "sent away",
+    "base": "send away",
+    "category": "action"
+   },
+   {
+    "text": "stepped forward",
+    "base": "step forward",
+    "category": "action"
+   },
+   {
+    "text": "lifted her head",
+    "base": "lift one's head",
+    "category": "action"
+   },
+   {
+    "text": "keeping things back",
+    "base": "keep something back",
+    "category": "speech"
+   },
+   {
+    "text": "gone out",
+    "base": "go out (of a light)",
+    "category": "narrative"
+   },
+   {
+    "text": "take a step back",
+    "base": "take a step back",
+    "category": "action"
+   },
+   {
+    "text": "at last",
+    "base": "at last",
+    "category": "narrative"
+   },
+   {
+    "text": "for pity’s sake",
+    "base": "for pity's sake",
+    "category": "speech"
+   },
+   {
+    "text": "gave way to",
+    "base": "give way to",
+    "category": "narrative"
+   },
+   {
+    "text": "without slowing",
+    "base": "without slowing",
+    "category": "narrative"
+   },
+   {
+    "text": "his heart not been in his throat",
+    "base": "have one's heart in one's throat",
+    "category": "emotion"
+   },
+   {
+    "text": "turn around",
+    "base": "turn around",
+    "category": "action"
+   },
+   {
+    "text": "squared her jaw",
+    "base": "square one's jaw",
+    "category": "action"
+   }
+  ]
+ },
+ {
+  "id": "b26",
+  "expressions": [
+   {
+    "text": "Tell me about it",
+    "base": "tell me about it",
+    "category": "speech"
+   },
+   {
+    "text": "put in six repair requests",
+    "base": "put in a request",
+    "category": "daily"
+   },
+   {
+    "text": "slid down the wall",
+    "base": "slide down",
+    "category": "action"
+   },
+   {
+    "text": "small talk",
+    "base": "small talk",
+    "category": "speech"
+   },
+   {
+    "text": "for a living",
+    "base": "for a living",
+    "category": "daily"
+   },
+   {
+    "text": "held out half",
+    "base": "hold out",
+    "category": "action"
+   },
+   {
+    "text": "thought it through",
+    "base": "think through",
+    "category": "narrative"
+   },
+   {
+    "text": "handed it back",
+    "base": "hand back",
+    "category": "action"
+   },
+   {
+    "text": "pried the doors open",
+    "base": "pry open",
+    "category": "action"
+   },
+   {
+    "text": "inclined its head",
+    "base": "incline one's head",
+    "category": "action"
+   },
+   {
+    "text": "picked up from",
+    "base": "pick up from",
+    "category": "daily"
+   },
+   {
+    "text": "On one condition",
+    "base": "on one condition",
+    "category": "speech"
+   }
+  ]
+ },
+ {
+  "id": "b27",
+  "expressions": [
+   {
+    "text": "put her head in her hands",
+    "base": "put one's head in one's hands",
+    "category": "action"
+   },
+   {
+    "text": "Rough day",
+    "base": "rough day",
+    "category": "speech"
+   },
+   {
+    "text": "leaning out of",
+    "base": "lean out of",
+    "category": "action"
+   },
+   {
+    "text": "Give me a second",
+    "base": "give someone a second",
+    "category": "speech"
+   },
+   {
+    "text": "got to work",
+    "base": "get to work",
+    "category": "daily"
+   },
+   {
+    "text": "her eyes went wide",
+    "base": "one's eyes go wide",
+    "category": "gaze"
+   },
+   {
+    "text": "trying out",
+    "base": "try out",
+    "category": "daily"
+   },
+   {
+    "text": "Fair warning",
+    "base": "fair warning",
+    "category": "speech"
+   },
+   {
+    "text": "Good as new",
+    "base": "good as new",
+    "category": "daily"
+   },
+   {
+    "text": "wiped his hands on his jeans",
+    "base": "wipe one's hands on",
+    "category": "action"
+   },
+   {
+    "text": "set you up with",
+    "base": "set someone up with",
+    "category": "daily"
+   }
+  ]
+ },
+ {
+  "id": "b28",
+  "expressions": [
+   {
+    "text": "went through my mail",
+    "base": "go through",
+    "category": "daily"
+   },
+   {
+    "text": "throw it away",
+    "base": "throw away",
+    "category": "daily"
+   },
+   {
+    "text": "got in",
+    "base": "get in",
+    "category": "daily"
+   },
+   {
+    "text": "dropped out",
+    "base": "drop out",
+    "category": "daily"
+   },
+   {
+    "text": "stood up",
+    "base": "stand up",
+    "category": "action"
+   },
+   {
+    "text": "Tariq's throat was tight",
+    "base": "one's throat is tight",
+    "category": "emotion"
+   },
+   {
+    "text": "shout back",
+    "base": "shout back",
+    "category": "speech"
+   },
+   {
+    "text": "walk out",
+    "base": "walk out",
+    "category": "action"
+   },
+   {
+    "text": "from memory",
+    "base": "from memory",
+    "category": "narrative"
+   },
+   {
+    "text": "cleared his throat",
+    "base": "clear one's throat",
+    "category": "speech"
+   },
+   {
+    "text": "reached out",
+    "base": "reach out",
+    "category": "action"
+   },
+   {
+    "text": "at last",
+    "base": "at last",
+    "category": "narrative"
+   },
+   {
+    "text": "her voice broke",
+    "base": "one's voice breaks",
+    "category": "speech"
+   },
+   {
+    "text": "wiped her eyes",
+    "base": "wipe one's eyes",
+    "category": "action"
+   }
+  ]
+ },
+ {
+  "id": "b29",
+  "expressions": [
+   {
+    "text": "have the upper deck to yourselves",
+    "base": "have something to oneself",
+    "category": "daily"
+   },
+   {
+    "text": "leans on the railing",
+    "base": "lean on",
+    "category": "action"
+   },
+   {
+    "text": "counting the days",
+    "base": "count the days",
+    "category": "narrative"
+   },
+   {
+    "text": "laughs at himself",
+    "base": "laugh at oneself",
+    "category": "emotion"
+   },
+   {
+    "text": "wear you down",
+    "base": "wear someone down",
+    "category": "emotion"
+   },
+   {
+    "text": "in a hurry",
+    "base": "in a hurry",
+    "category": "daily"
+   },
+   {
+    "text": "glances at you sideways",
+    "base": "glance sideways at",
+    "category": "gaze"
+   },
+   {
+    "text": "taken it over",
+    "base": "take over",
+    "category": "daily"
+   },
+   {
+    "text": "covers his face with one hand",
+    "base": "cover one's face",
+    "category": "action"
+   },
+   {
+    "text": "comes into view",
+    "base": "come into view",
+    "category": "narrative"
+   },
+   {
+    "text": "straightens up",
+    "base": "straighten up",
+    "category": "action"
+   },
+   {
+    "text": "walk you home",
+    "base": "walk someone home",
+    "category": "daily"
+   },
+   {
+    "text": "on my way",
+    "base": "on one's way",
+    "category": "daily"
+   },
+   {
+    "text": "holds out his free hand",
+    "base": "hold out one's hand",
+    "category": "action"
+   },
+   {
+    "text": "let go",
+    "base": "let go",
+    "category": "action"
+   }
+  ]
+ },
+ {
+  "id": "b30",
+  "expressions": [
+   {
+    "text": "in broad daylight",
+    "base": "in broad daylight",
+    "category": "narrative"
+   },
+   {
+    "text": "Fancy that",
+    "base": "fancy that",
+    "category": "speech"
+   },
+   {
+    "text": "leaned in",
+    "base": "lean in",
+    "category": "action"
+   },
+   {
+    "text": "filed that away",
+    "base": "file away",
+    "category": "narrative"
+   },
+   {
+    "text": "on the run",
+    "base": "on the run",
+    "category": "narrative"
+   },
+   {
+    "text": "It all came out",
+    "base": "come out",
+    "category": "narrative"
+   },
+   {
+    "text": "in a manner of speaking",
+    "base": "in a manner of speaking",
+    "category": "speech"
+   },
+   {
+    "text": "blew her nose",
+    "base": "blow one's nose",
+    "category": "action"
+   },
+   {
+    "text": "bring myself to",
+    "base": "bring oneself to",
+    "category": "emotion"
+   },
+   {
+    "text": "patted her hand",
+    "base": "pat someone's hand",
+    "category": "action"
+   },
+   {
+    "text": "in the end",
+    "base": "in the end",
+    "category": "narrative"
+   },
+   {
+    "text": "turned out to be",
+    "base": "turn out to be",
+    "category": "narrative"
+   }
+  ]
+ },
+ {
+  "id": "b31",
+  "expressions": [
+   {
+    "text": "held out his hand",
+    "base": "hold out one's hand",
+    "category": "action"
+   },
+   {
+    "text": "thought it over",
+    "base": "think over",
+    "category": "daily"
+   },
+   {
+    "text": "wagged its tail",
+    "base": "wag one's tail",
+    "category": "action"
+   },
+   {
+    "text": "Just for one night",
+    "base": "just for one night",
+    "category": "speech"
+   },
+   {
+    "text": "put up posters",
+    "base": "put up",
+    "category": "daily"
+   },
+   {
+    "text": "Scout's honor",
+    "base": "scout's honor",
+    "category": "speech"
+   },
+   {
+    "text": "leaned against his leg",
+    "base": "lean against",
+    "category": "action"
+   },
+   {
+    "text": "held up the drawing",
+    "base": "hold up",
+    "category": "action"
+   },
+   {
+    "text": "started to laugh",
+    "base": "start to laugh",
+    "category": "emotion"
+   }
+  ]
+ },
+ {
+  "id": "b32",
+  "expressions": [
+   {
+    "text": "wringing out his cloak",
+    "base": "wring out",
+    "category": "action"
+   },
+   {
+    "text": "a price on both our heads",
+    "base": "a price on one's head",
+    "category": "narrative"
+   },
+   {
+    "text": "thinking on my feet",
+    "base": "think on one's feet",
+    "category": "daily"
+   },
+   {
+    "text": "For what it's worth",
+    "base": "for what it's worth",
+    "category": "speech"
+   },
+   {
+    "text": "arm's length",
+    "base": "at arm's length",
+    "category": "narrative"
+   },
+   {
+    "text": "stared into the fire",
+    "base": "stare into",
+    "category": "gaze"
+   },
+   {
+    "text": "A muscle worked in her jaw",
+    "base": "a muscle works in one's jaw",
+    "category": "emotion"
+   },
+   {
+    "text": "after a while",
+    "base": "after a while",
+    "category": "narrative"
+   },
+   {
+    "text": "slipped up",
+    "base": "slip up",
+    "category": "daily"
+   },
+   {
+    "text": "go on alone",
+    "base": "go on alone",
+    "category": "action"
+   },
+   {
+    "text": "shook her head",
+    "base": "shake one's head",
+    "category": "action"
+   },
+   {
+    "text": "leave you behind",
+    "base": "leave behind",
+    "category": "action"
+   },
+   {
+    "text": "pull away",
+    "base": "pull away",
+    "category": "action"
+   },
+   {
+    "text": "held up a hand",
+    "base": "hold up a hand",
+    "category": "action"
+   },
+   {
+    "text": "tried for a grin",
+    "base": "try for a grin",
+    "category": "emotion"
+   },
+   {
+    "text": "Keep up",
+    "base": "keep up",
+    "category": "action"
+   }
+  ]
+ },
+ {
+  "id": "b33",
+  "expressions": [
+   {
+    "text": "falling over",
+    "base": "fall over",
+    "category": "action"
+   },
+   {
+    "text": "Work with me",
+    "base": "work with me",
+    "category": "speech"
+   },
+   {
+    "text": "stepped back",
+    "base": "step back",
+    "category": "action"
+   },
+   {
+    "text": "poured in",
+    "base": "pour in",
+    "category": "narrative"
+   },
+   {
+    "text": "stopped in her tracks",
+    "base": "stop in one's tracks",
+    "category": "action"
+   },
+   {
+    "text": "flashed before her eyes",
+    "base": "flash before one's eyes",
+    "category": "emotion"
+   },
+   {
+    "text": "burst into happy tears",
+    "base": "burst into tears",
+    "category": "emotion"
+   },
+   {
+    "text": "threw her arms around Gwen's neck",
+    "base": "throw one's arms around",
+    "category": "action"
+   },
+   {
+    "text": "caught Milo's eye",
+    "base": "catch someone's eye",
+    "category": "gaze"
+   },
+   {
+    "text": "pulled a rabbit out of a hat",
+    "base": "pull a rabbit out of a hat",
+    "category": "narrative"
+   }
+  ]
+ },
+ {
+  "id": "b34",
+  "expressions": [
+   {
+    "text": "turn around",
+    "base": "turn around",
+    "category": "action"
+   },
+   {
+    "text": "rise to it",
+    "base": "rise to the bait",
+    "category": "emotion"
+   },
+   {
+    "text": "held her gaze",
+    "base": "hold someone's gaze",
+    "category": "gaze"
+   },
+   {
+    "text": "looked away",
+    "base": "look away",
+    "category": "gaze"
+   },
+   {
+    "text": "cutting short",
+    "base": "cut short",
+    "category": "narrative"
+   },
+   {
+    "text": "trust herself to speak",
+    "base": "trust oneself to speak",
+    "category": "speech"
+   },
+   {
+    "text": "went on",
+    "base": "go on",
+    "category": "speech"
+   },
+   {
+    "text": "pay off",
+    "base": "pay off",
+    "category": "daily"
+   },
+   {
+    "text": "It turns out",
+    "base": "it turns out",
+    "category": "narrative"
+   },
+   {
+    "text": "out of the corner of her eye",
+    "base": "out of the corner of one's eye",
+    "category": "gaze"
+   },
+   {
+    "text": "put him down as",
+    "base": "put someone down as",
+    "category": "narrative"
+   },
+   {
+    "text": "cracked a smile",
+    "base": "crack a smile",
+    "category": "emotion"
+   },
+   {
+    "text": "on purpose",
+    "base": "on purpose",
+    "category": "narrative"
+   },
+   {
+    "text": "take it from the top",
+    "base": "take it from the top",
+    "category": "speech"
+   },
+   {
+    "text": "out of breath",
+    "base": "out of breath",
+    "category": "action"
+   },
+   {
+    "text": "on an impulse",
+    "base": "on an impulse",
+    "category": "emotion"
+   },
+   {
+    "text": "turn over in her mind",
+    "base": "turn over in one's mind",
+    "category": "emotion"
+   }
+  ]
+ },
+ {
+  "id": "b35",
+  "expressions": [
+   {
+    "text": "A murmur ran through the crowd",
+    "base": "a murmur runs through the crowd",
+    "category": "speech"
+   },
+   {
+    "text": "grown up",
+    "base": "grow up",
+    "category": "daily"
+   },
+   {
+    "text": "about to give",
+    "base": "be about to give",
+    "category": "narrative"
+   },
+   {
+    "text": "on its own",
+    "base": "on its own",
+    "category": "narrative"
+   },
+   {
+    "text": "thinking aloud",
+    "base": "think aloud",
+    "category": "speech"
+   },
+   {
+    "text": "running tests on",
+    "base": "run tests on",
+    "category": "daily"
+   },
+   {
+    "text": "no worse off",
+    "base": "be no worse off",
+    "category": "narrative"
+   },
+   {
+    "text": "went numb",
+    "base": "go numb",
+    "category": "action"
+   },
+   {
+    "text": "speaking too soon",
+    "base": "speak too soon",
+    "category": "speech"
+   },
+   {
+    "text": "laid a hand on his shoulder",
+    "base": "lay a hand on someone's shoulder",
+    "category": "action"
+   },
+   {
+    "text": "His teeth were chattering",
+    "base": "one's teeth chatter",
+    "category": "action"
+   }
+  ]
+ },
+ {
+  "id": "b36",
+  "expressions": [
+   {
+    "text": "stamps her feet",
+    "base": "stamp one's feet",
+    "category": "action"
+   },
+   {
+    "text": "holds it out",
+    "base": "hold out",
+    "category": "action"
+   },
+   {
+    "text": "by the way",
+    "base": "by the way",
+    "category": "speech"
+   },
+   {
+    "text": "not over it",
+    "base": "be over something",
+    "category": "emotion"
+   },
+   {
+    "text": "turns the corner",
+    "base": "turn the corner",
+    "category": "action"
+   },
+   {
+    "text": "after all",
+    "base": "after all",
+    "category": "narrative"
+   },
+   {
+    "text": "end up",
+    "base": "end up",
+    "category": "narrative"
+   },
+   {
+    "text": "holding on to",
+    "base": "hold on to",
+    "category": "action"
+   },
+   {
+    "text": "cracks up",
+    "base": "crack up",
+    "category": "emotion"
+   },
+   {
+    "text": "I'm joking",
+    "base": "be joking",
+    "category": "speech"
+   }
+  ]
+ },
+ {
+  "id": "b37",
+  "expressions": [
+   {
+    "text": "tied up",
+    "base": "tie up",
+    "category": "action"
+   },
+   {
+    "text": "set his jaw",
+    "base": "set one's jaw",
+    "category": "action"
+   },
+   {
+    "text": "hold on to",
+    "base": "hold on to",
+    "category": "action"
+   },
+   {
+    "text": "made no sense",
+    "base": "make no sense",
+    "category": "narrative"
+   },
+   {
+    "text": "in a hurry",
+    "base": "in a hurry",
+    "category": "daily"
+   },
+   {
+    "text": "caught the light",
+    "base": "catch the light",
+    "category": "narrative"
+   },
+   {
+    "text": "let out a breath",
+    "base": "let out a breath",
+    "category": "action"
+   },
+   {
+    "text": "So that was it",
+    "base": "so that was it",
+    "category": "narrative"
+   },
+   {
+    "text": "put out the lantern",
+    "base": "put out",
+    "category": "action"
+   },
+   {
+    "text": "by the sound of it",
+    "base": "by the sound of it",
+    "category": "narrative"
+   },
+   {
+    "text": "in plain sight",
+    "base": "in plain sight",
+    "category": "narrative"
+   },
+   {
+    "text": "cleared it out",
+    "base": "clear out",
+    "category": "daily"
+   },
+   {
+    "text": "tightened his grip on",
+    "base": "tighten one's grip on",
+    "category": "action"
+   },
+   {
+    "text": "working out",
+    "base": "work out",
+    "category": "daily"
+   }
+  ]
+ },
+ {
+  "id": "b38",
+  "expressions": [
+   {
+    "text": "her arms crossed",
+    "base": "with one's arms crossed",
+    "category": "action"
+   },
+   {
+    "text": "walk out on me",
+    "base": "walk out on",
+    "category": "action"
+   },
+   {
+    "text": "hit home",
+    "base": "hit home",
+    "category": "emotion"
+   },
+   {
+    "text": "turned away",
+    "base": "turn away",
+    "category": "action"
+   },
+   {
+    "text": "from nothing",
+    "base": "from nothing",
+    "category": "narrative"
+   },
+   {
+    "text": "hand that over",
+    "base": "hand over",
+    "category": "action"
+   },
+   {
+    "text": "covered for you",
+    "base": "cover for",
+    "category": "daily"
+   },
+   {
+    "text": "gave out",
+    "base": "give out",
+    "category": "daily"
+   },
+   {
+    "text": "let me in",
+    "base": "let someone in",
+    "category": "emotion"
+   },
+   {
+    "text": "on the tip of her tongue",
+    "base": "on the tip of one's tongue",
+    "category": "speech"
+   },
+   {
+    "text": "holding on",
+    "base": "hold on",
+    "category": "action"
+   },
+   {
+    "text": "breathed out",
+    "base": "breathe out",
+    "category": "action"
+   },
+   {
+    "text": "left it too late",
+    "base": "leave it too late",
+    "category": "narrative"
+   },
+   {
+    "text": "fell into step",
+    "base": "fall into step",
+    "category": "action"
+   },
+   {
+    "text": "wipe her eyes",
+    "base": "wipe one's eyes",
+    "category": "action"
+   }
+  ]
+ },
+ {
+  "id": "b39",
+  "expressions": [
+   {
+    "text": "looked Tobias up and down",
+    "base": "look someone up and down",
+    "category": "gaze"
+   },
+   {
+    "text": "sleeves rolled up",
+    "base": "roll up one's sleeves",
+    "category": "action"
+   },
+   {
+    "text": "turned out to",
+    "base": "turn out to",
+    "category": "narrative"
+   },
+   {
+    "text": "lost his patience",
+    "base": "lose one's patience",
+    "category": "emotion"
+   },
+   {
+    "text": "With respect",
+    "base": "with respect",
+    "category": "speech"
+   },
+   {
+    "text": "looked up from",
+    "base": "look up from",
+    "category": "gaze"
+   },
+   {
+    "text": "paying attention",
+    "base": "pay attention",
+    "category": "daily"
+   },
+   {
+    "text": "as it happened",
+    "base": "as it happens",
+    "category": "narrative"
+   },
+   {
+    "text": "sat him down",
+    "base": "sit someone down",
+    "category": "action"
+   },
+   {
+    "text": "give up",
+    "base": "give up",
+    "category": "daily"
+   },
+   {
+    "text": "held his breath",
+    "base": "hold one's breath",
+    "category": "action"
+   },
+   {
+    "text": "takes root",
+    "base": "take root",
+    "category": "narrative"
+   },
+   {
+    "text": "catching on",
+    "base": "catch on",
+    "category": "daily"
+   }
+  ]
+ },
+ {
+  "id": "b40",
+  "expressions": [
+   {
+    "text": "on fire",
+    "base": "on fire",
+    "category": "emotion"
+   },
+   {
+    "text": "thinned out",
+    "base": "thin out",
+    "category": "narrative"
+   },
+   {
+    "text": "in and out of sight",
+    "base": "in and out of sight",
+    "category": "gaze"
+   },
+   {
+    "text": "gaining on him",
+    "base": "gain on",
+    "category": "action"
+   },
+   {
+    "text": "dead last",
+    "base": "dead last",
+    "category": "narrative"
+   },
+   {
+    "text": "seized up",
+    "base": "seize up",
+    "category": "action"
+   },
+   {
+    "text": "caught himself",
+    "base": "catch oneself",
+    "category": "action"
+   },
+   {
+    "text": "pulled away",
+    "base": "pull away",
+    "category": "action"
+   },
+   {
+    "text": "Walk it off",
+    "base": "walk it off",
+    "category": "daily"
+   },
+   {
+    "text": "turned into",
+    "base": "turn into",
+    "category": "narrative"
+   },
+   {
+    "text": "burst into tears",
+    "base": "burst into tears",
+    "category": "emotion"
+   },
+   {
+    "text": "held on to it",
+    "base": "hold on to",
+    "category": "action"
+   }
+  ]
+ },
+ {
+  "id": "b41",
+  "expressions": [
+   {
+    "text": "cleaned out",
+    "base": "clean out",
+    "category": "daily"
+   },
+   {
+    "text": "work our way back",
+    "base": "work one's way",
+    "category": "action"
+   },
+   {
+    "text": "coughing fit",
+    "base": "coughing fit",
+    "category": "daily"
+   },
+   {
+    "text": "give it a try",
+    "base": "give it a try",
+    "category": "daily"
+   },
+   {
+    "text": "sit down",
+    "base": "sit down",
+    "category": "action"
+   },
+   {
+    "text": "come close",
+    "base": "come close",
+    "category": "narrative"
+   },
+   {
+    "text": "swinging her legs",
+    "base": "swing one's legs",
+    "category": "action"
+   },
+   {
+    "text": "making that up",
+    "base": "make up",
+    "category": "speech"
+   },
+   {
+    "text": "come across",
+    "base": "come across",
+    "category": "daily"
+   },
+   {
+    "text": "out of a sense of duty",
+    "base": "out of a sense of duty",
+    "category": "emotion"
+   },
+   {
+    "text": "dropping hints",
+    "base": "drop hints",
+    "category": "speech"
+   },
+   {
+    "text": "made up her mind",
+    "base": "make up one's mind",
+    "category": "emotion"
+   },
+   {
+    "text": "write it down",
+    "base": "write down",
+    "category": "daily"
+   }
+  ]
+ },
+ {
+  "id": "b42",
+  "expressions": [
+   {
+    "text": "signed up for",
+    "base": "sign up for",
+    "category": "daily"
+   },
+   {
+    "text": "I beg your pardon",
+    "base": "I beg your pardon",
+    "category": "speech"
+   },
+   {
+    "text": "leaned over",
+    "base": "lean over",
+    "category": "action"
+   },
+   {
+    "text": "stuck out a paint-stained hand",
+    "base": "stick out one's hand",
+    "category": "action"
+   },
+   {
+    "text": "grow on people",
+    "base": "grow on someone",
+    "category": "emotion"
+   },
+   {
+    "text": "tilted his head",
+    "base": "tilt one's head",
+    "category": "action"
+   },
+   {
+    "text": "in the slightest",
+    "base": "in the slightest",
+    "category": "narrative"
+   },
+   {
+    "text": "we're even",
+    "base": "be even",
+    "category": "speech"
+   },
+   {
+    "text": "called time",
+    "base": "call time",
+    "category": "speech"
+   },
+   {
+    "text": "caught up with",
+    "base": "catch up with",
+    "category": "action"
+   },
+   {
+    "text": "keep me humble",
+    "base": "keep someone humble",
+    "category": "speech"
+   },
+   {
+    "text": "out of practice",
+    "base": "out of practice",
+    "category": "daily"
+   }
+  ]
+ },
+ {
+  "id": "b43",
+  "expressions": [
+   {
+    "text": "get on",
+    "base": "get on",
+    "category": "daily"
+   },
+   {
+    "text": "keep your eyes on",
+    "base": "keep one's eyes on",
+    "category": "gaze"
+   },
+   {
+    "text": "in no hurry",
+    "base": "in no hurry",
+    "category": "narrative"
+   },
+   {
+    "text": "break the silence",
+    "base": "break the silence",
+    "category": "speech"
+   },
+   {
+    "text": "get off",
+    "base": "get off",
+    "category": "daily"
+   },
+   {
+    "text": "through their teeth",
+    "base": "through one's teeth",
+    "category": "speech"
+   },
+   {
+    "text": "stepping away",
+    "base": "step away",
+    "category": "action"
+   },
+   {
+    "text": "No need for that",
+    "base": "no need for that",
+    "category": "speech"
+   },
+   {
+    "text": "falling asleep",
+    "base": "fall asleep",
+    "category": "daily"
+   },
+   {
+    "text": "throw yourself through",
+    "base": "throw oneself",
+    "category": "action"
+   },
+   {
+    "text": "on your hands and knees",
+    "base": "on one's hands and knees",
+    "category": "action"
+   },
+   {
+    "text": "look back",
+    "base": "look back",
+    "category": "gaze"
+   }
+  ]
+ },
+ {
+  "id": "b44",
+  "expressions": [
+   {
+    "text": "at ease",
+    "base": "at ease",
+    "category": "emotion"
+   },
+   {
+    "text": "going over the accounts",
+    "base": "go over",
+    "category": "daily"
+   },
+   {
+    "text": "took her time",
+    "base": "take one's time",
+    "category": "narrative"
+   },
+   {
+    "text": "went on",
+    "base": "go on",
+    "category": "speech"
+   },
+   {
+    "text": "got the time wrong",
+    "base": "get something wrong",
+    "category": "daily"
+   },
+   {
+    "text": "made a note",
+    "base": "make a note",
+    "category": "action"
+   },
+   {
+    "text": "clocked in",
+    "base": "clock in",
+    "category": "daily"
+   },
+   {
+    "text": "thought better of it",
+    "base": "think better of it",
+    "category": "narrative"
+   },
+   {
+    "text": "stepped out",
+    "base": "step out",
+    "category": "daily"
+   },
+   {
+    "text": "account for",
+    "base": "account for",
+    "category": "speech"
+   },
+   {
+    "text": "leaned back",
+    "base": "lean back",
+    "category": "action"
+   },
+   {
+    "text": "felt sorry for",
+    "base": "feel sorry for",
+    "category": "emotion"
+   },
+   {
+    "text": "put his head in his hands",
+    "base": "put one's head in one's hands",
+    "category": "action"
+   },
+   {
+    "text": "let her in",
+    "base": "let someone in",
+    "category": "action"
+   },
+   {
+    "text": "exchanged a glance",
+    "base": "exchange a glance",
+    "category": "gaze"
+   }
+  ]
+ },
+ {
+  "id": "b45",
+  "expressions": [
+   {
+    "text": "had enough",
+    "base": "have had enough",
+    "category": "emotion"
+   },
+   {
+    "text": "who's bringing what",
+    "base": "who's bringing what",
+    "category": "speech"
+   },
+   {
+    "text": "exchanged looks",
+    "base": "exchange looks",
+    "category": "gaze"
+   },
+   {
+    "text": "lost without her",
+    "base": "be lost without someone",
+    "category": "emotion"
+   },
+   {
+    "text": "All in favor",
+    "base": "all in favor",
+    "category": "speech"
+   },
+   {
+    "text": "went up",
+    "base": "go up",
+    "category": "action"
+   },
+   {
+    "text": "Moving on",
+    "base": "move on",
+    "category": "speech"
+   },
+   {
+    "text": "out loud",
+    "base": "out loud",
+    "category": "speech"
+   },
+   {
+    "text": "on the grounds that",
+    "base": "on the grounds that",
+    "category": "narrative"
+   },
+   {
+    "text": "mess up",
+    "base": "mess up",
+    "category": "daily"
+   },
+   {
+    "text": "got the hiccups",
+    "base": "get the hiccups",
+    "category": "daily"
+   },
+   {
+    "text": "couldn't wait",
+    "base": "can't wait",
+    "category": "emotion"
+   }
+  ]
+ },
+ {
+  "id": "b46",
+  "expressions": [
+   {
+    "text": "to her great surprise",
+    "base": "to one's surprise",
+    "category": "emotion"
+   },
+   {
+    "text": "glanced over",
+    "base": "glance over",
+    "category": "gaze"
+   },
+   {
+    "text": "Sefa's mouth was dry",
+    "base": "one's mouth is dry",
+    "category": "emotion"
+   },
+   {
+    "text": "to begin with",
+    "base": "to begin with",
+    "category": "narrative"
+   },
+   {
+    "text": "kept her chin up",
+    "base": "keep one's chin up",
+    "category": "emotion"
+   },
+   {
+    "text": "drew himself up",
+    "base": "draw oneself up",
+    "category": "action"
+   },
+   {
+    "text": "fair and square",
+    "base": "fair and square",
+    "category": "narrative"
+   },
+   {
+    "text": "night after night",
+    "base": "night after night",
+    "category": "narrative"
+   },
+   {
+    "text": "with all her heart",
+    "base": "with all one's heart",
+    "category": "emotion"
+   },
+   {
+    "text": "without a blink",
+    "base": "without a blink",
+    "category": "gaze"
+   },
+   {
+    "text": "at last",
+    "base": "at last",
+    "category": "narrative"
+   },
+   {
+    "text": "A bargain is a bargain",
+    "base": "a bargain is a bargain",
+    "category": "speech"
+   },
+   {
+    "text": "snatched it up",
+    "base": "snatch up",
+    "category": "action"
+   },
+   {
+    "text": "over and over",
+    "base": "over and over",
+    "category": "narrative"
+   },
+   {
+    "text": "work it out",
+    "base": "work out",
+    "category": "daily"
+   }
+  ]
+ },
+ {
+  "id": "b47",
+  "expressions": [
+   {
+    "text": "turning his hat around in his hands",
+    "base": "turn something around in one's hands",
+    "category": "action"
+   },
+   {
+    "text": "tucked under one arm",
+    "base": "tuck under one's arm",
+    "category": "action"
+   },
+   {
+    "text": "for good",
+    "base": "for good",
+    "category": "narrative"
+   },
+   {
+    "text": "go through with it",
+    "base": "go through with",
+    "category": "daily"
+   },
+   {
+    "text": "keep me up at night",
+    "base": "keep someone up at night",
+    "category": "emotion"
+   },
+   {
+    "text": "live with",
+    "base": "live with",
+    "category": "emotion"
+   },
+   {
+    "text": "sets her tablet aside",
+    "base": "set aside",
+    "category": "action"
+   },
+   {
+    "text": "change their minds",
+    "base": "change one's mind",
+    "category": "daily"
+   },
+   {
+    "text": "lets out a shaky laugh",
+    "base": "let out a laugh",
+    "category": "speech"
+   },
+   {
+    "text": "one at a time",
+    "base": "one at a time",
+    "category": "narrative"
+   },
+   {
+    "text": "holds them out",
+    "base": "hold out",
+    "category": "action"
+   },
+   {
+    "text": "switches off",
+    "base": "switch off",
+    "category": "daily"
+   }
+  ]
+ },
+ {
+  "id": "b48",
+  "expressions": [
+   {
+    "text": "fingers crossed",
+    "base": "fingers crossed",
+    "category": "speech"
+   },
+   {
+    "text": "gripped both armrests",
+    "base": "grip the armrest",
+    "category": "action"
+   },
+   {
+    "text": "made a dent",
+    "base": "make a dent",
+    "category": "narrative"
+   },
+   {
+    "text": "gave it away",
+    "base": "give away",
+    "category": "speech"
+   },
+   {
+    "text": "let go",
+    "base": "let go",
+    "category": "action"
+   },
+   {
+    "text": "Works every time",
+    "base": "work every time",
+    "category": "speech"
+   },
+   {
+    "text": "Against all odds",
+    "base": "against all odds",
+    "category": "narrative"
+   },
+   {
+    "text": "the corner of her mouth twitch",
+    "base": "the corner of one's mouth twitches",
+    "category": "emotion"
+   },
+   {
+    "text": "her stomach dropped",
+    "base": "one's stomach drops",
+    "category": "emotion"
+   },
+   {
+    "text": "had a word with",
+    "base": "have a word with",
+    "category": "speech"
+   },
+   {
+    "text": "gave her a strange look",
+    "base": "give someone a look",
+    "category": "gaze"
+   },
+   {
+    "text": "turned it down",
+    "base": "turn down",
+    "category": "daily"
+   },
+   {
+    "text": "the thought that counted",
+    "base": "it's the thought that counts",
+    "category": "speech"
+   }
+  ]
+ },
+ {
+  "id": "b49",
+  "expressions": [
+   {
+    "text": "made her way",
+    "base": "make one's way",
+    "category": "action"
+   },
+   {
+    "text": "pulled low",
+    "base": "pull low",
+    "category": "action"
+   },
+   {
+    "text": "lose the job",
+    "base": "lose one's job",
+    "category": "daily"
+   },
+   {
+    "text": "stood up",
+    "base": "stand up",
+    "category": "action"
+   },
+   {
+    "text": "lined up",
+    "base": "line up",
+    "category": "daily"
+   },
+   {
+    "text": "said it out loud",
+    "base": "say out loud",
+    "category": "speech"
+   },
+   {
+    "text": "figured out",
+    "base": "figure out",
+    "category": "daily"
+   },
+   {
+    "text": "prove him right",
+    "base": "prove someone right",
+    "category": "speech"
+   },
+   {
+    "text": "raked a hand through his hair",
+    "base": "rake a hand through one's hair",
+    "category": "action"
+   },
+   {
+    "text": "calling her names",
+    "base": "call someone names",
+    "category": "speech"
+   },
+   {
+    "text": "go through that",
+    "base": "go through",
+    "category": "emotion"
+   },
+   {
+    "text": "by yourself",
+    "base": "by oneself",
+    "category": "narrative"
+   },
+   {
+    "text": "Here's the deal",
+    "base": "here's the deal",
+    "category": "speech"
+   },
+   {
+    "text": "out of line",
+    "base": "out of line",
+    "category": "speech"
+   },
+   {
+    "text": "bring up",
+    "base": "bring up",
+    "category": "speech"
+   }
+  ]
+ },
+ {
+  "id": "b50",
+  "expressions": [
+   {
+    "text": "burn low",
+    "base": "burn low",
+    "category": "narrative"
+   },
+   {
+    "text": "let it go",
+    "base": "let go",
+    "category": "action"
+   },
+   {
+    "text": "make a wish",
+    "base": "make a wish",
+    "category": "daily"
+   },
+   {
+    "text": "come true",
+    "base": "come true",
+    "category": "daily"
+   },
+   {
+    "text": "come up beside",
+    "base": "come up beside",
+    "category": "action"
+   },
+   {
+    "text": "swatted him on the arm",
+    "base": "swat someone on the arm",
+    "category": "action"
+   },
+   {
+    "text": "grown up",
+    "base": "grow up",
+    "category": "daily"
+   },
+   {
+    "text": "heart was beating in her throat",
+    "base": "one's heart beats in one's throat",
+    "category": "emotion"
+   },
+   {
+    "text": "make a joke",
+    "base": "make a joke",
+    "category": "speech"
+   },
+   {
+    "text": "came out in a rush",
+    "base": "come out in a rush",
+    "category": "speech"
+   },
+   {
+    "text": "tired of pretending",
+    "base": "be tired of doing",
+    "category": "emotion"
+   },
+   {
+    "text": "gone completely still",
+    "base": "go still",
+    "category": "action"
+   },
+   {
+    "text": "let out a breath",
+    "base": "let out a breath",
+    "category": "action"
+   },
+   {
+    "text": "as a matter of fact",
+    "base": "as a matter of fact",
+    "category": "speech"
+   },
+   {
+    "text": "Go on",
+    "base": "go on",
+    "category": "speech"
+   }
+  ]
+ }
+]

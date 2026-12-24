@@ -1,0 +1,347 @@
+[
+ {
+  "kind": "경계",
+  "en": "It hit her. That was all she remembered.",
+  "expect": "none",
+  "note": "문장 경계를 넘지 않는다"
+ },
+ {
+  "kind": "경계",
+  "en": "\"Look,\" she said, \"away with you.\"",
+  "expect": "none",
+  "note": "화자·따옴표 경계"
+ },
+ {
+  "kind": "경계",
+  "en": "He let out, a sigh escaping before he could stop it.",
+  "expect": "none",
+  "note": "쉼표를 넘어 let out a sigh 로 잇지 않는다(let out 일반형은 뜻 확인으로 남는다)",
+  "expr": "en.let_out_sigh"
+ },
+ {
+  "kind": "경계",
+  "en": "She finished it in one. Go ahead, she said.",
+  "expect": "none",
+  "note": "마침표를 넘지 않는다"
+ },
+ {
+  "kind": "경계",
+  "en": "They held back\ntears were not for soldiers.",
+  "expect": "none",
+  "note": "줄바꿈을 넘어 hold back tears 로 잇지 않는다",
+  "expr": "en.hold_back_tears"
+ },
+ {
+  "kind": "경계",
+  "en": "All of a — sudden noise cut him off.",
+  "expect": "none",
+  "note": "줄표를 넘지 않는다"
+ },
+ {
+  "kind": "경계",
+  "en": "He cleared (her) throat lozenges from the shelf.",
+  "expect": "none",
+  "note": "괄호를 넘지 않는다"
+ },
+ {
+  "kind": "경계",
+  "en": "The noise died… down the hall, someone laughed.",
+  "expect": "none",
+  "note": "말줄임표를 넘지 않는다"
+ },
+ {
+  "kind": "부분 낱말",
+  "en": "He won the race in one go-kart.",
+  "expect": "none",
+  "note": "go-kart"
+ },
+ {
+  "kind": "부분 낱말",
+  "en": "It was an all-of-a-sudden kind of decision.",
+  "expect": "none",
+  "note": "하이픈으로 이은 수식어(설계상 놓침)"
+ },
+ {
+  "kind": "부분 낱말",
+  "en": "The sunlit upland was quiet.",
+  "expect": "none",
+  "note": "sunlit / upland"
+ },
+ {
+  "kind": "부분 낱말",
+  "en": "She gave him a look-away pass.",
+  "expect": "none",
+  "note": "look-away"
+ },
+ {
+  "kind": "부분 낱말",
+  "en": "He refolded his arms.",
+  "expect": "none",
+  "note": "refolded 는 등록된 형태가 아니다"
+ },
+ {
+  "kind": "부분 낱말",
+  "en": "The engine's breakdown surprised no one.",
+  "expect": "none",
+  "note": "breakdown 한 낱말"
+ },
+ {
+  "kind": "부분 낱말",
+  "en": "In the meantimes of history, little changed.",
+  "expect": "none",
+  "note": "meantimes"
+ },
+ {
+  "kind": "부분 낱말",
+  "en": "Her heartsick sinks were full of dishes.",
+  "expect": "none",
+  "note": "heartsick"
+ },
+ {
+  "kind": "슬롯",
+  "en": "She averted Tom's gaze.",
+  "expect": "none",
+  "note": "소유격은 등록된 한 단어만"
+ },
+ {
+  "kind": "슬롯",
+  "en": "He folded the paper arms of the doll.",
+  "expect": "none",
+  "note": "poss 자리에 다른 말"
+ },
+ {
+  "kind": "슬롯",
+  "en": "Calm the dog down first.",
+  "expect": "none",
+  "note": "obj 자리에 명사구"
+ },
+ {
+  "kind": "슬롯",
+  "en": "She cleared a throat-sized gap.",
+  "expect": "none",
+  "note": "poss 아님"
+ },
+ {
+  "kind": "슬롯",
+  "en": "It hit Marcus that she was gone.",
+  "expect": "none",
+  "note": "이름은 obj 슬롯이 아니다(설계상 놓침)"
+ },
+ {
+  "kind": "뜻 함정",
+  "en": "Nobody wants to die down there.",
+  "expect": "none",
+  "expr": "en.die_down",
+  "note": "die + down there. '잦아들다'가 아니다"
+ },
+ {
+  "kind": "뜻 함정",
+  "en": "She put all her trust in one go player.",
+  "expect": "none",
+  "expr": "en.in_one_go",
+  "note": "바둑 기사(go player)"
+ },
+ {
+  "kind": "뜻 함정",
+  "en": "Did it hit him that hard?",
+  "expect": "none",
+  "expr": "en.it_hit_sb_that",
+  "note": "that 이 접속사가 아니라 부사"
+ },
+ {
+  "kind": "뜻 함정",
+  "en": "When the wave came, it hit them that same evening.",
+  "expect": "none",
+  "expr": "en.it_hit_sb_that",
+  "note": "that 이 지시어"
+ },
+ {
+  "kind": "뜻 함정",
+  "en": "The van broke down the gate before anyone could react.",
+  "expect": "none",
+  "expr": "en.break_down",
+  "note": "부수고 들어가다(타동사)"
+ },
+ {
+  "kind": "뜻 함정",
+  "en": "The cat's eyes light up the dark hallway.",
+  "expect": "confirm",
+  "expr": "en.light_up",
+  "note": "무언가를 밝히다(타동사). 대표 뜻과 다르다"
+ },
+ {
+  "kind": "뜻 함정",
+  "en": "The old engine breaks down fuel less efficiently.",
+  "expect": "none",
+  "expr": "en.break_down",
+  "note": "분해하다"
+ },
+ {
+  "kind": "뜻 함정",
+  "en": "The perennials die down every winter and return in spring.",
+  "expect": "confirm",
+  "expr": "en.die_down",
+  "note": "식물이 시들어 들어가다. 대표 뜻과 조금 다르다"
+ },
+ {
+  "kind": "뜻 함정",
+  "en": "He ran out of time-share brochures.",
+  "expect": "confirm",
+  "expr": "en.run_out_of",
+  "note": "time 이 하이픈으로 이어진 다른 낱말"
+ },
+ {
+  "kind": "뜻 함정",
+  "en": "I can't look away games in the eye anymore.",
+  "expect": "none",
+  "expr": "en.look_away",
+  "note": "away games(원정 경기)"
+ },
+ {
+  "kind": "뜻 함정",
+  "en": "Calm it down a notch, will you?",
+  "expect": "auto",
+  "expr": "en.calm_down",
+  "note": "진정시키다의 관용적 쓰임(허용)"
+ },
+ {
+  "kind": "뜻 확인",
+  "en": "She ran out of the room.",
+  "expect": "confirm",
+  "expr": "en.run_out_of",
+  "note": "이동의 뜻일 수 있다"
+ },
+ {
+  "kind": "뜻 확인",
+  "en": "He picked it up and turned it over.",
+  "expect": "confirm",
+  "expr": "en.pick_up",
+  "note": "분리 구동사"
+ },
+ {
+  "kind": "뜻 확인",
+  "en": "She broke down crying.",
+  "expect": "confirm",
+  "expr": "en.break_down",
+  "note": "울음을 터뜨리다(대표 뜻과 다름)"
+ },
+ {
+  "kind": "뜻 확인",
+  "en": "He lit up a cigarette.",
+  "expect": "confirm",
+  "expr": "en.light_up",
+  "note": "불을 붙이다"
+ },
+ {
+  "kind": "뜻 확인",
+  "en": "Stop putting off the inevitable.",
+  "expect": "confirm",
+  "expr": "en.put_off",
+  "note": "붙여 쓴 구동사"
+ },
+ {
+  "kind": "뜻 확인",
+  "en": "He let out a laugh.",
+  "expect": "confirm",
+  "expr": "en.let_out",
+  "note": "let out 일반형"
+ },
+ {
+  "kind": "뜻 확인",
+  "en": "Her voice trailed off.",
+  "expect": "confirm",
+  "expr": "en.trail_off",
+  "note": "처리: 뜻 확인"
+ },
+ {
+  "kind": "뜻 확인",
+  "en": "He turned down the volume.",
+  "expect": "confirm",
+  "expr": "en.turn_down",
+  "note": "소리를 줄이다(대표 뜻과 다름)"
+ },
+ {
+  "kind": "뜻 확인",
+  "en": "She turned it down flat.",
+  "expect": "confirm",
+  "expr": "en.turn_down",
+  "note": "분리 구동사"
+ },
+ {
+  "kind": "뜻 확인",
+  "en": "She reached for the lamp.",
+  "expect": "confirm",
+  "expr": "en.reach_for",
+  "note": "처리: 뜻 확인"
+ },
+ {
+  "kind": "양성",
+  "en": "*She looked away.*",
+  "expect": "auto",
+  "expr": "en.look_away",
+  "note": "별표 서식"
+ },
+ {
+  "kind": "양성",
+  "en": "“All of a sudden,” he said, “it was gone.”",
+  "expect": "auto",
+  "expr": "en.all_of_a_sudden",
+  "note": "곡선 따옴표"
+ },
+ {
+  "kind": "양성",
+  "en": "IN THE MEANTIME, WAIT HERE.",
+  "expect": "auto",
+  "expr": "en.in_the_meantime",
+  "note": "대문자"
+ },
+ {
+  "kind": "양성",
+  "en": "She folded her arms.",
+  "expect": "auto",
+  "expr": "en.fold_arms",
+  "note": "줄바꿈 없는 공백"
+ },
+ {
+  "kind": "양성",
+  "en": "😊 He cleared his throat 😊",
+  "expect": "auto",
+  "expr": "en.clear_throat",
+  "note": "이모지 옆"
+ },
+ {
+  "kind": "양성",
+  "en": "Slowly it dawned on him that nobody was coming.",
+  "expect": "auto",
+  "expr": "en.dawn_on",
+  "note": "문장 중간"
+ },
+ {
+  "kind": "양성",
+  "en": "At first glance, nothing had changed.",
+  "expect": "auto",
+  "expr": "en.at_first_glance",
+  "note": "문두"
+ },
+ {
+  "kind": "양성",
+  "en": "She held back her tears, then held back tears again.",
+  "expect": "auto",
+  "expr": "en.hold_back_tears",
+  "note": "같은 표현 반복"
+ },
+ {
+  "kind": "양성",
+  "en": "His heart sank.",
+  "expect": "auto",
+  "expr": "en.heart_sink",
+  "note": "소유격 + 불규칙 과거"
+ },
+ {
+  "kind": "양성",
+  "en": "The applause faded away, and the chatter died down.",
+  "expect": "auto",
+  "expr": "en.fade_away",
+  "note": "한 문장에 두 개"
+ }
+]

@@ -1,0 +1,181 @@
+import { describe, expect, it } from 'vitest';
+import raw from '../src/data/lexicon/lexicon-30.json';
+import { blankLevels, currentBlank } from '../src/core/blank';
+import { buildQuestion } from '../src/core/cards';
+import { extractAnswer } from '../src/core/extract';
+import { grade } from '../src/core/grade';
+import { buildIndex, cardFromMatch, knownKeys, matchSentence, scanAll, scanPicked, validMatch, validateLexicon, type LexEntry, type LexMatch } from '../src/core/lexicon';
+import { pickCandidates } from '../src/core/extract';
+import type { Sentence } from '../src/core/types';
+
+const lexicon = raw as LexEntry[];
+const index = buildIndex(lexicon);
+const find = (en: string) => matchSentence(en, index);
+const show = (en: string) => find(en).map((m) => `${m.exprId}|${en.slice(m.start, m.end)}|${m.answer}|${m.auto ? 'auto' : 'confirm'}`);
+const sentence = (en: string): Sentence => ({ id: 's1', en, link: 'none', work: '', savedAt: '2026-01-01T00:00:00.000Z' });
+
+describe('사전 자료', () => {
+  it('시험용 사전 30개가 계약에 맞는다', () => {
+    expect(validateLexicon(lexicon)).toEqual([]);
+    expect(lexicon).toHaveLength(30);
+    expect(index.entries).toBe(30);
+    expect(new Set(lexicon.map((e) => e.id)).size).toBe(30);
+  });
+  it('형식이 틀린 항목은 알려 주고 색인에 넣지 않는다', () => {
+    const bad = [
+      { id: 'x.a', revision: 1, display: 'a b', senses: [{ id: 's', ko: '뜻' }], patterns: [{ t: ['a', 'b', 'c'], mask: [0, 2], sense: 's' }] },
+      { id: 'x.b', revision: 1, display: 'a b', senses: [{ id: 's', ko: '뜻' }], patterns: [{ t: ['a', 'b'], mask: [1], sense: 'none' }] },
+      { id: 'x.c', revision: 1, display: 'a b', senses: [{ id: 's', ko: '뜻' }], patterns: [{ t: ['a', 'b', 'c'], mask: [0], sense: 's', span: [1, 2] }] },
+      { id: 'x.d', revision: 1, display: 'a b', senses: [{ id: 's', ko: '뜻' }], patterns: [{ t: ['a', 'b'], mask: [1], sense: 's' }] },
+    ] as LexEntry[];
+    const errors = validateLexicon(bad);
+    expect(errors.map((e) => e.split(':')[0])).toEqual(['x.a', 'x.b', 'x.c']);
+    expect(buildIndex(bad).entries).toBe(1);
+  });
+});
+
+describe('매칭 계약 점검표(v0.7.1)', () => {
+  it.each([
+    ['We ran out of time.', ['en.run_out_of|ran out of|ran|auto']],
+    ['She ran out of the room.', ['en.run_out_of|ran out of|ran|confirm']],
+    ['Then it hit her that he was gone.', ['en.it_hit_sb_that|it hit her|hit|auto']],
+    ['The ball hit her.', []],
+    ['Her eyes lit up.', ['en.light_up|lit up|up|auto']],
+    ["Don't put it off.", ['en.put_off|put it off|off|confirm']],
+    ['He let out a sigh.', ['en.let_out_sigh|let out a sigh|let|auto']],
+    ['She finished the puzzle in one go.', ['en.in_one_go|in one go|go|auto']],
+  ])('%s', (en, want) => {
+    expect(show(en)).toEqual(want);
+    for (const m of find(en)) expect(validMatch(en, m)).toBe(true);
+  });
+});
+
+describe('매칭 규칙', () => {
+  it('대소문자와 곡선 따옴표는 비교할 때만 맞추고 원문 위치는 그대로다', () => {
+    const en = '\u201CAll of a sudden, she Looked Away.\u201D';
+    const got = find(en);
+    expect(got.map((m) => en.slice(m.start, m.end))).toEqual(['All of a sudden', 'Looked Away']);
+    expect(got.map((m) => m.answer)).toEqual(['sudden', 'Away']);
+  });
+  it('문장부호·따옴표·줄바꿈·이모지를 넘어 이어 붙이지 않는다', () => {
+    expect(show('It hit her. That was all.')).toEqual([]);
+    expect(show('He looked, away from the crowd.')).toEqual([]);
+    expect(show('"Look," away she went.')).toEqual([]);
+    expect(show('She ran out\nof time.')).toEqual([]);
+    expect(show('They looked 😊 away.')).toEqual([]);
+    expect(show('He folded *her* arms.')).toEqual([]);
+  });
+  it('이모지 앞뒤에서도 위치가 어긋나지 않는다(UTF-16)', () => {
+    const en = '😊😊 She looked away 😊 and all of a sudden 😊 laughed.';
+    const got = find(en);
+    expect(got.map((m) => m.answer)).toEqual(['away', 'sudden']);
+    for (const m of got) expect(en.slice(m.mask.start, m.mask.end)).toBe(m.answer);
+  });
+  it('낱말의 일부나 하이픈으로 이어진 낱말에는 맞추지 않는다', () => {
+    expect(show('He won the race in one go-kart.')).toEqual([]);
+    expect(show('The sunlit upland was quiet.')).toEqual([]);
+    expect(show('A look-away pass fooled them.')).toEqual([]);
+    expect(show('She refolded her arms.')).toEqual([]);
+    expect(show("He cleared her throat's ache.")).toEqual([]);
+  });
+  it('등록된 활용형·소유격·대명사만 받는다', () => {
+    expect(show('She averted her gaze.')).toEqual(['en.avert_gaze|averted her gaze|averted|auto']);
+    expect(show("She averted Tom's gaze.")).toEqual([]);
+    expect(show('She averted the gaze.')).toEqual([]);
+    expect(show('Calm him down first.')).toEqual(['en.calm_down|Calm him down|down|auto']);
+    expect(show('Calm the dog down first.')).toEqual([]);
+  });
+  it('겹치면 긴 패턴 하나만 남기고, 수동 패턴이 이기면 짧은 자동 패턴으로 돌아가지 않는다', () => {
+    expect(show('She held back her tears.')).toEqual(['en.hold_back_tears|held back her tears|held|auto']);
+    expect(show('She held back.')).toEqual(['en.hold_back|held back|back|confirm']);
+    expect(show('He let out a sigh and let out a laugh.')).toEqual(['en.let_out_sigh|let out a sigh|let|auto', 'en.let_out|let out|out|confirm']);
+    expect(show('The car broke down.')).toEqual(['en.break_down|broke down|down|auto']);
+    expect(show('She broke down in tears.')).toEqual(['en.break_down|broke down|down|confirm']);
+  });
+  it('같은 세기의 서로 다른 뜻은 뜻 확인으로 보낸다', () => {
+    const two = buildIndex([
+      { id: 't.a', revision: 1, display: 'pass out', senses: [{ id: 'faint', ko: '기절하다' }], patterns: [{ t: ['passed', 'out'], mask: [1], sense: 'faint' }] },
+      { id: 't.b', revision: 1, display: 'pass out', senses: [{ id: 'hand', ko: '나눠 주다' }], patterns: [{ t: ['passed', 'out'], mask: [1], sense: 'hand' }] },
+    ]);
+    const got = matchSentence('He passed out.', two);
+    expect(got).toHaveLength(1);
+    expect([got[0].auto, got[0].why]).toEqual([false, 'tie']);
+  });
+  it('같은 표현이 되풀이돼도 각각 제 위치를 가리킨다', () => {
+    const en = 'She looked away, then looked away again.';
+    const got = find(en);
+    expect(got.map((m) => m.start)).toEqual([4, 22]);
+    for (const m of got) expect(validMatch(en, m)).toBe(true);
+  });
+});
+
+describe('기존 카드로 바꾸기', () => {
+  const make = (en: string, m: LexMatch) => cardFromMatch(sentence(en), m, { id: 'c1', at: '2026-01-01T00:00:00.000Z' })!;
+  it('표현 전체가 정답 범위, 첫 빈칸이 mask 이고 기존 빈칸 단계·채점을 그대로 쓴다', () => {
+    const en = 'We ran out of time.';
+    const s = sentence(en);
+    const card = make(en, find(en)[0]);
+    expect(card).toMatchObject({ answer: 'ran out of', meaningKo: '~이 다 떨어지다', source: 'dict', exprId: 'en.run_out_of', senseId: 'deplete', dictRev: 1, estLevel: 'B1' });
+    const levels = blankLevels(card, s);
+    expect(en.slice(levels[0].start, levels[0].end)).toBe('ran');
+    expect(en.slice(levels[levels.length - 1].start, levels[levels.length - 1].end)).toBe('ran out of');
+    const cur = currentBlank(card, s);
+    const target = en.slice(cur.range.start, cur.range.end);
+    expect(grade('ran', target).kind).toBe('correct');
+    expect(grade('run', target).kind).not.toBe('correct');
+    expect(buildQuestion(card, s)).toBeTruthy();
+  });
+  it('put it off: 첫 빈칸은 off 이고 it 만 가리지 않는다', () => {
+    const en = "Don't put it off.";
+    const s = sentence(en);
+    const card = make(en, find(en)[0]);
+    const levels = blankLevels(card, s).map((r) => en.slice(r.start, r.end));
+    expect(levels[0]).toBe('off');
+    expect(levels).not.toContain('it');
+    expect(levels[levels.length - 1]).toBe('put it off');
+  });
+  it('뜻을 고쳐 담으면 그 뜻이 카드에 남고, 위치가 어긋난 일치는 카드로 만들지 않는다', () => {
+    const en = 'She looked away.';
+    const m = find(en)[0];
+    expect(cardFromMatch(sentence(en), m, { id: 'c', at: 'x', meaningKo: ' 눈길을 피하다 ' })!.meaningKo).toBe('눈길을 피하다');
+    expect(cardFromMatch(sentence('She looked far away.'), m, { id: 'c', at: 'x' })).toBeNull();
+  });
+  it('저장 형식으로 오갔다 와도 표현 ID가 남는다', () => {
+    const en = 'She looked away.';
+    const card = make(en, find(en)[0]);
+    expect(JSON.parse(JSON.stringify({ cards: [card] })).cards[0]).toEqual(JSON.parse(JSON.stringify(card)));
+  });
+});
+
+describe('탐색과 선별', () => {
+  const answer = (text: string, i: number) => ({ ...extractAnswer(text), recency: i, msgId: 'm' + i });
+  const filler = Array.from({ length: 9 }, (_, i) => `Mara walked slowly along street number ${'one two three four five six seven eight nine'.split(' ')[i]} today.`).join(' ');
+  it('전체 탐색은 표현이 있는 문장을 놓치지 않고, 문장당 한 장·같은 표현 한 번·최대 세 장만 추천한다', () => {
+    const a = answer(`${filler} She looked away and all of a sudden let out a sigh. He looked away too. In the meantime, the noise died down. At first glance it seemed fine.`, 0);
+    const all = scanAll([a], index, { level: 'B1' });
+    expect(all.scanned).toBe(13);
+    expect(all.candidates.length).toBeLessThanOrEqual(10);
+    expect(all.picks).toHaveLength(3);
+    expect(new Set(all.picks.map((p) => p.en)).size).toBe(3);
+    expect(new Set(all.picks.map((p) => p.match.exprId)).size).toBe(3);
+    // 기존 방식은 답변당 두 문장만 보므로 같은 자료에서 덜 찾는다
+    const old = scanPicked(pickCandidates([a], 'B1'), index, { level: 'B1' });
+    expect(old.scanned).toBe(2);
+    expect(old.picks.length).toBeLessThan(3);
+  });
+  it('이미 카드가 있는 표현은 새 추천에서 빼고 다시 만난 표현으로 알린다. 다른 방의 원문은 쓰지 않는다', () => {
+    const other = 'Secret line from another room: she looked away.';
+    const card = cardFromMatch(sentence(other), find(other)[0], { id: 'c9', at: 'x' })!;
+    const known = knownKeys([card]);
+    expect([...known]).toEqual(['en.look_away#avert']);
+    const r = scanAll([answer('He looked away from the window. The wind died down.', 0)], index, { level: 'B1', known });
+    expect(r.picks.map((p) => p.match.exprId)).toEqual(['en.die_down']);
+    expect(r.again.map((p) => p.match.exprId)).toEqual(['en.look_away']);
+    expect(JSON.stringify(r)).not.toContain('Secret');
+  });
+  it('이미 담은 문장과 경계가 모호한 답변은 탐색하지 않는다', () => {
+    const a = answer('She looked away from him.', 0);
+    expect(scanAll([a], index, { level: 'B1', saved: ['She looked away from him.'] }).scanned).toBe(0);
+    expect(scanAll([{ ...a, ambiguous: true }], index, { level: 'B1' }).scanned).toBe(0);
+  });
+});

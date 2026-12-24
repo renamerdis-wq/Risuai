@@ -1,0 +1,183 @@
+{
+ "_": "검수자: 클로쨩(사람 검수가 아니다). auto = 범위·문맥 뜻·정답이 모두 맞는지, confirm = 사전의 대표 뜻이 문맥에 맞는지.",
+ "b05|en.fold_arms|9|Oyelaran folds her arms and studies the ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합"
+ },
+ "b11|en.clear_throat|4|She clears her throat and tries again.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합"
+ },
+ "b28|en.clear_throat|51|When it ended, his father took off his g": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합"
+ },
+ "b34|en.look_away|80|\"You don't have time not to.\" His tone w": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합"
+ },
+ "b01|en.pick_up|35|She stood, smoothed her apron, and picke": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "대표 뜻이 문맥에 맞음"
+ },
+ "b01|en.turn_down|49|\"Let me know how it goes, all right? And": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "대표 뜻이 문맥에 맞음"
+ },
+ "b02|en.reach_for|11|He doesn’t reach for you.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "대표 뜻이 문맥에 맞음"
+ },
+ "b03|en.let_out|18|Behind him, Tessa let out a low whistle ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "대표 뜻이 문맥에 맞음"
+ },
+ "b08|en.reach_for|64|You remember the weight of the key in yo": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "대표 뜻이 문맥에 맞음"
+ },
+ "b10|en.reach_for|58|\"There's a print shop two blocks away,\" ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "대표 뜻이 문맥에 맞음"
+ },
+ "b11|en.reach_for|63|Sora takes a breath, gathers every bit o": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "대표 뜻이 문맥에 맞음"
+ },
+ "b12|en.speak_up|112|\"For what it's worth,\" she said, so quie": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "speak up for = 편들어 말하다. 대표 뜻(더 크게 말하다)과 다르다"
+ },
+ "b13|en.let_out|10|The guard let out a shaky breath.": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "숨을 내쉬다. 대표 뜻(소리를 내다)과 다르다"
+ },
+ "b15|en.let_out|3|He let out a long breath and shook his h": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "숨을 내쉬다. 대표 뜻(소리를 내다)과 다르다"
+ },
+ "b15|en.reach_for|51|He rubbed his eyes with the heels of his": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "대표 뜻이 문맥에 맞음"
+ },
+ "b16|en.run_out_of|41|For once in her life, she seemed to have": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "대표 뜻이 문맥에 맞음"
+ },
+ "b18|en.set_down|3|He set down the trowel very carefully.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "대표 뜻이 문맥에 맞음"
+ },
+ "b19|en.step_aside|62|Then, slowly, joint by creaking joint, i": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "대표 뜻이 문맥에 맞음"
+ },
+ "b19|en.put_off|92|She was eleven years old, she had a sack": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "be put off by = 주눅 들다·질리다. 대표 뜻(미루다)과 다르다"
+ },
+ "b23|en.let_out|4|She let out the breath she'd been holdin": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "숨을 내쉬다. 대표 뜻(소리를 내다)과 다르다"
+ },
+ "b24|en.trail_off|13|His laughter trails off.": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "웃음이 잦아들다. 대표 뜻(말끝을 흐리다)과 다르다"
+ },
+ "b24|en.pick_up|18|The wind has been picking up all evening": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "바람이 거세지다. 대표 뜻(집어 들다)과 다르다"
+ },
+ "b26|en.pick_up|78|It turned to Juno and inclined its head,": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "버릇을 익히다. 대표 뜻(집어 들다)과 다르다"
+ },
+ "b27|en.pick_up|82|\"Tell me honestly what you think of next": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "대표 뜻이 문맥에 맞음"
+ },
+ "b27|en.pick_up|93|Now her furniture was inside, and she wa": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "대표 뜻이 문맥에 맞음"
+ },
+ "b29|en.pick_up|44|As the ferry bumps against the dock, Cal": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "대표 뜻이 문맥에 맞음"
+ },
+ "b29|en.reach_for|77|As the ferry bumps against the dock, Cal": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "대표 뜻이 문맥에 맞음"
+ },
+ "b37|en.let_out|3|He let out a breath he hadn't known he w": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "숨을 내쉬다. 대표 뜻(소리를 내다)과 다르다"
+ },
+ "b38|en.pick_up|8|Then he picked up the apron, shook it ou": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "대표 뜻이 문맥에 맞음"
+ },
+ "b44|en.reach_for|3|He reached for the water glass, thought ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "대표 뜻이 문맥에 맞음"
+ },
+ "b46|en.reach_for|17|\"Well, well.\" He reached for the amber b": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "대표 뜻이 문맥에 맞음"
+ },
+ "b47|en.let_out|8|Kessler lets out a shaky laugh.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "대표 뜻이 문맥에 맞음"
+ },
+ "b47|en.reach_for|90|On the screen, his wife is still caught ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "대표 뜻이 문맥에 맞음"
+ },
+ "b48|en.turn_down|4|She turned it down, but it was, she felt": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "대표 뜻이 문맥에 맞음"
+ },
+ "b50|en.pick_up|33|“All right, more than twice.” He picked ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "대표 뜻이 문맥에 맞음"
+ },
+ "b50|en.let_out|12|“I did.” He let out a breath that was ha": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "숨을 내쉬다. 대표 뜻(소리를 내다)과 다르다"
+ }
+}

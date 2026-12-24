@@ -7,3 +7,4 @@ src/ui/mascotAssets.generated.ts
 # 설치 파일은 저장소에 함께 둔다 (상위 .gitignore 의 dist 제외를 되돌림)
 !dist/
 !dist/englisu.js
+eval/out/
