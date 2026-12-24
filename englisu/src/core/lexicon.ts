@@ -36,7 +36,9 @@ export interface LexPattern {
   confirmIfNext?: string[];
   /** 뒤에 이어지는 말이 없으면 뜻 확인(예: 독립 감탄사 As if!). */
   confirmIfEnd?: boolean;
-  /** 바로 앞 네 낱말 안에 부정어가 있으면 뜻 확인. 문장 부호에서 멈춘다. */
+  /** 바로 뒤에 낱말이 이어지면 뜻 확인. */
+  confirmIfContinued?: boolean;
+  /** 같은 문장에 앞선 부정어가 있으면 뜻 확인. 쉼표는 통과한다. */
   confirmIfNegated?: boolean;
 }
 export interface LexSense {
@@ -110,7 +112,7 @@ export function validateLexicon(entries: LexEntry[]): string[] {
         const list = p[key];
         if (list !== undefined && !(Array.isArray(list) && list.length && list.every((w) => word.test(w) || !!CLASSES[w]))) at(`패턴 ${i}: ${key}`);
       }
-      for (const key of ['confirmIfEnd', 'confirmIfNegated'] as const) {
+      for (const key of ['confirmIfEnd', 'confirmIfContinued', 'confirmIfNegated'] as const) {
         if (p[key] !== undefined && typeof p[key] !== 'boolean') at(`패턴 ${i}: ${key}`);
       }
       const m = p.mask || [];
@@ -257,8 +259,16 @@ function align(en: string, words: Word[], i: number, c: Compiled): [number, numb
 export function matchSentence(en: string, index: LexIndex): LexMatch[] {
   const words = tokenize(en).filter((t) => t.word);
   const raw: LexMatch[] = [];
+  let negated = false;
   for (let i = 0; i < words.length; i++) {
-    const list = index.byFirst.get(norm(words[i].text));
+    // 한 번만 순회한다. 쉼표로 구분된 독립 대답 "No,"는 뒤 문장을 부정하지 않는다.
+    const word = norm(words[i].text);
+    if (i && negated) {
+      const gap = en.slice(words[i - 1].end, words[i].start);
+      if (!/^[ \t\u00a0,]+$/.test(gap) || (gap.includes(',') && norm(words[i - 1].text) === 'no')) negated = false;
+    }
+    if (/^(?:not|never|no|nothing|nobody|cannot|[a-z]+n't)$/.test(word)) negated = true;
+    const list = index.byFirst.get(word);
     if (!list) continue;
     for (const c of list) {
       const n = c.sets.length;
@@ -273,16 +283,8 @@ export function matchSentence(en: string, index: LexIndex): LexMatch[] {
       const next = after && HSPACE.test(en.slice(last.end, after.start)) ? norm(after.text) : undefined;
       if (next && c.notNext?.has(next)) continue;
       const p = c.pattern;
-      let doubt = next ? !!c.confirmIfNext?.has(next) : !!p.confirmIfEnd;
-      if (p.confirmIfNegated) {
-        for (let j = i - 1; j >= Math.max(0, i - 4); j--) {
-          if (!HSPACE.test(en.slice(words[j].end, words[j + 1].start))) break;
-          if (/^(?:not|never|no|nothing|nobody|cannot|[a-z]+n't)$/.test(norm(words[j].text))) {
-            doubt = true;
-            break;
-          }
-        }
-      }
+      const doubt = (p.confirmIfNegated && negated) ||
+        (next ? p.confirmIfContinued || c.confirmIfNext?.has(next) : p.confirmIfEnd);
       const [a, b] = p.span || [0, n - 1];
       const sense = c.entry.senses.find((s) => s.id === p.sense)!;
       const mask = { start: words[at[p.mask[0]][0]].start, end: words[at[p.mask[p.mask.length - 1]][1]].end };
