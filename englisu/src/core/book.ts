@@ -326,6 +326,14 @@ export function titles(data: AppData): { id: string; name: string }[] {
   return out;
 }
 
+/** 내가 가진 배지: 해금한 영구 업적과, 한 번이라도 받은 겨울 기념장(여러 해 받아도 하나). 수첩에 보이는 순서. */
+export function ownedBadges(data: AppData): { id: string; name: string }[] {
+  const out = ACHIEVEMENTS.filter((a) => data.book?.got[a.id]).map((a) => ({ id: a.id, name: a.name }));
+  const years = winterYears(data);
+  for (const [id, w] of Object.entries(WINTER)) if (years[id]?.length) out.push({ id, name: w.name });
+  return out;
+}
+
 export function mergeBook(current: AppData, incoming: BookState | undefined): void {
   if (!incoming || typeof incoming !== 'object') return;
   const b = (current.book ||= emptyBook());

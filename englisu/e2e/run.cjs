@@ -1904,12 +1904,13 @@ async function chooseDevice(page) {
     const expr = await dev(p, () => { const e = document.querySelector('.q-line .expr'); return { text: e.textContent.trim(), input: !!e.querySelector('input.blank'), bg: getComputedStyle(e).backgroundColor, inputBg: getComputedStyle(e.querySelector('input.blank')).backgroundColor }; });
     expect(expr.text === 'in one' && expr.input && expr.bg !== 'rgba(0, 0, 0, 0)' && expr.bg !== expr.inputBg, '표현 범위와 입력 범위를 구분: ' + JSON.stringify(expr));
     await shot(p, '66-expr-highlight');
-    // 번역 토글: 카드 안, 문장 아래, 기본 접힘
+    // 번역: 카드 안, 문장 아래, 처음부터 펼쳐져 있고 접을 수 있다
     const tg = await dev(p, () => { const t = document.querySelector('#q-ko-toggle'); return { inCard: !!t.closest('.card'), below: t.getBoundingClientRect().top > document.querySelector('.q-line').getBoundingClientRect().bottom - 1, text: t.textContent, open: !!document.querySelector('#q-ko') }; });
-    expect(tg.inCard && tg.below && tg.text === '전체 번역 보기 ▾' && !tg.open, '번역 토글 위치와 기본 접힘: ' + JSON.stringify(tg));
-    await p.locator('#q-ko-toggle').click();
+    expect(tg.inCard && tg.below && tg.text === '전체 번역 접기 ▴' && tg.open, '번역은 처음부터 보임: ' + JSON.stringify(tg));
     expect((await p.locator('#q-ko mark').innerText()) === '한 번에', '대응하는 한국어 표현 강조');
-    expect((await p.locator('#q-ko-toggle').innerText()) === '전체 번역 접기 ▴', '토글');
+    await p.locator('#q-ko-toggle').click();
+    expect((await p.locator('#q-ko').count()) === 0 && (await p.locator('#q-ko-toggle').innerText()) === '전체 번역 보기 ▾', '접을 수 있음');
+    await p.locator('#q-ko-toggle').click();
     await p.locator('input.blank').fill('go');
     await p.keyboard.press('Enter');
     await text(p, '정답! 원문 그대로예요').waitFor();
@@ -2224,6 +2225,32 @@ async function chooseDevice(page) {
     await p.waitForTimeout(120);
     const after = await dev(p, () => { const m = document.querySelector('main'); return { fade: m.classList.contains('fade') || !!m.querySelector('.fade'), anim: getComputedStyle(m).animationName, opacity: getComputedStyle(m).opacity, top: m.scrollTop, panel: !!document.querySelector('#care-panel') }; });
     expect(!after.fade && after.anim === 'none' && after.opacity === '1' && after.panel, '누른 직후에도 화면이 그대로 보임: ' + JSON.stringify({ first, after }));
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('덕질 수첩 첫머리: 대표 칭호 옆에 그 칭호의 배지 하나가 크게 보이고, 칭호를 바꾸거나 해제하면 따라 바뀐다', async () => {
+    const p = await open('date=2026-06-10');
+    await skipOnboarding(p);
+    await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); const d = app.store.data; d.book.got = { ...d.book.got, R01: '2026-06-01', L01: '2026-06-02' }; d.acorns.bonuses.push('winter-2025:W04', 'winter-2026:W04'); await app.store.commit('core'); app.go('book'); });
+    await p.waitForSelector('#book-title');
+    const head = () => dev(p, () => { const c = document.querySelector('#book-title'); const all = [...c.querySelectorAll('.ach-badge')]; const big = c.querySelector('.ach-badge.big'); return { name: document.querySelector('#book-title-name').textContent, n: all.length, big: big ? big.dataset.badge : null, w: big ? Math.round(big.getBoundingClientRect().width) : 0 }; });
+    let hd = await head();
+    expect(hd.name === '좋아하는 업적을 칭호로 골라 봐요' && hd.n === 0, '칭호를 고르기 전: 안내 문구, 배지·잠금 그림 없음: ' + JSON.stringify(hd));
+    await p.locator('[data-ach="R01"] .btn').click();
+    hd = await head();
+    expect(hd.n === 1 && hd.big === 'R01' && hd.w === 56, '칭호의 배지 하나가 56px 로: ' + JSON.stringify(hd));
+    await p.getByRole('tab', { name: /^시즌/ }).click();
+    await p.locator('[data-ach="W04"] .btn').click();
+    hd = await head();
+    expect(hd.n === 1 && hd.big === 'W04' && hd.name === '올해도 덕질했습니다', '시즌 칭호로 바꾸면 배지도 바뀜: ' + JSON.stringify(hd));
+    await shot(p, '90-book-title-badge');
+    await p.setViewportSize({ width: 320, height: 640 });
+    const fit = await dev(p, () => { const c = document.querySelector('#book-title').getBoundingClientRect(); const n = document.querySelector('#book-title-name').getBoundingClientRect(); return n.right <= c.right + 1 && n.left >= c.left; });
+    expect(fit, '320px 에서 칭호가 카드 안에 있음');
+    await p.locator('[data-ach="W04"] .btn').click();
+    hd = await head();
+    expect(hd.n === 0 && hd.name === '좋아하는 업적을 칭호로 골라 봐요', '해제하면 배지도 사라짐: ' + JSON.stringify(hd));
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });

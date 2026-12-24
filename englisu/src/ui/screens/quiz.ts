@@ -316,7 +316,8 @@ export function quiz(app: App): HTMLElement {
   const ee = Math.min(ve, Math.max(card.end, q.range.end));
   const exprSpan = h('span.expr' + (st.finished ? '.done' : ''), { 'data-expr': card.answer }, en.slice(es, q.range.start), blank, en.slice(q.range.end, ee));
   // 번역은 영문 카드 아래에서 펼친다. 기본은 접힘이고, 펼쳐도 힌트나 오답으로 치지 않는다.
-  const koOpen: boolean = st.showKo ?? false;
+  // 번역은 처음부터 펼쳐 둔다(접을 수는 있다). 접은 상태는 이 학습 동안 유지한다.
+  const koOpen: boolean = st.showKo ?? true;
   const koMark = hasKo ? locateMeaning(sentence.ko!, card.meaningKo) : undefined;
   const sentenceBox = h(
     'div.card',

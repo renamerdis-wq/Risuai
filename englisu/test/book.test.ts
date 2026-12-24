@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import manifest from '../assets/shop/manifest.json';
 import { awardStudy, stampGoalDay } from '../src/core/acorns';
-import { ACHIEVEMENTS, evaluate, migrateBook, noteCardDone, noteLook, noteOpen, notePoke, noteShopVisit, spotlight, syncBook, tabCounts, titles } from '../src/core/book';
+import { ownedBadges, ACHIEVEMENTS, evaluate, migrateBook, noteCardDone, noteLook, noteOpen, notePoke, noteShopVisit, spotlight, syncBook, tabCounts, titles } from '../src/core/book';
 import { makeManualCard } from '../src/core/cards';
 import { addDays } from '../src/core/dates';
 import { dailyGoalGift, welcomeGift } from '../src/core/rewards';
@@ -213,5 +213,16 @@ describe('덕질 수첩: 소급과 보상', () => {
     expect(welcomeGift(target, '2026-06-02')).toBeUndefined();
     const sp = spotlight(target, evaluate(target, catalog));
     expect(sp && !sp.got && !sp.a.hidden).toBe(true);
+  });
+});
+
+describe('덕질 수첩: 가진 배지', () => {
+  it('해금한 업적과 받은 겨울 기념장. 여러 해 받아도 하나', () => {
+    const d = fresh();
+    d.book = { got: { R01: '2026-06-01', L01: '2026-06-02' }, n: { shop: 0, opens: {}, rpOpens: 0 } };
+    d.acorns.bonuses.push('winter-2025:W01', 'winter-2026:W01', 'winter-2026:W04');
+    const ids = ownedBadges(d).map((b) => b.id);
+    expect(ids).toEqual(['R01', 'L01', 'W01', 'W04']);
+    expect(ownedBadges(fresh())).toEqual([]);
   });
 });

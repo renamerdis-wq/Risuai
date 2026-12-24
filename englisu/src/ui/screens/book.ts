@@ -96,13 +96,23 @@ export function book(app: App): HTMLElement {
   const held = list.filter((p) => p.a.tab === tab && !p.available && !p.a.hidden);
   const count = (t: BookTab) => (t === 'season' ? { got: Object.keys(WINTER).filter((id) => years[id]?.length).length, total: Object.keys(WINTER).length } : tabCounts(list, t));
 
+  // 수첩 첫머리: 대표 칭호와 그 칭호의 배지 하나(크게). 칭호를 바꾸면 배지도 따라 바뀐다.
+  const big = title ? badgeIcon(title.id, true) : null;
+  if (big) big.classList.add('big');
+  const titleCard = h(
+    'div.card.flat.book-head',
+    { id: 'book-title' },
+    h('div.row', { style: 'gap:12px;align-items:center' }, big, h('div.grow', h('div.tiny', '대표 칭호'), h('div.ko.lead', { id: 'book-title-name' }, title ? title.name : '좋아하는 업적을 칭호로 골라 봐요'))),
+    h('div.tiny', { style: 'margin-top:8px' }, '수첩에만 보여요. 채팅에는 넣지 않아요.'),
+  );
+
   return h(
     'div',
     { style: 'display:flex;flex-direction:column;height:100%;min-height:0' },
     app.header('덕질 수첩', { back: true }),
     h(
       'main.fade',
-      h('div.card.flat', { id: 'book-title' }, h('div.tiny', '대표 칭호'), h('div.ko.lead', title ? title.name : '아직 고르지 않았어요'), h('div.tiny', '수첩에만 보여요. 채팅에는 넣지 않아요.')),
+      titleCard,
       h(
         'div.seg.shop-tabs',
         { role: 'tablist' },

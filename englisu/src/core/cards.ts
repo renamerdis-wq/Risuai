@@ -115,7 +115,8 @@ export function buildQuestion(card: Card, sentence: Sentence, _fresh = false, rn
   const q: Question = { mode: 'recall', before: sentence.en.slice(0, start), after: sentence.en.slice(end), target, range, level, levels };
   if (choiceValid(card, sentence) && card.choice!.start === start && card.choice!.end === end) q.options = shuffle(card.choice!.options, rng);
   if (wordCount(sentence.en) > CONFIG.longSentenceWords) {
-    const c = focusClause(sentence.en, start, end);
+    // 절은 빈칸이 아니라 학습 표현 전체를 기준으로 고른다. 빈칸만 보면 표현 한가운데(as | though)에서 잘릴 수 있다.
+    const c = focusClause(sentence.en, Math.min(start, card.start), Math.max(end, card.end));
     if (c) q.clause = { before: sentence.en.slice(c[0], start), after: sentence.en.slice(end, c[1]) };
   }
   return q;
@@ -130,7 +131,12 @@ export function alternatesFor(card: Card, range: { start: number; end: number })
 export function focusClause(en: string, start: number, end: number): [number, number] | null {
   const breaks: number[] = [0];
   const re = /[,;:\u2014]\s+|\s+(?=(?:and|but|because|while|when|although|though|which|who|that|so)\s)/g;
-  for (const m of en.matchAll(re)) breaks.push(m.index! + (/^[,;:\u2014]/.test(m[0]) ? m[0].length : 1));
+  for (const m of en.matchAll(re)) {
+    const at = m.index! + (/^[,;:\u2014]/.test(m[0]) ? m[0].length : 1);
+    // 지켜야 할 범위 안쪽에서는 끊지 않는다.
+    if (at > start && at < end) continue;
+    breaks.push(at);
+  }
   breaks.push(en.length);
   let lo = 0;
   let hi = en.length;

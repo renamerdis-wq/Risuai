@@ -380,3 +380,20 @@ describe('verbOnlyForms: 명사로도 쓰이는 형태의 구동사 주의', () 
   });
 });
 
+describe('긴 문장을 짧게 보여 줄 때 학습 표현이 잘리지 않는다', () => {
+  it('as though: 접속사 though 앞에서 끊지 않고 표현 전체를 보여 준다', () => {
+    // 가상 문장(실제 대화가 아니다). 긴 문장 + 쉼표 뒤의 as though 꼴만 같다.
+    const en = 'The baker noticed the change at once, because the oven door stopped rattling and then swung a little wider, as though to let all of the warm air out into the shop.';
+    const s: Sentence = { id: 's', en, link: 'none', work: '', savedAt: 'x' };
+    const at = en.indexOf('as though');
+    // 표현 전체가 정답 범위이고 첫 빈칸은 though 하나다(사전 카드의 모양)
+    const card = { id: 'c', sentenceId: 's', start: at, end: at + 9, answer: 'as though', meaningKo: '마치 ~인 듯이', short: { start: at + 3, end: at + 9 }, source: 'dict', active: true, known: false, createdAt: 'x', srs: { stage: -1 } } as unknown as Parameters<typeof buildQuestion>[0];
+    const q = buildQuestion(card, s);
+    expect(q.target).toBe('though');
+    expect(q.clause).toBeDefined();
+    const shown = q.clause!.before + q.target + q.clause!.after;
+    expect(shown.startsWith('as though to let')).toBe(true);
+    expect(en.slice(q.range.start - q.clause!.before.length, q.range.start)).toBe('as ');
+  });
+});
+
