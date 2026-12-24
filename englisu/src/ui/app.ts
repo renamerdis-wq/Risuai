@@ -41,6 +41,8 @@ export class App {
   flight = new SingleFlight();
   /** 화면을 닫으면 버리는 임시 자료(저장하지 않은 후보 등) */
   scratch: Record<string, any> = {};
+  /** 마지막으로 그린 화면 이름(같은 화면을 다시 그리는지 알기 위해) */
+  private lastDrawn?: string;
   /** 외부 분석 요청 횟수(이번 실행). 담기·취소·복습에서는 0 이어야 한다. */
   analysisRequests = 0;
   rng: Rng;
@@ -144,9 +146,22 @@ export class App {
       bar.classList.add('foot');
       bar.parentElement!.after(bar);
     });
+    // 같은 화면을 다시 그릴 때(돌봄 버튼, 선택 바꾸기 등)는 들어오는 애니메이션을 다시 틀지 않고 스크롤도 그대로 둔다.
+    // 다시 틀면 누를 때마다 화면이 한 번 사라졌다 나타나 번쩍인다.
+    const same = this.lastDrawn === this.route.name;
+    this.lastDrawn = this.route.name;
+    const scroll = same ? this.root.querySelector('main')?.scrollTop || 0 : 0;
+    if (same) {
+      el.classList.remove('fade');
+      el.querySelectorAll('.fade').forEach((n) => n.classList.remove('fade'));
+    }
     clear(this.root);
     this.root.classList.toggle('wide', !!def.wide);
     this.root.appendChild(el);
+    if (scroll) {
+      const m = this.root.querySelector('main');
+      if (m) m.scrollTop = scroll;
+    }
     if (def.tabs) {
       this.root.appendChild(
         h(

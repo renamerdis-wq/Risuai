@@ -2209,6 +2209,25 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
+  await test('같은 화면을 다시 그릴 때 번쩍이지 않는다: 돌봄 버튼을 눌러도 들어오는 애니메이션이 다시 돌지 않는다', async () => {
+    const p = await open('date=2026-06-10');
+    await skipOnboarding(p);
+    const first = await dev(p, () => getComputedStyle(document.querySelector('main')).animationName);
+    await dev(p, () => window.__dev.app.tab('settings'));
+    await dev(p, () => window.__dev.app.tab('today'));
+    await p.waitForTimeout(400);
+    const entered = await dev(p, () => document.querySelector('main').classList.contains('fade'));
+    expect(entered, '다른 화면에서 넘어올 때는 들어오는 애니메이션이 있음');
+    await p.locator('.study .mascot').click({ force: true });
+    await p.waitForSelector('#care-panel');
+    await p.locator('#care-pat').click();
+    await p.waitForTimeout(120);
+    const after = await dev(p, () => { const m = document.querySelector('main'); return { fade: m.classList.contains('fade') || !!m.querySelector('.fade'), anim: getComputedStyle(m).animationName, opacity: getComputedStyle(m).opacity, top: m.scrollTop, panel: !!document.querySelector('#care-panel') }; });
+    expect(!after.fade && after.anim === 'none' && after.opacity === '1' && after.panel, '누른 직후에도 화면이 그대로 보임: ' + JSON.stringify({ first, after }));
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
   await test('모습 미리 보기: 설정에서 고르면 홈에서 그 모습으로 보이고, 돌봄 기록은 바뀌지 않는다', async () => {
     const p = await open('date=2026-06-10');
     await skipOnboarding(p);
