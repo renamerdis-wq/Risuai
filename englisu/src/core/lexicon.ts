@@ -479,6 +479,8 @@ export interface WordEntry {
   revision: number;
   lemma: string;
   pos?: string;
+  /** 구동사일 수 있는 동사 단독 추천을 줄인다. 기존 시험안은 생략한다. */
+  skipBeforeParticle?: boolean;
   level: Cefr;
   /** 글에 나올 수 있는 형태를 모두 적는다. 앱은 활용형을 추측하지 않는다 */
   forms: string[];
@@ -501,6 +503,7 @@ export function validateWords(entries: WordEntry[]): string[] {
     if (ids.has(e.id)) at('id 중복');
     ids.add(e.id);
     if (!Number.isInteger(e.revision) || e.revision < 1) at('revision');
+    if (e.skipBeforeParticle !== undefined && (typeof e.skipBeforeParticle !== 'boolean' || e.pos !== 'verb')) at('skipBeforeParticle');
     if (!LEVELS.includes(e.level)) at('level');
     if (!e.forms?.length || !e.forms.every((f) => word.test(f))) at('forms');
     else if (!e.forms.includes(e.lemma)) at('forms 에 기본형이 없다');
@@ -559,6 +562,9 @@ export function matchWords(en: string, index: WordIndex, taken: { start: number;
     if (taken.some((r) => t.start < r.end && r.start < t.end)) continue;
     const list = index.byForm.get(t.text.toLowerCase());
     if (!list) continue;
+    // 문장 부호, 줄바꿈, 다른 낱말의 일부(outside 등)는 경계로 구분한다.
+    if (list.every((entry) => entry.skipBeforeParticle) &&
+        /^[ \t\u00a0]+(?:out|up|off|away|down|back|over|around)(?![a-z0-9_'’‐‑-])/i.test(en.slice(t.end))) continue;
     const e = list[0];
     const tie = list.length > 1;
     const many = e.senses.length > 1;
