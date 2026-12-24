@@ -6,6 +6,7 @@
  * 모두 순수 계산이다. 화폐·간식 수량과는 별개다.
  */
 import { ensureCare, type CareState } from './care';
+import { addDays, diffDays } from './dates';
 import type { AppData } from './types';
 
 export const LETTERS = ['오늘도 같이 있어 줘서 고마워.', '잉수야, 네가 웃으면 나도 웃게 돼.', '내일도 여기서 만나자!'];
@@ -54,6 +55,12 @@ export interface Gifts {
   bondSeen?: number;
   /** 지금까지 만든 산책 보물 수(산책 바구니가 열린 횟수를 따라간다) */
   walkMade?: number;
+  /** 조건을 채워 후보가 된 날(다음에 들를 때 선물로 정한다). teaKeep 은 겨울 첫 학습일의 차 후보로, 정해질 때까지 남는다 */
+  cands?: { back?: string; tea?: string; daisy?: string; teaKeep?: string };
+  /** 종류별로 마지막에 만든 날(같은 선물은 7일 간격을 둔다) */
+  lastMade?: { pouch?: string; tea?: string; daisy?: string };
+  /** 겨울 첫 학습일의 차 후보를 이미 챙긴 겨울 */
+  teaWinter?: string;
 }
 
 export const giftsOf = (c: CareState): Gifts => (c.gifts ||= { memories: [] });
@@ -135,6 +142,45 @@ export const WALK_TREASURES = [
   { item: 'leaf', title: '하트 잎사귀', text: '살금살금 걸어왔어. 저 물방울도 같이 주고 싶어서!' },
 ] as const;
 
+/** 가끔 오는 선물 세 가지(보상 기획 ③) */
+export const SOMETIMES = {
+  back: { made: 'pouch', item: 'pouch', title: '도토리 주머니', text: '책 뒤에 숨겨 뒀어. 어느 책인지 까먹어서 다 꺼내 봤지만…' },
+  tea: { made: 'tea', item: 'tea', title: '따뜻한 차', text: '책은 내가 펼쳐 놓을게. 두 손으로 꼬옥 감싸 봐.' },
+  daisy: { made: 'daisy', item: 'daisy', title: '들꽃 한 송이', text: '오늘 마지막 문제 풀 때, 나 이거 등 뒤에 숨기고 있었어!' },
+} as const;
+export type Sometimes = keyof typeof SOMETIMES;
+/** 같은 선물 사이의 간격(날)과, 오래 비웠다고 보는 시간 */
+export const SOMETIMES_GAP_DAYS = 7;
+export const AWAY_MS = 48 * 60 * 60 * 1000;
+
+/**
+ * 조건을 채운 순간 후보로 적어 둔다(선물로 정하는 것은 다음에 서재에 들를 때다).
+ * - back: 48시간 넘게 비웠다가 돌아왔다. tea: 저녁(18~24시)에 카드 한 장을 풀었다. daisy: 그날 목표를 처음 채웠다.
+ * - 겨울의 첫 학습일에는 시각과 상관없이 차 후보를 하나 남긴다(저녁에 공부하지 않는 사람도 받을 수 있게). 이 후보는 정해질 때까지 남는다.
+ */
+export function noteCandidate(data: AppData, kind: Sometimes | 'study', day: string, now: number, hour?: number): boolean {
+  const c = ensureCare(data, now);
+  const g = giftsOf(c);
+  const cands = (g.cands ||= {});
+  let changed = false;
+  const set = (k: Sometimes) => {
+    if (cands[k] !== day) {
+      cands[k] = day;
+      changed = true;
+    }
+  };
+  if (kind === 'study') {
+    if (hour !== undefined && hour >= 18 && hour < 24) set('tea');
+    const s = seasonOf(day);
+    if (s.season === 'winter' && g.teaWinter !== s.id) {
+      g.teaWinter = s.id;
+      cands.teaKeep = s.id;
+      changed = true;
+    }
+  } else set(kind);
+  return changed;
+}
+
 const known = (g: Gifts, id: string) => has(g, id) || (g.queue || []).some((o) => o.id === id);
 const withName = (text: string, nickname?: string) => ((nickname || '').trim() ? (nickname || '').trim() + ', ' : '') + text;
 
@@ -169,6 +215,29 @@ export function prepareOffers(data: AppData, now: number, day: string, bondLevel
     g.generalDay = day;
     changed = true;
   }
+  // 가끔 오는 선물: 후보는 다음 학습일이 끝나면 사라진다(겨울 첫 학습일의 차 후보만 남는다). 같은 선물은 7일 간격.
+  const cands = g.cands || {};
+  for (const k of ['back', 'tea', 'daisy'] as const)
+    if (cands[k] && day > addDays(cands[k]!, 1)) {
+      delete cands[k];
+      changed = true;
+    }
+  const free = () => g.generalDay !== day && !queue.some((o) => o.tier === 1);
+  const rested = (k: Sometimes) => {
+    const last = g.lastMade?.[SOMETIMES[k].made];
+    return !last || diffDays(last, day) >= SOMETIMES_GAP_DAYS;
+  };
+  const make = (k: Sometimes) => {
+    const def = SOMETIMES[k];
+    queue.push({ id: `${def.made}-${day}`, tier: 1, kind: 'gift', item: def.item, title: def.title, text: withName(def.text, nickname), day });
+    (g.lastMade ||= {})[def.made] = day;
+    g.generalDay = day;
+    delete cands[k];
+    if (k === 'tea') delete cands.teaKeep;
+    changed = true;
+  };
+  // 계절 → 복귀 → 산책 → 차 → 들꽃 순서로, 하루에 하나만.
+  if (free() && cands.back && rested('back')) make('back');
   // 산책 보물: 열린 산책 바구니 수만큼 차례로 남긴다. 일반 선물이라 학습일당 하나, 다른 일반 선물이 기다리면 다음으로 미룬다
   // (미뤄도 순번을 건너뛰지 않는다. 새 보물을 만들었을 때만 순번이 오른다). 계절 선물이 먼저다.
   const made = g.walkMade || 0;
@@ -180,6 +249,8 @@ export function prepareOffers(data: AppData, now: number, day: string, bondLevel
     g.generalDay = day;
     changed = true;
   }
+  if (free() && (cands.tea || cands.teaKeep) && rested('tea')) make('tea');
+  if (free() && cands.daisy && rested('daisy')) make('daisy');
   if (changed) c.changedAt = now;
   return changed;
 }
@@ -237,6 +308,22 @@ export function cleanGifts(v: unknown): Gifts | undefined {
   if (typeof raw.generalDay === 'string') out.generalDay = raw.generalDay.slice(0, 12);
   if (typeof raw.bondSeen === 'number' && raw.bondSeen > 0) out.bondSeen = Math.min(6, Math.floor(raw.bondSeen));
   if (typeof raw.walkMade === 'number' && raw.walkMade > 0) out.walkMade = Math.floor(raw.walkMade);
+  const dayStr = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
+  const pick = <K extends string>(src: unknown, keys: K[], ok: (v: unknown) => string | undefined): Partial<Record<K, string>> | undefined => {
+    if (!src || typeof src !== 'object') return undefined;
+    const o: Partial<Record<K, string>> = {};
+    for (const k of keys) {
+      const v = ok((src as Record<string, unknown>)[k]);
+      if (v) o[k] = v;
+    }
+    return Object.keys(o).length ? o : undefined;
+  };
+  const cands = pick(raw.cands, ['back', 'tea', 'daisy'], dayStr);
+  const keep = str((raw.cands as { teaKeep?: unknown } | undefined)?.teaKeep, 20);
+  if (cands || keep) out.cands = { ...(cands || {}), ...(keep ? { teaKeep: keep } : {}) };
+  const last = pick(raw.lastMade, ['pouch', 'tea', 'daisy'], dayStr);
+  if (last) out.lastMade = last;
+  if (typeof raw.teaWinter === 'string') out.teaWinter = raw.teaWinter.slice(0, 20);
   if (typeof raw.letterAt === 'number' && Number.isFinite(raw.letterAt)) out.letterAt = raw.letterAt;
   if (typeof raw.letterDay === 'string') out.letterDay = raw.letterDay.slice(0, 12);
   return out;
@@ -260,5 +347,13 @@ export function mergeGifts(mine: Gifts | undefined, theirs: Gifts | undefined): 
   // 만든 산책 보물 수는 ID(walk-N)에서 다시 센다: 두 기기의 수가 달라도 어긋나지 않는다.
   const wm = Math.max(mine.walkMade || 0, theirs.walkMade || 0, ...[...memories, ...(out.queue || [])].map((x) => (/^walk-(\d+)$/.exec(x.id) ? Number(RegExp.$1) : 0)));
   if (wm) out.walkMade = wm;
+  // 간격을 재는 날짜는 더 늦은 쪽(선물을 더 자주 주지 않게), 후보는 양쪽 것을 모은다.
+  const later = (a?: string, b?: string) => [a, b].filter(Boolean).sort().pop();
+  const lm = { pouch: later(mine.lastMade?.pouch, theirs.lastMade?.pouch), tea: later(mine.lastMade?.tea, theirs.lastMade?.tea), daisy: later(mine.lastMade?.daisy, theirs.lastMade?.daisy) };
+  if (lm.pouch || lm.tea || lm.daisy) out.lastMade = JSON.parse(JSON.stringify(lm));
+  const cd = { back: later(mine.cands?.back, theirs.cands?.back), tea: later(mine.cands?.tea, theirs.cands?.tea), daisy: later(mine.cands?.daisy, theirs.cands?.daisy), teaKeep: later(mine.cands?.teaKeep, theirs.cands?.teaKeep) };
+  if (cd.back || cd.tea || cd.daisy || cd.teaKeep) out.cands = JSON.parse(JSON.stringify(cd));
+  const tw = later(mine.teaWinter, theirs.teaWinter);
+  if (tw) out.teaWinter = tw;
   return out;
 }

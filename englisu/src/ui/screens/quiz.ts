@@ -1,5 +1,7 @@
 import { needsBlankPick } from '../../core/blank';
+import { CONFIG } from '../../core/config';
 import { act } from '../../core/care';
+import { noteCandidate } from '../../core/gifts';
 import { food as foodOf, grantGoalSnack, snackLine, walkStamp, type FoodId } from '../../core/pantry';
 import { noteCardDone, syncBook } from '../../core/book';
 import { welcomeGift, winterCardDone, type Unlock } from '../../core/rewards';
@@ -180,6 +182,8 @@ export function quiz(app: App): HTMLElement {
       // 오늘 처음 채점한 카드에만 도토리 한 알(같은 날 재시도는 더 주지 않는다).
       app.scratch.sessionAcorns = (app.scratch.sessionAcorns || 0) + awardStudy(data, app.store.today());
       // 산책 도장: 그 학습일의 첫 채점에 하나. 세 날마다 산책 간식이 하나 생긴다(저장고를 열면 알려 준다).
+      // 가끔 오는 선물의 후보: 저녁에 푼 날(따뜻한 차). 겨울 첫 학습일에는 시각과 상관없이 하나 남긴다.
+      if (CONFIG.features.ingsuGifts) noteCandidate(data, 'study', app.store.today(), app.store.clock().getTime(), app.store.clock().getHours());
       const pal = data.shop?.equipped?.friend;
       const walked = walkStamp(data, app.store.today(), app.store.clock().getTime(), pal && pal !== 'friend.none' ? pal : undefined);
       if (walked) app.scratch.sessionSnacks = [...(app.scratch.sessionSnacks || []), { ...walked, walk: true }];
@@ -760,6 +764,7 @@ function finish(app: App): HTMLElement {
   const unlocks: Unlock[] = app.scratch.unlocks || [];
   const goalMet = learnedToday(data.reviews, app.store.today()) >= data.settings.dailyNew;
   // 오늘의 목표를 처음 채운 날의 간식(학습일마다 한 번). 산책 간식과 함께 한 줄로 알린다.
+  if (goalMet && done.length && CONFIG.features.ingsuGifts) noteCandidate(data, 'daisy', app.store.today(), app.store.clock().getTime());
   if (goalMet && done.length) {
     const snack = grantGoalSnack(data, app.store.today(), app.store.clock().getTime());
     if (snack) {

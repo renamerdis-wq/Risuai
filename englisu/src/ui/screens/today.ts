@@ -1,4 +1,4 @@
-import { acceptOffer, nextOffer, prepareOffers, acceptReply, canWrite, firstReplyText, giftsOf, LETTERS, memoriesOf, replyReady, writeLetter, type MemoryTab } from '../../core/gifts';
+import { AWAY_MS, noteCandidate, acceptOffer, nextOffer, prepareOffers, acceptReply, canWrite, firstReplyText, giftsOf, LETTERS, memoriesOf, replyReady, writeLetter, type MemoryTab } from '../../core/gifts';
 import { basketsOf, walkSeen, snackLine, walkState, countOf, eatPouch, feedFood, food as foodOf, FOODS, grantGoalSnack, pantryOf, planFeed, returnPouch, stash, type FoodId } from '../../core/pantry';
 import { CHEEK_QUIPS, cheeksIdleSteps, crackSteps, eatSteps, pouchSteps, surpriseSteps, takeOutSteps, writingSteps, snackLayer, stepsMs, strainSteps, type SnackStep } from '../snack';
 import { namedFriend } from '../../core/shop';
@@ -77,6 +77,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   /* ----- 돌봄(v0.6): 지난 시간으로 잉수의 모습을 정한다. 학습 버튼은 돌봄과 무관하게 늘 동작한다 ----- */
   const nowMs = () => app.store.clock().getTime();
   const hadCare = !!data.care;
+  // 오래 비웠다가 돌아왔는지: 마지막으로 서재에 있던 시각을 고쳐 쓰기 전에 본다.
+  const awayMs = data.care?.seenAt ? nowMs() - data.care.seenAt : 0;
   const care = ensureCare(data, nowMs());
   // 친밀도: 그날 처음 서재에 들르면 조금, 하루 목표를 채운 날에도 조금 오른다(하루 한 번씩). 내려가는 일은 없다.
   gainBond(care, 'visit', day);
@@ -371,6 +373,11 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   /* ----- 선물과 추억(2단계): 손편지 → 다음 방문의 첫 답례 → 우리의 추억 ----- */
   const gifts = giftsOf(care);
   const ready = replyReady(care, nowMs(), day);
+  // 가끔 오는 선물의 후보: 48시간 넘게 비웠다가 돌아온 날(도토리 주머니), 목표를 채운 날(들꽃). 선물로 정하는 것은 아래에서 한다.
+  if (CONFIG.features.ingsuGifts && !previewing) {
+    if (awayMs >= AWAY_MS) noteCandidate(data, 'back', day, nowMs());
+    if (goalMet) noteCandidate(data, 'daisy', day, nowMs());
+  }
   // 잉수가 먼저 준비하는 선물(친밀도 편지, 계절 선물): 들를 때 챙겨 둔다. 여러 번 그려도 같은 선물을 두 번 만들지 않는다.
   if (CONFIG.features.ingsuGifts && !previewing && prepareOffers(data, nowMs(), day, bondLevel(care.bond?.pts || 0).level, data.settings.nickname, basketsOf(care.pantry))) void app.save('core');
   // 한 번에 하나만 보여 준다: 첫 답례 → 기념 편지 → 일반 선물.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ensureCare, mergeCare } from '../src/core/care';
-import { acceptOffer, nextOffer, prepareOffers, seasonOf, acceptReply, canWrite, cleanGifts, firstReplyText, giftsOf, LETTERS, memoriesOf, replyReady, writeLetter } from '../src/core/gifts';
+import { noteCandidate, acceptOffer, nextOffer, prepareOffers, seasonOf, acceptReply, canWrite, cleanGifts, firstReplyText, giftsOf, LETTERS, memoriesOf, replyReady, writeLetter } from '../src/core/gifts';
 import type { AppData } from '../src/core/types';
 
 const T0 = Date.UTC(2026, 5, 10, 3);
@@ -176,4 +176,75 @@ it('친밀도 편지 2~6단계는 호칭 없이도 한 통씩 읽히고, 받은 
     }
   }
   expect(letters.size).toBe(5);
+});
+
+describe('가끔 오는 선물(복귀 · 차 · 들꽃)', () => {
+  const ids = (d: AppData) => (giftsOf(d.care!).queue || []).map((o) => o.id);
+  const clear = (d: AppData, day: string) => {
+    for (const o of giftsOf(d.care!).queue || []) acceptOffer(d, o.id, T0, day);
+  };
+  /** 계절 선물을 먼저 받아 둔 여름의 사용자 */
+  const summer = () => {
+    const d = fresh();
+    prepareOffers(d, T0, '2026-06-01', 1);
+    clear(d, '2026-06-01');
+    return d;
+  };
+  it('들꽃: 목표를 채운 날 후보가 되고 다음에 들를 때 준비된다. 같은 선물은 7일 간격', () => {
+    const d = summer();
+    noteCandidate(d, 'daisy', '2026-06-02', T0);
+    prepareOffers(d, T0, '2026-06-02', 1);
+    expect(ids(d)).toEqual(['daisy-2026-06-02']);
+    expect(giftsOf(d.care!).queue![0].title).toBe('들꽃 한 송이');
+    clear(d, '2026-06-02');
+    noteCandidate(d, 'daisy', '2026-06-05', T0);
+    prepareOffers(d, T0, '2026-06-05', 1);
+    expect(ids(d)).toEqual([]); // 사흘 만이라 아직
+    noteCandidate(d, 'daisy', '2026-06-09', T0);
+    prepareOffers(d, T0, '2026-06-09', 1);
+    expect(ids(d)).toEqual(['daisy-2026-06-09']);
+  });
+  it('후보는 다음 학습일이 끝나면 사라진다', () => {
+    const d = summer();
+    noteCandidate(d, 'back', '2026-06-02', T0);
+    prepareOffers(d, T0, '2026-06-04', 1);
+    expect(ids(d)).toEqual([]);
+    expect(giftsOf(d.care!).cands!.back).toBeUndefined();
+    noteCandidate(d, 'back', '2026-06-05', T0);
+    prepareOffers(d, T0, '2026-06-06', 1); // 다음 날까지는 유효
+    expect(ids(d)).toEqual(['pouch-2026-06-06']);
+  });
+  it('따뜻한 차: 저녁(18~24시)에 푼 날만 후보가 된다', () => {
+    const d = summer();
+    expect(noteCandidate(d, 'study', '2026-06-02', T0, 10)).toBe(false);
+    expect(noteCandidate(d, 'study', '2026-06-02', T0, 18)).toBe(true);
+    prepareOffers(d, T0, '2026-06-02', 1);
+    expect(ids(d)).toEqual(['tea-2026-06-02']);
+  });
+  it('겨울 첫 학습일에는 낮에 풀어도 차 후보가 남고, 정해질 때까지 사라지지 않는다(그 겨울에 한 번)', () => {
+    const d = fresh();
+    prepareOffers(d, T0, '2026-12-01', 1); // 눈 결정이 먼저
+    expect(noteCandidate(d, 'study', '2026-12-01', T0, 9)).toBe(true);
+    clear(d, '2026-12-01');
+    prepareOffers(d, T0, '2026-12-20', 1); // 한참 뒤에 들러도 남아 있다
+    expect(ids(d)).toEqual(['tea-2026-12-20']);
+    clear(d, '2026-12-20');
+    expect(noteCandidate(d, 'study', '2027-01-10', T0, 9)).toBe(false); // 같은 겨울에는 다시 남기지 않는다
+  });
+  it('여러 후보가 겹치면 계절 → 복귀 → 산책 → 차 → 들꽃 순서로 하루에 하나씩', () => {
+    const d = fresh();
+    const order: string[] = [];
+    for (let i = 1; i <= 6; i++) {
+      const day = '2026-06-0' + i;
+      // 후보가 사라지지 않게 날마다 다시 조건을 채운다
+      noteCandidate(d, 'back', day, T0);
+      noteCandidate(d, 'daisy', day, T0);
+      noteCandidate(d, 'study', day, T0, 20);
+      prepareOffers(d, T0, day, 1, undefined, 1);
+      prepareOffers(d, T0, day, 1, undefined, 1);
+      order.push(ids(d).join('+'));
+      clear(d, day);
+    }
+    expect(order).toEqual(['summer-2026', 'pouch-2026-06-02', 'walk-1', 'tea-2026-06-04', 'daisy-2026-06-05', '']);
+  });
 });

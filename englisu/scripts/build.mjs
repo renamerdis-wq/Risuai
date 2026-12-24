@@ -94,7 +94,7 @@ function writeMascotAssets() {
   // 아직 앱에서 쓰지 않는 그림(hug 등)은 배포 파일에 넣지 않는다.
   const replyArt = Object.fromEntries(Object.entries(dirArt('assets/reply')).filter(([k]) => ['writing', 'surprise', 'present'].includes(k)));
   // 선물 그림: 앱에서 쓰는 것만 넣는다(계절 선물 4종과 잉수의 손편지).
-  const giftArt = Object.fromEntries(Object.entries(dirArt('assets/gifts')).filter(([k]) => ['petal', 'shell', 'maple', 'snow', 'note', 'button', 'twig', 'feather', 'tiny', 'leaf'].includes(k)));
+  const giftArt = Object.fromEntries(Object.entries(dirArt('assets/gifts')).filter(([k]) => ['petal', 'shell', 'maple', 'snow', 'note', 'button', 'twig', 'feather', 'tiny', 'leaf', 'pouch', 'tea', 'daisy'].includes(k)));
   // 산책에서 돌아온 장면: 바구니, 혼자 다녀온 잉수 두 장, 킁킁대는 고슴도치(세 칸). 예전 친구 정지 그림은 넣지 않는다.
   const walkArt = Object.fromEntries(Object.entries(dirArt('assets/walk')).filter(([k]) => ['basket', 'solo', 'puffy', 'sniff'].includes(k)));
   const src = readFileSync(join(root, 'src/ui/mascotAssets.ts'), 'utf8');

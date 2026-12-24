@@ -2997,7 +2997,52 @@ async function chooseDevice(page) {
     await p.reload();
     await p.waitForSelector('nav.tabs');
     await careAt(p, 24 * 20);
-    expect((await g()).q === '' && (await p.locator('#gift-hint').count()) === 0, '같은 겨울에는 한 번만 ' + JSON.stringify(await g()));
+    // 스무 날 만에 돌아왔으므로 복귀 선물(도토리 주머니)은 준비되지만, 눈 결정은 같은 겨울에 다시 주지 않는다
+    expect(/^pouch-2027-01-\d\d$/.test((await g()).q), '같은 겨울에는 눈 결정을 다시 주지 않음(복귀 선물만) ' + JSON.stringify(await g()));
+    expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, '모델 요청·오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('가끔 오는 선물: 48시간 넘게 비웠다 돌아오면 도토리 주머니(도토리 잔액은 그대로), 저녁에 풀면 따뜻한 차, 목표를 채우면 들꽃이 하루에 하나씩 준비된다', async () => {
+    const p = await open('date=2026-06-10&chat=empty&gifts=on');
+    await skipOnboarding(p);
+    await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+    await seedCards(p, [{ en: 'We ran out of time.', ko: '우리는 시간이 다 떨어졌다.', quote: 'ran out of', meaning: '~이 다 떨어지다' }]);
+    const g = () => dev(p, () => { const x = window.__dev.app.store.data.care.gifts || {}; return { q: (x.queue || []).map((o) => o.id).join(), m: (x.memories || []).map((o) => o.id).join(), c: JSON.stringify(x.cands || {}) }; });
+    const take = async () => { await toRoom(p); await p.locator('#gift-open').click(); const t = await p.locator('#reply h3').innerText(); await p.locator('#reply-thanks').click(); await p.waitForTimeout(250); await toHome(p); return t; };
+    await toHome(p);
+    expect((await take()) === '복숭앗빛 조개', '먼저 여름 선물');
+    // 이틀 넘게 비웠다가 돌아온다: 도토리 주머니(기념품이라 잔액은 그대로)
+    const acorns0 = await dev(p, () => window.__dev.app.store.data.acorns.total);
+    await dev(p, () => { window.__dev.shiftH = 50; const a = window.__dev.app; delete a.scratch.care; return a.render(); });
+    await p.waitForTimeout(200);
+    const day2 = await dev(p, () => window.__dev.app.store.today());
+    expect((await g()).q === 'pouch-' + day2, '복귀 선물이 준비됨: ' + JSON.stringify(await g()));
+    expect((await take()) === '도토리 주머니' && (await dev(p, () => window.__dev.app.store.data.acorns.total)) === acorns0, '받아도 도토리 잔액은 그대로');
+    // 저녁 8시에 한 장 풀고 목표도 채운다: 차와 들꽃이 후보가 된다(오늘은 이미 하나 받았으므로 다음 날부터)
+    await dev(p, () => { const a = window.__dev.app; a.store.data.settings.dailyNew = 1; const h = a.store.clock().getHours(); window.__dev.shiftH += (20 - h + 24) % 24 || 24; delete a.scratch.care; return a.store.commit('settings').then(() => a.render()); });
+    await p.waitForTimeout(200);
+    const hour = await dev(p, () => window.__dev.app.store.clock().getHours());
+    await startReview(p);
+    for (let n = 0; n < 4 && !(await p.locator('#finish-snacks, .memento, h2').filter({ hasText: /완료|여기까지/ }).count()); n++) {
+      for (let k = 0; k < 3 && !(await p.locator('#q-known').count()); k++) { await p.locator('#q-hint').click(); await p.waitForTimeout(150); }
+      await p.locator('.btn.pri', { hasText: /다음 문제|마무리/ }).first().click();
+      await p.waitForTimeout(300);
+    }
+    const c1 = await g();
+    expect(hour === 20 && /"tea":"/.test(c1.c), '저녁에 풀면 차 후보: ' + hour + '시 ' + c1.c);
+    await dev(p, () => { const a = window.__dev.app; document.querySelectorAll('.overlay').forEach((o) => o.remove()); a.store.data.session = undefined; a.stack = [{ name: 'today' }]; return a.render(); });
+    await p.waitForTimeout(200);
+    const got = [];
+    for (let d = 0; d < 3; d++) {
+      const q = (await g()).q;
+      if (q) got.push(await take());
+      await dev(p, () => { window.__dev.shiftH += 14; const a = window.__dev.app; delete a.scratch.care; return a.render(); });
+      await p.waitForTimeout(200);
+    }
+    expect(got.includes('따뜻한 차'), '차가 준비됨(하루에 하나씩): ' + got.join(' → ') + ' ' + JSON.stringify(await g()));
+    const mem = (await g()).m.split(',').map((x) => x.replace(/-\d{4}-\d{2}-\d{2}$/, ''));
+    expect(mem.includes('pouch') && mem.includes('tea') && new Set(mem).size === mem.length, '추억에 종류별로 한 번씩: ' + mem.join());
     expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, '모델 요청·오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
