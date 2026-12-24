@@ -2139,6 +2139,38 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
+  await test('플로팅 잉수 진단: 설정에서 채팅 화면의 마지막 상태를 알려 주고, 접힘·오늘 그만 보기를 한 번에 되돌린다', async () => {
+    const p = await floatSetup('date=2026-06-10&chat=en&float=grant&auto=60000');
+    await turnOn(p);
+    await toChat(p);
+    await p.waitForTimeout(500);
+    expect((await fl(p)).shown, '채팅 화면에서 보임');
+    // 접고, 오늘 그만 보기까지 누른 상태를 만든다(사용자가 예전에 눌러 둔 경우)
+    await dev(p, async () => { const m = window.__dev.app.float; m.saved.collapsed = true; m.saved.hideDay = window.__dev.app.store.today(); m.persist(); });
+    await p.waitForTimeout(500);
+    expect(!(await fl(p)).shown, '오늘 그만 보기 중에는 숨음');
+    await dev(p, () => window.__dev.reopen());
+    await p.waitForSelector('nav.tabs');
+    await tap(p, '설정');
+    await p.locator('#float-diag').scrollIntoViewIfNeeded();
+    let d = await p.locator('#float-diag').innerText();
+    expect(d.includes('HIDDEN_TODAY') && d.includes('접혀 있어요') && d.includes('오늘 그만 보기'), '왜 안 보였는지 알려 줌: ' + d.replace(/\s+/g, ' '));
+    await p.locator('#float-reset').click();
+    await p.waitForTimeout(300);
+    d = await dev(p, () => ({ ...window.__dev.app.float.outside, status: window.__dev.app.float.status }));
+    expect(!d.collapsed && !d.hiddenToday && d.status === 'on', '되돌리기: 접힘·오늘 그만 보기 해제, 켜짐과 권한은 그대로 ' + JSON.stringify(d));
+    await toChat(p);
+    await p.waitForTimeout(600);
+    const f = await fl(p);
+    expect(f.shown && f.sprite && !f.tab, '채팅 화면에 다시 펴진 채로 보임: ' + JSON.stringify({ shown: f.shown, tab: f.tab }));
+    await dev(p, () => window.__dev.reopen());
+    await p.waitForSelector('nav.tabs');
+    await tap(p, '설정');
+    expect((await p.locator('#float-diag').innerText()).includes('보였어요 (OK)'), '마지막 상태: 보였어요');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
   await test('플로팅 잉수: 입력 중·생성 중·모달·구조 변경에서는 숨고, 접기·오늘 그만 보기·끄기가 동작한다', async () => {
     const p = await floatSetup('date=2026-06-10&chat=en&float=grant&auto=60000');
     await turnOn(p);

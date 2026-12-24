@@ -323,6 +323,19 @@ const FLOAT_STATUS: Record<string, string> = {
   error: '리수 화면에 잉수를 놓지 못했어요. 리수가 바뀌었을 수 있어요. 메뉴의 잉글리수 버튼은 그대로 쓸 수 있어요.',
 };
 
+/** 채팅 화면에서 잉수가 보였는지, 안 보였다면 왜인지 */
+const FLOAT_WHY: Record<string, string> = {
+  OK: '보였어요',
+  STOPPED: '아직 채팅 화면을 확인하지 못했어요. 잉글리수를 닫고 채팅방에 들어가 보세요',
+  HIDDEN_TODAY: '오늘 그만 보기 중이에요',
+  NO_INPUT: '채팅 입력창을 찾지 못했어요. 채팅방 밖이었거나, 리수가 업데이트돼 화면 구조가 바뀌었을 수 있어요',
+  TYPING: '글을 입력하는 중이라 숨었어요',
+  GENERATING: '답변이 만들어지는 중이라 숨었어요',
+  MODAL: '다른 창이 떠 있어서 숨었어요',
+  NO_ROOM: '입력창 위에 놓을 자리가 모자랐어요',
+  CHECK_FAILED: '리수 화면을 확인하지 못했어요. 리수가 업데이트돼 바뀌었을 수 있어요',
+};
+
 /** 플로팅 잉수 설정. 기본은 꺼짐이고, 안내를 읽고 '계속하기'를 눌렀을 때만 리수에 권한을 요청한다. */
 function floatCard(app: App): HTMLElement {
   const f = app.float;
@@ -371,6 +384,17 @@ function floatCard(app: App): HTMLElement {
           )
         : null,
     ),
+    // 켜져 있는데 안 보일 때: 채팅 화면에서의 마지막 판정을 알려 준다(잉글리수를 열어 둔 동안에는 늘 숨는다).
+    on
+      ? h(
+          'div',
+          { id: 'float-diag', style: 'margin-top:10px' },
+          h('div.tiny', { 'data-code': f.outside.code }, `채팅 화면에서의 마지막 상태: ${FLOAT_WHY[f.outside.code] || f.outside.code} (${f.outside.code})`),
+          f.outside.collapsed ? h('div.tiny', '지금 접혀 있어요. 화면 가장자리의 작은 손잡이를 누르면 펴져요.') : null,
+          f.outside.hiddenToday ? h('div.tiny', '‘오늘 그만 보기’를 눌러서 오늘은 숨어 있어요.') : null,
+          h('div.row', { style: 'margin-top:8px' }, btn('잉수 자리 되돌리기', async () => (await f.resetView(), app.toast('접기·오늘 그만 보기·자리를 되돌렸어요. 채팅 화면으로 가 보세요.'), rerender()), 'sm', { id: 'float-reset' })),
+        )
+      : null,
     on
       ? [
           h(

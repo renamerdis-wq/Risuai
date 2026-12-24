@@ -96,6 +96,8 @@ interface Press {
 export class Floating {
   /** 마지막 판정 결과(설정 화면의 진단용). 화면 내용은 담지 않는다. */
   code: FloatCode = 'STOPPED';
+  /** 잉글리수 화면이 닫혀 있을 때의 마지막 판정(설정 화면에서 '왜 안 보였는지'를 알려 주는 데 쓴다) */
+  lastOutside: FloatCode = 'STOPPED';
   private els: { root?: FloatEl; sprite?: FloatEl; bubble?: FloatEl; menu?: FloatEl; tab?: FloatEl; style?: FloatEl } = {};
   private listeners: [string, string][] = [];
   private dragListeners: [string, string][] = [];
@@ -203,6 +205,7 @@ export class Floating {
     try {
       const code = await this.check();
       this.code = code;
+      if (code !== 'APP_OPEN') this.lastOutside = code;
       if (code !== 'OK') return void (await this.hide());
       await this.place();
       await this.dress();
@@ -210,6 +213,7 @@ export class Floating {
       this.maybeAuto();
     } catch {
       this.code = 'CHECK_FAILED';
+      this.lastOutside = 'CHECK_FAILED';
       await this.hide().catch(() => undefined);
     } finally {
       this.busy = false;

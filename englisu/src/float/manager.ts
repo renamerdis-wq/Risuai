@@ -57,6 +57,18 @@ export class FloatManager {
   get code(): string {
     return this.floating?.code || 'STOPPED';
   }
+  /** 잉글리수 화면을 닫고 있던 동안의 마지막 판정과, 저장된 보기 설정(진단용. 화면 내용은 들어 있지 않다) */
+  get outside(): { code: string; collapsed: boolean; hiddenToday: boolean } {
+    return { code: this.floating?.lastOutside || 'STOPPED', collapsed: !!this.saved.collapsed, hiddenToday: !!this.saved.hideDay && this.saved.hideDay === this.app.store.today() };
+  }
+  /** 접기·오늘 그만 보기·자리를 처음 상태로 되돌린다(켜고 끄기와 권한은 그대로). */
+  async resetView(): Promise<void> {
+    this.saved.collapsed = false;
+    this.saved.hideDay = undefined;
+    this.saved.rx = 1;
+    this.saved.ry = 1;
+    this.persist();
+  }
   get debugCounts() {
     return this.floating?.counts || { listeners: 0, timers: 0, elements: 0 };
   }
