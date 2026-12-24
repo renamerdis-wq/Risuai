@@ -15,14 +15,20 @@ h2{margin:4px 0 12px;font-size:19px}input,button{font:inherit;color:inherit;bord
 input{min-width:0;flex:1;padding:9px}button{display:block;width:100%;cursor:pointer;font-weight:650;margin-top:9px}
 button:hover{background-color:#fff3da}button.primary{background:#7349b5;color:white;border-color:transparent}
 img{width:94px;display:block;margin:auto}p{word-break:keep-all;margin:10px 0 16px}footer{text-align:center;margin-top:15px}footer button{color:#715b4e;background:none;border:none}blockquote{background:#fcf2e4;padding:13px;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}
+#su.offering{background-image:url(../assets/reply/surprise.webp)}
+#hit{position:absolute;width:26%;height:32%;left:35%;bottom:18%;background:transparent;border:none;margin:0}
+button:disabled{opacity:.65;cursor:default}
 </style>
 <main><header><h1>잉수의 첫 답장</h1><small id="stage"></small></header>
-<div id="room"><div id="su" role="img" aria-label="잉수"></div><button id="gift" hidden aria-label="방석에 놓인 선물 열기" onclick="openGift()"></button><div id="say" aria-live="polite"></div></div>
+<div id="room"><div id="su" role="img" aria-label="잉수"></div><button id="gift" hidden aria-label="방석에 놓인 선물 열기" onclick="openGift()"></button><button id="hit" aria-label="잉수가 내민 선물 받기" hidden onclick="if(ready)openGift()"></button><div id="say" aria-live="polite"></div></div>
 <article id="panel"></article><footer>체험판 · 새로 열면 기록이 초기화돼요<button onclick="start()">처음부터</button></footer></main>
 <script>
 const $=id=>document.getElementById(id), lines=['오늘도 같이 있어 줘서 고마워.','잉수야, 네가 웃으면 나도 웃게 돼.','내일도 여기서 만나자!']
 let letter,reply,stage
 function scene(n,speech,html){
+ clearTimeout(revealTimer);ready=false;$('hit').hidden=true
+ surprise.onload=surprise.onerror=null
+ $('su').style.removeProperty('background-position-x')
  stage=n
  $('stage').textContent=['손편지','답장 쓰는 중','다음 방문','첫 선물','우리의 추억'][n]
  $('say').textContent=speech
@@ -39,8 +45,35 @@ function send(i){
  const name=$('nick').value.trim()
  letter=lines[i]
  reply=(name?name+', ':'')+'산책하다가 네 생각이 났어. 하트가 한쪽으로 조금 기울었지? 내 편지에 그린 거랑 똑같아!'
- scene(1,'잠깐만… 하트가 자꾸 삐뚤어져!','<small>내가 건넨 편지</small><blockquote></blockquote><p>잉수가 작은 연필을 꺼냈어요.</p><button class="primary" onclick="visit()">다음 방문 체험</button>')
+ scene(1,'잠깐만… 하트가 자꾸 삐뚤어져!','<small>내가 건넨 편지</small><blockquote></blockquote><p>잉수가 작은 연필을 꺼냈어요.</p><button class="primary" onclick="reveal()">다음 방문 · 잉수에게 직접 받기</button><button onclick="visit()">방석 위에서 발견하기</button>')
  document.querySelector('blockquote').textContent=letter
+}
+let revealTimer,ready=false
+const surprise=new Image()
+surprise.src='../assets/reply/surprise.webp'
+function reveal(){
+ if(stage!==1&&stage!==2)return
+ scene(2,'나… 아무것도 안 숨겼는데?','<h2>등 뒤에 뭐가 있지?</h2><p>잉수의 왼쪽을 잘 봐요.</p><button class="primary" id="unwrap" disabled>잠깐만요…</button>')
+ $('gift').hidden=true
+ $('su').hidden=false
+ $('su').className='offering'
+ $('su').ariaLabel='등 뒤에서 선물을 꺼내는 잉수'
+ const delay=[750,480,370,230,190,210,240,520]
+ function pose(i){
+  $('su').style.backgroundPositionX=(i*12.5)+'%'
+  if(i===3)$('say').textContent='어… 리본 보였어?'
+  if(i===6)$('say').textContent='짜안!'
+  if(i===8){
+   ready=true
+   $('say').textContent='이거, 너 주려고!'
+   $('su').ariaLabel='두 앞발로 선물을 내미는 잉수'
+   $('hit').hidden=false
+   $('panel').innerHTML='<h2>두 앞발에 쏙 들어온 선물</h2><p>잉수가 내민 상자를 눌러 보세요.</p><button class="primary" onclick="openGift()">선물 받기</button><button onclick="reveal()">한 번 더 보기</button>'
+  }else revealTimer=setTimeout(()=>pose(i+1),delay[i])
+ }
+ const go=()=>pose(matchMedia('(prefers-reduced-motion: reduce)').matches?8:0)
+ if(surprise.complete&&surprise.naturalWidth)go()
+ else {surprise.onload=go;surprise.onerror=visit;if(surprise.complete)visit()}
 }
 function visit(){
  scene(2,'방석 위에 살짝 두고 갔어요','<h2>빨간 리본이 묶여 있어요</h2><p>방석 위 선물을 눌러 보세요.</p><button class="primary" onclick="openGift()">리본 풀기</button>')
@@ -57,4 +90,5 @@ function remember(){
  document.querySelector('blockquote').textContent=reply
 }
 start()
+if(location.hash==='#surprise'){send(0);reveal()}
 </script></html>
