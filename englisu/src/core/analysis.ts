@@ -314,3 +314,38 @@ export class SingleFlight {
     }
   }
 }
+
+/* ───────── 한 문장 번역(문제 화면의 "번역하기(AI)") ───────── */
+
+/**
+ * 영어 한 문장을 한국어로 옮겨 달라는 요청. 그 문장 하나만 보낸다(캐릭터·방 이름, 앞뒤 문장, 학습 기록은 넣지 않는다).
+ * 답은 한국어 번역 한 줄만 받는다.
+ */
+export function buildTranslateRequest(en: string): ChatMessage[] {
+  return [
+    { role: 'system', content: 'You translate one English sentence quoted from fiction into natural Korean for a Korean learner. Reply with the Korean translation only, on a single line. No quotes, no notes, no romanization, no English.' },
+    { role: 'user', content: JSON.stringify({ en }) },
+  ];
+}
+
+/**
+ * 번역 응답을 검사한다. 한국어 한 줄이 아니면 버린다(오류를 던진다).
+ * 따옴표·코드 울타리·"번역:" 같은 머리말은 떼어 낸다. 지나치게 길거나 영어가 대부분이면 번역으로 보지 않는다.
+ */
+export function validateTranslation(raw: string, en: string): string {
+  let t = String(raw || '').trim();
+  t = t.replace(/^```[a-z]*\s*/i, '').replace(/\s*```$/, '').trim();
+  // {"ko":"…"} 처럼 돌려준 경우
+  const m = /^\{\s*"(?:ko|translation|korean)"\s*:\s*"((?:[^"\\]|\\.)*)"\s*\}$/.exec(t);
+  if (m) t = m[1].replace(/\\"/g, '"').replace(/\\n/g, ' ');
+  t = t.replace(/^(?:번역|한국어|Korean|Translation)\s*[:：]\s*/i, '').trim();
+  t = t.replace(/^["'“”‘’「『]+|["'“”‘’」』]+$/g, '').trim();
+  t = t.replace(/\s*\n+\s*/g, ' ');
+  const hangul = (t.match(/[가-힣]/g) || []).length;
+  const latin = (t.match(/[A-Za-z]/g) || []).length;
+  if (!t || hangul < 2) throw new Error('not korean');
+  if (latin > hangul) throw new Error('mostly english');
+  if (t.length > Math.max(160, en.length * 3)) throw new Error('too long');
+  return t;
+}
+

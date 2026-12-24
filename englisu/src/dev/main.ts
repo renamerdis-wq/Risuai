@@ -100,6 +100,8 @@ const host: Host = {
       // 가짜 키와 가상 대사가 든 오류: 어디에도 남지 않아야 한다
       if (dev.ai === 'key') throw new Error('401 Authorization: Bearer sk-test-FAKE-0000 while sending "The lighthouse keeper whispered."');
       if (dev.ai === 'bad') return 'Sure! Here are some ideas: 1) let out a sigh';
+      // 한 문장 번역 요청(시험용 답): ai=trbad 이면 번역이 아닌 답을 돌려준다
+      if (/translate one English sentence/.test(messages[0].content)) return dev.ai === 'trbad' ? 'Sure, here is the translation you asked for.' : '"가게가 문을 닫은 날, 미나는 잠시 간판을 바라보았다."';
       return cannedRecommend(messages[messages.length - 1].content);
     },
   },

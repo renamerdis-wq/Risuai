@@ -1968,13 +1968,10 @@ async function chooseDevice(page) {
     const expr = await dev(p, () => { const e = document.querySelector('.q-line .expr'); return { text: e.textContent.trim(), input: !!e.querySelector('input.blank'), bg: getComputedStyle(e).backgroundColor, inputBg: getComputedStyle(e.querySelector('input.blank')).backgroundColor }; });
     expect(expr.text === 'in one' && expr.input && expr.bg !== 'rgba(0, 0, 0, 0)' && expr.bg !== expr.inputBg, '표현 범위와 입력 범위를 구분: ' + JSON.stringify(expr));
     await shot(p, '66-expr-highlight');
-    // 번역: 카드 안, 문장 아래, 처음부터 펼쳐져 있고 접을 수 있다
-    const tg = await dev(p, () => { const t = document.querySelector('#q-ko-toggle'); return { inCard: !!t.closest('.card'), below: t.getBoundingClientRect().top > document.querySelector('.q-line').getBoundingClientRect().bottom - 1, text: t.textContent, open: !!document.querySelector('#q-ko') }; });
-    expect(tg.inCard && tg.below && tg.text === '전체 번역 접기 ▴' && tg.open, '번역은 처음부터 보임: ' + JSON.stringify(tg));
+    // 번역: 카드 안, 문장 아래에 늘 보인다(접는 버튼 없음). 대응하는 한국어 표현을 칠한다
+    const tg = await dev(p, () => { const t = document.querySelector('#q-ko'); return { inCard: !!t.closest('.card'), below: t.getBoundingClientRect().top > document.querySelector('.q-line').getBoundingClientRect().bottom - 1, toggle: !!document.querySelector('#q-ko-toggle') }; });
+    expect(tg.inCard && tg.below && !tg.toggle, '번역은 늘 보이고 접는 버튼이 없음: ' + JSON.stringify(tg));
     expect((await p.locator('#q-ko mark').innerText()) === '한 번에', '대응하는 한국어 표현 강조');
-    await p.locator('#q-ko-toggle').click();
-    expect((await p.locator('#q-ko').count()) === 0 && (await p.locator('#q-ko-toggle').innerText()) === '전체 번역 보기 ▾', '접을 수 있음');
-    await p.locator('#q-ko-toggle').click();
     await p.locator('input.blank').fill('go');
     await p.keyboard.press('Enter');
     await text(p, '한 번에 맞혔어요!').waitFor();
@@ -2474,6 +2471,58 @@ async function chooseDevice(page) {
     const d = await dev(p, () => { const x = window.__dev.app.store.data; return { logs: x.reviews.length, cards: new Set(x.reviews.map((r) => r.cardId)).size, first: x.reviews.map((r) => r.first + (r.hint ? '+h' : '')).join() }; });
     expect(d.logs === 3 && d.cards === 3 && d.first === 'wrong,correct,correct+h', '기록은 카드마다 한 번이고 첫 응답을 그대로 남김: ' + JSON.stringify(d));
     expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, 'AI 요청 0회, 오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('번역하기(AI): 누르기 전에는 보내지 않고, 보낼 내용을 보여 준 뒤 동의해야 그 문장 하나만 보낸다. 받은 번역은 저장되고 다시 묻지 않는다', async () => {
+    const p = await open('date=2026-06-10&chat=para&lex=on&ai=ok');
+    await skipOnboarding(p);
+    await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); const s = app.store.data.settings; s.savedNoticeShown = true; s.provider = 'risu'; await app.store.commit('core', 'settings'); return app.render(); });
+    await p.locator('.actionbar .btn.pri').click();
+    await p.waitForSelector('#lex-head, #saver-head, .lexpick');
+    await p.locator('.actionbar .btn.pri').click();
+    await p.waitForSelector('.q-line');
+    const reqs = () => dev(p, () => window.__dev.requests.length);
+    const n0 = await reqs();
+    expect((await p.locator('#q-noko').innerText()) === '저장된 문장 번역이 없어요.' && (await p.locator('#q-translate').innerText()) === '번역하기(AI)', '번역이 없으면 알리고 버튼을 보여 줌');
+    // 누르면 동의 화면: 아직 보내지 않는다. 취소하면 아무것도 보내지 않고 계속 풀 수 있다
+    await p.locator('#q-translate').click();
+    await p.waitForSelector('#tr-consent');
+    const pre = await p.locator('#tr-preview').innerText();
+    expect((await reqs()) === n0 && pre.includes('Mina stared at the sign for a moment.') && !pre.includes('The shop was closed') && !/가게가|미나/.test(pre), '보낼 내용은 그 문장 하나뿐(앞 문장·번역·이름 설정 없음), 아직 보내지 않음: ' + pre.replace(/\n/g, ' ').slice(-120));
+    await p.locator('#tr-cancel').click();
+    expect((await reqs()) === n0 && (await p.locator('input.blank').count()) === 1 && (await p.locator('#q-translate').count()) === 1, '취소: 보내지 않고 문제는 그대로');
+    // 동의하면 한 번만 보낸다. 받은 번역이 문장에 저장되고 화면에 보인다
+    await p.locator('#q-translate').click();
+    await p.locator('#tr-send').click();
+    await p.waitForSelector('#q-ko');
+    const after = await dev(p, () => { const d = window.__dev.app.store.data; const s = d.sentences[0]; const last = window.__dev.requests[window.__dev.requests.length - 1]; return { n: window.__dev.requests.length, ko: s.ko, src: s.koSource, link: s.link, shown: document.querySelector('#q-ko').innerText, sent: JSON.parse(last[last.length - 1].content), logs: d.reviews.length }; });
+    expect(after.n === n0 + 1 && after.ko === '가게가 문을 닫은 날, 미나는 잠시 간판을 바라보았다.' && after.src === 'ai' && after.link === 'confirmed' && after.shown.includes('AI 해석'), '한 번 보내고, 받은 번역을 저장해 AI 해석으로 표시: ' + JSON.stringify({ n: after.n - n0, ko: after.ko, src: after.src }));
+    expect(JSON.stringify(after.sent) === JSON.stringify({ en: 'Mina stared at the sign for a moment.' }) && after.logs === 0, '보낸 것은 그 문장 하나, 채점 기록은 생기지 않음');
+    expect((await p.locator('#q-translate').count()) === 0 && (await p.locator('#q-noko').count()) === 0, '번역이 생기면 버튼은 사라짐(다시 묻지 않음)');
+    const usage = await dev(p, () => window.__dev.app.store.usage.entries.filter((e) => e.feature === 'translate').map((e) => e.status).join());
+    expect(usage === 'cancelled_before,ok', '사용량에 문장 번역으로 기록(취소 한 건, 성공 한 건): ' + usage);
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('번역하기(AI): 번역이 아닌 답은 쓰지 않고, 기기 전용(모델 없음)에서는 버튼이 없다', async () => {
+    const p = await open('date=2026-06-10&chat=para&lex=on&ai=trbad');
+    await skipOnboarding(p);
+    await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); const s = app.store.data.settings; s.savedNoticeShown = true; await app.store.commit('core', 'settings'); return app.render(); });
+    await p.locator('.actionbar .btn.pri').click();
+    await p.waitForSelector('#lex-head');
+    await p.locator('.actionbar .btn.pri').click();
+    await p.waitForSelector('.q-line');
+    expect((await p.locator('#q-translate').count()) === 0 && (await p.locator('#q-para-toggle').count()) === 1, '분석 방식이 꺼져 있으면 AI 버튼이 없고 문단 번역만 있음');
+    await dev(p, async () => { const a = window.__dev.app; a.store.data.settings.provider = 'risu'; await a.store.commit('settings'); return a.render(); });
+    await p.locator('#q-translate').click();
+    await p.locator('#tr-send').click();
+    await p.waitForSelector('#tr-consent, #tr-wait', { state: 'detached' });
+    await p.waitForTimeout(300);
+    const s = await dev(p, () => { const x = window.__dev.app.store.data.sentences[0]; return { ko: x.ko || null, btn: !!document.querySelector('#q-translate'), input: !!document.querySelector('input.blank') }; });
+    expect(s.ko === null && s.btn && s.input, '번역으로 보이지 않는 답은 저장하지 않고 문제는 그대로: ' + JSON.stringify(s));
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
 

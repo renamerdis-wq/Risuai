@@ -1,4 +1,4 @@
-import { buildRequest, cacheKey, detectNames, maskNames, unmaskText, validateResponse, type AnalysisKind, type ExpressionCandidate, type RequestSentence } from '../core/analysis';
+import { buildRequest, buildTranslateRequest, cacheKey, detectNames, maskNames, unmaskText, validateResponse, validateTranslation, type AnalysisKind, type ExpressionCandidate, type RequestSentence } from '../core/analysis';
 import { begin, charsOf, checkBudget, classifyError, diagnosticText, ERROR_GUIDE, estimate, finish, fmtMoney, recordLocal, wasSent, type DebugRecord, type ErrorCode, type Estimate, type ModelMode } from '../core/usage';
 import { CONFIG } from '../core/config';
 import { newId } from '../core/dates';
@@ -443,6 +443,99 @@ function toCacheShape(kind: AnalysisKind, cands: ExpressionCandidate[]): unknown
 }
 
 /** 요청용 임시 번호. 문장 내용과 무관한 값이어야 한다. */
+/**
+ * 번역하기(AI): 문제 화면에서 번역이 없는 문장 하나를 보내 한국어 번역을 받는다.
+ * - 누르기 전에는 아무것도 보내지 않는다. 보낼 내용을 그대로 보여 주고 동의를 받은 뒤에만 보낸다.
+ * - 그 문장 하나만 보낸다(이름을 고른 것이 있으면 가린다). 받은 번역은 그 문장에 저장해 다시 묻지 않는다.
+ * - 거절하거나 실패해도 계속 풀 수 있다. 채점·복습 일정은 바꾸지 않는다.
+ */
+export function translateConsent(app: App, sentence: Sentence, onDone: () => void): void {
+  const data = app.store.data;
+  const usage = app.store.usage;
+  const ready = analysisReady(app);
+  if (!ready.ok) {
+    app.sheet((close) => [h('h3', 'AI 번역을 쓸 수 없어요'), h('p.muted', ready.reason!), btn('닫기', close, 'block')]);
+    return;
+  }
+  const mode = modeOf(app);
+  const main = mode === 'main';
+  const names = data.settings.maskNames || [];
+  const masked = names.length ? maskNames([{ n: 's1', en: sentence.en }], names) : { sentences: [{ n: 's1', en: sentence.en }], restore: {} as Record<string, string> };
+  const messages = buildTranslateRequest(masked.sentences[0].en);
+  const est = estimate(usage, 'translate', mode, messages, 1);
+  const check = checkBudget(usage, mode, est, app.store.today());
+  const b = { id: newId('r', app.store.clock), at: app.store.now(), date: app.store.today(), feature: 'translate' as const, mode };
+  let sent = false;
+  app.sheet(
+    (close) => {
+      const body = h(
+        'div',
+        { id: 'tr-consent' },
+        h('h3', '이 문장을 번역해 달라고 보낼까요?'),
+        h('p.muted', `이 문장 하나만 리수의 ${main ? '메인' : '보조'} 모델(${modelLabel(app)})로 보내요. 받은 번역은 이 문장에 저장해서 다음에는 묻지 않아요.`),
+        h('div.card.flat', h('div.tiny', '보내는 내용'), h('div.pre', { id: 'tr-preview' }, messages.map((m) => `[${m.role}]\n${m.content}`).join('\n\n'))),
+        h('div.card.flat', h('p.muted', { id: 'tr-estimate', style: 'margin:0' }, estimateLine(modelLabel(app), est)), ...check.remaining.map((r) => h('div.tiny', '예산 · ' + r)), ...check.warnings.map((w) => h('div.banner.warn', w)), check.block ? h('div.banner.bad', check.block) : null),
+        h('p.tiny', '문장에 민감한 내용이 있으면 취소해 주세요. 취소해도 문제는 계속 풀 수 있어요.'),
+        h(
+          'div.row',
+          btn('취소', () => {
+            if (!sent) recordLocal(usage, { ...b, sentences: 1 }, 'cancelled_before');
+            void app.store.commitUsage();
+            close();
+          }, 'grow', { id: 'tr-cancel' }),
+          btn('보내서 번역하기', () => void go(), 'pri grow', { id: 'tr-send', disabled: check.block ? true : undefined }),
+        ),
+      );
+      const go = async () => {
+        if (sent) return;
+        sent = true;
+        const started = Date.now();
+        const inChars = charsOf(messages);
+        body.replaceWith(h('div.center', { id: 'tr-wait' }, mascot('thinking', 88), h('p.muted', '번역을 받고 있어요…')));
+        const result = await app.flight
+          .run(async () => {
+            app.analysisRequests++;
+            app.scratch.lastRequest = messages;
+            begin(usage, { ...b, sentences: 1, inChars });
+            void app.store.commitUsage();
+            return Promise.race([app.host.provider!.send(messages, { main }), new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), TIMEOUT_MS))]);
+          })
+          .catch((e: Error) => ({ error: e.message || '' }));
+        close();
+        if (result === undefined) return;
+        const ms = Date.now() - started;
+        if (typeof result !== 'string') {
+          const timedOut = result.error === 'timeout';
+          const code = timedOut ? 'TIMEOUT' : classifyError('call', result.error);
+          finish(usage, b.id, { status: timedOut ? 'timeout' : 'fail', ms, code });
+          logDebug(app, { requestId: b.id, feature: 'translate', stage: timedOut ? 'response' : 'call', code, ms, sentences: 1, inChars });
+          void app.store.commitUsage();
+          return app.toast(ERROR_GUIDE[code].messageKo + ' 번역 없이 계속 풀 수 있어요.', 4200);
+        }
+        let ko: string;
+        try {
+          ko = validateTranslation(unmaskText(result, masked.restore), sentence.en);
+        } catch {
+          finish(usage, b.id, { status: 'fail', ms, code: 'INVALID_RESULT', outChars: result.length });
+          logDebug(app, { requestId: b.id, feature: 'translate', stage: 'validate', code: 'INVALID_RESULT', ms, sentences: 1, inChars, outChars: result.length });
+          void app.store.commitUsage();
+          return app.toast('받은 답이 번역으로 보이지 않아 쓰지 않았어요. 번역 없이 계속 풀 수 있어요.', 4200);
+        }
+        finish(usage, b.id, { status: 'ok', ms, outChars: result.length });
+        void app.store.commitUsage();
+        // 번역은 그 문장에 저장한다(다음에는 묻지 않는다). 채점·복습 일정은 건드리지 않는다.
+        sentence.ko = ko;
+        sentence.koSource = 'ai';
+        sentence.link = 'confirmed';
+        await app.save('core');
+        onDone();
+      };
+      return body;
+    },
+    { dismissable: false },
+  );
+}
+
 export function requestNumber(i: number): string {
   return `s${i + 1}`;
 }

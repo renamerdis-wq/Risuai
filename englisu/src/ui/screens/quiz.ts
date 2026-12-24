@@ -15,6 +15,7 @@ import { deleteCard } from '../../core/store';
 import type { Card, FirstResult, Sentence } from '../../core/types';
 import { normalizeAnswer, tokenize } from '../../core/text';
 import type { App } from '../app';
+import { analysisReady, translateConsent } from '../flows';
 import { btn, chip, h, icon } from '../dom';
 import { acornIcon, mascot, type Mood } from '../mascot';
 
@@ -47,8 +48,6 @@ interface QState {
   /** try: 틀렸지만 다시 해 볼 수 있다(살구색). bad 는 저장 실패 같은 실제 오류에만 쓴다 */
   message?: { kind: 'ok' | 'bad' | 'info' | 'try'; text: string };
   full: boolean;
-  /** 전체 번역을 펼쳤는지. 정하지 않았으면 접힘 */
-  showKo?: boolean;
   /** 문단 전체 해석을 펼쳤는지(기본 접힘) */
   showPara?: boolean;
   mood: Mood;
@@ -343,8 +342,6 @@ export function quiz(app: App): HTMLElement {
   const ee = Math.min(ve, Math.max(card.end, q.range.end));
   const exprSpan = h('span.expr' + (st.finished ? '.done' : ''), { 'data-expr': card.answer }, en.slice(es, q.range.start), blank, en.slice(q.range.end, ee));
   // 번역은 영문 카드 아래에서 펼친다. 기본은 접힘이고, 펼쳐도 힌트나 오답으로 치지 않는다.
-  // 번역은 처음부터 펼쳐 둔다(접을 수는 있다). 접은 상태는 이 학습 동안 유지한다.
-  const koOpen: boolean = st.showKo ?? true;
   const koMark = hasKo ? locateMeaning(sentence.ko!, card.meaningKo) : undefined;
   const sentenceBox = h(
     'div.card',
@@ -365,29 +362,14 @@ export function quiz(app: App): HTMLElement {
       : null,
     hasKo
       ? [
+          // 번역은 늘 보인다(접는 버튼은 없앴다). 대응하는 한국어 표현을 찾았을 때만 칠한다(못 찾으면 짐작해서 칠하지 않는다).
           h(
-            'button.ko-toggle',
-            {
-              type: 'button',
-              id: 'q-ko-toggle',
-              'aria-expanded': String(koOpen),
-              onclick: () => {
-                st.showKo = !koOpen;
-                rerender();
-              },
-            },
-            koOpen ? '전체 번역 접기 ▴' : '전체 번역 보기 ▾',
+            'div.ko.q-context',
+            { id: 'q-ko' },
+            koMark ? [sentence.ko!.slice(0, koMark[0]), h('mark', sentence.ko!.slice(koMark[0], koMark[1])), sentence.ko!.slice(koMark[1])] : sentence.ko!,
+            ' ',
+            h('span.tiny', `· ${KO_LABEL[sentence.koSource || 'existing']}`),
           ),
-          koOpen
-            ? h(
-                'div.ko.q-context',
-                { id: 'q-ko' },
-                // 대응하는 한국어 표현을 찾았을 때만 강조한다(못 찾으면 짐작해서 칠하지 않는다).
-                koMark ? [sentence.ko!.slice(0, koMark[0]), h('mark', sentence.ko!.slice(koMark[0], koMark[1])), sentence.ko!.slice(koMark[1])] : sentence.ko!,
-                ' ',
-                h('span.tiny', `· ${KO_LABEL[sentence.koSource || 'existing']}`),
-              )
-            : null,
         ]
       : [
           // 정확한 문장 번역이 없을 때: 없다고 알리고, 문단 전체 해석이 있으면 접어 둔 채로 준다(이 문장만의 번역이 아니라는 것을 밝힌다).
@@ -398,6 +380,8 @@ export function quiz(app: App): HTMLElement {
                 st.showPara ? h('div.ko.q-context', { id: 'q-para' }, sentence.koPara, h('div.tiny', { style: 'margin-top:4px' }, '이 문장만의 번역이 아니라, 이 문장이 든 문단 전체의 번역이에요.')) : null,
               ]
             : null,
+          // 번역하기(AI): AI 를 쓸 수 있을 때만 보인다. 누르면 보낼 내용을 보여 주고 동의를 받는다(누르기 전에는 아무것도 보내지 않는다).
+          analysisReady(app).ok ? h('button.ko-toggle', { type: 'button', id: 'q-translate', onclick: () => translateConsent(app, sentence, rerender) }, '번역하기(AI)') : null,
         ],
   );
 
