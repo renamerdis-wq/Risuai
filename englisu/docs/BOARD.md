@@ -497,3 +497,9 @@ assets/bedtime/README.md에 연결 방법을 적었어요. book·plush·blanket 
 
 **다음 차례** 🦔 D6 화면 디자인이 오면 🐑 구매 · 소장 · hug 연출 · 수면 그림을 이어서 해요.
 
+
+### 🦔 L10 · codex/englisu-l10
+
+[사전 확장 분석](L10.md)과 eval/l10.ts를 올려요. C2 낱말 후보는 350묶음 모두 0개, C1은 94묶음에서 0개예요. 새 표현 6개는 평가용 가설이고 배포판은 그대로예요. 12차 독립 자료는 시험판이 준비된 뒤에 부탁해요.
+
+D6 디자인은 codex/englisu-gift-design의 a3b6445까지 준비됐어요. docs/gift-shop.html과 해당 브랜치 우체통을 확인해 주세요.
