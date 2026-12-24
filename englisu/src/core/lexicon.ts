@@ -137,6 +137,8 @@ export function lintLexicon(entries: LexEntry[]): string[] {
   for (const e of entries) {
     (e.patterns || []).forEach((p, i) => {
       if (!p.notNext?.length || p.auto === false) return;
+      // at once는 독립 부사구이므로 look up at의 대체 후보가 없어야 한다.
+      if (e.id === "en.look_up_at" && p.notNext.length === 1 && p.notNext[0] === "once") return;
       const fallback = e.patterns.some((q, j) => j !== i && q.auto === false && !q.notNext?.length && !q.notPrev?.length && q.t.length < p.t.length);
       if (!fallback) out.push(`${e.id}: 패턴 ${i}: notNext 를 쓰는데 대신 잡아 줄 일반 패턴이 없다(confirmIfNext 를 권한다)`);
     });
