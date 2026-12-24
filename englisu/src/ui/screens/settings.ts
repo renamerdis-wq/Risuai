@@ -27,6 +27,7 @@ function careLine(app: App): string {
 export async function settings(app: App): Promise<HTMLElement> {
   const data = app.store.data;
   const s = data.settings;
+  const mode: 'local' | 'saver' | 'deep' = s.provider === 'off' ? 'local' : s.aiMode === 'saver' ? 'saver' : 'deep';
   const rerender = () => void app.render();
   const info = await app.host.describe();
   const week = firstWeekReport(data.sentences, data.reviews, app.store.today());
@@ -182,17 +183,34 @@ export async function settings(app: App): Promise<HTMLElement> {
       h('div.sec', '분석 방식'),
       h(
         'div.card',
+        // 분석 방식 세 가지(v0.7.1). 내부 값(provider, modelMode)은 그대로 두고 aiMode 만 더했다.
         h(
           'div.seg',
-          h('button' + (s.provider === 'off' ? '.on' : ''), { type: 'button', onclick: () => set(() => (s.provider = 'off')) }, '쓰지 않음'),
-          h('button' + (s.provider === 'risu' && s.modelMode === 'sub' ? '.on' : ''), { type: 'button', disabled: !app.host.provider, onclick: () => set(() => ((s.provider = 'risu'), (s.modelMode = 'sub'))) }, '리수 보조 모델'),
-          h('button' + (s.provider === 'risu' && s.modelMode === 'main' ? '.on' : ''), { type: 'button', disabled: !app.host.provider, onclick: () => set(() => ((s.provider = 'risu'), (s.modelMode = 'main'))) }, '리수 메인 모델'),
+          { id: 'ai-mode' },
+          h('button' + (mode === 'local' ? '.on' : ''), { type: 'button', 'data-mode': 'local', onclick: () => set(() => (s.provider = 'off')) }, '기기에서만'),
+          h('button' + (mode === 'saver' ? '.on' : ''), { type: 'button', 'data-mode': 'saver', disabled: !app.host.provider, onclick: () => set(() => ((s.provider = 'risu'), (s.aiMode = 'saver'), (s.saverAsked = true))) }, '필요한 문장만 AI'),
+          h('button' + (mode === 'deep' ? '.on' : ''), { type: 'button', 'data-mode': 'deep', disabled: !app.host.provider, onclick: () => set(() => ((s.provider = 'risu'), (s.aiMode = 'deep'), (s.saverAsked = true))) }, 'AI 심화'),
         ),
-        s.provider === 'risu'
-          ? [
+        h(
+          'p.muted',
+          { id: 'ai-mode-note', style: 'margin:10px 0 0' },
+          mode === 'local'
+            ? '기기 사전으로만 찾아요. 학습용 AI 요청은 모두 막혀요. 한영 보기, 직접 담기, 뜻 확인, 복습은 그대로 쓸 수 있어요.'
+            : mode === 'saver'
+              ? '기기에서 먼저 찾고, 못 찾은 문장 가운데 직접 고른 것만 보내요. 미리 골라 두지 않아요. 보내기 전에 항상 내용을 확인해요.'
+              : '고른 장면의 문장을 AI에게 보내 표현과 해설을 받아요. 보내기 전에 항상 내용을 확인해요. 켜 둔 것만으로는 아무것도 보내지 않아요.',
+        ),
+        mode === 'local'
+          ? null
+          : [
+              h(
+                'div.seg',
+                { id: 'ai-model', style: 'margin-top:10px' },
+                h('button' + (s.modelMode === 'sub' ? '.on' : ''), { type: 'button', onclick: () => set(() => (s.modelMode = 'sub')) }, '리수 보조 모델'),
+                h('button' + (s.modelMode === 'main' ? '.on' : ''), { type: 'button', onclick: () => set(() => (s.modelMode = 'main')) }, '리수 메인 모델'),
+              ),
               h('p.muted', { style: 'margin:10px 0 0' }, `리수 설정 → 채팅 봇 → 모델에서 고른 ${s.modelMode === 'main' ? '‘모델’' : '‘보조 모델’'}을 그대로 써요. 따로 연결할 것은 없어요. 표현 고르기는 가벼운 작업이라 보조 모델을 권해요.`),
-            ]
-          : h('p.muted', { style: 'margin:10px 0 0' }, '꺼 두어도 한영 보기, 직접 담기, 수동 빈칸, 복습은 모두 쓸 수 있어요. 켜면 ‘오늘의 표현 찾기’에서 최근 답변의 표현을 최대 3개 골라 줘요.'),
+            ],
         h(
           'details.fold',
           h('summary', '무엇을 보내나요?'),
@@ -204,7 +222,7 @@ export async function settings(app: App): Promise<HTMLElement> {
           'button.row',
           { type: 'button', id: 'ai-lean', class: s.aiLean ? 'on' : '', style: 'padding:10px 0 0;width:100%;text-align:left', onclick: () => set(() => (s.aiLean = !s.aiLean)) },
           h('span.check', { html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' }),
-          h('span', '절약 모드 · 예상 오답 설명과 예문을 요청하지 않아요'),
+          h('span', '해설·추가 예문 생략 · 예상 오답 설명과 예문을 요청하지 않아요'),
         ),
         h('div.tiny', '문제 풀이, 힌트, 틀린 곳 고치기는 AI 없이 기기에서 해요. 분석을 한 번 받은 뒤에는 추가 요청이 없어요.'),
         h('label.lab', '항상 가릴 이름 (쉼표로 구분)'),

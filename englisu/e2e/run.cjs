@@ -926,6 +926,63 @@ async function chooseDevice(page) {
   });
 
 
+  /* ===================== 1.8.0 분석 방식 3단계 · 기기 음성 ===================== */
+
+  await test('분석 방식: 기기에서만 / 필요한 문장만 AI / AI 심화. 기존 값은 그대로 읽고, 필요한 문장만 AI는 고른 문장만 보낸다', async () => {
+    const p = await open('date=2026-06-10&chat=lex&ai=ok');
+    await skipOnboarding(p);
+    await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); app.store.data.settings.savedNoticeShown = true; await app.store.commit('core', 'settings'); return app.render(); });
+    const mode = async () => { await dev(p, async () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; await a.go('settings'); }); await p.waitForSelector('#ai-mode'); return dev(p, () => ({ on: document.querySelector('#ai-mode .on').dataset.mode, model: !!document.querySelector('#ai-model'), lean: document.querySelector('#ai-lean').innerText, s: (({ provider, modelMode, aiMode, saverAsked, aiLean }) => ({ provider, modelMode, aiMode, saverAsked, aiLean }))(window.__dev.app.store.data.settings) })); };
+    // 새 사용자: 기기에서만. 모델 선택은 보이지 않는다
+    let m = await mode();
+    expect(m.on === 'local' && !m.model && m.s.provider === 'off' && m.lean.includes('해설·추가 예문 생략') && !m.lean.includes('절약 모드'), '기본은 기기에서만, 예전 절약 모드는 이름만 바뀜: ' + JSON.stringify(m));
+    // 기존 AI 사용자(aiMode 없음)는 AI 심화로 읽힌다. 저장된 값은 바꾸지 않는다
+    await dev(p, async () => { const a = window.__dev.app; a.store.data.settings.provider = 'risu'; a.store.data.settings.modelMode = 'main'; await a.store.commit('settings'); });
+    m = await mode();
+    expect(m.on === 'deep' && m.model && m.s.aiMode === undefined && m.s.modelMode === 'main', '기존 허용자는 AI 심화, 값은 그대로: ' + JSON.stringify(m));
+    // 기존 허용자에게 한 번만 권한다. 거절하면 다시 묻지 않는다
+    const toList = async () => { await dev(p, async () => { const a = window.__dev.app; delete a.scratch.find; a.stack = [{ name: 'today' }]; await a.go('find'); }); await p.waitForSelector('#lex-head'); await tap(p, '다른 방법으로 찾기'); await p.waitForSelector('#lex-back'); };
+    await toList();
+    expect((await p.locator('#saver-offer').count()) === 1, '기존 허용자에게 제안');
+    await tap(p, '지금처럼 쓸게요');
+    await p.waitForTimeout(200);
+    await toList();
+    m = await dev(p, () => ({ offer: document.querySelectorAll('#saver-offer').length, on: document.querySelectorAll('.pair.on').length, all: document.querySelectorAll('.pair').length, s: window.__dev.app.store.data.settings.aiMode }));
+    expect(m.offer === 0 && m.s === undefined && m.on === m.all && m.all > 0, '거절하면 다시 묻지 않고 기존 동선(모두 골라진 채) 유지: ' + JSON.stringify(m));
+    // 필요한 문장만 AI: 설정에서 고르면, 기기에서 찾은 문장은 빠지고 아무것도 미리 고르지 않는다
+    await dev(p, async () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; await a.go('settings'); });
+    await p.locator('#ai-mode [data-mode="saver"]').click();
+    await p.waitForTimeout(150);
+    expect((await mode()).s.aiMode === 'saver', '설정 저장');
+    await toList();
+    const sv = await dev(p, () => { const sc = window.__dev.app.scratch.find; const found = new Set(sc.scan.candidates.map((c) => c.en)); return { head: document.querySelector('#saver-head').innerText, on: document.querySelectorAll('.pair.on').length, all: [...document.querySelectorAll('.pair .en')].map((e) => e.textContent), overlap: sc.cands.filter((c) => found.has(c.en)).length, btnOff: [...document.querySelectorAll('.actionbar .btn')].pop().disabled }; });
+    expect(sv.on === 0 && sv.all.length >= 1 && sv.overlap === 0 && sv.btnOff && sv.head.includes('0개 고름'), '미리 고르지 않음, 기기에서 찾은 문장은 목록에 없음: ' + JSON.stringify(sv));
+    // 한 문장만 고르면 그 문장만 요청에 들어간다. 승인 전에는 보내지 않는다
+    await p.locator('.pair').first().click();
+    expect((await p.locator('.actionbar .btn.pri').innerText()).includes('고른 1문장만'), '고른 수 표시');
+    const before = await dev(p, () => window.__dev.requests.length);
+    await p.locator('.actionbar .btn.pri').click();
+    await p.waitForTimeout(400);
+    expect((await dev(p, () => window.__dev.requests.length)) === before, '보낼 내용 확인 전에는 요청 없음');
+    await p.locator('.sheet .btn.pri').last().click();
+    await p.waitForFunction((n) => window.__dev.requests.length > n, before, { timeout: 6000 });
+    const body = await dev(p, () => JSON.stringify(window.__dev.requests[window.__dev.requests.length - 1]));
+    const others = sv.all.slice(1).filter((t) => body.includes(t.slice(0, 24)));
+    expect(body.includes(sv.all[0].slice(0, 24)) && others.length === 0 && (await dev(p, () => window.__dev.requests.length)) === before + 1, '고른 한 문장만, 한 번만 전송: 다른 문장 ' + others.length + '개 포함');
+    // 기기에서만으로 돌리면 AI 버튼이 막히고 요청이 늘지 않는다
+    await dev(p, async () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; await a.go('settings'); });
+    await p.locator('#ai-mode [data-mode="local"]').click();
+    await p.waitForTimeout(150);
+    const n1 = await dev(p, () => window.__dev.requests.length);
+    await toList();
+    await p.locator('.pair').first().click();
+    await p.locator('.actionbar .btn.pri').click();
+    await p.waitForTimeout(500);
+    expect((await dev(p, () => window.__dev.requests.length)) === n1, '기기에서만: 학습용 요청 차단');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
   /* ===================== 1.7.0 업적 배지 · 멍뭉이 ===================== */
 
   await test('업적 배지와 멍뭉이: 받은 업적만 제 배지를 보여 주고, 누렁이·솜솜이를 사서 서재에 둘 수 있다', async () => {

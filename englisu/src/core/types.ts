@@ -224,8 +224,16 @@ export interface Settings {
   defaultWork: string;
   /** 잉수가 부를 이름(선택). 없으면 호칭을 생략한다 */
   nickname?: string;
-  /** 절약 모드: 예상 오답 설명과 예문을 요청하지 않는다 */
+  /** 해설·추가 예문 생략(예전 이름: 절약 모드): 예상 오답 설명과 예문을 요청하지 않는다 */
   aiLean: boolean;
+  /**
+   * AI를 켰을 때의 방식(v0.7.1). provider 가 'off' 면 '기기에서만'이다.
+   * saver = 필요한 문장만 AI(기기에서 못 찾은 문장 중 직접 고른 것만 보낸다), deep = AI 심화(기존 동선).
+   * 값이 없으면 기존 사용자이므로 deep 으로 본다.
+   */
+  aiMode?: 'saver' | 'deep';
+  /** '필요한 문장만 AI'로 바꿔 보라는 제안을 이미 보여 줬는지(한 번만 묻는다) */
+  saverAsked?: boolean;
   /** 번역 플러그인이 쓰는 태그 이름 */
   transTags: string[];
 }

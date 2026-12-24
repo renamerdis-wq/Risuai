@@ -82,6 +82,15 @@ function localVoice(): SpeechSynthesisVoice | undefined {
   }
 }
 
+/** 음성 목록이 이미 도착했는지(도착했는데 기기 음성이 없을 때만 '없어요'라고 알린다) */
+function voicesKnown(): boolean {
+  try {
+    return typeof speechSynthesis !== 'undefined' && speechSynthesis.getVoices().length > 0;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * 브라우저(특히 안드로이드 크롬)는 음성 목록을 처음 물어본 뒤에야 불러오기 시작한다.
  * 문제를 여는 순간 미리 물어 두고, 목록이 늦게 도착하면 정답 화면에 버튼을 붙인다.
@@ -416,7 +425,10 @@ export function quiz(app: App): HTMLElement {
                     'sm ghost',
                     { style: 'margin-top:6px', id: 'q-listen' },
                   )
-                : null,
+                : // 기기 안의 영어 음성만 쓴다. 없거나 기기 음성인지 알 수 없으면 듣기를 끄고 알린다(온라인 음성으로 바꾸지 않는다).
+                  voicesKnown()
+                  ? h('div.tiny', { id: 'q-novoice', style: 'margin-top:6px' }, '기기에서 쓸 수 있는 영어 음성이 없어요.')
+                  : null,
             ]
           : null,
       ),
