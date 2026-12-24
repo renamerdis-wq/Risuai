@@ -1151,6 +1151,11 @@ async function chooseDevice(page) {
     const c4 = await cur();
     expect(c4.expr === 'pick up' && c4.picked === '' && c4.keepOff && (await p.locator('#cf-unsure').count()) === 1, '임시 안내: 미리 선택 없음, 담기 꺼짐 ' + JSON.stringify(c4));
     await tap(p, '이 표현 다시 묻지 않기');
+    // 표현 후보가 끝나면 낱말 후보로 넘어간다(표현이 먼저, 낱말은 그 뒤)
+    await p.waitForFunction(() => document.querySelector('#cf-ask b') && document.querySelector('#cf-ask b').textContent !== 'pick up');
+    const w1 = await dev(p, () => ({ head: document.querySelector('#cf-head').innerText, mark: document.querySelector('#cf-en mark').textContent, opts: document.querySelectorAll('.cf-opt').length }));
+    expect(w1.head.includes('낱말') && !/\s/.test(w1.mark.trim()) && w1.opts >= 2, '표현 뒤에 낱말 후보(낱말 하나가 강조됨): ' + JSON.stringify(w1));
+    await p.locator('#cf-head').getByText('닫기').click();
     await p.waitForSelector('#lex-head');
     d = await snap();
     expect(d.lu.muted.length === 1 && d.lu.muted[0].exprId === 'en.pick_up' && d.cards.length === 2, '다시 묻지 않기는 이 방에만 기록');
@@ -1177,6 +1182,36 @@ async function chooseDevice(page) {
     // 다른 방에서는 이 방의 개인 뜻이 보이지 않는다
     const other = await dev(p, () => { const a = window.__dev.app; const lu = a.store.data.lexUser; return lu.senses.every((x) => x.scope === lu.senses[0].scope); });
     expect(other, '개인 뜻은 모두 이 방의 범위');
+    expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, 'AI 요청 0회, 오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('낱말 후보: 표현이 없는 문장에서 최대 세 개, 뜻 확인을 거쳐 단어 카드가 된다 (AI 요청 0회)', async () => {
+    const p = await open('date=2026-06-10&chat=lex');
+    await skipOnboarding(p);
+    await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); app.store.data.settings.savedNoticeShown = true; await app.store.commit('core', 'settings'); return app.render(); });
+    await p.locator('.actionbar .btn.pri').click();
+    await p.waitForSelector('#lex-confirm');
+    const st = await dev(p, () => { const f = window.__dev.app.scratch.find; const exprSentences = new Set(f.scan.candidates.map((c) => c.en)); const lv = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']; const me = lv.indexOf(window.__dev.learnerLevel ? window.__dev.learnerLevel() : 'A2'); return { n: f.words.length, ids: f.words.map((w) => w.match.exprId), levels: f.words.map((w) => w.match.levelHint), inExpr: f.words.filter((w) => exprSentences.has(w.en)).length, sentences: new Set(f.words.map((w) => w.en)).size, auto: f.words.filter((w) => w.match.auto).length, single: f.words.every((w) => !/\s/.test(w.match.answer)), tags: [...document.querySelectorAll('#lex-confirm .card .row')].map((r) => r.innerText.includes('낱말')) }; });
+    expect(st.n >= 1 && st.n <= 3 && st.ids.every((i) => i.startsWith('w.')) && new Set(st.ids).size === st.n && st.sentences === st.n && st.inExpr === 0 && st.auto === 0 && st.single, '최대 세 개, 문장당 하나, 표현이 잡힌 문장은 쓰지 않음, 전부 뜻 확인용: ' + JSON.stringify(st));
+    const firstWordRow = st.tags.indexOf(true);
+    expect(firstWordRow > 0 && st.tags.slice(firstWordRow).every(Boolean), '목록에서 표현이 먼저, 낱말이 뒤: ' + JSON.stringify(st.tags));
+    // 표현 후보를 모두 건너뛰고 첫 낱말을 뜻 확인해 담는다
+    await tap(p, '하나씩 확인하기');
+    await p.waitForSelector('#cf-head');
+    for (let i = 0; i < 12; i++) {
+      if ((await p.locator('#cf-head').innerText()).includes('낱말')) break;
+      await p.waitForTimeout(550);
+      await tap(p, '건너뛰기');
+      await p.waitForTimeout(150);
+    }
+    const w = await dev(p, () => ({ word: document.querySelector('#cf-en mark').textContent, picked: (document.querySelector('.cf-opt[aria-checked="true"]') || { dataset: {} }).dataset.sense, blank: document.querySelector('#cf-blank').textContent }));
+    expect(w.picked && w.blank.includes('＿＿'), '낱말도 사전의 뜻이 미리 골라지고 빈칸 미리 보기가 있음: ' + JSON.stringify(w));
+    await p.waitForTimeout(550);
+    await p.locator('#cf-keep').click();
+    await p.waitForTimeout(500);
+    const c = await dev(p, () => { const d = window.__dev.app.store.data; const card = d.cards[d.cards.length - 1]; const s = d.sentences.find((x) => x.id === card.sentenceId); return { n: d.cards.length, id: card.exprId, ans: card.answer, ok: s.en.slice(card.start, card.end) === card.answer, short: card.short || null, src: card.source, lu: d.lexUser.senses.length }; });
+    expect(c.n === 1 && c.id.startsWith('w.') && c.ans === w.word && c.ok && c.short === null && c.src === 'dict' && c.lu === 1, '낱말 하나가 정답인 단어 카드: ' + JSON.stringify(c));
     expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, 'AI 요청 0회, 오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
@@ -2135,6 +2170,41 @@ async function chooseDevice(page) {
     await p.waitForTimeout(400);
     expect((await dev(p, () => window.__dev.open)) && (await p.locator('nav.tabs').count()) === 1 && !(await fl(p)).shown, '말풍선을 누르면 오늘 화면이 열리고 잉수는 숨음');
     expect((await dev(p, () => window.__dev.requests.length)) === 0, 'AI 요청 없음');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('플로팅 잉수: 메뉴를 누른 클릭이 아래의 리수 버튼으로 새지 않고, 리수의 ≡ 메뉴가 열려 있으면 숨는다', async () => {
+    const p = await floatSetup('date=2026-06-10&chat=en&float=grant&auto=60000');
+    await turnOn(p);
+    await toChat(p);
+    await p.waitForTimeout(500);
+    let f = await fl(p);
+    expect(f.shown, '채팅 화면에서 보임');
+    // 길게 눌러 메뉴를 연다
+    await p.mouse.move(f.x + f.w / 2, f.y + f.h / 2);
+    await p.mouse.down();
+    await p.waitForTimeout(500);
+    await p.mouse.up();
+    await p.waitForTimeout(250);
+    const menu = await dev(p, () => { const m = document.querySelector('[x-englisu-float="root"] .englisu-menu'); const r = m.getBoundingClientRect(); return { on: getComputedStyle(m).display !== 'none', x: r.left + r.width / 2, y: r.top + 22 }; });
+    expect(menu.on, '메뉴가 열림');
+    // 메뉴의 첫 항목(접기) 바로 아래에 리수의 버튼이 있다고 치고, 그 버튼이 눌리는지 센다
+    await dev(p, (m) => { const b = document.createElement('button'); b.id = 'host-probe'; b.textContent = '스크린샷'; b.style.cssText = `position:fixed;left:${m.x - 60}px;top:${m.y - 20}px;width:120px;height:40px;z-index:1`; window.__probe = 0; b.addEventListener('click', () => window.__probe++); document.body.appendChild(b); }, menu);
+    await tapAt(p, menu.x, menu.y);
+    await p.waitForTimeout(400);
+    f = await fl(p);
+    expect(f.tab && !f.sprite, '접기가 적용됨: ' + JSON.stringify({ tab: f.tab, sprite: f.sprite }));
+    expect((await dev(p, () => window.__probe)) === 0, '아래에 있던 리수 버튼은 눌리지 않음');
+    await dev(p, () => document.querySelector('#host-probe').remove());
+    // 리수의 ≡ 메뉴가 열려 있는 동안에는 숨는다
+    await dev(p, () => { const d = document.createElement('div'); d.id = 'host-menu'; d.className = 'absolute right-2 bottom-16 p-5 bg-darkbg flex flex-col gap-3'; d.textContent = '잉글리수 · 스크린샷'; document.body.appendChild(d); });
+    await p.waitForTimeout(500);
+    f = await fl(p);
+    expect(!f.shown && f.code === 'MODAL', '리수 메뉴가 열리면 숨음: ' + JSON.stringify({ shown: f.shown, code: f.code }));
+    await dev(p, () => document.querySelector('#host-menu').remove());
+    await p.waitForTimeout(500);
+    expect((await fl(p)).shown, '메뉴가 닫히면 다시 보임');
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });

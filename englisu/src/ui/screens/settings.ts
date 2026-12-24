@@ -1,4 +1,4 @@
-import { RP_LEXICON } from '../../core/lexiconData';
+import { RP_LEXICON, WORD_LEXICON } from '../../core/lexiconData';
 import { unmute } from '../../core/lexUser';
 import { buildRequest } from '../../core/analysis';
 import { CONFIG } from '../../core/config';
@@ -236,7 +236,7 @@ export async function settings(app: App): Promise<HTMLElement> {
       h(
         'div.card',
         { id: 'lex-card' },
-        h('div.tiny', { id: 'lex-info' }, `내장 사전 ${RP_LEXICON.entries}개로 기기에서 찾아요. 찾을 때 외부로 보내는 것은 없어요. 내가 적은 뜻 ${data.lexUser?.senses.length || 0}개 · 다시 묻지 않기로 한 표현 ${data.lexUser?.muted.length || 0}개(방마다 따로 둬요).`),
+        h('div.tiny', { id: 'lex-info' }, `표현 ${RP_LEXICON.entries}개와 낱말 ${WORD_LEXICON.entries}개로 기기에서 찾아요. 찾을 때 외부로 보내는 것은 없어요. 내가 적은 뜻 ${data.lexUser?.senses.length || 0}개 · 다시 묻지 않기로 한 표현 ${data.lexUser?.muted.length || 0}개(방마다 따로 둬요).`),
         data.lexUser?.muted.length
           ? h('div.row', { style: 'margin-top:8px' }, btn('다시 묻지 않기 모두 되돌리기', () => set(() => void unmute(data)), 'sm'))
           : null,

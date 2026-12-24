@@ -50,7 +50,7 @@ export const CONFIG = {
     snowItem: 'effect.snow',
   },
   /** 아직 열지 않은 학습 유형. 구현되면 true 로 바꾼다. */
-  features: { /** 기기 사전으로 표현 찾기(v0.7). 끄면 예전 후보 목록부터 보여 준다 */ localLexicon: true, grammar: false, listening: false },
+  features: { /** 기기 사전으로 표현 찾기(v0.7). 끄면 예전 후보 목록부터 보여 준다 */ localLexicon: true, /** 표현이 모자랄 때 낱말 후보를 뜻 확인 목록에 더한다(묶음당 최대 3개) */ localWords: true, grammar: false, listening: false },
   /** 상점 아이템을 manifest 의 enabled 와 다르게 켜거나 끌 때 쓴다(예: { 'effect.crown': true }) */
   shopFlags: {} as Record<string, boolean>,
 } as const;

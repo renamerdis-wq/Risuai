@@ -131,7 +131,7 @@ if (floatMode) {
   };
   // 시험에서는 기다리는 시간을 줄인다. ?fver= 로 '승인받은 뒤 업데이트된' 상황을 만든다.
   (dev as any).reopen = openApp; // 시험용: 채팅 화면에서 잉글리수를 다시 연다
-  app.float = new FloatManager(app, { rootDoc: host.rootDoc, isOpen: () => dev.open, open: openApp, hide: () => host.close() }, host.adapters.device, params.get('fver') || 'dev-1', { poll: 150, autoAfter: Number(params.get('auto') || 1500), autoFor: 900, longPress: 350, bubbleFor: 2500 });
+  app.float = new FloatManager(app, { rootDoc: host.rootDoc, isOpen: () => dev.open, open: openApp, hide: () => host.close() }, host.adapters.device, params.get('fver') || 'dev-1', { poll: 150, autoAfter: Number(params.get('auto') || 1500), autoFor: 900, longPress: 350, bubbleFor: 2500, menuHold: 120 });
 }
 void app.mount().then(() => {
   if (floatMode) (document.getElementById('app') as HTMLElement).style.cssText += ';position:fixed;inset:0;z-index:10;background:var(--bg,#fbf8f3)';

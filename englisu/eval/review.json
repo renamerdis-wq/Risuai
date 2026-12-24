@@ -4139,5 +4139,587 @@
   "kind": "confirm",
   "note": "찌삐삐 재검토. 사람이 가리킨 대상에 맞는 뜻을 포함한다.",
   "set": "독립 자료 5차"
+ },
+ "h01|en.for_the_first_time#main|11|He laughed for the first time, a short s": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h01|en.as_if#main|73|\"Four,\" he said, and something in his sh": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h01|en.without_a_word#main|21|He held the list out without a word.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h02|en.as_if#main|103|The bowl comes off the pipe with a clean": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h02|en.hold_one_breath#main|8|\"You're holding your breath,\" he murmurs": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h02|en.clear_throat#throat|93|When he finally glances over, his eyes l": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h03|en.in_front_of#main|9|He stood in front of the envoy with his ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h03|en.look_up_at#main|5|Pell looked up at her, pale and delighte": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h03|en.let_out#exhale|8|Ishrael let out a slow breath.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h04|en.for_a_moment#main|27|Mrs. Orlitz considered her for a moment,": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h04|en.as_though#main|93|Mrs. Orlitz considered her for a moment,": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h04|en.sit_down#main|18|When Vane finally sat down opposite her,": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h04|en.across_from#main|37|Inspector Rasmira Vane took the seat acr": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h05|en.for_a_while#main|24|Junie stayed very still for a while, whi": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h05|en.stare_at#main|91|\"So would I. It'd be raining sideways in": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h05|en.as_if#main|136|Ring Four of the greenhouse turned slowl": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h06|en.tilt_one_head#main|85|\"Then it's fishing licences, and you'll ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h06|en.sit_down#main|38|\"Well, that explains these scratches. Si": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h08|en.stare_at#main|66|\"I make my own,\" they said, in perfect u": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h09|en.in_front_of#main|97|He went pink to the tips of his ears, wh": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h09|en.bite_poss_lip#main|23|In the back row Hattie bit her lip to ke": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h09|en.glance_at#main|91|In the back row Hattie bit her lip to ke": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h09|en.glance_at#main|12|He had been glancing at her for six week": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h10|en.in_a_hurry#main|55|\"Take it. Don't run. I don't think it li": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h10|en.as_though#main|82|Their torches picked out a desk, a row o": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h10|en.as_if#main|16|He didn't sound as if he believed it.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h11|en.as_if#main|33|\"Same time next week?\" she asks, as if i": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h11|en.a_few_minutes_later#main|31|\"Seven letters,\" Philippa says a few min": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h12|en.sit_down#main|3|He sat down as if his legs had given up.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h12|en.as_if#main|12|He sat down as if his legs had given up.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h12|en.in_a_hurry#main|94|“The hand is not. See how the hatching l": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h12|en.fold_arms#cross|101|“So someone broke into a locked office, ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h13|en.in_the_middle_of#main|94|The ferryman's pole struck something tha": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h14|en.as_if#main|79|Across the strip his opponent, a tall le": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h15|en.for_a_moment#main|184|\"Calder Top, this is Deep. We've stopped": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h15|en.as_if#main|18|He tapped a gauge as if that had ever he": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h16|en.look_down_at#main|66|She came to the fence faster than he'd t": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h16|en.for_a_long_moment#main|84|She came to the fence faster than he'd t": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h16|en.clear_throat#throat|85|\"Devlin would be pleased. He was a miser": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h18|en.sit_down#main|7|Imogen sat down in the visitor's chair.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h18|en.rub_one_eyes#main|18|\"Yes. It is.\" She rubbed her eyes with t": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h18|en.by_then#main|47|\"The cardiologist comes round at nine. I": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h18|en.as_if#main|116|Nurse Imogen Achebe stopped at the foot ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h18|en.for_a_moment#main|53|His eyes found her in the dim light and ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h19|en.stare_at#main|48|She stood with her arms wrapped around h": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h20|en.hold_one_breath#main|26|“A crack buzzes. This is… holding its br": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h21|en.look_down_at#main|3|He looked down at the frame in his hands": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h21|en.as_though#main|41|He looked down at the frame in his hands": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h22|en.sit_down#main|8|A sheep sat down on the snare drum with ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h23|en.as_if#main|91|She burned a tray of rolls, something sh": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h23|en.as_if#main|37|He sat on an upturned flour bin now, as ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h23|en.glance_over_poss_shoulder#main|4|She glanced over her shoulder then.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h24|en.as_though#main|81|Inside, the corridor lights came on one ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h26|en.let_out#exhale|4|You let out a breath you didn't know you": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h26|en.for_the_first_time#main|29|You ease off the clutch, and for the fir": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h27|en.as_if#main|77|Idris put his torch back in his pocket a": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h28|en.sit_down#main|3|He sat down heavily at table six, where ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h28|en.in_front_of#main|141|“I know what you are. I don’t need anoth": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h29|en.in_front_of#main|100|She abandoned it entirely when the drago": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h29|en.for_a_long_moment#main|0|For a long moment the only sound was wat": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 6차"
+ },
+ "h01|en.turn_around#main|47|He was halfway to the door when he stopp": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h02|en.change_poss_mind#main|63|\"There. Feel that? It wants to fall. You": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h03|en.in_the_end#main|0|In the end it was Pell who paid.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h04|en.set_down#place|111|\"Mine. I do the cargo tables for amuseme": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h04|en.pick_up#it_unsure|4|She picked it up by the corner.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h05|en.at_least#main|61|They were a deeper green than the ones i": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h07|en.reach_out#main|4|She reached out, picked up the folder, a": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h07|en.pick_up#lift|17|She reached out, picked up the folder, a": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h07|en.put_obj_on#place|43|She reached out, picked up the folder, a": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h07|en.out_of_sight#main|75|She reached out, picked up the folder, a": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h07|en.next_to#main|63|It sat cooling on the kitchen table betw": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h09|en.trail_off#fade|69|Mr. Oyelaran tapped his pencil on the mu": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "여러 목소리가 잦아들다. 보여 주는 뜻(말끝을 흐리다)과 다르다",
+  "set": "독립 자료 6차"
+ },
+ "h10|en.turn_around#main|60|They backed out together, step by carefu": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h13|en.stand_up#main|20|\"She's awake. Don't stand up, lass.\"": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h14|en.for_a_second#main|0|For a second nobody moved.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h14|en.raise_poss_hand#main|12|The referee raised her hand.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h16|en.ask_for#main|134|Her name was Agnieszka, and by eleven o'": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h17|en.on_purpose#main|13|\"Do you lose on purpose?\"": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h18|en.pick_up#lift|32|\"There's one on this ward.\" She picked u": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h19|en.change_poss_mind#main|73|\"I think your gran reported a theft beca": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h19|en.lift_poss_chin#main|6|Carys lifted her chin.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h21|en.put_obj_down#main|6|\"I'll put you down for the crab census.\"": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "put you down for = 명단에 올리다. 보여 주는 뜻(내려놓다)과 다르다",
+  "set": "독립 자료 6차"
+ },
+ "h21|en.set_down#place|19|Dr. Noor Halvorsen set down her clipboar": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h21|en.put_obj_down#main|24|\"This is a quadrat. You put it down wher": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h22|en.for_once#main|44|The bride's mother clutched her pearls, ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h22|en.in_the_end#main|0|In the end they did not walk.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h23|en.stand_up#main|15|He ate the bun standing up, with his eye": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h23|en.in_the_doorway#main|132|Flour hung in the air like slow snow, an": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h23|en.reach_for#extend|33|She sighed, wiped her hands, and reached": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h26|en.hand_obj_over#main|51|\"Everyone does.\" She tears off a slip of": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h28|en.on_purpose#main|29|“Then he wrote it down wrong on purpose,": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h28|en.reach_for#extend|76|“So I’ll need the phone, and a list of e": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h28|en.head_for#main|56|It was a list, in their father’s cramped": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "headed FOR WHEN… = \"…\"라는 제목이 붙은. head for 가 아니다",
+  "set": "독립 자료 6차"
+ },
+ "h29|en.on_purpose#main|61|\"In return you stop letting everyone bel": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h30|en.light_up#brighten|28|The eleven arrived at last, lit up and s": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "전차에 불이 켜져 있다. 보여 주는 뜻(눈빛이 환해지다)과 다르다",
+  "set": "독립 자료 6차"
+ },
+ "h30|en.on_purpose#main|75|\"Second act, there's a cello solo. About": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
+ },
+ "h30|en.pick_up#lift|3|He picked up the case, and she held his ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 6차"
  }
 }

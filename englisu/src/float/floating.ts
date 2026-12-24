@@ -66,7 +66,8 @@ export interface FloatDeps {
   timing?: Partial<typeof TIMING>;
 }
 
-export const TIMING = { poll: 1200, autoAfter: 30000, autoFor: 5000, longPress: 550, bubbleFor: 6000 };
+/** menuHold: 메뉴 항목을 누른 뒤 메뉴를 그대로 두는 시간. 누르는 순간 메뉴를 치우면 뒤따르는 클릭이 그 아래의 리수 버튼에 닿는다 */
+export const TIMING = { poll: 1200, autoAfter: 30000, autoFor: 5000, longPress: 550, bubbleFor: 6000, menuHold: 380 };
 export const SIZE = 64;
 const MARGIN = 8;
 const BUBBLE = { w: 190, h: 58 };
@@ -78,6 +79,8 @@ export const SEL = {
   send: '.button-icon-send',
   focused: 'textarea:focus, input:focus, [contenteditable="true"]:focus',
   modal: 'div.absolute.w-full.h-full.z-50',
+  /** 리수의 ≡ 메뉴(플러그인 버튼·스크린샷 등이 든 목록). 열려 있는 동안에는 잉수를 숨긴다 */
+  hostMenu: 'div.right-2.bottom-16.bg-darkbg',
 };
 const MARK = 'x-englisu-float';
 
@@ -112,6 +115,8 @@ export class Floating {
   private bubbleOn = false;
   private menuOn = false;
   private press?: Press;
+  /** 메뉴 항목을 누른 뒤 잠깐: 뒤따르는 클릭을 메뉴가 받는 동안 */
+  private holding = false;
   private shownSince = 0;
   private pokes = 0;
   private stopped = false;
@@ -228,6 +233,7 @@ export class Floating {
     const input = await doc.querySelector(SEL.input);
     if (!input) return 'NO_INPUT';
     if (await doc.querySelector(SEL.modal)) return 'MODAL';
+    if (await doc.querySelector(SEL.hostMenu)) return 'MODAL';
     if (await doc.querySelector(SEL.focused)) return 'TYPING';
     // 생성 중에는 전송 버튼이 취소 버튼으로 바뀐다.
     if (!(await doc.querySelector(SEL.send))) return 'GENERATING';
@@ -345,7 +351,7 @@ export class Floating {
   }
 
   private async onDown(e: { clientX?: number; clientY?: number }): Promise<void> {
-    if (this.stopped || !this.visible || this.press) return;
+    if (this.stopped || !this.visible || this.press || this.holding) return;
     const b = this.boxes;
     const { prefs } = this.d;
     if (prefs.collapsed) {
@@ -359,6 +365,12 @@ export class Floating {
     }
     if (this.menuOn && this.inside(e, b.menu)) {
       const i = Math.floor(((e.clientY ?? 0) - b.menu.y) / 44);
+      // 누르는 순간 메뉴를 치우면, 손가락을 뗄 때 생기는 클릭이 메뉴 아래에 있던 리수의 버튼으로 간다.
+      // 잠깐 그대로 두어 그 클릭을 메뉴가 받게 한 뒤에 치운다. 그동안의 다른 누름은 받지 않는다.
+      this.holding = true;
+      await new Promise((r) => setTimeout(r, this.T.menuHold));
+      this.holding = false;
+      if (this.stopped) return;
       await this.setMenu(false);
       if (i === 0) {
         prefs.collapsed = true;

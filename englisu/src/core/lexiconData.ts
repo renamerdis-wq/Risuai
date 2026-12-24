@@ -4,7 +4,8 @@
  * 사전의 뜻과 수준은 초안이다(review: draft). 카드에는 만들 당시의 뜻 사본과 개정 번호가 남는다.
  */
 import raw from '../data/lexicon/lexicon-300.json';
-import { buildIndex, type LexEntry, type LexIndex } from './lexicon';
+import rawWords from '../data/lexicon/words-600.json';
+import { buildIndex, buildWordIndex, type LexEntry, type LexIndex, type WordEntry, type WordIndex } from './lexicon';
 
 let cached: LexIndex | undefined;
 
@@ -19,3 +20,15 @@ let byId: Map<string, LexEntry> | undefined;
 export function rpEntry(id: string): LexEntry | undefined {
   return (byId ??= new Map((raw as LexEntry[]).map((e) => [e.id, e]))).get(id);
 }
+
+let cachedWords: WordIndex | undefined;
+/** 내장 낱말 사전(일반 낱말 600개, 전부 뜻 확인용)의 색인 */
+export function wordIndex(): WordIndex {
+  return (cachedWords ??= buildWordIndex(rawWords as WordEntry[]));
+}
+let wordById: Map<string, WordEntry> | undefined;
+export function wordEntry(id: string): WordEntry | undefined {
+  return (wordById ??= new Map((rawWords as WordEntry[]).map((e) => [e.id, e]))).get(id);
+}
+export const WORD_LEXICON = { name: '내장 낱말', entries: (rawWords as WordEntry[]).length };
+

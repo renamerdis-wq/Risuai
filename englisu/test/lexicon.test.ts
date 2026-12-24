@@ -5,7 +5,7 @@ import { blankLevels, currentBlank } from '../src/core/blank';
 import { buildQuestion } from '../src/core/cards';
 import { extractAnswer } from '../src/core/extract';
 import { grade } from '../src/core/grade';
-import { lintLexicon, buildIndex, cardFromMatch, knownKeys, matchSentence, scanAll, scanPicked, validMatch, validateLexicon, type LexEntry, type LexMatch } from '../src/core/lexicon';
+import { buildWordIndex, cardFromWord, chooseWords, knownWordIds, matchWords, wordAsMatch, type WordEntry, lintLexicon, buildIndex, cardFromMatch, knownKeys, matchSentence, scanAll, scanPicked, validMatch, validateLexicon, type LexEntry, type LexMatch } from '../src/core/lexicon';
 import { pickCandidates } from '../src/core/extract';
 import type { Sentence } from '../src/core/types';
 
@@ -299,6 +299,55 @@ describe('명사 목적어가 낀 분리 구동사(np · 뜻 확인 전용)', ()
     expect(bad({ t: [{ slot: 'np' }, 'set', 'down'], mask: [2], sense: 's', auto: false })).toBe(1);
     expect(bad({ t: ['set', { slot: 'np' }, 'down'], mask: [1], sense: 's', auto: false })).toBeGreaterThanOrEqual(1);
     expect(bad({ t: ['set', { slot: 'np' }, 'down'], mask: [2], sense: 's', auto: false })).toBe(0);
+  });
+});
+
+describe('낱말 추천(앱 연결)', () => {
+  const W: WordEntry[] = [
+    { id: 'w.hesitate', revision: 1, lemma: 'hesitate', pos: 'verb', level: 'B2', forms: ['hesitate', 'hesitated'], senses: [{ id: 'main', ko: '망설이다' }], auto: false },
+    { id: 'w.quiet', revision: 1, lemma: 'quiet', pos: 'adj', level: 'B1', forms: ['quiet'], senses: [{ id: 'main', ko: '조용한' }], auto: false },
+    { id: 'w.door', revision: 1, lemma: 'door', pos: 'noun', level: 'A2', forms: ['door'], senses: [{ id: 'main', ko: '문' }], auto: false },
+    { id: 'w.pull', revision: 1, lemma: 'pull', pos: 'verb', level: 'B1', forms: ['pull', 'pulled'], senses: [{ id: 'main', ko: '당기다' }], auto: false },
+    { id: 'w.subtle', revision: 1, lemma: 'subtle', pos: 'adj', level: 'C1', forms: ['subtle'], senses: [{ id: 'main', ko: '미묘한' }], auto: false },
+  ];
+  const wx = buildWordIndex(W);
+  const ans = (text: string) => [{ ...extractAnswer(text), recency: 0, msgId: 'm0' }];
+  const text = 'She hesitated by the old door. The street was quiet that night. He looked away from the door. A subtle smell of rain hung there. He pulled up outside the quiet house. They hesitated again near it.';
+  it('수준이 같거나 한 단계 위인 낱말만, 한 단계 위를 먼저, 문장당 하나·낱말당 한 번·최대 세 개', () => {
+    const picks = chooseWords(ans(text), index, wx, { level: 'B1' });
+    expect(picks.map((p) => p.match.lemma)).toEqual(['hesitate', 'quiet', 'pull']);
+    expect(picks.every((p) => !p.match.auto)).toBe(true);
+    // A2 학습자에게는 A2·B1 만
+    expect(chooseWords(ans(text), index, wx, { level: 'A2' }).map((p) => p.match.level).every((l) => l === 'A2' || l === 'B1')).toBe(true);
+    // B2 학습자에게는 B2·C1 만(B1 은 너무 쉽다)
+    expect(chooseWords(ans(text), index, wx, { level: 'B2' }).map((p) => p.match.lemma)).toEqual(['subtle', 'hesitate']);
+  });
+  it('표현이 잡힌 문장, 다른 후보가 차지한 문장, 이미 담은 문장, 이미 카드가 있는 낱말은 쓰지 않는다', () => {
+    const all = chooseWords(ans(text), index, wx, { level: 'A2', max: 9 });
+    expect(all.some((p) => p.en.includes('looked away'))).toBe(false);
+    expect(chooseWords(ans(text), index, wx, { level: 'B1', takenSentences: new Set(['The street was quiet that night.']) }).map((p) => p.en)).not.toContain('The street was quiet that night.');
+    expect(chooseWords(ans(text), index, wx, { level: 'B1', saved: ['She hesitated by the old door.'] }).map((p) => p.en)).not.toContain('She hesitated by the old door.');
+    expect(chooseWords(ans(text), index, wx, { level: 'B1', known: new Set(['w.hesitate']) }).map((p) => p.match.lemma)).not.toContain('hesitate');
+  });
+  it('구동사일 수 있는 동사는 빼지 않고 뒤 낱말을 알려 준다', () => {
+    const m = matchWords('He pulled up outside the quiet house.', wx).find((x) => x.lemma === 'pull')!;
+    expect([m.particle, m.answer, m.auto]).toEqual(['up', 'pulled', false]);
+    const lm = wordAsMatch(m);
+    expect(lm).toMatchObject({ word: true, particle: 'up', auto: false, display: 'pull' });
+    expect(lm.mask).toEqual({ start: lm.start, end: lm.end });
+  });
+  it('낱말 카드는 낱말 하나가 정답이고 빈칸 단계가 하나다', () => {
+    const en = 'She hesitated by the old door.';
+    const s: Sentence = { id: 's', en, link: 'none', work: '', savedAt: 'x' };
+    const m = matchWords(en, wx)[0];
+    const card = cardFromWord(s, m, { id: 'c', at: 'x', meaningKo: ' 머뭇거리다 ' })!;
+    expect(card).toMatchObject({ answer: 'hesitated', meaningKo: '머뭇거리다', exprId: 'w.hesitate', source: 'dict', estLevel: 'B2' });
+    expect(card.short).toBeUndefined();
+    expect(blankLevels(card, s)).toHaveLength(1);
+    expect([...knownWordIds([card])]).toEqual(['w.hesitate']);
+    // 표현 후보와 같은 경로(cardFromMatch)로 만들어도 같은 카드가 나온다
+    expect(cardFromMatch(s, wordAsMatch(m), { id: 'c', at: 'x', meaningKo: '머뭇거리다' })).toMatchObject({ answer: 'hesitated', exprId: 'w.hesitate', short: undefined });
+    expect(cardFromWord({ ...s, en: 'x' + en }, m, { id: 'c', at: 'x' })).toBeNull();
   });
 });
 

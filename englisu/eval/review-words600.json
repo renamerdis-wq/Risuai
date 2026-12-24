@@ -1,0 +1,633 @@
+{
+ "_": "Words600 을 앱의 규칙(묶음당 최대 3개, B1 학습자, 수준 같거나 한 단계 위)으로 골랐을 때 실제로 보이는 후보 90건 전수 검수(새 독립 자료 6차). 검수자: 클로쨩. ok = 보여 주는 뜻과 품사가 문맥에 맞는다.",
+ "h01|w.again#main|17|The bell jingled again.": {
+  "ok": true,
+  "lemma": "again",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h01|w.belong#main|7|\"These belong to a man called Benoit who": {
+  "ok": true,
+  "lemma": "belong",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h01|w.leave#main|15|\"You can. I'll leave him a note and a po": {
+  "ok": true,
+  "lemma": "leave",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h02|w.grin#main|4|His grin, when it arrives, is as crooked": {
+  "ok": true,
+  "lemma": "grin",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h02|w.recover#main|92|You roll it along the rails of the bench": {
+  "ok": true,
+  "lemma": "recover",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h02|w.crouch#main|36|\"Faster. No, not that fast.\" Tavish crou": {
+  "ok": true,
+  "lemma": "crouch",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h03|w.grin#main|47|\"Only the eleven years. It was really tw": {
+  "ok": true,
+  "lemma": "grin",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h03|w.tremble#main|40|Then the dust of its shoulders began to ": {
+  "ok": true,
+  "lemma": "tremble",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h03|w.groan#main|11|The camels groaned and shuffled backward": {
+  "ok": true,
+  "lemma": "groan",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h04|w.hold#main|79|\"He went toward the luggage van. And he ": {
+  "ok": true,
+  "lemma": "hold",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h04|w.close#main|5|Vane closed her notebook.": {
+  "ok": true,
+  "lemma": "close",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h04|w.wonder#main|3|\"I wondered how long you'd take,\" Mrs. O": {
+  "ok": true,
+  "lemma": "wonder",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h05|w.panic#main|8|\"Nobody panic. By nobody I mean me.\"": {
+  "ok": false,
+  "lemma": "panic",
+  "level": "B2",
+  "particle": null,
+  "note": "Nobody panic(동사). 보여 주는 뜻(공황 / 극심한 불안)은 명사뿐이다"
+ },
+ "h05|w.cling#main|3|It clung, then crept back along the cut.": {
+  "ok": true,
+  "lemma": "cling",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h05|w.trace#main|4|She traced the irrigation line by hand, ": {
+  "ok": true,
+  "lemma": "trace",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h06|w.already#main|7|He was already cutting a blank on the ma": {
+  "ok": true,
+  "lemma": "already",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h06|w.close#main|4|She closed her hand around it.": {
+  "ok": true,
+  "lemma": "close",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h06|w.warm#main|13|It was still warm from the wheel.": {
+  "ok": true,
+  "lemma": "warm",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h07|w.practical#main|20|\"Somebody has to be practical,\" Lorcan s": {
+  "ok": true,
+  "lemma": "practical",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h07|w.reasonable#main|11|He had his reasonable voice on, the one ": {
+  "ok": true,
+  "lemma": "reasonable",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h07|w.tightly#main|29|Wren had her arms crossed so tightly her": {
+  "ok": true,
+  "lemma": "tightly",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h08|w.faintly#main|43|\"Nine years, Doreen,\" said Mrs. Achterbe": {
+  "ok": true,
+  "lemma": "faintly",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h08|w.collar#main|50|The reverend felt a bead of sweat travel": {
+  "ok": true,
+  "lemma": "collar",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h08|w.tension#main|89|The cake tent at the Little Soddenham fê": {
+  "ok": true,
+  "lemma": "tension",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h09|w.snap#main|4|She snapped the ginger nut in two agains": {
+  "ok": true,
+  "lemma": "snap",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h09|w.slowly#main|46|Afterward the two of them stacked chairs": {
+  "ok": true,
+  "lemma": "slowly",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h09|w.finally#main|18|When the hall was finally empty Emeric h": {
+  "ok": true,
+  "lemma": "finally",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h10|w.shift#main|10|Something shifted on the floor above.": {
+  "ok": true,
+  "lemma": "shift",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h10|w.soft#main|7|It was softer than that, like a wet coat": {
+  "ok": true,
+  "lemma": "soft",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h10|w.catch#main|5|Ruan caught her wrist.": {
+  "ok": true,
+  "lemma": "catch",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h11|w.betrayal#main|15|\"Raisins are a betrayal.\"": {
+  "ok": true,
+  "lemma": "betrayal",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h11|w.satisfaction#main|59|She counts on her fingers, then writes i": {
+  "ok": true,
+  "lemma": "satisfaction",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h11|w.hum#main|3|It hums into life.": {
+  "ok": true,
+  "lemma": "hum",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h12|w.dismiss#main|13|“Leontyne, I dismissed young Pascoe in M": {
+  "ok": true,
+  "lemma": "dismiss",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h12|w.slide#main|33|Leontyne rolled the false chart, slid it": {
+  "ok": true,
+  "lemma": "slide",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h12|w.leave#main|6|“I’ve left something in drawer fourteen ": {
+  "ok": true,
+  "lemma": "leave",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h13|w.grin#main|7|He was grinning as he leaned on the pole": {
+  "ok": true,
+  "lemma": "grin",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h13|w.twist#main|67|\"Three weeks, I know, I know.\" The ferry": {
+  "ok": true,
+  "lemma": "twist",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h13|w.sound#main|17|The river made a sound like a weir in fl": {
+  "ok": true,
+  "lemma": "sound",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h14|w.grin#main|55|The left-hander came down the strip with": {
+  "ok": true,
+  "lemma": "grin",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h14|w.expression#main|58|Coach Adeyemi was waiting at the edge wi": {
+  "ok": true,
+  "lemma": "expression",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h14|w.sleeve#main|113|Then his own point was moving, straight ": {
+  "ok": true,
+  "lemma": "sleeve",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h15|w.swing#main|70|Frost hung from the ceiling in long ribb": {
+  "ok": true,
+  "lemma": "swing",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h15|w.neither#main|0|Neither of them slept.": {
+  "ok": true,
+  "lemma": "neither",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h15|w.eventually#main|51|\"My mother wanted me to be a dentist,\" B": {
+  "ok": true,
+  "lemma": "eventually",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h16|w.stiff#main|41|Kofi locked the gate behind him with the": {
+  "ok": true,
+  "lemma": "stiff",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h16|w.respect#main|11|\"Show some respect. There's a thirty-yea": {
+  "ok": true,
+  "lemma": "respect",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h16|w.beg#main|136|\"Beans. You can't go wrong with beans. I": {
+  "ok": true,
+  "lemma": "beg",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h17|w.assume#main|76|The last ferry of the night carried elev": {
+  "ok": true,
+  "lemma": "assume",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h17|w.drop#main|19|The ferry's engine dropped to a growl as": {
+  "ok": true,
+  "lemma": "drop",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h17|w.press#main|48|\"The machine downstairs gives you soup w": {
+  "ok": true,
+  "lemma": "press",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h18|w.tuck#main|86|Then, because nobody was watching, she w": {
+  "ok": true,
+  "lemma": "tuck",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h18|w.faintly#main|76|Twelve years since she'd last stood this": {
+  "ok": true,
+  "lemma": "faintly",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h18|w.mutter#main|38|In the bed opposite, old Mr. Halloran mu": {
+  "ok": true,
+  "lemma": "mutter",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h19|w.chin#main|109|The girl who opened the cottage door was": {
+  "ok": true,
+  "lemma": "chin",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h19|w.turn#main|26|Dewi took off his cap and turned it roun": {
+  "ok": true,
+  "lemma": "turn",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h19|w.settle#main|40|\"Then you'd best put the kettle on.\" He ": {
+  "ok": true,
+  "lemma": "settle",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h20|w.faintly#main|13|It was still faintly warm, though it had": {
+  "ok": true,
+  "lemma": "faintly",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h20|w.shiver#main|23|The great bronze curve shivered and gave": {
+  "ok": true,
+  "lemma": "shiver",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h20|w.wince#main|37|Up and down the foundry, the novices win": {
+  "ok": true,
+  "lemma": "wince",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h21|w.crouch#main|18|She came over and crouched beside him.": {
+  "ok": true,
+  "lemma": "crouch",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h21|w.notice#main|97|Jasper's knees were soaked and he had a ": {
+  "ok": true,
+  "lemma": "notice",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h21|w.wear#main|68|\"Three beadlet anemones. And there's a..": {
+  "ok": true,
+  "lemma": "wear",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h22|w.confident#main|42|The answer was six sheep and an extremel": {
+  "ok": true,
+  "lemma": "confident",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h22|w.protest#main|25|\"It was on sale!\" Declan protested from ": {
+  "ok": true,
+  "lemma": "protest",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h22|w.shrug#main|0|shrugs \"I didn't say it'd be dignified.\"": {
+  "ok": true,
+  "lemma": "shrug",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h23|w.intend#main|45|\"Quite pleased.\" It came out warmer than": {
+  "ok": true,
+  "lemma": "intend",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h23|w.chest#main|109|Then the door banged open and he was the": {
+  "ok": true,
+  "lemma": "chest",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h23|w.breath#main|73|\"The bridge was flooded. I went round by": {
+  "ok": true,
+  "lemma": "breath",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h24|w.mutter#main|39|\"Somebody's been keeping house,\" Ozias m": {
+  "ok": true,
+  "lemma": "mutter",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h24|w.forgive#main|1|\"Forgive the dust. I wasn't expecting an": {
+  "ok": true,
+  "lemma": "forgive",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h24|w.deliberately#main|57|Thandeka's hand went to the cutter on he": {
+  "ok": true,
+  "lemma": "deliberately",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h25|w.hum#main|3|It hummed up past her floor, stopped som": {
+  "ok": true,
+  "lemma": "hum",
+  "level": "B2",
+  "particle": "up",
+  "note": ""
+ },
+ "h25|w.knock#main|3|It knocked again.": {
+  "ok": true,
+  "lemma": "knock",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h25|w.tap#main|6|Three taps, unhurried.": {
+  "ok": true,
+  "lemma": "tap",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h26|w.appreciate#main|39|She considers this honestly, which you a": {
+  "ok": true,
+  "lemma": "appreciate",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h26|w.pull#main|35|At the end of the hour she has you pull ": {
+  "ok": false,
+  "lemma": "pull",
+  "level": "B1",
+  "particle": "up",
+  "note": "pull up = 차를 세우다(구동사). 보여 주는 뜻(당기다 / 끌다)과 다르다. 주의 문구(up)가 붙는다"
+ },
+ "h26|w.actually#main|30|\"There she goes!\" Mrs. Okafor actually c": {
+  "ok": true,
+  "lemma": "actually",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h27|w.steady#main|80|\"I told him no.\" She re-hooked the velve": {
+  "ok": true,
+  "lemma": "steady",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h27|w.withdraw#main|6|\"I'll withdraw the lot. And I'll give yo": {
+  "ok": true,
+  "lemma": "withdraw",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h27|w.reluctantly#main|17|Mrs. Varga bent, reluctantly.": {
+  "ok": true,
+  "lemma": "reluctantly",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h28|w.stubborn#main|29|“He was waiting for you, you stubborn id": {
+  "ok": true,
+  "lemma": "stubborn",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h28|w.forgive#main|71|“He left you a restaurant. I got out whe": {
+  "ok": true,
+  "lemma": "forgive",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h28|w.lower#main|74|By midnight the table was covered in pap": {
+  "ok": true,
+  "lemma": "lower",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h29|w.amusement#main|30|She was almost certain it was amusement.": {
+  "ok": true,
+  "lemma": "amusement",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h29|w.forgive#main|1|\"Forgive me. But the river has doubled s": {
+  "ok": true,
+  "lemma": "forgive",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h29|w.sound#main|18|The dragon made a sound like ice crackin": {
+  "ok": true,
+  "lemma": "sound",
+  "level": "B1",
+  "particle": null,
+  "note": ""
+ },
+ "h30|w.beg#main|73|\"They're for Thursday.\" They were not; h": {
+  "ok": true,
+  "lemma": "beg",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h30|w.hesitate#main|91|\"You don't need to understand it. Half t": {
+  "ok": true,
+  "lemma": "hesitate",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ },
+ "h30|w.tenderness#main|73|\"Ah. Optimistic board.\" He set the case ": {
+  "ok": true,
+  "lemma": "tenderness",
+  "level": "B2",
+  "particle": null,
+  "note": ""
+ }
+}

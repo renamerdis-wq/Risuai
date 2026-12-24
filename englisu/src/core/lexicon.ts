@@ -207,6 +207,10 @@ export interface LexMatch {
   ctx: { start: number; end: number };
   tokens: number;
   spanTokens: number;
+  /** 낱말 사전에서 온 후보(표현이 아니라 낱말 하나) */
+  word?: boolean;
+  /** 낱말 바로 뒤의 부사·전치사. 뜻 확인 화면의 주의 문구에 쓴다 */
+  particle?: string;
 }
 
 const HSPACE = /^[ \t\u00A0]+$/;
@@ -584,3 +588,85 @@ export function matchWords(en: string, index: WordIndex, taken: { start: number;
   }
   return out;
 }
+
+/* ───────── 낱말 추천(앱 연결용) ───────── */
+
+export interface WordPick {
+  en: string;
+  msgId: string;
+  ko?: string;
+  match: WordMatch;
+}
+export interface WordPickOptions {
+  level: Cefr;
+  /** 이미 카드가 있는 낱말의 ID(w.…) */
+  known?: Set<string>;
+  /** 이미 담은 문장(영어 원문) */
+  saved?: string[];
+  /** 이번에 다른 후보가 차지한 문장(표현 추천·뜻 확인 후보) */
+  takenSentences?: Set<string>;
+  /** 한 번에 보여 줄 낱말 수(기본 3) */
+  max?: number;
+}
+
+/**
+ * 낱말 후보를 고른다(전부 뜻 확인용). 표현이 먼저다.
+ * - 표현이 하나라도 잡힌 문장은 쓰지 않는다. 다른 후보가 차지한 문장과 이미 담은 문장도 뺀다.
+ * - 학습자 수준과 같거나 한 단계 위인 낱말만. 한 단계 위를 먼저 고른다.
+ * - 문장당 하나, 같은 낱말은 한 번, 이미 카드가 있는 낱말은 뺀다.
+ */
+export function chooseWords(answers: ExtractedAnswer[], phrases: LexIndex, words: WordIndex, opt: WordPickOptions): WordPick[] {
+  const me = LEVELS.indexOf(opt.level);
+  const max = opt.max ?? 3;
+  const seen = new Set((opt.saved || []).map(normalizeAnswer));
+  const pool: { p: WordPick; up: number; order: number }[] = [];
+  let order = 0;
+  for (const a of answers) {
+    if (a.ambiguous) continue;
+    const koOf = new Map<string, string>();
+    for (const g of a.groups) if (g.kind === 'paired' && !g.loose) koOf.set(g.en[0], g.ko[0]);
+    for (const en of a.enSentences) {
+      if (!usable(en)) continue;
+      const key = normalizeAnswer(en);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (opt.takenSentences?.has(en) || matchSentence(en, phrases).length) continue;
+      for (const m of matchWords(en, words)) {
+        const up = LEVELS.indexOf(m.level) - me;
+        if (up < 0 || up > 1 || opt.known?.has(m.exprId)) continue;
+        pool.push({ p: { en, msgId: a.msgId, ko: koOf.get(en), match: m }, up, order: order++ });
+      }
+    }
+  }
+  pool.sort((x, y) => y.up - x.up || x.order - y.order);
+  const out: WordPick[] = [];
+  const usedEn = new Set<string>();
+  const usedId = new Set<string>();
+  for (const { p } of pool) {
+    if (out.length >= max) break;
+    if (usedEn.has(p.en) || usedId.has(p.match.exprId)) continue;
+    usedEn.add(p.en);
+    usedId.add(p.match.exprId);
+    out.push(p);
+  }
+  return out;
+}
+
+/** 낱말 일치를 기존 카드 구조로 바꾼다. 낱말 하나가 정답 범위이자 빈칸이다(기존 단어 카드와 같다). */
+export function cardFromWord(sentence: Sentence, m: WordMatch, opt: { id: string; at: string; meaningKo?: string }): Card | null {
+  if (!(m.start >= 0 && m.end <= sentence.en.length && m.start < m.end && sentence.en.slice(m.start, m.end) === m.answer)) return null;
+  return { id: opt.id, sentenceId: sentence.id, start: m.start, end: m.end, answer: m.answer, meaningKo: (opt.meaningKo || m.ko).trim(), source: 'dict', exprId: m.exprId, senseId: m.senseId, dictRev: m.dictRev, estLevel: m.level, active: true, known: false, createdAt: opt.at, srs: { stage: -1 } };
+}
+
+/** 이미 카드가 있는 낱말의 ID 목록 */
+export function knownWordIds(cards: Card[]): Set<string> {
+  const out = new Set<string>();
+  for (const c of cards) if (c.exprId?.startsWith('w.') && c.active) out.add(c.exprId);
+  return out;
+}
+
+/** 낱말 후보를 표현 후보와 같은 모양으로 바꾼다(뜻 확인 화면과 카드 만들기를 함께 쓰기 위해). 늘 뜻 확인용이다. */
+export function wordAsMatch(w: WordMatch): LexMatch {
+  return { exprId: w.exprId, senseId: w.senseId, dictRev: w.dictRev, display: w.lemma, ko: w.ko, levelHint: w.level, pattern: -1, auto: false, why: 'pattern', start: w.start, end: w.end, mask: { start: w.start, end: w.end }, answer: w.answer, ctx: { start: w.start, end: w.end }, tokens: 1, spanTokens: 1, word: true, particle: w.particle };
+}
+

@@ -3,8 +3,8 @@ import { makeCardFromCandidate } from '../../core/cards';
 import { CONFIG } from '../../core/config';
 import { newId } from '../../core/dates';
 import { countKo } from '../../core/grade';
-import { cardFromMatch, knownKeys, matchSentence, scanAll, type LexPick, type ScanResult } from '../../core/lexicon';
-import { RP_LEXICON, rpEntry, rpIndex } from '../../core/lexiconData';
+import { cardFromMatch, chooseWords, knownKeys, knownWordIds, matchSentence, scanAll, wordAsMatch, type LexPick, type ScanResult } from '../../core/lexicon';
+import { RP_LEXICON, rpEntry, rpIndex, WORD_LEXICON, wordEntry, wordIndex } from '../../core/lexiconData';
 import { cleanMeaning, isMuted, MEANING_MAX, mute, rememberSense, scopeOfChat, userSenses } from '../../core/lexUser';
 import { pickCandidates, type Candidate } from '../../core/extract';
 import { rankByDistribution } from '../../core/level';
@@ -33,6 +33,8 @@ interface FindState {
   work: string;
   /** 기기 사전으로 찾은 결과(외부 요청 없음) */
   scan?: ScanResult;
+  /** 낱말 후보(전부 뜻 확인용, 묶음당 최대 3개) */
+  words?: LexPick[];
   /** 기기 추천에서 뺀 문장 */
   lexOff: Set<string>;
   /** 기기 추천을 건너뛰고 다른 방법(직접 담기·AI)으로 넘어갔는지 */
@@ -63,6 +65,9 @@ export async function find(app: App): Promise<HTMLElement> {
       // 기기 사전으로 먼저 찾는다: 허용된 최근 답변의 유효 문장을 모두 본 뒤 선별한다. 외부 요청은 없다.
       st.scope = scopeOfChat((await app.host.chatKey().catch(() => null)) || r.chat.key);
       if (CONFIG.features.localLexicon) st.scan = scanAll(r.recent.answers, rpIndex(), { level: learnerLevel(app), saved: data.sentences.map((s) => s.en), known: knownKeys(data.cards) });
+      // 낱말은 표현이 잡히지 않은 문장에서만, 학습자 수준과 같거나 한 단계 위인 것을 최대 세 개 고른다. 전부 뜻 확인을 거친다.
+      if (st.scan && CONFIG.features.localWords)
+        st.words = chooseWords(r.recent.answers, rpIndex(), wordIndex(), { level: learnerLevel(app), saved: data.sentences.map((s) => s.en), known: knownWordIds(data.cards), takenSentences: new Set(st.scan.candidates.map((c) => c.en)), max: 3 }).map((w) => ({ en: w.en, msgId: w.msgId, ko: w.ko, match: wordAsMatch(w.match) }));
     }
   }
   const rerender = () => void app.render();
@@ -87,7 +92,8 @@ export async function find(app: App): Promise<HTMLElement> {
     const seenEn = new Set<string>();
     const seenExpr = new Set<string>();
     const madeExpr = new Set(data.cards.filter((c) => st.cfMade.includes(c.id)).map((c) => c.exprId));
-    return scan.confirm.filter((c) => {
+    // 표현이 먼저, 낱말은 그 뒤에 둔다.
+    return [...scan.confirm, ...(st.words || [])].filter((c) => {
       if (taken.has(c.en) || st.cfSkip.has(c.en) || seenEn.has(c.en) || seenExpr.has(c.match.exprId) || madeExpr.has(c.match.exprId) || isMuted(data, c.match.exprId, scope)) return false;
       seenEn.add(c.en);
       seenExpr.add(c.match.exprId);
@@ -116,12 +122,12 @@ export async function find(app: App): Promise<HTMLElement> {
       return find(app);
     }
     const m = cur.match;
-    const entry = rpEntry(m.exprId);
+    const entry = m.word ? wordEntry(m.exprId) : rpEntry(m.exprId);
     // 여러 가능성을 함께 적은 임시 안내(…_unsure)는 고를 수 있는 뜻이 아니다. 하나를 고르거나 직접 적어야 담을 수 있다.
     const unsure = /unsure$/.test(m.senseId);
-    const dictSenses = (entry?.senses || []).filter((x) => !/unsure$/.test(x.id));
+    const dictSenses: { id: string; ko: string }[] = (entry?.senses || []).filter((x) => !/unsure$/.test(x.id));
     const mine = userSenses(data, m.exprId, scope).filter((u) => !dictSenses.some((d) => d.id === u.senseId));
-    const options = [...dictSenses.map((d) => ({ id: d.id, ko: d.ko, from: RP_LEXICON.name })), ...mine.map((u) => ({ id: u.senseId, ko: u.ko, from: '내가 적은 뜻' }))].sort((x, y) => (x.id === m.senseId ? -1 : y.id === m.senseId ? 1 : 0));
+    const options = [...dictSenses.map((d) => ({ id: d.id, ko: d.ko, from: m.word ? WORD_LEXICON.name : RP_LEXICON.name })), ...mine.map((u) => ({ id: u.senseId, ko: u.ko, from: '내가 적은 뜻' }))].sort((x, y) => (x.id === m.senseId ? -1 : y.id === m.senseId ? 1 : 0));
     // 미리 고르는 것은 엔진이 고른 뜻 하나뿐이다. 같은 세기의 뜻이 겹쳤거나 임시 안내면 아무것도 고르지 않는다.
     if (cf.pick === undefined) cf.pick = m.why === 'tie' || unsure ? '' : m.senseId;
     // 지금 고른 뜻. 적는 동안에는 화면을 다시 그리지 않으므로 누르는 순간의 값으로 읽는다.
@@ -149,7 +155,7 @@ export async function find(app: App): Promise<HTMLElement> {
           return app.toast('저장하지 못했어요. 다시 눌러 주세요.');
         }
         const s = saved[0];
-        const mm = s.en === cur.en ? m : matchSentence(s.en, rpIndex()).find((x) => x.exprId === m.exprId);
+        const mm = s.en === cur.en ? m : m.word ? undefined : matchSentence(s.en, rpIndex()).find((x) => x.exprId === m.exprId);
         const made = mm ? cardFromMatch(s, mm, { id: newId('c', app.store.clock), at: app.store.now(), meaningKo: chosen.ko }) : null;
         if (!made) return app.toast('카드를 만들지 못했어요.');
         // 고른 뜻을 이 방의 개인 뜻으로 남긴다(다음에 같은 표현을 만나면 먼저 제안한다). 사전은 바뀌지 않는다.
@@ -191,11 +197,13 @@ export async function find(app: App): Promise<HTMLElement> {
     keepBtn.id = 'cf-keep';
     const en = cur.en;
     return frame(
-      h('div.row', { id: 'cf-head' }, chip('뜻 확인', 'pri'), h('b', `${st.cfMade.length + 1}번째 · 남은 후보 ${list.length}개`), h('span.grow'), btn('닫기', () => (delete st.cf, rerender()), 'sm ghost')),
+      h('div.row', { id: 'cf-head' }, chip('뜻 확인', 'pri'), m.word ? chip('낱말') : null, h('b', `${st.cfMade.length + 1}번째 · 남은 후보 ${list.length}개`), h('span.grow'), btn('닫기', () => (delete st.cf, rerender()), 'sm ghost')),
       h('div.card', h('div.en', { id: 'cf-en' }, en.slice(0, m.start), h('mark', en.slice(m.start, m.end)), en.slice(m.end)), cur.ko ? h('div', { style: 'margin-top:6px' }, cf.koOpen ? h('div.ko', cur.ko, ' ', h('span.tiny', '· 기존 번역')) : btn('이 대목의 번역 보기', () => ((cf.koOpen = true), rerender()), 'sm ghost')) : null),
       h('p', { id: 'cf-ask', style: 'margin:12px 0 4px' }, h('b', m.display), ' 의 뜻이 이 문장에서 맞는지 봐 주세요.'),
       unsure ? h('p.tiny', { id: 'cf-unsure' }, `가능한 뜻: ${m.ko}. 하나를 고르거나 직접 적어 주세요.`) : h('p.tiny', '사전의 대표 뜻이에요. 문장과 다르면 다른 뜻을 고르거나 직접 고쳐 적을 수 있어요.'),
       h('div', { role: 'radiogroup', 'aria-label': '뜻 고르기' }, options.map((o) => radio(o.id, h('div.ko.lead', { style: 'margin:0' }, o.ko), o.from)), radio('__custom', input, `내가 적은 뜻 · ${MEANING_MAX}자까지`)),
+      // 낱말 뒤에 부사·전치사가 이어지면 구동사일 수 있다. 빼지 않고 알리기만 한다.
+      m.particle ? h('div.banner.warn', { id: 'cf-particle' }, `뒤에 오는 ${m.particle}와 함께 쓰이면 뜻이 달라질 수 있어요. 문장에서의 뜻을 보고 고쳐 적거나 건너뛰어도 돼요.`) : null,
       h('p.tiny', { id: 'cf-blank' }, `담으면 이렇게 나와요: ${en.slice(0, m.mask.start)}＿＿${en.slice(m.mask.end)}`),
       h('div.row', { style: 'margin-top:4px' }, btn('이 표현 다시 묻지 않기', async () => (mute(data, m.exprId, scope, app.store.now()), await app.save('core'), app.toast('이 방에서는 다시 묻지 않을게요. 설정에서 되돌릴 수 있어요.'), next()), 'sm ghost')),
       h('div.actionbar', btn('건너뛰기', () => (Date.now() - (cf.at || 0) < 500 ? undefined : (st.cfSkip.add(cur.en), next()))), keepBtn),
@@ -270,8 +278,8 @@ export async function find(app: App): Promise<HTMLElement> {
             'div',
             { id: 'lex-confirm' },
             h('h3', { style: 'margin:16px 0 4px;font-size:15px' }, `뜻을 확인하면 풀 수 있어요 · ${confirms.length}`),
-            h('p.tiny', '사전의 대표 뜻이 이 문장에서도 맞는지 봐야 하는 표현이에요.'),
-            h('div.card', confirms.slice(0, 6).map((c) => h('div.row', { style: 'padding:5px 0' }, h('b', c.en.slice(c.match.start, c.match.end)), h('span.muted.grow', { style: 'margin-left:8px' }, /unsure$/.test(c.match.senseId) ? '뜻을 골라야 해요' : `${c.match.ko}?`))), confirms.length > 6 ? h('div.tiny', `외 ${confirms.length - 6}개`) : null),
+            h('p.tiny', '사전의 대표 뜻이 이 문장에서도 맞는지 봐야 하는 표현과 낱말이에요.'),
+            h('div.card', confirms.slice(0, 6).map((c) => h('div.row', { style: 'padding:5px 0' }, h('b', c.en.slice(c.match.start, c.match.end)), c.match.word ? h('span.tiny', { style: 'margin-left:6px' }, '낱말') : null, h('span.muted.grow', { style: 'margin-left:8px' }, /unsure$/.test(c.match.senseId) ? '뜻을 골라야 해요' : `${c.match.ko}?`))), confirms.length > 6 ? h('div.tiny', `외 ${confirms.length - 6}개`) : null),
             room > 0 ? btn('하나씩 확인하기', () => ((st.cf = { i: 0, text: '' }), rerender()), 'block') : h('p.tiny', `이번에는 ${MAX}장을 모두 채웠어요.`),
           )
         : null,
