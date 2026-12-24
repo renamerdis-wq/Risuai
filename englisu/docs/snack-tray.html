@@ -1,0 +1,60 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>잉수의 작은 저장고 · 동작 시안</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;background:#fff7e9;color:#493029;margin:0 auto;padding:16px;max-width:490px;text-align:center;letter-spacing:-.035em}
+header,section,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:21px;margin:0}button{font:inherit;font-weight:650;border:1px solid #edd9bf;background:#fffcf6;color:inherit;border-radius:16px;min-height:44px;padding:6px 12px;cursor:pointer}
+header button{font-size:13px}main{background:#ffe4c7;border-radius:30px;position:relative;margin:12px 0;overflow:hidden;padding-top:14px}main.dark{background:#322638}
+#stage{width:82%;max-width:416px;aspect-ratio:1;margin:auto;position:relative;overflow:hidden}img{position:absolute;top:0;left:0;width:900%;transform:translateX(calc(var(--f,0)*-100%/9))}
+#talk{display:inline-block;font-weight:bold;background:white;padding:7px 16px;border-radius:18px;box-shadow:0 3px 6px #69411a15}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+nav button[aria-pressed=true]{background:#ffe0ce;border-color:#d7764e;color:#913c19}
+section{margin:14px 0}section button{flex:1;background:#7851cc;color:white;border:none}#help{background:#ac452a}
+footer{border-top:1px dashed #dfc6ac;padding-top:12px;color:#79594a}input{min-width:0;flex:1;accent-color:#8048c0}small{color:#856457}
+</style>
+<header><h1>잉수의 작은 저장고</h1><button id="bg">밤 배경</button></header>
+<main><div id="talk" role="status"></div><div id="stage"></div></main>
+<nav aria-label="동작 선택"></nav>
+<section><button id="play">재생</button><button id="help" hidden>도와주기</button></section>
+<footer>한 컷씩<input type="range" min="1" max="9" aria-label="프레임"><output></output></footer>
+<p><small>동작 시안 · 실제 간식이나 도토리는 쓰지 않아요.</small></p>
+<script>
+const $=s=>document.querySelector(s),stage=$('#stage'),play=$('#play'),help=$('#help');
+const paths={body:'../assets/snacks/body.webp',paws:'../assets/snacks/paws.webp',strawberry:'../assets/snacks/strawberry.webp',apple:'../assets/snacks/apple.webp',chestnut:'../assets/snacks/chestnut.webp',carrot:'../assets/snacks/carrot.webp',pouch:'../assets/snacks/pouch.webp',walnut:'../assets/snacks/walnut.webp'};
+const menus=[
+ ['pouch','볼 빵빵','볼에 쏙 넣어 둘래!','음므…','나중에 먹어야지!'],
+ ['walnut','호두 낑낑','내가 깰 수 있어!','으으으… 낑낑!','쩍! 나 혼자 깼어!'],
+ ['strawberry','딸기','딸기 향기다!','냠!','내 볼보다 빨개!'],
+ ['apple','사과 조각','사과 한 조각!','아삭!','소리 들렸어?'],
+ ['chestnut','밤','호호 불어서 먹어야지!','포슬포슬…','따끈해!'],
+ ['carrot','당근','당근이다!','오독오독!','토끼 친구 것도 남겨 둘래!']
+];
+let idx=0,timer,frame,assisted=false,rounds=0;
+function pause(){clearTimeout(timer);timer=null;play.textContent='다시 재생'}
+function draw(f){
+ frame=f;stage.style.setProperty('--f',f-1);$('input').value=f;$('output').textContent=f+' / 9';
+ help.hidden=idx!==1||f>=8;
+ const phase=idx===1?(f>=8?4:f>=3?3:2):f>=7?4:f>=4?3:2;
+ $('#talk').textContent=assisted&&phase===4?'우와, 같이 깼어!':menus[idx][phase];
+}
+function tick(){
+ if(frame===9)return pause();
+ timer=setTimeout(()=>{
+ if(idx===1&&frame===7&&rounds++<2)draw(3);else draw(frame+1);
+ tick()
+ },idx===0?205:155)
+}
+function start(){pause();rounds=0;assisted=false;play.textContent='잠깐 멈춤';draw(1);tick()}
+function select(i){
+ idx=i;const name=menus[i][0];stage.replaceChildren(...(i<2?[name]:['body',name,'paws']).map(key=>{
+ const img=new Image();img.src=paths[key];img.alt='';return img
+ }));
+ document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){pause();assisted=false;draw(1)}else start()
+}
+menus.forEach((m,i)=>{const b=document.createElement('button');b.textContent=m[1];b.onclick=()=>select(i);$('nav').append(b)});
+play.onclick=()=>timer?pause():start();
+help.onclick=()=>{pause();assisted=true;draw(9)};
+$('input').oninput=e=>{pause();assisted=false;draw(+e.target.value)};
+$('#bg').onclick=e=>e.target.textContent=$('main').classList.toggle('dark')?'낮 배경':'밤 배경';
+select(0)
+</script></html>
