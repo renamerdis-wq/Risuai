@@ -42,6 +42,8 @@ export interface SaveItem {
   ko?: string;
   koSource?: KoSource;
   link: LinkState;
+  /** 직접 붙여넣은 문장이면 true (RP 출처가 아니다) */
+  pasted?: boolean;
 }
 
 /** 문장을 서재에 담는다. 같은 문장은 기존 문장으로 연결한다. 외부 요청은 하지 않는다. */
@@ -50,6 +52,7 @@ export async function saveSentences(app: App, items: SaveItem[], work: string): 
   const data = app.store.data;
   const saved: Sentence[] = [];
   let added = 0;
+  const chatKey = items.some((i) => !i.pasted) ? await app.host.chatKey().catch(() => null) : null;
   for (const it of items) {
     const same = it.en ? findSameSentence(data, it.en, work) : data.sentences.find((s) => !s.en && s.work === work && s.ko === it.ko);
     if (same) {
@@ -57,6 +60,13 @@ export async function saveSentences(app: App, items: SaveItem[], work: string): 
       continue;
     }
     const s: Sentence = { id: newId('s', app.store.clock), en: it.en, ko: it.ko, koSource: it.ko ? it.koSource || 'existing' : undefined, link: it.link, work, savedAt: app.store.now() };
+    // 출처: 채팅에서 담았는지 붙여넣었는지와, 채팅·캐릭터를 구분하는 불투명한 값만 남긴다(이름·본문은 남기지 않는다).
+    if (it.pasted) s.src = 'paste';
+    else if (chatKey) {
+      s.src = 'chat';
+      s.srcChat = hashString('chat\u0001' + chatKey);
+      s.srcChar = hashString('char\u0001' + chatKey.split(':')[0]);
+    }
     data.sentences.push(s);
     saved.push(s);
     added++;
@@ -423,7 +433,7 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
 }
 
 function toCacheShape(kind: AnalysisKind, cands: ExpressionCandidate[]): unknown {
-  const one = (c: ExpressionCandidate) => ({ sentenceId: c.sentenceN, quote: c.quote, meaningKo: c.meaningKo, usageKo: c.usageKo, register: c.register, hintKo: c.hintKo, reasonKo: c.reasonKo, choiceTarget: c.choice?.target, distractors: c.choice?.distractors, level: c.estLevel, alternatives: c.alternates });
+  const one = (c: ExpressionCandidate) => ({ sentenceId: c.sentenceN, quote: c.quote, meaningKo: c.meaningKo, usageKo: c.usageKo, register: c.register, hintKo: c.hintKo, reasonKo: c.reasonKo, choiceTarget: c.choice?.target, distractors: c.choice?.distractors, level: c.estLevel, alternatives: c.alternates, shortTarget: c.short?.text, feedback: c.feedback, example: c.example, noteKo: c.noteKo });
   if (kind === 'recommend') return cands.map(one);
   const by = new Map<string, unknown[]>();
   for (const c of cands) by.set(c.sentenceN, [...(by.get(c.sentenceN) || []), one(c)]);

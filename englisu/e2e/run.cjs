@@ -21,7 +21,7 @@ async function open(query, storage, contextOptions) {
   if (storage) await page.addInitScript((items) => { for (const [k, v] of Object.entries(items)) localStorage.setItem(k, v); }, storage);
   page.errors = [];
   page.on('pageerror', (e) => page.errors.push(e.message));
-  await page.goto(`${PAGE}?${query}`);
+  await page.goto(`${PAGE}?${/season=/.test(query) ? query : query + '&season=off'}`);
   await page.waitForSelector('#app main');
   return page;
 }
@@ -850,7 +850,7 @@ async function chooseDevice(page) {
     // 모션 최소화 설정에서는 찍기 효과를 쓰지 않는다
     const ctx = await browser.newContext({ ...devices['iPhone 13'], reducedMotion: 'reduce' });
     const q = await ctx.newPage();
-    await q.goto(`${PAGE}?date=2026-12-23&chat=empty`);
+    await q.goto(`${PAGE}?date=2026-12-23&chat=empty&season=off`);
     await q.waitForSelector('#app main');
     const rule = await q.evaluate(() => { const el = document.createElement('div'); el.className = 'week'; el.innerHTML = '<div class="stamp"><b><img class="acorn-ic"></b></div>'; document.querySelector('#app').appendChild(el); return getComputedStyle(el.querySelector('img')).animationName; });
     expect(rule === 'none', '모션 최소화에서는 효과 없음: ' + rule);
@@ -882,6 +882,202 @@ async function chooseDevice(page) {
       expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
       await p.context().close();
     }
+  });
+
+
+  /* ===================== 0.8.0 계절·기념장·학습 화면 ===================== */
+
+  await test('크리스마스 시즌: 초대 → 0알로 무료 장착 → 소품만 값 → 자정에 자동 유료 전환 없음 → 1/2에 원래 방으로', async () => {
+    const p = await open('date=2026-12-24&chat=en&season=on');
+    await skipOnboarding(p);
+    const acorns = () => dev(p, () => window.__dev.app.store.data.acorns.total);
+    const shop = () => dev(p, () => JSON.parse(JSON.stringify(window.__dev.app.store.data.shop)));
+    const setDate = (d) => dev(p, (v) => { window.__dev.date = v; }, d);
+    // 겨울 첫 방문 기념장 +10
+    await p.waitForSelector('#winter-visit');
+    expect((await p.locator('#winter-visit').innerText()).includes('잉수의 크리스마스'), '첫 방문 기념장');
+    await tap(p, '고마워!');
+    await p.waitForSelector('.overlay', { state: 'detached' }).catch(() => {});
+    expect((await acorns()) === 10, '미보유자 +10알: ' + (await acorns()));
+    await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; return a.render(); });
+    expect((await acorns()) === 10 && (await p.locator('#winter-visit').count()) === 0, '다시 열어도 한 번만');
+    // 초대장: 장착은 그대로
+    const invite = await p.locator('#season-invite').innerText();
+    expect(invite.includes('잉수의 크리스마스에 초대해') && invite.includes('1월 1일까지'), '초대장: ' + invite);
+    expect((await p.locator('.study').getAttribute('data-theme-id')) === 'theme.moon', '초대만으로 장착을 바꾸지 않음');
+    expect((await p.locator('header .shop-btn .badge').innerText()) === '무료', '상점 배지');
+    await shot(p, '60-season-invite');
+    // 무료로 꾸미기 → 그 서재를 미리 고른 상점
+    await tap(p, '무료로 꾸미기');
+    await p.waitForSelector('.shop-grid');
+    expect((await p.locator('.study').getAttribute('data-theme-id')) === 'theme.xmas' && (await p.locator('#shop-buy').innerText()) === '무료로 적용 · 0알', '미리 선택 + 0알');
+    expect((await p.locator('[data-item="theme.xmas"] .cost').innerText()).includes('무료 · 1/1까지'), '카드에 무료 기간 표시');
+    expect((await p.locator('#shop-keep').innerText()).replace(/\s+/g, ' ').includes('영구 소장 · 150알'), '영구 소장은 별도 버튼');
+    await shot(p, '61-season-shop');
+    // 미리보기에서 돌아가면 기존 방 그대로
+    await p.locator('button.iconbtn').first().click();
+    await p.waitForSelector('nav.tabs');
+    expect((await p.locator('.study').getAttribute('data-theme-id')) === 'theme.moon', '돌아가면 기존 방');
+    // 무료 적용: 0알, 보유 목록 그대로
+    await tap(p, '무료로 꾸미기');
+    await p.locator('#shop-buy').click();
+    await text(p, '잉수의 서재에 적용했어요').waitFor();
+    let s = await shop();
+    expect((await acorns()) === 10 && s.owned.length === 0 && s.purchases.length === 0 && s.equipped.theme === 'theme.xmas' && s.season.revert.to === 'theme.moon', '무료 장착: ' + JSON.stringify(s));
+    expect((await p.locator('[data-item="theme.xmas"] .cost').innerText()) === '사용 중' && (await p.locator('#shop-keep').count()) === 1, '사용 중 + 영구 소장 유지');
+    // 영구 소장은 잔액이 모자라면 안내만
+    await p.locator('#shop-keep').click();
+    await text(p, '140알 더 필요해요').waitFor();
+    expect((await acorns()) === 10, '차감 없음');
+    // 무료 서재 + 15알 홍차 = 15알
+    await dev(p, () => { window.__dev.app.store.data.acorns.total = 20; return window.__dev.app.render(); });
+    await p.getByRole('tab', { name: '왼쪽 소품' }).click();
+    await p.locator('[data-item="prop.tea"]').click();
+    expect((await p.locator('#shop-buy').innerText()) === '구매 후 적용 · 15알', '합계 15알');
+    await p.locator('#shop-buy').click();
+    const sheet = (await p.locator('.sheet').last().innerText()).replace(/\s+/g, ' ');
+    expect(/크리스마스 이브 무료/.test(sheet) && /보랏빛 홍차 15/.test(sheet) && /합계 15/.test(sheet), '무료와 유료를 나눠 표시: ' + sheet);
+    await shot(p, '62-season-confirm');
+    await p.locator('.sheet').getByText('구매하고 적용', { exact: true }).click();
+    await text(p, '구매하고 적용했어요').waitFor();
+    s = await shop();
+    expect((await acorns()) === 5 && s.owned.join() === 'prop.tea' && s.season.revert.to === 'theme.moon', '15알만 차감, 복귀할 서재는 그대로: ' + JSON.stringify(s));
+    // 홈: 초대장은 사라지고(쓰는 중), 재실행해도 유지
+    await p.locator('button.iconbtn').first().click();
+    await p.waitForSelector('nav.tabs');
+    expect((await p.locator('#season-invite').count()) === 0 && (await p.locator('.study').getAttribute('data-theme-id')) === 'theme.xmas', '무료 서재 사용 중');
+    expect((await p.locator('#snow-progress').innerText()).includes('0/10'), '포근한 눈 진행도');
+    // 마지막 날(1/1) 다른 방에서 미리보기 중 자정이 지나면 자동 유료 차감이 없다
+    await dev(p, async () => { const a = window.__dev.app; a.store.data.acorns.total = 300; a.store.data.shop.equipped.theme = 'theme.moon'; delete a.store.data.shop.season.revert; });
+    await setDate('2027-01-01');
+    await dev(p, () => window.__dev.app.render());
+    await p.locator('header .shop-btn').click();
+    await p.getByRole('tab', { name: '서재' }).click();
+    await p.locator('[data-item="theme.xmas"]').click();
+    expect((await p.locator('#shop-buy').innerText()) === '무료로 적용 · 0알', '1/1 까지 무료');
+    await setDate('2027-01-02');
+    await p.locator('#shop-buy').click();
+    await text(p, '도토리는 쓰지 않았어요').waitFor();
+    s = await shop();
+    expect((await acorns()) === 300 && s.equipped.theme === 'theme.moon' && !s.owned.includes('theme.xmas'), '자정 뒤: 차감·장착 없음');
+    expect((await p.locator('#shop-buy').innerText()) === '구매 후 적용 · 150알' && (await p.locator('#shop-keep').count()) === 0, '견적을 다시 보여줌');
+    // 종료 시 원래 방으로: 무료로 쓰던 상태를 12/30 로 되돌려 만들고 1/2 에 연다
+    await setDate('2026-12-30');
+    await dev(p, async () => { const a = window.__dev.app; delete a.scratch.shop; a.stack = [{ name: 'today' }]; a.store.data.shop.equipped.theme = 'theme.xmas'; a.store.data.shop.equipped.friend = 'friend.hedge'; a.store.data.shop.season = { revert: { item: 'theme.xmas', to: 'theme.moon', key: 'winter-2026' } }; await a.store.commit('core'); return a.render(); });
+    expect((await p.locator('.study').getAttribute('data-theme-id')) === 'theme.xmas', '12/30 에는 무료로 사용 중');
+    const stored = await dev(p, () => Object.fromEntries(Object.entries(localStorage)));
+    await p.context().close();
+    // 앱이 꺼진 채 해를 넘겨 1/2 에 실행
+    const q = await open('date=2027-01-02&chat=en&season=on', stored);
+    await q.waitForSelector('nav.tabs');
+    const r = await dev(q, () => ({ ...document.querySelector('.study').dataset, props: document.querySelectorAll('.study .prop').length }));
+    expect(r.themeId === 'theme.moon' && r.friend === 'friend.hedge' && r.props === 1, '원래 방으로 복귀, 친구·소품 유지: ' + JSON.stringify(r));
+    await text(q, '무료 기간이 끝나서').waitFor();
+    await shot(q, '63-season-ended');
+    // 저장된 상태에서 복귀 예약과 안내가 지워졌는지 확인하고, 다시 그려도 안내가 또 나오지 않는지 본다
+    await q.waitForTimeout(700);
+    const savedShop = await dev(q, () => JSON.parse(localStorage.getItem('dev:englisu:v1:core')).shop);
+    expect(savedShop.equipped.theme === 'theme.moon' && !(savedShop.season && (savedShop.season.revert || savedShop.season.endedNotice)), '저장에도 반영: ' + JSON.stringify(savedShop));
+    await dev(q, () => { document.querySelectorAll('.toast').forEach((t) => t.remove()); return window.__dev.app.render(); });
+    await q.waitForTimeout(900);
+    expect((await q.getByText('무료 기간이 끝나서').count()) === 0 && (await q.locator('#season-invite').count()) === 0 && (await q.locator('header .shop-btn .badge').count()) === 0, '안내는 한 번만, 시즌 표시 없음');
+    expect(q.errors.length === 0 && p.errors.length === 0, '오류 없음: ' + [...p.errors, ...q.errors].join(' | '));
+    await q.context().close();
+  });
+
+  await test('겨울 기념장: 기존 소유자 +30알, 12월 25일 한 장에 +20알을 한 번만, 계산에 모델 요청 없음', async () => {
+    const p = await open('date=2026-12-25&chat=empty&season=on');
+    // 겨울 서재를 이미 영구 보유한 사람
+    await dev(p, () => { window.__dev.app.store.data.shop.owned.push('theme.xmas'); });
+    await skipOnboarding(p);
+    await p.waitForSelector('#winter-visit');
+    expect((await p.locator('#winter-visit .kv').count()) === 2, '기념장 + 소유자 감사 선물');
+    await tap(p, '고마워!');
+    expect((await dev(p, () => window.__dev.app.store.data.acorns.total)) === 30, '기존 소유자 +30알');
+    expect((await p.locator('#season-invite').count()) === 0, '이미 가진 사람에게는 구매 초대를 보이지 않음');
+    await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+    await seedCards(p, [{ en: 'We ran out of time.', ko: '우리는 시간이 다 떨어졌다.', quote: 'ran out of', meaning: '~이 다 떨어지다' }, { en: 'He let out a sigh at last.', ko: '그는 마침내 한숨을 내쉬었다.', quote: 'let out a sigh', meaning: '한숨을 내쉬다' }]);
+    await startReview(p);
+    for (let i = 0; i < 2; i++) {
+      await p.locator('input.blank').fill(await dev(p, () => window.__dev.app.scratch.quiz.q.target));
+      await p.keyboard.press('Enter');
+      await p.locator('.actionbar .btn.pri').click();
+      await p.waitForTimeout(150);
+    }
+    await text(p, '내일 다시 만나요').waitFor();
+    const un = (await p.locator('#unlocks').innerText()).replace(/\s+/g, ' ');
+    expect(un.includes('산타도 영어 공부해') && un.includes('+20') && (await p.locator('#unlocks .kv').count()) === 1, '기념장은 마친 뒤 한 장에 모아서, 한 번만: ' + un);
+    await shot(p, '64-winter-memento');
+    expect((await dev(p, () => window.__dev.app.store.data.acorns.total)) === 52, '30 + 카드 2 + 20 = 52: ' + (await dev(p, () => window.__dev.app.store.data.acorns.total)));
+    await tap(p, '오늘 화면으로');
+    await p.reload();
+    await p.waitForSelector('nav.tabs');
+    await p.waitForTimeout(600);
+    expect((await dev(p, () => window.__dev.app.store.data.acorns.total)) === 52 && (await p.locator('#winter-visit').count()) === 0, '새로고침 뒤에도 그대로');
+    expect((await dev(p, () => window.__dev.requests.length)) === 0, '모델 요청 없음');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('포근한 눈: 받기 전에는 잠겨 있고, 받은 뒤 장착하면 블렌드 없이 그려지며 모션 최소화에서는 멈춘다', async () => {
+    const p = await open('date=2026-12-24&chat=en&season=on');
+    await skipOnboarding(p);
+    await tap(p, '고마워!');
+    await p.locator('header .shop-btn').click();
+    await p.getByRole('tab', { name: '이펙트' }).click();
+    expect((await p.locator('[data-item="effect.snow"] .cost').innerText()).includes('기념장'), '잠김 표시');
+    await p.locator('[data-item="effect.snow"]').click();
+    expect(await p.locator('#shop-buy').isDisabled(), '잠긴 효과는 적용할 수 없음');
+    await dev(p, () => { const a = window.__dev.app; a.store.data.shop.owned.push('effect.snow'); return a.render(); });
+    expect((await p.locator('#shop-buy').innerText()) === '이대로 적용', '받은 뒤에는 무료로 적용');
+    const fx = await dev(p, () => { const els = [...document.querySelectorAll('.study .fx em.snow')]; return { n: els.length, blend: els.every((e) => getComputedStyle(e).mixBlendMode === 'normal'), anim: getComputedStyle(els[0]).animationName, dur: Math.min(...els.map((e) => parseFloat(getComputedStyle(e).animationDuration))) }; });
+    expect(fx.n > 8 && fx.n <= 16 && fx.blend && fx.anim === 'snowfall' && fx.dur >= 8, '낮은 밀도로 천천히, 블렌드 없음: ' + JSON.stringify(fx));
+    await shot(p, '65-snow');
+    await p.context().close();
+    const ctx = await browser.newContext({ ...devices['iPhone 13'], reducedMotion: 'reduce' });
+    const q = await ctx.newPage();
+    await q.goto(`${PAGE}?date=2026-12-24&chat=en&season=off`);
+    await q.waitForSelector('#app main');
+    await skipOnboarding(q);
+    await dev(q, () => { const a = window.__dev.app; a.store.data.shop.owned.push('effect.snow'); a.store.data.shop.equipped.effect = 'effect.snow'; return a.render(); });
+    const still = await dev(q, () => { const fx = document.querySelector('.study .fx'); const e = fx && fx.querySelector('em.snow'); return e ? [getComputedStyle(fx).display, getComputedStyle(e).animationName] : null; });
+    expect(still && still[0] !== 'none' && still[1] === 'none', '모션 최소화: 숨기지 않고 멈춤 ' + JSON.stringify(still));
+    await ctx.close();
+  });
+
+  await test('학습 화면: 표현 전체 강조, 번역은 카드 아래 토글(도움으로 치지 않음), 정답 뒤 문장을 두 번 보여주지 않는다', async () => {
+    const p = await open('date=2026-12-23&chat=empty');
+    await skipOnboarding(p);
+    await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+    await seedCards(p, [{ en: "He'd backed it into the space in one go while her father watched from the balcony.", ko: '아빠가 발코니에서 지켜보는 가운데 아저씨는 한 번에 차를 후면 주차로 밀어 넣었었다.', quote: 'in one go', short: 'go', meaning: '한 번에, 단번에' }]);
+    await dev(p, () => { const c = window.__dev.app.store.data.cards.find((x) => x.id === 'c_t0'); c.usageKo = '어떤 일을 중단 없이 한 번에 해낼 때 써요.'; c.noteKo = 'go는 여기서 명사로 “한 번의 시도”라는 뜻이에요.'; c.example = { en: 'She finished the book in one go.', ko: '그녀는 그 책을 단숨에 다 읽었다.' }; });
+    await startReview(p);
+    // 표현 전체(in one + 빈칸)가 한 덩어리로 강조되고, 빈칸은 그 안에 있다
+    const expr = await dev(p, () => { const e = document.querySelector('.q-line .expr'); return { text: e.textContent.trim(), input: !!e.querySelector('input.blank'), bg: getComputedStyle(e).backgroundColor, inputBg: getComputedStyle(e.querySelector('input.blank')).backgroundColor }; });
+    expect(expr.text === 'in one' && expr.input && expr.bg !== 'rgba(0, 0, 0, 0)' && expr.bg !== expr.inputBg, '표현 범위와 입력 범위를 구분: ' + JSON.stringify(expr));
+    await shot(p, '66-expr-highlight');
+    // 번역 토글: 카드 안, 문장 아래, 기본 접힘
+    const tg = await dev(p, () => { const t = document.querySelector('#q-ko-toggle'); return { inCard: !!t.closest('.card'), below: t.getBoundingClientRect().top > document.querySelector('.q-line').getBoundingClientRect().bottom - 1, text: t.textContent, open: !!document.querySelector('#q-ko') }; });
+    expect(tg.inCard && tg.below && tg.text === '전체 번역 보기 ▾' && !tg.open, '번역 토글 위치와 기본 접힘: ' + JSON.stringify(tg));
+    await p.locator('#q-ko-toggle').click();
+    expect((await p.locator('#q-ko mark').innerText()) === '한 번에', '대응하는 한국어 표현 강조');
+    expect((await p.locator('#q-ko-toggle').innerText()) === '전체 번역 접기 ▴', '토글');
+    await p.locator('input.blank').fill('go');
+    await p.keyboard.press('Enter');
+    await text(p, '정답! 원문 그대로예요').waitFor();
+    // 정답 뒤: 문장은 한 번만, 표현 전체가 한 덩어리, 해설은 제목을 나눠서
+    const done = await dev(p, () => { const main = document.querySelector('main').innerText; const e = document.querySelector('.q-line .expr'); return { times: main.split('backed it into').length - 1, expr: e.textContent.trim(), cls: e.className, heads: [...document.querySelectorAll('#q-explain .tiny')].map((x) => x.textContent), term: document.querySelector('#q-explain .ex-term').textContent, mean: document.querySelector('#q-explain .ex-mean').textContent, ex: document.querySelector('.fb .ex').innerText }; });
+    expect(done.times === 1, '같은 영문 문장을 두 번 보여주지 않음: ' + done.times);
+    expect(done.expr === 'in one go' && done.cls.includes('done'), '정답 뒤에도 표현 전체를 한 덩어리로: ' + done.expr);
+    expect(done.heads.join() === '학습 표현,뜻,쓰임,왜 이 말일까' && done.term === 'in one go' && done.mean === '한 번에, 단번에', '해설 제목 분리: ' + JSON.stringify(done.heads));
+    expect(done.ex.includes('다른 상황에서는') && done.ex.includes('finished the book'), '응용 예문');
+    await shot(p, '67-explain');
+    await p.locator('.actionbar .btn.pri').click();
+    const log = await dev(p, () => window.__dev.app.store.data.reviews.map((r) => [r.first, r.hint, r.help]));
+    expect(log.length === 1 && log[0][0] === 'correct' && log[0][1] === false && !log[0][2], '번역 열람은 힌트·오답이 아님: ' + JSON.stringify(log));
+    expect((await dev(p, () => window.__dev.app.store.data.cards.find((x) => x.id === 'c_t0').blankLevel)) === 1, '도움 없는 정답으로 처리(다음엔 한 단계 넓힘)');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
   });
 
 
@@ -1012,7 +1208,7 @@ async function chooseDevice(page) {
     });
     p.errors = [];
     p.on('pageerror', (e) => p.errors.push(e.message));
-    await p.goto(`${PAGE}?date=2026-12-23&chat=empty`);
+    await p.goto(`${PAGE}?date=2026-12-23&chat=empty&season=off`);
     await p.waitForSelector('#app main');
     await tap(p, '일단 한 장 풀기');
     await p.waitForSelector('input.blank');

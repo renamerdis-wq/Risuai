@@ -8,7 +8,11 @@ import { DOMAIN_LABEL } from '../../core/types';
 import type { App } from '../app';
 import { btn, chip, h } from '../dom';
 import { hasStamp, stampGoalDay } from '../../core/acorns';
-import { acornIcon, studyBanner, type Mood } from '../mascot';
+import { winterVisit, snowProgress } from '../../core/rewards';
+import { activeSeasons, dayLabel } from '../../core/season';
+import { itemOf, owns } from '../../core/shop';
+import { acornIcon, mascot, studyBanner, type Mood } from '../mascot';
+import { SHOP } from '../mascotAssets';
 import { syncShop } from './shop';
 
 export function today(app: App): HTMLElement {
@@ -51,6 +55,67 @@ export function today(app: App): HTMLElement {
     setTimeout(() => app.toast(`지난 진단 완료 보상으로 도토리 ${n}알을 받았어요`, 4200), 400);
   }
   delete app.scratch.justRewarded;
+
+  /* ----- 계절(v0.5): 무료 초대, 겨울 첫 방문 기념장, 종료 안내 ----- */
+  const seasons = SHOP ? activeSeasons(day) : [];
+  // 겨울 첫 홈 방문(겨울마다 한 번). 여러 번 열어도 다시 주지 않는다.
+  const visit = winterVisit(data, SHOP, day);
+  if (visit.length) {
+    void app.save('core');
+    setTimeout(
+      () =>
+        app.sheet((close) => [
+          h('div.center', mascot('reward', 96)),
+          h('h3.center', '잉수가 기념장을 건넸어요'),
+          h('div.card.acorn', { id: 'winter-visit' }, visit.map((u) => h('div.kv', h('span', h('b', u.name)), h('span.cost', acornIcon(), `+${u.acorns}`)))),
+          h('p.muted.center', '겨울마다 한 번씩 받을 수 있어요.'),
+          btn('고마워!', close, 'pri block'),
+        ]),
+      350,
+    );
+  }
+  // 무료 기간이 끝나 원래 서재로 돌아왔다는 안내(한 번만)
+  const ended = data.shop.season?.endedNotice;
+  if (ended) {
+    delete data.shop.season!.endedNotice;
+    void app.save('core');
+    setTimeout(() => app.toast(`‘${ended.name}’ 무료 기간이 끝나서 ${ended.to || '원래 서재'}로 돌아왔어요. 소품과 친구는 그대로예요.`, 5200), 500);
+  }
+  // 초대장: 지금 무료인 계절 서재를 아직 가지지 않았고, 쓰고 있지도 않고, '나중에'로 닫지 않았을 때
+  const invite = seasons.find((sn) => {
+    const item = itemOf(SHOP!, sn.item);
+    return item && (CONFIG.shopFlags[item.id] ?? item.enabled) && !owns(data.shop, item) && data.shop.equipped.theme !== sn.item && !data.shop.season?.dismissed?.includes(sn.key);
+  });
+  const openShopWith = (item: string) => {
+    delete app.scratch.shop; // 지난 미리보기는 남기지 않는다
+    app.scratch.shopPreselect = item;
+    app.go('shop');
+  };
+  const inviteCard = invite
+    ? h(
+        'div.card.invite',
+        { id: 'season-invite', 'data-season': invite.key },
+        h('div.ko.lead', invite.id === 'winter' ? '잉수의 크리스마스에 초대해!' : `${invite.name}에 초대해!`),
+        h('div.muted', invite.id === 'winter' ? `${dayLabel(invite.last)}까지 눈 내리는 서재를 무료로 쓸 수 있어.` : `${dayLabel(invite.last)}까지 ${invite.name}를 무료로 쓸 수 있어.`),
+        h(
+          'div.row',
+          { style: 'margin-top:10px' },
+          btn(
+            '나중에',
+            async () => {
+              // 이번 계절의 자동 초대만 닫는다. 상점의 무료 표시는 그대로 남는다.
+              const sn = (data.shop.season ||= {});
+              sn.dismissed = [...new Set([...(sn.dismissed || []), invite.key])];
+              await app.save('core');
+              void app.render();
+            },
+            'sm',
+          ),
+          btn('무료로 꾸미기', () => openShopWith(invite.item), 'sm pri grow'),
+        ),
+      )
+    : null;
+  const snow = snowProgress(data, day);
   if (resume) primary = btn(`이어 풀기 · ${resume.queue.length}장 남음`, () => app.go('quiz'), 'pri big');
   else if (c.due > 0) primary = btn(`복습 ${c.due}장 시작`, () => begin(), 'pri big');
   else if (c.fresh > 0 && c.learnedToday < c.goal) primary = btn(`새 표현 ${Math.min(c.fresh, c.goal - c.learnedToday)}장 풀기`, () => begin(), 'pri big');
@@ -75,12 +140,15 @@ export function today(app: App): HTMLElement {
   return h(
     'div',
     { style: 'display:flex;flex-direction:column;height:100%;min-height:0' },
-    app.header('잉글리수', { acorns: true, shop: true }),
+    app.header('잉글리수', { acorns: true, shop: true, shopBadge: seasons.some((sn) => { const it = itemOf(SHOP!, sn.item); return !!it && !owns(data.shop, it); }) ? '무료' : undefined }),
     h(
       'main.fade',
       app.store.unsaved ? h('div.banner.bad', '아직 저장되지 않았어요. 선택은 그대로 두었어요. 설정에서 백업하고 정리해 주세요.') : null,
       app.store.choice === 'temp' && data.sentences.some((s) => !s.sample) ? h('div.banner.warn', '지금은 임시 보관 중이에요. 화면을 새로 열면 사라져요. 설정 → 저장 위치에서 정해 주세요.') : null,
       studyBanner(mood, data.shop.equipped, { label: `잉수의 서재 · ${said}` }),
+      inviteCard,
+      // 겨울 서재를 쓰는 동안: '포근한 눈' 기념장까지 남은 장수
+      snow && !snow.got && data.shop.equipped.theme === 'theme.xmas' ? h('div.tiny.center', { id: 'snow-progress', style: 'margin:-4px 0 8px' }, `❄ 화이트 크리스마스 · 겨울 서재에서 ${snow.done}/${snow.goal}장`) : null,
       // 연속 학습·주간 출석·오늘의 목표를 한 장에 모아, 작은 화면에서도 스크롤 없이 보이게 한다.
       h(
         'div.card.streak',

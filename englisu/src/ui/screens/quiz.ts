@@ -1,4 +1,6 @@
 import { needsBlankPick } from '../../core/blank';
+import { winterCardDone, type Unlock } from '../../core/rewards';
+import { SHOP } from '../mascotAssets';
 import { alternatesFor, buildQuestion, cardKind, gradeChoice, type Question } from '../../core/cards';
 import { countKo, grade, hintText } from '../../core/grade';
 import { variantFor, type Variant, type VariantSet } from '../../core/variants';
@@ -32,7 +34,8 @@ interface QState {
   restored: boolean;
   message?: { kind: 'ok' | 'bad' | 'info'; text: string };
   full: boolean;
-  showKo: boolean;
+  /** 전체 번역을 펼쳤는지. 정하지 않았으면 접힘 */
+  showKo?: boolean;
   mood: Mood;
   busy: boolean;
   /** 내 대사로 써보기(연습). 기록에 반영하지 않는다 */
@@ -41,6 +44,32 @@ interface QState {
 
 const KO_LABEL = { existing: '기존 번역', ai: 'AI 해석', user: '내 번역' } as const;
 const VARIANTS = variantSets as VariantSet[];
+
+/**
+ * 번역문에서 표현의 뜻에 해당하는 부분을 찾는다. 뜻풀이(예: '한숨을 내쉬다', '한 번에, 단번에')의 각 갈래에서
+ * 괄호·물결표를 떼고, 끝의 '다'를 뗀 줄기가 번역문에 그대로 나올 때만 그 어절까지를 돌려준다.
+ * 찾지 못하면 undefined (짐작해서 칠하지 않는다).
+ */
+export function locateMeaning(ko: string, meaning: string): [number, number] | undefined {
+  const parts = meaning
+    .replace(/\([^)]*\)/g, ' ')
+    .split(/[,;\/·]/)
+    .map((p) => p.replace(/[~…]/g, ' ').replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+  let best: [number, number] | undefined;
+  for (const part of parts) {
+    for (const stem of [part, part.replace(/(하다|다)$/, '')]) {
+      if (stem.length < 2) continue;
+      const at = ko.indexOf(stem);
+      if (at === -1) continue;
+      let end = at + stem.length;
+      while (end < ko.length && /[가-힣]/.test(ko[end])) end++; // 어미까지
+      if (!best || end - at > best[1] - best[0]) best = [at, end];
+      break;
+    }
+  }
+  return best;
+}
 
 /** 기기에 영어 음성이 있을 때만 '다시 듣기'를 보여준다. 외부 음성 서비스로 보내지 않는다. */
 function localVoice(): SpeechSynthesisVoice | undefined {
@@ -92,7 +121,7 @@ export function quiz(app: App): HTMLElement {
   const sentence = smap.get(card.sentenceId)!;
   let st: QState = app.scratch.quiz;
   if (!st || st.cardId !== card.id) {
-    st = app.scratch.quiz = { cardId: card.id, q: buildQuestion(card, sentence, false, app.rng), fresh: card.srs.stage < 0, hintStep: 0, help: new Set<'hint' | 'choice' | 'reveal' | 'alternate'>(), attempts: 0, value: '', showOptions: false, wrongPicks: [], choiceSolved: false, finished: false, restored: false, full: false, showKo: false, mood: 'thinking' as Mood, busy: false };
+    st = app.scratch.quiz = { cardId: card.id, q: buildQuestion(card, sentence, false, app.rng), fresh: card.srs.stage < 0, hintStep: 0, help: new Set<'hint' | 'choice' | 'reveal' | 'alternate'>(), attempts: 0, value: '', showOptions: false, wrongPicks: [], choiceSolved: false, finished: false, restored: false, full: false, mood: 'thinking' as Mood, busy: false };
   }
   const q = st.q;
   const total = session.done.length + session.queue.length;
@@ -110,6 +139,10 @@ export function quiz(app: App): HTMLElement {
       data.reviews.push(out.log);
       // 오늘 처음 채점한 카드에만 도토리 한 알(같은 날 재시도는 더 주지 않는다).
       app.scratch.sessionAcorns = (app.scratch.sessionAcorns || 0) + awardStudy(data, app.store.today());
+      // 그날 처음 유효하게 완료한 카드에만 기념장을 판정한다(재시도·연습·정답 다시 보기는 여기 오지 않는다).
+      // 열린 것은 학습을 마친 뒤 한 장에 모아 보여준다.
+      const unlocked = winterCardDone(data, SHOP, app.store.today(), sentence);
+      if (unlocked.length) app.scratch.unlocks = [...(app.scratch.unlocks || []), ...unlocked];
     }
     session.queue.shift();
     // 도움을 받았거나 틀린 카드는 이번 학습 끝에 한 번만 더 본다(다시 틀려도 더 붙이지 않는다).
@@ -200,8 +233,6 @@ export function quiz(app: App): HTMLElement {
   if (st.practice) return practiceView(app, st, card, complete);
 
   /* ----- 문장 ----- */
-  const before = !st.full && q.clause ? q.clause.before : q.before;
-  const after = !st.full && q.clause ? q.clause.after : q.after;
   let input: HTMLInputElement | null = null;
   let blank: HTMLElement;
   const submitBtn = btn('제출', () => submitTyped(input?.value ?? st.value), 'pri', { disabled: !st.value.trim() });
@@ -259,9 +290,21 @@ export function quiz(app: App): HTMLElement {
     if (st.message?.kind === 'bad') input.classList.add('bad');
     blank = input;
   }
+  /* ----- 문장: 학습 표현 전체(보라색 덩어리)와 실제로 입력할 빈칸을 구분해 보여준다 ----- */
+  const hasKo = !!sentence.ko && sentence.link === 'confirmed';
+  const en = sentence.en;
+  // 화면에 보이는 범위(긴 문장은 절만 먼저 보여준다)
+  const vs = !st.full && q.clause ? q.range.start - q.clause.before.length : 0;
+  const ve = !st.full && q.clause ? q.range.end + q.clause.after.length : en.length;
+  const es = Math.max(vs, Math.min(card.start, q.range.start));
+  const ee = Math.min(ve, Math.max(card.end, q.range.end));
+  const exprSpan = h('span.expr' + (st.finished ? '.done' : ''), { 'data-expr': card.answer }, en.slice(es, q.range.start), blank, en.slice(q.range.end, ee));
+  // 번역은 영문 카드 아래에서 펼친다. 기본은 접힘이고, 펼쳐도 힌트나 오답으로 치지 않는다.
+  const koOpen: boolean = st.showKo ?? false;
+  const koMark = hasKo ? locateMeaning(sentence.ko!, card.meaningKo) : undefined;
   const sentenceBox = h(
     'div.card',
-    h('div.en.q-line', (!st.full && q.clause && before !== q.before ? '… ' : '') + before, blank, after + (!st.full && q.clause && after !== q.after ? ' …' : '')),
+    h('div.en.q-line', (vs > 0 ? '… ' : '') + en.slice(vs, es), exprSpan, en.slice(ee, ve) + (ve < en.length ? ' …' : '')),
     q.clause
       ? h(
           'button.tiny',
@@ -276,32 +319,37 @@ export function quiz(app: App): HTMLElement {
           st.full ? '짧게 보기' : '전체 문장 보기',
         )
       : null,
-  );
-
-  /* ----- 단서: 짧은 뜻 하나를 강조하고, 전체 번역은 접어 둔다 ----- */
-  const hasKo = !!sentence.ko && sentence.link === 'confirmed';
-  const clue = h(
-    'div.q-clue',
-    { style: 'margin:6px 2px 0' },
-    h('div.ko.lead', h('mark', card.meaningKo), !st.finished ? ` → ${countKo(words)}` : ''),
     hasKo
-      ? st.showKo || sentence.ko!.length <= 44
-        ? h('div.ko.q-context', { style: 'margin-top:4px' }, sentence.ko!, ' ', h('span.tiny', `· ${KO_LABEL[sentence.koSource || 'existing']}`))
-        : h(
-            'button.tiny',
+      ? [
+          h(
+            'button.ko-toggle',
             {
               type: 'button',
-              style: 'color:var(--pri);font-weight:800;min-height:32px',
+              id: 'q-ko-toggle',
+              'aria-expanded': String(koOpen),
               onclick: () => {
-                st.showKo = true;
-                st.help.add('hint'); // 전체 번역을 펼친 것도 도움으로 본다
+                st.showKo = !koOpen;
                 rerender();
               },
             },
-            '번역 보기',
-          )
+            koOpen ? '전체 번역 접기 ▴' : '전체 번역 보기 ▾',
+          ),
+          koOpen
+            ? h(
+                'div.ko.q-context',
+                { id: 'q-ko' },
+                // 대응하는 한국어 표현을 찾았을 때만 강조한다(못 찾으면 짐작해서 칠하지 않는다).
+                koMark ? [sentence.ko!.slice(0, koMark[0]), h('mark', sentence.ko!.slice(koMark[0], koMark[1])), sentence.ko!.slice(koMark[1])] : sentence.ko!,
+                ' ',
+                h('span.tiny', `· ${KO_LABEL[sentence.koSource || 'existing']}`),
+              )
+            : null,
+        ]
       : null,
   );
+
+  /* ----- 단서: 짧은 뜻 하나 ----- */
+  const clue = h('div.q-clue', { style: 'margin:6px 2px 0' }, h('div.ko.lead', h('mark', card.meaningKo), !st.finished ? ` → ${countKo(words)}` : ''));
 
   /* ----- 보기(요청했을 때만) ----- */
   const opts =
@@ -338,10 +386,16 @@ export function quiz(app: App): HTMLElement {
         st.message.text,
         st.finished
           ? [
-              h('div.en', sentence.en.slice(0, card.start), h('mark', card.answer), sentence.en.slice(card.end)),
-              hasKo ? h('div.ko', sentence.ko!) : null,
-              card.usageKo ? h('div.ko', { style: 'margin-top:6px' }, card.usageKo) : null,
-              card.example ? h('div.ex', h('div.en', { style: 'font-size:15.5px' }, card.example.en), h('div.ko', card.example.ko), card.source === 'ai' ? h('span.tiny', 'AI가 만든 예문') : null) : null,
+              // 완성된 문장은 위의 풀이 카드에 그대로 있다. 여기에는 표현 해설과 응용 예문만 둔다.
+              h(
+                'div.explain',
+                { id: 'q-explain' },
+                h('div.ex-head', h('div.tiny', '학습 표현'), h('div.en.ex-term', card.answer)),
+                h('div.ex-head', h('div.tiny', '뜻'), h('div.ko.ex-mean', card.meaningKo)),
+                card.usageKo ? h('div.ex-body', h('div.tiny', '쓰임'), h('div.ko', card.usageKo)) : null,
+                card.noteKo ? h('div.ex-body', h('div.tiny', '왜 이 말일까'), h('div.ko', card.noteKo)) : null,
+              ),
+              card.example ? h('div.ex', h('div.tiny', '다른 상황에서는'), h('div.en', { style: 'font-size:15.5px' }, card.example.en), h('div.ko', card.example.ko), card.source === 'ai' ? h('span.tiny', 'AI가 만든 예문') : null) : null,
               voice
                 ? btn(
                     '🔈 다시 듣기',
@@ -630,8 +684,10 @@ function finish(app: App): HTMLElement {
     return c ? h('div.item', h('div.grow', h('div.t.en', { style: 'font-size:16px' }, c.answer), h('div.s', c.meaningKo))) : null;
   };
   const earned: number = app.scratch.sessionAcorns || 0;
+  const unlocks: Unlock[] = app.scratch.unlocks || [];
   const goalMet = learnedToday(data.reviews, app.store.today()) >= data.settings.dailyNew;
   const leave = async (toChat: boolean) => {
+    delete app.scratch.unlocks;
     data.session = undefined;
     delete app.scratch.sessionAcorns;
     if (earned) app.scratch.justRewarded = true;
@@ -651,6 +707,14 @@ function finish(app: App): HTMLElement {
       h('h2', { style: 'font-size:23px;margin:8px 0 2px' }, done.length ? `${NUM[done.length] || done.length} 장 완료 · 내일 다시 만나요` : '오늘은 여기까지!'),
       done.length ? h('div.acorns', Array.from({ length: Math.min(10, Math.max(earned, 1)) }, (_, i) => h('span', { style: `animation-delay:${i * 0.12}s` }, acornIcon()))) : h('p.muted', '건너뛴 카드는 완료 수에 넣지 않았어요.'),
       done.length ? h('p.muted', { style: 'margin:0' }, earned ? `도토리 ${earned}알을 받았어요 · 모은 도토리 ${data.acorns.total}알` : `오늘 이미 받은 카드예요 · 모은 도토리 ${data.acorns.total}알`) : null,
+      unlocks.length
+        ? h(
+            'div.card.acorn.memento',
+            { id: 'unlocks', style: 'text-align:left;margin-top:14px' },
+            h('div.ko.lead', '잉수가 기념장을 건넸어요'),
+            unlocks.map((u) => h('div.kv', h('span', h('b', u.name)), h('span', u.acorns ? h('span.cost', acornIcon(), `+${u.acorns}`) : u.gift))),
+          )
+        : null,
       got.length ? [h('div.sec', { style: 'text-align:left' }, '오늘 익힌 표현'), h('div.list.finish-list', { style: 'text-align:left' }, got.map(row))] : null,
       again.length ? [h('div.sec', { style: 'text-align:left' }, '다시 볼 표현'), h('div.list.finish-list', { style: 'text-align:left' }, again.map(row))] : null,
       h('div.stack', { style: 'margin-top:22px' }, btn('채팅으로 돌아가기', () => leave(true), 'pri big'), btn('오늘 화면으로', () => leave(false), 'block ghost')),

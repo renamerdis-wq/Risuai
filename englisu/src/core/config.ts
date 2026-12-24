@@ -7,7 +7,7 @@ export const CONFIG = {
   version: 'rules-2026.12-1',
   formatVersion: 1,
   bankVersion: 'bank-2026.12-1',
-  promptVersion: 'prompt-2026.12-3',
+  promptVersion: 'prompt-2026.12-4',
   statsRuleVersion: 'stats-1',
   /** 복습 간격(일) */
   intervals: [1, 3, 7, 14, 30],
@@ -25,6 +25,26 @@ export const CONFIG = {
   longSentenceWords: 18,
   /** 도토리 보상 */
   acorns: { perCard: 1, diagFirst: 5 },
+  /**
+   * 계절 무료 이용 달력(v0.5). 해마다 반복하고 양 끝 날짜를 포함한다(기기 현지 달력).
+   * 크리스마스 전후는 사용자 결정, 나머지 날짜는 조정 가능한 기본값이다.
+   */
+  seasons: [
+    { id: 'spring', item: 'theme.spring', from: [3, 25], to: [4, 10], name: '벚꽃 서재' },
+    { id: 'summer', item: 'theme.day', from: [7, 15], to: [7, 31], name: '햇살 도서관' },
+    { id: 'fall', item: 'theme.fall', from: [10, 20], to: [11, 5], name: '단풍 호숫가' },
+    { id: 'winter', item: 'theme.xmas', from: [12, 18], to: [1, 1], name: '크리스마스 이브' },
+  ],
+  /** 겨울 한정 기념장(겨울마다 각 1회). day 는 [월, 일] */
+  winter: {
+    visit: 10,
+    ownerGift: 20,
+    xmasDay: { day: [12, 25], acorns: 20 },
+    yearEnd: { day: [12, 31] },
+    newYear: { day: [1, 1], acorns: 20 },
+    snowCards: 10,
+    snowItem: 'effect.snow',
+  },
   /** 아직 열지 않은 학습 유형. 구현되면 true 로 바꾼다. */
   features: { grammar: false, listening: false },
   /** 상점 아이템을 manifest 의 enabled 와 다르게 켜거나 끌 때 쓴다(예: { 'effect.crown': true }) */

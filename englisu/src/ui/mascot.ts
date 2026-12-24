@@ -70,6 +70,7 @@ export function itemThumb(item: ShopItem): HTMLElement {
   if (item.category === 'friend' && item.uri) return h('span.thumb.pal', { style: `background-image:url(${item.uri});background-size:${(item.frames || 1) * 100}% 100%` });
   if (item.effect === 'crown') return h('span.thumb', { html: CROWN_SVG.replace(/egold/g, 'egold2') });
   if (item.effect === 'firefly') return h('span.thumb.night');
+  if (item.effect === 'snow') return h('span.thumb.snowy', '❄');
   return h('span.thumb' + (item.effect === 'love' ? '.heart' : ''), item.icon || '–');
 }
 
@@ -80,6 +81,13 @@ const HEART =
 function effectLayer(kind: string | undefined): HTMLElement | null {
   if (!kind || kind === 'crown') return null;
   const fx = h('div.fx', { 'aria-hidden': 'true' });
+  if (kind === 'snow') {
+    // 포근한 눈: 작은 눈송이를 낮은 밀도로 천천히 내린다. 블렌드 모드와 점멸은 쓰지 않는다.
+    // 모션 최소화에서는 숨기지 않고 멈춘 채로 보여준다.
+    fx.classList.add('still');
+    for (let j = 0; j < 14; j++) fx.appendChild(h('em.snow', { style: `left:${4 + ((j * 23) % 92)}%;top:${6 + ((j * 37) % 70)}%;width:${(0.9 + (j % 3) * 0.35).toFixed(2)}%;--t:${(9 + (j % 5) * 1.7).toFixed(1)}s;--dx:${(j % 2 ? 1 : -1) * (6 + (j % 4) * 3)}px;animation-delay:-${(j * 1.9).toFixed(1)}s` }));
+    return fx;
+  }
   if (kind === 'firefly') {
     for (let j = 0; j < 15; j++) fx.appendChild(h('em.light', { style: `width:${2 + (j % 3)}px;height:${2 + (j % 3)}px;left:${j % 2 ? 70 + ((j * 7) % 24) : 6 + ((j * 5) % 22)}%;top:${26 + ((j * 17) % 60)}%;--t:${(3 + (j % 5) * 0.73).toFixed(2)}s;animation-delay:-${(j * 0.63).toFixed(2)}s` }));
     return fx;

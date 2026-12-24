@@ -3,10 +3,12 @@
  * 리수 연결부(Host)만 가짜로 바꿔 끼운다. e2e 시험도 이 화면을 쓴다.
  *   ?chat=en|gigatrans|enko|merged|ko|mixed|broken|userlast|empty|streaming
  *   ?date=2026-12-24   (시계 고정)
+ *   ?season=off        (계절 무료 기간·기념장 끄기)
  *   ?ai=ok|fail|bad|slow|blocked|key
  */
 import type { ChatMessage } from '../core/analysis';
 import { seededRng } from '../core/dates';
+import { setSeasonCalendar } from '../core/season';
 import type { KV } from '../core/store';
 import type { Host } from '../risu/host';
 import { CONFIG } from '../core/config';
@@ -90,6 +92,8 @@ const host: Host = {
 if (params.get('crown')) CONFIG.shopFlags['effect.crown'] = true;
 (dev as any).mascot = mascot;
 (dev as any).sprites = spriteDebug;
+// ?season=off : 계절 무료 기간과 기념장을 끈다(계절과 무관한 시험용)
+if (params.get('season') === 'off') setSeasonCalendar([]);
 const app = createApp(host, { clock, rng: seededRng(Number(params.get('seed') || 7)) });
 dev.app = app;
 void app.mount();

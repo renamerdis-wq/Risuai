@@ -35,6 +35,7 @@
     {"id": "effect.love", "category": "effect", "name": "사랑둥이", "price": 30, "enabled": true, "icon": "♥", "effect": "love"},
     {"id": "effect.petal", "category": "effect", "name": "꽃비", "price": 50, "enabled": true, "icon": "🌸", "effect": "petal"},
     {"id": "effect.firefly", "category": "effect", "name": "반딧불이", "price": 60, "enabled": true, "icon": "✧", "effect": "firefly"},
+    {"id": "effect.snow", "category": "effect", "name": "포근한 눈", "price": 0, "enabled": true, "icon": "❄", "effect": "snow", "unlock": "W03"},
     {"id": "effect.crown", "category": "effect", "name": "도토리 왕", "price": 80, "enabled": false, "icon": "👑", "effect": "crown"}
   ]
 }

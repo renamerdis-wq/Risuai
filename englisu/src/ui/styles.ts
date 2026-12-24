@@ -186,6 +186,19 @@ main>.actionbar{margin-top:auto;padding-top:22px}
 .actionbar{pointer-events:none}
 .tagline{margin-top:8px}
 /* 문제 풀이(v0.4) */
+/* 학습 표현 전체는 보라색 덩어리로, 실제로 입력할 빈칸은 그 안에서 따로 보이게 */
+.q-line .expr{background:var(--pri-soft);border-radius:9px;padding:3px 5px;box-shadow:inset 0 -2px 0 var(--pri);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.q-line .expr input.blank{background:var(--card);margin:0 2px}
+.q-line .expr.done .blank{background:none;border:0;padding:0;margin:0;min-width:0;color:inherit;font-weight:800}
+.q-line .expr.done{font-weight:700}
+.ko-toggle{display:block;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);width:100%;text-align:left;color:var(--pri);font-weight:800;font-size:13px;min-height:36px}
+.q-line+.tiny+.ko-toggle{margin-top:2px}
+#q-ko{margin-top:4px}
+.explain{margin-top:10px;display:grid;gap:8px}
+.explain .tiny,.fb .ex>.tiny:first-child{display:block;font-weight:800;opacity:.75;margin-bottom:1px}
+.explain .ex-term{font-size:18px;font-weight:800;color:var(--ink)}
+.explain .ex-mean{font-size:16px;font-weight:800;color:var(--ink)}
+.explain .ex-body .ko{color:var(--ink2);font-weight:500}
 .blank.shown{background:var(--line);border-color:var(--ink3);color:var(--ink)}
 input.blank.bad{border-color:var(--bad);background:var(--bad-soft);color:var(--ink)}
 input.blank{display:inline-block;max-width:100%;vertical-align:baseline}
@@ -228,7 +241,10 @@ p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
 @keyframes fx-rise{0%,100%{opacity:0}40%,65%{opacity:var(--alpha)}0%{transform:translate(-3px,30px) scale(.45)}50%{transform:translate(7px,-8px)}100%{transform:translate(-3px,-65px) scale(1.1) rotate(10deg)}}
 @keyframes fx-pulse{0%,100%{opacity:.04;transform:scale(.38)}42%,56%{opacity:var(--alpha,1);transform:scale(1.14)}}
 @keyframes fx-drift{0%{opacity:.18;transform:translate(-8px,7px)}34%{opacity:1;transform:translate(12px,-7px)}60%{opacity:.45;transform:translate(5px,-25px)}86%{opacity:.95;transform:translate(-13px,-23px)}100%{opacity:.15;transform:translate(-9px,-38px)}}
-@media (prefers-reduced-motion:reduce){.fx{display:none}}
+@media (prefers-reduced-motion:reduce){.fx:not(.still){display:none}.fx.still em{animation:none !important}}
+.fx em.snow{position:absolute;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 3px rgba(255,255,255,.7);animation:snowfall var(--t,10s) linear infinite;will-change:transform}
+@keyframes snowfall{0%{transform:translate3d(0,-40px,0);opacity:0}12%{opacity:.9}88%{opacity:.9}100%{transform:translate3d(var(--dx,8px),130px,0);opacity:0}}
+.shop-item>.thumb.snowy{color:#fff;background:linear-gradient(160deg,#6fa3d8,#9cc6ee);border-radius:50%;font-size:26px}
 /* 서재의 '꾸미기' 버튼 */
 /* (이전 꾸미기 버튼: 0.7.0 에서 상단 상점 버튼으로 옮김) */
 .study .deco{position:absolute;right:10px;bottom:10px;min-height:40px;padding:0 14px;border-radius:999px;background:rgba(255,253,250,.92);color:#5b3aa8;font-weight:800;font-size:13.5px;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 8px rgba(60,30,10,.25);z-index:3}
@@ -251,6 +267,7 @@ p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
 .cost{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:20px;line-height:20px;font-size:13px;font-weight:800;color:var(--acorn);font-variant-numeric:tabular-nums}
 .cost .acorn-ic{width:15px;height:16px;flex:0 0 15px}
 .cost.own{color:var(--ink3)}
+.cost.free{color:var(--ok);font-size:12px;white-space:nowrap}
 .cost.use{color:var(--pri)}
 .kv .cost{font-size:14px}
 /* 도토리 그림: 쓰이는 자리마다 크기만 다르다 */
@@ -269,6 +286,11 @@ p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
 .seg.shop-tabs{gap:4px}
 .seg.shop-tabs button{padding:0 9px;font-size:12.5px;flex:1 0 auto}
 @media (max-width:350px){.seg.shop-tabs button{padding:0 6px;font-size:12px}}
+/* 계절 초대장과 상점 배지 */
+.card.invite{background:linear-gradient(135deg,var(--acorn-soft),var(--pri-soft));box-shadow:none;border:1.5px dashed var(--line);margin-bottom:12px}
+.shop-btn{position:relative}
+.shop-btn .badge{position:absolute;right:-4px;top:-6px;font-style:normal;font-size:10.5px;font-weight:900;line-height:1;padding:3px 6px;border-radius:999px;background:#e5484d;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.memento .kv{align-items:center}
 /* 책상 위 소품 */
 .study .stage .prop{position:absolute;background-size:contain;background-repeat:no-repeat;background-position:center bottom;filter:drop-shadow(0 3px 2px rgba(78,30,18,.27))}
 /* 도토리 도장 */
@@ -341,6 +363,6 @@ p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
 details.fold>summary{min-height:44px;display:flex;align-items:center}
 details.fold>summary::after{content:'▾';margin-left:6px}
 details.fold[open]>summary::after{content:'▴'}
-.typing .q-context{display:none}
+
 .finish-list .item{min-height:48px;padding:10px 16px}
 `;

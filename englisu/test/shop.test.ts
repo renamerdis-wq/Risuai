@@ -35,7 +35,7 @@ describe('꾸미기 상점 카탈로그', () => {
     expect(names('propL')).toEqual(props);
     expect(names('propR')).toEqual(props);
     expect(names('friend')).toEqual(['친구 없음', '쮠토끼', '찌삐삐', '클로쨩', '까망이']);
-    expect(names('effect')).toEqual(['효과 없음', '반짝반짝', '사랑둥이', '꽃비', '반딧불이']);
+    expect(names('effect')).toEqual(['효과 없음', '반짝반짝', '사랑둥이', '꽃비', '반딧불이', '포근한 눈']);
     expect(catalog.items.find((i) => i.id === 'effect.crown')).toMatchObject({ enabled: false });
     expect(visibleItems(catalog, 'effect', { 'effect.crown': true }).map((i) => i.id)).toContain('effect.crown');
   });

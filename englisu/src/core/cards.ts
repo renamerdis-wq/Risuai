@@ -64,6 +64,7 @@ export function makeCardFromCandidate(sentence: Sentence, cand: ExpressionCandid
     short: cand.short ? { start: at + cand.short.rel, end: at + cand.short.rel + cand.short.text.length } : undefined,
     feedback: cand.feedback,
     example: cand.example,
+    noteKo: cand.noteKo,
     source: 'ai',
     analysisVersion: CONFIG.promptVersion,
     estLevel: cand.estLevel,

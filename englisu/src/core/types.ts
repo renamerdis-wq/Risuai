@@ -31,6 +31,11 @@ export interface Sentence {
   work: string;
   savedAt: string;
   sample?: boolean;
+  /** v0.5: 어디서 담았는지. chat = 리수 채팅에서, paste = 직접 붙여넣음. 없으면 이전 자료(구분 없음) */
+  src?: 'chat' | 'paste';
+  /** 채팅·캐릭터 출처를 구분하는 불투명한 값(이름이나 본문이 아니다). 채팅에서 담은 문장에만 있다 */
+  srcChat?: string;
+  srcChar?: string;
 }
 
 export interface ChoiceSpec {
@@ -75,6 +80,8 @@ export interface Card {
   fullRestore?: boolean;
   /** 예상 오답별 설명 */
   feedback?: { target: string; answer: string; tipKo: string }[];
+  /** 핵심 단어가 왜 쓰였는지: 품사와 문맥상의 뜻(한두 문장) */
+  noteKo?: string;
   /** 짧은 예문 */
   example?: { en: string; ko: string };
   source: 'manual' | 'ai' | 'sample';

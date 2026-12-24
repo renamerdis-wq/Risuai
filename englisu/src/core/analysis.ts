@@ -40,6 +40,7 @@ export interface ExpressionCandidate {
   /** 예상 오답과 설명(최대 2개). target 은 인용 안의 유효한 빈칸이어야 한다 */
   feedback?: { target: string; answer: string; tipKo: string }[];
   example?: { en: string; ko: string };
+  noteKo?: string;
 }
 
 export type AnalysisKind = 'recommend' | 'analyze';
@@ -80,10 +81,11 @@ export function buildRequest(kind: AnalysisKind, sentences: RequestSentence[], l
     common.push(
       '"shortTarget" (optional) is the 1-2 word core of "quote" to blank out first; it must appear exactly once inside "quote" on word boundaries.',
       '"feedback" (optional) lists up to 2 likely wrong answers: [{"target": the blanked words (shortTarget or quote), "answer": the wrong answer, "tipKo": one short Korean hint that does not reveal the answer}].',
-      '"example" (optional) is one short new sentence using the expression: {"en","ko"}.',
+      '"example" (optional) is one short new sentence using the expression in a DIFFERENT everyday situation from the original (different subject, place and topic; do not just swap one noun): {"en","ko"}.',
+      '"noteKo" (optional): 1-2 short Korean sentences on why this wording is used here: the part of speech of the key word and what it means in this context (e.g. for "in one go": go는 여기서 명사로 "한 번의 시도"라는 뜻).',
     );
   }
-  const extra = lean ? '' : ',"shortTarget","feedback","example"';
+  const extra = lean ? '' : ',"shortTarget","feedback","example","noteKo"';
   const shape =
     kind === 'recommend'
       ? `Pick at most ${CONFIG.recommend.max} expressions in total, at most one per sentence, no duplicates. Output: [{"sentenceId","quote","meaningKo","reasonKo","usageKo","register","hintKo","choiceTarget","distractors","level","alternatives"${extra}}]`
@@ -185,6 +187,7 @@ function validateOne(raw: any, sentence: RequestSentence): ExpressionCandidate |
   if (raw.example && typeof raw.example.en === 'string' && typeof raw.example.ko === 'string' && raw.example.en.trim() && raw.example.ko.trim() && raw.example.en.length <= 160 && raw.example.ko.length <= 160) {
     cand.example = { en: raw.example.en.trim(), ko: raw.example.ko.trim() };
   }
+  if (typeof raw.noteKo === 'string' && raw.noteKo.trim()) cand.noteKo = raw.noteKo.trim().slice(0, 240);
   if (Array.isArray(raw.alternatives)) {
     const alts = raw.alternatives.filter((a: unknown) => typeof a === 'string' && a.trim() && normalizeAnswer(a as string) !== normalizeAnswer(quote)).map((a: string) => a.trim().slice(0, 80));
     if (alts.length) cand.alternates = alts.slice(0, 3);

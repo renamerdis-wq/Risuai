@@ -30,6 +30,8 @@ export interface ShopItem {
   frames?: number;
   fps?: number;
   aspect?: number;
+  /** 값을 내고 사는 것이 아니라 기념장 등으로 받는 아이템. 받기 전에는 잠겨 있다 */
+  unlock?: string;
   /** 그림의 원래 크기(소품의 가로세로 비율용) */
   w?: number;
   h?: number;
@@ -72,7 +74,25 @@ export interface ShopState {
   owned: string[];
   equipped: Look;
   purchases: { at: string; items: string[]; cost: number }[];
+  /** 계절 무료 이용(v0.5) */
+  season?: SeasonUse;
 }
+
+export interface SeasonUse {
+  /** 무료 서재를 쓰는 동안: 기간이 끝나면 돌아갈 영구 서재 */
+  revert?: { item: string; to: string; key: string };
+  /** '나중에'로 닫은 초대(계절 키) */
+  dismissed?: string[];
+  /** 아직 보여주지 않은 종료 안내 */
+  endedNotice?: { name: string; to: string };
+  /** 기념장 진행도(예: 겨울 서재를 쓰며 푼 장수) */
+  counts?: Record<string, number>;
+}
+
+/** 오늘 무료로 쓸 수 있는 아이템 ID 모음(없으면 빈 집합) */
+export type FreeSet = ReadonlySet<string> | ReadonlyMap<string, unknown>;
+const NONE: FreeSet = new Set<string>();
+
 
 export const DEFAULT_LOOK: Look = { theme: 'theme.moon', propL: 'prop.none', propR: 'prop.none', friend: 'friend.none', effect: 'effect.none' };
 
@@ -87,37 +107,56 @@ export function visibleItems(catalog: ShopCatalog, category: ShopCategory, flags
   return catalog.items.filter((i) => i.category === kindOf(category) && (flags[i.id] ?? i.enabled));
 }
 
+/** 영구 보유 여부. 계절 무료 이용은 보유가 아니다. */
 export function owns(state: ShopState, item: ShopItem): boolean {
-  return item.price <= 0 || state.owned.includes(item.id);
+  return (item.price <= 0 && !item.unlock) || state.owned.includes(item.id);
 }
 
-/** 이미 가진 아이템은 무료(재장착) */
-export function priceOf(state: ShopState, item: ShopItem): number {
-  return owns(state, item) ? 0 : item.price;
+/** 지금 장착할 수 있는지: 영구 보유했거나 오늘 무료로 열려 있다 */
+export function usable(state: ShopState, item: ShopItem, free: FreeSet = NONE): boolean {
+  return owns(state, item) || (free.has(item.id) && !item.unlock);
+}
+
+/** 지금 이 아이템을 장착하는 데 드는 값: 가진 아이템과 무료 기간의 아이템은 0 */
+export function priceOf(state: ShopState, item: ShopItem, free: FreeSet = NONE): number {
+  return usable(state, item, free) ? 0 : item.price;
 }
 
 /**
  * 저장된 상태를 지금 카탈로그에 맞춘다: 없는(또는 꺼진) 아이템을 장착하고 있으면 기본값으로 돌리고,
  * 소유 목록에서 중복을 없앤다. 소유 기록 자체는 지우지 않는다(아이템이 다시 켜지면 그대로 쓴다).
  */
-export function normalizeShop(raw: Partial<ShopState> | undefined, catalog: ShopCatalog, flags: Record<string, boolean> = {}): ShopState {
+export function normalizeShop(raw: Partial<ShopState> | undefined, catalog: ShopCatalog, flags: Record<string, boolean> = {}, free: FreeSet = NONE): ShopState {
   const state: ShopState = {
     owned: [...new Set(Array.isArray(raw?.owned) ? raw!.owned.filter((x) => typeof x === 'string') : [])],
     // 이전 저장에는 소품 자리가 없다 → 양쪽 비움으로 시작한다.
     equipped: { ...DEFAULT_LOOK, ...catalog.defaults },
     purchases: Array.isArray(raw?.purchases) ? raw!.purchases.filter((p) => p && Array.isArray(p.items) && typeof p.cost === 'number') : [],
   };
+  const season: SeasonUse = raw?.season && typeof raw.season === 'object' ? { ...raw.season } : {};
   for (const c of CATEGORIES) {
     const id = raw?.equipped?.[c];
     const item = typeof id === 'string' ? itemOf(catalog, id) : undefined;
-    if (item && item.category === kindOf(c) && (flags[item.id] ?? item.enabled) && owns(state, item)) state.equipped[c] = item.id;
+    if (item && item.category === kindOf(c) && (flags[item.id] ?? item.enabled) && usable(state, item, free)) state.equipped[c] = item.id;
+    else if (c === 'theme' && item && season.revert?.item === item.id) {
+      // 무료 기간이 끝났는데 아직 그 서재를 쓰고 있다 → 쓰던 영구 서재로 돌아간다(없으면 기본 서재).
+      const back = itemOf(catalog, season.revert.to);
+      if (back && back.category === 'theme' && (flags[back.id] ?? back.enabled) && owns(state, back)) state.equipped.theme = back.id;
+      season.endedNotice = { name: item.name, to: itemOf(catalog, state.equipped.theme)?.name || '' };
+    }
   }
+  // 복귀 예약은 '무료로 쓰는 중인 미보유 서재'가 그대로일 때만 남긴다.
+  const cur = itemOf(catalog, state.equipped.theme);
+  if (season.revert && (season.revert.item !== state.equipped.theme || (cur && owns(state, cur)))) delete season.revert;
+  if (Object.keys(season).length) state.season = season;
   return state;
 }
 
 export interface Quote {
   /** 새로 사야 하는 아이템 */
   buy: ShopItem[];
+  /** 고른 조합 가운데 지금 무료 기간이라 값을 내지 않는 아이템 */
+  free: ShopItem[];
   cost: number;
   /** 지금 장착한 조합과 같은지 */
   same: boolean;
@@ -127,9 +166,20 @@ export interface Quote {
   invalid?: string;
 }
 
+export interface QuoteOptions {
+  flags?: Record<string, boolean>;
+  free?: FreeSet;
+  /** 무료 기간이어도 값을 내고 영구 소장할 아이템(사용자가 따로 고른 것만) */
+  keep?: string[];
+}
+
 /** 미리보기 조합의 값을 계산한다. 아무것도 바꾸지 않는다. */
-export function quote(state: ShopState, balance: number, catalog: ShopCatalog, pick: Look, flags: Record<string, boolean> = {}): Quote {
+export function quote(state: ShopState, balance: number, catalog: ShopCatalog, pick: Look, opt: QuoteOptions | Record<string, boolean> = {}): Quote {
+  const o: QuoteOptions = 'flags' in opt || 'free' in opt || 'keep' in opt ? (opt as QuoteOptions) : { flags: opt as Record<string, boolean> };
+  const flags = o.flags || {};
+  const free = o.free || NONE;
   const buy: ShopItem[] = [];
+  const freeItems: ShopItem[] = [];
   let invalid: string | undefined;
   for (const c of CATEGORIES) {
     const item = itemOf(catalog, pick[c]);
@@ -137,30 +187,61 @@ export function quote(state: ShopState, balance: number, catalog: ShopCatalog, p
       invalid = '지금은 고를 수 없는 아이템이 있어요.';
       continue;
     }
+    if (owns(state, item)) continue;
+    if (item.unlock) {
+      invalid = '아직 잠겨 있는 아이템이 있어요.';
+      continue;
+    }
+    // 무료 기간의 아이템은 값을 받지 않는다. 사용자가 영구 소장을 따로 골랐을 때만 산다.
+    if (free.has(item.id) && !o.keep?.includes(item.id)) {
+      if (!freeItems.includes(item)) freeItems.push(item);
+      continue;
+    }
     // 같은 소품을 양쪽에 놓아도 한 번만 산다.
-    if (!owns(state, item) && !buy.includes(item)) buy.push(item);
+    if (!buy.includes(item)) buy.push(item);
   }
   const cost = buy.reduce((a, i) => a + i.price, 0);
-  return { buy, cost, same: CATEGORIES.every((c) => pick[c] === state.equipped[c]), short: Math.max(0, cost - balance), invalid };
+  return { buy, free: freeItems, cost, same: CATEGORIES.every((c) => pick[c] === state.equipped[c]), short: Math.max(0, cost - balance), invalid };
 }
 
-export type PurchaseResult = { ok: true; cost: number; bought: string[] } | { ok: false; reason: string };
+export type PurchaseResult = { ok: true; cost: number; bought: string[] } | { ok: false; reason: string; stale?: boolean };
+
+export interface PurchaseOptions extends QuoteOptions {
+  /** 사용자가 확인 창에서 본 값. 그 사이 값이 달라졌으면(무료 기간이 끝남 등) 아무것도 하지 않는다 */
+  expectCost?: number;
+  /** 무료 이용 기록에 쓸 계절 키(아이템 ID → 키) */
+  seasonKeys?: Record<string, string>;
+}
 
 /**
  * 구매를 확정하고 장착한다. 한 번의 호출 안에서만 도토리를 차감하며,
  * 잔액이 모자라거나 고를 수 없는 아이템이 있으면 아무것도 바꾸지 않는다.
  * 이미 가진 아이템은 값을 다시 받지 않으므로, 같은 요청이 연달아 와도 두 번 차감되지 않는다.
+ * 무료 기간의 서재는 값을 받지 않고 장착만 하며, 영구 보유 목록에 넣지 않는다.
  */
-export function purchaseAndEquip(data: Pick<AppData, 'acorns' | 'shop'>, catalog: ShopCatalog, pick: Look, at: string, flags: Record<string, boolean> = {}): PurchaseResult {
-  const q = quote(data.shop, data.acorns.total, catalog, pick, flags);
+export function purchaseAndEquip(data: Pick<AppData, 'acorns' | 'shop'>, catalog: ShopCatalog, pick: Look, at: string, opt: PurchaseOptions | Record<string, boolean> = {}): PurchaseResult {
+  const o: PurchaseOptions = 'flags' in opt || 'free' in opt || 'keep' in opt || 'expectCost' in opt ? (opt as PurchaseOptions) : { flags: opt as Record<string, boolean> };
+  const q = quote(data.shop, data.acorns.total, catalog, pick, o);
   if (q.invalid) return { ok: false, reason: q.invalid };
+  // 확인하는 사이에 값이 달라졌다(예: 무료 기간이 끝남) → 자동으로 유료로 바꾸지 않고 멈춘다.
+  if (o.expectCost !== undefined && o.expectCost !== q.cost) return { ok: false, reason: '그 사이 값이 달라졌어요. 다시 확인해 주세요.', stale: true };
   if (q.short > 0) return { ok: false, reason: `도토리가 ${q.short}알 모자라요.` };
+  const before = data.shop.equipped.theme;
+  const beforeItem = itemOf(catalog, before);
   if (q.cost > 0) {
     data.acorns.total -= q.cost;
     data.shop.owned.push(...q.buy.map((i) => i.id));
     data.shop.purchases.push({ at, items: q.buy.map((i) => i.id), cost: q.cost });
   }
   data.shop.equipped = { ...pick };
+  // 계절 무료 서재: 돌아갈 영구 서재를 기억한다. 무료 이용 중에 소품만 바꿀 때는 덮어쓰지 않는다.
+  const theme = itemOf(catalog, pick.theme);
+  const season: SeasonUse = { ...(data.shop.season || {}) };
+  if (theme && !owns(data.shop, theme) && q.free.includes(theme)) {
+    if (season.revert?.item !== theme.id) season.revert = { item: theme.id, to: beforeItem && owns(data.shop, beforeItem) ? before : season.revert?.to || catalog.defaults.theme, key: o.seasonKeys?.[theme.id] || '' };
+  } else delete season.revert; // 영구 서재로 바꿨거나 영구 구매했다 → 복귀 예약 해제
+  if (Object.keys(season).length) data.shop.season = season;
+  else delete data.shop.season;
   return { ok: true, cost: q.cost, bought: q.buy.map((i) => i.id) };
 }
 
@@ -173,5 +254,15 @@ export function mergeShop(current: ShopState, incoming: Partial<ShopState> | und
   for (const p of Array.isArray(incoming.purchases) ? incoming.purchases : []) if (p && Array.isArray(p.items) && !seen.has(key(p))) current.purchases.push(p);
   // 지금 기기에서 아직 아무것도 꾸미지 않았다면 백업의 장착 상태를 따른다.
   const untouched = CATEGORIES.every((c) => (current.equipped[c] ?? DEFAULT_LOOK[c]) === DEFAULT_LOOK[c]);
-  if (untouched && incoming.equipped) current.equipped = { ...DEFAULT_LOOK, ...current.equipped, ...incoming.equipped };
+  if (untouched && incoming.equipped) {
+    current.equipped = { ...DEFAULT_LOOK, ...current.equipped, ...incoming.equipped };
+    // 임시 이용권은 복원한 시점에 다시 판정한다(복귀 예약은 장착 상태와 함께 가져온다).
+    if (incoming.season?.revert) current.season = { ...(current.season || {}), revert: incoming.season.revert };
+  }
+  // 닫은 초대와 기념장 진행도는 합친다(진행도는 큰 쪽).
+  if (incoming.season) {
+    const s = (current.season ||= {});
+    if (incoming.season.dismissed) s.dismissed = [...new Set([...(s.dismissed || []), ...incoming.season.dismissed])];
+    for (const [k, v] of Object.entries(incoming.season.counts || {})) (s.counts ||= {})[k] = Math.max(s.counts[k] || 0, v);
+  }
 }

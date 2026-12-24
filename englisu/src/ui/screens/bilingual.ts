@@ -78,7 +78,7 @@ export async function bilingual(app: App): Promise<HTMLElement> {
               const ss = splitSentences(en.value);
               if (!ss.length) return app.toast('영문을 붙여넣어 주세요.');
               const k = ko.value.trim();
-              st.pasted.push(...ss.map((s): SaveItem => (ss.length === 1 && k ? { en: s, ko: k, koSource: 'user', link: 'confirmed' } : { en: s, link: 'none' })));
+              st.pasted.push(...ss.map((s): SaveItem => (ss.length === 1 && k ? { en: s, ko: k, koSource: 'user', link: 'confirmed', pasted: true } : { en: s, link: 'none', pasted: true })));
               st.pasted.forEach((p, i) => st.sel.set(`p:${i}`, p));
               close();
               rerender();

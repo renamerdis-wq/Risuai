@@ -390,3 +390,15 @@ describe('P1 내 대사로 써보기', () => {
     expect(JSON.stringify(c)).toBe(before);
   });
 });
+
+describe('번역문에서 표현의 뜻 찾기', () => {
+  it('뜻풀이의 줄기가 번역문에 그대로 나올 때만 그 어절을 돌려준다', async () => {
+    const { locateMeaning } = await import('../src/ui/screens/quiz');
+    const at = (ko: string, m: string) => { const r = locateMeaning(ko, m); return r ? ko.slice(r[0], r[1]) : undefined; };
+    expect(at('아저씨는 한 번에 차를 밀어 넣었다.', '한 번에, 단번에')).toBe('한 번에');
+    expect(at('그는 한숨을 내쉬고 전화기를 내려놓았다.', '한숨을 내쉬다')).toBe('한숨을 내쉬고');
+    expect(at('우리는 시간이 다 떨어졌다.', '~이 다 떨어지다')).toBe(undefined);
+    expect(at('그녀는 문득 깨달았다.', '(갑자기) 깨닫다')).toBeUndefined(); // 불규칙 활용은 짐작하지 않는다
+    expect(at('전혀 다른 문장이다.', '한숨을 내쉬다')).toBeUndefined();
+  });
+});

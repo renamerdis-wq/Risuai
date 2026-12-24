@@ -144,7 +144,7 @@ export class App {
   }
 
   /** 화면 머리: 제목 + (뒤로) + 채팅으로 돌아가기 */
-  header(title: string, opt: { back?: boolean; sub?: string; right?: HTMLElement | null; acorns?: boolean; shop?: boolean } = {}): HTMLElement {
+  header(title: string, opt: { back?: boolean; sub?: string; right?: HTMLElement | null; acorns?: boolean; shop?: boolean; shopBadge?: string } = {}): HTMLElement {
     return h(
       'header.top',
       opt.back ? h('button.iconbtn', { type: 'button', onclick: () => this.back(), 'aria-label': '뒤로' }, icon('back')) : null,
@@ -155,7 +155,7 @@ export class App {
             'button.shop-btn',
             {
               type: 'button',
-              'aria-label': '도토리 상점',
+              'aria-label': opt.shopBadge ? `도토리 상점, ${opt.shopBadge} 서재 있음` : '도토리 상점',
               onclick: () => {
                 delete this.scratch.shop; // 지난 미리보기는 남기지 않는다
                 this.go('shop');
@@ -163,6 +163,7 @@ export class App {
             },
             shopIcon(),
             h('span', '상점'),
+            opt.shopBadge ? h('i.badge', opt.shopBadge) : null,
           )
         : null,
       opt.right === undefined ? h('button.pill.chat', { type: 'button', onclick: () => this.closeToChat(), 'aria-label': '채팅으로 돌아가기' }, icon('chat'), h('span.lbl', '채팅으로')) : opt.right,

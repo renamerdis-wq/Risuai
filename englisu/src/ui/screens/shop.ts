@@ -1,5 +1,6 @@
 import { CONFIG } from '../../core/config';
 import { CATEGORIES, CATEGORY_LABEL, itemOf, normalizeShop, owns, priceOf, purchaseAndEquip, quote, visibleItems, type Look, type ShopCategory } from '../../core/shop';
+import { dayShort, freeToday } from '../../core/season';
 import type { App } from '../app';
 import { btn, h } from '../dom';
 import { acornIcon, itemThumb, studyBanner } from '../mascot';
@@ -10,7 +11,12 @@ const TAB_SHORT: Record<ShopCategory, string> = { theme: '서재', propL: '왼�
 
 /** 저장된 상점 상태를 지금 카탈로그에 맞춰 다듬는다(없는·꺼진 아이템 장착 해제 등). */
 export function syncShop(app: App): void {
-  if (SHOP) app.store.data.shop = normalizeShop(app.store.data.shop, SHOP, CONFIG.shopFlags);
+  if (!SHOP) return;
+  const data = app.store.data;
+  const before = JSON.stringify(data.shop);
+  // 계절 무료 기간은 열 때마다 오늘 날짜로 다시 계산한다(앱이 꺼진 사이 기간이 끝났어도 여기서 반영된다).
+  data.shop = normalizeShop(data.shop, SHOP, CONFIG.shopFlags, freeToday(app.store.today()));
+  if (JSON.stringify(data.shop) !== before && data.shop.season?.endedNotice) void app.save('core');
 }
 
 /**
@@ -26,20 +32,33 @@ export function shop(app: App): HTMLElement {
   syncShop(app);
   const flags = CONFIG.shopFlags;
   const st: { pick: Look; tab: ShopCategory; msg?: string; busy?: boolean } = (app.scratch.shop ??= { pick: { ...data.shop.equipped }, tab: 'friend' });
+  if (app.scratch.shopPreselect) {
+    // 홈의 초대장에서 들어왔다: 그 서재를 미리보기로 골라 둔다(장착은 바꾸지 않는다).
+    const want = itemOf(catalog, app.scratch.shopPreselect);
+    delete app.scratch.shopPreselect;
+    if (want && want.category === 'theme') {
+      st.pick = { ...st.pick, theme: want.id };
+      st.tab = 'theme';
+    }
+  }
+  // 오늘 무료로 열린 계절 아이템. 값은 그릴 때마다, 그리고 확정하는 순간에 다시 계산한다.
+  const free = freeToday(app.store.today());
   const rerender = () => void app.render();
-  const q = quote(data.shop, data.acorns.total, catalog, st.pick, flags);
+  const q = quote(data.shop, data.acorns.total, catalog, st.pick, { flags, free });
   // 비워 둔 자리(가격 0, 그림 없음)는 이름을 나열하지 않는다.
   const names = [...new Set(CATEGORIES.map((c) => itemOf(catalog, st.pick[c])).filter((i) => i && !/\.none$/.test(i.id)).map((i) => i!.name))];
   const cost = (n: number) => h('span.cost', acornIcon(), h('span', String(n)), h('span.sr', '알'));
 
-  const buy = async () => {
+  const buy = async (expectCost: number, keep?: string[]) => {
     // 연속으로 눌러도 한 번만 처리한다. 값은 확정하는 순간 다시 계산한다.
     if (st.busy) return;
     st.busy = true;
     try {
-      const r = purchaseAndEquip(data, catalog, st.pick, app.store.now(), flags);
+      // 확인하는 사이 자정이 지나 무료 기간이 끝났을 수 있다 → 오늘 날짜로 다시 계산하고, 값이 달라졌으면 멈춘다.
+      const nowFree = freeToday(app.store.today());
+      const r = purchaseAndEquip(data, catalog, st.pick, app.store.now(), { flags, free: nowFree, keep, expectCost, seasonKeys: Object.fromEntries([...nowFree].map(([id, s2]) => [id, s2.key])) });
       if (!r.ok) {
-        st.msg = r.reason;
+        st.msg = r.stale ? '그 사이 무료 기간이나 값이 바뀌었어요. 도토리는 쓰지 않았어요. 값을 다시 확인해 주세요.' : r.reason;
         return;
       }
       const saved = await app.save('core');
@@ -52,17 +71,49 @@ export function shop(app: App): HTMLElement {
   };
   const confirmBuy = async () => {
     if (st.busy) return;
-    if (q.cost === 0) return buy();
+    if (q.cost === 0) return buy(0);
     // 도토리를 쓰는 일은 한 번 더 확인한다. 확인하기 전에는 아무것도 차감하지 않는다.
     const ok = await app.confirm(
       `도토리 ${q.cost}알을 쓸까요?`,
-      h('div', h('div.card.flat', q.buy.map((i) => h('div.kv', h('span', i.name), h('b', cost(i.price)))), h('div.kv', h('span', '구매 뒤 남는 도토리'), h('b', cost(data.acorns.total - q.cost)))), h('p.muted', '한 번 산 아이템은 계속 가지고, 언제든 무료로 다시 쓸 수 있어요.')),
+      h(
+        'div',
+        h(
+          'div.card.flat',
+          // 무료 기간의 서재와 값을 내는 아이템을 나눠 보여준다.
+          q.free.map((i) => h('div.kv', h('span', i.name), h('b', '무료'))),
+          q.buy.map((i) => h('div.kv', h('span', i.name), h('b', cost(i.price)))),
+          q.free.length ? h('div.kv', h('span', '합계'), h('b', cost(q.cost))) : null,
+          h('div.kv', h('span', '구매 뒤 남는 도토리'), h('b', cost(data.acorns.total - q.cost))),
+        ),
+        h('p.muted', '한 번 산 아이템은 계속 가지고, 언제든 무료로 다시 쓸 수 있어요.'),
+      ),
       '구매하고 적용',
     );
-    if (ok) await buy();
+    if (ok) await buy(q.cost);
+  };
+  // 무료 기간의 서재를 값을 내고 영구 소장한다(사용자가 따로 눌렀을 때만). 무료 장착을 유료로 자동 전환하지 않는다.
+  const pickedTheme = itemOf(catalog, st.pick.theme);
+  const keepable = pickedTheme && free.has(pickedTheme.id) && !owns(data.shop, pickedTheme) ? pickedTheme : undefined;
+  const keepForever = async () => {
+    if (st.busy || !keepable) return;
+    const kq = quote(data.shop, data.acorns.total, catalog, st.pick, { flags, free, keep: [keepable.id] });
+    if (kq.short > 0) {
+      st.msg = `영구 소장에는 도토리가 ${kq.short}알 더 필요해요. 기간 안에는 무료로 쓸 수 있어요.`;
+      return rerender();
+    }
+    const ok = await app.confirm(
+      `‘${keepable.name}’을 영구 소장할까요?`,
+      h(
+        'div',
+        h('div.card.flat', kq.buy.map((i) => h('div.kv', h('span', i.name), h('b', cost(i.price)))), h('div.kv', h('span', '구매 뒤 남는 도토리'), h('b', cost(data.acorns.total - kq.cost)))),
+        h('p.muted', `지금은 ${dayShort(free.get(keepable.id)!.last)}까지 무료로 쓸 수 있어요. 영구 소장하면 기간이 끝나도 계속 쓸 수 있어요.`),
+      ),
+      '영구 소장',
+    );
+    if (ok) await buy(kq.cost, [keepable.id]);
   };
 
-  const label = q.invalid ? '고를 수 없는 조합이에요' : q.same ? '지금 사용 중' : q.short ? `도토리 ${q.short}알 부족` : q.cost ? `구매 후 적용 · ${q.cost}알` : '이대로 적용';
+  const label = q.invalid ? '고를 수 없는 조합이에요' : q.same ? '지금 사용 중' : q.short ? `도토리 ${q.short}알 부족` : q.cost ? `구매 후 적용 · ${q.cost}알` : q.free.length ? '무료로 적용 · 0알' : '이대로 적용';
   const status = st.msg || (q.same ? '아이템을 눌러 잉수에게 어울리는 조합을 찾아봐요!' : `미리보기 · ${names.join(' + ')}`);
 
   return frame(
@@ -75,7 +126,10 @@ export function shop(app: App): HTMLElement {
     h(
       'div.shop-grid',
       visibleItems(catalog, st.tab, flags).map((item) => {
-        const price = priceOf(data.shop, item);
+        const price = priceOf(data.shop, item, free);
+        const season = free.get(item.id);
+        const mine = owns(data.shop, item);
+        const locked = !!item.unlock && !mine;
         const using = data.shop.equipped[st.tab] === item.id;
         return h(
           'button.shop-item' + (st.pick[st.tab] === item.id ? '.on' : ''),
@@ -92,11 +146,20 @@ export function shop(app: App): HTMLElement {
           // 카드는 세 줄(그림 61px · 이름 · 가격/보유 20px)로 고정해, 가격 표시와 보유 표시가 섞여도 줄이 맞는다.
           itemThumb(item),
           h('span.name', item.name),
-          price ? cost(price) : using ? h('span.cost.use', '사용 중') : h('span.cost.own', owns(data.shop, item) && item.price > 0 ? '보유' : '기본'),
+          locked
+            ? h('span.cost.own', '🔒 기념장')
+            : price
+              ? cost(price)
+              : using
+                ? h('span.cost.use', '사용 중')
+                : season && !mine
+                  ? h('span.cost.free', `무료 · ${dayShort(season.last)}까지`)
+                  : h('span.cost.own', mine && (item.price > 0 || item.unlock) ? '보유' : '기본'),
         );
       }),
     ),
     h('p.muted.center.bal', { role: 'status', style: 'margin:4px 0 0' }, status),
+    keepable ? h('div.center', { style: 'margin-top:8px' }, btn(h('span.cost', '영구 소장 · ', acornIcon(), `${keepable.price}알`), keepForever, 'sm', { id: 'shop-keep' })) : null,
     h(
       'div.actionbar',
       btn(
