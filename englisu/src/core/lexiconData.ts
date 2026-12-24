@@ -4,7 +4,7 @@
  * 사전의 뜻과 수준은 초안이다(review: draft). 카드에는 만들 당시의 뜻 사본과 개정 번호가 남는다.
  */
 import raw from '../data/lexicon/lexicon-300.json';
-import rawWords from '../data/lexicon/words-1000.json';
+import rawWords from '../data/lexicon/words-1500.json';
 import { buildIndex, buildWordIndex, type LexEntry, type LexIndex, type WordEntry, type WordIndex } from './lexicon';
 
 let cached: LexIndex | undefined;
@@ -22,7 +22,7 @@ export function rpEntry(id: string): LexEntry | undefined {
 }
 
 let cachedWords: WordIndex | undefined;
-/** 내장 낱말 사전(일반 낱말 1,000개, 전부 뜻 확인용)의 색인 */
+/** 내장 낱말 사전(일반 낱말 1,500개, 전부 뜻 확인용)의 색인 */
 export function wordIndex(): WordIndex {
   return (cachedWords ??= buildWordIndex(rawWords as WordEntry[]));
 }

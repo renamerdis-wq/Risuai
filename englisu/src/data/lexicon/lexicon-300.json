@@ -114,7 +114,7 @@
   },
   {
     "id": "en.pick_up",
-    "revision": 5,
+    "revision": 6,
     "display": "pick up",
     "senses": [
       {
@@ -156,6 +156,11 @@
         "id": "detect",
         "ko": "소리나 신호를 감지하다",
         "levelHint": "B2"
+      },
+      {
+        "id": "ride",
+        "ko": "차에 태워 주다 / 들어 올리다",
+        "levelHint": "B1"
       }
     ],
     "patterns": [
@@ -387,14 +392,21 @@
             ]
           },
           {
-            "slot": "obj"
+            "oneOf": [
+              "me",
+              "you",
+              "him",
+              "her",
+              "us",
+              "them"
+            ]
           },
           "up"
         ],
         "mask": [
           2
         ],
-        "sense": "lift",
+        "sense": "ride",
         "auto": false
       },
       {
@@ -3885,12 +3897,12 @@
   },
   {
     "id": "en.catch_poss_eye",
-    "revision": 1,
+    "revision": 2,
     "display": "catch one's eye",
     "senses": [
       {
         "id": "main",
-        "ko": "시선을 끌다",
+        "ko": "시선을 끌다 / 눈이 마주치다",
         "levelHint": "B1"
       }
     ],
@@ -9643,12 +9655,12 @@
   },
   {
     "id": "en.wave_obj_off",
-    "revision": 1,
+    "revision": 2,
     "display": "wave (someone) off",
     "senses": [
       {
         "id": "main",
-        "ko": "손을 흔들어 배웅하다",
+        "ko": "손을 흔들어 배웅하다 / 손사래 치며 사양하다",
         "levelHint": "B1"
       }
     ],
