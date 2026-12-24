@@ -1,0 +1,74 @@
+{
+ "_": "notNext · confirmIfNext 제안(시험용 덧씌우기). 사전 원본은 그대로 두고 평가와 시험에서만 합친다. 키는 '표현 ID#패턴 번호'.",
+ "en.die_down#0": {
+  "confirmIfNext": [
+   "there",
+   "here"
+  ]
+ },
+ "en.in_one_go#0": {
+  "confirmIfNext": [
+   "player",
+   "players",
+   "game",
+   "games",
+   "board",
+   "match",
+   "stone",
+   "stones"
+  ]
+ },
+ "en.it_hit_sb_that#0": {
+  "notNext": [
+   "hard",
+   "much",
+   "badly",
+   "far",
+   "fast",
+   "often",
+   "little",
+   "same",
+   "time",
+   "night",
+   "day",
+   "evening",
+   "morning",
+   "way"
+  ]
+ },
+ "en.break_down#0": {
+  "notNext": [
+   "@det",
+   "@poss",
+   "fuel",
+   "every",
+   "all"
+  ]
+ },
+ "en.light_up#0": {
+  "notNext": [
+   "@det",
+   "@poss",
+   "every",
+   "all"
+  ]
+ },
+ "en.look_away#0": {
+  "confirmIfNext": [
+   "game",
+   "games",
+   "goal",
+   "goals",
+   "fans",
+   "match",
+   "matches",
+   "team",
+   "teams",
+   "win",
+   "wins",
+   "kit",
+   "end",
+   "days"
+  ]
+ }
+}

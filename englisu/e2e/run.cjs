@@ -949,18 +949,20 @@ async function chooseDevice(page) {
     expect(v.mood === 'tired' && v.art === 'tired' && !v.still && v.say === '왔어…?', '48시간: 엎드린 tired 애니메이션, 호칭을 적지 않았으면 호칭 없는 인사 ' + JSON.stringify(v));
     await shot(p, '95-care-tired');
     v = await careAt(p, 72);
-    expect(v.mood === 'curled' && v.say === null, '72시간: 웅크림, 같은 공백에 인사 반복 없음 ' + JSON.stringify(v));
-    await p.waitForSelector('.study .mascot.peek', { timeout: 4000 });
-    expect((await careView(p)).art === 'peek', '약 1.5초 뒤 눈만 뜸');
+    expect(v.mood === 'deepSleep' && !v.still && !v.dust && v.say === null, '72시간: 꼬질한 채 웅크려 자는 모션, 같은 공백에 인사 반복 없음 ' + JSON.stringify(v));
+    await p.waitForTimeout(1900);
+    expect((await careView(p)).mood === 'deepSleep', '인사가 없는 진입에서는 억지로 깨우지 않음');
     // 새 공백: 73시간 뒤 첫 진입에서만 인사
     await dev(p, () => { const a = window.__dev.app; a.store.data.care.lastInteractionAt = a.store.clock().getTime(); });
     v = await careAt(p, 72 + 73);
-    expect(v.mood === 'curled' && v.say === '…익숙한 냄새 난다.' && v.friend === null && v.gift === null, '72시간 뒤 첫 진입 인사(친구가 없으면 선물도 없음) ' + JSON.stringify(v));
+    expect(v.mood === 'deepSleep' && v.say === '…익숙한 냄새 난다.' && v.friend === null && v.gift === null, '72시간 뒤 첫 진입 인사(친구가 없으면 선물도 없음) ' + JSON.stringify(v));
+    await p.waitForSelector('.study .mascot.welcome', { timeout: 4000 });
+    expect((await careView(p)).art === 'welcome', '복귀 인사 때만 약 1.5초 뒤 한 번 깨어나 반김');
     await tap(p, '단어장');
     await dev(p, () => { delete window.__dev.app.scratch.care; });
     await p.locator('nav.tabs button', { hasText: '오늘' }).click();
     await p.waitForTimeout(150);
-    expect((await p.locator('.care-say').count()) === 0 && (await p.locator('.study .mascot.curled, .study .mascot.peek').count()) === 1, '다시 들어와도 인사는 한 번, 웅크린 상태는 유지');
+    expect((await p.locator('.care-say').count()) === 0 && (await p.locator('.study .mascot.deepSleep').count()) === 1, '다시 들어와도 인사는 한 번, 웅크린 상태는 유지');
     expect(await p.locator('.actionbar .btn.pri').isVisible(), '학습 버튼은 늘 보임');
     // 메뉴: 한 번 누르면 열리고, 다시 눌러도 닫히지 않는다. 바깥을 누르면 닫힌다. 누른 횟수는 유효 탭마다 한 번
     const pokes = () => dev(p, () => window.__dev.app.scratch.pokes || 0);
@@ -1020,6 +1022,25 @@ async function chooseDevice(page) {
     await p.waitForTimeout(2100);
     s = await state();
     expect(s.mood === 'idle' && !s.still, '깨끗해지면 기존 대기 모션으로');
+    // 깨끗할 때 쓰다듬기: pat 모션 한 번. 깨끗한 채 24시간 굶으면 starving, 깨끗한 채 24시간 비우면 drowsy
+    await p.locator('#care-pat').click();
+    await p.waitForTimeout(250);
+    s = await state();
+    expect(s.art === 'pat' && !s.still, '깨끗할 때 쓰다듬기: pat ' + JSON.stringify(s));
+    await p.waitForTimeout(2100);
+    expect((await state()).mood === 'idle', '쓰다듬기가 끝나면 평소 모습');
+    await dev(p, () => { const a = window.__dev.app; const c = a.store.data.care; const now = a.store.clock().getTime(); c.lastBathAt = c.lastInteractionAt = now; c.lastFedAt = now - 25 * 3600000; return a.render(); });
+    s = await state();
+    expect(s.art === 'starving' && s.mood === 'starving' && !s.dust, '깨끗한 채 24시간 굶음: starving ' + JSON.stringify(s));
+    const fr = await dev(p, async () => { await new Promise((r) => setTimeout(r, 2600)); return document.querySelector('.study .mascot .sprite').dataset.frame; });
+    expect(fr === '8', '한 번 재생한 뒤 귀가 처진 마지막 컷에 머묾: ' + fr);
+    await dev(p, () => window.__dev.app.render());
+    await p.waitForTimeout(200);
+    expect((await dev(p, () => document.querySelector('.study .mascot .sprite').dataset.frame)) === '8', '화면을 다시 그려도 처음부터 되풀이하지 않음');
+    await dev(p, () => { const a = window.__dev.app; const c = a.store.data.care; const now = a.store.clock().getTime(); c.lastBathAt = c.lastFedAt = now; c.lastInteractionAt = now - 25 * 3600000; return a.render(); });
+    s = await state();
+    expect(s.art === 'drowsy' && !s.still, '깨끗한 채 24시간 비움: drowsy 모션 ' + JSON.stringify(s));
+    await dev(p, () => { const a = window.__dev.app; const c = a.store.data.care; c.lastInteractionAt = a.store.clock().getTime(); return a.render(); });
     // 재우기 · 깨우기
     await p.locator('#care-sleep').click();
     await p.waitForTimeout(200);
@@ -1108,8 +1129,8 @@ async function chooseDevice(page) {
     // 72시간: 웅크렸다가 눈을 뜨고, 그때 찌삐삐가 건넨다. 재실행해도 선물은 남는다
     await dev(p, () => { const a = window.__dev.app; const c = a.store.data.care; c.lastInteractionAt = c.lastFedAt = a.store.clock().getTime(); });
     v = await careAt(p, 50 + 80);
-    expect(v.mood === 'curled', '72시간: 웅크림');
-    await p.waitForSelector('.study .mascot.peek', { timeout: 4000 });
+    expect(v.mood === 'deepSleep', '72시간: 웅크려 잠');
+    await p.waitForSelector('.study .mascot.welcome', { timeout: 4000 });
     await p.waitForSelector('.study .gift', { timeout: 4000 });
     await shot(p, '99-gift-peek');
     expect((await dev(p, () => JSON.parse(localStorage.getItem('dev:englisu:v1:core')).care.pendingGift)) === true, '저장됨(재실행 뒤에도 남는다)');
@@ -1138,7 +1159,7 @@ async function chooseDevice(page) {
     await dev(r, async () => { const a = window.__dev.app; a.store.data.shop.equipped.friend = 'friend.hedge'; window.__dev.shiftH = 80; delete a.scratch.care; return a.render(); });
     await r.waitForTimeout(150);
     const calm = await careView(r);
-    expect(calm.gift === 'rest' && calm.mood === 'peek' && calm.say === '내 거 하나 줄게. 잉수한테 건네줄래?', '동작 줄이기: 이동 없이 바로 표시 ' + JSON.stringify(calm));
+    expect(calm.gift === 'rest' && calm.mood === 'welcome' && calm.say === '내 거 하나 줄게. 잉수한테 건네줄래?', '동작 줄이기: 이동 없이 바로 표시 ' + JSON.stringify(calm));
     await ctx.close();
   });
 

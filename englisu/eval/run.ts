@@ -260,3 +260,16 @@ export function checkTraps(traps: Trap[], lexicon: LexEntry[]) {
   }
   return { total: rows.length, pass: rows.filter((r) => r.pass).length, wrongAuto: rows.filter((r) => r.got === 'auto' && r.expect !== 'auto').length, missed: rows.filter((r) => r.expect === 'auto' && r.got !== 'auto').length, badPositions: rows.reduce((a, r) => a + r.bad, 0), by, fails: rows.filter((r) => !r.pass) };
 }
+
+/** 제안용 덧씌우기를 사전 사본에 합친다(원본은 바꾸지 않는다). */
+export function withOverlay(lexicon: LexEntry[], overlay: Record<string, { notNext?: string[]; confirmIfNext?: string[] }>): LexEntry[] {
+  const copy: LexEntry[] = JSON.parse(JSON.stringify(lexicon));
+  for (const [key, add] of Object.entries(overlay)) {
+    if (key === '_') continue;
+    const [id, n] = key.split('#');
+    const p = copy.find((e) => e.id === id)?.patterns[Number(n)];
+    if (!p) throw new Error('덧씌울 패턴이 없다: ' + key);
+    Object.assign(p, add);
+  }
+  return copy;
+}

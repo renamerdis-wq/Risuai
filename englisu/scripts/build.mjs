@@ -25,7 +25,7 @@ function writeMascotAssets() {
       const mime = file.endsWith('.png') ? 'image/png' : 'image/webp';
       out[name] = { uri: `data:${mime};base64,${readFileSync(join(dir, file)).toString('base64')}`, frames: def.frames, fps: def.fps, loop: !!def.loop, alternate: !!def.alternate };
       // 돌봄 모션(v0.6.2): 반복 횟수, 동작 줄이기용 정지 프레임, 얼룩 여부, 도토리를 놓는 프레임
-      for (const k of ['plays', 'still', 'dirty', 'releaseFrame']) if (def[k] !== undefined) out[name][k] = def[k];
+      for (const k of ['plays', 'still', 'dirty', 'releaseFrame', 'durations']) if (def[k] !== undefined) out[name][k] = def[k];
       // 공통 접지점(contact)이 기존 그림의 접지점 [200, 396] 에 오도록 모든 프레임을 같은 양만큼 옮긴다(프레임마다 다시 가운데 맞추지 않는다).
       if (def.contact) out[name].offset = Array.from({ length: def.frames }, () => [200 - def.contact[0], 396 - def.contact[1]]);
     }

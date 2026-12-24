@@ -22,6 +22,8 @@ export interface SpriteDef {
   plays?: number;
   /** 동작 줄이기에서 보여줄 프레임(기본 0) */
   still?: number;
+  /** 컷마다 보여줄 시간(ms). 있으면 fps 대신 쓴다 */
+  durations?: number[];
   /** 얼룩이 그려진 그림(깨끗한 상태에는 쓰지 않는다) */
   dirty?: boolean;
   /** 찌삐삐가 도토리를 놓는 프레임 */

@@ -179,3 +179,40 @@ describe('탐색과 선별', () => {
     expect(scanAll([{ ...a, ambiguous: true }], index, { level: 'B1' }).scanned).toBe(0);
   });
 });
+
+describe('뒤따르는 낱말 조건(notNext · confirmIfNext)', () => {
+  const lex: LexEntry[] = [
+    {
+      id: 't.break', revision: 1, display: 'break down', senses: [{ id: 'fail', ko: '고장 나다' }],
+      patterns: [
+        { t: ['car', 'broke', 'down'], span: [1, 2], mask: [2], sense: 'fail', notNext: ['@det', 'fuel'] },
+        { t: ['broke', 'down'], mask: [1], sense: 'fail', auto: false },
+      ],
+    },
+    { id: 't.die', revision: 1, display: 'die down', senses: [{ id: 's', ko: '잦아들다' }], patterns: [{ t: ['died', 'down'], mask: [1], sense: 's', confirmIfNext: ['there'] }] },
+  ];
+  const ix = buildIndex(lex);
+  const kind = (en: string) => matchSentence(en, ix).map((m) => `${m.exprId}:${m.pattern}:${m.auto ? 'auto' : m.why}`);
+  it('notNext: 걸리면 그 패턴은 버리고, 같은 표현의 일반 패턴이 뜻 확인으로 대신 잡힌다', () => {
+    expect(kind('The car broke down.')).toEqual(['t.break:0:auto']);
+    expect(kind('The car broke down again.')).toEqual(['t.break:0:auto']);
+    expect(kind('The car broke down the gate.')).toEqual(['t.break:1:pattern']);
+    expect(kind('The car broke down fuel.')).toEqual(['t.break:1:pattern']);
+  });
+  it('confirmIfNext: 일치는 하되 뜻 확인으로 보낸다', () => {
+    expect(kind('The noise died down.')).toEqual(['t.die:0:auto']);
+    expect(kind('Nobody died down there.')).toEqual(['t.die:0:context']);
+  });
+  it('바로 뒤의 낱말만 본다: 쉼표·문장 끝·줄바꿈 너머는 보지 않는다', () => {
+    expect(kind('The car broke down, the gate still shut.')).toEqual(['t.break:0:auto']);
+    expect(kind('The noise died down. There was silence.')).toEqual(['t.die:0:auto']);
+    expect(kind('The noise died down\nthere.')).toEqual(['t.die:0:auto']);
+  });
+  it('형식이 틀린 조건은 알려 준다', () => {
+    const bad = JSON.parse(JSON.stringify(lex)) as LexEntry[];
+    bad[1].patterns[0].confirmIfNext = ['@nope'];
+    expect(validateLexicon(bad)).toEqual(['t.die: 패턴 0: confirmIfNext']);
+    expect(validateLexicon(lex)).toEqual([]);
+  });
+});
+

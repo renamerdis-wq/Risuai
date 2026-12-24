@@ -5,23 +5,22 @@ import { play } from './spritePlayer';
 
 export type Mood =
   | 'idle' | 'hungry' | 'reading' | 'thinking' | 'correct' | 'wrong' | 'reward' | 'complete' | 'sleep'
-  // 돌봄(v0.6.1)의 장면. 지금은 정지 포즈(assets/mascot/poses) 한 컷으로 보여주고,
-  // 같은 이름의 스프라이트 시트가 assets/mascot 에 들어오면 그 애니메이션이 우선한다. 둘 다 없으면 아래의 기존 모션이 대신한다.
-  | 'hungry2' | 'drowsy' | 'tired' | 'curled' | 'peek' | 'dirty' | 'bite' | 'grin' | 'eat' | 'bath' | 'towel';
+  // 돌봄의 장면. 움직이는 시트(assets/mascot) → 정지 포즈(assets/mascot/poses) → 아래의 기존 모션 순으로 찾는다.
+  | 'drowsy' | 'starving' | 'tired' | 'deepSleep' | 'welcome' | 'dirty' | 'bite' | 'grin' | 'eat' | 'pat' | 'bath' | 'towel';
 
 /** 스프라이트가 없는 상태는 가까운 상태로 대신한다. */
 const FALLBACK: Record<Mood, Mood[]> = {
   idle: [], hungry: ['idle'], reading: ['thinking', 'idle'], thinking: ['reading', 'idle'], correct: ['reward', 'idle'],
   wrong: ['thinking', 'idle'], reward: ['correct', 'idle'], complete: ['reward', 'correct', 'idle'], sleep: ['idle'],
-  hungry2: ['hungry', 'idle'], drowsy: ['thinking', 'idle'], tired: ['sleep', 'idle'], curled: ['sleep', 'idle'], peek: ['curled', 'sleep', 'idle'],
-  dirty: ['hungry', 'idle'], bite: ['reward', 'idle'], grin: ['complete', 'idle'], eat: ['reward', 'idle'], bath: ['idle'], towel: ['complete', 'idle'],
+  drowsy: ['thinking', 'idle'], starving: ['hungry', 'idle'], tired: ['sleep', 'idle'], deepSleep: ['sleep', 'idle'], welcome: ['reward', 'idle'],
+  dirty: ['hungry', 'idle'], bite: ['reward', 'idle'], grin: ['complete', 'idle'], eat: ['reward', 'idle'], pat: ['correct', 'idle'], bath: ['idle'], towel: ['complete', 'idle'],
 };
 
 /** 이 상태에 실제로 쓰이는 그림의 이름: 움직이는 스프라이트 → 정지 포즈 → 대신할 기존 모션 순으로 찾는다. */
 export const spriteKey = (mood: Mood): string | undefined => [mood, ...FALLBACK[mood]].find((k) => SPRITES[k] || POSES[k]);
 /** 지금 그려지는 그림에 얼룩이 그려져 있는지(그렇다면 먼지 같은 임시 표시를 겹치지 않는다) */
 export const drawnDirty = (mood: Mood): boolean => { const k = spriteKey(mood); return !!k && !!(SPRITES[k] ? SPRITES[k].dirty : POSES[k]?.dirty); };
-const PROP: Partial<Record<Mood, string>> = { idle: '', hungry: '🧺', reading: '📖', thinking: '💭', correct: '✨', wrong: '❔', reward: '🌰', complete: '🌰', sleep: '💤', tired: '💤', curled: '💤' };
+const PROP: Partial<Record<Mood, string>> = { idle: '', hungry: '🧺', reading: '📖', thinking: '💭', correct: '✨', wrong: '❔', reward: '🌰', complete: '🌰', sleep: '💤', tired: '💤', deepSleep: '💤' };
 
 const CROWN_SVG =
   '<svg viewBox="0 0 100 70"><defs><linearGradient id="egold"><stop stop-color="#c86a10"/><stop offset=".3" stop-color="#ffe890"/><stop offset=".55" stop-color="#ffb526"/><stop offset=".8" stop-color="#fff2a5"/><stop offset="1" stop-color="#ce7013"/></linearGradient></defs><g stroke="#c4701f" stroke-width="2" fill="url(#egold)"><path d="M17 56L9 17Q33 49 50 9Q65 46 91 17L83 56Q50 65 17 56"/><circle cx="9" cy="17" r="6"/><circle cx="50" cy="9" r="7"/><circle cx="91" cy="17" r="6"/><rect x="14" y="52" width="72" height="11" rx="5"/></g><path d="M50 28l9 11-9 11-9-11Z" fill="#ab67e9" stroke="#fff5c8" stroke-width="3"/></svg>';

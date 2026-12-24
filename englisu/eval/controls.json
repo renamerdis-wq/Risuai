@@ -1,0 +1,158 @@
+[
+ {
+  "expr": "en.die_down",
+  "en": "The noise died down.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.die_down",
+  "en": "The wind died down at last.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.die_down",
+  "en": "Once the laughter died down, she spoke.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.die_down",
+  "en": "The argument died down as quickly as it had started.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.die_down",
+  "en": "The storm died down there and then.",
+  "expect": "auto",
+  "note": "there 가 뒤따르는 정상 문장(조건에 걸린다)"
+ },
+ {
+  "expr": "en.in_one_go",
+  "en": "She did it in one go.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.in_one_go",
+  "en": "He drank the whole glass in one go and set it aside.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.in_one_go",
+  "en": "Try to say it in one go, without stopping.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.in_one_go",
+  "en": "She read the letter in one go.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.it_hit_sb_that",
+  "en": "It hit him that she was gone.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.it_hit_sb_that",
+  "en": "Then it hit her that the door had been open all along.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.it_hit_sb_that",
+  "en": "It hit me that nobody had called.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.it_hit_sb_that",
+  "en": "It hit them that same night that the map was wrong.",
+  "expect": "auto",
+  "note": "that same night that… : 드문 정상 문장(조건에 걸린다)"
+ },
+ {
+  "expr": "en.break_down",
+  "en": "The car broke down on the highway.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.break_down",
+  "en": "Halfway there, the engine broke down again.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.break_down",
+  "en": "Their van broke down outside the village.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.break_down",
+  "en": "The truck broke down, and they walked the rest.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.light_up",
+  "en": "Her eyes lit up when she saw it.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.light_up",
+  "en": "His eyes lit up at the sight.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.light_up",
+  "en": "The child's eyes lit up.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.light_up",
+  "en": "Her eyes lit up the moment he walked in.",
+  "expect": "auto",
+  "note": "lit up the moment… : the 가 뒤따르는 정상 문장(조건에 걸린다)"
+ },
+ {
+  "expr": "en.look_away",
+  "en": "She looked away from him.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.look_away",
+  "en": "He looked away quickly.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.look_away",
+  "en": "Don't look away.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.look_away",
+  "en": "She looked away first.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.look_away",
+  "en": "He looked away, embarrassed.",
+  "expect": "auto",
+  "note": ""
+ }
+]

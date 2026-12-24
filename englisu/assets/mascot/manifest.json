@@ -101,5 +101,115 @@
   "plays": 1,
   "subject": "hedgehog",
   "releaseFrame": 6
+ },
+ "pat": {
+  "frames": 9,
+  "fps": 5.88,
+  "loop": false,
+  "still": 5,
+  "contact": [
+   199,
+   400
+  ],
+  "durations": [
+   150,
+   135,
+   125,
+   150,
+   185,
+   480,
+   165,
+   140,
+   340
+  ],
+  "plays": 1
+ },
+ "drowsy": {
+  "frames": 9,
+  "fps": 4.0,
+  "loop": true,
+  "still": 3,
+  "contact": [
+   199,
+   400
+  ],
+  "durations": [
+   650,
+   260,
+   230,
+   250,
+   560,
+   370,
+   145,
+   200,
+   650
+  ]
+ },
+ "starving": {
+  "frames": 9,
+  "fps": 6.06,
+  "loop": false,
+  "still": 8,
+  "contact": [
+   199,
+   400
+  ],
+  "durations": [
+   310,
+   175,
+   150,
+   125,
+   125,
+   110,
+   135,
+   320,
+   700
+  ],
+  "plays": 1
+ },
+ "deepSleep": {
+  "frames": 9,
+  "fps": 3.33,
+  "loop": true,
+  "still": 0,
+  "contact": [
+   229,
+   400
+  ],
+  "durations": [
+   1200,
+   300,
+   285,
+   280,
+   590,
+   360,
+   310,
+   320,
+   670
+  ],
+  "dirty": true
+ },
+ "welcome": {
+  "frames": 9,
+  "fps": 5.56,
+  "loop": false,
+  "still": 8,
+  "contact": [
+   229,
+   400
+  ],
+  "durations": [
+   300,
+   210,
+   200,
+   155,
+   155,
+   170,
+   135,
+   165,
+   690
+  ],
+  "plays": 1,
+  "dirty": true
  }
 }

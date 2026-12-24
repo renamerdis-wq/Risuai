@@ -26,6 +26,14 @@ export interface LexPattern {
   span?: [number, number];
   /** false 면 뜻을 확인하기 전에는 출제하지 않는다 */
   auto?: boolean;
+  /**
+   * 바로 뒤(같은 문장, 가로 공백만 사이에 둠)에 이 낱말이 오면 이 패턴은 일치하지 않은 것으로 본다.
+   * 같은 표현의 더 일반적인 패턴이 있으면 그쪽이 대신 잡힌다(보통 뜻 확인으로 간다).
+   * 낱말 또는 묶음 이름(@det · @poss · @obj)을 적는다.
+   */
+  notNext?: string[];
+  /** 바로 뒤에 이 낱말이 오면 일치는 하되 뜻 확인으로 보낸다(뜻이 불확실할 때). */
+  confirmIfNext?: string[];
 }
 export interface LexSense {
   id: string;
@@ -83,6 +91,10 @@ export function validateLexicon(entries: LexEntry[]): string[] {
       if (!senses.has(p.sense)) at(`패턴 ${i}: 없는 뜻 ${p.sense}`);
       const [a, b] = p.span || [0, n - 1];
       if (!(Number.isInteger(a) && Number.isInteger(b) && a >= 0 && b < n && a <= b)) at(`패턴 ${i}: span`);
+      for (const key of ['notNext', 'confirmIfNext'] as const) {
+        const list = p[key];
+        if (list !== undefined && !(Array.isArray(list) && list.length && list.every((w) => word.test(w) || !!CLASSES[w]))) at(`패턴 ${i}: ${key}`);
+      }
       const m = p.mask || [];
       if (!m.length || !m.every((x, k) => Number.isInteger(x) && x >= a && x <= b && (k === 0 || x === m[k - 1] + 1))) at(`패턴 ${i}: mask 는 강조 범위 안의 연속된 번호여야 한다`);
     });
@@ -96,12 +108,18 @@ interface Compiled {
   index: number;
   /** 토큰 자리마다 허용하는 낱말 */
   sets: Set<string>[];
+  notNext?: Set<string>;
+  confirmIfNext?: Set<string>;
 }
 export interface LexIndex {
   byFirst: Map<string, Compiled[]>;
   entries: number;
   patterns: number;
 }
+
+/** 뒤따르는 낱말 조건에 쓰는 묶음 */
+export const CLASSES: Record<string, string[]> = { '@det': ['the', 'a', 'an', 'this', 'that', 'these', 'those'], '@poss': SLOTS.poss, '@obj': SLOTS.obj };
+const nextSet = (list?: string[]): Set<string> | undefined => (list?.length ? new Set(list.flatMap((w) => CLASSES[w] || [w])) : undefined);
 
 const options = (t: LexToken): string[] => (typeof t === 'string' ? [t] : 'oneOf' in t ? t.oneOf : SLOTS[t.slot]);
 
@@ -115,7 +133,7 @@ export function buildIndex(entries: LexEntry[]): LexIndex {
     if (bad.has(entry.id)) continue;
     count++;
     entry.patterns.forEach((pattern, index) => {
-      const c: Compiled = { entry, pattern, index, sets: pattern.t.map((t) => new Set(options(t))) };
+      const c: Compiled = { entry, pattern, index, sets: pattern.t.map((t) => new Set(options(t))), notNext: nextSet(pattern.notNext), confirmIfNext: nextSet(pattern.confirmIfNext) };
       patterns++;
       for (const w of c.sets[0]) {
         const list = byFirst.get(w);
@@ -139,7 +157,7 @@ export interface LexMatch {
   /** 자동 후보인지. false 면 뜻 확인이 필요하다 */
   auto: boolean;
   /** 뜻 확인이 필요한 까닭 */
-  why?: 'pattern' | 'tie';
+  why?: 'pattern' | 'tie' | 'context';
   /** 강조 범위(문장 안의 위치) */
   start: number;
   end: number;
@@ -173,6 +191,11 @@ export function matchSentence(en: string, index: LexIndex): LexMatch[] {
       const first = words[i];
       const last = words[i + n - 1];
       if ((first.start > 0 && JOIN.test(en[first.start - 1])) || (last.end < en.length && JOIN.test(en[last.end]))) continue;
+      // 바로 뒤의 낱말(같은 문장 안, 가로 공백만 사이에 둔 것)
+      const after = words[i + n];
+      const next = after && HSPACE.test(en.slice(last.end, after.start)) ? norm(after.text) : undefined;
+      if (next && c.notNext?.has(next)) continue;
+      const doubt = !!next && !!c.confirmIfNext?.has(next);
       const p = c.pattern;
       const [a, b] = p.span || [0, n - 1];
       const sense = c.entry.senses.find((s) => s.id === p.sense)!;
@@ -185,8 +208,8 @@ export function matchSentence(en: string, index: LexIndex): LexMatch[] {
         ko: sense.ko,
         levelHint: sense.levelHint,
         pattern: c.index,
-        auto: p.auto !== false,
-        why: p.auto === false ? 'pattern' : undefined,
+        auto: p.auto !== false && !doubt,
+        why: p.auto === false ? 'pattern' : doubt ? 'context' : undefined,
         start: words[i + a].start,
         end: words[i + b].end,
         mask,

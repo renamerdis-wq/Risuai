@@ -74,7 +74,7 @@ export function today(app: App): HTMLElement {
   if (!hadCare) void app.save('core'); // 첫 활성화: 세 시각을 지금으로
   const cs = statusOf(care, nowMs());
   const pose = poseOf(cs);
-  const cst: { open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; offerAt?: number; bath?: { n: number }; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; offerUntil?: number; rollUntil?: number; giftShown?: boolean } = (app.scratch.care ??= {});
+  const cst: { open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; offerAt?: number; bath?: { n: number }; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; greeted?: boolean; wakeAt?: number; poseMood?: Mood; poseAt?: number; offerUntil?: number; rollUntil?: number; giftShown?: boolean } = (app.scratch.care ??= {});
   const rerender = () => void app.render();
   const onHome = () => app.stack[app.stack.length - 1]?.name === 'today';
   const later = (ms: number) => setTimeout(() => onHome() && rerender(), ms);
@@ -90,6 +90,7 @@ export function today(app: App): HTMLElement {
   // 48시간 넘게 비웠다가 처음 들어온 홈: 한 번만 인사한다(인사만으로는 기운이 돌아오지 않는다).
   // 찌삐삐의 도토리도 같은 공백에 한 번만 자동으로 보여준다(같은 키).
   if (greetOnce(care, nowMs())) {
+    cst.greeted = true;
     cst.say = { text: lineOf(cs, data.settings.nickname), until: Date.now() + 5200 };
     later(5300);
     if (giftEligible(care, nowMs(), data.shop.equipped.friend)) {
@@ -129,16 +130,22 @@ export function today(app: App): HTMLElement {
     clearTimeout(app.scratch.careTimer);
     app.scratch.careTimer = later(nextIn + 500);
   }
-  // 72시간: 웅크리고 있다가 약 1.5초 뒤 눈만 뜬다(동작 줄이기에서는 바로).
-  if (pose !== 'curled') delete cst.peeked;
-  else if (!cst.peeked) {
-    if (calm) cst.peeked = true;
-    else if (!cst.peekTimer) {
+  // 72시간: 꼬질한 채 웅크려 잔다(반복). 복귀 인사를 하는 진입에서만 약 1.5초 뒤 한 번 깨어나 반긴다(동작 줄이기에서는 바로).
+  // 인사가 없는 진입에서는 억지로 깨우지 않는다.
+  if (pose !== 'curled') {
+    delete cst.peeked;
+    delete cst.greeted;
+  } else if (cst.greeted && !cst.peeked) {
+    if (calm) {
+      cst.peeked = true;
+      cst.wakeAt = Date.now();
+    } else if (!cst.peekTimer) {
       cst.peekTimer = true;
       setTimeout(() => {
         cst.peekTimer = false;
         if (app.scratch.care !== cst) return;
         cst.peeked = true;
+        cst.wakeAt = Date.now();
         if (onHome()) rerender();
       }, 1500);
     }
@@ -150,11 +157,17 @@ export function today(app: App): HTMLElement {
   }
   // 몸동작 하나를 고른다(v0.6.1 연결표): 돌봄 동작 → 직접 재운 잠 → 72시간 → 48시간 → 꼬질하고 배고픔 → 배고픔 → 졸림 → 꼬질 → 평소.
   // 학습 전이라고 배고파하지 않고, 학습을 마쳤다고 잠들지 않는다.
-  const POSE_MOOD: Record<string, Mood> = { asleep: 'sleep', curled: cst.peeked ? 'peek' : 'curled', tired: 'tired', dirty: 'dirty', hungry2: 'hungry2', hungry: 'hungry', drowsy: 'drowsy', grin: 'grin' };
+  // 24시간 넘게 굶었으면 한 번 축 처진 뒤 그 모습으로 머문다(starving). 12시간에는 기존 빈 바구니.
+  const POSE_MOOD: Record<string, Mood> = { asleep: 'sleep', curled: cst.peeked ? 'welcome' : 'deepSleep', tired: 'tired', dirty: 'dirty', hungry2: 'starving', hungry: 'hungry', drowsy: 'drowsy', grin: 'grin' };
   let mood: Mood = 'idle';
   if (cst.bath) mood = 'bath';
   else if (cst.anim) mood = cst.anim.mood;
   else if (POSE_MOOD[pose]) mood = POSE_MOOD[pose];
+  // 한 번만 재생하는 자세(starving · welcome)가 화면을 다시 그릴 때마다 처음부터 되풀이되지 않게, 그 자세가 시작된 때를 기억한다.
+  if (cst.poseMood !== mood) {
+    cst.poseMood = mood;
+    cst.poseAt = mood === 'welcome' && cst.wakeAt ? cst.wakeAt : Date.now();
+  }
   const needs = needsOf(cs);
   // 서재 그림의 설명에는 필요한 것을 모두 적고, 좁은 말풍선 칸에는 한 가지만 짧게 적는다(카드가 길어지지 않게).
   const saidFull = needs.join(' · ');
@@ -182,7 +195,7 @@ export function today(app: App): HTMLElement {
     if (line) say(line, 3200);
     rerender();
   };
-  // 먹기: 더러우면 bite, 깨끗하면 eat. 쓰다듬기: 더러우면 grin, 깨끗하면 기존 정답 모션. 끝나면 필요한 상태를 다시 판정한다.
+  // 먹기: 더러우면 bite, 깨끗하면 eat. 쓰다듬기: 더러우면 grin, 깨끗하면 pat. 끝나면 필요한 상태를 다시 판정한다.
   const feed = () => doCare('feed', cs.dirt ? 'bite' : 'eat', cs.hunger ? '냠냠… 살 것 같아!' : '한 입만 맛볼게. 냠!');
   // 비밀 업적의 횟수: 잉수를 직접 누른 것과 쓰다듬기를 함께 센다(기존 카운터와 스무 번 기준 그대로). 스무 번째면 true.
   const countPoke = (): boolean => {
@@ -196,7 +209,8 @@ export function today(app: App): HTMLElement {
   };
   const pat = () => {
     if (!cst.busy) countPoke();
-    return doCare('pat', cs.dirt ? 'grin' : 'correct', cs.tired >= 2 ? '헤헤… 기다렸어.' : '헤헤, 좋아.');
+    // 깨끗하면 쓰다듬기 모션(컷별 시간 합계 약 1.9초), 더러우면 꼬질한 채 웃는 그림
+    return doCare('pat', cs.dirt ? 'grin' : 'pat', cs.tired >= 2 ? '헤헤… 기다렸어.' : '헤헤, 좋아.', cs.dirt ? 1700 : 1950);
   };
   const tuck = () => doCare('sleep', undefined, '잘 자… 쿨쿨');
   const wake = () => doCare('wake', undefined, '으음… 잘 잤다!');
@@ -399,7 +413,7 @@ export function today(app: App): HTMLElement {
         gift: care.pendingGift && hedge && !cst.bath && cst.giftShown !== false ? (cst.rollUntil && cst.rollUntil > Date.now() ? 'roll' : 'rest') : undefined,
         giftDelay: cst.offerAt ? cst.offerAt + GIFT_RELEASE_MS - Date.now() : 0,
         friendSince: cst.offerAt,
-        since: cst.bath ? undefined : cst.anim?.at,
+        since: cst.bath ? undefined : cst.anim ? cst.anim.at : cst.poseAt,
         onGift: feed,
       })),
       careFail,

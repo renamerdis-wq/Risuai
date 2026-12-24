@@ -27,6 +27,8 @@ export interface StripDef {
   plays?: number;
   /** 동작 줄이기에서 보여줄 프레임(기본 0) */
   still?: number;
+  /** 컷마다 보여줄 시간(ms). 있으면 fps 대신 쓴다 */
+  durations?: number[];
 }
 
 /** 반복하지 않는 동작을 몇 번 보여주고 멈출지 */
@@ -38,9 +40,21 @@ const PLAYS = 2;
  * - 왕복: 0,1,…,N-1,N-2,…,1,0,1,… (양 끝 프레임을 두 번 보여주지 않는다)
  * - 반복 안 함: 두 번 보여준 뒤 마지막 프레임에서 멈춘다
  */
-export function frameAt(def: Pick<StripDef, 'frames' | 'fps' | 'loop' | 'alternate' | 'plays'>, elapsedMs: number): number {
+export function frameAt(def: Pick<StripDef, 'frames' | 'fps' | 'loop' | 'alternate' | 'plays' | 'durations'>, elapsedMs: number): number {
   const n = def.frames;
   if (n <= 1) return 0;
+  // 컷마다 시간이 다른 동작: 누적 시간으로 찾는다(반복하지 않으면 정해진 횟수 뒤 마지막 컷에서 멈춘다).
+  if (def.durations && def.durations.length === n) {
+    const total = def.durations.reduce((a, b) => a + b, 0);
+    const t = Math.max(0, elapsedMs);
+    if (!def.loop && t >= (def.plays || PLAYS) * total) return n - 1;
+    let rest = t % total;
+    for (let i = 0; i < n; i++) {
+      if (rest < def.durations[i]) return i;
+      rest -= def.durations[i];
+    }
+    return n - 1;
+  }
   const step = Math.max(0, Math.floor((elapsedMs / 1000) * def.fps));
   const plays = def.plays || PLAYS;
   if (def.alternate) {

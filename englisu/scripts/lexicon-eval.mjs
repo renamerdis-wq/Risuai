@@ -16,7 +16,7 @@ await build({ entryPoints: [join(root, 'eval/run.ts')], bundle: true, format: 'i
 await build({ entryPoints: [join(root, 'src/core/lexicon.ts')], bundle: true, minify: true, format: 'esm', outfile: join(out, 'size.engine.js'), logLevel: 'error' });
 writeFileSync(join(out, 'size.lexicon.json'), JSON.stringify(read('src/data/lexicon/lexicon-30.json', [])));
 
-const { evaluate, measure, checkTraps } = await import(pathToFileURL(join(out, 'run.mjs')).href);
+const { evaluate, measure, checkTraps, withOverlay } = await import(pathToFileURL(join(out, 'run.mjs')).href);
 const lexicon = read('src/data/lexicon/lexicon-30.json', []);
 const bundles = read('eval/corpus/bundles.json', []);
 const annotations = read('eval/corpus/annotations.json', []);
@@ -27,6 +27,14 @@ const result = evaluate(bundles, lexicon, annotations, review);
 const perf = bundles.length ? measure(bundles, lexicon) : null;
 const size = { engineMinBytes: statSync(join(out, 'size.engine.js')).size, lexiconMinBytes: statSync(join(out, 'size.lexicon.json')).size };
 const trapResult = checkTraps(traps, lexicon);
+// notNext · confirmIfNext 제안: 함정(잘못된 자동 후보)과 정상 대조 문장(자동으로 남아야 함)을 조건 전후로 견준다
+const overlay = read('eval/notnext-overlay.json', {});
+const controls = read('eval/controls.json', []);
+const lex2 = withOverlay(lexicon, overlay);
+const brief = (r) => ({ total: r.total, pass: r.pass, wrongAuto: r.wrongAuto, missed: r.missed, fails: r.fails.map((f) => `기대 ${f.expect} → ${f.got} | ${f.en}${f.note ? ' | ' + f.note : ''}`) });
+const notNext = { traps: { before: brief(trapResult), after: brief(checkTraps(traps, lex2)) }, controls: { before: brief(checkTraps(controls, lexicon)), after: brief(checkTraps(controls, lex2)) }, corpus: { before: result.summary.full, after: evaluate(bundles, lex2, annotations, review).summary.full } };
+writeFileSync(join(out, 'notnext.json'), JSON.stringify(notNext, null, 1));
+if (process.argv.includes('--notnext')) console.log(JSON.stringify(notNext, null, 1));
 writeFileSync(join(out, 'result.json'), JSON.stringify({ ...result, perf, size, traps: trapResult }, null, 1));
 console.log(JSON.stringify({ traps: { ...trapResult, fails: trapResult.fails.map((f) => `${f.kind} | 기대 ${f.expect} → ${f.got} | ${f.en} | ${f.spans.join(', ')} | ${f.note}`) }, summary: result.summary, perf, size, annotated: { ...result.annotated, topMissing: result.annotated.topMissing.slice(0, 25) } }, null, 1));
 if (process.argv.includes('--list')) {

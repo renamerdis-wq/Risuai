@@ -81,4 +81,13 @@ describe('돌봄 모션(v0.6.2)', () => {
     expect(new Set(all).size).toBe(1);
     expect(all[0]).toBe('translate(-4px,-2px)');
   });
+  it('컷마다 시간이 다른 동작은 누적 시간으로 컷을 찾는다', () => {
+    const pat = { frames: 9, fps: 5.88, loop: false, plays: 1, durations: [150, 135, 125, 150, 185, 480, 165, 140, 340] };
+    expect([0, 149, 150, 560, 745, 1224, 1225, 1869, 1870, 9999].map((t) => frameAt(pat, t))).toEqual([0, 0, 1, 4, 5, 5, 6, 8, 8, 8]);
+    const loop = { ...pat, loop: true, plays: undefined };
+    expect(frameAt(loop, 1870)).toBe(0);
+    expect(frameAt(loop, 1870 + 150)).toBe(1);
+    // 길이가 맞지 않으면 무시하고 fps 로 돈다
+    expect(frameAt({ frames: 9, fps: 10, loop: true, durations: [100, 100] }, 250)).toBe(2);
+  });
 });
