@@ -1,0 +1,91 @@
+<!doctype html><html lang="ko"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>잉수의 보물 서랍</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4e9dc;color:#473026;font:15px/1.5 system-ui,sans-serif;letter-spacing:-.04em}main{max-width:470px;margin:auto;padding:18px 15px;min-height:100vh;background:#fff9ef}
+header,nav,aside{display:flex;align-items:center;justify-content:space-between;gap:4px}
+small,aside,footer{font-size:12px;color:#815b44}h1{font-size:23px;margin:0}h2{font-size:21px;margin:6px 0}
+#room{margin:14px 0;position:relative;aspect-ratio:2;background:center bottom/cover url(../assets/study/moon.webp);border-radius:24px;overflow:hidden}
+#su{position:absolute;bottom:15%;left:32%;width:36%;aspect-ratio:1;background:left center/900% url(../assets/mascot/idle.webp)}
+#box{position:absolute;bottom:15%;left:61%;width:17%;filter:drop-shadow(0 4px 3px #61250966)}
+#say{position:absolute;top:5%;left:50%;transform:translateX(-50%);background:#fffaf0;padding:5px 13px;font-weight:bold;white-space:normal;max-width:94%;width:max-content;text-align:center;overflow-wrap:anywhere;border-radius:20px;font-size:13px}
+nav{background:#eee2d4;padding:4px;border-radius:16px}
+button{font:inherit;letter-spacing:inherit;font-weight:bold;color:inherit;border:0;background:none;cursor:pointer;padding:10px 2px;border-radius:13px}
+nav button{flex:1;font-size:14px}nav [aria-pressed=true]{background:white;color:#7249a7;box-shadow:0 2px 5px #864d2620}
+aside{margin:14px 3px 9px}#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.tile{position:relative;background:#fffefb;border:1px solid #efdfca;border-radius:18px;font-size:13px;box-shadow:0 3px #f2e5d2;padding:13px 1px 10px}
+.tile img{display:block;margin:0 auto 8px;width:67%;aspect-ratio:1;object-fit:contain}
+.tile b{position:absolute;top:4px;right:8px;color:#9362bb}
+footer{text-align:center;margin-top:18px}
+dialog{width:min(90%,350px);border:none;background:#fffbf2;border-radius:26px;text-align:center;color:inherit;padding:24px 18px 16px}
+dialog::backdrop{background:#301b146e}dialog img{display:block;width:132px;height:132px;object-fit:contain;margin:14px auto}
+dialog p{margin:8px auto 18px;word-break:keep-all;max-width:255px;line-height:1.65}
+dialog button{width:100%}.cta{background:#7549aa;color:white;padding:13px}#close{color:#826c5d;font-size:14px}
+@media(prefers-reduced-motion:no-preference){dialog img{animation:pop .38s ease-out}@keyframes pop{from{transform:scale(.75) rotate(-7deg);opacity:.2}}}
+</style>
+<main>
+<header><h1>잉수의 보물 서랍</h1><small>선물 체험판</small></header>
+<label style="display:flex;align-items:center;gap:8px;margin:10px 0;font-size:13px">잉수가 부를 이름<input id="nickname" maxlength="12" placeholder="비우면 호칭 생략" style="min-width:0;flex:1;padding:8px;border:1px solid #eadbce;border-radius:10px;font:inherit"></label>
+<div id="room"><div id="su"></div><img id="box" src="../assets/pantry/gift.webp" alt=""><div id="say">주머니에 뭐 있게?</div></div>
+<nav id="tabs"></nav><aside><span id="hint"></span><span id="count"></span></aside>
+<div id="grid"></div><footer>체험용이에요. 창을 새로 열면 추억이 초기화돼요.</footer>
+</main>
+<dialog id="card" aria-labelledby="title"></dialog>
+<script>
+const nick=()=>document.getElementById('nickname').value.trim()
+const callName=text=>nick()?nick()+', '+text:text
+
+document.getElementById('nickname').oninput=()=>{$('say').textContent=callName('주머니에 뭐 있게?')}
+const items=[
+['../assets/gifts/button.webp','달빛 단추','책상 밑에서','달이 떨어진 줄 알았어! 근데 구멍이 네 개나 있더라.'],
+['../assets/gifts/twig.webp','꼬부랑 가지','산책길에서','여기 갈라진 데 봐. 내 발가락이랑 똑같지?'],
+['../assets/gifts/feather.webp','파란 깃털','창가에서','바람이 자꾸 가져가려길래 꼭 쥐고 왔어.'],
+['../assets/gifts/tiny.webp','꼬마 도토리','가장 작은 보물','이건 안 먹고 너 주려고 참았어. …딱 한 번 냄새만 맡았어!'],
+['../assets/pantry/pebble.webp','하트 돌멩이','첫 편지의 답장','산책하다가 발견했는데, 네 생각이 났어!'],
+['../assets/gifts/leaf.webp','하트 잎사귀','비가 갠 아침','살금살금 걸어왔어. 저 물방울도 같이 주고 싶어서!'],
+['../assets/gifts/pouch.webp','도토리 주머니','오랜만에 만난 날','책 뒤에 숨겨 뒀어. 어느 책인지 까먹어서 다 꺼내 봤지만…'],
+['../assets/gifts/daisy.webp','들꽃 한 송이','공부 목표를 이룬 날','오늘 마지막 문제 풀 때, 나 이거 등 뒤에 숨기고 있었어!'],
+['../assets/gifts/note.webp','잉수의 손편지','한 뼘 더 친해진 날','내 발도장 옆에 너도 찍어 줘. 그럼 우리 둘이 쓴 편지야.'],
+['../assets/gifts/tea.webp','따뜻한 차','늦은 밤 서재에서','책은 내가 펼쳐 놓을게. 두 손으로 꼬옥 감싸 봐.'],
+['../assets/gifts/petal.webp','벚꽃잎','봄의 첫 만남','내 코에 사뿐히 내려앉았어. 재채기하기 전에 잡았다!'],
+['../assets/gifts/shell.webp','복숭앗빛 조개','여름의 첫 만남','귀에 대 봐. 파도 소리 나지? 아까 내 배 소리도 조금 들어갔어.'],
+['../assets/gifts/maple.webp','단풍잎','가을의 첫 만남','내 꼬리보다 더 빨간 잎은 이거 하나였어.'],
+['../assets/gifts/snow.webp','눈 결정','겨울의 첫 만남','녹기 전에 보여 주려고 숨도 꾹 참았어. 후아!'],
+['../assets/pantry/letter.webp','손편지','오늘도 같이 있어 줘서 고마워.','한 번만 더 읽을래. 아까는 너무 좋아서 끝까지 못 읽었어.'],
+['../assets/pantry/flowers.webp','꽃다발','서재에 꽃향기를 선물해요.','내가 제일 자주 보는 곳에 둘래. 네가 앉는 자리 옆!'],
+['../assets/gifts/plush.webp','애착인형','낮잠 친구를 선물해요.','얘도 안경이 있어야 할까? 내 거 잠깐 씌워 볼래!'],
+['../assets/gifts/blanket.webp','폭신한 담요','포근하게 덮어 줘요.','꼬리까지 쏙 들어가! 네 무릎 덮을 자리도 남았어.'],
+['../assets/gifts/book.webp','작은 그림책','함께 읽을 책을 건네요.','여기 도토리 그림 있는 장부터 같이 읽자.'],
+['../assets/gifts/cookie.webp','도토리 쿠키','직접 구운 쿠키를 건네요.','반으로 나눠 먹자. 하트 있는 쪽은 네 거야.']
+]
+const $=id=>document.getElementById(id), memories=new Map()
+let tab=0
+function icon(i){return '<img alt="" src="'+items[i][0]+'">'}
+function render(){
+ $('tabs').innerHTML=['잉수가 준 선물','선물하기','우리의 추억'].map((s,i)=>'<button aria-pressed="'+(i===tab)+'" onclick="tab='+i+';render()">'+s+'</button>').join('')
+ const ids=tab===2?[...memories.keys()].reverse():items.map((_,i)=>i).filter(i=>tab?i>=14:i<14)
+ $('count').textContent=tab===2?ids.length+'건':ids.filter(i=>memories.has(i)).length+' / '+ids.length
+ $('hint').textContent=['선물을 눌러 잉수의 이야기를 들어 봐요','잉수에게 건넬 선물을 골라요',ids.length?'다시 읽고 싶은 추억을 골라요':'선물을 주고받으면 여기에 남아요'][tab]
+ $('grid').innerHTML=ids.map(i=>'<button class="tile" onclick="openItem('+i+')">'+icon(i)+items[i][1]+(memories.has(i)?'<b>✓</b>':'')+'</button>').join('')
+}
+function openItem(i,reply=false){
+ const sent=i>=14, saved=memories.has(i),offer=sent&&!saved&&!reply
+ const [,name,when,line]=items[i]
+ $('card').innerHTML='<small>'+(saved?memories.get(i).date+' · '+(sent?'준 선물':'받은 선물')+'<br>':'')+(sent&&!offer?'잉수의 한마디':when)+'</small>'+icon(i)+'<h2 id="title">'+name+'</h2>'+
+ (offer?'':'<p></p>')+
+ '<button class="cta" id="do">'+(saved?'닫기':offer?'잉수에게 건네기':sent?'추억에 담기':'고마워, 잉수야!')+'</button>'+
+ (saved?'':'<button id="close" onclick="document.getElementById(\'card\').close()">다음에 볼게</button>')
+ if(!offer)$('card').querySelector('p').textContent='“'+(saved?memories.get(i).line:callName(line))+'”'
+ $('do').onclick=()=>{
+  if(offer)return openItem(i,true)
+  if(!saved){
+   memories.set(i,{date:new Date().toLocaleDateString('ko-KR'),line:callName(line)})
+   $('say').textContent=sent?'내 보물 서랍에 잘 넣어 둘게!':'히히, 좋아할 줄 알았어!'
+   render()
+  }
+  $('card').close()
+ }
+ if(!$('card').open)$('card').showModal()
+ $('do').focus()
+}
+render()
+</script></html>
