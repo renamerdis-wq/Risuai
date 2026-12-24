@@ -1,3 +1,5 @@
+import { namedFriend } from "../src/core/shop";
+import { bondLevel } from "../src/core/care";
 import { describe, expect, it } from 'vitest';
 import manifest from '../assets/shop/manifest.json';
 import motion from '../assets/mascot/motion.json';
@@ -34,7 +36,7 @@ describe('꾸미기 상점 카탈로그', () => {
     const props = ['비우기', '보랏빛 홍차', '딸기 케이크', '도토리 바구니', '탁상시계', '데이지 화분', '스노우볼', '꼬마 트리', '색동 복주머니', '매화 백자', '삼색 경단', '행운 고양이', '장미 찻잔', '비밀 일기', '비취 다관', '연꽃등', '초승달 물약', '은하 수정구', '진주조개', '황동 잠수모', '한강 라면', '바나나우유'];
     expect(names('propL')).toEqual(props);
     expect(names('propR')).toEqual(props);
-    expect(names('friend')).toEqual(['친구 없음', '쮠토끼', '찌삐삐', '클로쨩', '까망이', '누렁이', '솜솜이']);
+    expect(names('friend')).toEqual(['친구 없음', '토끼', '고슴도치', '양', '고양이', '리트리버', '말티푸']);
     expect(names('effect')).toEqual(['효과 없음', '반짝반짝', '사랑둥이', '꽃비', '반딧불이', '포근한 눈']);
     expect(catalog.items.find((i) => i.id === 'effect.crown')).toMatchObject({ enabled: false });
     expect(visibleItems(catalog, 'effect', { 'effect.crown': true }).map((i) => i.id)).toContain('effect.crown');
@@ -328,4 +330,22 @@ describe('1.1.0 조명 슬롯과 세계 서재', () => {
     // 후광 끄기와 치운 장식은 그대로 읽는다
     expect(normalizeShop({ ...old, glow: false, decorOff: ['theme.xmas'] }, catalog)).toMatchObject({ glow: false, decorOff: ['theme.xmas'] });
   });
+});
+
+it('친구 별명은 보유, 구매 기록, 가격과 장착 ID를 바꾸지 않는다', () => {
+  const d = rich(200);
+  const pick = look({ friend: 'friend.lamb' });
+  purchaseAndEquip(d, catalog, pick, 't1');
+  const before = JSON.stringify(d.shop);
+  const items = catalog.items.map(i => namedFriend(i, { 'friend.lamb': ' 클로쨩 ' }));
+  expect(items.find(i => i.id === pick.friend)?.name).toBe('클로쨩');
+  expect(quote(d.shop, d.acorns.total, { ...catalog, items }, pick).buy).toEqual([]);
+  expect(JSON.stringify(d.shop)).toBe(before);
+  expect(catalog.items.find(i => i.id === pick.friend)?.name).toBe('양');
+});
+it('친밀도 5단계는 직접 설정한 호칭만 사용한다', () => {
+  expect(bondLevel(700, ' 하늘 ').name).toBe('하늘 바라기');
+  expect(bondLevel(700, ' ').name).toBe('세상에서 제일 친한 사이');
+  expect(bondLevel(699, '하늘')).toEqual(bondLevel(699));
+  expect(bondLevel(1200, '하늘').name).toBe('평생 가족');
 });

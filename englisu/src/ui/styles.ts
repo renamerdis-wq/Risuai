@@ -272,7 +272,7 @@ p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
 .shop-item{background:var(--card);border:2px solid transparent;border-radius:16px;padding:9px 2px;font-size:13px;font-weight:700;position:relative;display:grid;grid-template-rows:61px auto 20px;justify-items:center;align-items:center;gap:4px;min-width:0;word-break:keep-all;box-shadow:var(--shadow)}
 .shop-item.on{background:var(--pri-soft);border-color:var(--pri)}
 .shop-item.on::after{content:'✓';position:absolute;right:7px;top:4px;color:var(--pri);font-weight:900}
-.shop-item .name{line-height:1.25;text-align:center}
+.shop-item .name{overflow-wrap:anywhere;line-height:1.25;text-align:center}
 /* 상품 그림(.thumb)과 가격 아이콘(.cost .acorn-ic)은 규칙을 따로 둔다. */
 .shop-item>.thumb{display:grid;place-items:center;width:56px;height:56px;font-size:27px;background-repeat:no-repeat;line-height:1}
 .shop-item>.thumb.pal{background-position:0 0}
@@ -331,7 +331,7 @@ p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
 .care-grid .btn{min-height:48px}
 .study-wrap{position:relative}
 .study-wrap:not(.room){cursor:pointer}
-.bond-chip{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:3;white-space:nowrap;background:#fffaf2;color:#964053;border-radius:22px;padding:5px 11px;font-size:12px;font-weight:800;box-shadow:0 2px 4px rgba(66,33,10,.2);pointer-events:none}
+.bond-chip{max-width:98%;overflow:hidden;text-overflow:ellipsis;position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:3;white-space:nowrap;background:#fffaf2;color:#964053;border-radius:22px;padding:5px 11px;font-size:12px;font-weight:800;box-shadow:0 2px 4px rgba(66,33,10,.2);pointer-events:none}
 .bond-chip span{color:#e95176;letter-spacing:1px;margin-right:4px}
 .bond-chip.low{top:auto;bottom:-14px;padding:7px 14px;font-size:13px}
 .care-hint{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;margin-top:4px;padding:0 10px;background:none;border:0;color:inherit;font:inherit;font-size:13px;font-weight:700;text-align:left;cursor:pointer}

@@ -249,7 +249,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     rerender();
   };
   const meters = metersOf(care, nowMs());
-  const bond = bondLevel(care.bond?.pts || 0);
+  const bond = bondLevel(care.bond?.pts || 0, data.settings.nickname);
   // 자는 잉수에게 먹이·씻기·놀이를 하려면 먼저 물어본다. 취소하면 잠과 재고가 그대로다(우체통 002).
   const wakeFirst = (ask: string, run: () => void) => async () => {
     if (cs.asleep && !(await app.confirm('잉수가 자고 있어요', ask, '깨우기'))) return;
@@ -461,6 +461,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
         friendSince: cst.offerAt,
         since: cst.bath ? undefined : cst.anim ? cst.anim.at : cst.poseAt,
         onGift: feed,
+        friendNames: data.settings.friendNames,
       }));
   const bondChip = h('span.bond-chip' + (room ? '.low' : ''), { id: 'care-bond', title: bond.toNext ? `다음 단계까지 ${bond.toNext}점` : '가장 가까운 사이예요', 'aria-label': `친밀도 ${bond.level}단계 ${bond.name}, 하트 ${bond.hearts}칸` }, h('span', `${'♥'.repeat(bond.hearts)}${'♡'.repeat(5 - bond.hearts)}`), ` Lv.${bond.level} ${bond.name}`);
   // 혼합형: 평소에는 친밀도만, 돌봄이 필요할 때만 방 아래에 한 줄. 자는 동안에는 재촉하지 않는다.

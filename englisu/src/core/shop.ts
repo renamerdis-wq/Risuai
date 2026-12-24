@@ -72,6 +72,14 @@ export interface ShopLayout {
   base?: { petOffsetY: number };
 }
 
+/** 표시 이름만 바꾼다. 원본 카탈로그와 구매·장착 ID는 그대로 유지한다. */
+export function namedFriend(item: ShopItem, names?: Record<string, string>): ShopItem {
+  const raw = names?.[item.id];
+  if (item.category !== 'friend' || item.id === 'friend.none' || typeof raw !== 'string') return item;
+  const name = Array.from(raw.trim()).slice(0, 12).join('');
+  return name ? { ...item, name } : item;
+}
+
 export interface ShopCatalog {
   version: number;
   defaults: Record<ShopCategory, string>;
