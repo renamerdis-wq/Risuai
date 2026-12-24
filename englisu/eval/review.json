@@ -2807,5 +2807,629 @@
   "kind": "confirm",
   "note": "보여 주는 뜻이 문맥에 맞음",
   "set": "독립 자료 3차"
+ },
+ "b09|en.put_obj_on#assign|27|\"So miss a fifth. I didn't put you on th": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300 수정판"
+ },
+ "b09|en.put_obj_on#assign|3|\"I put you on it because you don't quit.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300 수정판"
+ },
+ "b24|en.pick_up#strengthen|18|The wind has been picking up all evening": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300 수정판"
+ },
+ "b26|en.pick_up#learn|78|It turned to Juno and inclined its head,": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300 수정판"
+ },
+ "b38|en.put_obj_on#place|69|“It’s not about the hotel.” Paulo folded": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300 수정판"
+ },
+ "b49|en.at_the_same_time#clock|61|\"They cut the whole night shift. I've be": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300 수정판"
+ },
+ "n21|en.as_long_as#duration|82|\"While he's busy being offended, I go th": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300 수정판"
+ },
+ "m04|en.pick_up#phone|15|Mrs. Abernathy picked up on the sixth ri": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300 수정판"
+ },
+ "m13|en.put_obj_on#place|12|\"And then I put it on the hob. I thought": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300 수정판"
+ },
+ "m23|en.put_obj_on#place|5|\"You put it on the table.\"": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "lexicon": "RP300 수정판"
+ },
+ "b22|en.walk_away#main|152|\"I used to keep the books for them. I th@r2": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "개정 2: 뜻이 \"걸어서 자리를 뜨다 / 일에서 손을 떼다\"로 바뀌고 뜻 확인으로 내려가 다시 판정함",
+  "lexicon": "RP300 수정판"
+ },
+ "m10|en.as_long_as#main|100|\"And take this.\" The man in grey reached@r2": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "개정 2: 뜻이 \"~하는 한 / ~만큼 길게 또는 오래\"로 바뀌어 다시 판정함",
+  "lexicon": "RP300 수정판"
+ },
+ "k03|en.sit_down#main|15|So the old man sat down on the wet stone": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k04|en.for_a_long_moment#main|19|Odile said nothing for a long moment.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k06|en.stare_at#main|15|You were still staring at it when Mrs. O": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k07|en.for_a_moment#main|0|For a moment he looked as young and unce": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k07|en.clear_throat#throat|21|\"It's on my way.\" He cleared his throat.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k08|en.sit_down#main|3|He sat down next to her and, having no w": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k09|en.look_up_at#main|67|Above them, very faintly, a door opened ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k10|en.sit_down#main|11|She had to sit down.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k10|en.let_out#exhale|6|Nikos let out a long breath, almost a la": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k10|en.stare_at#main|3|He stared at her.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k12|en.in_silence#main|131|You slid onto the bench next to a strang": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k12|en.in_a_hurry#main|19|\"I hope you're not in a hurry.\"": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k13|en.for_a_moment#main|0|For a moment nothing happened.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k13|en.without_a_word#main|53|Whenever he slowed, his aunt handed him ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k15|en.rub_one_eyes#main|65|\"That's going to be a harder sell back h": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k15|en.stare_at#main|4|She stared at the nearest camera for a m": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k15|en.for_a_moment#main|33|She stared at the nearest camera for a m": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k17|en.sit_down#main|11|She simply sat down on the roof and put ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k18|en.look_down_at#main|16|A hundred faces looked down at her from ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k21|en.sit_down#main|4|You sit down with your sandwich and the ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k26|en.without_a_word#main|0|Without a word he caught the other end, ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k27|en.for_a_moment#main|0|For a moment Margit only stood there.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k27|en.stare_at#main|59|Fifteen years old, and already she had h": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k27|en.sit_down#main|13|“No.” Margit sat down beside her on the ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k27|en.glance_sideways#main|6|Lotte glanced sideways, surprised into i": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k30|en.look_over_poss_shoulder#main|9|Halloran looked over her shoulder for th": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k30|en.for_the_first_time#main|34|Halloran looked over her shoulder for th": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k02|en.reach_for#extend|6|Ruben reached for the same page a second": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k02|en.side_by_side#main|78|Ruben reached for the same page a second": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k02|en.fall_in_love#main|3|“I fell in love with the smudges. Nobody": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k02|en.step_back#main|5|Ilse stepped back and gestured at the ey": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k03|en.turn_around#main|127|He had packed a bag and walked as far as": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k03|en.catch_one_breath#main|81|The lock gates groaned shut behind the b": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k03|en.in_the_middle_of#main|35|Instead it lay flat and black, and in th": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k03|en.pour_a_cup_of#main|67|In forty years he had heard the stories,": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k03|en.just_in_case#main|121|In forty years he had heard the stories,": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k04|en.as_always#main|14|The key hung, as always, on a nail behin": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k04|en.as_if#main|47|He was young and new, and he held his no": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k05|en.point_at#main|49|She hands you a pair of scissors on a te": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k07|en.in_front_of#main|64|Then Sena stepped off the block, careful": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k07|en.walk_past#main|11|\"I've been walking past it every morning": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k08|en.next_to#main|12|He sat down next to her and, having no w": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k08|en.as_though#main|97|The ground ahead shone like a frozen lak": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k09|en.as_if#main|37|Peverell made a small unhappy sound, as ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k10|en.for_once#main|90|Dimitra felt the old anger rise, the one": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k10|en.side_by_side#main|67|Their father's apron hung on its hook, a": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k10|en.walk_past#main|6|Nikos walked past them without looking.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k10|en.in_the_doorway#main|14|Dimitra stood in the doorway with the ke": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k11|en.of_course#main|1|\"Of course.\" He pulled down his shutter.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k11|en.as_though#main|122|By half past four the square was full of": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k12|en.next_to#main|24|You slid onto the bench next to a strang": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k14|en.in_the_middle_of#main|83|The previous entries were in a looping, ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k15|en.by_the_way#main|18|\"Congratulations, by the way. I hope the": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k16|en.step_back#main|72|Mr. Baptiste wrote the day's sentence on": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k16|en.raise_poss_hand#main|79|At the end of the row, Mrs. Aguilar, who": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k17|en.as_if#main|32|The handwriting leaned backward as if br": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k17|en.point_at#main|106|Priya watched him wheel his bicycle away": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k17|en.in_front_of#main|153|The canal boat had been hers for three w": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k18|en.as_though#main|114|When she woke, the thing in his hands wa": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k18|en.through_the_window#main|0|Through the window the first bell was ri": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k18|en.take_obj_off#main|114|“That one I made for a duke who wished t": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k18|en.push_the_door_open#main|5|Edda pushed the door open with her shoul": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k18|en.from_behind#main|36|“You are early,” said Master Corvin from": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k19|en.set_down#place|42|Dana climbed onto the wall beside her an": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k20|en.stand_up#main|18|Aurelia read hers standing up.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k21|en.in_the_doorway#main|28|A boy of about eight stands in the doorw": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k22|en.as_though#main|93|He sat on the far end of the bench, leav": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k23|en.in_the_end#main|0|In the end they called Petra's grandmoth": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k23|en.pick_up#lift|65|\"D is structural. I think. It might be t": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k23|en.as_if#main|64|\"There are nineteen of them, Pet.\" He ho": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k24|en.wait_for_an_answer#main|98|\"Went in off the rocks in '91, trying to": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k24|en.as_though#main|77|There was another on the step above, and": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k24|en.pick_up#lift|4|She picked up the heavy torch from the h": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k25|en.on_purpose#main|59|On the last evening of the quarter she r": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k25|en.hold_out_poss_hand#main|25|Then, rather stiffly, he holds out his h": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k25|en.in_front_of#main|13|On the bench in front of her lies the di": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k26|en.as_if#main|100|Without a word he caught the other end, ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k26|en.as_long_as#main|58|He began hanging them by the collars, an": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k27|en.all_at_once#main|38|She leaned, stiffly at first and then al": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k27|en.as_if#main|12|It came out as if she were confessing to": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k27|en.set_the_table#main|31|“I thought she was coping. She sets the ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k27|en.open_poss_mouth#main|7|Margit opened her mouth and found that s": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k27|en.as_if#main|117|“She hasn’t handed in work since October": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k28|en.of_course#main|1|\"Of course he has a name, he's in the pr": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k28|en.stand_up#main|23|Somebody's grandfather stood up and chee": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k28|en.in_front_of#main|152|\"A king,\" he said grandly, \"does not wai": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k29|en.put_obj_on#main|24|It was just that he had put it on the ho": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "put it on the hook = 걸어 두다. 보여 주는 뜻(착용하다)과 다르다(이전판)",
+  "set": "독립 자료 4차"
+ },
+ "k29|en.on_purpose#main|41|But the next evening he crossed the road": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k29|en.as_if#main|81|And yet the headless figure had turned o": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k30|en.of_course#main|0|Of course she did.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k30|en.as_if#main|45|She had won this race twice, and she cli": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
+ },
+ "k29|en.put_obj_on#other|24|It was just that he had put it on the ho": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 4차"
  }
 }

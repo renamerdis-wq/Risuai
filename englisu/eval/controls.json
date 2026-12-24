@@ -154,5 +154,71 @@
   "en": "He looked away, embarrassed.",
   "expect": "auto",
   "note": ""
+ },
+ {
+  "expr": "en.for_a_moment",
+  "en": "He did not speak for a moment.",
+  "expect": "auto",
+  "note": "부정어가 있지만 뜻은 '잠시'(조건에 걸린다)"
+ },
+ {
+  "expr": "en.for_a_moment",
+  "en": "Nobody moved for a moment.",
+  "expect": "auto",
+  "note": "부정어가 있지만 뜻은 '잠시'(조건에 걸린다)"
+ },
+ {
+  "expr": "en.for_a_moment",
+  "en": "For a moment she said nothing.",
+  "expect": "auto",
+  "note": "부정어가 뒤에 있다"
+ },
+ {
+  "expr": "en.for_a_moment",
+  "en": "She paused for a moment.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.for_a_second",
+  "en": "Wait here for a second.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.for_a_second",
+  "en": "For a second time seemed to stop.",
+  "expect": "auto",
+  "note": "'time'이 뒤따르지만 뜻은 '잠깐'(조건에 걸린다)"
+ },
+ {
+  "expr": "en.for_a_second",
+  "en": "He hesitated for a second, then nodded.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.as_if",
+  "en": "He looked at her as if she had spoken another language.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.in_front_of",
+  "en": "She stood in front of the mirror.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.as_though",
+  "en": "He kept talking as though nothing had happened.",
+  "expect": "auto",
+  "note": ""
+ },
+ {
+  "expr": "en.at_the_same_time",
+  "en": "They both spoke at the same time.",
+  "expect": "auto",
+  "note": ""
  }
 ]

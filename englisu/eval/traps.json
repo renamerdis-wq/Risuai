@@ -345,5 +345,89 @@
   "expect": "auto",
   "expr": "en.fade_away",
   "note": "한 문장에 두 개"
+ },
+ {
+  "kind": "L4 후속 문맥",
+  "en": "She waited for a second opinion.",
+  "expect": "confirm",
+  "expr": "en.for_a_second",
+  "note": "두 번째 의견"
+ },
+ {
+  "kind": "L4 후속 문맥",
+  "en": "He went back for a second slice of cake.",
+  "expect": "confirm",
+  "expr": "en.for_a_second",
+  "note": "목록에 없는 명사(slice)"
+ },
+ {
+  "kind": "L4 후속 문맥",
+  "en": "I never doubted it for a moment.",
+  "expect": "confirm",
+  "expr": "en.for_a_moment",
+  "note": "부정어가 네 낱말 안"
+ },
+ {
+  "kind": "L4 후속 문맥",
+  "en": "Not for a moment did she believe him.",
+  "expect": "confirm",
+  "expr": "en.for_a_moment",
+  "note": "문두 부정"
+ },
+ {
+  "kind": "L4 후속 문맥",
+  "en": "She had not, for a moment, looked away from the door.",
+  "expect": "confirm",
+  "expr": "en.for_a_moment",
+  "note": "쉼표 너머의 부정어"
+ },
+ {
+  "kind": "L4 후속 문맥",
+  "en": "I don't think anyone in that room believed it for a moment.",
+  "expect": "confirm",
+  "expr": "en.for_a_moment",
+  "note": "다섯 낱말보다 먼 부정어"
+ },
+ {
+  "kind": "L4 후속 문맥",
+  "en": "It's not as if he cared.",
+  "expect": "auto",
+  "expr": "en.as_if",
+  "note": "부정문이어도 뜻은 같다"
+ },
+ {
+  "kind": "L4 후속 문맥",
+  "en": "As if!",
+  "expect": "confirm",
+  "expr": "en.as_if",
+  "note": "독립 감탄사"
+ },
+ {
+  "kind": "L4 후속 문맥",
+  "en": "She stood in front of the class, as if.",
+  "expect": "confirm",
+  "expr": "en.as_if",
+  "note": "끊긴 문구"
+ },
+ {
+  "kind": "L4 후속 문맥",
+  "en": "They sat in front of, and slightly above, the stage.",
+  "expect": "confirm",
+  "expr": "en.in_front_of",
+  "note": "쉼표로 끊김"
+ },
+ {
+  "kind": "L4 후속 문맥",
+  "en": "We meet at the same time, every single week.",
+  "expect": "auto",
+  "expr": "en.at_the_same_time",
+  "note": "쉼표 뒤의 every(같은 시각의 뜻인데 자동)"
+ },
+ {
+  "kind": "L4 후속 문맥",
+  "en": "He turned to walk away.",
+  "expect": "confirm",
+  "expr": "en.walk_away",
+  "note": "전부 뜻 확인"
  }
 ]

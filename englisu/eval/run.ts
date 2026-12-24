@@ -73,6 +73,11 @@ export function evaluate(bundles: Bundle[], lexicon: LexEntry[], annotations: An
   const perExpr: Record<string, { auto: number; confirm: number }> = {};
 
   for (const b of bundles) {
+    // 같은 뜻 ID인데 사전 개정으로 한국어 뜻이 바뀐 항목은 '열쇠@r개정번호'로 다시 검수한 판정을 먼저 쓴다.
+    const rk = (en: string, m: LexMatch) => {
+      const k = reviewKey(b.id, en, m);
+      return review[`${k}@r${m.dictRev}`] ? `${k}@r${m.dictRev}` : k;
+    };
     const answers = answersOf(b);
     // 추출기가 강조 표시(*…*)를 걷어 내므로 같은 방식으로 맞춘 뒤 견준다
     const flat = (t: string) => t.replace(/[*_]/g, '').replace(/\s+/g, ' ');
@@ -100,11 +105,11 @@ export function evaluate(bundles: Bundle[], lexicon: LexEntry[], annotations: An
             perExpr[m.exprId].auto++;
             const inOld = oldR.picks.some((p) => p.en === en && p.match.exprId === m.exprId);
             const inFull = fullR.picks.some((p) => p.en === en && p.match.exprId === m.exprId);
-            autoList.push({ key: reviewKey(b.id, en, m), bundle: b.id, expr: m.display, span: en.slice(m.start, m.end), answer: m.answer, ko: m.ko, en, picked: inOld && inFull ? 'both' : inFull ? 'full' : inOld ? 'old' : 'none' });
+            autoList.push({ key: rk(en, m), bundle: b.id, expr: m.display, span: en.slice(m.start, m.end), answer: m.answer, ko: m.ko, en, picked: inOld && inFull ? 'both' : inFull ? 'full' : inOld ? 'old' : 'none' });
           } else {
             counts.confirmMatches++;
             perExpr[m.exprId].confirm++;
-            confirmList.push({ key: reviewKey(b.id, en, m), bundle: b.id, expr: m.display, span: en.slice(m.start, m.end), ko: m.ko, en });
+            confirmList.push({ key: rk(en, m), bundle: b.id, expr: m.display, span: en.slice(m.start, m.end), ko: m.ko, en });
           }
         }
         for (const l of looseHits(en, lexicon, ms)) loose.push({ bundle: b.id, expr: l.display, en });
@@ -113,14 +118,14 @@ export function evaluate(bundles: Bundle[], lexicon: LexEntry[], annotations: An
     for (const r of [oldR, fullR]) for (const p of [...r.picks, ...r.confirm]) if (!own.includes(flat(p.en))) leaks++;
 
     // 검수 결과를 반영한 유효 카드 수(검수하지 않은 항목은 세지 않는다)
-    const valid = (r: ScanResult) => r.picks.filter((p) => review[reviewKey(b.id, p.en, p.match)]?.ok).length;
+    const valid = (r: ScanResult) => r.picks.filter((p) => review[rk(p.en, p.match)]?.ok).length;
     // 뜻 확인까지 거치면 풀 수 있는 카드: 대표 뜻이 문맥에 맞다고 검수된 뜻 확인 항목을 더한다(문장당 한 장, 최대 세 장)
     const withConfirm = (r: ScanResult) => {
-      const used = new Set(r.picks.filter((p) => review[reviewKey(b.id, p.en, p.match)]?.ok).map((p) => p.en));
-      for (const c of r.confirm) if (review[reviewKey(b.id, c.en, c.match)]?.ok) used.add(c.en);
+      const used = new Set(r.picks.filter((p) => review[rk(p.en, p.match)]?.ok).map((p) => p.en));
+      for (const c of r.confirm) if (review[rk(c.en, c.match)]?.ok) used.add(c.en);
       return Math.min(CONFIG.recommend.max, used.size);
     };
-    const unreviewed = (r: ScanResult) => r.picks.filter((p) => !review[reviewKey(b.id, p.en, p.match)]).length;
+    const unreviewed = (r: ScanResult) => r.picks.filter((p) => !review[rk(p.en, p.match)]).length;
     rows.push({
       id: b.id,
       genre: b.genre,
