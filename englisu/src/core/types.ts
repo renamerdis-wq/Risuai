@@ -38,6 +38,9 @@ export interface Sentence {
   /** 채팅·캐릭터 출처를 구분하는 불투명한 값(이름이나 본문이 아니다). 채팅에서 담은 문장에만 있다 */
   srcChat?: string;
   srcChar?: string;
+  /** 출처 이름(캐릭터 이름이나 직접 붙인 별칭)과 채팅방 이름. 담는 순간의 값이거나 사용자가 붙인 값이다. 화면·백업에만 쓰고 자랑 카드·AI 요청에는 넣지 않는다 */
+  srcName?: string;
+  srcRoom?: string;
 }
 
 export interface ChoiceSpec {
@@ -224,6 +227,8 @@ export interface Settings {
   onboarded: boolean;
   savedNoticeShown: boolean;
   defaultWork: string;
+  /** 출처 이름을 어떻게 다룰지. read = 담을 때 리수에서 읽어 적는다, alias = 직접 붙인 별칭만, hide = 보이지 않는다. 정하지 않았으면 alias 처럼 동작하고 단어장에서 한 번 묻는다 */
+  sourceNames?: 'read' | 'alias' | 'hide';
   /** 잉수가 부를 이름(선택). 없으면 호칭을 생략한다 */
   nickname?: string;
   /** 해설·추가 예문 생략(예전 이름: 절약 모드): 예상 오답 설명과 예문을 요청하지 않는다 */

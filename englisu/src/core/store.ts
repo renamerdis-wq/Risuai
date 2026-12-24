@@ -365,11 +365,11 @@ export function todayCounts(data: AppData, today: string): TodayCounts {
  * 학습 묶음을 만든다. 밀린 복습부터, 이어서 새 카드.
  * 새 카드는 하루 목표까지만 넣고, extra 를 주면 목표를 넘겨 더 넣는다.
  */
-export function startSession(data: AppData, today: string, opt: { kind?: CardKind; extra?: number; only?: string[] } = {}): SessionState {
+export function startSession(data: AppData, today: string, opt: { kind?: CardKind; extra?: number; only?: string[]; as?: SessionState['kind'] } = {}): SessionState {
   const map = new Map(data.sentences.map((s) => [s.id, s]));
   const match = (c: Card) => !opt.kind || cardKind(c) === opt.kind;
   if (opt.only) {
-    return { date: today, queue: opt.only.slice(), done: [], retry: [], skipped: [], kind: 'new' };
+    return { date: today, queue: opt.only.slice(), done: [], retry: [], skipped: [], kind: opt.as || 'new' };
   }
   const due = dueCards(data.cards, map, today).filter(match);
   const room = Math.max(0, data.settings.dailyNew - learnedToday(data.reviews, today)) + (opt.extra || 0);

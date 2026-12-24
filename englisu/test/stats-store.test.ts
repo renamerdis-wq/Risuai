@@ -59,14 +59,20 @@ describe('익숙한 어휘 통계', () => {
     const two = study(base, [...plan, ['2026-12-21', 'correct'], ['2026-12-24', 'correct']]);
     expect(cardFamiliar(two.card, two.logs)).toBe(true);
   });
-  it('구동사를 맞혀도 구성 단어는 미측정, 직접 안다로 숨긴 표현은 숙달에 넣지 않는다', () => {
+  it('구동사를 맞혀도 구성 단어는 미측정, 숙달은 풀이 기록으로만 정한다(이미 알아요 표시로 생기지도 사라지지도 않는다)', () => {
     const phrase = makeManualCard({ sentence: S1, start: 3, end: 17, meaningKo: '한숨을 내쉬다' });
     const p = study(phrase, [['2026-12-01', 'correct'], ['2026-12-02', 'correct'], ['2026-12-12', 'correct']]);
     expect(wordStates([p.card], p.logs).size).toBe(0);
     const w = study(wordCard('c2', S1, 'phone'), [['2026-12-01', 'correct'], ['2026-12-02', 'correct'], ['2026-12-12', 'correct']]);
     expect(wordStates([w.card], w.logs).get('phone')).toBe('familiar');
-    expect(wordStates([{ ...w.card, known: true }], w.logs).get('phone')).toBe('learning');
-    expect(vocabCounts([p.card, w.card], [...p.logs, ...w.logs])).toEqual({ learnedWords: 1, masteredWords: 1, expressions: 2 });
+    // 기록으로 얻은 숙달은 '이미 알아요'로 표시해도 그대로다
+    expect(wordStates([{ ...w.card, known: true }], w.logs).get('phone')).toBe('familiar');
+    // 기록 없이 표시만 한 카드는 통계에 들어가지 않는다
+    expect(wordStates([{ ...wordCard('c3', S1, 'phone'), known: true }], []).size).toBe(0);
+    // 한 번만 푼 카드는 표시해도 학습 중일 뿐이다
+    const once = study(wordCard('c4', S1, 'phone'), [['2026-12-01', 'correct']]);
+    expect(wordStates([{ ...once.card, known: true }], once.logs).get('phone')).toBe('learning');
+    expect(vocabCounts([p.card, w.card], [...p.logs, ...w.logs])).toEqual({ learnedWords: 1, masteredWords: 1, expressions: 2, single: 1, multi: 1 });
   });
 });
 

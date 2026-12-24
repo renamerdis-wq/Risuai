@@ -31,7 +31,7 @@ export function cardFamiliar(card: Card, reviews: ReviewLog[]): boolean {
 /**
  * 단어별 상태. 구동사를 맞혔다고 구성 단어를 숙달 처리하지 않는다:
  * 단일 어휘 카드의 평가 기록이 있는 단어만 학습 중·익숙함이 된다.
- * 직접 '안다'로 숨긴 표현은 검증된 숙달에 넣지 않는다.
+ * 숙달은 풀이 기록으로만 정한다. '이미 알아요'로 표시했다고 숙달이 생기지도, 이미 기록으로 얻은 숙달이 사라지지도 않는다.
  */
 export function wordStates(cards: Card[], reviews: ReviewLog[]): Map<string, WordState> {
   const map = new Map<string, WordState>();
@@ -39,7 +39,7 @@ export function wordStates(cards: Card[], reviews: ReviewLog[]): Map<string, Wor
   for (const c of cards) {
     if (!isSingleWord(c.answer) || !reviewed.has(c.id)) continue;
     const w = normalizeAnswer(c.answer);
-    const fam = !c.known && cardFamiliar(c, reviews);
+    const fam = cardFamiliar(c, reviews);
     if (fam) map.set(w, 'familiar');
     else if (!map.has(w)) map.set(w, 'learning');
   }
@@ -101,5 +101,8 @@ export function vocabCounts(cards: Card[], reviews: ReviewLog[]) {
     learnedWords: states.size,
     masteredWords: [...states.values()].filter((s) => s === 'familiar').length,
     expressions: cards.filter((c) => c.source !== 'sample').length,
+    /** 같은 범위(예제 제외)에서 한 단어 카드와 여러 단어 표현 카드 수 */
+    single: cards.filter((c) => c.source !== 'sample' && isSingleWord(c.answer)).length,
+    multi: cards.filter((c) => c.source !== 'sample' && !isSingleWord(c.answer)).length,
   };
 }

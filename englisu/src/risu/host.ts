@@ -9,6 +9,8 @@ export interface Host {
   readChat(): Promise<ChatSnapshot | null>;
   /** 채팅이 도중에 바뀌었는지 확인하는 키 */
   chatKey(): Promise<string | null>;
+  /** 지금 열린 채팅의 캐릭터 이름과 채팅방 이름. 출처 이름을 '읽어서 적기'로 둔 경우에만 부른다. key 는 chatKey 와 같은 값 */
+  sourceNames?(): Promise<{ key: string; char?: string; room?: string } | null>;
   /** (선택) 이 답변의 기존 번역을 찾는다. 느릴 수 있어 화면을 먼저 그린 뒤 부른다. */
   findTranslation?(data: string): Promise<string | null>;
   /** 플러그인 화면을 닫고 원래 대화로 돌아간다 */
@@ -82,6 +84,20 @@ export function createRisuHost(api: RisuApi): Host {
         if (!w) return null;
         const chat = await api.getChatFromIndex(w.c, w.p);
         return chat ? `${w.c}:${w.p}:${chat.id || ''}` : null;
+      } catch {
+        return null;
+      }
+    },
+
+    async sourceNames() {
+      try {
+        const w = await where();
+        if (!w) return null;
+        const chat = await api.getChatFromIndex(w.c, w.p);
+        if (!chat) return null;
+        // 리수는 캐릭터 정보를 통째로 건넨다. 이름 한 줄만 꺼내고 나머지는 어디에도 두지 않는다.
+        const ch = api.getCharacterFromIndex ? await api.getCharacterFromIndex(w.c) : null;
+        return { key: `${w.c}:${w.p}:${chat.id || ''}`, char: typeof ch?.name === 'string' ? ch.name : undefined, room: typeof chat.name === 'string' ? chat.name : undefined };
       } catch {
         return null;
       }

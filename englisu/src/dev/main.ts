@@ -40,6 +40,7 @@ const dev = ((window as any).__dev = {
   chat: params.get('chat') || 'en',
   date: params.get('date') || '',
   ai: params.get('ai') || 'ok',
+  nameReads: 0,
   requests: [] as ChatMessage[][],
   closed: 0,
   open: true,
@@ -71,6 +72,12 @@ const host: Host = {
   },
   async chatKey() {
     return FIXTURES[dev.chat]?.key ?? null;
+  },
+  // 출처 이름(가상): 부른 횟수를 세어, '읽어서 적기'가 아닐 때는 부르지 않는지 시험한다
+  async sourceNames() {
+    dev.nameReads++;
+    const f = FIXTURES[dev.chat];
+    return f?.key ? { key: f.key, char: params.get('char') || 'Mina', room: f.title || '비 오는 날의 약속' } : null;
   },
   async close() {
     dev.closed++;

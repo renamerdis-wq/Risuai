@@ -4,6 +4,7 @@ import { shortDate } from '../../core/dates';
 import { startSession } from '../../core/store';
 import type { Card, Sentence } from '../../core/types';
 import { tokenize } from '../../core/text';
+import { sourceLine, sourceMode } from '../../core/source';
 import { noteOpen, syncBook } from '../../core/book';
 import type { App } from '../app';
 import { SHOP } from '../mascotAssets';
@@ -221,6 +222,7 @@ export function reading(app: App, params: Record<string, any>): HTMLElement {
 
   return frame(
     h('div.row', chip(s.work, 'pri'), s.sample ? chip('가상 예문') : null, h('span.grow'), btn('삭제', async () => (await confirmDeleteSentences(app, [s.id])) && app.back(), 'sm ghost danger')),
+    sourceLine(s, sourceMode(data.settings)) ? h('div.tiny', { id: 'rd-src', style: 'margin:6px 2px 0;overflow-wrap:anywhere' }, '출처 · ' + sourceLine(s, sourceMode(data.settings))) : null,
     h('div.card', enBox, koBox),
     h('p.tiny', '단어를 눌러 표현을 고르세요. 밑줄은 이미 카드가 있는 부분이에요.'),
     maker,

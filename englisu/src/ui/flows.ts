@@ -4,6 +4,7 @@ import { CONFIG } from '../core/config';
 import { newId } from '../core/dates';
 import { recentAnswers, type ChatSnapshot, type RecentResult } from '../core/extract';
 import { effectiveLevel } from '../core/level';
+import { cleanName, sourceMode, type SourceMode } from '../core/source';
 import { findSameSentence } from '../core/store';
 import type { Cefr, KoSource, LinkState, Sentence } from '../core/types';
 import { hashString, normalizeAnswer } from '../core/text';
@@ -55,6 +56,9 @@ export async function saveSentences(app: App, items: SaveItem[], work: string): 
   const saved: Sentence[] = [];
   let added = 0;
   const chatKey = items.some((i) => !i.pasted) ? await app.host.chatKey().catch(() => null) : null;
+  // 출처 이름: '읽어서 적기'를 고른 사람만, 채팅에서 담는 이 순간에만 읽는다. 지금 열린 채팅과 같은 채팅일 때만 쓴다.
+  const names = chatKey && sourceMode(data.settings) === 'read' && app.host.sourceNames ? await app.host.sourceNames().catch(() => null) : null;
+  const named = names && names.key === chatKey ? { name: cleanName(names.char), room: cleanName(names.room) } : null;
   for (const it of items) {
     const same = it.en ? findSameSentence(data, it.en, work) : data.sentences.find((s) => !s.en && s.work === work && s.ko === it.ko);
     if (same) {
@@ -68,6 +72,8 @@ export async function saveSentences(app: App, items: SaveItem[], work: string): 
       s.src = 'chat';
       s.srcChat = hashString('chat\u0001' + chatKey);
       s.srcChar = hashString('char\u0001' + chatKey.split(':')[0]);
+      if (named?.name) s.srcName = named.name;
+      if (named?.room) s.srcRoom = named.room;
     }
     data.sentences.push(s);
     saved.push(s);
@@ -76,6 +82,32 @@ export async function saveSentences(app: App, items: SaveItem[], work: string): 
   data.settings.defaultWork = work;
   const ok = await app.save('core', 'settings');
   return { saved, added, ok };
+}
+
+/**
+ * 출처 이름을 어떻게 다룰지 정한다. '읽어서 적기'로 바꾸면, 지금 열려 있는 바로 그 채팅에서 담은 문장 가운데 이름이 없는 것만 채운다
+ * (다른 채팅에서 담은 과거 문장에는 손대지 않는다). 채운 문장 수를 돌려준다.
+ */
+export async function setSourceMode(app: App, mode: SourceMode): Promise<number> {
+  const data = app.store.data;
+  data.settings.sourceNames = mode;
+  let n = 0;
+  if (mode === 'read' && app.host.sourceNames) {
+    const names = await app.host.sourceNames().catch(() => null);
+    if (names) {
+      const key = hashString('chat\u0001' + names.key);
+      const name = cleanName(names.char);
+      const room = cleanName(names.room);
+      for (const s of data.sentences)
+        if (s.src === 'chat' && s.srcChat === key && !s.srcName && !s.srcRoom && (name || room)) {
+          if (name) s.srcName = name;
+          if (room) s.srcRoom = room;
+          n++;
+        }
+    }
+  }
+  await app.save('core', 'settings');
+  return n;
 }
 
 export function analysisReady(app: App): { ok: boolean; reason?: string } {

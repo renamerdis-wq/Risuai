@@ -21,6 +21,8 @@ export interface RisuApi {
   getCurrentCharacterIndex(): Promise<number>;
   getCurrentChatIndex(): Promise<number>;
   getChatFromIndex(characterIndex: number, chatIndex: number): Promise<any | null>;
+  /** 캐릭터 정보 전체를 돌려준다. 출처 이름을 '읽어서 적기'로 둔 사람이 문장을 담을 때만, 이름 한 줄을 꺼내려고 부른다 */
+  getCharacterFromIndex?(index: number): Promise<any | null>;
   /** 세이브 파일에 묶여 기기 사이에 동기화된다. 모든 플러그인이 키 공간을 함께 쓴다. */
   pluginStorage: RisuKV;
   /** 기기 로컬 저장소 */

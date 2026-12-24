@@ -167,6 +167,19 @@ input.blank{font-family:inherit;font-size:inherit;outline:none;border-top:0;bord
 .kv+.kv{border-top:1px dashed var(--line)}
 .kv b{font-weight:800;text-align:right}
 .pre{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;max-height:260px;overflow:auto;user-select:text}
+.vtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.vtile{background:var(--card);border-radius:14px;padding:12px 4px;box-shadow:var(--shadow);min-height:64px;border:2px solid transparent}
+.vtile b{display:block;font-size:22px;font-weight:900}
+.vtile span{font-size:11.5px;color:var(--ink2);font-weight:700}
+.vtile.on{border-color:var(--pri)}
+.vstats{margin-top:12px;background:var(--card);border-radius:14px;padding:4px 14px;box-shadow:var(--shadow)}
+.vstats summary{min-height:44px;display:flex;align-items:center;gap:4px;font-size:13.5px;font-weight:800;color:var(--ink2);cursor:pointer;list-style:none}
+.vstats summary::-webkit-details-marker{display:none}
+.vstats summary::after{content:'▾';margin-left:auto}
+.vstats[open] summary::after{content:'▴'}
+.vrow .grow{min-width:0}
+.vsrc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85;font-size:12px}
+.linkbtn{color:var(--pri);font-weight:800;font-size:13px;min-height:32px;padding:4px 2px;text-decoration:underline;text-underline-offset:3px}
 .stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .stat3 div{background:var(--card);border-radius:14px;padding:12px 4px;box-shadow:var(--shadow)}
 .stat3 b{display:block;font-size:22px;font-weight:900}
@@ -325,6 +338,8 @@ p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
 .care-hint img{width:23px;height:25px;object-fit:contain;flex:none}
 .care-hint em{font-style:normal;margin-left:auto;color:#87522d;font-size:12px;white-space:nowrap}
 .care-room .study-wrap.room{margin-bottom:26px}
+/* 세로가 짧은 화면: 카드 사이부터 줄여 '오늘의 목표'까지 보이게 한다 */
+@media (max-height:620px){.care-hint{min-height:40px;margin-top:0;font-size:12.5px}main>.card.streak{margin-top:4px;padding-top:10px;padding-bottom:10px}}
 .care-stats{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;padding:16px}
 .care-row{display:block;width:100%;min-height:44px;padding:0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .care-line{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:7px}

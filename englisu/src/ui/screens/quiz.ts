@@ -53,6 +53,8 @@ interface QState {
   mood: Mood;
   busy: boolean;
   /** 내 대사로 써보기(연습). 기록에 반영하지 않는다 */
+  /** 결과 화면에서 '이미 알아요'를 눌렀는지. '다음 문제'를 누를 때 반영한다(그 전에는 되돌릴 수 있다) */
+  known?: boolean;
   practice?: { v: Variant; value: string; done: boolean; message?: string };
 }
 
@@ -123,6 +125,9 @@ function warmVoices(cb: () => void): void {
   }
 }
 
+/** '이미 알아요'를 골랐을 때의 안내 */
+export const KNOWN_LINE = '단어장에 남고 자동 복습만 멈춰요. 언제든 다시 시작할 수 있어요.';
+
 export function quiz(app: App): HTMLElement {
   const data = app.store.data;
   warmVoices(() => {
@@ -161,6 +166,8 @@ export function quiz(app: App): HTMLElement {
     if (st.busy) return; // 연속으로 눌러도 한 번만
     st.busy = true;
     const out = gradeCard(card, { first: st.first || 'correct', hint: st.help.size > 0, mode: 'recall', today: app.store.today(), at: app.store.now(), blankLevel: q.level, blankLevels: q.levels, help: [...st.help] });
+    // 이미 알아요: 이번 풀이는 한 번 기록하고, 자동 출제만 멈춘다(숙달·도토리를 더 주지 않는다).
+    if (st.known) out.card.known = true;
     const idx = data.cards.findIndex((x) => x.id === card.id);
     if (idx !== -1) data.cards[idx] = out.card;
     if (out.log) {
@@ -179,7 +186,7 @@ export function quiz(app: App): HTMLElement {
     }
     session.queue.shift();
     // 도움을 받았거나 틀린 카드는 이번 학습 끝에 한 번만 더 본다(다시 틀려도 더 붙이지 않는다).
-    if ((out.requeue || st.again) && !session.retry.includes(card.id)) {
+    if (!st.known && (out.requeue || st.again) && !session.retry.includes(card.id)) {
       session.retry.push(card.id);
       session.queue.push(card.id);
     } else if (!session.done.includes(card.id)) session.done.push(card.id);
@@ -415,11 +422,12 @@ export function quiz(app: App): HTMLElement {
 
   /** 복습 예고: gradeCard 를 저장·보상 없이 미리 돌려 본다(실제 반영은 '다음 문제'에서 한 번만). */
   const nextLine = (): string => {
+    if (st.known) return KNOWN_LINE;
     const out = gradeCard(card, gradeInput());
     const again = !isRetry && (out.requeue || !!st.again);
     return reviewLine({ again, today: app.store.today(), due: out.card.srs.due }) || '오늘 기록은 이미 남겼어요.';
   };
-  const canAgain = (): boolean => !isRetry && !gradeCard(card, gradeInput()).requeue;
+  const canAgain = (): boolean => !st.known && !isRetry && !gradeCard(card, gradeInput()).requeue;
 
   /* ----- 피드백(색과 문구를 함께 쓰고, 화면 낭독기에 알린다) ----- */
   const voice = st.finished ? localVoice() : undefined;
@@ -432,6 +440,10 @@ export function quiz(app: App): HTMLElement {
         st.finished && st.sub ? h('div.fb-sub', { id: 'q-fb-sub' }, st.sub) : null,
         // 복습 예고: 실제 채점과 같은 계산을 저장 없이 미리 돌린다. 긴 뜻·예문보다 위에 둔다.
         st.finished ? h('div.fb-next', { id: 'q-fb-next' }, nextLine()) : null,
+        // 이미 알아요: 결과를 본 뒤에 고른다. '다음 문제'를 누르기 전까지는 되돌릴 수 있다.
+        st.finished
+          ? h('button.ko-toggle', { type: 'button', id: 'q-known', 'aria-pressed': st.known ? 'true' : 'false', onclick: () => ((st.known = !st.known), st.known && (st.again = false), rerender()) }, st.known ? '이미 알아요 ✓ · 되돌리기' : '이미 알아요')
+          : null,
         st.finished
           ? [
               // 완성된 문장은 위의 풀이 카드에 그대로 있다. 여기에는 표현 해설과 응용 예문만 둔다.

@@ -250,13 +250,18 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   };
   const meters = metersOf(care, nowMs());
   const bond = bondLevel(care.bond?.pts || 0);
+  // 자는 잉수에게 먹이·씻기·놀이를 하려면 먼저 물어본다. 취소하면 잠과 재고가 그대로다(우체통 002).
+  const wakeFirst = (ask: string, run: () => void) => async () => {
+    if (cs.asleep && !(await app.confirm('잉수가 자고 있어요', ask, '깨우기'))) return;
+    run();
+  };
   // 그림 버튼 네 개(먹이 · 씻기 · 놀이 · 잠). 그림은 장식이고 이름은 글자로 읽힌다.
   const pic = (uri: string | undefined) => (uri ? h('img', { src: uri, alt: '', 'aria-hidden': 'true', draggable: 'false' }) : null);
   const actBtn = (id: string, cls: string, label: string, img: string | undefined, run: () => void) => h('button.care-act.' + cls, { type: 'button', id, onclick: run }, pic(img), h('span', label));
   const careBtn: Record<MeterId, HTMLElement> = {
-    full: actBtn('care-feed', 'full', '먹이 주기', SHOP?.ui?.acorn, feed),
-    clean: actBtn('care-bathe', 'clean', '씻겨주기', SHOP?.ui?.careBath, () => ((cst.bath = { n: 0 }), delete cst.say, delete app.scratch.carePreview, rerender())),
-    fun: actBtn('care-play', 'fun', '놀아주기', SHOP?.ui?.carePlay, play),
+    full: actBtn('care-feed', 'full', '먹이 주기', SHOP?.ui?.acorn, wakeFirst('깨우고 먹이를 줄까요?', () => void feed())),
+    clean: actBtn('care-bathe', 'clean', '씻겨주기', SHOP?.ui?.careBath, wakeFirst('깨우고 씻겨 줄까요?', () => ((cst.bath = { n: 0 }), delete cst.say, delete app.scratch.carePreview, rerender()))),
+    fun: actBtn('care-play', 'fun', '놀아주기', SHOP?.ui?.carePlay, wakeFirst('깨우고 같이 놀까요?', () => void play())),
     energy: cs.asleep ? actBtn('care-wake', 'energy', '깨우기', SHOP?.ui?.careSleep, wake) : actBtn('care-sleep', 'energy', '재우기', SHOP?.ui?.careSleep, tuck),
   };
   const carePanel = cst.bath

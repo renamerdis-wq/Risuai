@@ -8,7 +8,8 @@ import type { StorageChoice } from '../../core/types';
 import { metersOf, shown, statusOf, type CareStatus } from '../../core/care';
 import type { App } from '../app';
 import { btn, h } from '../dom';
-import { loadRecent } from '../flows';
+import { loadRecent, setSourceMode } from '../flows';
+import { clearSourceNames, sourceMode } from '../../core/source';
 
 declare const __VERSION__: string;
 
@@ -239,6 +240,40 @@ export async function settings(app: App): Promise<HTMLElement> {
         h('div.tiny', { id: 'lex-info' }, `표현 ${RP_LEXICON.entries}개와 낱말 ${WORD_LEXICON.entries}개로 기기에서 찾아요. 찾을 때 외부로 보내는 것은 없어요. 내가 적은 뜻 ${data.lexUser?.senses.length || 0}개 · 다시 묻지 않기로 한 표현 ${data.lexUser?.muted.length || 0}개(방마다 따로 둬요).`),
         data.lexUser?.muted.length
           ? h('div.row', { style: 'margin-top:8px' }, btn('다시 묻지 않기 모두 되돌리기', () => set(() => void unmute(data)), 'sm'))
+          : null,
+      ),
+      h('div.sec', '출처 이름'),
+      h(
+        'div.card',
+        { id: 'src-card' },
+        h(
+          'div.seg',
+          { id: 'src-mode' },
+          (['read', 'alias', 'hide'] as const).map((m) =>
+            h('button' + (sourceMode(s) === m ? '.on' : ''), { type: 'button', 'data-mode': m, onclick: async () => (await setSourceMode(app, m), void app.render()) }, { read: '읽어서 적기', alias: '직접 붙이기', hide: '숨기기' }[m]),
+          ),
+        ),
+        h(
+          'p.tiny',
+          { id: 'src-info', style: 'margin-top:8px' },
+          {
+            read: '채팅에서 문장을 담을 때 그 채팅의 캐릭터 이름과 채팅방 이름을 함께 적어요. 이때 리수가 캐릭터 정보를 통째로 건네주는데, 잉글리수는 이름 한 줄만 적고 나머지는 두지 않아요.',
+            alias: '리수에서 이름을 읽지 않아요. 단어장에서 표현을 눌러 별칭을 직접 붙일 수 있어요.',
+            hide: '출처 이름을 보여 주지도, 읽지도 않아요. 이미 적어 둔 이름은 지워지지 않고 숨겨져요.',
+          }[sourceMode(s)],
+        ),
+        h('p.tiny', '출처 이름은 이 기기의 학습 자료와 백업 파일에만 들어가요. 자랑 카드와 AI 요청에는 넣지 않아요.'),
+        data.sentences.filter((x) => x.srcName || x.srcRoom).length
+          ? h(
+              'div.row',
+              { style: 'margin-top:8px' },
+              btn(`적어 둔 출처 이름 지우기 (문장 ${data.sentences.filter((x) => x.srcName || x.srcRoom).length}개)`, async () => {
+                if (!(await app.confirm('출처 이름을 모두 지울까요?', '문장과 카드, 학습 기록은 그대로 있어요. 지운 이름은 되돌릴 수 없어요.', '지우기', true))) return;
+                clearSourceNames(data);
+                await app.save('core');
+                void app.render();
+              }, 'sm', { id: 'src-clear' }),
+            )
           : null,
       ),
       h('div.sec', '잉수'),
