@@ -121,6 +121,8 @@ export class Floating {
   private press?: Press;
   /** 메뉴 항목을 누른 뒤 잠깐: 뒤따르는 클릭을 메뉴가 받는 동안 */
   private holding = false;
+  /** 화면 아래쪽에 입력창이 차지하는 높이(맨 아래에 붙어 있을 때 잰 마지막 값) */
+  private reserve = 0;
   private shownSince = 0;
   private pokes = 0;
   private stopped = false;
@@ -245,8 +247,12 @@ export class Floating {
     const w = await doc.clientWidth();
     const h = await doc.clientHeight();
     if (!(r.width > 0 && r.height > 0 && w > 0 && h > 0)) return 'CHECK_FAILED';
-    // 쓸 수 있는 영역: 화면 위쪽부터 입력창 위까지. 잉수가 들어갈 자리가 없으면 띄우지 않는다.
-    const bottom = Math.min(h, r.top) - MARGIN;
+    // 쓸 수 있는 영역: 화면 위쪽부터 입력창 위까지.
+    // 입력창이 본문과 함께 스크롤되는 테마에서는 입력창의 위치가 계속 바뀐다. 그때마다 영역을 다시 잡으면
+    // 스크롤할 때 잉수(와 접힌 책갈피)가 따라 움직인다. 그래서 입력창이 화면 맨 아래에 붙어 있을 때의 높이만 기억해 두고,
+    // 입력창이 다른 곳에 있거나 화면 밖에 있을 때는 기억한 값을 그대로 쓴다.
+    if (r.bottom >= h - 48 && r.top < h && r.top > h / 2) this.reserve = h - r.top;
+    const bottom = h - this.reserve - MARGIN;
     if (bottom - MARGIN < SIZE || w - MARGIN * 2 < SIZE) return 'NO_ROOM';
     this.area = { w, h: bottom };
     return 'OK';
@@ -314,7 +320,7 @@ export class Floating {
     if (this.bubbleOn === on) return;
     this.bubbleOn = on;
     if (on) await this.layoutPopups();
-    await this.els.bubble?.setStyle('display', on ? 'block' : 'none');
+    await this.els.bubble?.setStyle('display', on ? 'flex' : 'none'); // flex: 글자를 가로세로 가운데에
   }
   private async setMenu(on: boolean): Promise<void> {
     if (this.menuOn === on) return;
@@ -494,7 +500,7 @@ const CSS = `
 @keyframes englisu-walk{to{background-position:var(--englisu-end,0) 0}}
 @media (prefers-reduced-motion:reduce){.englisu-sp{animation:none}}
 .englisu-bubble,.englisu-menu{display:none;position:absolute;background:#fffaf3;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.22)}
-.englisu-bubble{width:${BUBBLE.w}px;height:${BUBBLE.h}px;padding:9px 12px;box-sizing:border-box;cursor:pointer;display:none;overflow:hidden}
+.englisu-bubble{width:${BUBBLE.w}px;height:${BUBBLE.h}px;padding:9px 12px;box-sizing:border-box;cursor:pointer;display:none;overflow:hidden;align-items:center;justify-content:center;text-align:center}
 .englisu-menu{width:${MENU.w}px;overflow:hidden}
 .englisu-mi{height:44px;line-height:44px;padding:0 14px;cursor:pointer}
 .englisu-mi+.englisu-mi{border-top:1px solid #eee6ef}

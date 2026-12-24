@@ -2295,6 +2295,15 @@ async function chooseDevice(page) {
     expect(f.menu && f.bubble === null, '길게 누르면 메뉴(탭 대사는 안 나옴)');
     await shot(p, '83-float-menu');
     const item = (i) => dev(p, (n) => { const r = document.querySelectorAll('.englisu-mi')[n].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.height]; }, i);
+    // 입력창이 본문과 함께 스크롤되는 테마: 입력창이 화면 밖으로 나가도, 다시 들어와도 잉수의 높이는 그대로다
+    const y0 = (await fl(p)).y;
+    await dev(p, () => { document.querySelector('#fake-bar').style.transform = 'translateY(900px)'; });
+    await p.waitForTimeout(450);
+    const y1 = await fl(p);
+    await dev(p, () => { document.querySelector('#fake-bar').style.transform = ''; });
+    await p.waitForTimeout(450);
+    const y2 = await fl(p);
+    expect(y1.shown && y1.y === y0 && y2.y === y0, '입력창이 스크롤돼도 잉수 높이는 그대로: ' + JSON.stringify([y0, y1.y, y2.y]));
     const home = await fl(p);
     let m = await item(0);
     expect(m[2] >= 44, '메뉴 조작 영역 44px 이상');
@@ -2348,6 +2357,8 @@ async function chooseDevice(page) {
     await turnOn(p);
     await toChat(p);
     await p.waitForFunction(() => { const b = document.querySelector('.englisu-bubble'); return b && getComputedStyle(b).display !== 'none'; }, null, { timeout: 4000 });
+    const bc = await dev(p, () => { const c = getComputedStyle(document.querySelector('.englisu-bubble')); return [c.display, c.alignItems, c.justifyContent, c.textAlign].join(); });
+    expect(bc === 'flex,center,center,center', '말풍선 글자는 가로세로 가운데: ' + bc);
     expect((await fl(p)).bubble === '잉잉… 오늘 한 문장만 같이 읽자!', '미완료인 날 자동 말풍선');
     await p.waitForTimeout(1300);
     expect((await fl(p)).bubble === null, '잠깐 뒤 사라짐');
