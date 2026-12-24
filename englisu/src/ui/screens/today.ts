@@ -1,5 +1,5 @@
 import { countOf, eatPouch, feedFood, food as foodOf, FOODS, grantGoalSnack, pantryOf, planFeed, returnPouch, stash, type FoodId } from '../../core/pantry';
-import { crackSteps, eatSteps, POUCH_HELD, pouchSteps, snackLayer, stepsMs, strainSteps, type SnackStep } from '../snack';
+import { CHEEK_QUIPS, cheeksIdleSteps, crackSteps, eatSteps, pouchSteps, takeOutSteps, snackLayer, stepsMs, strainSteps, type SnackStep } from '../snack';
 import { PANTRY_ART } from '../mascotAssets';
 import { CONFIG } from '../../core/config';
 import { addDays, weekdayKo } from '../../core/dates';
@@ -277,11 +277,12 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const pantry = pantryOf(care);
   const foodPic = (id: FoodId) => (id === 'acorn' ? SHOP?.ui?.acorn : PANTRY_ART[id]);
   /** 먹이마다의 동작: 도토리는 기존 먹기 그림, 호두는 낑낑(도와주기 가능), 나머지는 겹쳐 그린다 */
-  const eatWith = (id: FoodId, run: () => boolean) => {
+  const eatWith = (id: FoodId, run: () => boolean, pre: SnackStep[] = []) => {
     const f = foodOf(id)!;
-    if (id === 'acorn') return doCare('feed', cs.dirt ? 'bite' : 'eat', f.line, 1700, { run });
-    if (id === 'walnut') return doCare('feed', undefined, '으으으… 딱딱해!', 0, { run, steps: [...strainSteps(), ...crackSteps()], help: true });
-    return doCare('feed', undefined, f.line, 0, { run, steps: eatSteps(id) });
+    // 도토리는 기존 먹기 그림을 쓴다. 볼에서 꺼낼 때는 꺼내는 동작만 겹쳐 보여 준다.
+    if (id === 'acorn') return pre.length ? doCare('feed', undefined, f.line, 0, { run, steps: pre }) : doCare('feed', cs.dirt ? 'bite' : 'eat', f.line, 1700, { run });
+    if (id === 'walnut') return doCare('feed', undefined, '으으으… 딱딱해!', 0, { run, steps: [...pre, ...strainSteps(), ...crackSteps()], help: true });
+    return doCare('feed', undefined, pre.length ? '여기 숨겨 뒀지! ' + f.line : f.line, 0, { run, steps: [...pre, ...eatSteps(id)] });
   };
   const feedNow = (id: FoodId) => eatWith(id, () => feedFood(data, id, nowMs(), day));
   const stashNow = async (id: FoodId) => {
@@ -304,12 +305,17 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const pouchEat = () => {
     const id = pantry.pouch;
     if (!id) return;
-    return eatWith(id, () => eatPouch(data, nowMs(), day) === id);
+    return eatWith(id, () => eatPouch(data, nowMs(), day) === id, takeOutSteps());
   };
   const pouchBack = async () => {
     const id = returnPouch(data, nowMs());
     if (!id) return;
     await app.save('core');
+    // 볼에서 꺼내는 모습을 한 번 보여 준다(수량은 이미 돌려놓았다).
+    const steps = takeOutSteps();
+    cst.snack = { steps, at: Date.now(), until: Date.now() + stepsMs(steps) };
+    later(stepsMs(steps) + 60);
+    say('다시 넣어 둘게!', 2400);
     app.toast(foodOf(id)!.free ? '볼에서 꺼냈어요.' : `${foodOf(id)!.name}를 저장고에 돌려놓았어요.`);
     rerender();
   };
@@ -501,6 +507,12 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
         say('쿨쿨…');
         return rerender();
       }
+      // 볼에 간식을 넣어 둔 동안에는 콕 누르면 시치미를 뗀다(쓰다듬기는 그대로 반영하고, 볼 빵빵 그림은 유지한다).
+      if (pantry.pouch && !cst.snack) {
+        if (!cst.busy) countPoke();
+        const n = (app.scratch.quips = (app.scratch.quips || 0) + 1);
+        return void doCare('pat', undefined, CHEEK_QUIPS[(n - 1) % CHEEK_QUIPS.length]);
+      }
       void pat();
     });
     // 욕조 위에서 시작한 쓸기만 인식한다(나머지 화면의 스크롤은 그대로).
@@ -584,7 +596,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     const held = room && pantry.pouch && !cst.snack && !cst.anim && !cst.bath && !cs.asleep && !previewing;
     if (who && room && (cst.snack || held)) {
       who.classList.add('snacking');
-      who.appendChild(cst.snack ? snackLayer(cst.snack.steps, cst.snack.at) : snackLayer([POUCH_HELD], 0));
+      who.appendChild(cst.snack ? snackLayer(cst.snack.steps, cst.snack.at) : snackLayer(cheeksIdleSteps(), (app.scratch.cheeksAt ??= Date.now()), true));
     }
   }
   const bondChip = h('span.bond-chip' + (room ? '.low' : ''), { id: 'care-bond', title: bond.toNext ? `다음 단계까지 ${bond.toNext}점` : '가장 가까운 사이예요', 'aria-label': `친밀도 ${bond.level}단계 ${bond.name}, 하트 ${bond.hearts}칸` }, h('span', `${'♥'.repeat(bond.hearts)}${'♡'.repeat(5 - bond.hearts)}`), ` Lv.${bond.level} ${bond.name}`);

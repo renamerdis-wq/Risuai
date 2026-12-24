@@ -41,8 +41,12 @@ export const strainSteps = (): SnackStep[] => [...one('walnut', [0, 1], 220), ..
 export const crackSteps = (): SnackStep[] => [...one('walnut', [7], 300), ...one('walnut', [8], 600), ...eatSteps('kernel')];
 /** 볼에 쏙: 한 번 재생하고 마지막 칸(볼 빵빵)에 머문다 */
 export const pouchSteps = (): SnackStep[] => one('pouch', [0, 1, 2, 3, 4, 5, 6, 7, 8], 200);
-/** 볼 빵빵인 채로 서 있는 한 칸 */
-export const POUCH_HELD: SnackStep = { ms: 0, layers: [['pouch', 8]] };
+/** 볼에 넣어 둔 동안의 대기: 숨 쉬듯 세 칸을 오가다가 가끔 책을 읽는다(되풀이한다) */
+export const cheeksIdleSteps = (): SnackStep[] => [0, 1, 2, 1, 0, 3].map((f, i) => ({ ms: [900, 500, 650, 500, 900, 5200][i], layers: [['cheeks', f]] }));
+/** 볼에서 꺼내기: 손을 볼에 대고 쏙 꺼낸다. 이어서 먹기 동작이나 돌려놓기로 넘어간다 */
+export const takeOutSteps = (): SnackStep[] => [0, 5, 4, 6, 7, 8].map((f, i) => ({ ms: [180, 200, 620, 145, 130, 120][i], layers: [['cheeks', f]] }));
+/** 볼을 콕 눌렀을 때 돌아가며 하는 말 */
+export const CHEEK_QUIPS = ['…응? 나 아무것도 안 먹었는데?', '이건… 나중에 먹으려고…', '내 볼 원래 이만해!'];
 
 export const stepsMs = (steps: SnackStep[]): number => steps.reduce((a, s) => a + s.ms, 0);
 
@@ -69,18 +73,19 @@ function paint(box: HTMLElement, step: SnackStep): void {
  * 잉수 그림 위에 겹치는 동작 한 겹. 스스로 칸을 넘기다가 화면에서 떨어지면 멈춘다.
  * 움직임 줄이기에서는 가운데 한 칸만 보여 준다.
  */
-export function snackLayer(steps: SnackStep[], at: number): HTMLElement {
+export function snackLayer(steps: SnackStep[], at: number, loop = false): HTMLElement {
   const box = h('div.snack', { 'aria-hidden': 'true' });
   const total = stepsMs(steps);
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced || !total) {
-    paint(box, steps[Math.min(steps.length - 1, Math.floor(steps.length / 2))]);
+    // 되풀이하는 대기는 첫 칸, 한 번 하는 동작은 가운데 칸만 보여 준다.
+    paint(box, steps[loop ? 0 : Math.min(steps.length - 1, Math.floor(steps.length / 2))]);
     return box;
   }
   const tick = () => {
     const el = Date.now() - at;
-    paint(box, stepAt(steps, el));
-    if (el < total) setTimeout(() => box.isConnected && tick(), 40);
+    paint(box, stepAt(steps, loop ? el % total : el));
+    if (loop || el < total) setTimeout(() => box.isConnected && tick(), loop ? 80 : 40);
   };
   tick();
   // 붙기 전에 한 번 그려 두고, 붙은 뒤에 이어서 돈다.

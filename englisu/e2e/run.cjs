@@ -2758,7 +2758,12 @@ async function chooseDevice(page) {
     let s2 = await pan();
     expect(s2.pouch === 'strawberry' && s2.stock.strawberry === undefined && s2.full === 90 && s2.bond === b1.bond, '볼에 쏙: 수량만 옮김 ' + JSON.stringify(s2));
     await p.waitForTimeout(2000);
-    expect((await dev(p, () => (document.querySelector('.study .mascot .snack i') || { dataset: {} }).dataset.sheet + ':' + (document.querySelector('.study .mascot .snack i') || { dataset: {} }).dataset.f)) === 'pouch:8' && (await p.locator('#care-pouch').innerText()).includes('딸기'), '볼 빵빵 그림과 보관 표시');
+    expect((await dev(p, () => (document.querySelector('.study .mascot .snack i') || { dataset: {} }).dataset.sheet + ':' + (document.querySelector('.study .mascot .snack i') || { dataset: {} }).dataset.f)) .startsWith('cheeks:') && (await p.locator('#care-pouch').innerText()).includes('딸기'), '볼 빵빵 대기 그림과 보관 표시');
+    // 볼을 콕 누르면 시치미를 뗀다(세 마디가 돌아가며 나오고, 볼 빵빵 그림은 그대로)
+    const quips = [];
+    for (let i = 0; i < 4; i++) { await patIt(p); await p.waitForTimeout(250); quips.push((await careView(p)).say); }
+    expect(quips[0] === '…응? 나 아무것도 안 먹었는데?' && quips[1] === '이건… 나중에 먹으려고…' && quips[2] === '내 볼 원래 이만해!' && quips[3] === quips[0], '볼 콕: ' + quips.join(' / '));
+    expect((await dev(p, () => document.querySelector('.study .mascot .snack i').dataset.sheet)) === 'cheeks' && (await pan()).pouch === 'strawberry', '콕 눌러도 보관은 그대로');
     await shot(p, '83-pouch');
     // 주머니가 차 있으면 또 넣을 수 없다. 돌려놓으면 유한 간식만 수량이 돌아온다
     await p.locator('#care-pouch-back').click();
@@ -2777,9 +2782,12 @@ async function chooseDevice(page) {
     expect((await p.locator('#care-pouch').innerText()).includes('아 맞다, 내 딸기!'), '배고프면 떠올림(새로 열어도 남아 있음)');
     await p.locator('#care-pouch-eat').click();
     await p.waitForTimeout(300);
+    expect((await dev(p, () => document.querySelector('.study .mascot .snack i').dataset.sheet)) === 'cheeks', '꺼내 먹기: 볼에서 꺼내는 동작부터');
+    await p.waitForTimeout(1500);
+    expect((await dev(p, () => [...document.querySelectorAll('.study .mascot .snack i')].map((i) => i.dataset.sheet).join())) === 'body,strawberry,paws', '이어서 딸기를 먹음');
     const s3 = await pan();
     expect(s3.pouch === null && s3.full === 65 && s3.stock.strawberry === undefined && s3.bond > b1.bond, '꺼내 먹기: 더 빼지 않고 한 번만 회복 ' + JSON.stringify(s3));
-    await p.waitForTimeout(3200);
+    await p.waitForTimeout(3600);
     // 호두: 낑낑대는 동안 도와주기. 수량·회복은 한 번만
     await careSet(p, { full: 20 });
     await p.locator('#care-feed').click();
