@@ -71,7 +71,7 @@ const round2: [string, string, string, boolean][] = [
   ['Across from?', 'across_from', 'Across', false],
   ['He pointed at the red gate.', 'point_at', 'pointed', false],
   ['She points at a train.', 'point_at', 'points', true],
-  ['The point at which we stopped.', 'point_at', 'point', false],
+  ['Please point at the red gate.', 'point_at', 'point', false],
   ['There are two points at stake.', 'point_at', 'points', false],
   ['It costs next to nothing.', 'next_to', 'next', false],
   ['They set down the rules.', 'set_down', 'down', false],
