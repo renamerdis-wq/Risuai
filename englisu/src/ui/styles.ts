@@ -208,6 +208,10 @@ input.blank{font-family:inherit;font-size:inherit;outline:none;border-top:0;bord
 .mem p{margin:2px 0 0;font-size:13.5px;line-height:1.5;overflow-wrap:anywhere}
 .gift-big{width:112px;height:112px;object-fit:contain;margin:8px auto;display:block}
 .reply-text{margin:8px 0 14px;padding:10px 12px;background:var(--card);border-radius:12px;font-size:14px;line-height:1.6;text-align:left}
+.mem[data-id^="bond-"] p,#reply[data-gift^="bond-"] .reply-text{white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;line-height:1.7}
+#reply[data-gift^="bond-"] .reply-text{border:1px solid #b78c593d;border-top:3px solid #d5ab77;padding:14px 16px;background:linear-gradient(#efb85612,#efb85605),var(--card);color:var(--ink);font-size:15px}
+#reply[data-gift^="bond-"] .reply-text::after{content:"잉수가";display:block;margin-top:10px;color:var(--pri);text-align:right;font-weight:700;font-size:14px}
+@media(max-height:720px){#reply[data-gift^="bond-"] .gift-big{width:64px;height:64px;margin:4px auto}#reply[data-gift^="bond-"] .reply-text{line-height:1.55;padding:10px 12px}}
 .vtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .vtile{background:var(--card);border-radius:14px;padding:12px 4px;box-shadow:var(--shadow);min-height:64px;border:2px solid transparent}
 .vtile b{display:block;font-size:22px;font-weight:900}

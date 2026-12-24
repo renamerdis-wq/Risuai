@@ -155,3 +155,25 @@ describe('선물과 추억', () => {
   });
 });
 
+
+it('친밀도 편지 2~6단계는 호칭 없이도 한 통씩 읽히고, 받은 문단과 당시 호칭이 보존된다', () => {
+  const letters = new Set<string>();
+  for (let level = 2; level <= 6; level++) {
+    for (const nickname of [undefined, '  도토리  ']) {
+      const a = fresh();
+      prepareOffers(a, T0, '2026-06-10', level, nickname);
+      const gift = nextOffer(giftsOf(a.care!))!;
+      expect(gift.id).toBe('bond-' + level);
+      if (!nickname) {
+        expect(gift.text).not.toMatch(/^(,|도토리,|쮠)/);
+        letters.add(gift.text);
+      } else {
+        expect(gift.text.startsWith('도토리, ')).toBe(true);
+        expect(letters.has(gift.text.slice('도토리, '.length))).toBe(true);
+      }
+      acceptOffer(a, gift.id, T0, '2026-06-10');
+      expect(cleanGifts(giftsOf(a.care!))!.memories[0].text).toBe(gift.text);
+    }
+  }
+  expect(letters.size).toBe(5);
+});
