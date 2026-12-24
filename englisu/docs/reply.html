@@ -1,0 +1,60 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>잉수의 첫 답장</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#482d27;background:#efe4d8;font:15px/1.55 system-ui,sans-serif;letter-spacing:-.03em}
+main{max-width:440px;margin:auto;padding:20px 16px;background:#fff9ef;min-height:100vh}
+header,label{display:flex;align-items:center;justify-content:space-between;gap:10px}h1{font-size:22px;margin:0}small,label,footer{color:#83614c;font-size:13px}
+#room{position:relative;aspect-ratio:1.5;background:center/cover url(../assets/study/moon.webp);border-radius:22px;margin:15px 0}
+#su,#gift{position:absolute;display:block;width:41%;left:29.5%;bottom:16%;aspect-ratio:1;background:left center/900% url(../assets/mascot/idle.webp)}
+#su.writing{background:center/contain url(../assets/reply/writing.webp)}
+#gift{width:47%;left:26.5%;bottom:9.5%;background:center/contain url(../assets/reply/present.webp);padding:0;margin:0;border:0}
+#room [hidden]{display:none}
+#say{position:absolute;top:6%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fffaf2;border-radius:22px;font-weight:700;padding:6px 13px;font-size:14px}
+article{background:#fffefa;border:1px solid #eedbc7;border-radius:22px;padding:18px;text-align:center;box-shadow:0 4px 8px #7a452609}
+h2{margin:4px 0 12px;font-size:19px}input,button{font:inherit;color:inherit;border:1px solid #e8d6c3;border-radius:14px;padding:12px;background:#fff}
+input{min-width:0;flex:1;padding:9px}button{display:block;width:100%;cursor:pointer;font-weight:650;margin-top:9px}
+button:hover{background-color:#fff3da}button.primary{background:#7349b5;color:white;border-color:transparent}
+img{width:94px;display:block;margin:auto}p{word-break:keep-all;margin:10px 0 16px}footer{text-align:center;margin-top:15px}footer button{color:#715b4e;background:none;border:none}blockquote{background:#fcf2e4;padding:13px;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}
+</style>
+<main><header><h1>잉수의 첫 답장</h1><small id="stage"></small></header>
+<div id="room"><div id="su" role="img" aria-label="잉수"></div><button id="gift" hidden aria-label="방석에 놓인 선물 열기" onclick="openGift()"></button><div id="say" aria-live="polite"></div></div>
+<article id="panel"></article><footer>체험판 · 새로 열면 기록이 초기화돼요<button onclick="start()">처음부터</button></footer></main>
+<script>
+const $=id=>document.getElementById(id), lines=['오늘도 같이 있어 줘서 고마워.','잉수야, 네가 웃으면 나도 웃게 돼.','내일도 여기서 만나자!']
+let letter,reply,stage
+function scene(n,speech,html){
+ stage=n
+ $('stage').textContent=['손편지','답장 쓰는 중','다음 방문','첫 선물','우리의 추억'][n]
+ $('say').textContent=speech
+ $('su').hidden=n===2
+ $('su').className=n===1?'writing':''
+ $('su').ariaLabel=n===1?'편지에 하트를 그리는 잉수':'잉수'
+ $('gift').hidden=n!==2
+ $('panel').innerHTML=html
+}
+function start(){
+ scene(0,'나한테 편지 썼어?','<h2>잉수에게 보낼 한마디</h2><label>잉수가 부를 이름<input id="nick" maxlength="12" placeholder="비워도 돼요"></label>'+lines.map((s,i)=>'<button onclick="send('+i+')">'+s+'</button>').join(''))
+}
+function send(i){
+ const name=$('nick').value.trim()
+ letter=lines[i]
+ reply=(name?name+', ':'')+'산책하다가 네 생각이 났어. 하트가 한쪽으로 조금 기울었지? 내 편지에 그린 거랑 똑같아!'
+ scene(1,'잠깐만… 하트가 자꾸 삐뚤어져!','<small>내가 건넨 편지</small><blockquote></blockquote><p>잉수가 작은 연필을 꺼냈어요.</p><button class="primary" onclick="visit()">다음 방문 체험</button>')
+ document.querySelector('blockquote').textContent=letter
+}
+function visit(){
+ scene(2,'방석 위에 살짝 두고 갔어요','<h2>빨간 리본이 묶여 있어요</h2><p>방석 위 선물을 눌러 보세요.</p><button class="primary" onclick="openGift()">리본 풀기</button>')
+}
+function openGift(){
+ if(stage!==2)return
+ scene(3,'짠! 내가 찾았어!','<img src="../assets/pantry/pebble.webp" alt="하트 무늬가 있는 돌멩이"><h2>하트 돌멩이</h2><blockquote></blockquote><button class="primary" onclick="remember()">고마워, 잉수야!</button>')
+ document.querySelector('blockquote').textContent=reply
+}
+function remember(){
+ if(stage!==3)return
+ scene(4,'우리 둘만 아는 하트야!','<small>'+new Date().toLocaleDateString('ko-KR')+' · 첫 답례</small><h2>편지 한 통과 하트 돌멩이</h2><img src="../assets/pantry/pebble.webp" alt="하트 돌멩이"><small>내가 보낸 편지</small><p id="mine"></p><small>잉수의 답장</small><blockquote></blockquote>')
+ $('mine').textContent=letter
+ document.querySelector('blockquote').textContent=reply
+}
+start()
+</script></html>
