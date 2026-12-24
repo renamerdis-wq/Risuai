@@ -1,0 +1,77 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>잉글리수 · 오늘 화면 비교</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#efe9df;color:#412f30;font:14px/1.45 "Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;letter-spacing:-.035em}
+button,select{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;letter-spacing:inherit;font-weight:700}
+aside,header,.row,nav,.hint,.bar,.days,.tag{display:flex;align-items:center;justify-content:space-between}
+aside{justify-content:center;gap:6px;padding:12px 0}aside button,select{background:#fffaf5;border-radius:14px;padding:10px 14px}aside button[aria-pressed=true]{background:#59406d;color:white}
+main{display:flex;justify-content:center;gap:24px;padding:6px 0 24px}
+article{width:min(100%,370px);min-width:0}
+h2{text-align:center;font-size:17px;margin:0 0 13px}h2 b{color:#8753bc;margin-right:7px}
+.phone{background:#fffaf4;border-radius:26px;box-shadow:0 8px 24px #5b311013;overflow:hidden}
+.core{padding:0 14px;height:645px}header{height:61px;gap:8px}
+strong{font-size:18px;margin-right:auto}strong:before{content:"";display:inline-block;width:18px;height:16px;background:#8057ee;clip-path:polygon(50% 0,100% 100%,0 100%);margin-right:6px}
+.tag{background:#ffeed7;border-radius:24px;color:#905119;font-weight:bold;padding:5px 10px;gap:4px}
+.tag img{height:22px}.shop{background:#7850df;color:white;padding:3px 11px 3px 6px}.shop img{height:28px}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.room{display:block;width:100%;aspect-ratio:1.5;position:relative;background:url(../assets/study/moon.webp) center/cover;border-radius:21px;box-shadow:0 4px 12px #64370619}
+.pet,.friend{position:absolute;aspect-ratio:1;background-size:900% 100%;filter:drop-shadow(0 3px 2px #652b0a40)}
+.pet{left:26.5%;width:41%;bottom:16%}.friend{left:65%;width:22%;bottom:13%;background-image:url(../assets/friends/hedge.webp)}
+.bond{position:absolute;background:#fffaf2;color:#964053;top:11px;left:50%;transform:translateX(-50%);white-space:nowrap;box-shadow:0 2px 4px #42210a33;border-radius:22px;padding:6px 11px;font-size:12px}
+.bond span{color:#e95176;letter-spacing:1px;margin-right:5px}
+.hint{width:100%;padding:0 10px;height:44px;gap:6px;margin-top:5px;font-size:13px}.hint img{width:23px;height:25px;object-fit:contain}.hint em{font-style:normal;margin-left:auto;color:#87522d;font-size:12px}
+.card{background:white;border-radius:19px;padding:14px 16px;margin:12px 0 15px;box-shadow:0 2px 9px #73411c0b;border:1px solid #f0e4da}
+.row{font-size:13px;font-weight:600}.row b{color:#784ed9}.row small{color:#826e67;font-weight:500}
+.days{margin:12px 0 14px;text-align:center;color:#816f68;font-size:11px}.days i{display:block;margin:5px auto 0;width:26px;height:28px;background:url(../assets/ui/acorn.webp) center/contain no-repeat}
+.days span:first-child i{background:none;border:1px dashed #dfcfbd;border-radius:50%}.days span:last-child i{opacity:.4}.days span:last-child{color:#7441c6;font-weight:700}
+.track{background:#f1ebfa;height:7px;border-radius:9px;margin-top:7px}.track:before{display:block;content:"";width:40%;height:100%;border-radius:9px;background:#9066ed}
+.cta,.bar div{text-align:center;background:#7c51ee;color:white;padding:14px 0;border-radius:16px;font-weight:bold;font-size:16px;box-shadow:inset 0 -3px #5724a749}
+.bar{gap:9px;margin-top:10px}.bar div{background:white;color:#493a45;font-size:13px;flex:1;border:1px solid #ebded5;box-shadow:none;padding:11px 0}
+nav{background:white;border-top:1px solid #eee3db;padding:10px 6px 12px;text-align:center;font-size:11px;color:#736a74}nav span{width:25%}nav svg{display:block;margin:0 auto 4px;width:48px;height:26px;padding:3px;border-radius:20px}nav span:first-child{color:#7749db;font-weight:bold}nav span:first-child svg{background:#f1eaff}
+footer{text-align:center;color:#705e54;padding:0 10px 20px;font-size:12px}
+dialog{width:min(100%,440px);height:min(100dvh,830px);max-width:100%;max-height:100dvh;border:none;padding:0;border-radius:20px}dialog::backdrop{background:#27180d99}iframe{border:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+@media(max-width:759px){main{padding:0 0 12px}aside button,select{font-size:12px;padding:10px 8px}h2{display:none}article{width:min(100%,420px)}.core{height:auto;padding-bottom:18px}.phone{border-radius:0}article:not(.chosen){display:none}}
+@media(max-width:340px){.card{padding:12px}.hint{font-size:12px;padding:0 2px}strong{font-size:16px}.tag{padding-inline:6px}}
+</style>
+<aside><button>A · 친밀도</button><button>B · 상태 한 줄</button><select aria-label="잉수 상태"></select></aside>
+<main></main><footer>비교용 시안 · 잉수의 방을 누르면 돌봄을 체험할 수 있어요. 학습과 상점은 예시예요.</footer>
+<dialog><iframe title="잉수의 방" src="care-ui.html"></iframe></dialog>
+<script>
+const states=[
+['배고픔','배에서 꼬르륵 소리가 나요','../assets/mascot/hungry.webp','../assets/ui/acorn.webp'],
+['기분 좋음','오늘도 기분이 좋아요!','../assets/mascot/idle.webp','../assets/props/daisy.webp'],
+['목욕','뽀득뽀득 씻고 싶어요','../assets/mascot/idle.webp','../assets/ui/care-bath.webp'],
+['심심함','같이 놀아 줄래요?','../assets/mascot/idle.webp','../assets/ui/care-play.webp'],
+['졸림','눈이 스르르 감겨요','../assets/mascot/drowsy.webp','../assets/ui/care-sleep.webp'],
+['수면 중','새근새근 자고 있어요','../assets/mascot/sleep.webp','../assets/ui/care-sleep.webp']];
+const sel=document.querySelector('select'),modal=document.querySelector('dialog'),frame=document.querySelector('iframe');
+states.forEach(([name],i)=>sel.add(new Option(name,i)));
+const icon=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
+const nav=['M12 3 22 21H2Z','M4 3V21M9 3V21M14 4L20 20','M3 4H11L12 6 13 4H21V20H13L12 21 11 20H3ZM12 6V21','M4 7H20M4 17H20M9 4V10M15 14V20'];
+document.querySelector('main').innerHTML=['친밀도만','친밀도 + 상태 한 줄'].map((name,i)=>`
+<article><h2><b>${i?'B':'A'}</b>${name}</h2><div class="phone"><div class="core">
+<header><strong>잉글리수</strong><div class="tag"><img src="../assets/ui/acorn.webp" alt="">13</div><div class="tag shop"><img src="../assets/ui/shop.webp" alt="">상점</div>${icon('M5 4H19Q22 4 22 7V15Q22 18 19 18H10L4 22V18Q2 18 2 15V7Q2 4 5 4Z')}</header>
+<button class="room" aria-label="잉수 돌보기"><span class="pet"></span><span class="friend"></span><span class="bond"><span>♥♥♡♡♡</span>Lv.3 공부 단짝</span></button>
+${i?'<button class="hint"><img alt=""><span></span><em>돌봐주기 〉</em></button>':''}
+<div class="card"><div class="row"><div>연속 학습　<b>5일</b></div><small>최근 7일</small></div>
+<div class="days">${['월','화','수','목','금','토','오늘'].map(x=>'<span>'+x+'<i></i></span>').join('')}</div>
+<div class="row">오늘의 목표<b>2 / 5장</b></div><div class="track"></div></div>
+<div class="cta">이어 풀기 · 3장 남음</div><div class="bar"><div>한영 같이 보기</div><div>오늘의 표현 찾기</div></div>
+</div><nav>${['오늘','리수서재','단어장','설정'].map((x,k)=>'<span>'+icon(nav[k])+x+'</span>').join('')}</nav></div></article>`).join('');
+const tabs=[...document.querySelectorAll('aside button')],cards=[...document.querySelectorAll('article')];
+function choose(i){tabs.forEach((b,k)=>{b.setAttribute('aria-pressed',i===k);cards[k].classList.toggle('chosen',i===k)})}
+tabs.forEach((b,i)=>b.onclick=()=>choose(i));choose(1);
+const wide=matchMedia('(min-width:760px)');
+function responsive(){tabs.forEach(b=>b.hidden=wide.matches)}
+wide.onchange=responsive;responsive();
+function update(){
+ const [,message,pose,pic]=states[sel.selectedIndex];
+ document.querySelectorAll('.pet').forEach(p=>p.style.backgroundImage='url('+pose+')');
+ document.querySelector('.hint img').src=pic;
+ document.querySelector('.hint span').textContent=message
+}
+sel.onchange=update;update();
+document.querySelectorAll('main button').forEach(b=>b.onclick=()=>{
+ modal.showModal();frame.contentWindow.postMessage({preview:sel.selectedIndex},'*')
+});
+addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data==='close-care')modal.close()});
+</script></html>

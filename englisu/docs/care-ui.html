@@ -112,6 +112,14 @@ $('gift').onclick=()=>{if(!guard())modal('잉수에게 편지 한 통',letter?'�
 $('album').onclick=()=>modal('우리의 추억',letter?'잉수에게 보낸 첫 편지\n“오늘도 같이 있어 줘서 고마워.”':'첫 편지를 보내면 여기에 남아요.');
 function fold(v){$('care').hidden=$('exit').hidden=v;$('open').hidden=!v;$('pet').disabled=v}
 $('exit').onclick=()=>fold(true);$('open').onclick=()=>fold(false);
+if(parent!==window){
+ $("exit").onclick=()=>parent.postMessage("close-care","*");
+ addEventListener("message",e=>{
+ const n=e.data?.preview;if(e.source!==parent||!Number.isInteger(n)||n<0||n>5)return;
+ init(); scores=[85,84,80,88];if(n===0)scores[0]=38;if(n===2)scores[1]=20;if(n===3)scores[2]=20;if(n>=4)scores[3]=25;asleep=n===5;
+ show(asleep?"sleep":"idle",["도토리 하나만 줄래?","같이 있으니까 좋아!","목욕하고 싶어!","나랑 놀자!","하암… 졸려…","새근새근…"][n]);window.scrollTo(0,0)
+ })
+}
 function init(){scores=[38,72,54,86];asleep=letter=false;fold(false);stats.forEach(b=>b.setAttribute('aria-pressed','false'));show('idle','도토리 하나만 줄래?')}
 $('reset').onclick=init;init()
 </script></html>
