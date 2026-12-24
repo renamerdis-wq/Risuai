@@ -1,3 +1,6 @@
+import { countOf, eatPouch, feedFood, food as foodOf, FOODS, grantGoalSnack, pantryOf, planFeed, returnPouch, stash, type FoodId } from '../../core/pantry';
+import { crackSteps, eatSteps, POUCH_HELD, pouchSteps, snackLayer, stepsMs, strainSteps, type SnackStep } from '../snack';
+import { PANTRY_ART } from '../mascotAssets';
 import { CONFIG } from '../../core/config';
 import { addDays, weekdayKo } from '../../core/dates';
 import { effectiveLevel, levelSummary } from '../../core/level';
@@ -8,7 +11,7 @@ import { DOMAIN_LABEL } from '../../core/types';
 import type { App } from '../app';
 import { btn, chip, h } from '../dom';
 import { hasStamp, stampGoalDay } from '../../core/acorns';
-import { act, bondLevel, cells, ensureCare, gainBond, HINT_LINE, neediest, GIFT_FRIEND, GIFT_LINE, giftEligible, greetOnce, lineOf, METER_NAME, METERS, metersOf, meterWord, needsOf, nextChangeIn, poseOf, shown, statusOf, type CareAction, type CareStatus, type MeterId } from '../../core/care';
+import { act, bondLevel, cells, ensureCare, gainBond, HINT_LINE, neediest, GIFT_FRIEND, GIFT_LINE, giftEligible, greetOnce, lineOf, METER_NAME, METERS, metersOf, meterWord, needsOf, nextChangeIn, poseOf, shown, statusOf, type CareAction, type CareStatus, type MeterId, band } from '../../core/care';
 import { evaluate, migrateBook, notePoke, noteShopVisit, spotlight, syncBook } from '../../core/book';
 import { dailyGoalGift, winterVisit, snowProgress } from '../../core/rewards';
 import { showUnlocks } from './book';
@@ -76,6 +79,12 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   // 친밀도: 그날 처음 서재에 들르면 조금, 하루 목표를 채운 날에도 조금 오른다(하루 한 번씩). 내려가는 일은 없다.
   gainBond(care, 'visit', day);
   if (goalMet) gainBond(care, 'goal', day);
+  // 오늘의 목표를 처음 채운 날 간식 하나(학습일마다 한 번). 저장고를 열면 알려 준다.
+  const goalSnack = goalMet ? grantGoalSnack(data, day, nowMs()) : undefined;
+  if (goalSnack) {
+    app.scratch.newSnack = goalSnack;
+    void app.save('core');
+  }
   if (!hadCare) void app.save('core'); // 첫 활성화: 세 시각을 지금으로
   // 설정의 "모습 미리 보기": 저장된 돌봄 시각은 그대로 두고 이 화면에서만 잠깐 다른 상태로 그린다. 돌봄을 하거나 시간이 지나면 끝난다.
   const pv = app.scratch.carePreview as { status: CareStatus; label: string; until: number; timer?: unknown } | undefined;
@@ -83,7 +92,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   if (pv && !previewing) delete app.scratch.carePreview;
   const cs = previewing ? pv!.status : statusOf(care, nowMs());
   const pose = poseOf(cs);
-  const cst: { peek?: MeterId; delta?: { id: MeterId; from: number; to: number }[]; deltaAt?: number; open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; offerAt?: number; bath?: { n: number }; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; greeted?: boolean; wakeAt?: number; poseMood?: Mood; poseAt?: number; offerUntil?: number; rollUntil?: number; giftShown?: boolean } = (app.scratch.care ??= {});
+  const cst: { snack?: { steps: SnackStep[]; at: number; until: number; help?: boolean }; peek?: MeterId; delta?: { id: MeterId; from: number; to: number }[]; deltaAt?: number; open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; offerAt?: number; bath?: { n: number }; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; greeted?: boolean; wakeAt?: number; poseMood?: Mood; poseAt?: number; offerUntil?: number; rollUntil?: number; giftShown?: boolean } = (app.scratch.care ??= {});
   const rerender = () => void app.render();
   // 오늘 화면이나 잉수의 방이 보이는 동안에만 연출이 끝났을 때 다시 그린다.
   const onHome = () => ['today', 'care'].includes(app.stack[app.stack.length - 1]?.name);
@@ -135,6 +144,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   }
   if (cst.say && cst.say.until < Date.now()) delete cst.say;
   if (cst.anim && cst.anim.until < Date.now()) delete cst.anim;
+  if (cst.snack && cst.snack.until < Date.now()) delete cst.snack;
   // 화면을 보고 있는 동안 다음 임계점이 오면 한 번 다시 그린다(백그라운드에서 돌지 않는다).
   const nextIn = nextChangeIn(care, nowMs());
   if (nextIn !== undefined && nextIn < 6 * 3600000) {
@@ -184,13 +194,19 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const saidFull = needs.join(' · ');
   const said = needs.length ? (needs.length === 1 ? needs[0] : `${needs[0]} 외 ${needs.length - 1}`) : mood === 'reward' ? '도토리를 받았어요!' : goalMet ? '오늘 목표를 채웠어요!' : st ? '오늘도 도토리 한 알!' : '천천히 시작해 볼까요?';
   /** 돌봄 행동을 확정한다. 도토리는 쓰지 않는다. 저장에 실패하면 원래 상태로 되돌리고 다시 시도할 수 있게 한다. */
-  const doCare = async (action: CareAction, anim?: Mood, line?: string, animMs = 1700) => {
+  const doCare = async (action: CareAction, anim?: Mood, line?: string, animMs = 1700, custom?: { run: () => boolean; steps?: SnackStep[]; help?: boolean }) => {
     if (cst.busy) return; // 연속 탭은 무시한다
     cst.busy = true;
     delete app.scratch.carePreview; // 미리 보기 중에 돌보면 동작만 보여 주고 미리 보기는 끝낸다
     const before = JSON.stringify(data.care);
     const was = metersOf(ensureCare(data, nowMs()), nowMs());
-    act(data, action, nowMs(), day);
+    // 저장고에서 고른 먹이는 수량과 회복을 한 번에 바꾼다(수량이 없으면 아무것도 하지 않는다).
+    if (custom) {
+      if (!custom.run()) {
+        cst.busy = false;
+        return;
+      }
+    } else act(data, action, nowMs(), day);
     // 무엇이 얼마나 달라졌는지 그 줄에 남긴다(말풍선이 사라져도 보인다).
     const now2 = metersOf(data.care!, nowMs());
     const changed = METERS.filter((id) => shown(was[id]) !== shown(now2[id])).map((id) => ({ id, from: shown(was[id]), to: shown(now2[id]) }));
@@ -213,7 +229,14 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     delete cst.failed;
     delete cst.bath;
     // 확정한 뒤에는 연출 도중 화면을 닫아도 회복은 남는다.
-    if (anim) {
+    delete cst.snack;
+    if (custom?.steps) {
+      // 겹쳐 그리는 먹기 동작. 확정한 뒤에 보여 주므로 도중에 닫아도 회복은 남는다.
+      const ms = stepsMs(custom.steps);
+      cst.snack = { steps: custom.steps, at: Date.now(), until: Date.now() + ms, help: custom.help };
+      delete cst.anim;
+      later(ms + 60);
+    } else if (anim) {
       cst.anim = { mood: anim, until: Date.now() + animMs, at: Date.now() };
       later(animMs + 60);
     }
@@ -250,6 +273,92 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   };
   const meters = metersOf(care, nowMs());
   const bond = bondLevel(care.bond?.pts || 0);
+  /* ----- 작은 저장고: 먹이를 고르고, 배부르면 볼에 넣어 둔다 ----- */
+  const pantry = pantryOf(care);
+  const foodPic = (id: FoodId) => (id === 'acorn' ? SHOP?.ui?.acorn : PANTRY_ART[id]);
+  /** 먹이마다의 동작: 도토리는 기존 먹기 그림, 호두는 낑낑(도와주기 가능), 나머지는 겹쳐 그린다 */
+  const eatWith = (id: FoodId, run: () => boolean) => {
+    const f = foodOf(id)!;
+    if (id === 'acorn') return doCare('feed', cs.dirt ? 'bite' : 'eat', f.line, 1700, { run });
+    if (id === 'walnut') return doCare('feed', undefined, '으으으… 딱딱해!', 0, { run, steps: [...strainSteps(), ...crackSteps()], help: true });
+    return doCare('feed', undefined, f.line, 0, { run, steps: eatSteps(id) });
+  };
+  const feedNow = (id: FoodId) => eatWith(id, () => feedFood(data, id, nowMs(), day));
+  const stashNow = async (id: FoodId) => {
+    if (cst.busy) return;
+    cst.busy = true;
+    const before = JSON.stringify(data.care);
+    const ok = stash(data, id, nowMs()) && (await app.save('core'));
+    cst.busy = false;
+    if (!ok) {
+      data.care = JSON.parse(before);
+      return rerender();
+    }
+    const steps = pouchSteps();
+    cst.snack = { steps, at: Date.now(), until: Date.now() + stepsMs(steps) };
+    delete cst.anim;
+    later(stepsMs(steps) + 60);
+    say('이따 먹을 거야! 내 거야!', 3200);
+    rerender();
+  };
+  const pouchEat = () => {
+    const id = pantry.pouch;
+    if (!id) return;
+    return eatWith(id, () => eatPouch(data, nowMs(), day) === id);
+  };
+  const pouchBack = async () => {
+    const id = returnPouch(data, nowMs());
+    if (!id) return;
+    await app.save('core');
+    app.toast(foodOf(id)!.free ? '볼에서 꺼냈어요.' : `${foodOf(id)!.name}를 저장고에 돌려놓았어요.`);
+    rerender();
+  };
+  /** 도와주기: 낑낑대는 동안 누르면 바로 쩍. 수량과 회복은 먹이를 줄 때 이미 한 번 반영했으므로 여기서는 그림만 바꾼다 */
+  const helpCrack = () => {
+    if (!cst.snack?.help) return;
+    const steps = crackSteps();
+    cst.snack = { steps, at: Date.now(), until: Date.now() + stepsMs(steps) };
+    later(stepsMs(steps) + 60);
+    say('쩍! 고마워!', 2600);
+    rerender();
+  };
+  const pickFood = (id: FoodId, close: () => void) => {
+    const f = foodOf(id)!;
+    if (countOf(pantry, id) < 1) return app.toast(`${f.name}는 아직 없어요. ${f.how || ''}`.trim());
+    const plan = planFeed(data, id, nowMs());
+    close();
+    if (plan === 'eat') return void feedNow(id);
+    // 배부를 때: 유한 간식을 바로 쓰지 않고 묻는다. 가득 찼으면 볼에 넣는 것만 권한다.
+    app.sheet((c2) => [
+      h('h3', plan === 'stash-only' ? '배가 가득 찼어요' : '지금은 배가 불러요'),
+      h('p.muted', pantry.pouch ? `볼에 이미 ${foodOf(pantry.pouch)!.name}가 들어 있어요. 꺼내 먹거나 돌려놓은 뒤에 넣을 수 있어요.` : `${f.name}를 볼에 넣어 두면 배고플 때 꺼내 먹어요. 넣어 둔 간식은 상하지 않아요.`),
+      h(
+        'div.stack',
+        { id: 'pouch-ask' },
+        plan === 'ask' ? btn('지금 먹기', () => (c2(), void feedNow(id)), 'block', { id: 'pa-eat' }) : null,
+        pantry.pouch ? null : btn('볼에 쏙', () => (c2(), void stashNow(id)), 'block pri', { id: 'pa-stash' }),
+        btn('취소', c2, 'block ghost', { id: 'pa-cancel' }),
+      ),
+    ]);
+  };
+  const openPantry = () => {
+    const fresh = app.scratch.newSnack as FoodId | undefined;
+    delete app.scratch.newSnack;
+    app.sheet((close) => [
+      h('div', { id: 'pantry' }, h('h3', '작은 저장고'), h('p.muted', '무엇을 줄까요? 도토리 · 해바라기씨 · 땅콩은 언제나 줄 수 있어요.'), fresh ? h('div.banner', { id: 'pantry-new' }, `오늘의 목표 선물로 ${foodOf(fresh)!.name} 1개를 받았어요.`) : null),
+      pantry.pouch
+        ? h('div.pouch-row', { id: 'pantry-pouch' }, h('img', { src: foodPic(pantry.pouch) || '', alt: '' }), h('span.grow', `볼에 보관 중 · ${foodOf(pantry.pouch)!.name}`), btn('꺼내 먹기', () => (close(), void pouchEat()), 'sm pri', { id: 'pouch-eat' }), btn('돌려놓기', () => (close(), void pouchBack()), 'sm', { id: 'pouch-back' }))
+        : null,
+      h(
+        'div.pantry-grid',
+        FOODS.map((f) => {
+          const n = countOf(pantry, f.id);
+          return h('button.food' + (n < 1 ? '.none' : ''), { type: 'button', 'data-food': f.id, 'data-count': f.free ? 'free' : String(n), onclick: () => pickFood(f.id, close) }, h('img', { src: foodPic(f.id) || '', alt: '' }), h('b', f.name), h('span', `포만감 +${f.full}`), h('em', f.free ? '무료' : n > 0 ? `${n}개` : f.how || '0개'));
+        }),
+      ),
+      btn('닫기', close, 'block ghost', { style: 'margin-top:12px' }),
+    ]);
+  };
   // 자는 잉수에게 먹이·씻기·놀이를 하려면 먼저 물어본다. 취소하면 잠과 재고가 그대로다(우체통 002).
   const wakeFirst = (ask: string, run: () => void) => async () => {
     if (cs.asleep && !(await app.confirm('잉수가 자고 있어요', ask, '깨우기'))) return;
@@ -259,7 +368,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const pic = (uri: string | undefined) => (uri ? h('img', { src: uri, alt: '', 'aria-hidden': 'true', draggable: 'false' }) : null);
   const actBtn = (id: string, cls: string, label: string, img: string | undefined, run: () => void) => h('button.care-act.' + cls, { type: 'button', id, onclick: run }, pic(img), h('span', label));
   const careBtn: Record<MeterId, HTMLElement> = {
-    full: actBtn('care-feed', 'full', '먹이 주기', SHOP?.ui?.acorn, wakeFirst('깨우고 먹이를 줄까요?', () => void feed())),
+    full: actBtn('care-feed', 'full', '먹이 주기', SHOP?.ui?.acorn, wakeFirst('깨우고 먹이를 줄까요?', openPantry)),
     clean: actBtn('care-bathe', 'clean', '씻겨주기', SHOP?.ui?.careBath, wakeFirst('깨우고 씻겨 줄까요?', () => ((cst.bath = { n: 0 }), delete cst.say, delete app.scratch.carePreview, rerender()))),
     fun: actBtn('care-play', 'fun', '놀아주기', SHOP?.ui?.carePlay, wakeFirst('깨우고 같이 놀까요?', () => void play())),
     energy: cs.asleep ? actBtn('care-wake', 'energy', '깨우기', SHOP?.ui?.careSleep, wake) : actBtn('care-sleep', 'energy', '재우기', SHOP?.ui?.careSleep, tuck),
@@ -297,6 +406,12 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
             }),
           ),
           h('h3.care-q', '잉수랑 뭐 할까?'),
+          // 호두를 낑낑대는 동안: 도와주면 바로 쩍. 그냥 두어도 스스로 깬다(어느 쪽이든 수량·회복은 한 번).
+          cst.snack?.help ? btn('도와주기', helpCrack, 'block pri', { id: 'walnut-help', style: 'margin-bottom:10px' }) : null,
+          // 볼에 넣어 둔 간식: 배고프면 떠올리고, 언제든 꺼내 먹거나 돌려놓을 수 있다.
+          pantry.pouch && !cst.snack
+            ? h('div.pouch-row', { id: 'care-pouch', style: 'margin-bottom:10px' }, h('img', { src: foodPic(pantry.pouch) || '', alt: '' }), h('span.grow', band(meters.full) >= 2 ? `아 맞다, 내 ${foodOf(pantry.pouch)!.name}!` : `볼에 ${foodOf(pantry.pouch)!.name} 보관 중`), btn('꺼내 먹기', wakeFirst('깨우고 꺼내 먹일까요?', () => void pouchEat()), 'sm pri', { id: 'care-pouch-eat' }), btn('돌려놓기', () => void pouchBack(), 'sm', { id: 'care-pouch-back' }))
+            : null,
           h('div.care-acts', careBtn.full, careBtn.clean, careBtn.fun, careBtn.energy),
           h('p.tiny.center', { style: 'margin-top:10px' }, '기본 돌봄은 언제나 무료예요. 돌보지 않아도 잃는 것은 없어요.'),
         )
@@ -462,6 +577,15 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
         since: cst.bath ? undefined : cst.anim ? cst.anim.at : cst.poseAt,
         onGift: feed,
       }));
+  // 간식 동작과 볼 빵빵: 잉수 그림 위에 같은 크기로 겹친다(방에서만). 씻는 중·자는 중·다른 동작 중에는 볼 빵빵을 그리지 않는다.
+  {
+    const who = banner.querySelector('.stage .mascot') as HTMLElement | null;
+    const held = room && pantry.pouch && !cst.snack && !cst.anim && !cst.bath && !cs.asleep && !previewing;
+    if (who && room && (cst.snack || held)) {
+      who.classList.add('snacking');
+      who.appendChild(cst.snack ? snackLayer(cst.snack.steps, cst.snack.at) : snackLayer([POUCH_HELD], 0));
+    }
+  }
   const bondChip = h('span.bond-chip' + (room ? '.low' : ''), { id: 'care-bond', title: bond.toNext ? `다음 단계까지 ${bond.toNext}점` : '가장 가까운 사이예요', 'aria-label': `친밀도 ${bond.level}단계 ${bond.name}, 하트 ${bond.hearts}칸` }, h('span', `${'♥'.repeat(bond.hearts)}${'♡'.repeat(5 - bond.hearts)}`), ` Lv.${bond.level} ${bond.name}`);
   // 혼합형: 평소에는 친밀도만, 돌봄이 필요할 때만 방 아래에 한 줄. 자는 동안에는 재촉하지 않는다.
   const need = cs.asleep || previewing ? undefined : neediest(meters);

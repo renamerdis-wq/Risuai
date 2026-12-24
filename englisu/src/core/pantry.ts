@@ -1,0 +1,178 @@
+/**
+ * 작은 저장고: 먹이를 골라 주고, 배부를 때는 볼주머니 한 칸에 넣어 둔다.
+ * - 무료 먹이(도토리·해바라기씨·땅콩)는 수량이 없다. 무료 먹이만으로도 돌봄을 마칠 수 있다.
+ * - 유한 간식은 수량만큼만 준다. 넣을 때 한 번 빼고, 꺼내 먹을 때는 더 빼지 않으며, 돌려놓을 때만 하나 되돌린다.
+ * - 회복(포만감·즐거움·친밀도)은 실제로 먹을 때 한 번만 준다. 볼에 넣는 것만으로는 주지 않는다.
+ * 모두 순수 계산이다. 외부 요청·결제는 없다.
+ */
+import { act, ensureCare, metersOf, type CareState } from './care';
+import type { AppData } from './types';
+
+export type FoodId = 'acorn' | 'sunflower' | 'peanut' | 'strawberry' | 'blueberry' | 'apple' | 'walnut' | 'chestnut' | 'carrot';
+
+export interface Food {
+  id: FoodId;
+  name: string;
+  /** 포만감 회복량 */
+  full: number;
+  /** 무제한 무료 먹이인지 */
+  free: boolean;
+  /** 먹을 때 하는 말 */
+  line: string;
+  /** 수량이 0일 때 보여 줄 얻는 방법(유한 간식) */
+  how?: string;
+}
+
+export const FOODS: Food[] = [
+  { id: 'acorn', name: '도토리', full: 70, free: true, line: '역시 이게 최고야!' },
+  { id: 'sunflower', name: '해바라기씨', full: 25, free: true, line: '셋… 어? 다 먹었네?' },
+  { id: 'peanut', name: '땅콩', full: 45, free: true, line: '껍질 쏙! 반씩 나눠 먹자!' },
+  { id: 'strawberry', name: '딸기', full: 35, free: false, line: '내 볼보다 빨개!', how: '오늘의 목표를 채우면 받아요' },
+  { id: 'apple', name: '사과 조각', full: 30, free: false, line: '아삭! 소리 들렸어?', how: '오늘의 목표를 채우면 받아요' },
+  { id: 'blueberry', name: '블루베리', full: 20, free: false, line: '나 혀 보라색 됐어?', how: '선물로 받아요' },
+  { id: 'walnut', name: '호두', full: 40, free: false, line: '고소해! 도와줘서 고마워.', how: '선물로 받아요' },
+  { id: 'chestnut', name: '밤', full: 40, free: false, line: '호호 불어서 먹어야지!', how: '가을에 만나요' },
+  { id: 'carrot', name: '당근', full: 25, free: false, line: '토끼 친구 것도 남겨 둘래!', how: '친구가 가져와요' },
+];
+export const food = (id: string): Food | undefined => FOODS.find((f) => f.id === id);
+
+/** 이 점수부터는 유한 간식을 바로 쓰지 않고 먼저 묻는다(지금 먹기 / 볼에 쏙) */
+export const POUCH_ASK_AT = 80;
+/** 무료 먹이의 즐거움 · 특별 간식의 즐거움 */
+export const FUN_FREE = 5;
+export const FUN_SPECIAL = 10;
+const MAX_STOCK = 99;
+/** 목표 보상으로 번갈아 받는 간식 */
+const GOAL_SNACKS: FoodId[] = ['strawberry', 'apple'];
+
+export interface Pantry {
+  /** 유한 간식의 수량(무료 먹이는 적지 않는다) */
+  stock: Partial<Record<FoodId, number>>;
+  /** 볼주머니 한 칸 */
+  pouch?: FoodId;
+  /** 목표 간식을 마지막으로 받은 학습일과 받은 횟수(번갈아 주는 데 쓴다) */
+  goalDay?: string;
+  goalN?: number;
+}
+
+/** 저장고를 꺼낸다. 처음이면 딸기 한 개(첫 체험)를 넣어 만든다 */
+export function pantryOf(c: CareState): Pantry {
+  return (c.pantry ||= { stock: { strawberry: 1 } });
+}
+
+/** 불러온 저장고 값을 다듬는다(모르는 먹이·이상한 수량은 버린다) */
+export function cleanPantry(v: unknown): Pantry | undefined {
+  if (!v || typeof v !== 'object') return undefined;
+  const raw = v as Partial<Pantry>;
+  const stock: Pantry['stock'] = {};
+  for (const f of FOODS) {
+    const n = (raw.stock as Record<string, unknown> | undefined)?.[f.id];
+    if (!f.free && typeof n === 'number' && Number.isFinite(n) && n > 0) stock[f.id] = Math.min(MAX_STOCK, Math.floor(n));
+  }
+  const out: Pantry = { stock };
+  if (typeof raw.pouch === 'string' && food(raw.pouch)) out.pouch = raw.pouch;
+  if (typeof raw.goalDay === 'string') out.goalDay = raw.goalDay;
+  if (typeof raw.goalN === 'number' && raw.goalN > 0) out.goalN = Math.floor(raw.goalN);
+  return out;
+}
+
+/** 가진 수량. 무료 먹이는 Infinity */
+export function countOf(p: Pantry, id: FoodId): number {
+  const f = food(id);
+  if (!f) return 0;
+  return f.free ? Infinity : p.stock[id] || 0;
+}
+
+const take = (p: Pantry, id: FoodId): boolean => {
+  const f = food(id)!;
+  if (f.free) return true;
+  const n = p.stock[id] || 0;
+  if (n < 1) return false;
+  if (n === 1) delete p.stock[id];
+  else p.stock[id] = n - 1;
+  return true;
+};
+const give = (p: Pantry, id: FoodId, n = 1): void => {
+  if (food(id)?.free) return; // 무료 먹이는 수량이 없다(돌려놓아도 늘지 않는다)
+  p.stock[id] = Math.min(MAX_STOCK, (p.stock[id] || 0) + n);
+};
+
+const recover = (data: AppData, id: FoodId, now: number, day?: string): void => {
+  const f = food(id)!;
+  act(data, 'feed', now, day, { full: f.full, fun: f.free ? FUN_FREE : FUN_SPECIAL });
+};
+
+export type FeedPlan = 'eat' | 'ask' | 'stash-only';
+/**
+ * 이 먹이를 눌렀을 때 무엇을 할지: 평소에는 바로 먹인다.
+ * 배부르면(80 이상) 유한 간식은 먼저 묻고, 가득 찼으면(100) 볼에 넣는 것만 권한다. 무료 먹이는 늘 바로 먹일 수 있다.
+ */
+export function planFeed(data: AppData, id: FoodId, now: number): FeedPlan {
+  const f = food(id);
+  if (!f || f.free) return 'eat';
+  const full = Math.round(metersOf(ensureCare(data, now), now).full);
+  return full >= 100 ? 'stash-only' : full >= POUCH_ASK_AT ? 'ask' : 'eat';
+}
+
+/** 먹인다: 수량을 하나 쓰고(무료는 쓰지 않는다) 회복을 한 번 준다. 수량이 없으면 아무것도 바꾸지 않는다 */
+export function feedFood(data: AppData, id: FoodId, now: number, day?: string): boolean {
+  if (!food(id)) return false;
+  const p = pantryOf(ensureCare(data, now));
+  if (!take(p, id)) return false;
+  recover(data, id, now, day);
+  return true;
+}
+
+/** 볼에 쏙: 수량 하나를 볼주머니로 옮긴다. 회복·친밀도는 아직 주지 않는다. 주머니가 차 있으면 덮어쓰지 않는다 */
+export function stash(data: AppData, id: FoodId, now: number): boolean {
+  if (!food(id)) return false;
+  const c = ensureCare(data, now);
+  const p = pantryOf(c);
+  if (p.pouch || !take(p, id)) return false;
+  p.pouch = id;
+  c.changedAt = now;
+  return true;
+}
+
+/** 꺼내 먹기: 더 빼지 않고, 이때 한 번만 회복한다. 먹은 먹이를 돌려준다 */
+export function eatPouch(data: AppData, now: number, day?: string): FoodId | undefined {
+  const p = pantryOf(ensureCare(data, now));
+  const id = p.pouch;
+  if (!id) return undefined;
+  delete p.pouch;
+  recover(data, id, now, day);
+  return id;
+}
+
+/** 저장고로 돌려놓기: 유한 간식만 수량을 하나 되돌린다 */
+export function returnPouch(data: AppData, now: number): FoodId | undefined {
+  const c = ensureCare(data, now);
+  const p = pantryOf(c);
+  const id = p.pouch;
+  if (!id) return undefined;
+  delete p.pouch;
+  give(p, id);
+  c.changedAt = now;
+  return id;
+}
+
+/**
+ * 오늘의 목표를 처음 채운 날 간식 하나(딸기 → 사과 번갈아). 같은 학습일에는 한 번만 준다.
+ * (임시 규칙: 간식을 얻는 길은 찌삐삐·쮠과 정하는 중이다.)
+ */
+export function grantGoalSnack(data: AppData, day: string, now: number): FoodId | undefined {
+  const c = ensureCare(data, now);
+  const p = pantryOf(c);
+  if (p.goalDay === day) return undefined;
+  const n = p.goalN || 0;
+  const id = GOAL_SNACKS[n % GOAL_SNACKS.length];
+  p.goalDay = day;
+  p.goalN = n + 1;
+  give(p, id);
+  return id;
+}
+
+/** 백업을 합칠 때: 더 늦게 바뀐 쪽의 저장고를 통째로 쓴다(수량을 더하지 않는다 — 같은 간식이 두 번 생기지 않게) */
+export function pickPantry(mine: Pantry | undefined, theirs: Pantry | undefined, theirsNewer: boolean): Pantry | undefined {
+  return theirsNewer ? theirs || mine : mine || theirs;
+}

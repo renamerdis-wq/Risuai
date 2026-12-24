@@ -1,0 +1,98 @@
+import { describe, expect, it } from 'vitest';
+import { ensureCare, mergeCare, metersOf } from '../src/core/care';
+import { cleanPantry, countOf, eatPouch, feedFood, FOODS, grantGoalSnack, pantryOf, planFeed, returnPouch, stash } from '../src/core/pantry';
+import type { AppData } from '../src/core/types';
+
+const T0 = Date.UTC(2026, 5, 10, 3);
+const fresh = (): AppData => ({ sentences: [], cards: [], reviews: [], settings: {} }) as unknown as AppData;
+const setFull = (d: AppData, v: number) => {
+  const c = ensureCare(d, T0);
+  c.m = { ...c.m!, at: T0, full: v };
+};
+const full = (d: AppData) => Math.round(metersOf(d.care!, T0).full);
+const bond = (d: AppData) => d.care!.bond?.pts || 0;
+
+describe('작은 저장고', () => {
+  it('먹이 9종: 무료 3종은 수량이 없고, 처음에는 딸기 한 개가 들어 있다', () => {
+    expect(FOODS.map((f) => f.id)).toHaveLength(9);
+    expect(FOODS.filter((f) => f.free).map((f) => f.id)).toEqual(['acorn', 'sunflower', 'peanut']);
+    const d = fresh();
+    const p = pantryOf(ensureCare(d, T0));
+    expect(countOf(p, 'acorn')).toBe(Infinity);
+    expect(countOf(p, 'strawberry')).toBe(1);
+    expect(countOf(p, 'walnut')).toBe(0);
+  });
+  it('먹이마다 회복량이 다르고, 유한 간식은 수량만큼만 준다', () => {
+    const d = fresh();
+    setFull(d, 10);
+    expect(feedFood(d, 'sunflower', T0, '2026-06-10')).toBe(true);
+    expect(full(d)).toBe(35);
+    expect(feedFood(d, 'strawberry', T0, '2026-06-10')).toBe(true);
+    expect(full(d)).toBe(70);
+    const before = JSON.stringify(d.care);
+    expect(feedFood(d, 'strawberry', T0, '2026-06-10')).toBe(false); // 다 먹었다
+    expect(feedFood(d, 'walnut', T0, '2026-06-10')).toBe(false);
+    expect(JSON.stringify(d.care)).toBe(before); // 수량이 없으면 아무것도 바뀌지 않는다
+    // 무료 먹이는 몇 번이든
+    for (let i = 0; i < 5; i++) expect(feedFood(d, 'acorn', T0, '2026-06-10')).toBe(true);
+    expect(full(d)).toBe(100);
+  });
+  it('배부르면 유한 간식은 먼저 묻고, 가득 찼으면 볼에 넣는 것만 권한다. 무료 먹이는 늘 바로 준다', () => {
+    const d = fresh();
+    setFull(d, 50);
+    expect(planFeed(d, 'strawberry', T0)).toBe('eat');
+    setFull(d, 80);
+    expect(planFeed(d, 'strawberry', T0)).toBe('ask');
+    expect(planFeed(d, 'acorn', T0)).toBe('eat');
+    setFull(d, 100);
+    expect(planFeed(d, 'strawberry', T0)).toBe('stash-only');
+  });
+  it('볼에 쏙: 넣을 때 한 번 빼고 회복은 주지 않는다. 꺼내 먹을 때 더 빼지 않고 한 번만 회복한다', () => {
+    const d = fresh();
+    setFull(d, 90);
+    const b0 = bond(d);
+    expect(stash(d, 'strawberry', T0)).toBe(true);
+    const p = pantryOf(d.care!);
+    expect([p.pouch, countOf(p, 'strawberry'), full(d), bond(d)]).toEqual(['strawberry', 0, 90, b0]);
+    // 차 있으면 덮어쓰지 않는다
+    expect(stash(d, 'acorn', T0)).toBe(false);
+    expect(p.pouch).toBe('strawberry');
+    setFull(d, 30);
+    expect(eatPouch(d, T0, '2026-06-10')).toBe('strawberry');
+    expect([p.pouch, countOf(p, 'strawberry'), full(d)]).toEqual([undefined, 0, 65]);
+    expect(bond(d)).toBeGreaterThan(b0);
+    expect(eatPouch(d, T0, '2026-06-10')).toBeUndefined(); // 두 번 먹을 수 없다
+    expect(full(d)).toBe(65);
+  });
+  it('돌려놓기: 유한 간식만 하나 되돌리고, 무료 먹이를 넣었다 돌려도 수량이 늘지 않는다', () => {
+    const d = fresh();
+    stash(d, 'strawberry', T0);
+    expect(returnPouch(d, T0)).toBe('strawberry');
+    expect(countOf(pantryOf(d.care!), 'strawberry')).toBe(1);
+    stash(d, 'peanut', T0);
+    expect(returnPouch(d, T0)).toBe('peanut');
+    expect(pantryOf(d.care!).stock).toEqual({ strawberry: 1 });
+    expect(returnPouch(d, T0)).toBeUndefined();
+  });
+  it('목표 간식은 학습일마다 한 번, 딸기와 사과를 번갈아 준다', () => {
+    const d = fresh();
+    expect(grantGoalSnack(d, '2026-06-10', T0)).toBe('strawberry');
+    expect(grantGoalSnack(d, '2026-06-10', T0)).toBeUndefined();
+    expect(grantGoalSnack(d, '2026-06-11', T0)).toBe('apple');
+    expect(grantGoalSnack(d, '2026-06-12', T0)).toBe('strawberry');
+    expect(pantryOf(d.care!).stock).toEqual({ strawberry: 3, apple: 1 });
+  });
+  it('불러온 값은 다듬는다: 모르는 먹이, 음수, 무료 먹이의 수량은 버린다', () => {
+    expect(cleanPantry({ stock: { strawberry: 2.9, walnut: -1, acorn: 50, dragonfruit: 3, apple: 1e9 }, pouch: 'pizza', goalN: 2 })).toEqual({ stock: { strawberry: 2, apple: 99 }, goalN: 2 });
+    expect(cleanPantry(null)).toBeUndefined();
+  });
+  it('백업을 합칠 때 수량을 더하지 않는다: 더 늦게 바뀐 쪽의 저장고를 쓴다', () => {
+    const d = fresh();
+    ensureCare(d, T0).changedAt = T0;
+    pantryOf(d.care!).stock = { strawberry: 2 };
+    mergeCare(d, { ...JSON.parse(JSON.stringify(d.care)), changedAt: T0 - 1000, pantry: { stock: { strawberry: 9 } } }, T0 + 10);
+    expect(pantryOf(d.care!).stock).toEqual({ strawberry: 2 });
+    mergeCare(d, { ...JSON.parse(JSON.stringify(d.care)), changedAt: T0 + 5, pantry: { stock: { strawberry: 1 }, pouch: 'apple' } }, T0 + 10);
+    expect(pantryOf(d.care!)).toEqual({ stock: { strawberry: 1 }, pouch: 'apple' });
+  });
+});

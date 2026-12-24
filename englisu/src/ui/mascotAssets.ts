@@ -45,3 +45,7 @@ export const POSES: Record<string, PoseDef> = {};
 export const BADGES: Record<string, string> = {};
 /** 자랑 카드 전용 정지 그림(assets/card) */
 export const CARD_ART: Record<string, string> = {};
+/** 먹기 동작 시트(몸통·먹이·앞발, 볼주머니, 호두). 빌드할 때 채운다 */
+export const SNACK_ART: Record<string, string> = {};
+/** 먹이·선물 아이콘. 빌드할 때 채운다 */
+export const PANTRY_ART: Record<string, string> = {};

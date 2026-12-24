@@ -27,6 +27,8 @@ export interface CareState {
   seenAt?: number;
   /** 친밀도(누적, 내려가지 않는다)와 그날의 횟수 */
   bond?: Bond;
+  /** 작은 저장고: 간식 수량과 볼주머니(core/pantry.ts) */
+  pantry?: import('./pantry').Pantry;
 }
 
 /**
@@ -390,7 +392,7 @@ export type CareAction = 'feed' | 'bathe' | 'pat' | 'play' | 'sleep' | 'wake' | 
  * 식사와 목욕은 자기 항목만 더 회복한다. 먹이·목욕·쓰다듬기는 직접 재운 잠도 깨운다.
  * 깨우기는 수동 잠만 풀고 다른 상태는 그대로 둔다. 도토리는 쓰지 않는다.
  */
-export function act(data: AppData, action: CareAction, now: number, day?: string): CareState {
+export function act(data: AppData, action: CareAction, now: number, day?: string, food?: { full: number; fun: number }): CareState {
   const c = ensureCare(data, now);
   c.changedAt = now;
   const cur = metersNow(c.m!, now);
@@ -413,8 +415,9 @@ export function act(data: AppData, action: CareAction, now: number, day?: string
   c.lastInteractionAt = now;
   const m = up(cur);
   if (action === 'feed') {
-    m.full = clamp100(m.full + 70);
-    m.fun = clamp100(m.fun + 5);
+    // 먹이마다 회복량이 다르다(기본 도토리 +70, 즐거움 +5).
+    m.full = clamp100(m.full + (food ? food.full : 70));
+    m.fun = clamp100(m.fun + (food ? food.fun : 5));
     m.energy = perk(m.energy, CARE_ENERGY.feed);
     c.lastFedAt = now;
     delete c.pendingGift; // 어느 경로로 먹이든 선물은 한 번만 처리하고 지운다
@@ -494,6 +497,7 @@ export function mergeCare(current: AppData, incoming: (Partial<CareState> & { as
     // 네 점수는 한 묶음으로 옮긴다(없으면 다음에 읽을 때 옛 단계에서 옮긴다).
     made.m = cleanMeters(incoming.m, now);
     if (incoming.bond && okNum(incoming.bond.pts)) made.bond = { pts: Math.max(0, incoming.bond.pts) };
+    if (incoming.pantry) made.pantry = incoming.pantry;
     current.care = made;
     return;
   }
@@ -506,6 +510,8 @@ export function mergeCare(current: AppData, incoming: (Partial<CareState> & { as
     // 점수·수면은 더 늦게 바뀐 쪽의 묶음을 통째로 가져온다(항목별로 섞지 않는다).
     const m = cleanMeters(incoming.m, now);
     if (m) c.m = m;
+    // 저장고도 같은 묶음으로 옮긴다(수량을 더하지 않아 같은 간식이 두 번 생기지 않는다).
+    if (incoming.pantry) c.pantry = incoming.pantry;
     c.changedAt = num(incoming.changedAt);
   }
   // 친밀도는 내려가지 않는다: 큰 쪽을 남긴다(더하지 않는다).

@@ -1,0 +1,89 @@
+/**
+ * 간식 먹기 동작: 같은 크기의 시트 여러 장(몸통 → 먹이 → 앞발)을 겹쳐 놓고 칸을 따로 넘긴다.
+ * 찌삐삐의 체험판(docs/pantry.html)의 순서를 그대로 따른다: 손을 한 번 올린 뒤 앞발은 4번 칸에 두고 몸통의 5·6번 표정만 번갈아 바꾼다.
+ * 언제 시작했는지(at)만 알면 지금 어느 칸인지 계산할 수 있어, 화면을 다시 그려도 동작이 처음으로 돌아가지 않는다.
+ */
+import { h } from './dom';
+import { SNACK_ART } from './mascotAssets';
+
+/** 한 박자: [시트 이름, 칸(0부터), 위로 올릴지] 를 아래부터 위로 겹친다 */
+export interface SnackStep {
+  ms: number;
+  layers: [string, number, boolean?][];
+}
+
+const REACH_MS = [160, 135, 145, 130, 170];
+const CHEW_MS = [160, 205, 145, 180];
+const AFTER_MS = 155;
+
+/** 겹쳐 그리는 먹기(딸기·사과·밤·당근·해바라기씨·땅콩·블루베리, 호두 알맹이는 kernel) */
+export function eatSteps(foodSheet: string): SnackStep[] {
+  const nut = foodSheet === 'kernel';
+  const beats = nut ? [5, 6, 5, 6, 5, 6, 5, 6, 5, 6, 5, 6] : [5, 6, 5, 6, 5, 6, 5, 6];
+  const steps: SnackStep[] = [];
+  for (let i = 0; i < 5; i++) steps.push({ ms: REACH_MS[i], layers: [['body', i], [foodSheet, i], ['paws', i]] });
+  beats.forEach((b, j) => {
+    const layers: SnackStep['layers'] = [['body', b]];
+    // 마지막 박자에는 먹이가 사라진다. 호두 알맹이는 끝으로 갈수록 작은 조각(6번 칸)을 조금 위에 둔다.
+    if (j < beats.length - 1) layers.push(nut && j >= 7 ? [foodSheet, 6, true] : [foodSheet, 4]);
+    layers.push(['paws', 4]);
+    steps.push({ ms: CHEW_MS[j % 4], layers });
+  });
+  for (let i = 5; i < 9; i++) steps.push({ ms: AFTER_MS, layers: [['body', i], ['paws', i]] });
+  return steps;
+}
+
+const one = (sheet: string, frames: number[], ms: number): SnackStep[] => frames.map((f) => ({ ms, layers: [[sheet, f]] }));
+
+/** 호두 낑낑: 준비(0·1) → 힘주기(2~6)를 세 번 → 스스로 쩍(7·8). 도와주면 crackSteps 로 바로 넘어간다 */
+export const strainSteps = (): SnackStep[] => [...one('walnut', [0, 1], 220), ...one('walnut', [2, 3, 4, 5, 6, 2, 3, 4, 5, 6, 2, 3, 4, 5, 6], 190)];
+/** 쩍! 쪼개진 모습을 0.9초쯤 보여 준 뒤 알맹이를 먹는다 */
+export const crackSteps = (): SnackStep[] => [...one('walnut', [7], 300), ...one('walnut', [8], 600), ...eatSteps('kernel')];
+/** 볼에 쏙: 한 번 재생하고 마지막 칸(볼 빵빵)에 머문다 */
+export const pouchSteps = (): SnackStep[] => one('pouch', [0, 1, 2, 3, 4, 5, 6, 7, 8], 200);
+/** 볼 빵빵인 채로 서 있는 한 칸 */
+export const POUCH_HELD: SnackStep = { ms: 0, layers: [['pouch', 8]] };
+
+export const stepsMs = (steps: SnackStep[]): number => steps.reduce((a, s) => a + s.ms, 0);
+
+/** 지난 시간으로 지금 박자를 고른다(끝났으면 마지막 박자) */
+export function stepAt(steps: SnackStep[], elapsed: number): SnackStep {
+  let t = 0;
+  for (const s of steps) {
+    t += s.ms;
+    if (elapsed < t) return s;
+  }
+  return steps[steps.length - 1];
+}
+
+function paint(box: HTMLElement, step: SnackStep): void {
+  const key = step.layers.map((l) => l.join(':')).join('|');
+  if (box.dataset.step === key) return;
+  box.dataset.step = key;
+  box.replaceChildren(
+    ...step.layers.map(([sheet, f, up]) => h('i', { 'data-sheet': sheet, 'data-f': String(f), style: `background-image:url(${SNACK_ART[sheet] || ''});background-position:${(f * 100) / 8}% 0${up ? ';top:-6%' : ''}` })),
+  );
+}
+
+/**
+ * 잉수 그림 위에 겹치는 동작 한 겹. 스스로 칸을 넘기다가 화면에서 떨어지면 멈춘다.
+ * 움직임 줄이기에서는 가운데 한 칸만 보여 준다.
+ */
+export function snackLayer(steps: SnackStep[], at: number): HTMLElement {
+  const box = h('div.snack', { 'aria-hidden': 'true' });
+  const total = stepsMs(steps);
+  const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced || !total) {
+    paint(box, steps[Math.min(steps.length - 1, Math.floor(steps.length / 2))]);
+    return box;
+  }
+  const tick = () => {
+    const el = Date.now() - at;
+    paint(box, stepAt(steps, el));
+    if (el < total) setTimeout(() => box.isConnected && tick(), 40);
+  };
+  tick();
+  // 붙기 전에 한 번 그려 두고, 붙은 뒤에 이어서 돈다.
+  setTimeout(() => box.isConnected && tick(), 0);
+  return box;
+}

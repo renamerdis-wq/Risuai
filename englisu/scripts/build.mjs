@@ -81,11 +81,20 @@ function writeMascotAssets() {
   const cardArt = {};
   const cardDir = join(root, 'assets/card');
   if (existsSync(cardDir)) for (const f of readdirSync(cardDir).sort()) if (f.endsWith('.webp')) cardArt[f.replace(/\.webp$/, '')] = `data:image/webp;base64,${readFileSync(join(cardDir, f)).toString('base64')}`;
+  // 작은 저장고: 먹기 동작 시트(assets/snacks, 416px 아홉 칸)와 먹이·선물 아이콘(assets/pantry).
+  const dirArt = (rel) => {
+    const out = {};
+    const dir = join(root, rel);
+    if (existsSync(dir)) for (const f of readdirSync(dir).sort()) if (f.endsWith('.webp')) out[f.replace(/\.webp$/, '')] = `data:image/webp;base64,${readFileSync(join(dir, f)).toString('base64')}`;
+    return out;
+  };
+  const snackArt = dirArt('assets/snacks');
+  const pantryArt = dirArt('assets/pantry');
   const src = readFileSync(join(root, 'src/ui/mascotAssets.ts'), 'utf8');
-  const types = src.replace(/export const SPRITES[^\n]*\n/, '').replace(/export const SHOP[^\n]*\n/, '').replace(/export const POSES[^\n]*\n/, '').replace(/export const BADGES[^\n]*\n/, '').replace(/export const CARD_ART[^\n]*\n/, '').replace("'../core/shop'", "'../core/shop'");
+  const types = src.replace(/export const SPRITES[^\n]*\n/, '').replace(/export const SHOP[^\n]*\n/, '').replace(/export const POSES[^\n]*\n/, '').replace(/export const BADGES[^\n]*\n/, '').replace(/export const CARD_ART[^\n]*\n/, '').replace(/export const SNACK_ART[^\n]*\n/, '').replace(/export const PANTRY_ART[^\n]*\n/, '').replace("'../core/shop'", "'../core/shop'");
   writeFileSync(
     join(root, 'src/ui/mascotAssets.generated.ts'),
-    `${types}\nexport const SPRITES: Record<string, SpriteDef> = ${JSON.stringify(out)};\nexport const SHOP: ShopCatalog | null = ${JSON.stringify(shop)};\nexport const POSES: Record<string, PoseDef> = ${JSON.stringify(poses)};\nexport const BADGES: Record<string, string> = ${JSON.stringify(badges)};\nexport const CARD_ART: Record<string, string> = ${JSON.stringify(cardArt)};\n`,
+    `${types}\nexport const SPRITES: Record<string, SpriteDef> = ${JSON.stringify(out)};\nexport const SHOP: ShopCatalog | null = ${JSON.stringify(shop)};\nexport const POSES: Record<string, PoseDef> = ${JSON.stringify(poses)};\nexport const BADGES: Record<string, string> = ${JSON.stringify(badges)};\nexport const CARD_ART: Record<string, string> = ${JSON.stringify(cardArt)};\n\nexport const SNACK_ART: Record<string, string> = ${JSON.stringify(snackArt)};\nexport const PANTRY_ART: Record<string, string> = ${JSON.stringify(pantryArt)};`,
   );
 }
 writeMascotAssets();

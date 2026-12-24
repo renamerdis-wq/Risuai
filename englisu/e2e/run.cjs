@@ -1264,6 +1264,8 @@ async function chooseDevice(page) {
   const toRoom = async (p) => { await dev(p, () => { const a = window.__dev.app; if (a.route.name !== 'care') a.go('care'); }); await p.waitForSelector('#care-panel, #care-bath'); await p.waitForTimeout(120); };
   const toHome = async (p) => { await dev(p, () => window.__dev.app.tab('today')); await p.waitForSelector('nav.tabs'); await p.waitForTimeout(120); };
   const patIt = (p) => p.locator('.study .mascot').click({ force: true });
+  /** 저장고를 열고 먹이를 고른다(기본은 도토리) */
+  const feedIt = async (p, id = 'acorn') => { await p.locator('#care-feed').click(); await p.locator('.food[data-food="' + id + '"]').click(); };
 
   await test('돌봄 2.0 · 오늘 화면: 평소에는 친밀도만, 돌봄이 필요할 때만 한 줄이 뜨고, 방을 누르면 잉수의 방으로 간다', async () => {
     const p = await careSetup('date=2026-06-10&chat=empty');
@@ -1337,7 +1339,9 @@ async function chooseDevice(page) {
     expect(s.art === 'grin' && r.fun.word === '30 → 55' && r.energy.score === 85 && s.acorns === 0 && (await pokes()) === before + 1, '잉수를 누르면 쓰다듬기: 즐거움 30 → 55, 업적 횟수에는 한 번 ' + JSON.stringify([s.art, r.fun, r.energy]));
     await p.waitForTimeout(1800);
     // 먹이: 더러우면 bite. 연타해도 한 번
-    await p.locator('#care-feed').dblclick();
+    // 저장고에서 도토리를 연타해도 한 번만
+    await p.locator('#care-feed').click();
+    await p.locator('.food[data-food="acorn"]').dblclick().catch(() => {});
     await p.waitForTimeout(250);
     s = await state();
     r = await rows(p);
@@ -1384,7 +1388,7 @@ async function chooseDevice(page) {
     // 저장 실패 → 되돌리고 다시 시도
     await careSet(p, { full: 30 });
     await dev(p, () => { window.__dev.quotaFull = true; });
-    await p.locator('#care-feed').click();
+    await feedIt(p);
     await p.waitForSelector('#care-fail');
     expect((await rows(p)).full.score === 30, '저장 실패: 점수는 그대로');
     await dev(p, () => { window.__dev.quotaFull = false; });
@@ -1460,6 +1464,7 @@ async function chooseDevice(page) {
     await p.locator('.sheet').getByRole('button', { name: '취소' }).click();
     await p.locator('#care-feed').click();
     await p.locator('.sheet').getByRole('button', { name: '깨우기' }).click();
+    await p.locator('.food[data-food="acorn"]').click();
     await p.waitForTimeout(300);
     expect((await dev(p, () => window.__dev.app.store.data.care.m.sleepAt)) === undefined, '깨우기를 고르면 일어나 먹음');
     // 다 자고 일어난 뒤에 오면: 기운은 찼고 배는 고프다
@@ -1518,7 +1523,7 @@ async function chooseDevice(page) {
     await p.waitForSelector('#care-feed');
     const fedBefore = await dev(p, () => window.__dev.app.store.data.care.lastFedAt);
     const bookBefore = await dev(p, () => Object.keys((window.__dev.app.store.data.book || { got: {} }).got).length);
-    await Promise.all([p.locator('#gift').click({ force: true }), p.locator('#care-feed').click()]);
+    await p.locator('#gift').click({ force: true });
     await p.waitForTimeout(400);
     const after = await dev(p, () => { const d = window.__dev.app.store.data; return { gift: d.care.pendingGift, fed: d.care.lastFedAt, total: d.acorns.total, book: Object.keys((d.book || { got: {} }).got).length, reviews: d.reviews.length, owned: d.shop.owned.join(), friend: d.shop.equipped.friend }; });
     expect(after.gift === undefined && after.fed > fedBefore && after.total === 0 && after.book === bookBefore && after.reviews === 0 && after.friend === 'friend.hedge', '한 번만 처리, 지급·업적·학습 실적 없음: ' + JSON.stringify(after));
@@ -1607,7 +1612,7 @@ async function chooseDevice(page) {
     await s3.waitForTimeout(400);
     expect((await careView(s3)).gift === 'rest', '새 공백의 선물도 재실행 뒤 남음');
     await s3.locator('.study .mascot').click({ force: true });
-    await s3.locator('#care-feed').click();
+    await feedIt(s3);
     await s3.waitForTimeout(400);
     const menuFed = await snap(s3);
     expect(!menuFed.gift && menuFed.acorns === 37 && menuFed.cards === 1 && menuFed.book === before.book, '메뉴로 먹여도 선물은 한 번 처리되고 나머지는 그대로 ' + JSON.stringify(menuFed));
@@ -2300,7 +2305,7 @@ async function chooseDevice(page) {
     expect(entered, '다른 화면에서 넘어올 때는 들어오는 애니메이션이 있음');
     await toRoom(p);
     await p.waitForTimeout(400);
-    await p.locator('#care-feed').click();
+    await feedIt(p);
     await p.waitForTimeout(120);
     const after = await dev(p, () => { const m = document.querySelector('main'); return { fade: m.classList.contains('fade') || !!m.querySelector('.fade'), anim: getComputedStyle(m).animationName, opacity: getComputedStyle(m).opacity, top: m.scrollTop, panel: !!document.querySelector('#care-panel') }; });
     expect(!after.fade && after.anim === 'none' && after.opacity === '1' && after.panel, '누른 직후에도 화면이 그대로 보임: ' + JSON.stringify({ first, after }));
@@ -2691,6 +2696,87 @@ async function chooseDevice(page) {
     const s = await dev(p, () => { const x = window.__dev.app.store.data.sentences[0]; return { ko: x.ko || null, btn: !!document.querySelector('#q-translate'), input: !!document.querySelector('input.blank') }; });
     expect(s.ko === null && s.btn && s.input, '번역으로 보이지 않는 답은 저장하지 않고 문제는 그대로: ' + JSON.stringify(s));
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('작은 저장고: 먹이를 골라 주고, 유한 간식은 수량만큼만, 배부르면 볼에 넣었다가 꺼내 먹으며, 호두는 도와주든 스스로 깨든 한 번만 반영된다', async () => {
+    const p = await careSetup('date=2026-06-10&chat=empty');
+    await careSet(p, { full: 30 });
+    await dev(p, () => { const a = window.__dev.app; a.store.data.care.pantry = { stock: { strawberry: 2, walnut: 1 } }; return a.store.commit('core'); });
+    await toRoom(p);
+    const pan = () => dev(p, () => { const c = window.__dev.app.store.data.care; return { stock: c.pantry.stock, pouch: c.pantry.pouch || null, full: Math.round(c.m.full), bond: (c.bond || {}).pts || 0 }; });
+    // 저장고: 무료 3종과 수량, 없는 간식은 얻는 방법
+    await p.locator('#care-feed').click();
+    await p.waitForSelector('#pantry');
+    const grid = await dev(p, () => Object.fromEntries([...document.querySelectorAll('.food')].map((b) => [b.dataset.food, b.dataset.count + '/' + b.querySelector('em').textContent])));
+    expect(grid.acorn === 'free/무료' && grid.peanut === 'free/무료' && grid.strawberry === '2/2개' && grid.blueberry === '0/선물로 받아요' && Object.keys(grid).length === 9, '먹이 9종과 수량: ' + JSON.stringify(grid));
+    expect((await dev(p, () => [...document.querySelectorAll('.food img')].every((i) => i.naturalWidth > 0))), '먹이 그림이 모두 뜸');
+    await shot(p, '82-pantry');
+    // 없는 간식을 누르면 아무것도 바뀌지 않는다
+    const b0 = await pan();
+    await p.locator('.food[data-food="blueberry"]').click();
+    expect(JSON.stringify(await pan()) === JSON.stringify(b0) && (await p.locator('#pantry').count()) === 1, '수량이 없으면 그대로');
+    // 딸기: 수량 하나, 포만감 +35, 몸통·먹이·앞발을 겹쳐 그린다
+    await p.locator('.food[data-food="strawberry"]').click();
+    await p.waitForSelector('.study .mascot.snacking .snack i');
+    const layers = await dev(p, () => [...document.querySelectorAll('.study .mascot .snack i')].map((i) => i.dataset.sheet).join());
+    let s1 = await pan();
+    expect(layers === 'body,strawberry,paws' && s1.stock.strawberry === 1 && s1.full === 65, '딸기 한 개를 쓰고 +35, 세 겹으로 그림: ' + layers + ' ' + JSON.stringify(s1));
+    await p.waitForTimeout(3200);
+    expect((await p.locator('.study .mascot.snacking').count()) === 0, '다 먹으면 평소 그림으로');
+    // 배부를 때(80 이상): 먼저 묻는다. 볼에 쏙은 수량만 옮기고 회복·친밀도는 주지 않는다
+    await careSet(p, { full: 90 });
+    await dev(p, () => { const a = window.__dev.app; a.store.data.care.pantry = { stock: { strawberry: 1, walnut: 1 } }; return a.store.commit('core').then(() => a.render()); });
+    const b1 = await pan();
+    await p.locator('#care-feed').click();
+    await p.locator('.food[data-food="strawberry"]').click();
+    await p.waitForSelector('#pouch-ask');
+    expect((await p.locator('#pa-eat').count()) === 1 && (await p.locator('#pa-stash').count()) === 1, '지금 먹기 / 볼에 쏙 / 취소');
+    await p.locator('#pa-cancel').click();
+    expect(JSON.stringify(await pan()) === JSON.stringify(b1), '취소하면 그대로');
+    await p.locator('#care-feed').click();
+    await p.locator('.food[data-food="strawberry"]').click();
+    await p.locator('#pa-stash').click();
+    await p.waitForTimeout(300);
+    let s2 = await pan();
+    expect(s2.pouch === 'strawberry' && s2.stock.strawberry === undefined && s2.full === 90 && s2.bond === b1.bond, '볼에 쏙: 수량만 옮김 ' + JSON.stringify(s2));
+    await p.waitForTimeout(2000);
+    expect((await dev(p, () => (document.querySelector('.study .mascot .snack i') || { dataset: {} }).dataset.sheet + ':' + (document.querySelector('.study .mascot .snack i') || { dataset: {} }).dataset.f)) === 'pouch:8' && (await p.locator('#care-pouch').innerText()).includes('딸기'), '볼 빵빵 그림과 보관 표시');
+    await shot(p, '83-pouch');
+    // 주머니가 차 있으면 또 넣을 수 없다. 돌려놓으면 유한 간식만 수량이 돌아온다
+    await p.locator('#care-pouch-back').click();
+    await p.waitForTimeout(200);
+    s2 = await pan();
+    expect(s2.pouch === null && s2.stock.strawberry === 1, '돌려놓기: 딸기 1개 복원 ' + JSON.stringify(s2));
+    // 다시 넣고, 새로 열어도 남아 있으며, 배고플 때 꺼내 먹으면 그때 한 번만 회복한다
+    await p.locator('#care-feed').click();
+    await p.locator('.food[data-food="strawberry"]').click();
+    await p.locator('#pa-stash').click();
+    await p.waitForTimeout(300);
+    await p.reload();
+    await p.waitForSelector('nav.tabs');
+    await careSet(p, { full: 30 });
+    await toRoom(p);
+    expect((await p.locator('#care-pouch').innerText()).includes('아 맞다, 내 딸기!'), '배고프면 떠올림(새로 열어도 남아 있음)');
+    await p.locator('#care-pouch-eat').click();
+    await p.waitForTimeout(300);
+    const s3 = await pan();
+    expect(s3.pouch === null && s3.full === 65 && s3.stock.strawberry === undefined && s3.bond > b1.bond, '꺼내 먹기: 더 빼지 않고 한 번만 회복 ' + JSON.stringify(s3));
+    await p.waitForTimeout(3200);
+    // 호두: 낑낑대는 동안 도와주기. 수량·회복은 한 번만
+    await careSet(p, { full: 20 });
+    await p.locator('#care-feed').click();
+    await p.locator('.food[data-food="walnut"]').click();
+    await p.waitForSelector('#walnut-help');
+    const w1 = await pan();
+    expect(w1.stock.walnut === undefined && w1.full === 60 && (await dev(p, () => document.querySelector('.study .mascot .snack i').dataset.sheet)) === 'walnut', '호두를 주면 바로 한 번 반영하고 낑낑: ' + JSON.stringify(w1));
+    await p.locator('#walnut-help').click();
+    await p.waitForTimeout(200);
+    await p.locator('#walnut-help').click({ timeout: 500 }).catch(() => {});
+    await p.waitForTimeout(1300);
+    const w2 = await pan();
+    expect(w2.full === 60 && w2.bond === w1.bond && (await p.locator('#walnut-help').count()) === 0 && (await dev(p, () => [...document.querySelectorAll('.study .mascot .snack i')].map((i) => i.dataset.sheet).includes('kernel'))), '도와주면 알맹이를 먹고, 더 반영되지 않음: ' + JSON.stringify(w2));
+    expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, '모델 요청·오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
 
