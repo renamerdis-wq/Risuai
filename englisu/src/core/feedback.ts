@@ -21,7 +21,12 @@ export interface SolveCtx {
 /** 직접 써서 맞혔을 때의 한마디 */
 export function praiseLine(c: SolveCtx): string {
   // 재도전은 횟수를 새로 세지만 '한 번에'를 앞세우지 않는다.
-  if (c.retry) return '다시 만난 표현, 이번엔 맞혔어요!';
+  if (c.retry) {
+    // 다시 만난 표현도 어떻게 맞혔는지에 따라 다르게 말한다.
+    if (c.help.length || c.afterChoice) return c.typed > 1 ? `다시 만난 표현, 힌트를 보고 ${c.typed}번 만에 떠올렸어요.` : '다시 만난 표현, 힌트를 보고 떠올렸어요.';
+    if (c.typed > 1) return `다시 만난 표현, ${c.typed}번 만에 맞혔어요!`;
+    return '다시 만난 표현, 이번엔 맞혔어요!';
+  }
   if (c.afterChoice) return '보고 나서 직접 써냈어요!';
   if (c.help.length) return c.typed > 1 ? `힌트를 잘 활용했어요! · ${c.typed}번째 시도` : '힌트를 잘 활용했어요!';
   if (c.typed <= 1) return '한 번에 맞혔어요!';

@@ -5,7 +5,7 @@ import { CONFIG } from '../../core/config';
 import { firstWeekReport } from '../../core/srs';
 import { exportBackup, inspectBackup, mergeBackup } from '../../core/store';
 import type { StorageChoice } from '../../core/types';
-import { statusOf, type CareStatus } from '../../core/care';
+import { metersOf, shown, statusOf, type CareStatus } from '../../core/care';
 import type { App } from '../app';
 import { btn, h } from '../dom';
 import { loadRecent } from '../flows';
@@ -20,8 +20,8 @@ function careLine(app: App): string {
   if (!c) return '돌봄: 아직 시작 전이에요. 홈을 열면 시작해요.';
   const now = app.store.clock().getTime();
   const st = statusOf(c, now);
-  const hrs = (t: number) => Math.max(0, Math.floor((now - t) / 3600000));
-  return `돌봄 상태 · 식사 ${hrs(c.lastFedAt)}시간 전(${st.hunger}) · 목욕 ${hrs(c.lastBathAt)}시간 전(${st.dirt}) · 교류 ${hrs(c.lastInteractionAt)}시간 전(${st.tired})${st.asleep ? ' · 재우는 중' : ''}`;
+  const m = metersOf(c, now);
+  return `돌봄 상태 · 포만감 ${shown(m.full)} · 청결함 ${shown(m.clean)} · 즐거움 ${shown(m.fun)} · 활력 ${shown(m.energy)}${st.asleep ? (st.alone ? ' · 혼자 자는 중' : ' · 재우는 중') : ''} · 친밀도 ${c.bond?.pts || 0}점`;
 }
 
 export async function settings(app: App): Promise<HTMLElement> {

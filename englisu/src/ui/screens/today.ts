@@ -8,7 +8,7 @@ import { DOMAIN_LABEL } from '../../core/types';
 import type { App } from '../app';
 import { btn, chip, h } from '../dom';
 import { hasStamp, stampGoalDay } from '../../core/acorns';
-import { act, ensureCare, GIFT_FRIEND, GIFT_LINE, giftEligible, greetOnce, lineOf, needsOf, nextChangeIn, poseOf, statusOf, wantsOf, type CareAction, type CareStatus } from '../../core/care';
+import { act, bondLevel, cells, ensureCare, gainBond, GIFT_FRIEND, GIFT_LINE, giftEligible, greetOnce, lineOf, METER_NAME, METERS, metersOf, meterWord, needsOf, nextChangeIn, poseOf, shown, statusOf, wantsOf, type CareAction, type CareStatus, type MeterId } from '../../core/care';
 import { evaluate, migrateBook, notePoke, noteShopVisit, spotlight, syncBook } from '../../core/book';
 import { dailyGoalGift, winterVisit, snowProgress } from '../../core/rewards';
 import { showUnlocks } from './book';
@@ -71,6 +71,9 @@ export function today(app: App): HTMLElement {
   const nowMs = () => app.store.clock().getTime();
   const hadCare = !!data.care;
   const care = ensureCare(data, nowMs());
+  // 친밀도: 그날 처음 서재에 들르면 조금, 하루 목표를 채운 날에도 조금 오른다(하루 한 번씩). 내려가는 일은 없다.
+  gainBond(care, 'visit', day);
+  if (goalMet) gainBond(care, 'goal', day);
   if (!hadCare) void app.save('core'); // 첫 활성화: 세 시각을 지금으로
   // 설정의 "모습 미리 보기": 저장된 돌봄 시각은 그대로 두고 이 화면에서만 잠깐 다른 상태로 그린다. 돌봄을 하거나 시간이 지나면 끝난다.
   const pv = app.scratch.carePreview as { status: CareStatus; label: string; until: number; timer?: unknown } | undefined;
@@ -78,7 +81,7 @@ export function today(app: App): HTMLElement {
   if (pv && !previewing) delete app.scratch.carePreview;
   const cs = previewing ? pv!.status : statusOf(care, nowMs());
   const pose = poseOf(cs);
-  const cst: { open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; offerAt?: number; bath?: { n: number }; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; greeted?: boolean; wakeAt?: number; poseMood?: Mood; poseAt?: number; offerUntil?: number; rollUntil?: number; giftShown?: boolean } = (app.scratch.care ??= {});
+  const cst: { peek?: MeterId; delta?: { id: MeterId; from: number; to: number }[]; deltaAt?: number; open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; offerAt?: number; bath?: { n: number }; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; greeted?: boolean; wakeAt?: number; poseMood?: Mood; poseAt?: number; offerUntil?: number; rollUntil?: number; giftShown?: boolean } = (app.scratch.care ??= {});
   const rerender = () => void app.render();
   const onHome = () => app.stack[app.stack.length - 1]?.name === 'today';
   const later = (ms: number) => setTimeout(() => onHome() && rerender(), ms);
@@ -183,7 +186,20 @@ export function today(app: App): HTMLElement {
     cst.busy = true;
     delete app.scratch.carePreview; // 미리 보기 중에 돌보면 동작만 보여 주고 미리 보기는 끝낸다
     const before = JSON.stringify(data.care);
-    act(data, action, nowMs());
+    const was = metersOf(ensureCare(data, nowMs()), nowMs());
+    act(data, action, nowMs(), day);
+    // 무엇이 얼마나 달라졌는지 그 줄에 남긴다(말풍선이 사라져도 보인다).
+    const now2 = metersOf(data.care!, nowMs());
+    const changed = METERS.filter((id) => shown(was[id]) !== shown(now2[id])).map((id) => ({ id, from: shown(was[id]), to: shown(now2[id]) }));
+    // 잇달아 한 행동은 한데 모아 보여 준다(같은 줄은 처음 값에서 지금 값으로). 조금 지나면 새로 시작한다.
+    const keep = cst.delta && cst.deltaAt && Date.now() - cst.deltaAt < 6000 ? cst.delta : [];
+    for (const d of changed) {
+      const old = keep.find((x) => x.id === d.id);
+      if (old) old.to = d.to;
+      else keep.push(d);
+    }
+    cst.delta = keep;
+    cst.deltaAt = Date.now();
     const ok = await app.save('core');
     cst.busy = false;
     if (!ok) {
@@ -202,6 +218,7 @@ export function today(app: App): HTMLElement {
     rerender();
   };
   // 먹기: 더러우면 bite, 깨끗하면 eat. 쓰다듬기: 더러우면 grin, 깨끗하면 pat. 끝나면 필요한 상태를 다시 판정한다.
+  const band2 = (v: number) => shown(v) <= 40;
   const feed = () => doCare('feed', cs.dirt ? 'bite' : 'eat', cs.hunger ? '냠냠… 살 것 같아!' : '한 입만 맛볼게. 냠!');
   // 비밀 업적의 횟수: 잉수를 직접 누른 것과 쓰다듬기를 함께 센다(기존 카운터와 스무 번 기준 그대로). 스무 번째면 true.
   const countPoke = (): boolean => {
@@ -227,6 +244,14 @@ export function today(app: App): HTMLElement {
     if (cst.bath.n >= 3) return void doCare('bathe', 'towel', '뽀송뽀송해졌어!', 1900);
     rerender();
   };
+  const meters = metersOf(care, nowMs());
+  const bond = bondLevel(care.bond?.pts || 0);
+  const careBtn: Record<MeterId, HTMLElement> = {
+    full: btn('먹이 주기', feed, cs.hunger ? 'pri sm' : 'sm', { id: 'care-feed' }),
+    clean: btn('씻겨주기', () => ((cst.bath = { n: 0 }), delete cst.say, delete app.scratch.carePreview, rerender()), cs.dirt ? 'pri sm' : 'sm', { id: 'care-bathe' }),
+    fun: btn('쓰다듬기', pat, band2(meters.fun) && !cs.asleep ? 'pri sm' : 'sm', { id: 'care-pat' }),
+    energy: cs.asleep ? btn('깨우기', wake, 'sm', { id: 'care-wake' }) : btn('재우기', tuck, cs.tired ? 'pri sm' : 'sm', { id: 'care-sleep' }),
+  };
   const carePanel = cst.bath
     ? h(
         'div.card.care-panel',
@@ -244,15 +269,30 @@ export function today(app: App): HTMLElement {
       ? h(
           'div.card.care-panel',
           { id: 'care-panel' },
-          h('div.row', h('div.grow', h('div.ko.lead', '잉수 돌보기'), h('div.muted', { id: 'care-needs' }, needs.length ? needs.join(' · ') : '지금은 기분이 좋아요.')), h('button.iconbtn', { type: 'button', 'aria-label': '돌봄 메뉴 닫기', onclick: () => ((cst.open = false), rerender()) }, '✕')),
           h(
-            'div.care-grid',
-            btn('먹이 주기', feed, cs.hunger ? 'pri' : '', { id: 'care-feed' }),
-            btn('씻겨주기', () => ((cst.bath = { n: 0 }), delete cst.say, delete app.scratch.carePreview, rerender()), cs.dirt ? 'pri' : '', { id: 'care-bathe' }),
-            btn('쓰다듬기', pat, cs.tired && !cs.asleep ? 'pri' : '', { id: 'care-pat' }),
-            cs.asleep ? btn('깨우기', wake, '', { id: 'care-wake' }) : btn('재우기', tuck, '', { id: 'care-sleep' }),
+            'div.row',
+            h('div.grow', h('div.ko.lead', '잉수 돌보기'), h('div.muted', { id: 'care-needs' }, cs.asleep ? (cs.alone ? '혼자 자고 있어요.' : '자고 있어요.') : needs.length ? needs.join(' · ') : '지금은 기분이 좋아요.')),
+            h('span.care-bond', { id: 'care-bond', title: bond.toNext ? `다음 단계까지 ${bond.toNext}점` : '가장 가까운 사이예요', 'aria-label': `친밀도 ${bond.level}단계 ${bond.name}, 하트 ${bond.hearts}칸` }, `${'♥'.repeat(bond.hearts)}${'♡'.repeat(5 - bond.hearts)} Lv.${bond.level} ${bond.name}`),
+            h('button.iconbtn', { type: 'button', 'aria-label': '돌봄 메뉴 닫기', onclick: () => ((cst.open = false), rerender()) }, '✕'),
           ),
-          h('div.tiny', { style: 'margin-top:8px' }, '모두 무료예요. 돌보지 않아도 잃는 것은 없고, 학습은 언제든 할 수 있어요.'),
+          // 네 상태와 그 상태를 채우는 행동을 한 줄씩 짝지어 놓는다. 색 말고 글자와 숫자로도 읽힌다.
+          h(
+            'div.care-rows',
+            METERS.map((id) => {
+              const v = shown(meters[id]);
+              const d = cst.delta?.find((x) => x.id === id);
+              return h(
+                'div.care-row',
+                // 숫자는 그 줄(이름이나 막대)을 눌렀을 때만 한 번 보여 준다.
+                { 'data-meter': id, 'data-score': String(v), onclick: (e: Event) => { if ((e.target as HTMLElement).closest('.btn')) return; cst.peek = cst.peek === id ? undefined : id; rerender(); } },
+                h('div.care-name', METER_NAME[id]),
+                h('div.care-bar', { role: 'img', 'aria-label': `${METER_NAME[id]} ${v}점` }, cells(meters[id]).map((f) => h('i', h('b', { style: `width:${Math.round(f * 100)}%` })))),
+                h('div.care-word', d ? h('b.care-delta', `${d.from} → ${d.to}`) : [meterWord(id, meters[id]), cst.peek === id ? h('span.tiny', ` ${v}/100`) : null]),
+                careBtn[id],
+              );
+            }),
+          ),
+          h('div.tiny', { style: 'margin-top:8px' }, '기본 돌봄은 언제나 무료예요. 돌보지 않아도 잃는 것은 없고, 학습은 언제든 할 수 있어요.'),
         )
       : null;
   const careFail = cst.failed
@@ -413,7 +453,8 @@ export function today(app: App): HTMLElement {
       app.store.unsaved ? h('div.banner.bad', '아직 저장되지 않았어요. 선택은 그대로 두었어요. 설정에서 백업하고 정리해 주세요.') : null,
       app.store.choice === 'temp' && data.sentences.some((s) => !s.sample) ? h('div.banner.warn', '지금은 임시 보관 중이에요. 화면을 새로 열면 사라져요. 설정 → 저장 위치에서 정해 주세요.') : null,
       previewing ? h('div.banner', { id: 'care-preview' }, h('div.row', h('span.grow', `모습 미리 보기: ${pv!.label}. 실제 돌봄 기록은 그대로예요.`), btn('끝내기', () => (delete app.scratch.carePreview, rerender()), 'sm'))) : null,
-      pokeable(studyBanner(mood, data.shop.equipped, { label: `잉수의 서재 · ${saidFull || said}`, glow: data.shop.glow, decorOff: data.shop.decorOff, dirt: cs.dirt, bath: cst.bath?.n, say: cst.bath ? undefined : cst.say?.text,
+      // 서재 그림 아래쪽에 네 상태를 한 줄로 겹쳐 둔다(아래 화면을 밀어내지 않는다). 누르면 돌봄 패널이 열린다.
+      h('div.study-wrap', pokeable(studyBanner(mood, data.shop.equipped, { label: `잉수의 서재 · ${saidFull || said}`, glow: data.shop.glow, decorOff: data.shop.decorOff, dirt: cs.dirt, bath: cst.bath?.n, say: cst.bath ? undefined : cst.say?.text,
         sayFrom: cst.say?.text === GIFT_LINE ? 'friend' : undefined,
         // 찌삐삐의 도토리: 고슴도치가 장착돼 있을 때만 그림을 보여준다(친구를 빼면 그림만 숨기고 선물은 남는다).
         friendPose: hedge && cst.offerUntil && cst.offerUntil > Date.now() && !cst.bath ? 'offer' : undefined,
@@ -423,6 +464,15 @@ export function today(app: App): HTMLElement {
         since: cst.bath ? undefined : cst.anim ? cst.anim.at : cst.poseAt,
         onGift: feed,
       })),
+      !cst.open && !cst.bath
+        ? h(
+            'button.care-summary',
+            { type: 'button', id: 'care-summary', 'aria-label': '잉수 상태 보기: ' + METERS.map((id) => `${METER_NAME[id]} ${meterWord(id, meters[id])}`).join(', '), onclick: () => ((cst.open = true), rerender()) },
+            // 눌리는 영역은 44px, 보이는 알약은 그 안에 작게
+            h('span.care-pill', cs.asleep ? h('span', cs.alone ? '혼자 자고 있어요' : '자고 있어요') : METERS.map((id) => h('span' + (shown(meters[id]) <= 40 ? '.low' : ''), meterWord(id, meters[id])))),
+          )
+        : null,
+      ),
       careFail,
       carePanel,
       inviteCard,

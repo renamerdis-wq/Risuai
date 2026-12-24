@@ -20,6 +20,10 @@ describe('정답 문구', () => {
   it('보기 다음 직접 입력 · 묶음 끝 재도전은 따로 말한다(재도전은 한 번에 맞혀도 한 번에를 앞세우지 않는다)', () => {
     expect(praiseLine(c({ afterChoice: true }))).toBe('보고 나서 직접 써냈어요!');
     expect(praiseLine(c({ retry: true }))).toBe('다시 만난 표현, 이번엔 맞혔어요!');
+    // 재도전도 힌트·시도 횟수에 따라 다르게 말한다
+    expect(praiseLine(c({ retry: true, help: ['hint'], typed: 3 }))).toBe('다시 만난 표현, 힌트를 보고 3번 만에 떠올렸어요.');
+    expect(praiseLine(c({ retry: true, help: ['hint'] }))).toBe('다시 만난 표현, 힌트를 보고 떠올렸어요.');
+    expect(praiseLine(c({ retry: true, typed: 2 }))).toBe('다시 만난 표현, 2번 만에 맞혔어요!');
     expect([CHOICE_LINE, REVEAL_LINE, ALTERNATE_LINE]).toEqual(['보기에서 찾았어요! 이번엔 직접 써 볼까요?', '오늘은 이 표현을 익혀 둬요.', '이 표현도 자연스러워요! 이 장면에서 쓴 표현도 볼까요?']);
   });
 });

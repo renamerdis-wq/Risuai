@@ -508,9 +508,9 @@ export function quiz(app: App): HTMLElement {
             rerender();
           })
         : null,
-      // 한 번 더 연습: 이번 묶음 끝에 같은 카드를 한 번만 더 넣는다. 이미 예약됐으면 알려만 준다. 재도전 중에는 없다.
+      // 끝에 한 번 더 풀기: 이번 묶음 끝에 같은 카드를 한 번만 더 넣는다. 이미 예약됐으면 알려만 준다. 재도전 중에는 없다.
       canAgain()
-        ? btn(st.again ? '한 번 더 볼 예정' : '한 번 더 연습', () => ((st.again = true), rerender()), '', { id: 'q-again', disabled: st.again ? true : undefined })
+        ? btn(st.again ? '끝에 다시 나와요 ✓' : '끝에 한 번 더 풀기', () => ((st.again = true), rerender()), '', { id: 'q-again', disabled: st.again ? true : undefined, title: '이번 묶음의 마지막에 이 카드를 한 번 더 풀어요' })
         : null,
       btn(session.queue.length > 1 || st.first !== 'correct' || st.help.size || st.again ? '다음 문제' : '마무리', () => complete(), 'pri'),
     );
