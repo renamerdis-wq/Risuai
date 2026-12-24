@@ -768,7 +768,8 @@
   {
    "id": "friend.bunny",
    "category": "friend",
-   "name": "토끼",
+   "name": "모찌",
+   "species": "토끼",
    "price": 60,
    "enabled": true,
    "asset": "friends/bunny.webp",
@@ -778,7 +779,8 @@
   {
    "id": "friend.hedge",
    "category": "friend",
-   "name": "고슴도치",
+   "name": "밤송이",
+   "species": "고슴도치",
    "price": 0,
    "enabled": true,
    "asset": "friends/hedge.webp",
@@ -788,7 +790,8 @@
   {
    "id": "friend.lamb",
    "category": "friend",
-   "name": "양",
+   "name": "몽실이",
+   "species": "양",
    "price": 60,
    "enabled": true,
    "asset": "friends/lamb.webp",
@@ -798,7 +801,8 @@
   {
    "id": "friend.cat",
    "category": "friend",
-   "name": "고양이",
+   "name": "까망이",
+   "species": "고양이",
    "price": 80,
    "enabled": true,
    "asset": "friends/cat.webp",
@@ -808,7 +812,8 @@
   {
    "id": "friend.retriever",
    "category": "friend",
-   "name": "리트리버",
+   "name": "누렁이",
+   "species": "리트리버",
    "price": 80,
    "enabled": true,
    "asset": "friends/retriever.webp",
@@ -818,7 +823,8 @@
   {
    "id": "friend.maltipoo",
    "category": "friend",
-   "name": "말티푸",
+   "name": "솜솜이",
+   "species": "말티푸",
    "price": 80,
    "enabled": true,
    "asset": "friends/maltipoo.webp",

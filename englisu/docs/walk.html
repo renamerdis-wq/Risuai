@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>꼬마 친구의 산책 · 잉글리수</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff8ef;color:#422c28;font:15px system-ui}
+main{max-width:456px;margin:auto;padding:18px}header,section,label{display:flex;align-items:center;justify-content:space-between;gap:7px}
+header{font-size:13px;color:#825c4c}b{color:#7651cb}h1{font-size:23px;margin:14px 0}
+article{position:relative;background:center/cover url(../assets/study/moon.webp);aspect-ratio:3/2;border-radius:24px}
+aside{position:absolute;width:45%;left:27.5%;bottom:15%;aspect-ratio:1}
+#pet{width:100%;filter:drop-shadow(0 3px 2px #441c1a50)}
+#food{position:absolute;width:17%;transform:translate(-50%,24%);clip-path:ellipse(50% 55% at 50% 36%)}
+p{position:absolute;top:5%;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap;background:#fffaf2;padding:7px 14px;border-radius:19px;font-weight:bold;font-size:14px}
+button,input{font:inherit;color:inherit;background:white;border:1px solid #efded2;border-radius:14px;padding:9px;min-width:0}
+button{cursor:pointer;font-weight:650}
+#take{margin:12px 0 4px;width:100%;background:#7954de;color:white;border:0;padding:14px;box-shadow:0 3px #5839b0}
+h2{font-size:15px;margin:18px 0 9px}#pals{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+section button{flex:1;padding:7px 1px;font-size:13px}#pals img{width:44px;vertical-align:middle}
+#snacks img{display:block;width:36px;margin:0 auto 3px}
+button[aria-pressed=true]{background:#f2ebff;box-shadow:inset 0 0 0 2px #936bea;border-color:transparent;color:#6341bd}
+label{font-size:13px;margin-top:12px}input{width:60%}footer{text-align:center;margin-top:18px;font-size:12px;color:#86695b}
+@media(max-width:365px){#pals img{width:32px}}
+</style>
+<main>
+<header>잉글리수　/　산책 체험판<b id="stamp">산책 도장 ● ● ●</b></header>
+<h1 id="title"></h1>
+<article><aside><img id="pet" alt=""><img id="food" alt=""></aside><p id="say" aria-live="polite"></p></article>
+<button id="take"></button>
+<h2>함께 산책할 친구</h2><section id="pals"></section>
+<label><span id="species"></span><input id="alias" maxlength="12"></label>
+<h2>바구니 속 간식</h2><section id="snacks"></section>
+<footer>미리보기예요. 실제 저장고와 친구 이름은 바뀌지 않아요.</footer>
+</main>
+<script>
+const friends=[
+ ['../assets/walk/bunny.webp','모찌','토끼',219,352],
+ ['../assets/walk/hedge.webp','밤송이','고슴도치',190,350],
+ ['../assets/walk/lamb.webp','몽실이','양',220,322],
+ ['../assets/walk/cat.webp','까망이','고양이',208,349],
+ ['../assets/walk/retriever.webp','누렁이','리트리버',213,352],
+ ['../assets/walk/maltipoo.webp','솜솜이','말티푸',216,347]
+];
+const foods=[['../assets/pantry/walnut.webp','호두'],['../assets/pantry/blueberry.webp','블루베리'],['../assets/pantry/carrot.webp','당근'],['../assets/pantry/chestnut.webp','밤']];
+const el=id=>document.getElementById(id), names=[];
+let pet=1, snack=1, taken=false;
+function choices(id,list,select){
+ list.forEach(([url,label],i)=>{
+  const b=document.createElement('button'),img=new Image();
+  img.src=url;img.alt='';b.append(img,label);b.onclick=()=>{select(i);render()};el(id).append(b)
+ })
+}
+choices('pals',friends,i=>{pet=i;el('alias').value=names[i]||''});
+choices('snacks',foods,i=>snack=i);
+el('alias').oninput=e=>{names[pet]=e.target.value;render()};
+el('take').onclick=()=>{if(taken)snack=(snack+1)%4;taken=!taken;render()};
+function render(){
+ const [url,n,s,x,y]=friends[pet], [icon,label]=foods[snack];
+ el('pet').src=url;el('food').src=icon;el('food').hidden=taken;
+ Object.assign(el('food').style,{left:x/512*100+'%',bottom:(1-y/512)*100+'%'});
+ el('alias').placeholder=n;el('species').textContent=s+' 별명';
+ el('title').textContent=taken?label+' 1개를 담았어요!':(names[pet]?.trim()||n)+', 기다렸어?';
+ el('say').textContent=taken?'다음엔 뭘 주워 올까?':'공부 끝났어? 이거 봐!';
+ el('take').textContent=taken?'다음 산책 체험하기':label+' 1개 저장고에 담기';
+ el('stamp').textContent=taken?'간식 받기 완료':'산책 도장 ● ● ●';
+ for(const [id,index] of [['pals',pet],['snacks',snack]])
+  Array.from(el(id).children).forEach((b,i)=>{b.setAttribute('aria-pressed',i===index);b.disabled=taken&&id==='snacks'})
+}
+render()
+</script></html>

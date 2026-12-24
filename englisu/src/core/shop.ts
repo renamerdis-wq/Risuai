@@ -19,6 +19,7 @@ export interface ShopItem {
   id: string;
   category: ItemKind;
   name: string;
+  species?: string;
   /** 도토리 가격. 0 이면 처음부터 가지고 있는 아이템 */
   price: number;
   /** false 면 상점에 내놓지 않는다(기능 플래그). 자료는 남겨 둔다. */

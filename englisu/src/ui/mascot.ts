@@ -247,7 +247,7 @@ export function studyBanner(mood: Mood, look?: Partial<Look>, opt: { label?: str
       opt.gift && hasFriend
         ? h(
             'button.gift' + (opt.gift === 'roll' ? '.roll' : ''),
-            { type: 'button', id: 'gift', 'aria-label': `도토리를 잉수에게 건네기 · 선물한 친구 ${friend?.name || '고슴도치'}`, style: `left:${seatLeft + L.mascot.width * 0.3}%;bottom:${seatBottom - 1}%;--from:${friendLeft - (seatLeft + L.mascot.width * 0.3)};--delay:${Math.max(0, Math.round(opt.giftDelay || 0))}ms`, onclick: (e: Event) => (e.stopPropagation(), opt.onGift?.()) },
+            { type: 'button', id: 'gift', 'aria-label': `도토리를 잉수에게 건네기 · 선물한 친구 ${friend?.name || '밤송이'}`, style: `left:${seatLeft + L.mascot.width * 0.3}%;bottom:${seatBottom - 1}%;--from:${friendLeft - (seatLeft + L.mascot.width * 0.3)};--delay:${Math.max(0, Math.round(opt.giftDelay || 0))}ms`, onclick: (e: Event) => (e.stopPropagation(), opt.onGift?.()) },
             acornIcon(),
           )
         : null,
