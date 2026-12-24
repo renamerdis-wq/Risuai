@@ -21,8 +21,8 @@ it('Words1500의 모든 표기는 한 항목에만 연결되고 뜻 확인이 �
   }
 });
 
-it.each(['B2','C1'])('신규 난도 %s', level => {
-  expect(entries.slice(1000).filter(e => e.level === level)).toHaveLength(250);
+it.each([['B1',14],['B2',247],['C1',239]] as const)('신규 난도 %s', (level, count) => {
+  expect(entries.slice(1000).filter(e => e.level === level)).toHaveLength(count);
 });
 
 it.each([['ease','살며시'],['teased','살살'],['flush','씻어'],['flick','동작'],['splitting','나누다'],['withstood','견디다']])('문맥 보완 %s', (form, meaning) => {

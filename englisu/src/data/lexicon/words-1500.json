@@ -21911,10 +21911,10 @@
   },
   {
     "id": "w.damage",
-    "revision": 1,
+    "revision": 2,
     "lemma": "damage",
     "pos": "verb",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "damage",
       "damages",
@@ -22299,10 +22299,10 @@
   },
   {
     "id": "w.experience",
-    "revision": 1,
+    "revision": 2,
     "lemma": "experience",
     "pos": "verb",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "experience",
       "experiences",
@@ -22616,10 +22616,10 @@
   },
   {
     "id": "w.lead",
-    "revision": 1,
+    "revision": 2,
     "lemma": "lead",
     "pos": "verb",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "lead",
       "leads",
@@ -22862,10 +22862,10 @@
   },
   {
     "id": "w.owe",
-    "revision": 1,
+    "revision": 2,
     "lemma": "owe",
     "pos": "verb",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "owe",
       "owes",
@@ -23119,7 +23119,7 @@
     "revision": 2,
     "lemma": "record",
     "pos": "verb",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "record",
       "records",
@@ -23274,10 +23274,10 @@
   },
   {
     "id": "w.repair",
-    "revision": 1,
+    "revision": 2,
     "lemma": "repair",
     "pos": "verb",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "repair",
       "repairs",
@@ -23370,10 +23370,10 @@
   },
   {
     "id": "w.rescue",
-    "revision": 1,
+    "revision": 2,
     "lemma": "rescue",
     "pos": "verb",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "rescue",
       "rescues",
@@ -23693,10 +23693,10 @@
   },
   {
     "id": "w.stick",
-    "revision": 1,
+    "revision": 2,
     "lemma": "stick",
     "pos": "verb",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "stick",
       "sticks",
@@ -24079,10 +24079,10 @@
   },
   {
     "id": "w.alarm",
-    "revision": 1,
+    "revision": 2,
     "lemma": "alarm",
     "pos": "noun",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "alarm",
       "alarms"
@@ -24358,10 +24358,10 @@
   },
   {
     "id": "w.case",
-    "revision": 1,
+    "revision": 2,
     "lemma": "case",
     "pos": "noun",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "case",
       "cases"
@@ -24657,10 +24657,10 @@
   },
   {
     "id": "w.debt",
-    "revision": 1,
+    "revision": 2,
     "lemma": "debt",
     "pos": "noun",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "debt",
       "debts"
@@ -24996,10 +24996,10 @@
   },
   {
     "id": "w.gap",
-    "revision": 1,
+    "revision": 2,
     "lemma": "gap",
     "pos": "noun",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "gap",
       "gaps"
@@ -25036,10 +25036,10 @@
   },
   {
     "id": "w.ground",
-    "revision": 1,
+    "revision": 2,
     "lemma": "ground",
     "pos": "noun",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "ground",
       "grounds"
@@ -25056,10 +25056,10 @@
   },
   {
     "id": "w.habit",
-    "revision": 1,
+    "revision": 2,
     "lemma": "habit",
     "pos": "noun",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "habit",
       "habits"
@@ -26530,10 +26530,10 @@
   },
   {
     "id": "w.assemble",
-    "revision": 1,
+    "revision": 2,
     "lemma": "assemble",
     "pos": "verb",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "assemble",
       "assembles",
@@ -27029,10 +27029,10 @@
   },
   {
     "id": "w.descend",
-    "revision": 1,
+    "revision": 2,
     "lemma": "descend",
     "pos": "verb",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "descend",
       "descends",
@@ -27251,7 +27251,7 @@
     "revision": 2,
     "lemma": "drain",
     "pos": "verb",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "drain",
       "drains",
@@ -27883,10 +27883,10 @@
   },
   {
     "id": "w.inspect",
-    "revision": 1,
+    "revision": 2,
     "lemma": "inspect",
     "pos": "verb",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "inspect",
       "inspects",
@@ -28177,10 +28177,10 @@
   },
   {
     "id": "w.offend",
-    "revision": 1,
+    "revision": 2,
     "lemma": "offend",
     "pos": "verb",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "offend",
       "offends",
@@ -28494,7 +28494,7 @@
     "revision": 2,
     "lemma": "propose",
     "pos": "verb",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "propose",
       "proposes",
@@ -28947,10 +28947,10 @@
   },
   {
     "id": "w.slam",
-    "revision": 1,
+    "revision": 2,
     "lemma": "slam",
     "pos": "verb",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "slam",
       "slams",
@@ -29570,10 +29570,10 @@
   },
   {
     "id": "w.boundary",
-    "revision": 1,
+    "revision": 2,
     "lemma": "boundary",
     "pos": "noun",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "boundary",
       "boundaries"
@@ -30145,10 +30145,10 @@
   },
   {
     "id": "w.footprint",
-    "revision": 1,
+    "revision": 2,
     "lemma": "footprint",
     "pos": "noun",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "footprint",
       "footprints"
@@ -31263,10 +31263,10 @@
   },
   {
     "id": "w.dreadful",
-    "revision": 1,
+    "revision": 2,
     "lemma": "dreadful",
     "pos": "adj",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "dreadful"
     ],
@@ -31966,10 +31966,10 @@
   },
   {
     "id": "w.thoughtfully",
-    "revision": 1,
+    "revision": 2,
     "lemma": "thoughtfully",
     "pos": "adv",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "thoughtfully"
     ],
