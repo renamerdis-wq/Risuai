@@ -3,21 +3,31 @@ import { DEFAULT_LOOK, itemOf, type Look, type ShopCatalog, type ShopItem } from
 import { SHOP, SPRITES } from './mascotAssets';
 import { play } from './spritePlayer';
 
-export type Mood = 'idle' | 'hungry' | 'reading' | 'thinking' | 'correct' | 'wrong' | 'reward' | 'complete' | 'sleep';
+export type Mood =
+  | 'idle' | 'hungry' | 'reading' | 'thinking' | 'correct' | 'wrong' | 'reward' | 'complete' | 'sleep'
+  // 돌봄(v0.6)의 몸동작. 같은 이름의 스프라이트가 assets/mascot 에 들어오면 그 그림을 쓰고, 없으면 아래의 기존 모션이 대신한다.
+  | 'hungry2' | 'drowsy' | 'flop' | 'curled' | 'welcome' | 'pat' | 'eat' | 'bath' | 'towel';
 
 /** 스프라이트가 없는 상태는 가까운 상태로 대신한다. */
 const FALLBACK: Record<Mood, Mood[]> = {
   idle: [], hungry: ['idle'], reading: ['thinking', 'idle'], thinking: ['reading', 'idle'], correct: ['reward', 'idle'],
   wrong: ['thinking', 'idle'], reward: ['correct', 'idle'], complete: ['reward', 'correct', 'idle'], sleep: ['idle'],
+  hungry2: ['hungry', 'idle'], drowsy: ['thinking', 'idle'], flop: ['sleep', 'idle'], curled: ['sleep', 'idle'], welcome: ['reward', 'idle'],
+  pat: ['complete', 'correct', 'idle'], eat: ['reward', 'idle'], bath: ['idle'], towel: ['complete', 'idle'],
 };
-const PROP: Record<Mood, string> = { idle: '', hungry: '🧺', reading: '📖', thinking: '💭', correct: '✨', wrong: '❔', reward: '🌰', complete: '🌰', sleep: '💤' };
+
+/** 이 상태에 실제로 쓰이는 스프라이트 이름(없으면 undefined) */
+export const spriteKey = (mood: Mood): string | undefined => [mood, ...FALLBACK[mood]].find((k) => SPRITES[k]);
+/** 얼굴이 정면이 아니라서 볼 얼룩을 붙이지 않는 그림(바닥 먼지만 보여준다). 새 그림에 볼 기준점이 오면 뺀다 */
+const NO_CHEEK = new Set(['sleep', 'wrong', 'flop', 'curled']);
+const PROP: Partial<Record<Mood, string>> = { idle: '', hungry: '🧺', reading: '📖', thinking: '💭', correct: '✨', wrong: '❔', reward: '🌰', complete: '🌰', sleep: '💤', flop: '💤', curled: '💤' };
 
 const CROWN_SVG =
   '<svg viewBox="0 0 100 70"><defs><linearGradient id="egold"><stop stop-color="#c86a10"/><stop offset=".3" stop-color="#ffe890"/><stop offset=".55" stop-color="#ffb526"/><stop offset=".8" stop-color="#fff2a5"/><stop offset="1" stop-color="#ce7013"/></linearGradient></defs><g stroke="#c4701f" stroke-width="2" fill="url(#egold)"><path d="M17 56L9 17Q33 49 50 9Q65 46 91 17L83 56Q50 65 17 56"/><circle cx="9" cy="17" r="6"/><circle cx="50" cy="9" r="7"/><circle cx="91" cy="17" r="6"/><rect x="14" y="52" width="72" height="11" rx="5"/></g><path d="M50 28l9 11-9 11-9-11Z" fill="#ab67e9" stroke="#fff5c8" stroke-width="3"/></svg>';
 
 /** 잉수. size 는 px. 0 이면 크기를 정하지 않는다(부모의 CSS 가 정함). */
-export function mascot(mood: Mood, size = 72, opt: { crown?: boolean; crownWidth?: number } = {}): HTMLElement {
-  const key = [mood, ...FALLBACK[mood]].find((k) => SPRITES[k]);
+export function mascot(mood: Mood, size = 72, opt: { crown?: boolean; crownWidth?: number; dirt?: number } = {}): HTMLElement {
+  const key = spriteKey(mood);
   const box = h('div.mascot.' + mood, { style: size ? `width:${size}px;height:${size}px` : undefined, role: 'img', 'aria-label': '잉수' });
   if (key) {
     const s = SPRITES[key];
@@ -30,8 +40,15 @@ export function mascot(mood: Mood, size = 72, opt: { crown?: boolean; crownWidth
       crown = h('i.crown', { html: CROWN_SVG, style: `width:${opt.crownWidth || 26}%;left:${x}%;top:${y}%;transform:translate(-50%,-90%) rotate(${r}deg)` });
       sprite.appendChild(crown);
     }
+    // 볼의 얼룩: 머리 기준점을 따라 움직인다. 볼 좌표가 따로 없어 머리 위 기준점에서 내려 찍는다(임시).
+    let smudge: HTMLElement | null = null;
+    if (opt.dirt && s.anchors && !NO_CHEEK.has(key)) {
+      const [x, y, r = 0] = s.anchors[0];
+      smudge = h('i.cheeks.d' + opt.dirt, { 'aria-hidden': 'true', style: `left:${x}%;top:${y}%;transform:translate(-50%,-90%) rotate(${r}deg)` }, h('b.l'), h('b.r'), opt.dirt >= 2 ? h('b.ear') : null);
+      sprite.appendChild(smudge);
+    }
     box.appendChild(sprite);
-    play(sprite, s, crown);
+    play(sprite, s, crown && smudge ? [crown, smudge] : crown || smudge);
   } else {
     box.appendChild(h('span.face', { style: `font-size:${Math.round((size || 110) * 0.64)}px` }, '🐿️'));
     if (PROP[mood]) box.appendChild(h('span.prop', { style: `font-size:${Math.round((size || 110) * 0.3)}px` }, PROP[mood]));
@@ -141,7 +158,7 @@ export const activeLook = (look?: Partial<Look>): Look => ({ ...DEFAULT_LOOK, ..
  * 잉수와 친구는 각자 자기 속도로 움직인다.
  * 배경이 없으면(그림을 빼고 빌드한 경우) 잉수만 가운데에 보여준다.
  */
-export function studyBanner(mood: Mood, look?: Partial<Look>, opt: { label?: string; action?: HTMLElement | null; glow?: boolean; decorOff?: string[] } = {}): HTMLElement {
+export function studyBanner(mood: Mood, look?: Partial<Look>, opt: { label?: string; action?: HTMLElement | null; glow?: boolean; decorOff?: string[]; dirt?: number; bath?: number; say?: string } = {}): HTMLElement {
   const catalog: ShopCatalog | null = SHOP;
   const pick = activeLook(look);
   const theme = catalog ? itemOf(catalog, pick.theme) || itemOf(catalog, catalog.defaults.theme) : undefined;
@@ -151,10 +168,13 @@ export function studyBanner(mood: Mood, look?: Partial<Look>, opt: { label?: str
   const friend = itemOf(catalog, pick.friend);
   const effect = itemOf(catalog, pick.effect)?.effect;
   const hasFriend = !!friend?.uri;
-  const who = mascot(mood, 0, { crown: effect === 'crown', crownWidth: L.crown?.width });
+  const who = mascot(mood, 0, { crown: effect === 'crown', crownWidth: L.crown?.width, dirt: opt.dirt });
   // 서재마다 책상 높이가 다르다: 기존 서재를 기준으로 잉수·친구·그림자를 같은 만큼 올리거나 내린다.
   const lift = (((L.base?.petOffsetY ?? ROOM.offsetY) - R.offsetY) / H) * 100;
-  const bottom = (L.mascot.bottomByMood?.[mood] ?? L.mascot.bottom) + lift;
+  const bottom = (L.mascot.bottomByMood?.[spriteKey(mood) || mood] ?? L.mascot.bottom) + lift;
+  const bathing = opt.bath !== undefined;
+  // 욕조와 먼지는 방석 자리(잉수의 가운데 아래)에 둔다. 조명·소품·친구의 자리는 건드리지 않는다.
+  const seatBottom = L.mascot.bottom + lift;
   const propR = itemOf(catalog, pick.propR);
   let propL = itemOf(catalog, pick.propL);
   // 서재에 딸린 무료 장식(크리스마스 방의 배경 트리): 그 자리가 비어 있고 치우지 않았을 때만 보여준다.
@@ -167,7 +187,10 @@ export function studyBanner(mood: Mood, look?: Partial<Look>, opt: { label?: str
     }
   }
   const crowded = hasFriend && !!propR?.uri ? L.crowded : undefined;
-  who.setAttribute('style', `left:${crowded ? crowded.mascotLeft : hasFriend ? L.mascot.leftWithFriend ?? L.mascot.left : L.mascot.left}%;width:${L.mascot.width}%;bottom:${bottom}%`);
+  const mascotLeft = crowded ? crowded.mascotLeft : hasFriend ? L.mascot.leftWithFriend ?? L.mascot.left : L.mascot.left;
+  // 방석 자리(잉수의 가운데): 친구가 있어 잉수가 옆으로 옮겨 앉아도 욕조와 먼지가 따라간다.
+  const seatLeft = mascotLeft + L.mascot.width * 0.5;
+  who.setAttribute('style', `left:${mascotLeft}%;width:${L.mascot.width}%;bottom:${bottom}%`);
   who.removeAttribute('role');
   const lamp = lampOf(catalog, pick);
   const lampW = L.lamp?.width ?? 106;
@@ -187,10 +210,19 @@ export function studyBanner(mood: Mood, look?: Partial<Look>, opt: { label?: str
       lamp ? boxLayer('lamp', lamp, R.lampX + (lamp.shift || 0), R.floor, lampW, lamp.height || 150, { 'data-lamp': lamp.id }) : null,
       propL?.uri ? boxLayer('prop.l' + (decor ? '.decor' : ''), propL, R.left[0], R.floor, R.left[1], propH, { 'data-prop': propL.id }) : null,
       propR?.uri ? boxLayer('prop.r', propR, R.right[0], R.floor, R.right[1], propH, { 'data-prop': propR.id }) : null,
+      // 욕조 뒷면 → 잉수 → 욕조 앞면 순서로 겹친다(목욕 중에만).
+      bathing ? h('i.tub.back', { style: `left:${seatLeft}%;bottom:${seatBottom}%` }) : null,
       L.shadow ? h('i.floor', { style: `left:${L.shadow.left}%;width:${L.shadow.width}%;bottom:${L.shadow.bottom + lift}%;height:${L.shadow.height}%` }) : null,
       who,
       hasFriend ? strip(friend!, 'friend', `left:${crowded ? crowded.friendLeft : L.friend.left}%;width:${L.friend.width}%;bottom:${L.friend.bottom + lift}%`) : null,
-      effectLayer(effect),
+      bathing ? h('i.tub.front', { style: `left:${seatLeft}%;bottom:${seatBottom}%` }, Array.from({ length: Math.min(3, opt.bath || 0) * 3 }, (_, i) => h('em.suds', { style: `left:${8 + ((i * 29) % 80)}%;bottom:${62 + ((i * 17) % 60)}%;width:${14 + (i % 3) * 5}%` }))) : null,
+      // 쓸기를 받는 자리: 욕조와 잉수를 덮는 넉넉한 투명 영역(44px 이상). 이 위에서 시작한 쓸기만 인식한다.
+      bathing ? h('i.tub-hit', { id: 'tub', 'aria-hidden': 'true', style: `left:${seatLeft}%;bottom:${seatBottom}%` }) : null,
+      // 방석 둘레의 먼지: 얼룩이 짙거나, 볼에 얼룩을 붙일 수 없는 자세일 때
+      opt.dirt && !bathing && (opt.dirt >= 2 || NO_CHEEK.has(spriteKey(mood) || '')) ? h('i.dust', { 'aria-hidden': 'true', style: `left:${seatLeft}%;bottom:${seatBottom}%` }, h('b'), h('b'), h('b')) : null,
+      // 이펙트는 목욕하는 동안 잠시 쉰다.
+      bathing ? null : effectLayer(effect),
+      opt.say ? h('div.care-say', { role: 'status', style: `left:${seatLeft}%` }, opt.say) : null,
     ),
     opt.action || null,
   );

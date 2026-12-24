@@ -6,6 +6,7 @@
  * - 설정은 이 기기에만 둔다(백업으로 옮기지 않는다). 전체 삭제는 이 설정도 지운다.
  */
 import { hasStamp } from '../core/acorns';
+import { lineOf, poseOf, statusOf } from '../core/care';
 import { notePoke, syncBook } from '../core/book';
 import { addDays } from '../core/dates';
 import { activeSeasons } from '../core/season';
@@ -210,6 +211,7 @@ export class FloatManager {
       winter: activeSeasons(today).some((s) => s.id === 'winter'),
       sidetracked: data.book?.got.H02 === today || data.book?.got.H08 === today,
       playful: this.playful,
+      care: data.care ? ((cs) => ({ pose: poseOf(cs), line: lineOf(cs, data.settings.nickname) }))(statusOf(data.care, store.clock().getTime())) : undefined,
     };
   }
 }

@@ -3,6 +3,7 @@ import { CONFIG } from '../../core/config';
 import { firstWeekReport } from '../../core/srs';
 import { exportBackup, inspectBackup, mergeBackup } from '../../core/store';
 import type { StorageChoice } from '../../core/types';
+import { statusOf } from '../../core/care';
 import type { App } from '../app';
 import { btn, h } from '../dom';
 import { loadRecent } from '../flows';
@@ -10,6 +11,16 @@ import { loadRecent } from '../flows';
 declare const __VERSION__: string;
 
 const WHERE: Record<StorageChoice, string> = { temp: '임시 (화면을 새로 열면 사라져요)', device: '이 기기에만', save: '리수 세이브와 함께' };
+
+/** 돌봄 상태 한 줄(계산한 값만. 시간을 바꾸는 기능은 배포판에 없다) */
+function careLine(app: App): string {
+  const c = app.store.data.care;
+  if (!c) return '돌봄: 아직 시작 전이에요. 홈을 열면 시작해요.';
+  const now = app.store.clock().getTime();
+  const st = statusOf(c, now);
+  const hrs = (t: number) => Math.max(0, Math.floor((now - t) / 3600000));
+  return `돌봄 상태 · 식사 ${hrs(c.lastFedAt)}시간 전(${st.hunger}) · 목욕 ${hrs(c.lastBathAt)}시간 전(${st.dirt}) · 교류 ${hrs(c.lastInteractionAt)}시간 전(${st.tired})${st.asleep ? ' · 재우는 중' : ''}`;
+}
 
 export async function settings(app: App): Promise<HTMLElement> {
   const data = app.store.data;
@@ -30,6 +41,7 @@ export async function settings(app: App): Promise<HTMLElement> {
     btn('+', () => set(() => (s.dailyNew = Math.min(10, s.dailyNew + 1))), 'sm'),
   );
 
+  const nick = h('input.field', { id: 'nickname', value: s.nickname || '', maxlength: 12, placeholder: '예: 쮠' }) as HTMLInputElement;
   const names = h('input.field', { value: s.maskNames.join(', '), placeholder: '예: Alex, Mina' }) as HTMLInputElement;
   const tags = h('input.field', { value: s.transTags.join(', '), placeholder: 'GigaTrans' }) as HTMLInputElement;
   const split = (v: string) => [...new Set(v.split(',').map((x) => x.trim()).filter(Boolean))];
@@ -199,6 +211,16 @@ export async function settings(app: App): Promise<HTMLElement> {
       ),
 
       h('div.list', { style: 'margin-top:10px' }, h('button.item', { type: 'button', id: 'open-usage', onclick: () => app.go('usage') }, h('div.grow', h('div.t', 'AI 사용량'), h('div.s', '요청 기록 · 단가와 예산 · 오류 진단')), '›')),
+
+      h('div.sec', '잉수'),
+      h(
+        'div.card',
+        { id: 'care-card' },
+        h('label.lab', { style: 'margin-top:0' }, '잉수가 부를 이름 (선택)'),
+        nick,
+        h('div.row', { style: 'margin-top:8px' }, btn('저장', () => set(() => (s.nickname = nick.value.trim().slice(0, 12) || undefined)), 'sm'), h('span.tiny.grow', '비워 두면 호칭 없이 말해요.')),
+        h('div.tiny', { id: 'care-debug', style: 'margin-top:8px' }, careLine(app)),
+      ),
 
       h('div.sec', '채팅에 잉수 띄우기'),
       floatCard(app),

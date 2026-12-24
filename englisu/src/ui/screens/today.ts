@@ -8,13 +8,14 @@ import { DOMAIN_LABEL } from '../../core/types';
 import type { App } from '../app';
 import { btn, chip, h } from '../dom';
 import { hasStamp, stampGoalDay } from '../../core/acorns';
+import { act, ensureCare, greetOnce, lineOf, needsOf, nextChangeIn, poseOf, statusOf, wantsOf, type CareAction } from '../../core/care';
 import { evaluate, migrateBook, notePoke, noteShopVisit, spotlight, syncBook } from '../../core/book';
 import { dailyGoalGift, winterVisit, snowProgress } from '../../core/rewards';
 import { showUnlocks } from './book';
 import { activeSeasons, dayLabel } from '../../core/season';
 import { itemOf, owns } from '../../core/shop';
 import { acornIcon, mascot, studyBanner, type Mood } from '../mascot';
-import { SHOP } from '../mascotAssets';
+import { SHOP, SPRITES } from '../mascotAssets';
 import { syncShop } from './shop';
 
 export function today(app: App): HTMLElement {
@@ -66,14 +67,115 @@ export function today(app: App): HTMLElement {
   const doneToday = data.reviews.filter((r) => r.date === day && r.first !== 'skipped');
   // 황금 도장이 7개 이어지면 일곱째 도장에 작은 왕관(장식일 뿐 보상과 무관)
   const runAt = (d: string) => { let n = 0; for (let x = d; hasStamp(data, x); x = addDays(x, -1)) n++; return n; };
-  // 잉수 상태: 방금 도토리를 받았으면 기뻐하고, 오늘 받은 적이 있으면 빈 바구니를 내밀지 않는다.
+  /* ----- 돌봄(v0.6): 지난 시간으로 잉수의 모습을 정한다. 학습 버튼은 돌봄과 무관하게 늘 동작한다 ----- */
+  const nowMs = () => app.store.clock().getTime();
+  const hadCare = !!data.care;
+  const care = ensureCare(data, nowMs());
+  if (!hadCare) void app.save('core'); // 첫 활성화: 세 시각을 지금으로
+  const cs = statusOf(care, nowMs());
+  const pose = poseOf(cs);
+  const cst: { open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number }; bath?: { n: number }; busy?: boolean; failed?: CareAction; want?: number } = (app.scratch.care ??= {});
+  const rerender = () => void app.render();
+  const onHome = () => app.stack[app.stack.length - 1]?.name === 'today';
+  const later = (ms: number) => setTimeout(() => onHome() && rerender(), ms);
+  const say = (text: string, ms = 4200) => {
+    if (!text) return;
+    cst.say = { text, until: Date.now() + ms };
+    later(ms + 60);
+  };
+  // 48시간 넘게 비웠다가 처음 들어온 홈: 한 번만 인사한다(인사만으로는 기운이 돌아오지 않는다).
+  if (greetOnce(care, nowMs())) {
+    void app.save('core');
+    cst.say = { text: lineOf(cs, data.settings.nickname), until: Date.now() + 5200 };
+    // 귀 쫑긋 인사(새 그림 'welcome' 이 오면 그 그림이 한 번 재생된다). 동작 줄이기에서는 대사만 보여준다.
+    if (SPRITES.welcome && !matchMedia('(prefers-reduced-motion: reduce)').matches) cst.anim = { mood: 'welcome', until: Date.now() + 1600 };
+    later(5300);
+  }
+  if (cst.say && cst.say.until < Date.now()) delete cst.say;
+  if (cst.anim && cst.anim.until < Date.now()) delete cst.anim;
+  // 화면을 보고 있는 동안 다음 임계점이 오면 한 번 다시 그린다(백그라운드에서 돌지 않는다).
+  const nextIn = nextChangeIn(care, nowMs());
+  if (nextIn !== undefined && nextIn < 6 * 3600000) {
+    clearTimeout(app.scratch.careTimer);
+    app.scratch.careTimer = later(nextIn + 500);
+  }
+  // 몸동작 하나를 고른다: 돌봄 동작 → 직접 재운 잠 → 72시간 잠 → 48시간 엎드림 → 배고픔 → 졸림 → 평소
+  const POSE_MOOD: Record<string, Mood> = { asleep: 'sleep', curled: 'curled', flop: 'flop', hungry2: 'hungry2', hungry: 'hungry', drowsy: 'drowsy' };
   let mood: Mood = 'idle';
-  if (app.scratch.justRewarded || app.store.retroBonus) mood = 'reward';
-  else if (goalMet && !c.due && !c.fresh) mood = 'sleep';
+  if (cst.bath) mood = 'bath';
+  else if (cst.anim) mood = cst.anim.mood;
+  else if (POSE_MOOD[pose]) mood = POSE_MOOD[pose];
+  else if (app.scratch.justRewarded || app.store.retroBonus) mood = 'reward';
   else if (goalMet) mood = 'complete';
-  else if (!studiedToday && data.acorns.lastOn !== day) mood = 'hungry';
-  const said =
-    mood === 'reward' ? '도토리를 받았어요!' : mood === 'sleep' ? '오늘 몫은 다 했어요. 내일 만나요.' : mood === 'complete' ? '오늘 목표를 채웠어요!' : mood === 'hungry' ? '빈 바구니를 채워 볼까요?' : st ? '오늘도 도토리 한 알!' : '천천히 시작해 볼까요?';
+  const needs = needsOf(cs);
+  // 서재 그림의 설명에는 필요한 것을 모두 적고, 좁은 말풍선 칸에는 한 가지만 짧게 적는다(카드가 길어지지 않게).
+  const saidFull = needs.join(' · ');
+  const said = needs.length ? (needs.length === 1 ? needs[0] : `${needs[0]} 외 ${needs.length - 1}`) : mood === 'reward' ? '도토리를 받았어요!' : mood === 'complete' ? '오늘 목표를 채웠어요!' : st ? '오늘도 도토리 한 알!' : '천천히 시작해 볼까요?';
+  /** 돌봄 행동을 확정한다. 도토리는 쓰지 않는다. 저장에 실패하면 원래 상태로 되돌리고 다시 시도할 수 있게 한다. */
+  const doCare = async (action: CareAction, anim?: Mood, line?: string, animMs = 1700) => {
+    if (cst.busy) return; // 연속 탭은 무시한다
+    cst.busy = true;
+    const before = JSON.stringify(data.care);
+    act(data, action, nowMs());
+    const ok = await app.save('core');
+    cst.busy = false;
+    if (!ok) {
+      data.care = JSON.parse(before);
+      cst.failed = action;
+      return rerender();
+    }
+    delete cst.failed;
+    delete cst.bath;
+    // 확정한 뒤에는 연출 도중 화면을 닫아도 회복은 남는다.
+    if (anim) {
+      cst.anim = { mood: anim, until: Date.now() + animMs };
+      later(animMs + 60);
+    }
+    if (line) say(line, 3200);
+    rerender();
+  };
+  const feed = () => doCare('feed', 'eat', cs.hunger ? '냠냠… 살 것 같아!' : '한 입만 맛볼게. 냠!');
+  const pat = () => doCare('pat', 'pat', cs.tired >= 2 ? '헤헤… 기다렸어.' : '헤헤, 좋아.');
+  const tuck = () => doCare('sleep', undefined, '잘 자… 쿨쿨');
+  const wake = () => doCare('wake', undefined, '으음… 잘 잤다!');
+  const scrub = () => {
+    if (!cst.bath || cst.busy) return;
+    cst.bath.n++;
+    // 세 번째 쓸기에서 목욕을 마친다. 그 전에 닫으면 취소되고 거품은 남지 않는다.
+    if (cst.bath.n >= 3) return void doCare('bathe', 'towel', '뽀송뽀송해졌어!', 1900);
+    rerender();
+  };
+  const carePanel = cst.bath
+    ? h(
+        'div.card.care-panel',
+        { id: 'care-bath' },
+        h('div.ko.lead', `거품을 쓱쓱 문질러 주세요 (${cst.bath.n}/3)`),
+        h('div.muted', '욕조를 쓸거나 아래 버튼을 눌러요.'),
+        h(
+          'div.care-grid',
+          btn('쓱쓱', scrub, '', { id: 'bath-scrub' }),
+          btn('한 번에 씻기', () => doCare('bathe', 'towel', '뽀송뽀송해졌어!', 1900), 'pri', { id: 'bath-all' }),
+        ),
+        btn('그만하기', () => (delete cst.bath, rerender()), 'block ghost', { id: 'bath-cancel', style: 'margin-top:8px' }),
+      )
+    : cst.open
+      ? h(
+          'div.card.care-panel',
+          { id: 'care-panel' },
+          h('div.row', h('div.grow', h('div.ko.lead', '잉수 돌보기'), h('div.muted', { id: 'care-needs' }, needs.length ? needs.join(' · ') : '지금은 기분이 좋아요.')), h('button.iconbtn', { type: 'button', 'aria-label': '돌봄 메뉴 닫기', onclick: () => ((cst.open = false), rerender()) }, '✕')),
+          h(
+            'div.care-grid',
+            btn('먹이 주기', feed, cs.hunger ? 'pri' : '', { id: 'care-feed' }),
+            btn('씻겨주기', () => ((cst.bath = { n: 0 }), delete cst.say, rerender()), cs.dirt ? 'pri' : '', { id: 'care-bathe' }),
+            btn('쓰다듬기', pat, cs.tired && !cs.asleep ? 'pri' : '', { id: 'care-pat' }),
+            cs.asleep ? btn('깨우기', wake, '', { id: 'care-wake' }) : btn('재우기', tuck, '', { id: 'care-sleep' }),
+          ),
+          h('div.tiny', { style: 'margin-top:8px' }, '모두 무료예요. 돌보지 않아도 잃는 것은 없고, 학습은 언제든 할 수 있어요.'),
+        )
+      : null;
+  const careFail = cst.failed
+    ? h('div.banner.bad', { id: 'care-fail' }, '저장하지 못했어요. 잉수는 아까 그대로예요.', h('div', { style: 'margin-top:6px' }, btn('다시 시도', () => (cst.failed === 'feed' ? feed() : cst.failed === 'pat' ? pat() : cst.failed === 'sleep' ? tuck() : cst.failed === 'wake' ? wake() : doCare('bathe', 'towel', '뽀송뽀송해졌어!')), 'sm')))
+    : null;
   if (app.store.retroBonus) {
     const n = app.store.retroBonus;
     app.store.retroBonus = 0;
@@ -149,12 +251,44 @@ export function today(app: App): HTMLElement {
     let taps = 0;
     who.style.pointerEvents = 'auto';
     who.addEventListener('click', () => {
-      if (++taps !== 20 || data.book?.got.H06) return;
+      // 잉수를 누르면 돌봄 메뉴가 펼쳐지고, 지금 필요한 것을 한 가지씩 말한다(누를 때만 말한다).
+      const tapsNow = (app.scratch.pokes = (app.scratch.pokes || 0) + 1);
+      taps = tapsNow;
+      if (!cst.bath) {
+        const wants = wantsOf(statusOf(care, nowMs()));
+        cst.open = true;
+        if (wants.length) say(cs.asleep ? '쿨쿨…' : wants[(cst.want = (cst.want ?? -1) + 1) % wants.length]);
+        if (taps !== 20 || data.book?.got.H06) return rerender();
+      }
+      if (taps !== 20 || data.book?.got.H06) return;
       notePoke(data);
       const got = syncBook(data, SHOP, day);
       void app.save('core');
       showUnlocks(app, got);
     });
+    // 욕조 위에서 시작한 쓸기만 인식한다(나머지 화면의 스크롤은 그대로).
+    const tub = banner.querySelector('#tub') as HTMLElement | null;
+    if (tub) {
+      // 쓸기 한 번마다 화면을 다시 그리므로, 누른 자리는 요소가 아니라 화면 상태에 둔다.
+      // 한 번 누른 채로는 한 번만 센다(문지르는 동작 세 번으로 마친다).
+      const sw = (app.scratch.swipe ??= { from: null as number | null, counted: false });
+      tub.addEventListener('pointerdown', (e) => {
+        // 글자 선택이나 끌어다 놓기가 시작되면 브라우저가 쓸기를 끊어 버린다(특히 마우스에서).
+        e.preventDefault();
+        getSelection()?.removeAllRanges();
+        sw.from = e.clientX;
+        sw.counted = false;
+      });
+      tub.addEventListener('pointermove', (e) => {
+        if (sw.from === null || sw.counted || Math.abs(e.clientX - sw.from) < 34) return;
+        sw.counted = true;
+        scrub();
+      });
+      tub.addEventListener('dragstart', (e) => e.preventDefault());
+      const end = () => (sw.from = null);
+      tub.addEventListener('pointerup', end);
+      tub.addEventListener('pointercancel', end);
+    }
     return banner;
   };
   if (resume) primary = btn(`이어 풀기 · ${resume.queue.length}장 남음`, () => app.go('quiz'), 'pri big');
@@ -197,7 +331,9 @@ export function today(app: App): HTMLElement {
       'main.fade',
       app.store.unsaved ? h('div.banner.bad', '아직 저장되지 않았어요. 선택은 그대로 두었어요. 설정에서 백업하고 정리해 주세요.') : null,
       app.store.choice === 'temp' && data.sentences.some((s) => !s.sample) ? h('div.banner.warn', '지금은 임시 보관 중이에요. 화면을 새로 열면 사라져요. 설정 → 저장 위치에서 정해 주세요.') : null,
-      pokeable(studyBanner(mood, data.shop.equipped, { label: `잉수의 서재 · ${said}`, glow: data.shop.glow, decorOff: data.shop.decorOff })),
+      pokeable(studyBanner(mood, data.shop.equipped, { label: `잉수의 서재 · ${saidFull || said}`, glow: data.shop.glow, decorOff: data.shop.decorOff, dirt: cs.dirt, bath: cst.bath?.n, say: cst.bath ? undefined : cst.say?.text })),
+      careFail,
+      carePanel,
       inviteCard,
       // 겨울 서재를 쓰는 동안: '포근한 눈' 기념장까지 남은 장수
       snow && !snow.got && data.shop.equipped.theme === 'theme.xmas' ? h('div.tiny.center', { id: 'snow-progress', style: 'margin:-4px 0 8px' }, `❄ 화이트 크리스마스 · 겨울 서재에서 ${snow.done}/${snow.goal}장`) : null,

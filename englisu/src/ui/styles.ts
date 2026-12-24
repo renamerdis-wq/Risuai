@@ -290,6 +290,28 @@ p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
 .shop-item.lock>.thumb{opacity:.72}
 .cost.how{font-size:11px;white-space:nowrap;letter-spacing:-.02em}
 @media (max-width:350px){.seg.shop-tabs button{padding:0 10px;font-size:12.5px}}
+/* 돌봄(v0.6): 얼룩·먼지·욕조·말풍선. 움직이는 것은 거품뿐이고 블렌드 모드와 점멸은 없다 */
+.mascot .sprite .cheeks{position:absolute;width:46%;height:0;pointer-events:none}
+.mascot .sprite .cheeks b{position:absolute;border-radius:50%;background:radial-gradient(ellipse,rgba(70,52,44,.5),rgba(70,52,44,.16) 60%,transparent 72%)}
+.mascot .sprite .cheeks b.l{left:4%;width:24%;aspect-ratio:1.25;margin-top:74%}
+.mascot .sprite .cheeks b.r{right:6%;width:18%;aspect-ratio:1.2;margin-top:80%}
+.mascot .sprite .cheeks.d2 b{background:radial-gradient(ellipse,rgba(52,38,32,.72),rgba(52,38,32,.3) 58%,transparent 74%)}
+.mascot .sprite .cheeks b.ear{left:8%;width:16%;aspect-ratio:1;margin-top:6%;background:radial-gradient(circle,rgba(150,140,132,.9),rgba(150,140,132,.35) 62%,transparent 75%)}
+.study .stage .dust{position:absolute;width:26%;height:5%;transform:translateX(-50%);pointer-events:none}
+.study .stage .dust b{position:absolute;bottom:0;border-radius:50%;background:radial-gradient(circle,rgba(120,108,98,.75),rgba(120,108,98,.25) 60%,transparent 74%);width:12%;aspect-ratio:1.5}
+.study .stage .dust b:nth-child(1){left:0}.study .stage .dust b:nth-child(2){left:44%;width:9%}.study .stage .dust b:nth-child(3){right:0;width:14%}
+.study .stage .tub{position:absolute;width:34%;height:15%;transform:translateX(-50%)}
+.study .stage .tub.back{background:linear-gradient(#f6efe6,#e7dccd);border-radius:46% 46% 30% 30%/70% 70% 30% 30%;box-shadow:inset 0 3px 0 rgba(255,255,255,.7)}
+.study .stage .tub.front{height:11%;background:linear-gradient(#fffaf2,#eadfce);border-radius:12% 12% 38% 38%/20% 20% 80% 80%;box-shadow:0 3px 4px rgba(60,30,20,.25),inset 0 2px 0 #fff}
+.study{user-select:none;-webkit-user-select:none}
+.study .stage .tub-hit{position:absolute;width:40%;height:46%;min-height:44px;transform:translateX(-50%);touch-action:none;cursor:grab;pointer-events:auto}
+.study .stage .tub .suds{position:absolute;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,rgba(255,255,255,.82) 55%,rgba(214,232,255,.7));box-shadow:0 0 0 1px rgba(180,205,235,.5);animation:suds 2.4s ease-in-out infinite alternate}
+.study .stage .tub .suds:nth-child(even){animation-delay:-1.2s}
+@keyframes suds{to{transform:translateY(-12%)}}
+.care-say{position:absolute;top:5%;transform:translateX(-50%);max-width:72%;padding:7px 12px;border-radius:14px;background:rgba(255,250,243,.96);color:#3a2b4a;font-weight:800;font-size:13.5px;line-height:1.35;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.18);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;pointer-events:none}
+.care-panel{margin:-4px 0 12px;padding:12px}
+.care-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.care-grid .btn{min-height:48px}
 /* 덕질 수첩 */
 .ach{display:flex;align-items:center;gap:10px;padding:13px 14px;border-bottom:1px solid var(--line)}
 .ach:last-child{border-bottom:0}

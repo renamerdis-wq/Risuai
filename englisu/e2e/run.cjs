@@ -923,6 +923,165 @@ async function chooseDevice(page) {
   });
 
 
+  /* ===================== 1.2.0 돌봄 ===================== */
+
+  await test('돌봄: 시간이 지나면 모습이 바뀌고, 72시간 뒤 인사는 한 번만, 쓰다듬기 → 먹이 → 목욕 순으로 회복한다 (도토리 0알)', async () => {
+    const p = await open('date=2026-06-10&chat=empty');
+    await skipOnboarding(p);
+    await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); app.store.data.settings.savedNoticeShown = true; app.store.data.settings.nickname = '쮠'; await app.store.commit('core', 'settings'); return app.render(); });
+    const at = async (h) => { await dev(p, (v) => { window.__dev.shiftH = v; const a = window.__dev.app; delete a.scratch.care; return a.render(); }, h); await p.waitForTimeout(120); return dev(p, () => { const m = document.querySelector('.study .mascot'); return { mood: m.className.replace('mascot ', ''), cheeks: (document.querySelector('.study .cheeks') || {}).className || null, dust: !!document.querySelector('.study .dust'), say: (document.querySelector('.care-say') || {}).textContent || null, pill: document.querySelector('.streak .said').textContent }; }); };
+    let v = await at(0);
+    expect(v.mood === 'idle' && !v.cheeks && !v.dust && !v.say, '처음: 평소 모습 ' + JSON.stringify(v));
+    v = await at(11.9);
+    expect(v.mood === 'idle', '12시간 직전: 평소');
+    v = await at(12);
+    expect(v.mood === 'hungry' && v.pill === '배고파요' && !v.cheeks, '12시간: 배고픔 ' + JSON.stringify(v));
+    v = await at(24);
+    expect(v.mood === 'hungry2' && v.cheeks === 'cheeks d1' && v.pill === '배고파요 외 2', '24시간: 더 배고픔 + 볼 얼룩 ' + JSON.stringify(v));
+    v = await at(48);
+    expect(v.mood === 'flop' && v.dust && v.say === '쮠… 왔어…?', '48시간: 엎드림, 먼지, 복귀 인사 ' + JSON.stringify(v));
+    await shot(p, '95-care-flop');
+    // 72시간 뒤 첫 진입 인사는 이미 이 공백에 한 번 했으므로 다시 하지 않는다
+    v = await at(72);
+    expect(v.mood === 'curled' && v.say === null, '72시간: 웅크려 잠, 같은 공백에 인사 반복 없음 ' + JSON.stringify(v));
+    // 새 공백으로 다시: 쓰다듬은 뒤 73시간
+    await dev(p, async () => { const a = window.__dev.app; const c = a.store.data.care; const now = a.store.clock().getTime(); c.lastInteractionAt = now; });
+    v = await at(72 + 73);
+    expect(v.mood === 'curled' && v.say === '…쮠 냄새 난다.', '72시간 뒤 첫 진입: 인사 한 번 ' + JSON.stringify(v));
+    // 닫았다가 다시 들어와도(화면 상태를 버리고 다시 그림) 인사는 되풀이하지 않고 웅크린 상태는 그대로다
+    await tap(p, '단어장');
+    await dev(p, () => { delete window.__dev.app.scratch.care; });
+    await p.locator('nav.tabs button', { hasText: '오늘' }).click();
+    await p.waitForTimeout(150);
+    expect((await p.locator('.care-say').count()) === 0 && (await p.locator('.study .mascot.curled').count()) === 1, '닫았다 다시 열어도 인사는 한 번, 웅크린 상태는 유지');
+    expect((await dev(p, () => JSON.parse(localStorage.getItem('dev:englisu:v1:core')).care.greetedForInteractionAt)) > 0, '인사한 사실이 저장됨');
+    // 학습 버튼은 돌봄과 무관하게 보이고 동작한다
+    expect(await p.locator('.actionbar .btn.pri').isVisible(), '학습 버튼은 늘 보임');
+    // 잉수를 누르면 메뉴가 펼쳐지고 필요한 것만 요약한다
+    await p.locator('.study .mascot').click({ force: true });
+    await p.waitForSelector('#care-panel');
+    expect((await p.locator('#care-needs').innerText()) === '배고파요 · 목욕할 때예요 · 기운이 없어요', '가려진 상태까지 요약');
+    expect((await p.locator('.care-say').innerText()) === '도토리 한 알만 줄래?', '누를 때만 다음 요구를 말함');
+    const sizes = await dev(p, () => [...document.querySelectorAll('.care-grid .btn')].map((b) => { const r = b.getBoundingClientRect(); return r.width >= 44 && r.height >= 44; }));
+    expect(sizes.length === 4 && sizes.every(Boolean), '버튼 네 개, 터치 영역 44px 이상');
+    await shot(p, '96-care-menu');
+    const state = () => dev(p, () => { const a = window.__dev.app; const m = document.querySelector('.study .mascot'); return { needs: (document.querySelector('#care-needs') || {}).textContent, cheeks: !!document.querySelector('.study .cheeks'), dust: !!document.querySelector('.study .dust'), acorns: a.store.data.acorns.total, mood: m.className.replace('mascot ', '') }; });
+    // 쓰다듬기: 기운만 회복, 볼은 여전히 꼬질꼬질
+    await p.locator('#care-pat').click();
+    await p.waitForTimeout(250);
+    let s = await state();
+    expect(s.needs === '배고파요 · 목욕할 때예요' && s.acorns === 0, '쓰다듬기: 기운만 회복 ' + JSON.stringify(s));
+    await p.waitForTimeout(1800);
+    s = await state();
+    expect(s.mood === 'hungry2' && s.cheeks, '쓰다듬은 뒤: 배고픈 모습, 얼룩은 그대로 ' + JSON.stringify(s));
+    // 먹이: 배고픔 해소, 얼룩은 남는다 (연타해도 한 번)
+    await p.locator('#care-feed').dblclick();
+    await p.waitForTimeout(250);
+    s = await state();
+    expect(s.needs === '목욕할 때예요' && s.cheeks, '먹이: 배고픔만 해소 ' + JSON.stringify(s));
+    // 목욕: 중간에 그만두면 거품이 남지 않고 얼룩도 그대로
+    await p.locator('#care-bathe').click();
+    await p.waitForSelector('#care-bath');
+    expect((await p.locator('.study .tub').count()) === 2 && (await p.locator('.study .fx').count()) === 0, '욕조 뒷면·앞면, 이펙트는 잠시 쉼');
+    await p.locator('#bath-scrub').click();
+    expect((await p.locator('.study .suds').count()) === 3, '거품이 쌓임');
+    await shot(p, '97-care-bath');
+    await p.locator('#bath-cancel').click();
+    s = await state();
+    expect((await p.locator('.study .tub').count()) === 0 && (await p.locator('.study .suds').count()) === 0 && s.needs === '목욕할 때예요', '그만두면 거품이 남지 않고 얼룩은 그대로');
+    // 다시: 욕조를 세 번 쓸어서 마친다(욕조 위에서 시작한 쓸기만)
+    await p.locator('#care-bathe').click();
+    for (let i = 0; i < 3; i++) {
+      await p.waitForTimeout(350); // 화면이 다시 그려지며 자리가 잡힐 때까지
+      const b = await p.locator('#tub').boundingBox();
+      if (i === 0) expect(b.height >= 44 && b.width >= 44, '쓸기 영역 44px 이상: ' + JSON.stringify(b));
+      await p.mouse.move(b.x + 20, b.y + b.height / 2);
+      await p.mouse.down();
+      await p.mouse.move(b.x + 80, b.y + b.height / 2, { steps: 4 });
+      await p.mouse.up();
+      await p.waitForTimeout(150);
+    }
+    await p.waitForTimeout(300);
+    s = await state();
+    expect(s.needs === '지금은 기분이 좋아요.' && !s.cheeks && !s.dust && s.acorns === 0, '목욕: 얼룩 제거, 도토리는 쓰지 않음 ' + JSON.stringify(s));
+    await p.waitForTimeout(2100);
+    expect((await state()).mood === 'idle', '뽀송해진 잉수가 다시 앉음');
+    // 재우기 · 깨우기: 직접 재운 잠은 시간이 지나도 유지되고, 깨워도 다른 상태는 그대로
+    await p.locator('#care-sleep').click();
+    await p.waitForTimeout(200);
+    v = await at(145 + 30);
+    expect(v.mood === 'sleep', '재우는 중');
+    await p.locator('.study .mascot').click({ force: true });
+    await p.waitForSelector('#care-wake');
+    expect((await p.locator('#care-needs').innerText()).includes('배고파요'), '자는 동안에도 식사 시계는 흐름');
+    await p.locator('#care-wake').click();
+    await p.waitForTimeout(200);
+    s = await state();
+    expect(s.needs.includes('배고파요') && s.mood !== 'sleep', '깨우면 잠만 풀림 ' + JSON.stringify(s));
+    // 저장 실패: 상태를 되돌리고 다시 시도할 수 있다. 중복 처리 없음
+    await dev(p, () => { window.__dev.quotaFull = true; });
+    await p.locator('#care-feed').click();
+    await p.waitForSelector('#care-fail');
+    expect((await p.locator('#care-needs').innerText()).includes('배고파요'), '저장 실패: 원래 상태 그대로');
+    await dev(p, () => { window.__dev.quotaFull = false; });
+    await p.locator('#care-fail .btn').click();
+    await p.waitForTimeout(300);
+    expect((await p.locator('#care-fail').count()) === 0 && !(await p.locator('#care-needs').innerText()).includes('배고파요'), '다시 시도하면 회복');
+    // 돌봄은 학습 기록·도장·도토리를 바꾸지 않는다
+    const d = await dev(p, () => { const x = window.__dev.app.store.data; return { r: x.reviews.length, a: x.acorns.total, g: (x.acorns.goalDays || []).length, care: Object.keys(x.care).sort().join() }; });
+    expect(d.r === 0 && d.a === 0 && d.g === 0, '돌봄으로 진도·도장·도토리가 바뀌지 않음: ' + JSON.stringify(d));
+    expect((await dev(p, () => window.__dev.requests.length)) === 0, 'AI 요청 없음');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('돌봄: 학습 카드를 완료하면 기운은 돌아오지만 배고픔과 얼룩은 남고, 12개 서재·좁은 화면에서 욕조와 메뉴가 서재 안에 있다', async () => {
+    const p = await open('date=2026-06-10&chat=empty', undefined, { viewport: { width: 360, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    await skipOnboarding(p);
+    await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+    await seedCards(p, [{ en: 'We ran out of time.', ko: '우리는 시간이 다 떨어졌다.', quote: 'ran out of', meaning: '~이 다 떨어지다' }]);
+    await dev(p, () => { window.__dev.shiftH = 80; return window.__dev.app.render(); });
+    await p.waitForSelector('.study .mascot.curled');
+    await startReview(p);
+    // 문제 화면에서는 기존 모션이 우선하고 돌봄 요구가 문제를 가리지 않는다
+    expect((await p.locator('.care-say, #care-panel').count()) === 0, '문제 화면에 돌봄 요구 없음');
+    await p.locator('input.blank').fill('ran');
+    await p.keyboard.press('Enter');
+    await p.locator('.actionbar .btn.pri').click();
+    await tap(p, '오늘 화면으로');
+    await p.waitForSelector('.study .mascot.hungry2');
+    const pill = await p.locator('.streak .said').innerText();
+    expect(pill === '배고파요 외 1' && (await p.locator('.study .cheeks.d2').count()) === 1, '학습만 하면 기운만 돌아옴: ' + pill);
+    // 12개 서재: 욕조가 서재 안, 조명·오른쪽 소품과 겹치지 않고, 큰 친구·시계가 있어도 자리가 그대로다
+    await p.locator('.study .mascot').click({ force: true });
+    await p.locator('#care-bathe').click();
+    const bad = await dev(p, async () => {
+      const a = window.__dev.app;
+      const out = [];
+      const s = a.store.data.shop;
+      for (const r of ['moon', 'spring', 'day', 'fall', 'xmas', 'hanok', 'ajisai', 'rose', 'lotus', 'astral', 'coral', 'seoul']) {
+        s.owned = ['theme.' + r, 'prop.clock', 'prop.globe'];
+        s.equipped = { theme: 'theme.' + r, lamp: 'lamp.auto', propL: 'prop.clock', propR: 'prop.globe', friend: 'friend.hedge', effect: 'effect.sparkle' };
+        await a.render();
+        const box = (q) => document.querySelector(q).getBoundingClientRect();
+        const st = box('.study .stage'), tub = box('.study .tub.front'), hit = box('.study .tub-hit'), lamp = box('.study .lamp'), l = box('.study .prop.l'), rr = box('.study .prop.r'), m = box('.study .mascot');
+        if (tub.left < st.left || tub.right > st.right || tub.bottom > st.bottom + 1) out.push(r + ' 욕조가 서재 밖');
+        if (tub.left < l.right - 2 || tub.left < lamp.right) out.push(r + ' 욕조가 왼쪽 소품·조명과 겹침');
+        if (tub.right > rr.left) out.push(r + ' 욕조가 오른쪽 소품과 겹침');
+        if (Math.abs((tub.left + tub.right) / 2 - (m.left + m.right) / 2) > 2 || Math.abs(tub.bottom - m.bottom) > st.height * 0.03) out.push(r + ' 욕조가 방석 자리에서 벗어남');
+        if (hit.left < st.left || hit.right > st.right || hit.top < st.top) out.push(r + ' 쓸기 영역이 서재 밖');
+        if (document.querySelector('.study .fx')) out.push(r + ' 목욕 중 이펙트가 쉬지 않음');
+      }
+      return out;
+    });
+    expect(bad.length === 0, '서재별 욕조 자리: ' + bad.join(' / '));
+    const lay = await dev(p, () => { const b = document.querySelector('#care-bath').getBoundingClientRect(); return { fit: b.left >= 0 && b.right <= innerWidth, over: document.documentElement.scrollWidth > innerWidth, cta: document.querySelector('.actionbar .btn.pri').getBoundingClientRect().bottom <= innerHeight }; });
+    expect(lay.fit && !lay.over && lay.cta, '360px: 메뉴가 서재 아래에 들어가고 학습 버튼이 보임 ' + JSON.stringify(lay));
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+
   /* ===================== 1.1.0 조명과 세계 서재 ===================== */
 
   await test('조명: 서재를 사면 기본 조명이 함께 열리고, 다른 서재에서도 쓰며, 빼기·기본으로·후광 끄기가 소품과 독립으로 동작한다', async () => {

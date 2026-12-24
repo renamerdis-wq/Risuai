@@ -217,6 +217,8 @@ export interface Settings {
   onboarded: boolean;
   savedNoticeShown: boolean;
   defaultWork: string;
+  /** 잉수가 부를 이름(선택). 없으면 호칭을 생략한다 */
+  nickname?: string;
   /** 절약 모드: 예상 오답 설명과 예문을 요청하지 않는다 */
   aiLean: boolean;
   /** 번역 플러그인이 쓰는 태그 이름 */
@@ -268,6 +270,8 @@ export interface AppData {
   cache: AnalysisCacheEntry[];
   session?: SessionState;
   acorns: Acorns;
+  /** 잉수 돌봄(v0.6): 마지막 식사·목욕·교류 시각. 없으면 아직 시작하지 않은 것 */
+  care?: import('./care').CareState;
   /** 덕질 수첩(v0.5): 해금한 업적과 집계. 없으면 아직 옮기지 않은 이전 자료 */
   book?: import('./book').BookState;
   /** 꾸미기 상점: 보유·장착·구매 기록 */

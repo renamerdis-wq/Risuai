@@ -1,4 +1,5 @@
 import { needsBlankPick } from '../../core/blank';
+import { act } from '../../core/care';
 import { noteCardDone, syncBook } from '../../core/book';
 import { welcomeGift, winterCardDone, type Unlock } from '../../core/rewards';
 import { SHOP } from '../mascotAssets';
@@ -139,6 +140,8 @@ export function quiz(app: App): HTMLElement {
     if (out.log) {
       // 수첩: 기록을 넣기 전에 심야·복귀를 판정한다.
       noteCardDone(data, app.store.today(), app.store.clock());
+      // 돌봄: 카드를 실제로 완료하면 교류로 친다(그날 그 카드의 첫 유효 완료에 한 번). 배고픔과 얼룩은 그대로 남는다.
+      act(data, 'study', app.store.clock().getTime());
       data.reviews.push(out.log);
       // 오늘 처음 채점한 카드에만 도토리 한 알(같은 날 재시도는 더 주지 않는다).
       app.scratch.sessionAcorns = (app.scratch.sessionAcorns || 0) + awardStudy(data, app.store.today());

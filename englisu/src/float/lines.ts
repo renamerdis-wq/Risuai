@@ -20,6 +20,8 @@ export interface FloatState {
   sidetracked: boolean;
   /** 장난 대사를 켰는지 */
   playful: boolean;
+  /** 돌봄 상태(v0.6): 작은 배너에서는 얼굴과 자세, 눌렀을 때의 첫 대사만 바꾼다. 돌봄은 홈 서재에서 한다 */
+  care?: { pose: string; line: string };
 }
 
 export type FloatMood = 'hungry' | 'reading' | 'reward' | 'complete' | 'sleep' | 'thinking' | 'wrong' | 'idle';
@@ -35,6 +37,14 @@ const md = (d: LocalDate) => d.slice(5);
 
 /** 우선순위: 심야 → 달성 순간 → 기념일 → 시즌 → 평상시. (숨김은 이 함수 밖에서 가장 먼저 처리한다.) */
 export function scriptFor(s: FloatState): FloatScript {
+  const base0 = baseScript(s);
+  // 심야가 가장 먼저다. 그다음 돌봄 상태가 얼굴·자세와 첫 대사를 바꾼다. 자동 말풍선의 한도(하루 1회)는 그대로 함께 쓴다.
+  if (s.hour < 6 || !s.care || s.care.pose === 'normal') return base0;
+  const mood: FloatMood = s.care.pose === 'asleep' || s.care.pose === 'curled' || s.care.pose === 'flop' ? 'sleep' : s.care.pose.startsWith('hungry') ? 'hungry' : 'thinking';
+  return { mood, lines: s.care.line ? [s.care.line, ...base0.lines] : base0.lines, auto: base0.auto };
+}
+
+function baseScript(s: FloatState): FloatScript {
   if (s.hour < 6) return { mood: 'sleep', lines: ['난 먼저 잘게. 내일 또 만나자…'], auto: false };
   if (s.goalMet) {
     // 완료한 뒤에는 학습을 권하는 말을 하지 않는다.

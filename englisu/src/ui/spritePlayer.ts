@@ -80,7 +80,7 @@ export function frameStyle(def: StripDef, frame: number, boxWidth: number, dpr: 
 interface Playing {
   el: HTMLElement;
   def: StripDef;
-  crown?: HTMLElement | null;
+  crown?: HTMLElement | HTMLElement[] | null;
   start: number;
   frame: number;
   width: number;
@@ -103,9 +103,12 @@ function apply(p: Playing, frame: number): void {
   s.backgroundPosition = st.backgroundPosition;
   s.transform = st.transform;
   if (p.crown && st.crown) {
-    p.crown.style.left = st.crown.left;
-    p.crown.style.top = st.crown.top;
-    p.crown.style.transform = st.crown.transform;
+    // 머리 기준점을 따라가는 요소들(왕관, 볼 얼룩 등)을 같은 프레임 번호로 함께 옮긴다.
+    for (const f of Array.isArray(p.crown) ? p.crown : [p.crown]) {
+      f.style.left = st.crown.left;
+      f.style.top = st.crown.top;
+      f.style.transform = st.crown.transform;
+    }
   }
   p.el.dataset.frame = String(frame);
   p.frame = frame;
@@ -134,7 +137,7 @@ function tick(now: number): void {
 }
 
 /** 스프라이트 요소를 재생 목록에 올린다. 요소가 화면에서 사라지면 저절로 빠진다. */
-export function play(el: HTMLElement, def: StripDef, crown?: HTMLElement | null): void {
+export function play(el: HTMLElement, def: StripDef, crown?: HTMLElement | HTMLElement[] | null): void {
   playing.add({ el, def, crown, start: 0, frame: -1, width: 0, seen: false });
   if (!raf && typeof requestAnimationFrame === 'function') raf = requestAnimationFrame(tick);
 }

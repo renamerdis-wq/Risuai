@@ -45,6 +45,7 @@ const dev = ((window as any).__dev = {
   open: true,
   permissionAsked: 0,
   hour: 10,
+  shiftH: 0,
   mockStats,
   quotaFull: false,
   app: null as unknown,
@@ -54,7 +55,8 @@ const floatMode = params.get('float');
 const clock = () => {
   if (!dev.date) return new Date();
   const [y, m, d] = dev.date.split('-').map(Number);
-  return new Date(y, m - 1, d, dev.hour, 0, 0);
+  // shiftH: 가상으로 흘려보낸 시간(돌봄 시험용). 배포판에는 시간을 바꾸는 기능이 없다.
+  return new Date(new Date(y, m - 1, d, dev.hour, 0, 0).getTime() + dev.shiftH * 3600000);
 };
 
 const host: Host = {
