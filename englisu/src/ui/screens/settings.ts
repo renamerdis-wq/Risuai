@@ -296,10 +296,11 @@ export async function settings(app: App): Promise<HTMLElement> {
           friends.map(({ item, field }) => h('label.lab', item.name, field)),
         ) : null,
         btn('이름 저장', () => set(() => {
-          s.nickname = nick.value.trim() || undefined;
+          // 화면의 글자 수 제한과 별개로, 저장할 때도 12자로 자른다.
+          s.nickname = Array.from(nick.value.trim()).slice(0, 12).join('') || undefined;
           const names = { ...s.friendNames };
           for (const { item, field } of friends) {
-            if (field.value.trim()) names[item.id] = field.value.trim();
+            if (field.value.trim()) names[item.id] = Array.from(field.value.trim()).slice(0, 12).join('');
             else delete names[item.id];
           }
           s.friendNames = Object.keys(names).length ? names : undefined;
