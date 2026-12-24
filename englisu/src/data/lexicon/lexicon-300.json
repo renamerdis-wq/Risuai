@@ -992,7 +992,7 @@
   },
   {
     "id": "en.light_up",
-    "revision": 4,
+    "revision": 5,
     "display": "light up",
     "senses": [
       {
@@ -1009,9 +1009,63 @@
         "id": "glow",
         "ko": "불이 켜지다 / 환하게 빛나다",
         "levelHint": "B1"
+      },
+      {
+        "id": "illuminate",
+        "ko": "~을 비추다 / 밝히다",
+        "levelHint": "B1"
       }
     ],
     "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "light",
+              "lights",
+              "lit",
+              "lighted",
+              "lighting"
+            ]
+          },
+          "up",
+          {
+            "oneOf": [
+              "the",
+              "a",
+              "an",
+              "this",
+              "that",
+              "his",
+              "her",
+              "their",
+              "our",
+              "my",
+              "your",
+              "its",
+              "every",
+              "all",
+              "nothing",
+              "everything",
+              "him",
+              "me",
+              "them",
+              "us",
+              "you",
+              "it"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "illuminate",
+        "auto": false
+      },
       {
         "t": [
           {
@@ -1402,7 +1456,7 @@
   },
   {
     "id": "en.trail_off",
-    "revision": 3,
+    "revision": 4,
     "display": "trail off",
     "senses": [
       {
@@ -1472,7 +1526,10 @@
               "voice",
               "voices",
               "sound",
-              "sounds"
+              "sounds",
+              "calling",
+              "call",
+              "music"
             ]
           },
           {
@@ -1606,7 +1663,7 @@
   },
   {
     "id": "en.let_out",
-    "revision": 2,
+    "revision": 3,
     "display": "let out",
     "senses": [
       {
@@ -1621,6 +1678,77 @@
       }
     ],
     "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          "out",
+          {
+            "oneOf": [
+              "the",
+              "a",
+              "his",
+              "her",
+              "my",
+              "your",
+              "their",
+              "our"
+            ]
+          },
+          {
+            "oneOf": [
+              "long",
+              "slow",
+              "shaky",
+              "ragged",
+              "deep",
+              "quiet",
+              "short",
+              "held",
+              "sharp",
+              "uneven"
+            ]
+          },
+          "breath"
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "exhale",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          "out",
+          "the",
+          "breath"
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "exhale",
+        "auto": false
+      },
       {
         "t": [
           {
@@ -1906,21 +2034,198 @@
   },
   {
     "id": "en.turn_down",
-    "revision": 2,
+    "revision": 3,
     "display": "turn down",
     "senses": [
       {
         "id": "reject",
-        "ko": "~을 거절하다",
+        "ko": "거절하다 / 소리를 줄이다",
         "levelHint": "B1"
       },
       {
         "id": "bed",
         "ko": "이불을 젖혀 잠자리를 준비하다",
         "levelHint": "B1"
+      },
+      {
+        "id": "volume",
+        "ko": "소리를 줄이다",
+        "levelHint": "B1"
       }
     ],
     "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "turn",
+              "turns",
+              "turned",
+              "turning"
+            ]
+          },
+          {
+            "oneOf": [
+              "volume",
+              "radio",
+              "music",
+              "sound",
+              "stereo",
+              "television",
+              "tv",
+              "speaker",
+              "speakers",
+              "headphones"
+            ]
+          },
+          "down"
+        ],
+        "span": [
+          0,
+          2
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "volume",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "turn",
+              "turns",
+              "turned",
+              "turning"
+            ]
+          },
+          {
+            "oneOf": [
+              "the",
+              "a",
+              "my",
+              "his",
+              "her",
+              "our",
+              "their",
+              "your",
+              "this",
+              "that"
+            ]
+          },
+          {
+            "oneOf": [
+              "volume",
+              "radio",
+              "music",
+              "sound",
+              "stereo",
+              "television",
+              "tv",
+              "speaker",
+              "speakers",
+              "headphones"
+            ]
+          },
+          "down"
+        ],
+        "span": [
+          0,
+          3
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "volume",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "turn",
+              "turns",
+              "turned",
+              "turning"
+            ]
+          },
+          "down",
+          {
+            "oneOf": [
+              "the",
+              "a",
+              "my",
+              "his",
+              "her",
+              "our",
+              "their",
+              "your",
+              "this",
+              "that"
+            ]
+          },
+          {
+            "oneOf": [
+              "volume",
+              "radio",
+              "music",
+              "sound",
+              "stereo",
+              "television",
+              "tv",
+              "speaker",
+              "speakers",
+              "headphones"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "volume",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "volume",
+              "radio",
+              "music",
+              "sound",
+              "stereo",
+              "television",
+              "tv",
+              "speaker",
+              "speakers",
+              "headphones"
+            ]
+          },
+          {
+            "oneOf": [
+              "turn",
+              "turns",
+              "turned",
+              "turning"
+            ]
+          },
+          "down"
+        ],
+        "span": [
+          1,
+          2
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "volume",
+        "auto": false
+      },
       {
         "t": [
           {
@@ -3181,7 +3486,7 @@
   },
   {
     "id": "en.stand_up",
-    "revision": 2,
+    "revision": 3,
     "display": "stand up",
     "senses": [
       {
@@ -3193,9 +3498,37 @@
         "id": "support",
         "ko": "쓰러지지 않고 버티다",
         "levelHint": "B2"
+      },
+      {
+        "id": "tall",
+        "ko": "꼿꼿이 서다 / 곧게 솟다",
+        "levelHint": "A2"
       }
     ],
     "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "stand",
+              "stands",
+              "stood",
+              "standing"
+            ]
+          },
+          "up",
+          "tall"
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "tall",
+        "auto": false
+      },
       {
         "t": [
           {
@@ -3287,16 +3620,95 @@
   },
   {
     "id": "en.pull_away",
-    "revision": 1,
+    "revision": 2,
     "display": "pull away",
     "senses": [
       {
         "id": "main",
         "ko": "몸을 떼다",
         "levelHint": "A2"
+      },
+      {
+        "id": "depart",
+        "ko": "(차가) 출발하다",
+        "levelHint": "A2"
       }
     ],
     "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "pull",
+              "pulls",
+              "pulled",
+              "pulling"
+            ]
+          },
+          "away",
+          "from",
+          {
+            "oneOf": [
+              "a",
+              "the"
+            ]
+          },
+          {
+            "oneOf": [
+              "kerb",
+              "curb",
+              "station",
+              "platform",
+              "stop",
+              "pavement"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "depart",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "car",
+              "bus",
+              "train",
+              "cab",
+              "taxi",
+              "tram",
+              "truck",
+              "van",
+              "coach"
+            ]
+          },
+          {
+            "oneOf": [
+              "pull",
+              "pulls",
+              "pulled",
+              "pulling"
+            ]
+          },
+          "away"
+        ],
+        "span": [
+          1,
+          2
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "depart",
+        "auto": false
+      },
       {
         "t": [
           {
@@ -5719,7 +6131,7 @@
   },
   {
     "id": "en.point_at",
-    "revision": 3,
+    "revision": 4,
     "display": "point at",
     "senses": [
       {
@@ -5764,7 +6176,10 @@
           0
         ],
         "sense": "main",
-        "auto": false
+        "auto": false,
+        "notNext": [
+          "which"
+        ]
       },
       {
         "t": [
@@ -9856,16 +10271,60 @@
   },
   {
     "id": "en.run_into",
-    "revision": 1,
+    "revision": 2,
     "display": "run into",
     "senses": [
       {
         "id": "main",
         "ko": "~을 우연히 만나다",
         "levelHint": "B1"
+      },
+      {
+        "id": "flow",
+        "ko": "~로 흘러들다",
+        "levelHint": "B1"
       }
     ],
     "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "sweat",
+              "blood",
+              "water",
+              "rain",
+              "tears",
+              "ink",
+              "oil",
+              "juice",
+              "liquid",
+              "stream",
+              "river",
+              "streams",
+              "rivers"
+            ]
+          },
+          {
+            "oneOf": [
+              "run",
+              "runs",
+              "ran",
+              "running"
+            ]
+          },
+          "into"
+        ],
+        "span": [
+          1,
+          2
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "flow",
+        "auto": false
+      },
       {
         "t": [
           {
@@ -11742,16 +12201,72 @@
   },
   {
     "id": "en.with_a_sigh",
-    "revision": 2,
+    "revision": 3,
     "display": "with a sigh",
     "senses": [
       {
         "id": "main",
         "ko": "한숨을 쉬며",
         "levelHint": "B1"
+      },
+      {
+        "id": "sound",
+        "ko": "한숨 같은 소리를 내며",
+        "levelHint": "B1"
       }
     ],
     "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "door",
+              "doors",
+              "gate",
+              "gates",
+              "lift",
+              "elevator",
+              "valve",
+              "brakes",
+              "engine",
+              "machine"
+            ]
+          },
+          {
+            "oneOf": [
+              "turn",
+              "turns",
+              "turned",
+              "open",
+              "opens",
+              "opened",
+              "close",
+              "closes",
+              "closed",
+              "shut",
+              "shuts",
+              "slide",
+              "slides",
+              "slid",
+              "stop",
+              "stops",
+              "stopped"
+            ]
+          },
+          "with",
+          "a",
+          "sigh"
+        ],
+        "span": [
+          2,
+          4
+        ],
+        "mask": [
+          4
+        ],
+        "sense": "sound",
+        "auto": false
+      },
       {
         "t": [
           "with",
@@ -11958,12 +12473,12 @@
   },
   {
     "id": "en.after_all",
-    "revision": 1,
+    "revision": 2,
     "display": "after all",
     "senses": [
       {
         "id": "main",
-        "ko": "어쨌든",
+        "ko": "결국 / 어쨌든",
         "levelHint": "B1"
       }
     ],
@@ -12078,12 +12593,17 @@
   },
   {
     "id": "en.as_if",
-    "revision": 2,
+    "revision": 3,
     "display": "as if",
     "senses": [
       {
         "id": "main",
         "ko": "마치 ~인 것처럼",
+        "levelHint": "B1"
+      },
+      {
+        "id": "retort",
+        "ko": "설마 ~하겠어? / 마치 ~인 것처럼",
         "levelHint": "B1"
       }
     ],
@@ -12097,7 +12617,8 @@
           1
         ],
         "sense": "main",
-        "confirmIfEnd": true
+        "confirmIfEnd": true,
+        "quotedStartSense": "retort"
       }
     ],
     "tags": [

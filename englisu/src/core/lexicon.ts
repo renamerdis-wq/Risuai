@@ -38,6 +38,8 @@ export interface LexPattern {
   confirmIfNext?: string[];
   /** 뒤에 이어지는 말이 없으면 뜻 확인(예: 독립 감탄사 As if!). */
   confirmIfEnd?: boolean;
+  /** 인용문 안의 문장 첫머리에서는 이 뜻으로 확인한다. */
+  quotedStartSense?: string;
   /** 바로 뒤에 낱말이 이어지면 뜻 확인. */
   confirmIfContinued?: boolean;
   /** 같은 문장에 앞선 부정어가 있으면 뜻 확인. 쉼표는 통과한다. */
@@ -108,6 +110,7 @@ export function validateLexicon(entries: LexEntry[]): string[] {
       if (nps.length && p.auto !== false) at(`패턴 ${i}: np 가 든 패턴은 auto:false 여야 한다`);
       if (nps.length && (p.mask || []).includes(nps[0])) at(`패턴 ${i}: np 자리는 빈칸으로 가릴 수 없다`);
       if (!senses.has(p.sense)) at(`패턴 ${i}: 없는 뜻 ${p.sense}`);
+      if (p.quotedStartSense !== undefined && !senses.has(p.quotedStartSense)) at(`패턴 ${i}: 인용문 뜻 없음`);
       if (p.notPrev && p.auto !== false) at(`패턴 ${i}: notPrev는 뜻 확인 전용`);
       const [a, b] = p.span || [0, n - 1];
       if (!(Number.isInteger(a) && Number.isInteger(b) && a >= 0 && b < n && a <= b)) at(`패턴 ${i}: span`);
@@ -263,6 +266,15 @@ function align(en: string, words: Word[], i: number, c: Compiled): [number, numb
   return null;
 }
 
+// 추출기가 인용문 여러 문장을 묶어 줄 수 있다. 단어 안의 아포스트로피는 건너뛴다.
+function quotedStart(prefix: string): boolean {
+  if (!/["“‘'「『.!?…]\s*$/u.test(prefix)) return false;
+  const clean = prefix.replace(/([a-z])['’](?=[a-z])/gi, '$1');
+  return [['"', '"'], ["'", "'"], ['“', '”'], ['‘', '’'], ['「', '」'], ['『', '』']].some(([open, close]) =>
+    open === close ? clean.split(open).length % 2 === 0 : clean.lastIndexOf(open) > clean.lastIndexOf(close)
+  );
+}
+
 /** 한 문장에서 사전 표현을 찾는다. 겹침을 정리한 결과를 문장 속 순서대로 돌려준다. */
 export function matchSentence(en: string, index: LexIndex): LexMatch[] {
   const words = tokenize(en).filter((t) => t.word);
@@ -295,10 +307,11 @@ export function matchSentence(en: string, index: LexIndex): LexMatch[] {
         if (HSPACE.test(en.slice(prev.end, first.start)) && c.notPrev.has(norm(prev.text))) continue;
       }
       const p = c.pattern;
-      const doubt = (p.confirmIfNegated && negated) ||
+      const quoted = p.quotedStartSense && quotedStart(en.slice(0, first.start));
+      const doubt = quoted || (p.confirmIfNegated && negated) ||
         (next ? p.confirmIfContinued || c.confirmIfNext?.has(next) : p.confirmIfEnd);
       const [a, b] = p.span || [0, n - 1];
-      const sense = c.entry.senses.find((s) => s.id === p.sense)!;
+      const sense = c.entry.senses.find((s) => s.id === (quoted ? p.quotedStartSense : p.sense))!;
       const mask = { start: words[at[p.mask[0]][0]].start, end: words[at[p.mask[p.mask.length - 1]][1]].end };
       raw.push({
         exprId: c.entry.id,

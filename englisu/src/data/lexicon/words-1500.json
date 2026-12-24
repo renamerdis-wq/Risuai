@@ -7981,7 +7981,7 @@
   },
   {
     "id": "w.snap",
-    "revision": 2,
+    "revision": 3,
     "lemma": "snap",
     "pos": "verb",
     "level": "B2",
@@ -7994,7 +7994,7 @@
     "senses": [
       {
         "id": "main",
-        "ko": "쏘아붙이다 / 뚝 부러지다"
+        "ko": "쏘아붙이다 / 뚝 부러지다 / 재빨리 뻗다"
       }
     ],
     "source": "original",
@@ -13711,7 +13711,7 @@
   },
   {
     "id": "w.seize",
-    "revision": 1,
+    "revision": 2,
     "lemma": "seize",
     "pos": "verb",
     "level": "C1",
@@ -13724,7 +13724,7 @@
     "senses": [
       {
         "id": "main",
-        "ko": "움켜쥐다 / 기회를 잡다"
+        "ko": "움켜쥐다 / 기회를 잡다 / (up과 함께) 굳다"
       }
     ],
     "source": "original",
@@ -14131,7 +14131,7 @@
   },
   {
     "id": "w.plunge",
-    "revision": 2,
+    "revision": 3,
     "lemma": "plunge",
     "pos": "verb",
     "level": "C1",
@@ -14144,7 +14144,7 @@
     "senses": [
       {
         "id": "main",
-        "ko": "뛰어들다 / 급락하다"
+        "ko": "뛰어들다 / 급락하다 / 푹 담그다"
       }
     ],
     "source": "original",
@@ -16058,7 +16058,7 @@
   },
   {
     "id": "w.guard",
-    "revision": 2,
+    "revision": 3,
     "lemma": "guard",
     "pos": "verb",
     "level": "B2",
@@ -16071,7 +16071,7 @@
     "senses": [
       {
         "id": "main",
-        "ko": "지키다 / 경비원"
+        "ko": "지키다 / 경비원 / 방어 자세"
       }
     ],
     "source": "original",
@@ -26249,22 +26249,30 @@
   },
   {
     "id": "w.smooth",
-    "revision": 1,
+    "revision": 2,
     "lemma": "smooth",
-    "pos": "adj",
+    "pos": "verb",
     "level": "B2",
     "forms": [
-      "smooth"
+      "smooth",
+      "smooths",
+      "smoothed",
+      "smoothing"
     ],
     "senses": [
       {
         "id": "main",
-        "ko": "매끄러운"
+        "ko": "매끄러운 / 매끈하게 펴다"
       }
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "smooths",
+      "smoothed",
+      "smoothing"
+    ]
   },
   {
     "id": "w.solid",
@@ -26735,7 +26743,7 @@
   },
   {
     "id": "w.brood",
-    "revision": 1,
+    "revision": 2,
     "lemma": "brood",
     "pos": "verb",
     "level": "C1",
@@ -26748,7 +26756,7 @@
     "senses": [
       {
         "id": "main",
-        "ko": "골똘히 걱정하다"
+        "ko": "골똘히 걱정하다 / 한배의 새끼 / 유충"
       }
     ],
     "source": "original",
