@@ -998,7 +998,7 @@ async function chooseDevice(page) {
       await p.locator('nav.tabs button', { hasText: '오늘' }).click();
       await p.locator('header .shop-btn').click();
       await p.getByRole('tab',{name:'친구'}).click();
-      expect((await p.locator('[data-item="friend.hedge"]').innerText()).includes(name || '고슴도치'), '친구 표시 이름');
+      expect((await p.locator('[data-item="friend.hedge"]').innerText()).includes(name || '밤송이'), '친구 표시 이름');
       await dev(p, () => window.__dev.app.back());
     }
   });
@@ -1014,7 +1014,7 @@ async function chooseDevice(page) {
     await dev(p, () => window.__dev.app.render());
     await p.locator('header .shop-btn').click();
     await p.getByRole('tab', { name: '친구' }).click();
-    expect((await p.locator('[data-item="friend.retriever"]').innerText()).includes('리트리버') && (await p.locator('[data-item="friend.maltipoo"]').innerText()).includes('말티푸'), '상점에 리트리버와 말티푸');
+    expect((await p.locator('[data-item="friend.retriever"]').innerText()).includes('누렁이') && (await p.locator('[data-item="friend.maltipoo"]').innerText()).includes('솜솜이'), '상점에 누렁이와 솜솜이');
     await p.locator('[data-item="friend.retriever"]').click();
     expect((await p.locator('#shop-buy').innerText()).includes('80알'), '리트리버 80알');
     await p.locator('#shop-buy').click();

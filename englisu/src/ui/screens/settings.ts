@@ -292,8 +292,8 @@ export async function settings(app: App): Promise<HTMLElement> {
         h('div.tiny', '직접 적은 이름만 써요. 비워 두면 호칭 없이 말해요.'),
         friends.length ? h('details', { style: 'margin:12px 0' },
           h('summary', '꼬마 친구 이름 짓기'),
-          h('div.tiny', '각각 12자까지 적을 수 있어요. 이름을 지우고 저장하면 동물 이름으로 돌아가요.'),
-          friends.map(({ item, field }) => h('label.lab', item.name, field)),
+          h('div.tiny', '각각 12자까지 적을 수 있어요. 이름을 지우고 저장하면 기본 별명으로 돌아가요.'),
+          friends.map(({ item, field }) => h('label.lab', item.species || item.name, field)),
         ) : null,
         btn('이름 저장', () => set(() => {
           // 화면의 글자 수 제한과 별개로, 저장할 때도 12자로 자른다.
