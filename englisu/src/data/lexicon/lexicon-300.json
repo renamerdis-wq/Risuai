@@ -805,7 +805,7 @@
   },
   {
     "id": "en.light_up",
-    "revision": 3,
+    "revision": 4,
     "display": "light up",
     "senses": [
       {
@@ -816,6 +816,11 @@
       {
         "id": "screen",
         "ko": "화면을 밝히다",
+        "levelHint": "B1"
+      },
+      {
+        "id": "glow",
+        "ko": "불이 켜지다 / 환하게 빛나다",
         "levelHint": "B1"
       }
     ],
@@ -906,7 +911,7 @@
         "mask": [
           1
         ],
-        "sense": "brighten",
+        "sense": "glow",
         "auto": false
       }
     ],
@@ -1210,7 +1215,7 @@
   },
   {
     "id": "en.trail_off",
-    "revision": 2,
+    "revision": 3,
     "display": "trail off",
     "senses": [
       {
@@ -1272,6 +1277,36 @@
           1,
           2
         ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "voice",
+              "voices",
+              "sound",
+              "sounds"
+            ]
+          },
+          {
+            "oneOf": [
+              "trail",
+              "trails",
+              "trailed",
+              "trailing"
+            ]
+          },
+          "off"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "dwindle",
+        "span": [
+          1,
+          2
+        ],
+        "auto": false
       }
     ],
     "tags": [
@@ -8814,13 +8849,18 @@
   },
   {
     "id": "en.put_obj_down",
-    "revision": 1,
+    "revision": 2,
     "display": "put (someone/something) down",
     "senses": [
       {
         "id": "main",
         "ko": "들고 있던 것을 내려놓다",
         "levelHint": "B1"
+      },
+      {
+        "id": "register",
+        "ko": "~을 명단에 올리다 / ~의 몫으로 적다",
+        "levelHint": "B2"
       }
     ],
     "patterns": [
@@ -8842,6 +8882,34 @@
           2
         ],
         "sense": "main",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          {
+            "oneOf": [
+              "me",
+              "you",
+              "him",
+              "her",
+              "us",
+              "them"
+            ]
+          },
+          "down",
+          "for"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "register",
         "auto": false
       }
     ],
