@@ -114,7 +114,7 @@
   },
   {
     "id": "en.pick_up",
-    "revision": 6,
+    "revision": 7,
     "display": "pick up",
     "senses": [
       {
@@ -164,6 +164,190 @@
       }
     ],
     "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "hitchhiker",
+              "hitchhikers",
+              "passenger",
+              "passengers",
+              "traveller",
+              "traveler",
+              "tourist",
+              "tourists",
+              "rider",
+              "riders"
+            ]
+          },
+          {
+            "oneOf": [
+              "who",
+              "whom",
+              "that"
+            ]
+          },
+          {
+            "oneOf": [
+              "i",
+              "he",
+              "she",
+              "we",
+              "they",
+              "you"
+            ]
+          },
+          {
+            "oneOf": [
+              "had",
+              "have",
+              "has"
+            ]
+          },
+          "picked",
+          "up"
+        ],
+        "span": [
+          4,
+          5
+        ],
+        "mask": [
+          5
+        ],
+        "sense": "ride",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "hitchhiker",
+              "hitchhikers",
+              "passenger",
+              "passengers",
+              "traveller",
+              "traveler",
+              "tourist",
+              "tourists",
+              "rider",
+              "riders"
+            ]
+          },
+          {
+            "oneOf": [
+              "who",
+              "whom",
+              "that"
+            ]
+          },
+          {
+            "oneOf": [
+              "i",
+              "he",
+              "she",
+              "we",
+              "they",
+              "you"
+            ]
+          },
+          "picked",
+          "up"
+        ],
+        "span": [
+          3,
+          4
+        ],
+        "mask": [
+          4
+        ],
+        "sense": "ride",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "hitchhiker",
+              "hitchhikers",
+              "passenger",
+              "passengers",
+              "traveller",
+              "traveler",
+              "tourist",
+              "tourists",
+              "rider",
+              "riders"
+            ]
+          },
+          {
+            "oneOf": [
+              "i",
+              "he",
+              "she",
+              "we",
+              "they",
+              "you"
+            ]
+          },
+          {
+            "oneOf": [
+              "had",
+              "have",
+              "has"
+            ]
+          },
+          "picked",
+          "up"
+        ],
+        "span": [
+          3,
+          4
+        ],
+        "mask": [
+          4
+        ],
+        "sense": "ride",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "hitchhiker",
+              "hitchhikers",
+              "passenger",
+              "passengers",
+              "traveller",
+              "traveler",
+              "tourist",
+              "tourists",
+              "rider",
+              "riders"
+            ]
+          },
+          {
+            "oneOf": [
+              "i",
+              "he",
+              "she",
+              "we",
+              "they",
+              "you"
+            ]
+          },
+          "picked",
+          "up"
+        ],
+        "span": [
+          2,
+          3
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "ride",
+        "auto": false
+      },
       {
         "t": [
           {
@@ -3340,7 +3524,7 @@
   },
   {
     "id": "en.look_up_at",
-    "revision": 1,
+    "revision": 2,
     "display": "look up at",
     "senses": [
       {
@@ -3366,7 +3550,10 @@
         "mask": [
           0
         ],
-        "sense": "main"
+        "sense": "main",
+        "notNext": [
+          "once"
+        ]
       }
     ],
     "tags": [
@@ -11057,7 +11244,7 @@
   },
   {
     "id": "en.in_the_end",
-    "revision": 2,
+    "revision": 3,
     "display": "in the end",
     "senses": [
       {
@@ -11087,6 +11274,25 @@
           "ties",
           "tied",
           "tying"
+        ],
+        "notNext": [
+          "house",
+          "houses",
+          "room",
+          "rooms",
+          "seat",
+          "seats",
+          "unit",
+          "apartment",
+          "cabin",
+          "carriage",
+          "booth",
+          "stall",
+          "zone",
+          "section",
+          "row",
+          "column",
+          "position"
         ]
       }
     ],
@@ -12902,12 +13108,12 @@
   },
   {
     "id": "en.by_the_way",
-    "revision": 1,
+    "revision": 2,
     "display": "by the way",
     "senses": [
       {
         "id": "main",
-        "ko": "그런데 말이야",
+        "ko": "그런데 말이야 / ~하는 방식으로",
         "levelHint": "A2"
       }
     ],
@@ -12922,7 +13128,15 @@
           2
         ],
         "sense": "main",
-        "auto": false
+        "auto": false,
+        "notNext": [
+          "each",
+          "both",
+          "everyone",
+          "everybody",
+          "someone",
+          "somebody"
+        ]
       }
     ],
     "tags": [

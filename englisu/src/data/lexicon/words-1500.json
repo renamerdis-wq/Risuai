@@ -13811,7 +13811,7 @@
   },
   {
     "id": "w.nudge",
-    "revision": 2,
+    "revision": 3,
     "lemma": "nudge",
     "pos": "verb",
     "level": "C1",
@@ -13824,7 +13824,7 @@
     "senses": [
       {
         "id": "main",
-        "ko": "팔꿈치로 슬쩍 찌르다"
+        "ko": "팔꿈치로 슬쩍 찌르다 / 슬쩍 밀다"
       }
     ],
     "source": "original",
@@ -19024,7 +19024,7 @@
   },
   {
     "id": "w.lock",
-    "revision": 1,
+    "revision": 2,
     "lemma": "lock",
     "pos": "noun",
     "level": "B2",
@@ -19035,7 +19035,7 @@
     "senses": [
       {
         "id": "main",
-        "ko": "자물쇠 / 잠그다"
+        "ko": "자물쇠 / 잠그다 / (운하의) 갑문"
       }
     ],
     "source": "original",
