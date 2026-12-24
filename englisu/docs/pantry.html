@@ -27,11 +27,17 @@ nav .on{background:white;color:#7547ad;box-shadow:0 2px 5px #80421e18}
 #pocket button,footer button{padding:7px 9px;font-size:12px}
 footer{margin-top:16px;flex-wrap:wrap}dialog{color:inherit;width:min(90%,360px)}dialog::backdrop{background:#341b145e}
 @media(max-width:350px){main{padding:10px}.grid{gap:6px}#pocket{padding:8px}#mascot{width:35%;left:32.5%}}
+#poke{position:absolute;inset:25% 28% 15%;background:transparent;border:none}
+#mascot.breathe img{animation:breath 3.6s ease-in-out infinite}
+@keyframes breath{50%{translate:0 -0.65%}}
+@media(prefers-reduced-motion:reduce){#mascot.breathe img{animation:none}}
 </style>
 <main>
 <header><h1>잉수의 작은 서재</h1><small>돌봄 체험판</small></header>
 <label style="display:flex;align-items:center;gap:8px;margin:10px 0;font-size:13px">잉수가 부를 이름<input id="nickname" maxlength="12" placeholder="비우면 호칭 생략" style="min-width:0;flex:1;padding:8px;border:1px solid #eadbce;border-radius:10px;font:inherit"></label>
 <div id="room"><div id="mascot"></div><div id="speech" aria-live="polite"></div></div>
+
+<div id="room"><div id="mascot"></div><button id="poke" aria-label="잉수 볼 콕 누르기" hidden></button><div id="speech" aria-live="polite"></div></div>
 <div id="action"></div>
 <section>포만감<div id="bar"><div id="fill"></div></div><span id="score"></span></section>
 <nav id="tabs"></nav><div id="content"></div>
@@ -43,7 +49,7 @@ const nick=()=>document.getElementById('nickname').value.trim()
 const callName=text=>nick()?nick()+', '+text:text
 
 const $=id=>document.getElementById(id)
-const icons={"album":"../assets/pantry/album.webp","apple":"../assets/pantry/apple.webp","blueberry":"../assets/pantry/blueberry.webp","carrot":"../assets/pantry/carrot.webp","chestnut":"../assets/pantry/chestnut.webp","flowers":"../assets/pantry/flowers.webp","gift":"../assets/pantry/gift.webp","letter":"../assets/pantry/letter.webp","peanut":"../assets/pantry/peanut.webp","pebble":"../assets/pantry/pebble.webp","strawberry":"../assets/pantry/strawberry.webp","sunflower":"../assets/pantry/sunflower.webp","walnut":"../assets/pantry/walnut.webp","acorn":"../assets/ui/acorn.webp"}, sheets={kernel:"../assets/snacks/kernel.webp","apple":"../assets/snacks/apple.webp","blueberry":"../assets/snacks/blueberry.webp","body":"../assets/snacks/body.webp","carrot":"../assets/snacks/carrot.webp","chestnut":"../assets/snacks/chestnut.webp","paws":"../assets/snacks/paws.webp","peanut":"../assets/snacks/peanut.webp","pouch":"../assets/snacks/pouch.webp","strawberry":"../assets/snacks/strawberry.webp","sunflower":"../assets/snacks/sunflower.webp","walnut":"../assets/snacks/walnut.webp","acorn":"../assets/mascot/eat.webp","idle":"../assets/mascot/idle.webp"}
+const icons={"album":"../assets/pantry/album.webp","apple":"../assets/pantry/apple.webp","blueberry":"../assets/pantry/blueberry.webp","carrot":"../assets/pantry/carrot.webp","chestnut":"../assets/pantry/chestnut.webp","flowers":"../assets/pantry/flowers.webp","gift":"../assets/pantry/gift.webp","letter":"../assets/pantry/letter.webp","peanut":"../assets/pantry/peanut.webp","pebble":"../assets/pantry/pebble.webp","strawberry":"../assets/pantry/strawberry.webp","sunflower":"../assets/pantry/sunflower.webp","walnut":"../assets/pantry/walnut.webp","acorn":"../assets/ui/acorn.webp"}, sheets={cheeks:"../assets/snacks/cheeks.webp",kernel:"../assets/snacks/kernel.webp","apple":"../assets/snacks/apple.webp","blueberry":"../assets/snacks/blueberry.webp","body":"../assets/snacks/body.webp","carrot":"../assets/snacks/carrot.webp","chestnut":"../assets/snacks/chestnut.webp","paws":"../assets/snacks/paws.webp","peanut":"../assets/snacks/peanut.webp","pouch":"../assets/snacks/pouch.webp","strawberry":"../assets/snacks/strawberry.webp","sunflower":"../assets/snacks/sunflower.webp","walnut":"../assets/snacks/walnut.webp","acorn":"../assets/mascot/eat.webp","idle":"../assets/mascot/idle.webp"}
 const foods={
  acorn:['도토리',70],sunflower:['해바라기씨',25],peanut:['땅콩',45],
  strawberry:['딸기',35],blueberry:['블루베리',20],apple:['사과',30],
@@ -53,14 +59,38 @@ const letters=['오늘도 함께 공부해 줘서 고마워.','네가 웃으면 
 let level,stock,held,tab,gift,letter,timer,busy
 function resetDemo(){
  clearTimeout(timer);level=55;stock={strawberry:1,blueberry:1,apple:2,walnut:1,chestnut:2,carrot:1}
- held=null;tab=gift=0;busy=false;letter=''
+ held=null;tab=gift=0;busy=false;letter='';quips=0
  idle('오늘은 뭘 먹어 볼까?');render()
 }
+let restTimer,quips=0
 function sprite(...names){
+ clearTimeout(restTimer)
+ $('mascot').classList.remove('breathe')
+ $('poke').hidden=true
  $('mascot').innerHTML=names.map(n=>'<img alt="" src="'+sheets[n]+'">').join('')
  $('mascot').style.setProperty('--f',0)
 }
-function idle(msg){sprite('idle');$('speech').textContent=msg;$('action').innerHTML=''}
+function idle(msg){
+ sprite(held?'cheeks':'idle')
+ $('speech').textContent=msg
+ $('action').innerHTML=''
+ if(!held)return
+ $('poke').hidden=false
+ $('mascot').classList.add('breathe')
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const order=[0,1,2,1,0,3],duration=[900,500,650,500,900,5200]
+ let i=0
+ function rest(){
+  $('mascot').style.setProperty('--f',order[i])
+  restTimer=setTimeout(rest,duration[i])
+  i=(i+1)%order.length
+ }
+ rest()
+}
+$('poke').onclick=()=>{
+ if(!held||busy)return
+ idle(['…응? 나 아무것도 안 먹었는데?','이건… 나중에 먹으려고…','내 볼 원래 이만해!'][quips++%3])
+}
 function animate(id,msg){
  busy=true;window.scrollTo(0,0)
  const nut=id==='walnut', reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -155,9 +185,24 @@ function eat(id){
 }
 function unpack(back){
  if(!held||busy||(!back&&level===100))return
- const id=held;held=null
- if(back){if(id in stock)stock[id]++;idle('저장고에 다시 넣었어.');render()}
- else eat(id)
+ const id=held
+ busy=true;render();window.scrollTo(0,0)
+ sprite('cheeks')
+ $('speech').textContent=back?'다시 넣어 둘게!':'여기 숨겨 뒀지!'
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const steps=still?[4]:[0,5,4,6,7,8]
+ const times=still?[450]:[180,200,620,145,130,120]
+ let i=0
+ function pull(){
+  if(i<steps.length){
+   $('mascot').style.setProperty('--f',steps[i])
+   timer=setTimeout(pull,times[i++]);return
+  }
+  held=null;busy=false
+  if(back){if(id in stock)stock[id]++;idle('저장고에 다시 넣었어.');render()}
+  else eat(id)
+ }
+ pull()
 }
 function pantry(){
  return '<div class="row" id="pocket"><b>볼주머니 · '+(held?foods[held][0]:'비었어요')+'</b>'+
@@ -190,4 +235,11 @@ function render(){
  $('content').innerHTML=tab?'<div class="box">'+(tab===1?presents():memories())+'</div>':pantry()
 }
 resetDemo()
+if(location.hash==='#cheeks'){
+ held='strawberry';stock.strawberry=0
+ idle('쉿… 내 볼을 콕 눌러 봐!')
+ $('mascot').style.setProperty('--f',3)
+ clearTimeout(restTimer)
+ render()
+}
 </script></html>
