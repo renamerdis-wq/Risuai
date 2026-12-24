@@ -5,7 +5,7 @@ import { blankLevels, currentBlank } from '../src/core/blank';
 import { buildQuestion } from '../src/core/cards';
 import { extractAnswer } from '../src/core/extract';
 import { grade } from '../src/core/grade';
-import { buildWordIndex, cardFromWord, chooseWords, knownWordIds, matchWords, wordAsMatch, type WordEntry, lintLexicon, buildIndex, cardFromMatch, knownKeys, matchSentence, scanAll, scanPicked, validMatch, validateLexicon, type LexEntry, type LexMatch } from '../src/core/lexicon';
+import { validateWords, buildWordIndex, cardFromWord, chooseWords, knownWordIds, matchWords, wordAsMatch, type WordEntry, lintLexicon, buildIndex, cardFromMatch, knownKeys, matchSentence, scanAll, scanPicked, validMatch, validateLexicon, type LexEntry, type LexMatch } from '../src/core/lexicon';
 import { pickCandidates } from '../src/core/extract';
 import type { Sentence } from '../src/core/types';
 
@@ -348,6 +348,33 @@ describe('낱말 추천(앱 연결)', () => {
     // 표현 후보와 같은 경로(cardFromMatch)로 만들어도 같은 카드가 나온다
     expect(cardFromMatch(s, wordAsMatch(m), { id: 'c', at: 'x', meaningKo: '머뭇거리다' })).toMatchObject({ answer: 'hesitated', exprId: 'w.hesitate', short: undefined });
     expect(cardFromWord({ ...s, en: 'x' + en }, m, { id: 'c', at: 'x' })).toBeNull();
+  });
+});
+
+describe('verbOnlyForms: 명사로도 쓰이는 형태의 구동사 주의', () => {
+  const mk = (verbOnlyForms?: string[]): WordEntry[] => [
+    { id: 'w.place', revision: 1, lemma: 'place', pos: 'verb', level: 'B1', forms: ['place', 'places', 'placed', 'placing'], senses: [{ id: 'main', ko: '놓다 / 장소' }], auto: false, verbOnlyForms },
+  ];
+  const note = (en: string, v?: string[]) => matchWords(en, buildWordIndex(mk(v))).find((m) => m.lemma === 'place')?.particle;
+  it('적지 않으면 이전처럼 모든 형태에 붙는다', () => {
+    expect(note('Somebody turned the place over.')).toBe('over');
+  });
+  it('적으면 명사 자리(관사·소유격 뒤)의 겸용 형태에는 붙지 않는다', () => {
+    const v = ['placed', 'placing'];
+    expect(note('Somebody turned the place over.', v)).toBeUndefined();
+    expect(note("They searched Dana's place over the weekend.", v)).toBeUndefined();
+    expect(note('He kept his places back then.', v)).toBeUndefined();
+  });
+  it('동사로만 쓰이는 형태와, 명사 자리가 아닌 겸용 형태에는 붙는다. 낱말 자체는 빠지지 않는다', () => {
+    const v = ['placed', 'placing'];
+    expect(note('She placed down the cup.', v)).toBe('down');
+    expect(note('Just place down the cup.', v)).toBe('down');
+    expect(matchWords('Somebody turned the place over.', buildWordIndex(mk(v)))).toHaveLength(1);
+  });
+  it('형식 검사: 동사 항목에만, forms 안의 형태만', () => {
+    expect(validateWords(mk(['placed']))).toEqual([]);
+    expect(validateWords(mk(['replaced'])).join()).toContain('verbOnlyForms');
+    expect(validateWords([{ ...mk(['placed'])[0], pos: 'noun' }]).join()).toContain('verbOnlyForms');
   });
 });
 

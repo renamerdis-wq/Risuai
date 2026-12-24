@@ -490,6 +490,13 @@ export interface WordEntry {
   level: Cefr;
   /** 글에 나올 수 있는 형태를 모두 적는다. 앱은 활용형을 추측하지 않는다 */
   forms: string[];
+  /**
+   * 동사로만 쓰이는 형태(예: place 의 placed · placing). pos 가 verb 인 항목에만 쓴다. forms 의 부분집합이어야 한다.
+   * - 적지 않으면: 모든 형태에 구동사 주의 정보를 붙인다(이전과 같다).
+   * - 적으면: 여기 든 형태에는 늘 붙이고, 나머지 형태(명사로도 쓰이는 place · places)는
+   *   바로 앞 낱말이 관사·지시사·소유격·수량사일 때 명사로 보고 붙이지 않는다.
+   */
+  verbOnlyForms?: string[];
   senses: { id: string; ko: string }[];
   auto?: boolean;
   source?: string;
@@ -511,6 +518,7 @@ export function validateWords(entries: WordEntry[]): string[] {
     if (!Number.isInteger(e.revision) || e.revision < 1) at('revision');
     if (e.skipBeforeParticle !== undefined && (typeof e.skipBeforeParticle !== 'boolean' || e.pos !== 'verb')) at('skipBeforeParticle');
     if (!LEVELS.includes(e.level)) at('level');
+    if (e.verbOnlyForms !== undefined && (e.pos !== 'verb' || !Array.isArray(e.verbOnlyForms) || !e.verbOnlyForms.every((f) => e.forms?.includes(f)))) at('verbOnlyForms');
     if (!e.forms?.length || !e.forms.every((f) => word.test(f))) at('forms');
     else if (!e.forms.includes(e.lemma)) at('forms 에 기본형이 없다');
     if (new Set(e.forms).size !== (e.forms || []).length) at('forms 중복');
@@ -550,6 +558,9 @@ export interface WordMatch {
   answer: string;
 }
 
+/** 바로 앞 낱말이 이것이면 뒤의 낱말을 명사로 본다: 관사·지시사·소유격(my, 's)·수량사 */
+const NOUN_LEAD = /(?:^|[^A-Za-z'’])(?:the|a|an|this|that|these|those|my|your|his|her|its|our|their|no|some|any|every|each|another|[A-Za-z]+['’]s)[ \t\u00a0]+$/i;
+
 /**
  * 한 문장에서 사전 낱말을 찾는다.
  * - 이미 잡힌 표현의 일치 범위 안에 있는 낱말은 건너뛴다(표현이 먼저다).
@@ -572,9 +583,11 @@ export function matchWords(en: string, index: WordIndex, taken: { start: number;
     if (!list) continue;
     // 문장 부호, 줄바꿈, 다른 낱말의 일부(outside 등)는 경계로 구분한다.
     const e = list[0];
-    const particle = e.pos === 'verb'
+    let particle = e.pos === 'verb'
       ? /^[ \t\u00a0]+(out|up|off|away|down|back|over|around)(?![a-z0-9_'’‐‑-])/i.exec(en.slice(t.end))?.[1].toLowerCase()
       : undefined;
+    // 명사로도 쓰이는 형태(the place over, the sound away)는 앞 낱말로 가려낸다. verbOnlyForms 를 적은 항목만 해당한다.
+    if (particle && e.verbOnlyForms && !e.verbOnlyForms.includes(t.text.toLowerCase()) && NOUN_LEAD.test(en.slice(0, t.start))) particle = undefined;
     // Words300의 이전 평가를 재현할 때만 제외 규칙을 쓴다.
     if (particle && list.every((entry) => entry.skipBeforeParticle)) continue;
     const tie = list.length > 1;

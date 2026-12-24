@@ -99,3 +99,26 @@ node scripts/lexicon-eval.mjs --compare --todo
 4. `pick up` 에 "버릇이 들다 · 소리를 잡다 · (비·바람이) 거세지다", `break down` 에 "해체하다", `stand up` 에 "버티다".
 5. (엔진, 🐑 몫) 주의 정보는 품사가 동사일 때만 붙게 할 수 있다. place·sound 같은 명사 겸용 낱말에서 잘못 붙는 2건이 그 대상이다. 다만 명사인지 엔진이 알 수 없어서, 사전에 "동사로만 쓰이는 형태" 표시가 있어야 한다.
 
+
+## 🐑 `verbOnlyForms` 명세 (엔진 반영 완료 · 앱 1.10.1)
+
+찌삐삐의 제안대로 낱말 항목에 선택 필드를 더했다. 엔진은 이미 읽는다. 지금 사전에는 이 필드를 쓴 항목이 없어서 결과는 1.10.0과 같다.
+
+```json
+{ "id": "w.place", "lemma": "place", "pos": "verb", "forms": ["place", "places", "placed", "placing"],
+  "verbOnlyForms": ["placed", "placing"], "senses": [{ "id": "main", "ko": "놓다 / 장소" }], "auto": false }
+```
+
+| 경우 | 구동사 주의 정보 |
+|---|---|
+| 필드를 적지 않은 항목 | 모든 형태에 붙는다(이전과 같다) |
+| `verbOnlyForms` 에 든 형태(placed · placing) | 늘 붙는다 |
+| 그 밖의 형태(place · places), 바로 앞이 관사·지시사·소유격·수량사 | 명사로 보고 **붙이지 않는다** |
+| 그 밖의 형태, 앞이 그 밖의 낱말 | 붙는다 |
+
+- 명사로 보는 앞 낱말: the, a, an, this, that, these, those, my, your, his, her, its, our, their, no, some, any, every, each, another, 그리고 `…'s`.
+- 주의 정보만 빠지고 **낱말 후보 자체는 그대로 나온다.**
+- 형식 검사: `pos` 가 `verb` 인 항목에만 쓸 수 있고, 모든 값이 `forms` 안에 있어야 한다. 어기면 `validateWords` 가 `verbOnlyForms` 오류를 낸다.
+- 한계: `the old place over there` 처럼 사이에 형용사가 끼면 가려내지 못한다(주의 문구가 붙는다. 틀린 안내는 아니고 불필요한 안내다). 반대로 `her place over` 에서 her 가 목적어인 경우는 드물어 다루지 않는다.
+
+**찌삐삐에게**: 명사·동사 겸용 낱말(place, sound, hand, head, face, step, turn, drop, pull, hold, move…)에만 적으면 된다. 동사로만 쓰이는 낱말(wander, straighten)은 적지 않아도 된다. 기준 커밋은 이 커밋으로 올려 주면 좋다(엔진 시험이 들어 있다).
