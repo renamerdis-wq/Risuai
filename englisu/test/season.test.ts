@@ -98,7 +98,7 @@ describe('무료 이용과 영구 구매의 구분', () => {
     expect(normalizeShop(d.shop, catalog, {}, free('2027-01-01')).equipped.theme).toBe('theme.xmas');
     // 앱이 꺼진 채 해를 넘겨도 다음 실행에서 적용된다
     const after = normalizeShop(d.shop, catalog, {}, free('2027-03-01'));
-    expect(after.equipped).toEqual({ theme: 'theme.spring', propL: 'prop.none', propR: 'prop.tea', friend: 'friend.hedge', effect: 'effect.none' });
+    expect(after.equipped).toEqual({ theme: 'theme.spring', lamp: 'lamp.auto', propL: 'prop.none', propR: 'prop.tea', friend: 'friend.hedge', effect: 'effect.none' });
     expect(after.season?.endedNotice).toEqual({ name: '크리스마스 이브', to: '벚꽃 서재' });
     expect(after.season?.revert).toBeUndefined();
     delete after.season!.endedNotice;
@@ -197,5 +197,34 @@ describe('겨울 기념장', () => {
     expect(target.acorns.total).toBe(21);
     expect(grant(target, 'winter-2026:W02', 20)).toBeUndefined();
     expect(target.acorns.total).toBe(21);
+  });
+});
+
+describe('계절 무료 기간의 조명', () => {
+  const xlamp = catalog.items.find((i) => i.id === 'lamp.xmas')!;
+  it('크리스마스 무료 기간에는 리본등도 함께 쓰고(다른 서재에서도), 값을 내지 않으며 보유 목록에 넣지 않는다', () => {
+    const d = rich(0);
+    expect(usable(d.shop, xlamp, free('2026-12-24'))).toBe(true);
+    expect(usable(d.shop, xlamp, free('2026-12-10'))).toBe(false);
+    const q = quote(d.shop, 0, catalog, look({ theme: 'theme.moon', lamp: 'lamp.xmas' }), { free: free('2026-12-24') });
+    expect([q.invalid, q.cost]).toEqual([undefined, 0]);
+    equip(d, look({ theme: 'theme.moon', lamp: 'lamp.xmas' }), '2026-12-24');
+    expect(d.shop.equipped.lamp).toBe('lamp.xmas');
+    expect(d.shop.owned).toEqual([]);
+    expect(owns(d.shop, xlamp)).toBe(false);
+  });
+  it('기간이 끝나면 실제 구매 여부에 따른다: 미보유면 기본 조명으로, 영구 구매했으면 그대로', () => {
+    const a = rich(0);
+    equip(a, look({ theme: 'theme.moon', lamp: 'lamp.xmas', propL: 'prop.none' }), '2026-12-24');
+    const after = normalizeShop(a.shop, catalog, {}, free('2027-01-02'));
+    expect(after.equipped).toMatchObject({ theme: 'theme.moon', lamp: 'lamp.auto' });
+    const b = rich(150);
+    equip(b, look({ theme: 'theme.xmas', lamp: 'lamp.xmas' }), '2026-12-24', { keep: ['theme.xmas'], expectCost: 150 });
+    expect(owns(b.shop, xlamp)).toBe(true);
+    expect(normalizeShop(b.shop, catalog, {}, free('2027-03-01')).equipped).toMatchObject({ theme: 'theme.xmas', lamp: 'lamp.xmas' });
+    // 무료 서재 + 그 서재의 조명을 쓰다가 기간이 끝나면 서재와 조명이 함께 원래대로
+    const c = rich(0);
+    equip(c, look({ theme: 'theme.xmas', lamp: 'lamp.xmas' }), '2026-12-24');
+    expect(normalizeShop(c.shop, catalog, {}, free('2027-01-02')).equipped).toMatchObject({ theme: 'theme.moon', lamp: 'lamp.auto' });
   });
 });

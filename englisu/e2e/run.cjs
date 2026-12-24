@@ -546,8 +546,10 @@ async function chooseDevice(page) {
     const r = await dev(p, async () => {
       const { app } = window.__dev;
       const bad = [];
-      const PROPS = ['prop.none', 'prop.tea', 'prop.cake', 'prop.basket', 'prop.clock', 'prop.daisy', 'prop.globe', 'prop.tree'];
-      const ids = (c) => ({ theme: ['theme.moon', 'theme.spring', 'theme.day', 'theme.fall', 'theme.xmas'], friend: ['friend.none', 'friend.bunny', 'friend.hedge', 'friend.lamb', 'friend.cat'], effect: ['effect.none', 'effect.sparkle', 'effect.love', 'effect.petal', 'effect.firefly', 'effect.crown'] })[c];
+      const PROPS = ['prop.none', ...['tea', 'cake', 'basket', 'clock', 'daisy', 'globe', 'tree', 'pouch', 'plum-vase', 'dango', 'lucky-cat', 'rose-cup', 'diary', 'jade-pot', 'lotus-light', 'potion', 'galaxy', 'pearl', 'helmet', 'ramyeon', 'banana-milk'].map((x) => 'prop.' + x)];
+      const ROOMS = ['moon', 'spring', 'day', 'fall', 'xmas', 'hanok', 'ajisai', 'rose', 'lotus', 'astral', 'coral', 'seoul'];
+      const LAMPS = ['lamp.auto', 'lamp.none', ...ROOMS.map((x) => 'lamp.' + x)];
+      const ids = (c) => ({ theme: ROOMS.map((x) => 'theme.' + x), friend: ['friend.none', 'friend.bunny', 'friend.hedge', 'friend.lamb', 'friend.cat'], effect: ['effect.none', 'effect.sparkle', 'effect.love', 'effect.petal', 'effect.firefly', 'effect.crown'] })[c];
       let n = 0;
       app.go('shop');
       await new Promise((r) => setTimeout(r, 300));
@@ -555,10 +557,21 @@ async function chooseDevice(page) {
         // 소품은 조합마다 돌아가며 양쪽에 놓는다(모든 소품이 양쪽에서 한 번 이상 그려진다)
         const propL = PROPS[n % PROPS.length];
         const propR = PROPS[(n * 3 + 1) % PROPS.length];
-        app.scratch.shop.pick = { theme, propL, propR, friend, effect };
+        // 조명도 돌아가며 바꾼다: 기본 · 빼기 · 12종 모두가 여러 서재에 놓인다
+        const lamp = LAMPS[n % LAMPS.length];
+        app.scratch.shop.pick = { theme, lamp, propL, propR, friend, effect };
         await app.render();
         n++;
-        const wantProps = (propL !== 'prop.none' ? 1 : 0) + (propR !== 'prop.none' ? 1 : 0);
+        const decor = theme === 'theme.xmas' && propL === 'prop.none' ? 1 : 0; // 크리스마스 방의 배경 트리
+        const wantProps = (propL !== 'prop.none' ? 1 : 0) + (propR !== 'prop.none' ? 1 : 0) + decor;
+        const lampEl = document.querySelector('.study .stage .lamp');
+        const wantLamp = lamp === 'lamp.none' ? null : lamp === 'lamp.auto' ? 'lamp.' + theme.split('.')[1] : lamp;
+        if ((lampEl ? lampEl.dataset.lamp : null) !== wantLamp) bad.push('조명: ' + [theme, lamp].join('+'));
+        if (!!document.querySelector('.study .stage .halo') !== !!lampEl) bad.push('후광: ' + [theme, lamp].join('+'));
+        const pl = document.querySelector('.study .stage .prop.l');
+        if (lampEl && pl && lampEl.getBoundingClientRect().right > pl.getBoundingClientRect().left + 1) bad.push('조명과 왼쪽 소품 겹침: ' + [theme, lamp, propL].join('+'));
+        const mb = document.querySelector('.study .mascot').getBoundingClientRect();
+        if (pl && pl.getBoundingClientRect().right > mb.left + mb.width * 0.2) bad.push('왼쪽 소품과 잉수 겹침: ' + [theme, propL, friend].join('+'));
         if (document.querySelectorAll('.study .prop').length !== wantProps) bad.push('소품 수: ' + [theme, propL, propR].join('+'));
         // 소품은 잉수·친구 그림 상자의 몸통과 겹치지 않고 방 안에 있다
         const st0 = document.querySelector('.study .stage').getBoundingClientRect();
@@ -572,11 +585,11 @@ async function chooseDevice(page) {
         const ok = study.dataset.themeId === theme && !!study.querySelector('.bg').style.backgroundImage && !!study.querySelector('.mascot .sprite') && (friend === 'friend.none') === !study.querySelector('.friend') && (effect === 'effect.none' || effect === 'effect.crown' ? !study.querySelector('.fx') : study.querySelectorAll('.fx em').length > 5) && (effect === 'effect.crown') === !!study.querySelector('.crown');
         if (!ok) bad.push([theme, friend, effect].join('+'));
         // 깜빡임을 일으키던 블렌드 모드가 다시 들어오지 않았는지
-        for (const el of study.querySelectorAll('.fx, .fx em, .mascot, .friend, .bg, .floor, .prop')) if (getComputedStyle(el).mixBlendMode !== 'normal') bad.push('블렌드: ' + el.className);
+        for (const el of study.querySelectorAll('.fx, .fx em, .mascot, .friend, .bg, .floor, .prop, .lamp, .halo')) if (getComputedStyle(el).mixBlendMode !== 'normal') bad.push('블렌드: ' + el.className);
         if (study.querySelector('.fx') && getComputedStyle(study.querySelector('.fx')).isolation !== 'isolate') bad.push('이펙트 레이어 격리 없음');
       }
       // 반짝이의 주기가 고르게 퍼져 있는지
-      app.scratch.shop.pick = { theme: 'theme.moon', propL: 'prop.none', propR: 'prop.none', friend: 'friend.none', effect: 'effect.sparkle' };
+      app.scratch.shop.pick = { theme: 'theme.moon', lamp: 'lamp.auto', propL: 'prop.none', propR: 'prop.none', friend: 'friend.none', effect: 'effect.sparkle' };
       await app.render();
       const sparkles = document.querySelectorAll('.fx em').length;
       const periods = new Set([...document.querySelectorAll('.fx em')].map((e) => getComputedStyle(e).animationDuration));
@@ -617,7 +630,7 @@ async function chooseDevice(page) {
       }
       return { n, bad, periods: periods.size, sparkles, moods, fails };
     });
-    expect(r.n === 150 && r.bad.length === 0, `조합 ${r.n}개 렌더링, 문제: ${r.bad.slice(0, 4).join(' / ')}`);
+    expect(r.n === 360 && r.bad.length === 0, `조합 ${r.n}개 렌더링, 문제: ${r.bad.slice(0, 4).join(' / ')}`);
     expect(r.sparkles === 31, '반짝이 개수는 시안 그대로 31개: ' + r.sparkles);
     expect(r.periods >= 12, '반짝이 주기 종류: ' + r.periods);
     const bad9 = Object.entries(r.moods).filter(([, v]) => !v.ok || v.frames < 2).map(([k]) => k).join();
@@ -756,7 +769,7 @@ async function chooseDevice(page) {
     });
     const rows = {};
     for (const c of grid.cards) (rows[c.top] ||= []).push(c);
-    expect(grid.n === 8, '비우기 + 소품 7종: ' + grid.n);
+    expect(grid.n === 22, '비우기 + 소품 21종: ' + grid.n);
     expect(Object.values(rows).every((r) => new Set(r.map((c) => c.h + '/' + c.costTop + '/' + c.costH)).size === 1), '같은 줄의 카드 높이·가격 줄 위치가 같음: ' + JSON.stringify(grid.cards));
     expect(grid.cards.every((c) => c.costH === 20), '가격·보유 줄은 20px');
     expect(grid.ic.join() === '15x16', '가격 아이콘은 15×16: ' + grid.ic);
@@ -796,7 +809,7 @@ async function chooseDevice(page) {
     expect(e.propL === 'prop.tea' && e.propR === 'prop.none', '좌우 독립 해제: ' + JSON.stringify(e));
     // 신규 서재는 잔액이 모자라면 살 수 없다
     await p.getByRole('tab', { name: '서재' }).click();
-    expect((await p.locator('.shop-item').count()) === 5, '서재 다섯 종');
+    expect((await p.locator('.shop-item').count()) === 12, '서재 열두 종');
     await p.locator('[data-item="theme.xmas"]').click();
     expect((await p.locator('.study').getAttribute('data-theme-id')) === 'theme.xmas' && (await p.locator('#shop-buy').isDisabled()), '미리보기는 되고, 모자라면 살 수 없음');
     await shot(p, '51-shop-xmas-preview');
@@ -879,8 +892,8 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
-  await test('360px·390px·넓은 화면: 상단, 서재, 상점이 넘치지 않고 탭 다섯 개가 한 줄에 보인다', async () => {
-    for (const [w, hgt] of [[360, 740], [390, 844], [1024, 768]]) {
+  await test('360px·390px·폴더블·태블릿·넓은 화면: 상단, 서재, 상점이 넘치지 않고 탭을 밀어 볼 수 있다', async () => {
+    for (const [w, hgt] of [[344, 760], [360, 740], [390, 844], [768, 1024], [1024, 768]]) {
       const p = await open('date=2026-12-23&chat=en', undefined, { viewport: { width: w, height: hgt }, deviceScaleFactor: 2, isMobile: w < 700, hasTouch: true });
       await skipOnboarding(p);
       await dev(p, async () => { const a = window.__dev.app; a.store.data.acorns.total = 12345; a.store.data.shop.owned = ['prop.clock', 'prop.globe']; a.store.data.shop.equipped = { ...a.store.data.shop.equipped, propL: 'prop.clock', propR: 'prop.globe', friend: 'friend.hedge' }; return a.render(); });
@@ -892,16 +905,155 @@ async function chooseDevice(page) {
         return { overflow: document.documentElement.scrollWidth > innerWidth, header: hs.every((b, i) => b.right <= innerWidth + 0.5 && (i === 0 || b.left >= hs[i - 1].left)), noClip: box('header .acorn-count').left >= box('header h1 span:last-child').right - 1, l: pct('.study .prop.l'), r: pct('.study .prop.r') };
       });
       expect(!home.overflow && home.header && home.noClip, `${w}px 홈 상단이 넘치거나 겹치지 않음(잔액 다섯 자리): ${JSON.stringify(home)}`);
-      expect(/^20\.[23]\/8$/.test(home.l) && home.r === '86/12', `${w}px 소품 자리는 방 기준 %로 같음: ${home.l} ${home.r}`);
+      expect(home.l === '17.2/9.6' && home.r === '85.7/9.6', `${w}px 소품 자리는 방 기준 %로 같음: ${home.l} ${home.r}`);
       await p.locator('header .shop-btn').click();
       await p.waitForSelector('.shop-grid');
       const shop = await dev(p, () => { const seg = document.querySelector('.seg.shop-tabs'); const tabs = [...seg.querySelectorAll('button')].map((b) => b.getBoundingClientRect()); const sb = seg.getBoundingClientRect(); return { fit: tabs.every((b) => b.left >= sb.left - 1 && b.right <= sb.right + 1), n: tabs.length, overflow: document.documentElement.scrollWidth > innerWidth, buy: document.querySelector('#shop-buy').getBoundingClientRect().bottom <= innerHeight + 1 }; });
-      expect(shop.n === 5 && shop.fit && !shop.overflow && shop.buy, `${w}px 상점 탭 다섯 개가 한 줄, 구매 버튼이 화면 안: ${JSON.stringify(shop)}`);
+      expect(shop.n === 6 && !shop.overflow && shop.buy, `${w}px 상점 탭 여섯 개, 화면이 넘치지 않고 구매 버튼이 화면 안: ${JSON.stringify(shop)}`);
+      // 탭은 가로로 밀어 볼 수 있고, 맨 끝 탭을 누르면 잘리지 않고 보인다
+      await p.getByRole('tab', { name: '이펙트' }).click();
+      await p.waitForTimeout(150);
+      const last = await dev(p, () => { const seg = document.querySelector('.seg.shop-tabs'); const on = seg.querySelector('button.on').getBoundingClientRect(); const sb = seg.getBoundingClientRect(); return { vis: on.left >= sb.left - 1 && on.right <= sb.right + 1, scroll: getComputedStyle(seg).overflowX, h: on.height }; });
+      expect(last.vis && last.scroll === 'auto' && last.h >= 37.5, `${w}px 고른 탭이 잘리지 않음: ${JSON.stringify(last)}`);
       if (w === 360) await shot(p, '53-shop-360');
       if (w === 1024) await shot(p, '54-shop-wide');
       expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
       await p.context().close();
     }
+  });
+
+
+  /* ===================== 1.1.0 조명과 세계 서재 ===================== */
+
+  await test('조명: 서재를 사면 기본 조명이 함께 열리고, 다른 서재에서도 쓰며, 빼기·기본으로·후광 끄기가 소품과 독립으로 동작한다', async () => {
+    const p = await open('date=2026-06-10&chat=en');
+    await skipOnboarding(p);
+    await dev(p, async () => { const { app } = window.__dev; app.store.data.acorns.total = 200; await app.store.chooseStorage('device'); app.store.data.settings.savedNoticeShown = true; app.store.data.shop.owned = ['theme.spring', 'prop.tea']; app.store.data.shop.equipped = { ...app.store.data.shop.equipped, theme: 'theme.spring', propL: 'prop.tea' }; delete app.store.data.shop.equipped.lamp; await app.store.commit('core'); return app.render(); });
+    const study = () => dev(p, () => { const s = document.querySelector('.study'); const st = s.querySelector('.stage').getBoundingClientRect(); const pct = (q) => { const e = s.querySelector(q); if (!e) return null; const b = e.getBoundingClientRect(); return [(b.left - st.left) / st.width, (st.bottom - b.bottom) / st.height, b.width / st.width, b.height / st.height].map((v) => Math.round(v * 1000) / 10).join('/'); }; return { theme: s.dataset.themeId, lamp: s.dataset.lamp, lampBox: pct('.lamp'), halo: !!s.querySelector('.halo'), l: pct('.prop.l'), r: pct('.prop.r'), m: pct('.mascot') }; });
+    // 기존 저장(조명 자리 없음): 벚꽃 서재 보유자는 벚꽃등이 기본 조명으로 놓여 있다
+    let h0 = await study();
+    expect(h0.theme === 'theme.spring' && h0.lamp === 'lamp.spring' && h0.halo && h0.l, '기존 보유자의 서재에 기본 조명이 놓임: ' + JSON.stringify(h0));
+    await p.locator('header .shop-btn').click();
+    await p.waitForSelector('.shop-grid');
+    await closeUnlocks(p);
+    expect((await p.locator('.seg.shop-tabs button').allInnerTexts()).join('|') === '서재|조명|왼쪽 소품|오른쪽 소품|친구|이펙트', '탭 여섯 개');
+    await p.getByRole('tab', { name: '조명' }).click();
+    const cards = await dev(p, () => Object.fromEntries([...document.querySelectorAll('.shop-item')].map((c) => [c.dataset.item, c.dataset.state + ':' + c.querySelector('.cost').textContent])));
+    expect(Object.keys(cards).length === 14, '기본 · 빼기 · 조명 12종');
+    expect(cards['lamp.auto'] === 'using:장착 중' && cards['lamp.spring'] === 'owned:보유' && cards['lamp.moon'].startsWith('owned') && cards['lamp.rose'] === 'none:장미 저택 구매 시', '보유·장착·미보유와 얻는 방법 표시: ' + JSON.stringify(cards));
+    await shot(p, '90-lamp-tab');
+    // 미리보기는 자유롭게, 적용은 가진 것만
+    await p.locator('[data-item="lamp.rose"]').click();
+    expect((await study()).lamp === 'lamp.rose' && (await p.locator('#shop-buy').isDisabled()), '미보유 조명은 미리보기만');
+    // 같은 조합에서 서재를 사면 조명이 함께 열린다
+    await p.getByRole('tab', { name: '서재' }).click();
+    await p.locator('[data-item="theme.rose"]').click();
+    expect((await p.locator('#shop-buy').innerText()) === '구매 후 적용 · 120알', '서재 값만');
+    await p.locator('#shop-buy').click();
+    const sheet = (await p.locator('.sheet').last().innerText()).replace(/\s+/g, ' ');
+    expect(/장미 저택 120/.test(sheet) && /기본 조명 · 장미등 포함/.test(sheet), '확인 창에 기본 조명 포함 표시: ' + sheet);
+    await p.locator('.sheet').getByText('구매하고 적용', { exact: true }).click();
+    await text(p, '구매하고 적용했어요').waitFor();
+    await closeUnlocks(p);
+    expect((await dev(p, () => window.__dev.app.store.data.acorns.total)) === 80, '120알만 차감');
+    // 가진 조명은 다른 서재에서도
+    await p.locator('[data-item="theme.moon"]').click();
+    await p.locator('#shop-buy').click();
+    await text(p, '잉수의 서재에 적용했어요').waitFor();
+    await closeUnlocks(p);
+    let s1 = await study();
+    expect(s1.theme === 'theme.moon' && s1.lamp === 'lamp.rose' && s1.l, '달빛 서재에 장미등, 왼쪽 소품은 그대로: ' + JSON.stringify(s1));
+    // 조명 빼기: 기구와 후광이 함께 사라지고 소품은 그대로
+    await p.getByRole('tab', { name: '조명' }).click();
+    await p.locator('[data-item="lamp.none"]').click();
+    s1 = await study();
+    expect(s1.lamp === 'none' && !s1.halo && s1.l, '조명 빼기: ' + JSON.stringify(s1));
+    // 기본 조명으로 복원
+    await p.locator('[data-item="lamp.auto"]').click();
+    expect((await study()).lamp === 'lamp.moon', '기본 조명으로: 지금 서재의 조명');
+    await p.locator('[data-item="lamp.rose"]').click();
+    // 후광만 끄기: 기구는 남는다. 바로 저장된다
+    await p.locator('#shop-glow').click();
+    s1 = await study();
+    expect(s1.lamp === 'lamp.rose' && !s1.halo && (await dev(p, () => window.__dev.app.store.data.shop.glow)) === false, '빛 끄기: 후광만 사라짐');
+    // 보유한 것만 보기
+    const all = await p.locator('.shop-item').count();
+    await p.locator('#shop-owned').click();
+    const mine = await p.locator('.shop-item').allInnerTexts();
+    expect(all === 14 && mine.length === 5 && mine.every((t) => !t.includes('구매 시')), '보유한 것만: 기본·빼기·황동등·벚꽃등·장미등 ' + mine.length);
+    await p.locator('#shop-owned').click();
+    expect(await p.locator('#shop-buy').isDisabled(), '이미 적용한 조합이면 다시 적용할 것이 없음');
+    const shopView = await study();
+    await shot(p, '91-lamp-mixed');
+    // 홈과 상점의 그림이 같다(같은 %자리). 재실행 뒤에도 유지
+    await p.locator('button.iconbtn').first().click();
+    await p.waitForSelector('nav.tabs');
+    await closeUnlocks(p);
+    const homeView = await study();
+    expect(JSON.stringify({ ...homeView, m: 0 }) === JSON.stringify({ ...shopView, m: 0 }), '홈과 상점의 배치 일치: ' + JSON.stringify([homeView, shopView]));
+    await p.reload();
+    await p.waitForSelector('nav.tabs');
+    const after = await study();
+    const saved = await dev(p, () => window.__dev.app.store.data.shop);
+    expect(after.lamp === 'lamp.rose' && !after.halo && saved.equipped.lamp === 'lamp.rose' && saved.equipped.propL === 'prop.tea' && saved.owned.join() === 'theme.spring,prop.tea,theme.rose', '재실행 후 유지, 보유 목록에 조명을 따로 넣지 않음: ' + JSON.stringify(saved.owned));
+    expect((await dev(p, () => window.__dev.requests.length)) === 0, 'AI 요청 없음');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('세계 서재: 열두 서재 모두 잉수가 책상 높이에 맞게 방석 위에 있고, 크리스마스 방의 배경 트리는 치우기 전까지 무료 장식으로 보인다', async () => {
+    const p = await open('date=2026-12-24&chat=en&season=on');
+    await skipOnboarding(p);
+    await tap(p, '고마워!');
+    await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); app.store.data.settings.savedNoticeShown = true; return app.render(); });
+    // 무료 기간의 크리스마스 방: 리본등(무료)과 배경 트리
+    await tap(p, '무료로 꾸미기');
+    await p.waitForSelector('.shop-grid');
+    await closeUnlocks(p);
+    let s = await dev(p, () => ({ lamp: document.querySelector('.study').dataset.lamp, decor: document.querySelectorAll('.study .prop.l.decor[data-prop="prop.tree"]').length }));
+    expect(s.lamp === 'lamp.xmas' && s.decor === 1, '무료 서재의 조명과 배경 트리: ' + JSON.stringify(s));
+    await p.getByRole('tab', { name: '조명' }).click();
+    expect((await p.locator('[data-item="lamp.xmas"] .cost').innerText()).includes('무료 · 1/1까지'), '무료 기간의 조명 표시');
+    await p.locator('#shop-buy').click();
+    await text(p, '잉수의 서재에 적용했어요').waitFor();
+    await closeUnlocks(p);
+    const st = await dev(p, () => window.__dev.app.store.data.shop);
+    expect(st.owned.length === 0 && st.equipped.propL === 'prop.none' && st.equipped.theme === 'theme.xmas', '트리는 장식일 뿐 소유·장착을 바꾸지 않음: ' + JSON.stringify(st.equipped));
+    await p.getByRole('tab', { name: '왼쪽 소품' }).click();
+    expect((await p.locator('#decor-note').innerText()).includes('배경 꼬마 트리'), '장식 안내');
+    await shot(p, '92-xmas-decor');
+    await p.locator('#decor-toggle').click();
+    expect((await p.locator('.study .prop.l').count()) === 0 && (await dev(p, () => window.__dev.app.store.data.shop.decorOff.join())) === 'theme.xmas', '치우면 사라지고 저장됨');
+    await p.locator('#decor-toggle').click();
+    expect((await p.locator('.study .prop.l.decor').count()) === 1, '다시 놓기');
+    // 다른 소품을 놓으면 그 소품이 보인다(장식이 덮어쓰지 않는다)
+    await dev(p, () => { const a = window.__dev.app; a.store.data.acorns.total = 100; return a.render(); });
+    await p.locator('[data-item="prop.pouch"]').click();
+    expect((await p.locator('.study .prop.l').getAttribute('data-prop')) === 'prop.pouch' && (await p.locator('.study .prop.l.decor').count()) === 0, '고른 소품이 우선');
+    // 12개 서재 × 9개 모션: 잉수의 발이 방석 위(바닥선 근처)에 있고 서재 안에 있다
+    const bad = await dev(p, async () => {
+      const { app, mascot } = window.__dev;
+      const out = [];
+      const rooms = ['moon', 'spring', 'day', 'fall', 'xmas', 'hanok', 'ajisai', 'rose', 'lotus', 'astral', 'coral', 'seoul'];
+      const floor = { moon: 532, spring: 532, day: 532, fall: 532, xmas: 532, hanok: 510, ajisai: 510, rose: 498, lotus: 510, astral: 498, coral: 498, seoul: 498 };
+      const lift = {};
+      for (const r of rooms) {
+        app.scratch.shop.pick = { theme: 'theme.' + r, lamp: 'lamp.auto', propL: 'prop.none', propR: 'prop.none', friend: 'friend.hedge', effect: 'effect.none' };
+        await app.render();
+        const st = document.querySelector('.study .stage').getBoundingClientRect();
+        const m = document.querySelector('.study .mascot').getBoundingClientRect();
+        const f = document.querySelector('.study .friend').getBoundingClientRect();
+        const bottomY = ((m.bottom - st.top) / st.height) * 640; // 잉수 그림 상자의 아래쪽(960×640 기준 px)
+        lift[r] = Math.round(bottomY);
+        // 그림 상자의 아래는 바닥선보다 조금 아래(방석 두께만큼)여야 한다: 기존 서재에서의 관계(상자 아래 ≈ 바닥선 + 6)를 모든 서재가 지킨다
+        if (Math.abs(bottomY - floor[r] - 5.6) > 2.5) out.push(r + ' 잉수 높이 ' + bottomY.toFixed(1) + ' vs 바닥선 ' + floor[r]);
+        if (m.top < st.top - 1 || f.bottom > st.bottom + 1 || f.right > st.right + 1) out.push(r + ' 서재 밖');
+      }
+      return out;
+    });
+    expect(bad.length === 0, '서재별 방석 위치: ' + bad.join(' / '));
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
   });
 
 
@@ -946,7 +1098,7 @@ async function chooseDevice(page) {
     await closeUnlocks(p);
     let s = await shop();
     expect((await acorns()) === 10 && s.owned.length === 0 && s.purchases.length === 0 && s.equipped.theme === 'theme.xmas' && s.season.revert.to === 'theme.moon', '무료 장착: ' + JSON.stringify(s));
-    expect((await p.locator('[data-item="theme.xmas"] .cost').innerText()) === '사용 중' && (await p.locator('#shop-keep').count()) === 1, '사용 중 + 영구 소장 유지');
+    expect((await p.locator('[data-item="theme.xmas"] .cost').innerText()) === '장착 중' && (await p.locator('#shop-keep').count()) === 1, '장착 중 + 영구 소장 유지');
     // 영구 소장은 잔액이 모자라면 안내만
     await p.locator('#shop-keep').click();
     await text(p, '140알 더 필요해요').waitFor();
@@ -1209,7 +1361,7 @@ async function chooseDevice(page) {
     await p.locator('#open-book').click();
     await text(p, '덕질 수첩').waitFor();
     const tabs = await p.locator('.seg.shop-tabs button').allInnerTexts();
-    expect(tabs.join('|') === 'RP에 진심 0/6|공부 0/9|꾸미기 0/7|비밀 0/8|시즌 0/5', '탭과 달성 가능한 전체 수: ' + tabs.join('|'));
+    expect(tabs.join('|') === 'RP에 진심 0/6|공부 0/9|꾸미기 0/8|비밀 0/8|시즌 0/5', '탭과 달성 가능한 전체 수: ' + tabs.join('|'));
     expect((await p.locator('#book-held').innerText()).includes('영어로 사랑을 배웠어요'), '자료가 없는 업적은 분모에서 뺐다고 알림');
     await p.getByRole('tab', { name: /^비밀/ }).click();
     const secret = await p.locator('.ach-list').innerText();

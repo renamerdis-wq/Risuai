@@ -8,11 +8,11 @@ import type { AppData } from './types';
  * 꾸밀 수 있는 자리(슬롯). 왼쪽·오른쪽 소품은 같은 종류(prop)의 아이템을 함께 쓴다:
  * 한 번 산 소품은 양쪽 어디에나 놓을 수 있고, 양쪽에 같은 소품을 놓아도 값은 한 번만 낸다.
  */
-export const CATEGORIES = ['theme', 'propL', 'propR', 'friend', 'effect'] as const;
+export const CATEGORIES = ['theme', 'lamp', 'propL', 'propR', 'friend', 'effect'] as const;
 export type ShopCategory = (typeof CATEGORIES)[number];
-export const CATEGORY_LABEL: Record<ShopCategory, string> = { theme: '서재', propL: '왼쪽 소품', propR: '오른쪽 소품', friend: '꼬마 친구', effect: '이펙트' };
+export const CATEGORY_LABEL: Record<ShopCategory, string> = { theme: '서재', lamp: '조명', propL: '왼쪽 소품', propR: '오른쪽 소품', friend: '꼬마 친구', effect: '이펙트' };
 /** 아이템의 종류 */
-export type ItemKind = 'theme' | 'prop' | 'friend' | 'effect';
+export type ItemKind = 'theme' | 'lamp' | 'prop' | 'friend' | 'effect';
 export const kindOf = (slot: ShopCategory): ItemKind => (slot === 'propL' || slot === 'propR' ? 'prop' : slot);
 
 export interface ShopItem {
@@ -32,6 +32,26 @@ export interface ShopItem {
   aspect?: number;
   /** 값을 내고 사는 것이 아니라 기념장 등으로 받는 아이템. 받기 전에는 잠겨 있다 */
   unlock?: string;
+  /**
+   * 이 아이템과 함께 열리는 서재(조명): 그 서재를 영구 보유하면 값을 따로 내지 않고 가진 것으로 본다.
+   * 그 서재가 계절 무료 기간이면 그 기간에만 쓸 수 있다. price 가 0 보다 크면 단독으로도 살 수 있다(추후 판매용).
+   */
+  with?: string;
+  /** 조명이 본래 놓이던 서재(표시용) */
+  home?: string;
+  /** 서재의 기본 조명 */
+  lamp?: string;
+  /** 조명 슬롯의 특수 값: auto = 지금 서재의 기본 조명, none = 조명 빼기 */
+  mode?: 'auto' | 'none';
+  /** 서재의 배치값(960×640 기준 px): 바닥선, 잉수·친구의 세로 이동, 조명 중심, 좌우 소품의 [중심, 최대 폭] */
+  room?: { floor: number; offsetY: number; lampX: number; left: [number, number]; right: [number, number] };
+  /** 서재에 딸린 무료 장식: 그 자리가 비어 있고 사용자가 치우지 않았으면 보여준다(소유·장착과 무관) */
+  decor?: { slot: ShopCategory; item: string };
+  /** 조명의 표시 높이와 가로 보정(960×640 기준 px) */
+  height?: number;
+  shift?: number;
+  /** 소품이 함께 나온 서재(표시용. 어느 서재에나 놓을 수 있다) */
+  from?: string;
   /** 그림의 원래 크기(소품의 가로세로 비율용) */
   w?: number;
   h?: number;
@@ -44,17 +64,12 @@ export interface ShopLayout {
   crown?: { width: number };
   /** 꼬마 친구와 오른쪽 소품이 함께 있을 때: 서로 가리지 않게 잉수와 친구를 조금 왼쪽으로 옮긴다 */
   crowded?: { mascotLeft: number; friendLeft: number };
-  /** 책상 위 소품 자리(방 너비 기준 %). byItem 은 소품별 보정값 */
-  propL?: PropSpot;
-  propR?: PropSpot;
-}
-
-export interface PropSpot {
-  left?: number;
-  right?: number;
-  width: number;
-  bottom: number;
-  byItem?: Record<string, { left?: number; right?: number; width?: number; bottom?: number }>;
+  /** 조명 상자의 너비, 소품 상자의 최대 높이, 후광의 자리(모두 960×640 기준) */
+  lamp?: { width: number };
+  prop?: { maxHeight: number };
+  halo?: { dx: number; dy: number; width: number; height: number };
+  /** 기존 서재의 잉수 세로 기준(이 값과의 차이만큼 서재마다 잉수·친구를 올리거나 내린다) */
+  base?: { petOffsetY: number };
 }
 
 export interface ShopCatalog {
@@ -76,6 +91,10 @@ export interface ShopState {
   purchases: { at: string; items: string[]; cost: number }[];
   /** 계절 무료 이용(v0.5) */
   season?: SeasonUse;
+  /** 조명의 은은한 후광. 없으면 켜짐 */
+  glow?: boolean;
+  /** 서재에 딸린 무료 장식을 치운 서재 ID(예: 크리스마스 방의 배경 트리) */
+  decorOff?: string[];
 }
 
 export interface SeasonUse {
@@ -94,7 +113,7 @@ export type FreeSet = ReadonlySet<string> | ReadonlyMap<string, unknown>;
 const NONE: FreeSet = new Set<string>();
 
 
-export const DEFAULT_LOOK: Look = { theme: 'theme.moon', propL: 'prop.none', propR: 'prop.none', friend: 'friend.none', effect: 'effect.none' };
+export const DEFAULT_LOOK: Look = { theme: 'theme.moon', lamp: 'lamp.auto', propL: 'prop.none', propR: 'prop.none', friend: 'friend.none', effect: 'effect.none' };
 
 export function emptyShop(): ShopState {
   return { owned: [], equipped: { ...DEFAULT_LOOK }, purchases: [] };
@@ -109,12 +128,16 @@ export function visibleItems(catalog: ShopCatalog, category: ShopCategory, flags
 
 /** 영구 보유 여부. 계절 무료 이용은 보유가 아니다. */
 export function owns(state: ShopState, item: ShopItem): boolean {
-  return (item.price <= 0 && !item.unlock) || state.owned.includes(item.id);
+  if (state.owned.includes(item.id)) return true;
+  // 서재와 함께 열리는 조명: 그 서재를 영구 보유하면 가진 것이다(기존 서재 보유자도 따로 옮길 것 없이 바로 가진다).
+  if (item.with) return state.owned.includes(item.with);
+  return item.price <= 0 && !item.unlock;
 }
 
 /** 지금 장착할 수 있는지: 영구 보유했거나 오늘 무료로 열려 있다 */
 export function usable(state: ShopState, item: ShopItem, free: FreeSet = NONE): boolean {
-  return owns(state, item) || (free.has(item.id) && !item.unlock);
+  // 계절 무료 서재의 조명은 그 기간에 함께 쓸 수 있다.
+  return owns(state, item) || (free.has(item.id) && !item.unlock) || (!!item.with && free.has(item.with));
 }
 
 /** 지금 이 아이템을 장착하는 데 드는 값: 가진 아이템과 무료 기간의 아이템은 0 */
@@ -133,6 +156,8 @@ export function normalizeShop(raw: Partial<ShopState> | undefined, catalog: Shop
     equipped: { ...DEFAULT_LOOK, ...catalog.defaults },
     purchases: Array.isArray(raw?.purchases) ? raw!.purchases.filter((p) => p && Array.isArray(p.items) && typeof p.cost === 'number') : [],
   };
+  if (raw?.glow === false) state.glow = false;
+  if (Array.isArray(raw?.decorOff) && raw!.decorOff.length) state.decorOff = raw!.decorOff.filter((x) => typeof x === 'string');
   const season: SeasonUse = raw?.season && typeof raw.season === 'object' ? { ...raw.season } : {};
   for (const c of CATEGORIES) {
     const id = raw?.equipped?.[c];
@@ -190,6 +215,18 @@ export function quote(state: ShopState, balance: number, catalog: ShopCatalog, p
     if (owns(state, item)) continue;
     if (item.unlock) {
       invalid = '아직 잠겨 있는 아이템이 있어요.';
+      continue;
+    }
+    if (item.with && free.has(item.with)) {
+      // 무료 기간인 서재의 조명: 값을 받지 않고 그 기간에만 쓴다.
+      if (!freeItems.includes(item)) freeItems.push(item);
+      continue;
+    }
+    if (item.with && item.price <= 0) {
+      // 서재를 사면 따라오는 조명: 같은 조합에서 그 서재를 사고 있으면 함께 열린다. 아니면 아직 쓸 수 없다.
+      if (buy.some((b) => b.id === item.with)) continue;
+      const home = itemOf(catalog, item.with);
+      invalid = `‘${item.name}’은 ${home ? home.name : '해당 서재'}를 가지면 쓸 수 있어요.`;
       continue;
     }
     // 무료 기간의 아이템은 값을 받지 않는다. 사용자가 영구 소장을 따로 골랐을 때만 산다.

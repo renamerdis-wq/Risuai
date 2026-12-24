@@ -197,7 +197,7 @@ export function today(app: App): HTMLElement {
       'main.fade',
       app.store.unsaved ? h('div.banner.bad', '아직 저장되지 않았어요. 선택은 그대로 두었어요. 설정에서 백업하고 정리해 주세요.') : null,
       app.store.choice === 'temp' && data.sentences.some((s) => !s.sample) ? h('div.banner.warn', '지금은 임시 보관 중이에요. 화면을 새로 열면 사라져요. 설정 → 저장 위치에서 정해 주세요.') : null,
-      pokeable(studyBanner(mood, data.shop.equipped, { label: `잉수의 서재 · ${said}` })),
+      pokeable(studyBanner(mood, data.shop.equipped, { label: `잉수의 서재 · ${said}`, glow: data.shop.glow, decorOff: data.shop.decorOff })),
       inviteCard,
       // 겨울 서재를 쓰는 동안: '포근한 눈' 기념장까지 남은 장수
       snow && !snow.got && data.shop.equipped.theme === 'theme.xmas' ? h('div.tiny.center', { id: 'snow-progress', style: 'margin:-4px 0 8px' }, `❄ 화이트 크리스마스 · 겨울 서재에서 ${snow.done}/${snow.goal}장`) : null,

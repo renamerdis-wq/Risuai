@@ -36,13 +36,13 @@ describe('덕질 수첩: 구성', () => {
     expect(new Set(ACHIEVEMENTS.map((a) => a.name)).size).toBe(35);
     expect(ACHIEVEMENTS.filter((a) => a.hidden).every((a) => !a.acorns)).toBe(true); // 비밀 업적은 도토리를 주지 않는다
   });
-  it('자료가 없는 업적은 분모에서 뺀다: 감정 태그(R08), 소품 10종(D08), 출처가 없는 동안의 R04~R06', () => {
+  it('자료가 없는 업적은 분모에서 뺀다: 감정 태그(R08), 출처가 없는 동안의 R04~R06. 소품이 10종을 넘었으므로 D08 은 센다', () => {
     const d = fresh();
     const list = evaluate(d, catalog);
     const off = list.filter((p) => !p.available).map((p) => p.a.id);
-    expect(off).toEqual(['R04', 'R05', 'R06', 'R08', 'D08']);
+    expect(off).toEqual(['R04', 'R05', 'R06', 'R08']);
     expect(tabCounts(list, 'rp')).toEqual({ got: 0, total: 6 });
-    expect(tabCounts(list, 'home')).toEqual({ got: 0, total: 7 });
+    expect(tabCounts(list, 'home')).toEqual({ got: 0, total: 8 });
     addCard(d);
     expect(tabCounts(evaluate(d, catalog), 'rp').total).toBe(9); // 출처가 기록된 문장이 생기면 R04~R06 을 센다
   });

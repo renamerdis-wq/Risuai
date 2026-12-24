@@ -1,5 +1,5 @@
 import { h } from './dom';
-import { DEFAULT_LOOK, itemOf, type Look, type PropSpot, type ShopCatalog, type ShopItem } from '../core/shop';
+import { DEFAULT_LOOK, itemOf, type Look, type ShopCatalog, type ShopItem } from '../core/shop';
 import { SHOP, SPRITES } from './mascotAssets';
 import { play } from './spritePlayer';
 
@@ -65,7 +65,7 @@ export function shopIcon(): HTMLElement | null {
 
 /** 아이템의 작은 그림(상점 목록용). 스프라이트는 첫 프레임만 보여준다. */
 export function itemThumb(item: ShopItem): HTMLElement {
-  if (item.category === 'prop' && item.uri) return h('span.thumb.prop', { style: `background-image:url(${item.uri})` });
+  if ((item.category === 'prop' || item.category === 'lamp') && item.uri) return h('span.thumb.prop', { style: `background-image:url(${item.uri})` });
   if (item.category === 'theme' && item.uri) return h('span.thumb.room', { style: `background-image:url(${item.uri})` });
   if (item.category === 'friend' && item.uri) return h('span.thumb.pal', { style: `background-image:url(${item.uri});background-size:${(item.frames || 1) * 100}% 100%` });
   if (item.effect === 'crown') return h('span.thumb', { html: CROWN_SVG.replace(/egold/g, 'egold2') });
@@ -109,12 +109,28 @@ function effectLayer(kind: string | undefined): HTMLElement | null {
   return fx;
 }
 
-/** 책상 위 소품 한 점. 자리는 방 너비 기준 %이고, 소품별 보정값이 있으면 그것을 쓴다. */
-function propLayer(item: ShopItem | undefined, spot: PropSpot | undefined, side: 'l' | 'r'): HTMLElement | null {
-  if (!item?.uri || !spot) return null;
-  const s = { ...spot, ...(spot.byItem?.[item.id] || {}) };
-  const pos = s.right !== undefined ? `right:${s.right}%` : `left:${s.left ?? 0}%`;
-  return h('i.prop.' + side, { 'data-prop': item.id, style: `${pos};width:${s.width}%;bottom:${s.bottom}%;aspect-ratio:${item.w || 1}/${item.h || 1};background-image:url(${item.uri})` });
+/** 서재 그림의 기준 크기. 배치값은 이 크기의 px 로 적혀 있고, 화면에는 %로 옮긴다. */
+const W = 960;
+const H = 640;
+const px = (v: number) => `${(v / W) * 100}%`;
+const py = (v: number) => `${(v / H) * 100}%`;
+/** 배치값이 없는 서재(자료가 빠진 빌드)를 위한 기본값: 달빛 서재 */
+const ROOM = { floor: 532, offsetY: 22, lampX: 96, left: [211, 92] as [number, number], right: [869, 92] as [number, number] };
+
+/**
+ * 바닥선 위에 놓는 상자 하나(조명·소품). 그림은 상자 안에서 비율을 지키며 아래 가운데에 맞춘다.
+ * 상자의 폭과 높이가 정해져 있어서 어떤 그림을 넣어도 옆 자리를 침범하지 않는다.
+ */
+function boxLayer(cls: string, item: ShopItem, center: number, floor: number, width: number, height: number, attrs: Record<string, string> = {}): HTMLElement {
+  return h('i.' + cls, { ...attrs, style: `left:${px(center - width / 2)};width:${px(width)};height:${py(height)};bottom:${py(H - floor)};background-image:url(${item.uri})` });
+}
+
+/** 장착한 조명: auto 는 지금 서재의 기본 조명, none 은 조명 빼기 */
+export function lampOf(catalog: ShopCatalog, pick: Look): ShopItem | undefined {
+  const chosen = itemOf(catalog, pick.lamp);
+  if (!chosen || chosen.mode === 'none') return undefined;
+  const item = chosen.mode === 'auto' ? itemOf(catalog, itemOf(catalog, pick.theme)?.lamp || '') : chosen;
+  return item?.uri ? item : undefined;
 }
 
 export const activeLook = (look?: Partial<Look>): Look => ({ ...DEFAULT_LOOK, ...(SHOP?.defaults || {}), ...(look || {}) });
@@ -125,35 +141,55 @@ export const activeLook = (look?: Partial<Look>): Look => ({ ...DEFAULT_LOOK, ..
  * 잉수와 친구는 각자 자기 속도로 움직인다.
  * 배경이 없으면(그림을 빼고 빌드한 경우) 잉수만 가운데에 보여준다.
  */
-export function studyBanner(mood: Mood, look?: Partial<Look>, opt: { label?: string; action?: HTMLElement | null } = {}): HTMLElement {
+export function studyBanner(mood: Mood, look?: Partial<Look>, opt: { label?: string; action?: HTMLElement | null; glow?: boolean; decorOff?: string[] } = {}): HTMLElement {
   const catalog: ShopCatalog | null = SHOP;
   const pick = activeLook(look);
   const theme = catalog ? itemOf(catalog, pick.theme) || itemOf(catalog, catalog.defaults.theme) : undefined;
   if (!catalog || !theme?.uri) return h('div.study.plain', { role: 'img', 'aria-label': opt.label || '잉수' }, mascot(mood, 132));
   const L = catalog.layout;
+  const R = theme.room || ROOM;
   const friend = itemOf(catalog, pick.friend);
   const effect = itemOf(catalog, pick.effect)?.effect;
   const hasFriend = !!friend?.uri;
   const who = mascot(mood, 0, { crown: effect === 'crown', crownWidth: L.crown?.width });
-  const bottom = L.mascot.bottomByMood?.[mood] ?? L.mascot.bottom;
+  // 서재마다 책상 높이가 다르다: 기존 서재를 기준으로 잉수·친구·그림자를 같은 만큼 올리거나 내린다.
+  const lift = (((L.base?.petOffsetY ?? ROOM.offsetY) - R.offsetY) / H) * 100;
+  const bottom = (L.mascot.bottomByMood?.[mood] ?? L.mascot.bottom) + lift;
   const propR = itemOf(catalog, pick.propR);
+  let propL = itemOf(catalog, pick.propL);
+  // 서재에 딸린 무료 장식(크리스마스 방의 배경 트리): 그 자리가 비어 있고 치우지 않았을 때만 보여준다.
+  let decor = false;
+  if (theme.decor?.slot === 'propL' && !propL?.uri && !opt.decorOff?.includes(theme.id)) {
+    const d = itemOf(catalog, theme.decor.item);
+    if (d?.uri) {
+      propL = d;
+      decor = true;
+    }
+  }
   const crowded = hasFriend && !!propR?.uri ? L.crowded : undefined;
   who.setAttribute('style', `left:${crowded ? crowded.mascotLeft : hasFriend ? L.mascot.leftWithFriend ?? L.mascot.left : L.mascot.left}%;width:${L.mascot.width}%;bottom:${bottom}%`);
   who.removeAttribute('role');
+  const lamp = lampOf(catalog, pick);
+  const lampW = L.lamp?.width ?? 106;
+  const propH = L.prop?.maxHeight ?? 108;
+  const halo = L.halo;
   return h(
     'div.study',
-    { style: `--study-aspect:${theme.aspect || 1.5}`, 'data-theme-id': theme.id, 'data-friend': friend?.id, 'data-effect': effect || 'none', 'data-props': `${pick.propL}|${pick.propR}` },
+    { style: `--study-aspect:${theme.aspect || 1.5}`, 'data-theme-id': theme.id, 'data-friend': friend?.id, 'data-effect': effect || 'none', 'data-props': `${pick.propL}|${pick.propR}`, 'data-lamp': lamp?.id || 'none' },
     h(
       'div.stage',
       { role: 'img', 'aria-label': opt.label || `${theme.name}의 잉수` },
       // 배경·캐릭터·이펙트를 각각 따로 합성되는 레이어로 둔다(이펙트가 움직여도 배경이 다시 그려지지 않게).
       h('i.bg', { style: `background-image:url(${theme.uri})` }),
-      // 겹치는 순서: 배경 → 소품 → 잉수와 친구 → 이펙트
-      propLayer(itemOf(catalog, pick.propL), L.propL, 'l'),
-      propLayer(propR, L.propR, 'r'),
-      L.shadow ? h('i.floor', { style: `left:${L.shadow.left}%;width:${L.shadow.width}%;bottom:${L.shadow.bottom}%;height:${L.shadow.height}%` }) : null,
+      // 겹치는 순서: 배경 → 후광 → 조명 → 소품 → 잉수와 친구 → 이펙트
+      // 후광은 움직이지 않는 그라디언트 한 장이다(깜빡임·블렌드 모드 없음). 조명을 빼면 함께 사라진다.
+      lamp && halo && opt.glow !== false ? h('i.halo', { style: `left:${px(R.lampX + halo.dx)};bottom:${py(H - R.floor - halo.dy)};width:${halo.width}%;height:${halo.height}%` }) : null,
+      lamp ? boxLayer('lamp', lamp, R.lampX + (lamp.shift || 0), R.floor, lampW, lamp.height || 150, { 'data-lamp': lamp.id }) : null,
+      propL?.uri ? boxLayer('prop.l' + (decor ? '.decor' : ''), propL, R.left[0], R.floor, R.left[1], propH, { 'data-prop': propL.id }) : null,
+      propR?.uri ? boxLayer('prop.r', propR, R.right[0], R.floor, R.right[1], propH, { 'data-prop': propR.id }) : null,
+      L.shadow ? h('i.floor', { style: `left:${L.shadow.left}%;width:${L.shadow.width}%;bottom:${L.shadow.bottom + lift}%;height:${L.shadow.height}%` }) : null,
       who,
-      hasFriend ? strip(friend!, 'friend', `left:${crowded ? crowded.friendLeft : L.friend.left}%;width:${L.friend.width}%;bottom:${L.friend.bottom}%`) : null,
+      hasFriend ? strip(friend!, 'friend', `left:${crowded ? crowded.friendLeft : L.friend.left}%;width:${L.friend.width}%;bottom:${L.friend.bottom + lift}%`) : null,
       effectLayer(effect),
     ),
     opt.action || null,

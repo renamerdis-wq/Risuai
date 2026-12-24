@@ -19,7 +19,7 @@ describe('꾸미기 상점 카탈로그', () => {
     const ids = catalog.items.map((i) => i.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const i of catalog.items) {
-      expect(['theme', 'prop', 'friend', 'effect']).toContain(i.category);
+      expect(['theme', 'lamp', 'prop', 'friend', 'effect']).toContain(i.category);
       expect(i.id.startsWith(i.category + '.')).toBe(true);
       expect(typeof i.name === 'string' && i.name.length > 0).toBe(true);
       expect(Number.isInteger(i.price) && i.price >= 0).toBe(true);
@@ -30,8 +30,8 @@ describe('꾸미기 상점 카탈로그', () => {
   });
   it('요청한 아이템이 모두 있고, 도토리 왕은 자료는 남기되 기본으로 꺼져 있다', () => {
     const names = (c: any) => visibleItems(catalog, c).map((i) => i.name);
-    expect(names('theme')).toEqual(['달빛 서재', '벚꽃 서재', '햇살 도서관', '단풍 호숫가', '크리스마스 이브']);
-    const props = ['비우기', '보랏빛 홍차', '딸기 케이크', '도토리 바구니', '탁상시계', '데이지 화분', '스노우볼', '꼬마 트리'];
+    expect(names('theme')).toEqual(['달빛 서재', '벚꽃 서재', '햇살 도서관', '단풍 호숫가', '크리스마스 이브', '매화 사랑방', '수국 빗소리', '장미 저택', '연못에 뜬 달', '마법사의 다락방', '산호빛 서재', '비 오는 한강']);
+    const props = ['비우기', '보랏빛 홍차', '딸기 케이크', '도토리 바구니', '탁상시계', '데이지 화분', '스노우볼', '꼬마 트리', '색동 복주머니', '매화 백자', '삼색 경단', '행운 고양이', '장미 찻잔', '비밀 일기', '비취 다관', '연꽃등', '초승달 물약', '은하 수정구', '진주조개', '황동 잠수모', '한강 라면', '바나나우유'];
     expect(names('propL')).toEqual(props);
     expect(names('propR')).toEqual(props);
     expect(names('friend')).toEqual(['친구 없음', '쮠토끼', '찌삐삐', '클로쨩', '까망이']);
@@ -143,7 +143,7 @@ describe('저장·백업·기존 사용자', () => {
   it('카탈로그에서 사라지거나 꺼진 아이템을 장착하고 있으면 기본값으로 돌리되, 소유 기록은 지우지 않는다', () => {
     const s = normalizeShop({ owned: ['effect.crown', 'effect.butterfly', 'friend.cat', 'friend.cat'], equipped: { theme: 'theme.gone', friend: 'friend.cat', effect: 'effect.crown' } as any, purchases: [] }, catalog);
     // 소품 자리가 없던 이전 저장은 양쪽 비움으로 시작한다
-    expect(s.equipped).toEqual({ theme: 'theme.moon', propL: 'prop.none', propR: 'prop.none', friend: 'friend.cat', effect: 'effect.none' });
+    expect(s.equipped).toEqual({ theme: 'theme.moon', lamp: 'lamp.auto', propL: 'prop.none', propR: 'prop.none', friend: 'friend.cat', effect: 'effect.none' });
     expect(s.owned).toEqual(['effect.crown', 'effect.butterfly', 'friend.cat']);
     // 가지지 않은 유료 아이템을 장착한 상태(손상된 자료)는 받아들이지 않는다
     expect(normalizeShop({ owned: [], equipped: look({ theme: 'theme.spring' }), purchases: [] }, catalog).equipped.theme).toBe('theme.moon');
@@ -221,24 +221,106 @@ describe('0.7.0 소품과 신규 서재', () => {
     const s = normalizeShop(st.data.shop, catalog);
     expect(st.data.acorns.total).toBe(77);
     expect(s.owned).toEqual(['theme.spring', 'friend.cat', 'effect.love']);
-    expect(s.equipped).toEqual({ theme: 'theme.spring', propL: 'prop.none', propR: 'prop.none', friend: 'friend.cat', effect: 'effect.love' });
+    expect(s.equipped).toEqual({ theme: 'theme.spring', lamp: 'lamp.auto', propL: 'prop.none', propR: 'prop.none', friend: 'friend.cat', effect: 'effect.love' });
     expect(s.purchases).toHaveLength(1);
   });
   it('백업을 합칠 때 이전 형식의 장착 상태에 소품 자리를 채운다', () => {
     const cur = emptyShop();
     mergeShop(cur, { owned: ['friend.cat'], equipped: { theme: 'theme.moon', friend: 'friend.cat', effect: 'effect.none' } as any, purchases: [] });
-    expect(cur.equipped).toEqual({ theme: 'theme.moon', propL: 'prop.none', propR: 'prop.none', friend: 'friend.cat', effect: 'effect.none' });
+    expect(cur.equipped).toEqual({ theme: 'theme.moon', lamp: 'lamp.auto', propL: 'prop.none', propR: 'prop.none', friend: 'friend.cat', effect: 'effect.none' });
   });
-  it('소품 자리는 잉수·친구와 겹치지 않는 범위에 있다', () => {
+  it('서재마다 조명·왼쪽 소품·잉수·친구·오른쪽 소품의 자리가 겹치지 않는다(960×640 기준)', () => {
     const L = catalog.layout;
-    for (const item of catalog.items.filter((i) => i.category === 'prop' && i.asset)) {
-      const l = { ...L.propL!, ...(L.propL!.byItem?.[item.id] || {}) };
-      const r = { ...L.propR!, ...(L.propR!.byItem?.[item.id] || {}) };
-      expect(l.left! + l.width).toBeLessThanOrEqual(30); // 방석(잉수) 왼쪽
-      expect(l.left!).toBeGreaterThanOrEqual(15); // 스탠드 오른쪽
-      expect(r.right!).toBeGreaterThanOrEqual(1.5);
-      expect(r.right! + r.width).toBeLessThanOrEqual(15);
-      expect(item.w! > 0 && item.h! > 0).toBe(true);
+    const themes = catalog.items.filter((i) => i.category === 'theme');
+    const lamps = catalog.items.filter((i) => i.category === 'lamp' && i.asset);
+    expect(themes).toHaveLength(12);
+    expect(lamps).toHaveLength(12);
+    for (const t of themes) {
+      const R = t.room!;
+      expect(catalog.items.find((i) => i.id === t.lamp)?.category).toBe('lamp');
+      // 어떤 조명을 어느 서재에 놓아도: 조명 상자의 오른쪽 끝 < 왼쪽 소품 상자의 왼쪽 끝
+      const leftBox = [R.left[0] - R.left[1] / 2, R.left[0] + R.left[1] / 2];
+      for (const lamp of lamps) {
+        const lampRight = R.lampX + (lamp.shift || 0) + L.lamp!.width / 2;
+        expect(lampRight, `${t.id}+${lamp.id}`).toBeLessThanOrEqual(leftBox[0] + 1);
+        expect(R.lampX + (lamp.shift || 0) - L.lamp!.width / 2).toBeGreaterThanOrEqual(0);
+        expect(R.floor - lamp.height!).toBeGreaterThan(0);
+      }
+      // 왼쪽 소품 상자 < 잉수의 몸(그림 상자 안쪽 20%부터) · 친구가 있을 때의 오른쪽 소품
+      const mascotBody = ((L.crowded!.mascotLeft + L.mascot.width * 0.2) / 100) * 960;
+      expect(leftBox[1]).toBeLessThanOrEqual(mascotBody);
+      const friendRight = ((L.crowded!.friendLeft + L.friend.width) / 100) * 960;
+      expect(R.right[0] - R.right[1] / 2, t.id).toBeGreaterThanOrEqual(friendRight - 4);
+      expect(R.right[0] + R.right[1] / 2).toBeLessThanOrEqual(960);
+      expect(R.floor).toBeGreaterThan(450);
     }
+  });
+});
+
+describe('1.1.0 조명 슬롯과 세계 서재', () => {
+  const lamp = (id: string) => catalog.items.find((i) => i.id === id)!;
+  it('신규 서재 7종은 120알, 기존 서재의 값과 ID 는 그대로다', () => {
+    const price = Object.fromEntries(catalog.items.filter((i) => i.category === 'theme').map((i) => [i.id, i.price]));
+    expect(price).toEqual({ 'theme.moon': 0, 'theme.spring': 120, 'theme.day': 120, 'theme.fall': 120, 'theme.xmas': 150, 'theme.hanok': 120, 'theme.ajisai': 120, 'theme.rose': 120, 'theme.lotus': 120, 'theme.astral': 120, 'theme.coral': 120, 'theme.seoul': 120 });
+    expect(catalog.items.filter((i) => i.id === 'prop.tree')).toHaveLength(1); // 트리는 중복 등록하지 않는다
+  });
+  it('기존 서재 보유자는 그 조명을 따로 옮길 것 없이 가진다. 달빛 서재의 조명은 누구나 가진다', () => {
+    const d = rich(0);
+    d.shop.owned = ['theme.spring', 'theme.xmas'];
+    expect(owns(d.shop, lamp('lamp.moon'))).toBe(true);
+    expect(owns(d.shop, lamp('lamp.spring'))).toBe(true);
+    expect(owns(d.shop, lamp('lamp.xmas'))).toBe(true);
+    expect(owns(d.shop, lamp('lamp.day'))).toBe(false);
+    expect(d.shop.owned).toEqual(['theme.spring', 'theme.xmas']); // 보유 목록을 바꾸지 않는다
+  });
+  it('보유한 조명은 다른 서재에서도 쓰고, 조명 빼기·기본 조명으로 되돌리기는 무료다', () => {
+    const d = rich(0);
+    d.shop.owned = ['theme.spring'];
+    for (const l of ['lamp.spring', 'lamp.none', 'lamp.auto', 'lamp.moon']) {
+      expect(purchaseAndEquip(d, catalog, look({ theme: 'theme.moon', lamp: l }), 'x')).toMatchObject({ ok: true, cost: 0 });
+      expect(d.shop.equipped.lamp).toBe(l);
+    }
+    expect(d.acorns.total).toBe(0);
+  });
+  it('가지지 않은 서재의 조명은 쓸 수 없지만, 같은 조합에서 그 서재를 사면 함께 열린다(조명 값은 없음)', () => {
+    const d = rich(120);
+    const q = quote(d.shop, 120, catalog, look({ lamp: 'lamp.rose' }));
+    expect(q.invalid).toMatch(/장미 저택/);
+    expect(purchaseAndEquip(d, catalog, look({ lamp: 'lamp.rose' }), 'x').ok).toBe(false);
+    const both = quote(d.shop, 120, catalog, look({ theme: 'theme.rose', lamp: 'lamp.rose' }));
+    expect([both.invalid, both.cost, both.buy.map((i) => i.id)]).toEqual([undefined, 120, ['theme.rose']]);
+    expect(purchaseAndEquip(d, catalog, look({ theme: 'theme.rose', lamp: 'lamp.rose' }), 'x')).toMatchObject({ ok: true, cost: 120 });
+    expect(d.shop.owned).toEqual(['theme.rose']);
+    expect(owns(d.shop, lamp('lamp.rose'))).toBe(true);
+    // 산 뒤에는 달빛 서재에서도 장미등을 쓴다
+    expect(purchaseAndEquip(d, catalog, look({ theme: 'theme.moon', lamp: 'lamp.rose' }), 'x')).toMatchObject({ ok: true, cost: 0 });
+  });
+  it('조명은 좌우 소품과 독립이다: 조명을 바꿔도 소품이 그대로고, 소품을 바꿔도 조명이 그대로다', () => {
+    const d = rich(100);
+    purchaseAndEquip(d, catalog, look({ lamp: 'lamp.none', propL: 'prop.tea', propR: 'prop.cake' }), 'x');
+    purchaseAndEquip(d, catalog, { ...d.shop.equipped, lamp: 'lamp.moon' }, 'x');
+    expect(d.shop.equipped).toMatchObject({ lamp: 'lamp.moon', propL: 'prop.tea', propR: 'prop.cake' });
+    purchaseAndEquip(d, catalog, { ...d.shop.equipped, propL: 'prop.none' }, 'x');
+    expect(d.shop.equipped).toMatchObject({ lamp: 'lamp.moon', propL: 'prop.none', propR: 'prop.cake' });
+  });
+  it('조명 단독 판매(추후): 값이 붙은 조명은 서재 없이도 살 수 있다', () => {
+    const special: ShopCatalog = { ...catalog, items: catalog.items.map((i) => (i.id === 'lamp.rose' ? { ...i, price: 40 } : i)) };
+    const d = rich(50);
+    const q = quote(d.shop, 50, special, look({ lamp: 'lamp.rose' }));
+    expect([q.invalid, q.cost]).toEqual([undefined, 40]);
+    purchaseAndEquip(d, special, look({ lamp: 'lamp.rose' }), 'x');
+    expect(d.shop.owned).toEqual(['lamp.rose']);
+    expect(d.acorns.total).toBe(10);
+  });
+  it('1.0.0 의 저장(조명 자리 없음)은 기본 조명으로 읽고, 가지지 않은 조명 ID 는 기본으로 되돌린다', () => {
+    const old = { owned: ['theme.spring', 'prop.tea'], equipped: { theme: 'theme.spring', propL: 'prop.tea', propR: 'prop.none', friend: 'friend.hedge', effect: 'effect.none' } as any, purchases: [{ at: 'a', items: ['theme.spring'], cost: 120 }] };
+    const s = normalizeShop(old, catalog);
+    expect(s.equipped).toEqual({ theme: 'theme.spring', lamp: 'lamp.auto', propL: 'prop.tea', propR: 'prop.none', friend: 'friend.hedge', effect: 'effect.none' });
+    expect(s.owned).toEqual(['theme.spring', 'prop.tea']);
+    expect(s.purchases).toHaveLength(1);
+    expect(normalizeShop({ ...old, equipped: { ...s.equipped, lamp: 'lamp.coral' } }, catalog).equipped.lamp).toBe('lamp.auto');
+    expect(normalizeShop({ ...old, equipped: { ...s.equipped, lamp: 'lamp.spring' } }, catalog).equipped.lamp).toBe('lamp.spring');
+    // 후광 끄기와 치운 장식은 그대로 읽는다
+    expect(normalizeShop({ ...old, glow: false, decorOff: ['theme.xmas'] }, catalog)).toMatchObject({ glow: false, decorOff: ['theme.xmas'] });
   });
 });

@@ -283,9 +283,13 @@ p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
 .shop-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--pri-d)}
 .shop-btn .shop-ic{width:30px;height:30px;object-fit:contain}
 /* 상점 탭 다섯 개가 360px 에서도 한 줄에 들어가게 */
-.seg.shop-tabs{gap:4px}
-.seg.shop-tabs button{padding:0 9px;font-size:12.5px;flex:1 0 auto}
-@media (max-width:350px){.seg.shop-tabs button{padding:0 6px;font-size:12px}}
+.seg.shop-tabs{gap:6px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding-right:18px;mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
+.seg.shop-tabs button{padding:0 12px;font-size:13px;flex:0 0 auto;scroll-snap-align:start}
+.shop-tools{margin-top:8px;gap:6px}
+.shop-tools .chip{height:32px;font-size:12.5px}
+.shop-item.lock>.thumb{opacity:.72}
+.cost.how{font-size:11px;white-space:nowrap;letter-spacing:-.02em}
+@media (max-width:350px){.seg.shop-tabs button{padding:0 10px;font-size:12.5px}}
 /* 덕질 수첩 */
 .ach{display:flex;align-items:center;gap:10px;padding:13px 14px;border-bottom:1px solid var(--line)}
 .ach:last-child{border-bottom:0}
@@ -305,7 +309,9 @@ p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
 .shop-btn .badge{position:absolute;right:-4px;top:-6px;font-style:normal;font-size:10.5px;font-weight:900;line-height:1;padding:3px 6px;border-radius:999px;background:#e5484d;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .memento .kv{align-items:center}
 /* 책상 위 소품 */
-.study .stage .prop{position:absolute;background-size:contain;background-repeat:no-repeat;background-position:center bottom;filter:drop-shadow(0 3px 2px rgba(78,30,18,.27))}
+.study .stage .prop,.study .stage .lamp{position:absolute;background-size:contain;background-repeat:no-repeat;background-position:center bottom;filter:drop-shadow(0 3px 2px rgba(78,30,18,.27))}
+/* 조명의 후광: 움직이지 않는 그라디언트 한 장. 블렌드 모드와 깜빡임은 쓰지 않는다 */
+.study .stage .halo{position:absolute;background:radial-gradient(ellipse,rgba(255,214,129,.53),transparent 68%);pointer-events:none}
 /* 도토리 도장 */
 
 @media (prefers-reduced-motion:no-preference){.week .stamp b .acorn-ic{animation:stamp .42s cubic-bezier(.2,.9,.3,1.2) both}}
