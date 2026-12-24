@@ -277,6 +277,8 @@ export interface AppData {
   acorns: Acorns;
   /** 잉수 돌봄(v0.6): 마지막 식사·목욕·교류 시각. 없으면 아직 시작하지 않은 것 */
   care?: import('./care').CareState;
+  /** 뜻 확인에서 남긴 개인 뜻과 다시 묻지 않기(v0.7). 없으면 없는 대로 */
+  lexUser?: import('./lexUser').LexUser;
   /** 덕질 수첩(v0.5): 해금한 업적과 집계. 없으면 아직 옮기지 않은 이전 자료 */
   book?: import('./book').BookState;
   /** 꾸미기 상점: 보유·장착·구매 기록 */

@@ -1,3 +1,5 @@
+import { RP_LEXICON } from '../../core/lexiconData';
+import { unmute } from '../../core/lexUser';
 import { buildRequest } from '../../core/analysis';
 import { CONFIG } from '../../core/config';
 import { firstWeekReport } from '../../core/srs';
@@ -212,6 +214,15 @@ export async function settings(app: App): Promise<HTMLElement> {
 
       h('div.list', { style: 'margin-top:10px' }, h('button.item', { type: 'button', id: 'open-usage', onclick: () => app.go('usage') }, h('div.grow', h('div.t', 'AI 사용량'), h('div.s', '요청 기록 · 단가와 예산 · 오류 진단')), '›')),
 
+      h('div.sec', '표현 찾기'),
+      h(
+        'div.card',
+        { id: 'lex-card' },
+        h('div.tiny', { id: 'lex-info' }, `내장 사전 ${RP_LEXICON.entries}개로 기기에서 찾아요. 찾을 때 외부로 보내는 것은 없어요. 내가 적은 뜻 ${data.lexUser?.senses.length || 0}개 · 다시 묻지 않기로 한 표현 ${data.lexUser?.muted.length || 0}개(방마다 따로 둬요).`),
+        data.lexUser?.muted.length
+          ? h('div.row', { style: 'margin-top:8px' }, btn('다시 묻지 않기 모두 되돌리기', () => set(() => void unmute(data)), 'sm'))
+          : null,
+      ),
       h('div.sec', '잉수'),
       h(
         'div.card',

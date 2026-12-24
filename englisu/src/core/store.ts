@@ -3,6 +3,7 @@ import { CONFIG } from './config';
 import { emptyShop, mergeShop, type ShopState } from './shop';
 import { mergeBook } from './book';
 import { mergeCare } from './care';
+import { mergeLexUser, readLexUser } from './lexUser';
 import { emptyUsage, prune, type UsageState } from './usage';
 import { localDate, type Clock, systemClock } from './dates';
 import { emptyDomainLevel, emptyLevelState } from './level';
@@ -78,7 +79,7 @@ export function emptyData(): AppData {
 function pack(data: AppData, part: Part): string {
   switch (part) {
     case 'core':
-      return JSON.stringify({ formatVersion: data.formatVersion, sentences: data.sentences, cards: data.cards, baselines: data.baselines, acorns: data.acorns, shop: data.shop, book: data.book, care: data.care });
+      return JSON.stringify({ formatVersion: data.formatVersion, sentences: data.sentences, cards: data.cards, baselines: data.baselines, acorns: data.acorns, shop: data.shop, book: data.book, care: data.care, lexUser: data.lexUser });
     case 'reviews':
       return JSON.stringify(data.reviews);
     case 'level':
@@ -101,6 +102,7 @@ function unpack(data: AppData, part: Part, raw: string | null): void {
       if (v.acorns && typeof v.acorns.total === 'number') data.acorns = { total: v.acorns.total, bonuses: Array.isArray(v.acorns.bonuses) ? v.acorns.bonuses : [], lastOn: v.acorns.lastOn, migrated: !!v.acorns.migrated, goalDays: Array.isArray(v.acorns.goalDays) ? v.acorns.goalDays.filter((x: unknown) => typeof x === 'string') : undefined };
       // 상점이 생기기 전의 자료에는 shop 이 없다 → 기본 상태로 시작한다(화면이 카탈로그에 맞춰 다듬는다).
       if (v.care && typeof v.care === 'object' && v.care.schemaVersion === 1) data.care = v.care;
+      data.lexUser = readLexUser(v.lexUser);
       if (v.book && typeof v.book === 'object' && v.book.got && v.book.n) data.book = { ...v.book, n: { shop: 0, rpOpens: 0, ...v.book.n, opens: v.book.n.opens || {} } };
       if (v.shop && typeof v.shop === 'object') data.shop = { ...emptyShop(), ...v.shop, equipped: { ...emptyShop().equipped, ...(v.shop.equipped || {}) } } as ShopState;
       break;
@@ -397,7 +399,7 @@ export interface BackupFile {
   app: 'englisu';
   formatVersion: number;
   exportedAt: string;
-  data: Pick<AppData, 'sentences' | 'cards' | 'reviews' | 'baselines'> & Partial<Pick<AppData, 'level' | 'diagHistory' | 'settings' | 'acorns' | 'shop' | 'book' | 'care'>>;
+  data: Pick<AppData, 'sentences' | 'cards' | 'reviews' | 'baselines'> & Partial<Pick<AppData, 'level' | 'diagHistory' | 'settings' | 'acorns' | 'shop' | 'book' | 'care' | 'lexUser'>>;
 }
 
 /** 백업에는 선택한 원문이 들어간다. 인증 정보와 분석 캐시, 진행 중인 묶음은 넣지 않는다. */
@@ -419,6 +421,7 @@ export function exportBackup(data: AppData, at: string): string {
       shop: data.shop,
       book: data.book,
       care: data.care,
+      lexUser: data.lexUser,
     },
   };
   return JSON.stringify(file, null, 1);
@@ -481,6 +484,7 @@ export function inspectBackup(text: string, current: AppData): BackupInspection 
       shop: d.shop && typeof d.shop === 'object' && Array.isArray(d.shop.owned) ? { owned: d.shop.owned.filter(isStr), equipped: d.shop.equipped && typeof d.shop.equipped === 'object' ? d.shop.equipped : emptyShop().equipped, purchases: Array.isArray(d.shop.purchases) ? d.shop.purchases : [] } : undefined,
       book: d.book && typeof d.book === 'object' && d.book.got && typeof d.book.got === 'object' && d.book.n && typeof d.book.n === 'object' ? { got: d.book.got, n: { shop: 0, rpOpens: 0, ...d.book.n, opens: d.book.n.opens || {} }, title: isStr(d.book.title) ? d.book.title : undefined, pin: isStr(d.book.pin) ? d.book.pin : undefined } : undefined,
       care: d.care && typeof d.care === 'object' && d.care.schemaVersion === 1 && isNum(d.care.lastFedAt) && isNum(d.care.lastBathAt) && isNum(d.care.lastInteractionAt) ? { schemaVersion: 1, lastFedAt: d.care.lastFedAt, lastBathAt: d.care.lastBathAt, lastInteractionAt: d.care.lastInteractionAt, greetedForInteractionAt: isNum(d.care.greetedForInteractionAt) ? d.care.greetedForInteractionAt : undefined, manualSleep: d.care.manualSleep === true || d.care.asleep === true || undefined, pendingGift: d.care.pendingGift === true || undefined, changedAt: isNum(d.care.changedAt) ? d.care.changedAt : undefined } : undefined,
+      lexUser: readLexUser(d.lexUser),
     },
   };
   const curIds = new Set(current.sentences.map((s) => s.id));
@@ -549,6 +553,7 @@ export function mergeBackup(current: AppData, file: BackupFile): { sentences: nu
   }
   mergeShop(current.shop, file.data.shop);
   mergeBook(current, file.data.book);
+  mergeLexUser(current, file.data.lexUser);
   mergeCare(current, file.data.care, Number.MAX_SAFE_INTEGER); // 미래 시각 보정은 쓸 때 앱의 시계로 한다
   return { sentences: ns, cards: nc, reviews: nr };
 }

@@ -55,9 +55,11 @@ export const FIXTURES: Record<string, ChatSnapshot> = {
       u('문을 연다.'),
       c('Mara shook her head and set the lantern on the step. The harbor was quiet tonight. "You came back," she said.', 'x1'),
       u('고개를 끄덕인다.'),
-      c('For a moment nobody spoke. Then Tom cleared his throat and looked away. He picked up the map from the table.', 'x2'),
+      c('For a moment nobody spoke. Then Tom cleared his throat and looked away. He picked it up from the table.', 'x2'),
       u('지도를 본다.'),
       c('She folded her arms and waited by the door. Rain tapped on the glass. "We ran out of time," she said at last.', 'x3'),
+      u('등불을 본다.'),
+      c('He reached for the lamp on the shelf. She turned it down flat. "Hold on," he said, and stepped back from the window.', 'x4'),
     ],
   },
   /** 한글 본문 + <GigaTrans> 안의 영어 */

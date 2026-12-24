@@ -4,7 +4,8 @@ import { CONFIG } from '../../core/config';
 import { newId } from '../../core/dates';
 import { countKo } from '../../core/grade';
 import { cardFromMatch, knownKeys, matchSentence, scanAll, type LexPick, type ScanResult } from '../../core/lexicon';
-import { RP_LEXICON, rpIndex } from '../../core/lexiconData';
+import { RP_LEXICON, rpEntry, rpIndex } from '../../core/lexiconData';
+import { cleanMeaning, isMuted, MEANING_MAX, mute, rememberSense, scopeOfChat, userSenses } from '../../core/lexUser';
 import { pickCandidates, type Candidate } from '../../core/extract';
 import { rankByDistribution } from '../../core/level';
 import { startSession } from '../../core/store';
@@ -36,12 +37,20 @@ interface FindState {
   lexOff: Set<string>;
   /** 기기 추천을 건너뛰고 다른 방법(직접 담기·AI)으로 넘어갔는지 */
   lexSkip?: boolean;
+  /** 이 방을 구분하는 값(개인 뜻과 다시 묻지 않기의 범위) */
+  scope?: string;
+  /** 뜻 확인: 지금 보고 있는 후보의 번호, 고른 뜻, 적은 뜻 */
+  cf?: { i: number; pick?: string; text: string; koOpen?: boolean; at?: number };
+  /** 이번 찾기에서 건너뛴 후보(문장) */
+  cfSkip: Set<string>;
+  /** 뜻을 확인해 담은 카드 */
+  cfMade: string[];
 }
 
 /** 오늘의 표현 찾기: 누를 때만 최근 답변을 읽고, 승인한 후보만 한 번에 보낸다. */
 export async function find(app: App): Promise<HTMLElement> {
   const data = app.store.data;
-  const st: FindState = (app.scratch.find ??= { cands: [], off: new Set(), lexOff: new Set(), work: '' });
+  const st: FindState = (app.scratch.find ??= { cands: [], off: new Set(), lexOff: new Set(), cfSkip: new Set(), cfMade: [], work: '' });
   if (!st.loaded && !st.error) {
     const r = await loadRecent(app);
     if ('error' in r) st.error = r.error;
@@ -50,6 +59,7 @@ export async function find(app: App): Promise<HTMLElement> {
       st.work = data.settings.defaultWork || r.chat.title || '내 작품';
       st.cands = pickCandidates(r.recent.answers, learnerLevel(app), data.sentences.map((s) => s.en));
       // 기기 사전으로 먼저 찾는다: 허용된 최근 답변의 유효 문장을 모두 본 뒤 선별한다. 외부 요청은 없다.
+      st.scope = scopeOfChat((await app.host.chatKey().catch(() => null)) || r.chat.key);
       if (CONFIG.features.localLexicon) st.scan = scanAll(r.recent.answers, rpIndex(), { level: learnerLevel(app), saved: data.sentences.map((s) => s.en), known: knownKeys(data.cards) });
     }
   }
@@ -66,46 +76,170 @@ export async function find(app: App): Promise<HTMLElement> {
 
   /* ----- 기기 사전으로 찾은 표현 (AI 요청 0회) ----- */
   const scan = st.scan;
-  if (scan && scan.picks.length && !st.lexSkip && !st.recs) {
+  const scope = st.scope || '';
+  const MAX = CONFIG.recommend.max;
+  // 뜻 확인 후보: 자동 추천과 섞지 않는다. 문장당 하나, 같은 표현은 한 번, 자동 추천이 잡은 문장과 다시 묻지 않기로 한 표현은 뺀다.
+  const confirmList = (): LexPick[] => {
+    if (!scan) return [];
+    const taken = new Set(scan.picks.map((p) => p.en));
+    const seenEn = new Set<string>();
+    const seenExpr = new Set<string>();
+    const madeExpr = new Set(data.cards.filter((c) => st.cfMade.includes(c.id)).map((c) => c.exprId));
+    return scan.confirm.filter((c) => {
+      if (taken.has(c.en) || st.cfSkip.has(c.en) || seenEn.has(c.en) || seenExpr.has(c.match.exprId) || madeExpr.has(c.match.exprId) || isMuted(data, c.match.exprId, scope)) return false;
+      seenEn.add(c.en);
+      seenExpr.add(c.match.exprId);
+      return true;
+    });
+  };
+  const startCards = async (cards: Card[]) => {
+    const recentLv = data.cards.filter((c) => c.srs.stage >= 0 && c.estLevel).map((c) => c.estLevel as Cefr);
+    const ordered = rankByDistribution(cards, recentLv, learnerLevel(app));
+    data.session = startSession(data, app.store.today(), { only: ordered.map((c) => c.id) });
+    await app.save('core', 'settings');
+    delete app.scratch.find;
+    app.stack = [{ name: 'today' }];
+    app.go('quiz');
+  };
+  const sentenceItem = (p: LexPick) => ({ en: p.en, ko: p.ko, koSource: 'existing' as const, link: p.ko ? ('confirmed' as const) : ('none' as const) });
+
+  /* ----- 뜻 확인 한 건 ----- */
+  if (scan && st.cf && !st.recs) {
+    const list = confirmList();
+    const cf = st.cf;
+    const cur = list[0];
+    const room = MAX - st.cfMade.length;
+    if (!cur || room <= 0) {
+      delete st.cf;
+      return find(app);
+    }
+    const m = cur.match;
+    const entry = rpEntry(m.exprId);
+    // 여러 가능성을 함께 적은 임시 안내(…_unsure)는 고를 수 있는 뜻이 아니다. 하나를 고르거나 직접 적어야 담을 수 있다.
+    const unsure = /unsure$/.test(m.senseId);
+    const dictSenses = (entry?.senses || []).filter((x) => !/unsure$/.test(x.id));
+    const mine = userSenses(data, m.exprId, scope).filter((u) => !dictSenses.some((d) => d.id === u.senseId));
+    const options = [...dictSenses.map((d) => ({ id: d.id, ko: d.ko, from: RP_LEXICON.name })), ...mine.map((u) => ({ id: u.senseId, ko: u.ko, from: '내가 적은 뜻' }))].sort((x, y) => (x.id === m.senseId ? -1 : y.id === m.senseId ? 1 : 0));
+    // 미리 고르는 것은 엔진이 고른 뜻 하나뿐이다. 같은 세기의 뜻이 겹쳤거나 임시 안내면 아무것도 고르지 않는다.
+    if (cf.pick === undefined) cf.pick = m.why === 'tie' || unsure ? '' : m.senseId;
+    // 지금 고른 뜻. 적는 동안에는 화면을 다시 그리지 않으므로 누르는 순간의 값으로 읽는다.
+    const pickNow = (): { id: string | undefined; ko: string } | null => {
+      const custom = cleanMeaning(cf.text);
+      return cf.pick === '__custom' ? (custom ? { id: undefined, ko: custom } : null) : options.find((o) => o.id === cf.pick) || null;
+    };
+    const chosen = pickNow();
+    const next = () => {
+      st.cf = { i: cf.i + 1, text: '', at: Date.now() };
+      rerender();
+    };
+    const keep = async () => {
+      // 연속 탭은 한 번만 처리한다: 처리 중이거나, 방금 다음 후보로 넘어온 직후의 탭은 무시한다(같은 자리에 새 버튼이 놓이기 때문).
+      const chosen = pickNow();
+      if (!chosen || app.scratch.cfBusy || Date.now() - (cf.at || 0) < 500) return;
+      app.scratch.cfBusy = true;
+      try {
+        if (!(await sameChat(app, st.loaded!.chat.key))) return reset();
+        const before = JSON.stringify({ c: data.cards.length, lu: data.lexUser });
+        const sentencesBefore = data.sentences.length;
+        const { saved, ok } = await saveSentences(app, [sentenceItem(cur)], st.work);
+        if (!ok) {
+          data.sentences.length = sentencesBefore; // 저장하지 못한 문장을 메모리에도 남기지 않는다
+          return app.toast('저장하지 못했어요. 다시 눌러 주세요.');
+        }
+        const s = saved[0];
+        const mm = s.en === cur.en ? m : matchSentence(s.en, rpIndex()).find((x) => x.exprId === m.exprId);
+        const made = mm ? cardFromMatch(s, mm, { id: newId('c', app.store.clock), at: app.store.now(), meaningKo: chosen.ko }) : null;
+        if (!made) return app.toast('카드를 만들지 못했어요.');
+        // 고른 뜻을 이 방의 개인 뜻으로 남긴다(다음에 같은 표현을 만나면 먼저 제안한다). 사전은 바뀌지 않는다.
+        const kept = rememberSense(data, { exprId: m.exprId, senseId: chosen.id, ko: chosen.ko, scope }, app.store.now());
+        made.senseId = kept.senseId;
+        const dup = data.cards.find((c) => c.sentenceId === s.id && c.exprId === made.exprId);
+        if (!dup) data.cards.push(made);
+        if (!(await app.save('core'))) {
+          // 저장 실패: 만든 것을 되돌리고 적어 둔 뜻은 화면에 남긴다
+          const b = JSON.parse(before);
+          data.cards.length = b.c;
+          data.lexUser = b.lu;
+          data.sentences.length = sentencesBefore;
+          return app.toast('저장하지 못했어요. 다시 눌러 주세요.');
+        }
+        st.cfMade.push((dup || made).id);
+        next();
+      } finally {
+        app.scratch.cfBusy = false;
+      }
+    };
+    const radio = (id: string, label: any, from?: string) =>
+      h(
+        'button.pair.cf-opt' + (cf.pick === id ? '.on' : ''),
+        { type: 'button', role: 'radio', 'aria-checked': String(cf.pick === id), 'data-sense': id, onclick: () => ((cf.pick = id), rerender()) },
+        h('span.check', { html: ICON.check }),
+        h('div.grow', label, from ? h('div.tiny', from) : null),
+      );
+    const input = h('input.field', { id: 'cf-text', value: cf.text, maxlength: MEANING_MAX, placeholder: '이 문장에서의 뜻을 직접 적어요', 'aria-label': '내가 적는 뜻' }) as HTMLInputElement;
+    input.addEventListener('input', () => {
+      cf.text = input.value;
+      cf.pick = '__custom';
+      // 다시 그리면 초점을 잃으므로 버튼과 선택 표시만 고친다.
+      keepBtn.toggleAttribute('disabled', !cleanMeaning(cf.text));
+      document.querySelectorAll('.cf-opt').forEach((o) => o.classList.toggle('on', (o as HTMLElement).dataset.sense === '__custom'));
+    });
+    input.addEventListener('focus', () => setTimeout(() => keepBtn.scrollIntoView({ block: 'nearest' }), 300));
+    const keepBtn = btn('이 뜻으로 담기', keep, 'pri', { disabled: !chosen }) as HTMLButtonElement;
+    keepBtn.id = 'cf-keep';
+    const en = cur.en;
+    return frame(
+      h('div.row', { id: 'cf-head' }, chip('뜻 확인', 'pri'), h('b', `${st.cfMade.length + 1}번째 · 남은 후보 ${list.length}개`), h('span.grow'), btn('닫기', () => (delete st.cf, rerender()), 'sm ghost')),
+      h('div.card', h('div.en', { id: 'cf-en' }, en.slice(0, m.start), h('mark', en.slice(m.start, m.end)), en.slice(m.end)), cur.ko ? h('div', { style: 'margin-top:6px' }, cf.koOpen ? h('div.ko', cur.ko, ' ', h('span.tiny', '· 기존 번역')) : btn('이 대목의 번역 보기', () => ((cf.koOpen = true), rerender()), 'sm ghost')) : null),
+      h('p', { id: 'cf-ask', style: 'margin:12px 0 4px' }, h('b', m.display), ' 의 뜻이 이 문장에서 맞는지 봐 주세요.'),
+      unsure ? h('p.tiny', { id: 'cf-unsure' }, `가능한 뜻: ${m.ko}. 하나를 고르거나 직접 적어 주세요.`) : h('p.tiny', '사전의 대표 뜻이에요. 문장과 다르면 다른 뜻을 고르거나 직접 고쳐 적을 수 있어요.'),
+      h('div', { role: 'radiogroup', 'aria-label': '뜻 고르기' }, options.map((o) => radio(o.id, h('div.ko.lead', { style: 'margin:0' }, o.ko), o.from)), radio('__custom', input, `내가 적은 뜻 · ${MEANING_MAX}자까지`)),
+      h('p.tiny', { id: 'cf-blank' }, `담으면 이렇게 나와요: ${en.slice(0, m.mask.start)}＿＿${en.slice(m.mask.end)}`),
+      h('div.row', { style: 'margin-top:4px' }, btn('이 표현 다시 묻지 않기', async () => (mute(data, m.exprId, scope, app.store.now()), await app.save('core'), app.toast('이 방에서는 다시 묻지 않을게요. 설정에서 되돌릴 수 있어요.'), next()), 'sm ghost')),
+      h('div.actionbar', btn('건너뛰기', () => (Date.now() - (cf.at || 0) < 500 ? undefined : (st.cfSkip.add(cur.en), next()))), keepBtn),
+    );
+  }
+
+  if (scan && (scan.picks.length || confirmList().length || st.cfMade.length) && !st.lexSkip && !st.recs) {
     const picks = scan.picks;
-    const chosen = () => picks.filter((p) => !st.lexOff.has(p.en));
+    const confirms = confirmList();
+    const madeCards = data.cards.filter((c) => st.cfMade.includes(c.id));
+    // 한 번의 찾기에서 푸는 새 카드는 최대 세 장. 뜻을 확인해 담은 카드가 먼저 자리를 차지하고, 남은 자리만큼 자동 추천을 쓴다.
+    const room = Math.max(0, MAX - madeCards.length);
+    const chosen = () => picks.filter((p) => !st.lexOff.has(p.en)).slice(0, room);
     const startLocal = async () => {
       const use = chosen();
-      if (!use.length) return app.toast('풀 표현을 하나 이상 골라 주세요.');
+      if (!use.length && !madeCards.length) return app.toast('풀 표현을 하나 이상 골라 주세요.');
       if (!(await sameChat(app, st.loaded!.chat.key))) return reset();
-      // 풀기로 확정한 문장과 표현만 저장한다(찾았다는 이유로 원문을 모으지 않는다).
-      const { saved, ok } = await saveSentences(app, use.map((p) => ({ en: p.en, ko: p.ko, koSource: 'existing' as const, link: p.ko ? ('confirmed' as const) : ('none' as const) })), st.work);
-      if (!ok) return;
-      const made: Card[] = [];
-      use.forEach((p, i) => {
-        const s = saved[i];
-        const existing = data.cards.find((c) => c.sentenceId === s.id && c.exprId === p.match.exprId && c.senseId === p.match.senseId);
-        // 저장된 원문에서 위치를 다시 확인한다. 어긋나면 같은 표현을 다시 찾아 쓴다.
-        const m = s.en === p.en ? p.match : matchSentence(s.en, rpIndex()).find((x) => x.exprId === p.match.exprId && x.senseId === p.match.senseId);
-        const card = existing || (m ? cardFromMatch(s, m, { id: newId('c', app.store.clock), at: app.store.now() }) : null);
-        if (!card) return;
-        if (!existing) data.cards.push(card);
-        made.push(card);
-      });
+      const made: Card[] = [...madeCards];
+      if (use.length) {
+        // 풀기로 확정한 문장과 표현만 저장한다(찾았다는 이유로 원문을 모으지 않는다).
+        const { saved, ok } = await saveSentences(app, use.map(sentenceItem), st.work);
+        if (!ok) return;
+        use.forEach((p, i) => {
+          const s = saved[i];
+          const existing = data.cards.find((c) => c.sentenceId === s.id && c.exprId === p.match.exprId && c.senseId === p.match.senseId);
+          // 저장된 원문에서 위치를 다시 확인한다. 어긋나면 같은 표현을 다시 찾아 쓴다.
+          const m = s.en === p.en ? p.match : matchSentence(s.en, rpIndex()).find((x) => x.exprId === p.match.exprId && x.senseId === p.match.senseId);
+          const card = existing || (m ? cardFromMatch(s, m, { id: newId('c', app.store.clock), at: app.store.now() }) : null);
+          if (!card) return;
+          if (!existing) data.cards.push(card);
+          made.push(card);
+        });
+      }
       if (!made.length) return app.toast('카드를 만들지 못했어요. 직접 담아 주세요.');
-      const recentLv = data.cards.filter((c) => c.srs.stage >= 0 && c.estLevel).map((c) => c.estLevel as Cefr);
-      const ordered = rankByDistribution(made, recentLv, learnerLevel(app));
-      data.session = startSession(data, app.store.today(), { only: ordered.map((c) => c.id) });
-      await app.save('core', 'settings');
-      delete app.scratch.find;
-      app.stack = [{ name: 'today' }];
-      app.go('quiz');
+      await startCards(made);
     };
-    const row = (p: LexPick) => {
+    const row = (p: LexPick, i: number) => {
       const m = p.match;
-      const on = !st.lexOff.has(p.en);
+      const on = !st.lexOff.has(p.en) && chosen().includes(p);
       return h(
         'button.pair.lexpick' + (on ? '.on' : ''),
         {
           type: 'button',
           'aria-pressed': String(on),
           onclick: () => {
-            on ? st.lexOff.add(p.en) : st.lexOff.delete(p.en);
+            st.lexOff.has(p.en) ? st.lexOff.delete(p.en) : st.lexOff.add(p.en);
             rerender();
           },
         },
@@ -119,14 +253,26 @@ export async function find(app: App): Promise<HTMLElement> {
         ),
       );
     };
-    const n = chosen().length;
+    const n = chosen().length + madeCards.length;
     return frame(
       streaming,
-      h('div.row.wrap', { id: 'lex-head' }, chip('기기에서 찾음', 'pri'), h('b', `잉수가 표현 ${picks.length}개를 찾았어!`)),
+      h('div.row.wrap', { id: 'lex-head' }, chip('기기에서 찾음', 'pri'), h('b', picks.length ? `잉수가 표현 ${picks.length}개를 찾았어!` : '뜻을 확인하면 풀 수 있는 표현이 있어!')),
       h('p.muted', { id: 'lex-counts' }, `${scan.scanned}문장 탐색 · 후보 ${scan.candidates.length}문장 · 추천 ${picks.length}장 · AI 요청 0회`),
       h('p.tiny', '아직 아무것도 저장하지 않았어요. 풀기로 고른 문장과 표현만 서재에 담겨요. 민감한 문장은 눌러서 빼 주세요.'),
+      madeCards.length ? h('div.banner.info', { id: 'cf-made' }, `뜻을 확인해 ${madeCards.length}장 담았어요: ${madeCards.map((c) => c.answer).join(', ')}`) : null,
+      picks.length ? h('h3', { id: 'lex-auto-title', style: 'margin:14px 0 4px;font-size:15px' }, `바로 풀 수 있어요 · ${picks.length}`) : null,
       picks.map(row),
-      scan.confirm.length ? h('div.banner.info', { id: 'lex-confirm' }, `뜻을 확인하면 풀 수 있는 표현이 ${scan.confirm.length}개 더 있어요. 뜻 확인 화면은 준비 중이에요.`) : null,
+      // 뜻 확인 후보는 자동 추천과 따로 보여 준다.
+      confirms.length
+        ? h(
+            'div',
+            { id: 'lex-confirm' },
+            h('h3', { style: 'margin:16px 0 4px;font-size:15px' }, `뜻을 확인하면 풀 수 있어요 · ${confirms.length}`),
+            h('p.tiny', '사전의 대표 뜻이 이 문장에서도 맞는지 봐야 하는 표현이에요.'),
+            h('div.card', confirms.slice(0, 6).map((c) => h('div.row', { style: 'padding:5px 0' }, h('b', c.en.slice(c.match.start, c.match.end)), h('span.muted.grow', { style: 'margin-left:8px' }, /unsure$/.test(c.match.senseId) ? '뜻을 골라야 해요' : `${c.match.ko}?`))), confirms.length > 6 ? h('div.tiny', `외 ${confirms.length - 6}개`) : null),
+            room > 0 ? btn('하나씩 확인하기', () => ((st.cf = { i: 0, text: '' }), rerender()), 'block') : h('p.tiny', `이번에는 ${MAX}장을 모두 채웠어요.`),
+          )
+        : null,
       scan.again.length ? h('p.tiny', { id: 'lex-again' }, `전에 배운 표현 ${new Set(scan.again.map((a) => a.match.exprId)).size}개를 다시 만났어요.`) : null,
       h('div.actionbar', btn('다른 방법으로 찾기', () => ((st.lexSkip = true), rerender())), btn(n ? `바로 풀기 · ${n}장` : '표현을 골라 주세요', startLocal, 'pri', { disabled: !n })),
     );
@@ -241,7 +387,7 @@ export async function find(app: App): Promise<HTMLElement> {
   const bar = h('div.actionbar');
   const draw = () => {
     const n = approved().length;
-    const lexNote = !scan ? null : scan.picks.length ? h('p.tiny', { id: 'lex-back' }, btn(`기기에서 찾은 표현 ${scan.picks.length}개 보기`, () => ((st.lexSkip = false), rerender()), 'sm')) : h('p.tiny', { id: 'lex-none' }, scan.confirm.length ? `${scan.scanned}문장을 살폈지만 바로 풀 표현은 못 찾았어. 뜻 확인이 필요한 표현 ${scan.confirm.length}개는 곧 풀 수 있게 돼요.` : `${scan.scanned}문장을 살폈지만 이번 장면에선 아직 아는 표현을 못 찾았어.`);
+    const lexNote = !scan ? null : scan.picks.length || confirmList().length ? h('p.tiny', { id: 'lex-back' }, btn(`기기에서 찾은 표현 ${scan.picks.length + confirmList().length}개 보기`, () => ((st.lexSkip = false), rerender()), 'sm')) : h('p.tiny', { id: 'lex-none' }, scan.confirm.length ? `${scan.scanned}문장을 살폈지만 새로 풀 표현은 못 찾았어.` : `${scan.scanned}문장을 살폈지만 이번 장면에선 아직 아는 표현을 못 찾았어.`);
     head.replaceChildren(lexNote || '', h('div.row', chip('기기에서 찾은 후보'), h('b', `후보 ${n}문장 → 오늘의 표현 최대 ${CONFIG.recommend.max}개`)), h('p.muted', '아직 아무것도 보내지 않았어요. 민감한 문장은 눌러서 빼 주세요. 저장하지 않은 후보는 화면을 닫으면 사라져요.'));
     bar.replaceChildren(
       btn(

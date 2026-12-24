@@ -13,3 +13,9 @@ export function rpIndex(): LexIndex {
 }
 
 export const RP_LEXICON = { name: '내장 사전', entries: (raw as LexEntry[]).length };
+
+let byId: Map<string, LexEntry> | undefined;
+/** 표현 ID로 사전 항목을 찾는다(뜻 확인 화면에서 같은 표현의 다른 뜻을 보여 줄 때 쓴다). */
+export function rpEntry(id: string): LexEntry | undefined {
+  return (byId ??= new Map((raw as LexEntry[]).map((e) => [e.id, e]))).get(id);
+}
