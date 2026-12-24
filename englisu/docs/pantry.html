@@ -48,7 +48,7 @@ const foods={
 const letters=['오늘도 함께 공부해 줘서 고마워.','네가 웃으면 나도 기분이 좋아!','내일도 이 자리에서 만나자.']
 let level,stock,held,tab,gift,letter,timer,busy
 function resetDemo(){
- clearInterval(timer);level=55;stock={strawberry:1,blueberry:1,apple:2,walnut:1,chestnut:2,carrot:1}
+ clearTimeout(timer);level=55;stock={strawberry:1,blueberry:1,apple:2,walnut:1,chestnut:2,carrot:1}
  held=null;tab=gift=0;busy=false;letter=''
  idle('오늘은 뭘 먹어 볼까?');render()
 }
@@ -60,34 +60,71 @@ function idle(msg){sprite('idle');$('speech').textContent=msg;$('action').innerH
 function animate(id,msg){
  busy=true;window.scrollTo(0,0)
  const nut=id==='walnut', reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
- if(['acorn','walnut','pouch'].includes(id))sprite(id)
- else sprite('body',id,'paws')
- $('speech').textContent=nut?'으쌰… 호두가 안 열려!':msg
- let f=0,waiting=nut,step=-1
- if(nut){
-  $('action').innerHTML='<button id="help" class="primary">호두 까기 도와주기</button>'
-  $('help').onclick=()=>{waiting=false;step=0;$('mascot').style.setProperty('--f',7);$('action').innerHTML='';$('speech').textContent='와! 같이 하니까 열렸다!'}
- }
- timer=setInterval(()=>{
-  if(nut&&!waiting){
-   // Hold the split shell, then lift the kernel twice before swallowing.
-   const bites=[0,1,2,3,4,5,4,5,4,5,4,5,4,5,6,6,6,7,8,8]
-   step++
-   if(step<5){$('mascot').style.setProperty('--f',8);return}
-   const bite=step-5
-   if(bite===0){sprite('body','kernel','paws');$('speech').textContent='한 입… 냠냠!'}
-   if(bite===8)$('speech').textContent='오물오물… 고소해!'
-   if(bite===17)$('speech').textContent='꿀꺽!'
-   if(bite<bites.length){
-    $('mascot').style.setProperty('--f',reduced?(bite<17?4:8):bites[bite])
-    return
+ const frame=(n,el=$('mascot'))=>el.style.setProperty('--f',n)
+ const finish=()=>{busy=false;idle(msg);render()}
+ const after=(ms,fn)=>{timer=setTimeout(fn,ms)}
+ function eatOnce(){
+  const acorn=id==='acorn'
+  if(acorn)sprite('acorn')
+  else sprite('body',nut?'kernel':id,'paws')
+  const [face,food]=$('mascot').children
+  $('speech').textContent=nut?'한 입… 냠냠!':foods[id][0]+' 냠냠!'
+  // One upward reach. Keep the paws still while the face changes independently.
+  const beats=nut?[5,6,5,6,5,6,5,6,5,6,5,6]:[5,6,5,6,5,6,5,6]
+  const poses=[0,1,2,3,4,...beats.map(()=>acorn?5:4),5,6,7,8]
+  let i=0
+  function tick(){
+   if(i===poses.length){finish();return}
+   const j=i-5, chewing=j>=0&&j<beats.length
+   frame(reduced?(i<poses.length-4?5:8):poses[i])
+   if(chewing&&!reduced){
+    if(acorn){
+     // The original acorn is painted into the paws. Only replace the upper face.
+     if(!j){
+      const upper=new Image()
+      upper.alt='';upper.src=sheets.body
+      upper.style.clipPath='inset(0 0 50% 0)'
+      $('mascot').append(upper)
+     }
+     frame(beats[j],$('mascot').lastElementChild)
+    }else{
+     frame(beats[j],face)
+     if(nut&&j===7){
+      frame(6,food)
+      food.style.top='-6%'
+     }
+     if(j===beats.length-1)food.style.visibility='hidden'
+    }
    }
-   f=8
+   if(j===3)$('speech').textContent=nut?'오물오물… 고소해!':'오물오물…'
+   if(j===beats.length){
+    if(acorn&&!reduced)$('mascot').lastElementChild.remove()
+    face.style.removeProperty('--f')
+    if(food)food.style.visibility='hidden'
+    $('speech').textContent='꿀꺽!'
+   }
+   const ms=chewing?[160,205,145,180][j%4]:[160,135,145,130,170][i]||155
+   i++;after(ms,tick)
   }
-  if(waiting&&f>=6)f=1
-  if(++f>8){clearInterval(timer);busy=false;idle(msg);render();return}
-  $('mascot').style.setProperty('--f',reduced?(waiting?4:7):f)
- },180)
+  tick()
+ }
+ if(nut){
+  sprite('walnut');$('speech').textContent='으쌰… 호두가 안 열려!'
+  let f=0
+  function strain(){frame(reduced?4:f);f=f===6?2:f+1;after(180,strain)}
+  strain()
+  $('action').innerHTML='<button id="help" class="primary">호두 까기 도와주기</button>'
+  $('help').onclick=()=>{
+   clearTimeout(timer);frame(7);$('action').innerHTML=''
+   $('speech').textContent='와! 같이 하니까 열렸다!'
+   after(250,()=>{frame(8);after(620,eatOnce)})
+  }
+ }else if(id==='pouch'){
+  sprite('pouch');$('speech').textContent=msg
+  let f=0
+  function stash(){if(f===9)return finish();frame(reduced?7:f);f++;after(180,stash)}
+  stash()
+ }else eatOnce()
  render()
 }
 function later(){if(!busy){level=Math.max(0,level-70);idle('간식 먹을 시간이야!');render()}}
