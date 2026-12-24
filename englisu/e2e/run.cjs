@@ -2303,14 +2303,25 @@ async function chooseDevice(page) {
     expect(f.tab && !f.sprite && !f.menu, '접으면 작은 탭만');
     const tabBox = await dev(p, () => { const r = document.querySelector('.englisu-tab').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.height]; });
     expect(tabBox[2] >= 44, '탭 조작 영역 44px');
-    // 접으면 그 자리가 아니라 화면 오른쪽 끝에 붙는 반투명 동그라미가 된다. 펴면 원래 자리로 돌아온다.
+    // 접으면 그 자리가 아니라 화면 오른쪽 끝에 붙는 반투명 책갈피가 된다. 펴면 원래 자리로 돌아온다.
     const dock = await dev(p, () => { const t = document.querySelector('.englisu-tab'); const r = t.getBoundingClientRect(); const cs = getComputedStyle(t); return { gap: Math.round(document.documentElement.clientWidth - r.right), round: cs.borderRadius, alpha: cs.backgroundColor, w: Math.round(r.width) }; });
-    expect(dock.gap >= 0 && dock.gap <= 8 && dock.round === '50%' && /rgba\(.*0\.\d+\)/.test(dock.alpha) && dock.w === 44, '오른쪽 끝의 반투명 동그라미: ' + JSON.stringify(dock));
+    expect(dock.gap === 0 && dock.round.startsWith('12px 0px') && /rgba\(.*0\.\d+\)/.test(dock.alpha), '오른쪽 끝에 붙은 반투명 책갈피: ' + JSON.stringify(dock));
+    // 책갈피를 끌면 위아래로만 움직이고 펴지지 않는다
+    await p.mouse.move(tabBox[0], tabBox[1]);
+    await p.mouse.down();
+    await p.mouse.move(tabBox[0] - 60, tabBox[1] - 150, { steps: 6 });
+    await p.mouse.up();
+    await p.waitForTimeout(300);
+    const moved = await dev(p, () => { const r = document.querySelector('.englisu-tab').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, gap: Math.round(document.documentElement.clientWidth - r.right) }; });
+    f = await fl(p);
+    expect(f.tab && !f.sprite && moved.gap === 0 && Math.abs(moved.y - (tabBox[1] - 150)) <= 3, '끌면 오른쪽에 붙은 채 위로만 이동, 접힌 채로: ' + JSON.stringify({ moved, from: tabBox }));
+    tabBox[0] = moved.x; tabBox[1] = moved.y; home.y -= 150;
     await p.screenshot({ path: SHOTS + '/float-collapsed.png' });
     await tapAt(p, tabBox[0], tabBox[1]);
+    await p.waitForTimeout(350);
     f = await fl(p);
     expect(f.sprite && !f.tab, '탭을 누르면 다시 펴짐');
-    expect(Math.abs(f.y - home.y) <= 1 && Math.abs(f.x - home.x) <= 1, '펴면 원래 자리로: ' + JSON.stringify({ home: { x: home.x, y: home.y }, after: { x: f.x, y: f.y } }));
+    expect(Math.abs(f.y - home.y) <= 3 && Math.abs(f.x - home.x) <= 1, '펴면 원래 가로 자리, 옮긴 높이로: ' + JSON.stringify({ home: { x: home.x, y: home.y }, after: { x: f.x, y: f.y } }));
     // 오늘 그만 보기 → 자정까지
     await longPress();
     m = await item(1);

@@ -95,6 +95,8 @@ interface Press {
   oy: number;
   moved: boolean;
   long: boolean;
+  /** 접힌 책갈피를 누른 것: 위아래로만 옮기고, 움직이지 않고 떼면 편다 */
+  tab?: boolean;
   timer?: ReturnType<typeof setTimeout>;
 }
 
@@ -339,7 +341,7 @@ export class Floating {
     const { x, y } = this.pos;
     return {
       sprite: { x, y, w: SIZE, h: SIZE },
-      tab: { x: x + SIZE - TAB - 4, y: y + 10, w: TAB, h: TAB },
+      tab: { x: x + SIZE - TAB, y: y + 10, w: TAB, h: TAB },
       bubble: this.popup(BUBBLE.w, BUBBLE.h),
       menu: this.popup(MENU.w, MENU.h),
     };
@@ -358,13 +360,11 @@ export class Floating {
     const b = this.boxes;
     const { prefs } = this.d;
     if (prefs.collapsed) {
-      // 접었을 때는 작은 탭만 남는다. 누르면 다시 편다.
-      if (this.inside(e, b.tab)) {
-        prefs.collapsed = false;
-        this.d.savePrefs(prefs);
-        await this.dress();
-        await this.place();
-      }
+      // 접었을 때는 책갈피만 남는다. 끌면 위아래로 옮기고, 그냥 누르면 다시 편다(뗄 때 판정).
+      if (!this.inside(e, b.tab)) return;
+      const press: Press = { x: e.clientX!, y: e.clientY!, ox: this.pos.x, oy: this.pos.y, moved: false, long: false, tab: true };
+      this.press = press;
+      await this.listenDrag(press);
       return;
     }
     if (this.menuOn && this.inside(e, b.menu)) {
@@ -408,7 +408,11 @@ export class Floating {
       press.long = true;
       void this.setBubble(false).then(() => this.setMenu(true));
     }, this.T.longPress);
-    // 이동과 뗌은 누르고 있는 동안에만 듣는다.
+    await this.listenDrag(press);
+  }
+
+  /** 이동과 뗌은 누르고 있는 동안에만 듣는다. */
+  private async listenDrag(press: Press): Promise<void> {
     const { doc } = this.d;
     this.dragListeners.push(['pointermove', await doc.addEventListener('pointermove', (ev) => void this.onMove(ev))]);
     this.dragListeners.push(['pointerup', await doc.addEventListener('pointerup', () => void this.onUp(false))]);
@@ -425,7 +429,8 @@ export class Floating {
     if (!p.moved && Math.hypot(dx, dy) < DRAG) return;
     p.moved = true;
     if (p.timer) clearTimeout(p.timer);
-    const x = Math.round(Math.min(Math.max(MARGIN, p.ox + dx), this.area.w - SIZE - MARGIN));
+    // 접힌 책갈피는 오른쪽 끝에 붙은 채 위아래로만 움직인다.
+    const x = p.tab ? p.ox : Math.round(Math.min(Math.max(MARGIN, p.ox + dx), this.area.w - SIZE - MARGIN));
     const y = Math.round(Math.min(Math.max(MARGIN, p.oy + dy), this.area.h - SIZE));
     this.pos = { x, y };
     const now = Date.now();
@@ -452,7 +457,7 @@ export class Floating {
       const { prefs } = this.d;
       const spanX = Math.max(1, this.area.w - SIZE - MARGIN * 2);
       const spanY = Math.max(1, this.area.h - SIZE - MARGIN);
-      prefs.rx = clamp((this.pos.x - MARGIN) / spanX);
+      if (!p.tab) prefs.rx = clamp((this.pos.x - MARGIN) / spanX);
       prefs.ry = clamp((this.pos.y - MARGIN) / spanY);
       this.d.savePrefs(prefs);
       await this.els.root?.setStyle('transform', `translate3d(${this.pos.x}px,${this.pos.y}px,0)`);
@@ -460,6 +465,19 @@ export class Floating {
       return;
     }
     if (cancelled || p.long) return;
+    if (p.tab) {
+      // 뒤따르는 클릭을 책갈피가 받게 잠깐 둔 뒤에 편다(아래의 리수 버튼으로 새지 않게).
+      this.holding = true;
+      await new Promise((r) => setTimeout(r, this.T.menuHold));
+      this.holding = false;
+      if (this.stopped) return;
+      const { prefs } = this.d;
+      prefs.collapsed = false;
+      this.d.savePrefs(prefs);
+      await this.dress();
+      await this.place();
+      return;
+    }
     // 탭: 한 줄 대사(누를 때마다 다음 대사)
     const s = this.d.script();
     this.d.poked?.(++this.pokes);
@@ -480,7 +498,7 @@ const CSS = `
 .englisu-menu{width:${MENU.w}px;overflow:hidden}
 .englisu-mi{height:44px;line-height:44px;padding:0 14px;cursor:pointer}
 .englisu-mi+.englisu-mi{border-top:1px solid #eee6ef}
-.englisu-tab{display:none;position:absolute;right:4px;top:10px;width:44px;height:44px;line-height:44px;text-align:center;background:rgba(255,250,243,.55);border-radius:50%;box-shadow:0 1px 5px rgba(0,0,0,.16);font-size:17px;cursor:pointer;opacity:.75;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.englisu-tab{display:none;position:absolute;right:0;top:10px;width:30px;height:44px;line-height:44px;text-align:center;background:rgba(255,250,243,.72);border-radius:12px 0 0 12px;box-shadow:0 1px 6px rgba(0,0,0,.18);font-size:15px;cursor:grab;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .is-collapsed{pointer-events:none}
 .is-collapsed .englisu-tab{pointer-events:auto}
 .is-collapsed .englisu-sp,.is-collapsed .englisu-bubble,.is-collapsed .englisu-menu{display:none !important}
