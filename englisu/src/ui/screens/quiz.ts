@@ -9,6 +9,8 @@ import { variantFor, type Variant, type VariantSet } from '../../core/variants';
 import variantSets from '../../data/variants.json';
 import { awardStudy } from '../../core/acorns';
 import { gradeCard, learnedToday } from '../../core/srs';
+import { ALTERNATE_LINE, CHOICE_LINE, compareLine, praiseLine, REVEAL_LINE, reviewLine, wrongLine, type SolveCtx } from '../../core/feedback';
+import { wordIndex } from '../../core/lexiconData';
 import { deleteCard } from '../../core/store';
 import type { Card, FirstResult, Sentence } from '../../core/types';
 import { normalizeAnswer, tokenize } from '../../core/text';
@@ -25,6 +27,14 @@ interface QState {
   help: Set<'hint' | 'choice' | 'reveal' | 'alternate'>;
   first?: FirstResult;
   attempts: number;
+  /** 직접 써서 낸 횟수(보기 선택은 세지 않는다) */
+  typed: number;
+  /** 이번 풀이에서 틀린 횟수 */
+  wrongs: number;
+  /** 풀이 뒤의 둘째 줄(지난번과의 비교 또는 원문 안내) */
+  sub?: string;
+  /** '한 번 더 연습'을 눌렀는지 */
+  again?: boolean;
   value: string;
   select?: [number, number];
   showOptions: boolean;
@@ -34,7 +44,8 @@ interface QState {
   choiceSolved: boolean;
   finished: boolean;
   restored: boolean;
-  message?: { kind: 'ok' | 'bad' | 'info'; text: string };
+  /** try: 틀렸지만 다시 해 볼 수 있다(살구색). bad 는 저장 실패 같은 실제 오류에만 쓴다 */
+  message?: { kind: 'ok' | 'bad' | 'info' | 'try'; text: string };
   full: boolean;
   /** 전체 번역을 펼쳤는지. 정하지 않았으면 접힘 */
   showKo?: boolean;
@@ -134,12 +145,17 @@ export function quiz(app: App): HTMLElement {
   const sentence = smap.get(card.sentenceId)!;
   let st: QState = app.scratch.quiz;
   if (!st || st.cardId !== card.id) {
-    st = app.scratch.quiz = { cardId: card.id, q: buildQuestion(card, sentence, false, app.rng), fresh: card.srs.stage < 0, hintStep: 0, help: new Set<'hint' | 'choice' | 'reveal' | 'alternate'>(), attempts: 0, value: '', showOptions: false, wrongPicks: [], choiceSolved: false, finished: false, restored: false, full: false, mood: 'thinking' as Mood, busy: false };
+    st = app.scratch.quiz = { cardId: card.id, q: buildQuestion(card, sentence, false, app.rng), fresh: card.srs.stage < 0, hintStep: 0, help: new Set<'hint' | 'choice' | 'reveal' | 'alternate'>(), attempts: 0, typed: 0, wrongs: 0, value: '', showOptions: false, wrongPicks: [], choiceSolved: false, finished: false, restored: false, full: false, mood: 'thinking' as Mood, busy: false };
   }
   const q = st.q;
   const total = session.done.length + session.queue.length;
   const rerender = () => void app.render();
   const words = q.target.trim().split(/\s+/).length;
+
+  /** 이번 묶음 끝에 다시 나온 재도전인지 */
+  const isRetry = session.retry.includes(card.id);
+  const ctx = (): SolveCtx => ({ typed: st.typed, help: [...st.help].filter((x) => x !== 'choice' || !st.choiceSolved), afterChoice: st.choiceSolved, retry: isRetry });
+  const gradeInput = () => ({ first: st.first || ('correct' as FirstResult), hint: st.help.size > 0, mode: 'recall' as const, today: app.store.today(), at: app.store.now(), blankLevel: q.level, blankLevels: q.levels, help: [...st.help] });
 
   /* ----- 결과 처리: 한 카드에 하루 한 번만 진도·보상·간격을 갱신한다 ----- */
   const complete = async () => {
@@ -164,7 +180,7 @@ export function quiz(app: App): HTMLElement {
     }
     session.queue.shift();
     // 도움을 받았거나 틀린 카드는 이번 학습 끝에 한 번만 더 본다(다시 틀려도 더 붙이지 않는다).
-    if (out.requeue && !session.retry.includes(card.id)) {
+    if ((out.requeue || st.again) && !session.retry.includes(card.id)) {
       session.retry.push(card.id);
       session.queue.push(card.id);
     } else if (!session.done.includes(card.id)) session.done.push(card.id);
@@ -185,7 +201,8 @@ export function quiz(app: App): HTMLElement {
     st.finished = true;
     st.restored = false;
     st.mood = 'wrong';
-    st.message = { kind: 'info', text: '정답을 확인했어요. 이번 학습 끝에 한 번 더 볼게요.' };
+    st.message = { kind: 'info', text: REVEAL_LINE };
+    st.sub = undefined;
     rerender();
   };
   const submitTyped = (raw: string) => {
@@ -199,11 +216,14 @@ export function quiz(app: App): HTMLElement {
       return rerender();
     }
     st.attempts++;
+    st.typed++;
     if (v.kind === 'correct') {
       st.first ??= 'correct';
       st.finished = st.restored = true;
       st.mood = 'correct';
-      st.message = { kind: 'ok', text: st.first === 'correct' && !st.help.size ? '정답! 원문 그대로예요.' : '맞았어요!' };
+      // 어떻게 맞혔는지 구체적으로 말한다. 첫 응답 기록(st.first)은 나중에 맞혀도 그대로다.
+      st.message = { kind: 'ok', text: praiseLine(ctx()) };
+      st.sub = compareLine(data.reviews, card.id, app.store.today(), ctx());
     } else if (v.kind === 'alternate') {
       // 자연스러운 다른 표현: 틀렸다고 하지 않고 원문을 알려준다. 도움받은 복습으로 기록한다.
       st.first ??= 'alternate';
@@ -211,12 +231,16 @@ export function quiz(app: App): HTMLElement {
       st.finished = true;
       st.restored = false;
       st.mood = 'idle';
-      st.message = { kind: 'info', text: v.messageKo };
+      st.message = { kind: 'info', text: ALTERNATE_LINE };
+      st.sub = v.messageKo;
     } else {
       st.first ??= 'wrong';
       st.mood = 'wrong';
+      st.wrongs++;
+      // 입력은 지우지 않고 고칠 곳을 골라 준다. 철자·형태 안내는 근거가 있을 때만 하고, 정답으로 치지 않는다.
       st.select = v.select;
-      st.message = { kind: v.tip ? 'info' : 'bad', text: v.messageKo };
+      const words = wordIndex();
+      st.message = { kind: v.tip ? 'info' : 'try', text: wrongLine({ tip: v.tip ? v.messageKo : undefined, matched: v.matched, total: v.total, partial: v.total > 1 && v.matched > 0 ? v.messageKo : undefined, input: raw, target: q.target, wrongs: st.wrongs, isWord: (w) => words.byForm.has(w) }) };
     }
     rerender();
   };
@@ -229,13 +253,14 @@ export function quiz(app: App): HTMLElement {
       st.showOptions = false;
       st.mood = 'correct';
       st.value = '';
-      st.message = { kind: 'ok', text: '맞았어요! 같은 자리를 직접 입력해 보거나 다음으로 넘어가요.' };
+      st.message = { kind: 'ok', text: CHOICE_LINE };
     } else {
       st.first ??= 'wrong';
       st.wrongPicks.push(st.picked);
       st.picked = undefined;
       st.mood = 'wrong';
-      st.message = { kind: 'bad', text: card.hintKo || `뜻을 떠올려 보세요: ${card.meaningKo}` };
+      st.wrongs++;
+      st.message = { kind: 'try', text: card.hintKo || `뜻을 떠올려 보세요: ${card.meaningKo}` };
     }
     rerender();
   };
@@ -305,7 +330,7 @@ export function quiz(app: App): HTMLElement {
       },
       onblur: () => setTimeout(() => main.classList.remove('typing'), 200),
     }) as HTMLInputElement;
-    if (st.message?.kind === 'bad') input.classList.add('bad');
+    if (st.message?.kind === 'try') input.classList.add('bad');
     blank = input;
   }
   /* ----- 문장: 학습 표현 전체(보라색 덩어리)와 실제로 입력할 빈칸을 구분해 보여준다 ----- */
@@ -364,13 +389,16 @@ export function quiz(app: App): HTMLElement {
               )
             : null,
         ]
-      : sentence.koPara
-        ? [
-            // 정확한 문장 번역이 없을 때만: 문단 전체 해석을 접어 둔 채로 준다. 이 문장만의 번역이 아니라는 것을 밝힌다.
-            h('button.ko-toggle', { type: 'button', id: 'q-para-toggle', 'aria-expanded': String(!!st.showPara), onclick: () => ((st.showPara = !st.showPara), rerender()) }, st.showPara ? '문단 전체 해석 접기 ▴' : '문단 전체 해석 보기 ▾'),
-            st.showPara ? h('div.ko.q-context', { id: 'q-para' }, sentence.koPara, h('div.tiny', { style: 'margin-top:4px' }, '이 문장만의 번역이 아니라, 이 문장이 든 문단 전체의 번역이에요.')) : null,
-          ]
-        : null,
+      : [
+          // 정확한 문장 번역이 없을 때: 없다고 알리고, 문단 전체 해석이 있으면 접어 둔 채로 준다(이 문장만의 번역이 아니라는 것을 밝힌다).
+          h('div.tiny', { id: 'q-noko', style: 'margin-top:10px' }, '저장된 문장 번역이 없어요.'),
+          sentence.koPara
+            ? [
+                h('button.ko-toggle', { type: 'button', id: 'q-para-toggle', 'aria-expanded': String(!!st.showPara), onclick: () => ((st.showPara = !st.showPara), rerender()) }, st.showPara ? '문단 번역 접기 ▴' : '문단 번역 보기 ▾'),
+                st.showPara ? h('div.ko.q-context', { id: 'q-para' }, sentence.koPara, h('div.tiny', { style: 'margin-top:4px' }, '이 문장만의 번역이 아니라, 이 문장이 든 문단 전체의 번역이에요.')) : null,
+              ]
+            : null,
+        ],
   );
 
   /* ----- 단서: 짧은 뜻 하나 ----- */
@@ -401,6 +429,14 @@ export function quiz(app: App): HTMLElement {
         )
       : null;
 
+  /** 복습 예고: gradeCard 를 저장·보상 없이 미리 돌려 본다(실제 반영은 '다음 문제'에서 한 번만). */
+  const nextLine = (): string => {
+    const out = gradeCard(card, gradeInput());
+    const again = !isRetry && (out.requeue || !!st.again);
+    return reviewLine({ again, today: app.store.today(), due: out.card.srs.due }) || '오늘 기록은 이미 남겼어요.';
+  };
+  const canAgain = (): boolean => !isRetry && !gradeCard(card, gradeInput()).requeue;
+
   /* ----- 피드백(색과 문구를 함께 쓰고, 화면 낭독기에 알린다) ----- */
   const voice = st.finished ? localVoice() : undefined;
   const fbBox = h('div#q-feedback', { role: 'status', 'aria-live': 'polite' });
@@ -408,7 +444,10 @@ export function quiz(app: App): HTMLElement {
     fbBox.appendChild(
       h(
         'div.fb.' + st.message.kind,
-        st.message.text,
+        h('div.fb-head', { id: 'q-fb-head' }, st.message.kind === 'try' ? h('span.fb-ic', { 'aria-hidden': 'true' }, '✎ ') : null, st.message.text),
+        st.finished && st.sub ? h('div.fb-sub', { id: 'q-fb-sub' }, st.sub) : null,
+        // 복습 예고: 실제 채점과 같은 계산을 저장 없이 미리 돌린다. 긴 뜻·예문보다 위에 둔다.
+        st.finished ? h('div.fb-next', { id: 'q-fb-next' }, nextLine()) : null,
         st.finished
           ? [
               // 완성된 문장은 위의 풀이 카드에 그대로 있다. 여기에는 표현 해설과 응용 예문만 둔다.
@@ -457,6 +496,7 @@ export function quiz(app: App): HTMLElement {
             st.finished = false;
             st.value = '';
             st.message = undefined;
+            st.sub = undefined;
             st.hintStep = 0;
             st.showOptions = false;
             st.choiceSolved = false;
@@ -468,7 +508,11 @@ export function quiz(app: App): HTMLElement {
             rerender();
           })
         : null,
-      btn(session.queue.length > 1 || st.first !== 'correct' || st.help.size ? '다음 문제' : '마무리', () => complete(), 'pri'),
+      // 한 번 더 연습: 이번 묶음 끝에 같은 카드를 한 번만 더 넣는다. 이미 예약됐으면 알려만 준다. 재도전 중에는 없다.
+      canAgain()
+        ? btn(st.again ? '한 번 더 볼 예정' : '한 번 더 연습', () => ((st.again = true), rerender()), '', { id: 'q-again', disabled: st.again ? true : undefined })
+        : null,
+      btn(session.queue.length > 1 || st.first !== 'correct' || st.help.size || st.again ? '다음 문제' : '마무리', () => complete(), 'pri'),
     );
   } else if (st.choiceSolved) {
     // 보기로 맞힌 뒤: 같은 자리를 직접 입력해 마치거나 다음으로 넘어간다. 직접 회상 성공과는 구별해 기록한다.

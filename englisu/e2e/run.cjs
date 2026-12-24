@@ -77,7 +77,7 @@ async function chooseDevice(page) {
     await shot(p, '02-typed-first');
     await p.locator('input.blank').fill('put down');
     await tap(p, '제출');
-    await text(p, '원문과 달라요').waitFor();
+    await text(p, '아쉬워요! 한 번 더 생각해 볼까요?').waitFor();
     await shot(p, '03-typed-wrong');
     // 보기는 요청했을 때만
     await p.getByLabel('카드 메뉴').click();
@@ -238,7 +238,7 @@ async function chooseDevice(page) {
     await p.keyboard.type('Let  out');
     expect((await p.locator('.fb').count()) === 0, '고치는 동안 이전 오답 경고를 지움');
     await p.keyboard.press('Enter');
-    await text(p, '맞았어요').waitFor();
+    await text(p, '두 번째에 스스로 맞혔어요!').waitFor();
     await tap(p, '다음 문제');
     await p.locator('input.blank').fill('let out a sigh');
     await p.keyboard.press('Enter');
@@ -260,7 +260,7 @@ async function chooseDevice(page) {
     await p.locator('input.blank').click();
     await p.keyboard.type('let out a sigh');
     await p.keyboard.press('Enter');
-    await text(p, '정답! 원문 그대로예요').waitFor();
+    await text(p, '한 번에 맞혔어요!').waitFor();
     expect((await p.locator('.fb .btn', { hasText: '다시 듣기' }).count()) === 0, '로컬 음성이 없으면 다시 듣기를 보이지 않음');
     await shot(p, '15-review-correct');
     await tap(p, '마무리');
@@ -1913,7 +1913,7 @@ async function chooseDevice(page) {
     await p.locator('#q-ko-toggle').click();
     await p.locator('input.blank').fill('go');
     await p.keyboard.press('Enter');
-    await text(p, '정답! 원문 그대로예요').waitFor();
+    await text(p, '한 번에 맞혔어요!').waitFor();
     // 정답 뒤: 문장은 한 번만, 표현 전체가 한 덩어리, 해설은 제목을 나눠서
     const done = await dev(p, () => { const main = document.querySelector('main').innerText; const e = document.querySelector('.q-line .expr'); return { times: main.split('backed it into').length - 1, expr: e.textContent.trim(), cls: e.className, heads: [...document.querySelectorAll('#q-explain .tiny')].map((x) => x.textContent), term: document.querySelector('#q-explain .ex-term').textContent, mean: document.querySelector('#q-explain .ex-mean').textContent, ex: document.querySelector('.fb .ex').innerText }; });
     expect(done.times === 1, '같은 영문 문장을 두 번 보여주지 않음: ' + done.times);
@@ -2346,12 +2346,68 @@ async function chooseDevice(page) {
     await p.waitForSelector('.q-line');
     const s = await dev(p, () => { const d = window.__dev.app.store.data.sentences[0]; return { ko: d.ko || null, para: d.koPara || null, link: d.link }; });
     expect(s.ko === null && s.para === '가게가 문을 닫아서 미나는 잠시 간판을 바라보았다.' && s.link === 'none', '문장 번역은 없고 문단 해석만 저장: ' + JSON.stringify(s));
-    const q = await dev(p, () => ({ exact: !!document.querySelector('#q-ko-toggle'), t: document.querySelector('#q-para-toggle').textContent, open: !!document.querySelector('#q-para'), marks: document.querySelectorAll('.q-context mark').length }));
-    expect(!q.exact && q.t === '문단 전체 해석 보기 ▾' && !q.open, '문단 전체 해석은 접혀 있음(문장 번역 자리는 없음): ' + JSON.stringify(q));
+    const q = await dev(p, () => ({ none: document.querySelector('#q-noko').textContent === '저장된 문장 번역이 없어요.', exact: !!document.querySelector('#q-ko-toggle'), t: document.querySelector('#q-para-toggle').textContent, open: !!document.querySelector('#q-para'), marks: document.querySelectorAll('.q-context mark').length }));
+    expect(!q.exact && q.t === '문단 번역 보기 ▾' && !q.open && q.none, '문단 전체 해석은 접혀 있음(문장 번역 자리는 없음): ' + JSON.stringify(q));
     await p.locator('#q-para-toggle').click();
     const body = await p.locator('#q-para').innerText();
     expect(body.includes('가게가 문을 닫아서') && body.includes('문단 전체의 번역'), '펼치면 문단과, 문장 번역이 아니라는 안내: ' + body.replace(/\n/g, ' '));
     expect((await p.locator('#q-para mark').count()) === 0, '문단 해석에는 강조를 칠하지 않음');
+    expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, 'AI 요청 0회, 오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('풀이 뒤의 한마디와 복습 예고: 어떻게 맞혔는지 말하고, 한 번 더 연습은 한 번만 넣으며, 기록은 카드마다 한 번이다', async () => {
+    const p = await open('date=2026-06-10&chat=lex');
+    await skipOnboarding(p);
+    await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); app.store.data.settings.savedNoticeShown = true; await app.store.commit('core', 'settings'); return app.render(); });
+    await p.locator('.actionbar .btn.pri').click();
+    await p.waitForSelector('#lex-head');
+    await p.locator('.actionbar .btn.pri').click();
+    await p.waitForSelector('.q-line');
+    const target = () => dev(p, () => window.__dev.app.scratch.quiz.q.target);
+    const fb = () => dev(p, () => ({ head: (document.querySelector('#q-fb-head') || {}).textContent || '', next: (document.querySelector('#q-fb-next') || {}).textContent || '', sub: (document.querySelector('#q-fb-sub') || {}).textContent || '', kind: (document.querySelector('.fb') || { className: '' }).className, again: document.querySelector('#q-again') ? document.querySelector('#q-again').textContent + (document.querySelector('#q-again').disabled ? ':off' : '') : null }));
+    const type = async (v) => { await p.locator('input.blank').fill(v); await p.keyboard.press('Enter'); await p.waitForTimeout(120); };
+    const next = async () => { await p.locator('.actionbar .btn.pri').click(); await p.waitForTimeout(250); };
+    // 1번 카드: 틀리고 → 두 번째에 스스로
+    const t1 = await target();
+    await type('zzz');
+    let f = await fb();
+    expect(f.head.includes('아쉬워요! 한 번 더 생각해 볼까요?') && f.kind.includes('try') && !f.kind.includes('bad'), '첫 오답: 살구색 안내(빨간 경고 아님): ' + JSON.stringify(f));
+    expect((await p.locator('input.blank').inputValue()) === 'zzz', '입력을 지우지 않음');
+    await type(t1);
+    f = await fb();
+    expect(f.head === '두 번째에 스스로 맞혔어요!' && f.next === '이번 묶음 끝에 한 번 더 · 다음 복습은 내일' && f.again === null, '두 번째 정답과 복습 예고(이미 한 번 더 볼 예정이면 버튼 없음): ' + JSON.stringify(f));
+    const order = await dev(p, () => { const e = document.querySelector('#q-fb-next'); const x = document.querySelector('#q-explain'); return e.getBoundingClientRect().top < x.getBoundingClientRect().top; });
+    expect(order, '복습 예고가 뜻·예문보다 위');
+    await shot(p, '92-feedback');
+    await next();
+    // 2번 카드: 한 번에 → 한 번 더 연습
+    await type(await target());
+    f = await fb();
+    expect(f.head === '한 번에 맞혔어요!' && f.next === '다음 복습은 내일' && f.again === '한 번 더 연습', '한 번에: ' + JSON.stringify(f));
+    await p.locator('#q-again').click();
+    f = await fb();
+    expect(f.again === '한 번 더 볼 예정:off' && f.next === '이번 묶음 끝에 한 번 더 · 다음 복습은 내일', '한 번 더 연습을 누르면 예고가 바뀌고 다시 누를 수 없음: ' + JSON.stringify(f));
+    await next();
+    // 3번 카드: 힌트를 보고
+    await p.locator('#q-hint').click();
+    await type(await target());
+    f = await fb();
+    expect(f.head === '힌트를 잘 활용했어요!' && !f.head.includes('스스로'), '힌트를 본 정답: ' + JSON.stringify(f));
+    await next();
+    // 묶음 끝의 재도전: 세 장이 한 번씩만 더 나온다
+    let retries = 0;
+    for (let i = 0; i < 4; i++) {
+      if (!(await p.locator('input.blank').count())) break;
+      await type(await target());
+      f = await fb();
+      expect(f.head === '다시 만난 표현, 이번엔 맞혔어요!' && f.again === null && f.next === '다음 복습은 내일', '재도전: 한 번에를 앞세우지 않고, 다시 예약하지 않음: ' + JSON.stringify(f));
+      retries++;
+      await next();
+    }
+    expect(retries === 3, '재도전은 카드마다 한 번: ' + retries);
+    const d = await dev(p, () => { const x = window.__dev.app.store.data; return { logs: x.reviews.length, cards: new Set(x.reviews.map((r) => r.cardId)).size, first: x.reviews.map((r) => r.first + (r.hint ? '+h' : '')).join() }; });
+    expect(d.logs === 3 && d.cards === 3 && d.first === 'wrong,correct,correct+h', '기록은 카드마다 한 번이고 첫 응답을 그대로 남김: ' + JSON.stringify(d));
     expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, 'AI 요청 0회, 오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
@@ -2606,7 +2662,7 @@ async function chooseDevice(page) {
     await p.keyboard.type('was');
     expect((await p.locator('input.blank').inputValue()) === 'was a third gone', '나머지는 그대로');
     await p.keyboard.press('Enter');
-    await text(p, '맞았어요').waitFor();
+    await text(p, '두 번째에 스스로 맞혔어요!').waitFor();
     await tap(p, '다음 문제');
     // 2) 등록된 오답 설명
     await p.waitForSelector('input.blank');
@@ -2619,7 +2675,7 @@ async function chooseDevice(page) {
     expect((await p.getByRole('button', { name: '정답 보기' }).count()) === 1, '마지막 힌트에서 정답 보기 버튼은 정확히 하나');
     expect((await p.getByRole('button', { name: '힌트', exact: true }).count()) === 0, '힌트 버튼이 정답 보기로 바뀜');
     await p.getByRole('button', { name: '정답 보기' }).click();
-    await text(p, '정답을 확인했어요').waitFor();
+    await text(p, '오늘은 이 표현을 익혀 둬요.').waitFor();
     expect((await p.locator('.blank.shown').count()) === 1 && (await p.locator('.blank.ok').count()) === 0, '공개한 정답은 중립색');
     // 종료 직전 재시도: 다시 풀어도 첫 제출 결과와 기록은 그대로
     await tap(p, '다시 풀기');
@@ -2716,7 +2772,7 @@ async function chooseDevice(page) {
     await p.waitForSelector('input.blank');
     await p.locator('input.blank').fill('let out');
     await p.keyboard.press('Enter');
-    await text(p, '정답! 원문 그대로예요').waitFor();
+    await text(p, '한 번에 맞혔어요!').waitFor();
     await p.waitForSelector('#q-listen');
     await p.locator('#q-listen').click();
     expect((await dev(p, () => window.__spoke)) === 1, '기기 음성으로 읽음');
@@ -2893,7 +2949,7 @@ async function chooseDevice(page) {
     expect((await p.locator('.q-line').innerText()).includes('her'), 'hit 을 가려도 her 는 화면에 남음');
     await p.locator('input.blank').fill('hit');
     await p.keyboard.press('Enter');
-    await text(p, '정답! 원문 그대로예요').waitFor();
+    await text(p, '한 번에 맞혔어요!').waitFor();
     const before = await dev(p, () => JSON.stringify(window.__dev.app.store.data.cards.find((c) => c.id === 'c_t0')));
     await tap(p, '내 대사로 써보기');
     await text(p, '연습용 예문').waitFor();

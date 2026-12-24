@@ -144,6 +144,10 @@ input.blank{font-family:inherit;font-size:inherit;outline:none;border-top:0;bord
 .fb.ok{background:var(--ok-soft);color:var(--ok)}
 .fb.bad{background:var(--bad-soft);color:var(--bad)}
 .fb.info{background:var(--warn-soft);color:var(--warn)}
+.fb.try{background:var(--warn-soft);color:var(--ink)}
+.fb-ic{font-weight:900}
+.fb-sub{margin-top:4px;font-weight:600;opacity:.92}
+.fb-next{margin-top:6px;font-size:13.5px;font-weight:700;opacity:.85}
 .fb .en{color:var(--ink);margin-top:6px;font-size:17px}
 .fb .ko{margin-top:2px}
 .hint{font-size:14px;color:var(--pri);font-weight:800;margin-top:12px;min-height:22px}
