@@ -1163,6 +1163,60 @@ async function chooseDevice(page) {
     await ctx.close();
   });
 
+  await test('재실행(C5): 앱을 완전히 닫았다 열어도 찌삐삐의 선물이 남고, 한 번만 받을 수 있으며, 저장·보상·업적이 그대로다', async () => {
+    const p = await careSetup('date=2026-06-10&chat=empty', 'friend.hedge');
+    const ctx = p.context();
+    // 학습 기록과 도토리, 업적이 있는 상태로 만든다
+    await seedCards(p, [{ en: 'We ran out of time.', ko: '우리는 시간이 다 떨어졌다.', quote: 'ran out of', meaning: '~이 다 떨어지다' }]);
+    await dev(p, async () => { const a = window.__dev.app; a.store.data.acorns.total = 37; a.store.data.shop.owned = ['theme.day', 'friend.cat']; await a.store.commit('core'); });
+    await careAt(p, 80);
+    await p.waitForSelector('.study .gift', { timeout: 5000 });
+    await p.waitForTimeout(400);
+    const snap = (page) => dev(page, () => { const raw = JSON.parse(localStorage.getItem('dev:englisu:v1:core')); return { gift: raw.care.pendingGift === true, fed: raw.care.lastFedAt, greeted: raw.care.greetedForInteractionAt, acorns: raw.acorns.total, bonuses: Object.keys(raw.acorns.bonuses || {}).sort().join(), owned: raw.shop.owned.join(), friend: raw.shop.equipped.friend, cards: raw.cards.length, sentences: raw.sentences.length, book: Object.keys((raw.book || { got: {} }).got).sort().join(), reviews: JSON.parse(localStorage.getItem('dev:englisu:v1:reviews') || '[]').length }; });
+    const before = await snap(p);
+    expect(before.gift && before.acorns === 37 && before.cards === 1, '닫기 전: 선물 저장됨 ' + JSON.stringify(before));
+    await p.close();
+    // 1) 완전히 닫았다가 같은 기기에서 다시 연다(같은 저장소, 새 화면). 가상 시각은 한 시간 뒤
+    const reopen = async (shift) => { const q = await ctx.newPage(); q.setDefaultTimeout(8000); q.errors = []; q.on('pageerror', (e) => q.errors.push(e.message)); await q.goto(`${PAGE}?date=2026-06-10&chat=empty&season=off&shift=${shift}`); await q.waitForSelector('#app main'); await q.waitForSelector('.study .mascot'); return q; };
+    const q = await reopen(81);
+    await q.waitForTimeout(1900);
+    let v = await careView(q);
+    expect(v.gift === 'rest' && v.friend === 'normal' && v.say === null && v.mood === 'deepSleep', '재실행: 연출을 되풀이하지 않고 선물만 놓여 있음 ' + JSON.stringify(v));
+    const after = await snap(q);
+    expect(JSON.stringify(after) === JSON.stringify(before), '재실행만으로 저장이 바뀌지 않음: ' + JSON.stringify(after));
+    // 2) 선물을 연달아 눌러도 식사는 한 번
+    await q.locator('#gift').dblclick({ force: true });
+    await q.waitForTimeout(500);
+    const fedOnce = await snap(q);
+    expect(!fedOnce.gift && fedOnce.fed > before.fed && fedOnce.acorns === 37 && fedOnce.bonuses === before.bonuses && fedOnce.book === before.book && fedOnce.cards === 1 && fedOnce.reviews === before.reviews && fedOnce.owned === before.owned && fedOnce.friend === 'friend.hedge', '선물: 한 번만 처리, 도토리·보상 기록·업적·카드·구매 그대로 ' + JSON.stringify(fedOnce));
+    expect((await careView(q)).gift === null, '도토리가 사라짐');
+    expect(q.errors.length === 0, '오류 없음: ' + q.errors.join(' | '));
+    await q.close();
+    // 3) 받은 뒤 다시 껐다 켜도 선물이 되살아나지 않고, 같은 공백에 다시 주지도 않는다
+    const r = await reopen(82);
+    await r.waitForTimeout(1900);
+    v = await careView(r);
+    const again = await snap(r);
+    expect(v.gift === null && !again.gift && again.fed === fedOnce.fed && again.acorns === 37, '다시 켜도 중복 수령 없음 ' + JSON.stringify({ v, again }));
+    // 4) 선물을 받지 않고 메뉴로 먹인 경우도 같다: 새 공백을 만들어 확인
+    await dev(r, async () => { const a = window.__dev.app; const c = a.store.data.care; const now = a.store.clock().getTime(); c.lastFedAt = c.lastInteractionAt = now - 80 * 3600000; delete c.greetedForInteractionAt; await a.store.commit('core'); });
+    await r.close();
+    const s2 = await reopen(82);
+    await s2.waitForSelector('.study .gift', { timeout: 6000 });
+    await s2.close();
+    const s3 = await reopen(83);
+    await s3.waitForTimeout(400);
+    expect((await careView(s3)).gift === 'rest', '새 공백의 선물도 재실행 뒤 남음');
+    await s3.locator('.study .mascot').click({ force: true });
+    await s3.locator('#care-feed').click();
+    await s3.waitForTimeout(400);
+    const menuFed = await snap(s3);
+    expect(!menuFed.gift && menuFed.acorns === 37 && menuFed.cards === 1 && menuFed.book === before.book, '메뉴로 먹여도 선물은 한 번 처리되고 나머지는 그대로 ' + JSON.stringify(menuFed));
+    expect((await dev(s3, () => window.__dev.requests.length)) === 0, 'AI 요청 없음');
+    expect(s3.errors.length === 0, '오류 없음: ' + s3.errors.join(' | '));
+    await ctx.close();
+  });
+
   await test('돌봄과 학습·업적: 학습 완료는 기운만 되돌리고 수동 잠을 풀지 않으며, 도토리를 받을 때만 잠깐 기뻐하고, 스무 번 탭 업적은 그대로다', async () => {
     const p = await open('date=2026-06-10&chat=empty', undefined, { viewport: { width: 360, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     await skipOnboarding(p);

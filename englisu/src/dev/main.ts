@@ -45,7 +45,8 @@ const dev = ((window as any).__dev = {
   open: true,
   permissionAsked: 0,
   hour: 10,
-  shiftH: 0,
+  // 주소의 shift=시간: 껐다 켠 뒤에도 같은 가상 시각으로 이어서 볼 때 쓴다(시험 전용)
+  shiftH: Number(params.get('shift') || 0),
   mockStats,
   quotaFull: false,
   app: null as unknown,
