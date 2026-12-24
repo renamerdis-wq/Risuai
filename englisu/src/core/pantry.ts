@@ -97,12 +97,18 @@ const take = (p: Pantry, id: FoodId): boolean => {
   else p.stock[id] = n - 1;
   return true;
 };
-const give = (p: Pantry, id: FoodId, n = 1): void => {
-  if (food(id)?.free) return; // 무료 먹이는 수량이 없다(돌려놓아도 늘지 않는다)
-  // 상한 99개에는 볼에 넣어 둔 것도 센다.
+/** 하나 넣는다. 상한(볼에 넣어 둔 것 포함 99개)이라 담지 못했으면 false */
+const give = (p: Pantry, id: FoodId, n = 1): boolean => {
+  if (food(id)?.free) return true; // 무료 먹이는 수량이 없다(돌려놓아도 늘지 않는다)
   const room = MAX_STOCK - (p.pouch === id ? 1 : 0);
-  p.stock[id] = Math.min(room, (p.stock[id] || 0) + n);
+  const cur = p.stock[id] || 0;
+  if (cur >= room) return false;
+  p.stock[id] = Math.min(room, cur + n);
+  return true;
 };
+
+/** 보상 간식을 받았을 때 보여 줄 한 줄. 가득 차서 담지 못했으면 이름과 이유를 알려 준다 */
+export const snackLine = (r: { id: FoodId; added: boolean }, how: string): string => (r.added ? `${how} ${food(r.id)!.name} 1개를 받았어요.` : `${food(r.id)!.name}가 ${MAX_STOCK}개라 더 담을 수 없어요.`);
 
 const recover = (data: AppData, id: FoodId, now: number, day?: string): void => {
   const f = food(id)!;
@@ -167,7 +173,7 @@ export function returnPouch(data: AppData, now: number): FoodId | undefined {
  * 오늘의 목표를 처음 채운 날 간식 하나(딸기 → 사과 번갈아). 같은 학습일에는 한 번만 준다.
  * (임시 규칙: 간식을 얻는 길은 찌삐삐·쮠과 정하는 중이다.)
  */
-export function grantGoalSnack(data: AppData, day: string, now: number): FoodId | undefined {
+export function grantGoalSnack(data: AppData, day: string, now: number): { id: FoodId; added: boolean } | undefined {
   const c = ensureCare(data, now);
   const p = pantryOf(c);
   if (p.goalDay === day) return undefined;
@@ -175,8 +181,7 @@ export function grantGoalSnack(data: AppData, day: string, now: number): FoodId 
   const id = GOAL_SNACKS[n % GOAL_SNACKS.length];
   p.goalDay = day;
   p.goalN = n + 1;
-  give(p, id);
-  return id;
+  return { id, added: give(p, id) };
 }
 
 /** 산책 바구니에서 차례로 나오는 간식 */
@@ -194,7 +199,7 @@ export function walkState(p: Pantry): { stamps: number; next: FoodId } {
  * 서로 다른 학습일 세 날마다 산책 바구니가 열려 호두 → 블루베리 → 당근 → 밤을 차례로 하나 준다.
  * 실제 위치나 걸음 수는 읽지 않는다. 받은 간식이 있으면 돌려준다.
  */
-export function walkStamp(data: AppData, day: string, now: number): FoodId | undefined {
+export function walkStamp(data: AppData, day: string, now: number): { id: FoodId; added: boolean } | undefined {
   const c = ensureCare(data, now);
   const p = pantryOf(c);
   if (p.walkDay === day) return undefined;
@@ -202,8 +207,7 @@ export function walkStamp(data: AppData, day: string, now: number): FoodId | und
   p.walkDay = day;
   p.walkN = (p.walkN || 0) + 1;
   if (p.walkN % WALK_EVERY !== 0) return undefined;
-  give(p, next);
-  return next;
+  return { id: next, added: give(p, next) };
 }
 
 /** 백업을 합칠 때: 더 늦게 바뀐 쪽의 저장고를 통째로 쓴다(수량을 더하지 않는다 — 같은 간식이 두 번 생기지 않게) */

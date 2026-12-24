@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ensureCare, mergeCare } from '../src/core/care';
-import { acceptReply, canWrite, cleanGifts, firstReplyText, giftsOf, LETTERS, memoriesOf, replyReady, writeLetter } from '../src/core/gifts';
+import { acceptOffer, nextOffer, prepareOffers, seasonOf, acceptReply, canWrite, cleanGifts, firstReplyText, giftsOf, LETTERS, memoriesOf, replyReady, writeLetter } from '../src/core/gifts';
 import type { AppData } from '../src/core/types';
 
 const T0 = Date.UTC(2026, 5, 10, 3);
@@ -70,4 +70,61 @@ describe('선물과 추억', () => {
     expect(g.letterAt).toBeUndefined();
     expect(cleanGifts(3)).toBeUndefined();
   });
+  it('계절은 학습일로 정한다. 1~2월은 직전 12월의 겨울로 묶는다', () => {
+    expect(seasonOf('2026-03-01')).toEqual({ season: 'spring', id: 'spring-2026' });
+    expect(seasonOf('2026-08-31')).toEqual({ season: 'summer', id: 'summer-2026' });
+    expect(seasonOf('2026-11-30')).toEqual({ season: 'autumn', id: 'autumn-2026' });
+    expect(seasonOf('2026-12-24')).toEqual({ season: 'winter', id: 'winter-2026' });
+    expect(seasonOf('2027-02-28')).toEqual({ season: 'winter', id: 'winter-2026' });
+  });
+  it('계절 선물은 그 계절에 한 번, 학습일당 하나만 준비하고, 받지 않으면 그대로 기다린다', () => {
+    const d = fresh();
+    expect(prepareOffers(d, T0, '2026-06-10', 1, '도토리')).toBe(true);
+    const g = giftsOf(d.care!);
+    expect(g.queue!.map((o) => o.id)).toEqual(['summer-2026']);
+    expect(g.queue![0].text.startsWith('도토리, 귀에 대 봐.')).toBe(true);
+    // 다시 들러도, 날이 바뀌어도 받기 전에는 새로 만들지 않는다
+    prepareOffers(d, T0, '2026-06-10', 1);
+    prepareOffers(d, T0, '2026-06-11', 1);
+    expect(g.queue).toHaveLength(1);
+    const m = acceptOffer(d, 'summer-2026', T0 + H, '2026-06-12')!;
+    expect([m.from, m.kind, m.item, m.title, m.day]).toEqual(['ingsu', 'gift', 'shell', '복숭앗빛 조개', '2026-06-12']);
+    expect(acceptOffer(d, 'summer-2026', T0 + H, '2026-06-12')).toBeUndefined();
+    // 같은 여름에는 다시 주지 않고, 가을이 오면 새로 준다
+    prepareOffers(d, T0, '2026-07-01', 1);
+    expect(giftsOf(d.care!).queue).toEqual([]);
+    prepareOffers(d, T0, '2026-09-01', 1);
+    expect(giftsOf(d.care!).queue!.map((o) => o.id)).toEqual(['autumn-2026']);
+  });
+  it('친밀도 편지: 단계에 처음 닿을 때마다 한 통. 이미 올라 있던 사람에게는 지금 단계의 한 통만', () => {
+    const a = fresh();
+    prepareOffers(a, T0, '2026-06-10', 1);
+    acceptOffer(a, 'summer-2026', T0, '2026-06-10');
+    prepareOffers(a, T0, '2026-06-11', 2);
+    prepareOffers(a, T0, '2026-06-11', 2);
+    expect(giftsOf(a.care!).queue!.map((o) => o.id)).toEqual(['bond-2']);
+    prepareOffers(a, T0, '2026-06-12', 4); // 두 단계를 한꺼번에 올라도 한 통씩 남는다
+    expect(giftsOf(a.care!).queue!.map((o) => o.id)).toEqual(['bond-2', 'bond-3', 'bond-4']);
+    const b = fresh();
+    prepareOffers(b, T0, '2026-06-10', 4);
+    expect(giftsOf(b.care!).queue!.map((o) => o.id)).toEqual(['bond-4', 'summer-2026']);
+    // 기념 편지가 일반 선물보다 먼저 보인다
+    expect(nextOffer(giftsOf(b.care!))!.id).toBe('bond-4');
+    const m = acceptOffer(b, 'bond-4', T0, '2026-06-10')!;
+    expect([m.kind, m.item, m.title]).toEqual(['letter', 'note', '잉수의 손편지']);
+    expect(nextOffer(giftsOf(b.care!))!.id).toBe('summer-2026');
+  });
+  it('백업을 합치면 받은 선물은 기다리는 쪽에서 빠진다(수령이 대기보다 먼저)', () => {
+    const a = fresh();
+    prepareOffers(a, T0, '2026-06-10', 2);
+    const waiting = JSON.parse(JSON.stringify(a.care));
+    acceptOffer(a, 'bond-2', T0, '2026-06-10');
+    mergeCare(a, { ...waiting, changedAt: T0 + 9 * H }, T0 + 10 * H);
+    const g = giftsOf(a.care!);
+    expect(g.queue!.map((o) => o.id)).toEqual(['summer-2026']);
+    expect(g.memories.map((m) => m.id)).toEqual(['bond-2']);
+    prepareOffers(a, T0 + 10 * H, '2026-06-11', 2);
+    expect(giftsOf(a.care!).queue!.map((o) => o.id)).toEqual(['summer-2026']); // bond-2 를 다시 만들지 않는다
+  });
 });
+

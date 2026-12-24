@@ -129,6 +129,8 @@ if (params.get('crown')) CONFIG.shopFlags['effect.crown'] = true;
 if (params.get('season') === 'off') setSeasonCalendar([]);
 // lex=off: 기기 사전 찾기를 끄고 예전 후보 목록부터 보는 시험용
 if (params.get('lex') === 'off') (CONFIG.features as { localLexicon: boolean }).localLexicon = false;
+// gifts=off: 잉수가 먼저 준비하는 선물(계절·친밀도 편지)을 끈다(돌봄 그림을 보는 기존 시험용)
+if (params.get('gifts') === 'off') (CONFIG.features as { ingsuGifts: boolean }).ingsuGifts = false;
 const app = createApp(host, { clock, rng: seededRng(Number(params.get('seed') || 7)) });
 dev.app = app;
 if (floatMode) {

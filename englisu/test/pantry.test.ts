@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ensureCare, mergeCare, metersOf } from '../src/core/care';
-import { cleanPantry, countOf, eatPouch, feedFood, FOODS, grantGoalSnack, pantryOf, planFeed, returnPouch, stash, walkStamp, walkState } from '../src/core/pantry';
+import { cleanPantry, countOf, eatPouch, feedFood, FOODS, grantGoalSnack, pantryOf, planFeed, returnPouch, stash, snackLine, walkStamp, walkState } from '../src/core/pantry';
 import type { AppData } from '../src/core/types';
 
 const T0 = Date.UTC(2026, 5, 10, 3);
@@ -76,10 +76,10 @@ describe('작은 저장고', () => {
   });
   it('목표 간식은 학습일마다 한 번, 딸기와 사과를 번갈아 준다', () => {
     const d = fresh();
-    expect(grantGoalSnack(d, '2026-06-10', T0)).toBe('strawberry');
+    expect(grantGoalSnack(d, '2026-06-10', T0)?.id).toBe('strawberry');
     expect(grantGoalSnack(d, '2026-06-10', T0)).toBeUndefined();
-    expect(grantGoalSnack(d, '2026-06-11', T0)).toBe('apple');
-    expect(grantGoalSnack(d, '2026-06-12', T0)).toBe('strawberry');
+    expect(grantGoalSnack(d, '2026-06-11', T0)?.id).toBe('apple');
+    expect(grantGoalSnack(d, '2026-06-12', T0)?.id).toBe('strawberry');
     expect(pantryOf(d.care!).stock).toEqual({ strawberry: 3, apple: 1 });
   });
   it('불러온 값은 다듬는다: 모르는 먹이, 음수, 무료 먹이의 수량은 버린다', () => {
@@ -100,7 +100,7 @@ describe('작은 저장고', () => {
     const got: (string | undefined)[] = [];
     for (let i = 1; i <= 13; i++) {
       const day = '2026-06-' + String(i).padStart(2, '0');
-      got.push(walkStamp(d, day, T0));
+      got.push(walkStamp(d, day, T0)?.id);
       expect(walkStamp(d, day, T0)).toBeUndefined(); // 같은 학습일에는 한 번만
     }
     expect(got.map((x) => x || '-').join(' ')).toBe('- - walnut - - blueberry - - carrot - - chestnut -');
@@ -110,15 +110,18 @@ describe('작은 저장고', () => {
   });
   it('산책 도장은 목표 간식과 따로 돈다. 상한 99개에는 볼에 넣어 둔 것도 센다', () => {
     const d = fresh();
-    expect(grantGoalSnack(d, '2026-06-10', T0)).toBe('strawberry');
+    expect(grantGoalSnack(d, '2026-06-10', T0)?.id).toBe('strawberry');
     walkStamp(d, '2026-06-10', T0);
     expect(walkState(pantryOf(d.care!))).toEqual({ stamps: 1, next: 'walnut' });
     const p = pantryOf(d.care!);
     p.stock.strawberry = 99;
     stash(d, 'strawberry', T0);
-    expect(grantGoalSnack(d, '2026-06-12', T0)).toBe('apple');
-    expect(grantGoalSnack(d, '2026-06-13', T0)).toBe('strawberry');
-    expect(p.stock.strawberry).toBe(98); // 볼의 한 개까지 99
+    expect(grantGoalSnack(d, '2026-06-12', T0)).toEqual({ id: 'apple', added: true });
+    const full = grantGoalSnack(d, '2026-06-13', T0)!;
+    expect(full).toEqual({ id: 'strawberry', added: false }); // 볼의 한 개까지 99라 더 담지 못한다
+    expect(p.stock.strawberry).toBe(98);
+    expect(snackLine(full, '오늘의 목표 선물로')).toBe('딸기가 99개라 더 담을 수 없어요.');
+    expect(snackLine({ id: 'walnut', added: true }, '산책길에서')).toBe('산책길에서 호두 1개를 받았어요.');
   });
 });
 

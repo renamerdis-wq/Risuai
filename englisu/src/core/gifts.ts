@@ -28,11 +28,30 @@ export interface Memory {
   text: string;
 }
 
+/** 잉수가 건네려고 준비한 선물(아직 받지 않음). 받으면 같은 ID의 추억이 된다 */
+export interface Offer {
+  id: string;
+  /** 0 = 친밀도 기념(보장), 1 = 일반(학습일당 하나) */
+  tier: 0 | 1;
+  kind: 'letter' | 'gift';
+  item: string;
+  title: string;
+  /** 만든 날의 호칭으로 적어 둔 문구 */
+  text: string;
+  day: string;
+}
+
 export interface Gifts {
   /** 첫 편지를 보낸 시각과 학습일 */
   letterAt?: number;
   letterDay?: string;
   memories: Memory[];
+  /** 받기를 기다리는 선물들 */
+  queue?: Offer[];
+  /** 일반 선물을 마지막으로 만든 학습일(하루에 하나만 만든다) */
+  generalDay?: string;
+  /** 기념 편지를 챙긴 가장 높은 친밀도 단계 */
+  bondSeen?: number;
 }
 
 export const giftsOf = (c: CareState): Gifts => (c.gifts ||= { memories: [] });
@@ -78,6 +97,89 @@ export function acceptReply(data: AppData, now: number, day: string, nickname?: 
   return m;
 }
 
+/* ───────── 계절 선물과 친밀도 편지(보상 기획 ①) ───────── */
+
+export const SEASON_GIFTS = {
+  spring: { item: 'petal', title: '벚꽃잎', text: '내 코에 사뿐히 내려앉았어. 재채기하기 전에 잡았다!' },
+  summer: { item: 'shell', title: '복숭앗빛 조개', text: '귀에 대 봐. 파도 소리 나지? 아까 내 배 소리도 조금 들어갔어.' },
+  autumn: { item: 'maple', title: '단풍잎', text: '내 꼬리보다 더 빨간 잎은 이거 하나였어.' },
+  winter: { item: 'snow', title: '눈 결정', text: '녹기 전에 보여 주려고 숨도 꾹 참았어. 후아!' },
+} as const;
+export type Season = keyof typeof SEASON_GIFTS;
+
+/** 학습일(YYYY-MM-DD)의 계절과 그 계절의 ID. 1~2월은 직전 12월의 겨울로 묶는다 */
+export function seasonOf(day: string): { season: Season; id: string } {
+  const y = Number(day.slice(0, 4));
+  const m = Number(day.slice(5, 7));
+  const season: Season = m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter';
+  return { season, id: `${season}-${season === 'winter' && m <= 2 ? y - 1 : y}` };
+}
+
+/** 친밀도 2~6단계에 처음 닿았을 때의 편지(단계마다 다른 문구) */
+export const BOND_LETTERS: Record<number, string> = {
+  2: '내 발도장 옆에 너도 찍어 줘. 그럼 우리 둘이 쓴 편지야.',
+  3: '네가 오는 발소리를 이제 알아. 그래서 미리 웃고 있었어.',
+  4: '제일 좋은 도토리는 네 몫으로 따로 뒀어. 비밀이야.',
+  5: '책장에 네 자리를 만들었어. 언제 와도 비어 있지 않게.',
+  6: '오래오래 같이 읽자. 다음 장도, 그다음 장도.',
+};
+
+const known = (g: Gifts, id: string) => has(g, id) || (g.queue || []).some((o) => o.id === id);
+const withName = (text: string, nickname?: string) => ((nickname || '').trim() ? (nickname || '').trim() + ', ' : '') + text;
+
+/**
+ * 서재에 들렀을 때 새로 준비할 선물을 챙긴다(순수 계산, 여러 번 불러도 같은 선물을 두 번 만들지 않는다).
+ * - 친밀도 편지: 2~6단계에 처음 닿을 때마다 한 통. 이 기능이 생기기 전에 이미 올라 있었으면 지금 단계의 한 통만.
+ * - 계절 선물: 그 계절에 한 번. 일반 선물이라 학습일당 하나만 만들고, 받지 않은 일반 선물이 있으면 새로 만들지 않는다.
+ * 바뀐 것이 있으면 true.
+ */
+export function prepareOffers(data: AppData, now: number, day: string, bondLevel: number, nickname?: string): boolean {
+  const c = ensureCare(data, now);
+  const g = giftsOf(c);
+  const queue = (g.queue ||= []);
+  let changed = false;
+  const from = g.bondSeen === undefined ? Math.max(2, bondLevel) : g.bondSeen + 1;
+  for (let lv = from; lv <= Math.min(6, bondLevel); lv++) {
+    const id = `bond-${lv}`;
+    if (!known(g, id)) {
+      queue.push({ id, tier: 0, kind: 'letter', item: 'note', title: '잉수의 손편지', text: withName(BOND_LETTERS[lv], nickname), day });
+      changed = true;
+    }
+  }
+  if (g.bondSeen === undefined || bondLevel > g.bondSeen) {
+    g.bondSeen = Math.max(g.bondSeen || 0, bondLevel);
+    changed = true;
+  }
+  const s = seasonOf(day);
+  if (g.generalDay !== day && !queue.some((o) => o.tier === 1) && !known(g, s.id)) {
+    const def = SEASON_GIFTS[s.season];
+    queue.push({ id: s.id, tier: 1, kind: 'gift', item: def.item, title: def.title, text: withName(def.text, nickname), day });
+    g.generalDay = day;
+    changed = true;
+  }
+  if (changed) c.changedAt = now;
+  return changed;
+}
+
+/** 지금 보여 줄 선물 하나: 기념 편지가 일반 선물보다 먼저, 같은 등급이면 준비된 순서대로(첫 답례는 따로 더 먼저 보여 준다) */
+export function nextOffer(g: Gifts | undefined): Offer | undefined {
+  return (g?.queue || []).slice().sort((a, b) => a.tier - b.tier)[0];
+}
+
+/** 준비된 선물을 받는다(한 번만). 받은 날짜로 추억에 남긴다 */
+export function acceptOffer(data: AppData, id: string, now: number, day: string): Memory | undefined {
+  const c = ensureCare(data, now);
+  const g = giftsOf(c);
+  const o = (g.queue || []).find((x) => x.id === id);
+  if (!o) return undefined;
+  g.queue = (g.queue || []).filter((x) => x.id !== id);
+  if (has(g, id)) return undefined;
+  const m: Memory = { id: o.id, at: new Date(now).toISOString(), day, from: 'ingsu', kind: o.kind, item: o.item, title: o.title, text: o.text };
+  g.memories.push(m);
+  c.changedAt = now;
+  return m;
+}
+
 export type MemoryTab = 'all' | 'got' | 'gave' | 'letter';
 export function memoriesOf(g: Gifts | undefined, tab: MemoryTab = 'all'): Memory[] {
   const list = (g?.memories || []).filter((m) => (tab === 'all' ? true : tab === 'got' ? m.from === 'ingsu' : tab === 'gave' ? m.from === 'me' : m.kind === 'letter'));
@@ -100,6 +202,17 @@ export function cleanGifts(v: unknown): Gifts | undefined {
     memories.push({ id, at, day: str(m.day, 12) || at.slice(0, 10), from: m.from, kind: m.kind, item: str(m.item, 30) || 'letter', title: str(m.title, 40) || '', text });
   }
   const out: Gifts = { memories };
+  const queue: Offer[] = [];
+  for (const x of Array.isArray(raw.queue) ? raw.queue.slice(0, 30) : []) {
+    const o = x as Partial<Offer>;
+    const id = str(o?.id, 60);
+    const text = str(o?.text, 300);
+    if (!id || !text || memories.some((m) => m.id === id) || queue.some((q) => q.id === id)) continue;
+    queue.push({ id, tier: o.tier === 0 ? 0 : 1, kind: o.kind === 'letter' ? 'letter' : 'gift', item: str(o.item, 30) || 'gift', title: str(o.title, 40) || '', text, day: str(o.day, 12) || '' });
+  }
+  if (queue.length) out.queue = queue;
+  if (typeof raw.generalDay === 'string') out.generalDay = raw.generalDay.slice(0, 12);
+  if (typeof raw.bondSeen === 'number' && raw.bondSeen > 0) out.bondSeen = Math.min(6, Math.floor(raw.bondSeen));
   if (typeof raw.letterAt === 'number' && Number.isFinite(raw.letterAt)) out.letterAt = raw.letterAt;
   if (typeof raw.letterDay === 'string') out.letterDay = raw.letterDay.slice(0, 12);
   return out;
@@ -112,5 +225,13 @@ export function mergeGifts(mine: Gifts | undefined, theirs: Gifts | undefined): 
   const memories = mine.memories.slice();
   for (const m of theirs.memories) if (!memories.some((x) => x.id === m.id)) memories.push(m);
   const first = [mine, theirs].filter((g) => g.letterAt !== undefined).sort((a, b) => a.letterAt! - b.letterAt!)[0];
-  return { memories, letterAt: first?.letterAt, letterDay: first?.letterDay };
+  // 기다리는 선물도 ID로 모은다. 이미 받은 것(추억에 있는 것)은 기다리는 쪽에서 뺀다 — 수령이 대기보다 먼저다.
+  const queue = [...(mine.queue || [])];
+  for (const o of theirs.queue || []) if (!queue.some((x) => x.id === o.id)) queue.push(o);
+  const out: Gifts = { memories, letterAt: first?.letterAt, letterDay: first?.letterDay, queue: queue.filter((o) => !memories.some((m) => m.id === o.id)) };
+  const gd = [mine.generalDay, theirs.generalDay].filter(Boolean).sort().pop();
+  if (gd) out.generalDay = gd;
+  const bs = Math.max(mine.bondSeen || 0, theirs.bondSeen || 0);
+  if (bs) out.bondSeen = bs;
+  return out;
 }

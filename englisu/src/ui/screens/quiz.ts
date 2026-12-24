@@ -1,6 +1,6 @@
 import { needsBlankPick } from '../../core/blank';
 import { act } from '../../core/care';
-import { food as foodOf, walkStamp } from '../../core/pantry';
+import { snackLine, walkStamp } from '../../core/pantry';
 import { noteCardDone, syncBook } from '../../core/book';
 import { welcomeGift, winterCardDone, type Unlock } from '../../core/rewards';
 import { SHOP } from '../mascotAssets';
@@ -181,7 +181,7 @@ export function quiz(app: App): HTMLElement {
       app.scratch.sessionAcorns = (app.scratch.sessionAcorns || 0) + awardStudy(data, app.store.today());
       // 산책 도장: 그 학습일의 첫 채점에 하나. 세 날마다 산책 간식이 하나 생긴다(저장고를 열면 알려 준다).
       const walked = walkStamp(data, app.store.today(), app.store.clock().getTime());
-      if (walked) app.scratch.newSnacks = [...(app.scratch.newSnacks || []), `산책길에서 ${foodOf(walked)!.name} 1개를 찾았어요.`];
+      if (walked) app.scratch.newSnacks = [...(app.scratch.newSnacks || []), snackLine(walked, '산책길에서')];
       // 그날 처음 유효하게 완료한 카드에만 기념장을 판정한다(재시도·연습·정답 다시 보기는 여기 오지 않는다).
       // 열린 것은 학습을 마친 뒤 한 장에 모아 보여준다.
       const gift = welcomeGift(data, app.store.today());

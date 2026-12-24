@@ -23,7 +23,9 @@ async function open(query, storage, contextOptions) {
   page.on('pageerror', (e) => page.errors.push(e.message));
   // 기존 시험은 예전 후보 목록(직접 담기·AI)부터 보므로 기기 사전을 끈다. 사전 시험은 chat=lex 나 lex=on 으로 켠다.
   const q1 = /season=/.test(query) ? query : query + '&season=off';
-  await page.goto(`${PAGE}?${/lex=|chat=lex/.test(q1) ? q1 : q1 + '&lex=off'}`);
+  // 잉수가 먼저 준비하는 선물(계절·친밀도 편지)은 돌봄 그림을 바꾸므로 기본으로 끈다. 선물 시험은 gifts=on 으로 켠다.
+  const q2 = /lex=|chat=lex/.test(q1) ? q1 : q1 + '&lex=off';
+  await page.goto(`${PAGE}?${/gifts=/.test(q2) ? q2 : q2 + '&gifts=off'}`);
   await page.waitForSelector('#app main');
   return page;
 }
@@ -2909,6 +2911,40 @@ async function chooseDevice(page) {
     const end = await dev(p, () => { const c = window.__dev.app.store.data.care; return { ids: c.gifts.memories.map((m) => m.id).join(), asleep: c.m.sleepAt !== undefined }; });
     expect(end.ids === 'first-letter,first-reply' && end.asleep, '받아도 깨우지 않음, 같은 선물 한 번: ' + JSON.stringify(end));
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('계절 선물과 친밀도 편지: 들르면 그 계절의 선물이 한 번 준비되고, 친밀도 단계에 닿으면 편지가 먼저 나오며, 하나씩 받아 추억에 남는다', async () => {
+    const p = await careSetup('date=2026-12-24&chat=empty&gifts=on');
+    const g = () => dev(p, () => { const x = window.__dev.app.store.data.care.gifts || {}; return { q: (x.queue || []).map((o) => o.id).join(), m: (x.memories || []).map((o) => o.id).join() }; });
+    expect((await g()).q === 'winter-2026', '겨울의 첫 방문: 눈 결정이 준비됨 ' + JSON.stringify(await g()));
+    expect((await p.locator('#gift-hint').count()) === 1, '오늘 화면에 한 줄');
+    // 친밀도 2단계에 닿으면 편지가 먼저 보인다
+    await dev(p, () => { const a = window.__dev.app; a.store.data.care.bond = { pts: 60 }; a.store.data.settings.nickname = '도토리'; return a.store.commit('core', 'settings').then(() => a.render()); });
+    await p.waitForTimeout(150);
+    expect((await g()).q === 'winter-2026,bond-2', '편지 한 통 추가: ' + (await g()).q);
+    await toRoom(p);
+    await p.locator('#gift-open').click();
+    await p.waitForSelector('#reply');
+    let card = await dev(p, () => ({ id: document.querySelector('#reply').dataset.gift, title: document.querySelector('#reply h3').textContent, text: document.querySelector('.reply-text').textContent, img: document.querySelector('.gift-big').naturalWidth > 0 }));
+    expect(card.id === 'bond-2' && card.title === '잉수의 손편지' && card.text.startsWith('도토리, 내 발도장 옆에') && card.img, '기념 편지가 먼저: ' + JSON.stringify(card));
+    await p.locator('#reply-thanks').click();
+    await p.waitForTimeout(300);
+    // 이어서 계절 선물
+    await p.locator('#gift-open').click();
+    card = await dev(p, () => ({ id: document.querySelector('#reply').dataset.gift, title: document.querySelector('#reply h3').textContent, text: document.querySelector('.reply-text').textContent, img: document.querySelector('.gift-big').naturalWidth > 0 }));
+    expect(card.id === 'winter-2026' && card.title === '눈 결정' && card.text === '녹기 전에 보여 주려고 숨도 꾹 참았어. 후아!' && card.img, '계절 선물(호칭을 정하기 전에 준비돼 호칭 없이): ' + JSON.stringify(card));
+    await shot(p, '87-season-gift');
+    await p.locator('#reply-thanks').click();
+    await p.waitForTimeout(300);
+    const end = await g();
+    expect(end.q === '' && end.m === 'bond-2,winter-2026' && (await p.locator('#gift-open').count()) === 0, '둘 다 추억에, 더 기다리는 선물 없음 ' + JSON.stringify(end));
+    // 새로 열어도, 1월이 되어도(같은 겨울) 다시 주지 않는다
+    await p.reload();
+    await p.waitForSelector('nav.tabs');
+    await careAt(p, 24 * 20);
+    expect((await g()).q === '' && (await p.locator('#gift-hint').count()) === 0, '같은 겨울에는 한 번만 ' + JSON.stringify(await g()));
+    expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, '모델 요청·오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
 
