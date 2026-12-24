@@ -8699,5 +8699,11 @@
   "kind": "confirm",
   "note": "보여 주는 뜻이 문맥에 맞음",
   "set": "독립 자료 10차"
+ },
+ "n29|en.pick_up#ride|47|In the bunk behind her, the hitchhiker s": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "the hitchhiker she had picked up = 태워 주다. 보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 11차"
  }
 }
