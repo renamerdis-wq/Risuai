@@ -111,7 +111,7 @@
   },
   {
     "id": "w.sound",
-    "revision": 4,
+    "revision": 5,
     "lemma": "sound",
     "pos": "verb",
     "level": "A2",
@@ -129,7 +129,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "sounded",
+      "sounding"
+    ]
   },
   {
     "id": "w.pull",
@@ -2441,7 +2445,7 @@
   },
   {
     "id": "w.shrug",
-    "revision": 2,
+    "revision": 3,
     "lemma": "shrug",
     "pos": "verb",
     "level": "B2",
@@ -2454,7 +2458,7 @@
     "senses": [
       {
         "id": "main",
-        "ko": "어깨를 으쓱하다 / 으쓱거림"
+        "ko": "어깨를 으쓱하다 / 으쓱거림 / (shrug off) 뿌리치다"
       }
     ],
     "source": "original",
@@ -7509,7 +7513,7 @@
   },
   {
     "id": "w.hum",
-    "revision": 1,
+    "revision": 2,
     "lemma": "hum",
     "pos": "verb",
     "level": "B2",
@@ -7522,7 +7526,7 @@
     "senses": [
       {
         "id": "main",
-        "ko": "흥얼거리다 / 윙윙거리다"
+        "ko": "흥얼거리다 / 윙윙거리다 / 윙윙거리는 소리"
       }
     ],
     "source": "original",
@@ -7773,7 +7777,7 @@
   },
   {
     "id": "w.crouch",
-    "revision": 1,
+    "revision": 2,
     "lemma": "crouch",
     "pos": "verb",
     "level": "B2",
@@ -7786,7 +7790,7 @@
     "senses": [
       {
         "id": "main",
-        "ko": "웅크리다"
+        "ko": "웅크리다 / 웅크린 자세"
       }
     ],
     "source": "original",
@@ -13630,10 +13634,10 @@
   },
   {
     "id": "w.counter",
-    "revision": 1,
+    "revision": 2,
     "lemma": "counter",
     "pos": "verb",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "counter",
       "counters",
@@ -14580,10 +14584,10 @@
   },
   {
     "id": "w.block",
-    "revision": 1,
+    "revision": 2,
     "lemma": "block",
     "pos": "verb",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "block",
       "blocks",
@@ -14843,10 +14847,10 @@
   },
   {
     "id": "w.cross",
-    "revision": 1,
+    "revision": 2,
     "lemma": "cross",
     "pos": "verb",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "cross",
       "crosses",
@@ -14887,10 +14891,10 @@
   },
   {
     "id": "w.deal",
-    "revision": 1,
+    "revision": 2,
     "lemma": "deal",
     "pos": "verb",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "deal",
       "deals",
@@ -14997,10 +15001,10 @@
   },
   {
     "id": "w.draw",
-    "revision": 1,
+    "revision": 2,
     "lemma": "draw",
     "pos": "verb",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "draw",
       "draws",
@@ -15130,10 +15134,10 @@
   },
   {
     "id": "w.fail",
-    "revision": 1,
+    "revision": 2,
     "lemma": "fail",
     "pos": "verb",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "fail",
       "fails",
@@ -15484,10 +15488,10 @@
   },
   {
     "id": "w.mark",
-    "revision": 1,
+    "revision": 2,
     "lemma": "mark",
     "pos": "verb",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "mark",
       "marks",
@@ -15506,10 +15510,10 @@
   },
   {
     "id": "w.matter",
-    "revision": 1,
+    "revision": 2,
     "lemma": "matter",
     "pos": "verb",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "matter",
       "matters",
@@ -15550,10 +15554,10 @@
   },
   {
     "id": "w.miss",
-    "revision": 1,
+    "revision": 2,
     "lemma": "miss",
     "pos": "verb",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "miss",
       "misses",
@@ -15616,10 +15620,10 @@
   },
   {
     "id": "w.order",
-    "revision": 1,
+    "revision": 2,
     "lemma": "order",
     "pos": "verb",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "order",
       "orders",
@@ -15638,10 +15642,10 @@
   },
   {
     "id": "w.pass",
-    "revision": 1,
+    "revision": 2,
     "lemma": "pass",
     "pos": "verb",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "pass",
       "passes",
@@ -15651,7 +15655,7 @@
     "senses": [
       {
         "id": "main",
-        "ko": "지나가다 / 건네다 / 통과하다"
+        "ko": "지나가다 / 건네다 / 통과하다 / 패스 / 통행증"
       }
     ],
     "source": "original",
@@ -15682,7 +15686,7 @@
   },
   {
     "id": "w.place",
-    "revision": 1,
+    "revision": 2,
     "lemma": "place",
     "pos": "verb",
     "level": "B2",
@@ -15700,7 +15704,11 @@
     ],
     "source": "original",
     "review": "draft",
-    "auto": false
+    "auto": false,
+    "verbOnlyForms": [
+      "placed",
+      "placing"
+    ]
   },
   {
     "id": "w.prepare",
@@ -17342,10 +17350,10 @@
   },
   {
     "id": "w.glow",
-    "revision": 1,
+    "revision": 2,
     "lemma": "glow",
     "pos": "noun",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "glow",
       "glows"
@@ -17402,10 +17410,10 @@
   },
   {
     "id": "w.corridor",
-    "revision": 1,
+    "revision": 2,
     "lemma": "corridor",
     "pos": "noun",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "corridor",
       "corridors"
@@ -17462,10 +17470,10 @@
   },
   {
     "id": "w.horizon",
-    "revision": 1,
+    "revision": 2,
     "lemma": "horizon",
     "pos": "noun",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "horizon",
       "horizons"
@@ -17540,10 +17548,10 @@
   },
   {
     "id": "w.fragment",
-    "revision": 1,
+    "revision": 2,
     "lemma": "fragment",
     "pos": "noun",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "fragment",
       "fragments"
@@ -17619,10 +17627,10 @@
   },
   {
     "id": "w.scent",
-    "revision": 1,
+    "revision": 2,
     "lemma": "scent",
     "pos": "noun",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "scent",
       "scents"
@@ -17659,10 +17667,10 @@
   },
   {
     "id": "w.pulse",
-    "revision": 1,
+    "revision": 2,
     "lemma": "pulse",
     "pos": "noun",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "pulse",
       "pulses"
@@ -17679,10 +17687,10 @@
   },
   {
     "id": "w.rhythm",
-    "revision": 1,
+    "revision": 2,
     "lemma": "rhythm",
     "pos": "noun",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "rhythm",
       "rhythms"
@@ -17740,10 +17748,10 @@
   },
   {
     "id": "w.tone",
-    "revision": 1,
+    "revision": 2,
     "lemma": "tone",
     "pos": "noun",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "tone",
       "tones"
@@ -18120,18 +18128,20 @@
   },
   {
     "id": "w.trail",
-    "revision": 1,
+    "revision": 2,
     "lemma": "trail",
     "pos": "noun",
     "level": "B2",
     "forms": [
       "trail",
-      "trails"
+      "trails",
+      "trailed",
+      "trailing"
     ],
     "senses": [
       {
         "id": "main",
-        "ko": "흔적 / 오솔길"
+        "ko": "흔적 / 오솔길 / 끌리다 / 뒤따르다"
       }
     ],
     "source": "original",
@@ -18180,10 +18190,10 @@
   },
   {
     "id": "w.frame",
-    "revision": 1,
+    "revision": 2,
     "lemma": "frame",
     "pos": "noun",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "frame",
       "frames"
@@ -18260,10 +18270,10 @@
   },
   {
     "id": "w.rope",
-    "revision": 1,
+    "revision": 2,
     "lemma": "rope",
     "pos": "noun",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "rope",
       "ropes"
@@ -18339,10 +18349,10 @@
   },
   {
     "id": "w.metal",
-    "revision": 1,
+    "revision": 2,
     "lemma": "metal",
     "pos": "noun",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "metal",
       "metals"
@@ -18378,10 +18388,10 @@
   },
   {
     "id": "w.stone",
-    "revision": 1,
+    "revision": 2,
     "lemma": "stone",
     "pos": "noun",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "stone",
       "stones"
@@ -18389,7 +18399,7 @@
     "senses": [
       {
         "id": "main",
-        "ko": "돌 / 석재"
+        "ko": "돌 / 석재 / 과일의 단단한 씨"
       }
     ],
     "source": "original",
@@ -18398,10 +18408,10 @@
   },
   {
     "id": "w.dust",
-    "revision": 1,
+    "revision": 2,
     "lemma": "dust",
     "pos": "noun",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "dust"
     ],
@@ -18417,10 +18427,10 @@
   },
   {
     "id": "w.smoke",
-    "revision": 1,
+    "revision": 2,
     "lemma": "smoke",
     "pos": "noun",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "smoke"
     ],
@@ -19244,10 +19254,10 @@
   },
   {
     "id": "w.odd",
-    "revision": 1,
+    "revision": 2,
     "lemma": "odd",
     "pos": "adj",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "odd",
       "odder",
@@ -19456,19 +19466,20 @@
   },
   {
     "id": "w.stern",
-    "revision": 1,
+    "revision": 2,
     "lemma": "stern",
     "pos": "adj",
     "level": "C1",
     "forms": [
       "stern",
       "sterner",
-      "sternest"
+      "sternest",
+      "sterns"
     ],
     "senses": [
       {
         "id": "main",
-        "ko": "엄한 / 단호한"
+        "ko": "엄한 / 단호한 / 선미"
       }
     ],
     "source": "original",
@@ -20130,10 +20141,10 @@
   },
   {
     "id": "w.oddly",
-    "revision": 1,
+    "revision": 2,
     "lemma": "oddly",
     "pos": "adv",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "oddly"
     ],
@@ -20225,10 +20236,10 @@
   },
   {
     "id": "w.practically",
-    "revision": 1,
+    "revision": 2,
     "lemma": "practically",
     "pos": "adv",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "practically"
     ],
@@ -20320,10 +20331,10 @@
   },
   {
     "id": "w.promptly",
-    "revision": 1,
+    "revision": 2,
     "lemma": "promptly",
     "pos": "adv",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "promptly"
     ],

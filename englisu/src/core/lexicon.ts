@@ -487,6 +487,8 @@ export interface WordEntry {
   pos?: string;
   /** 구동사일 수 있는 동사 단독 추천을 줄인다. 기존 시험안은 생략한다. */
   skipBeforeParticle?: boolean;
+  /** 동사 전용 표기. 나머지 형태는 문맥 판정이 필요하다. */
+  verbOnlyForms?: string[];
   level: Cefr;
   /** 글에 나올 수 있는 형태를 모두 적는다. 앱은 활용형을 추측하지 않는다 */
   forms: string[];
@@ -510,6 +512,7 @@ export function validateWords(entries: WordEntry[]): string[] {
     ids.add(e.id);
     if (!Number.isInteger(e.revision) || e.revision < 1) at('revision');
     if (e.skipBeforeParticle !== undefined && (typeof e.skipBeforeParticle !== 'boolean' || e.pos !== 'verb')) at('skipBeforeParticle');
+    if (e.verbOnlyForms !== undefined && (!Array.isArray(e.verbOnlyForms) || !e.verbOnlyForms.every(f => e.forms?.includes(f)))) at("verbOnlyForms");
     if (!LEVELS.includes(e.level)) at('level');
     if (!e.forms?.length || !e.forms.every((f) => word.test(f))) at('forms');
     else if (!e.forms.includes(e.lemma)) at('forms 에 기본형이 없다');
