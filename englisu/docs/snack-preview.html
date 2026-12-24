@@ -1,0 +1,25 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>잉수의 딸기 한입</title>
+<style>
+body{background:#fff6ea;color:#543627;text-align:center;font:16px system-ui;margin:24px auto;padding:0 12px}
+h1{font-size:24px}main{position:relative;max-width:416px;aspect-ratio:1;margin:auto;background:#ffe7da;border-radius:32px;overflow:hidden}
+main.dark{background:#262138}img{position:absolute;top:0;left:0;width:900%;transform:translateX(calc(var(--i,0)*-100%/9))}
+button,label{font:inherit;display:inline-block;padding:11px 9px;margin:4px 1px;background:white;color:inherit;border:1px solid #ead8c8;border-radius:16px;cursor:pointer}
+button:first-of-type{background:#ab3854;color:white}input{accent-color:#ac3654}input[type=range]{width:min(65vw,330px);vertical-align:middle}p{margin:12px auto}
+</style>
+<h1>잉수의 딸기 한입 🍓</h1>
+<main><img src="../assets/snacks/body.webp" alt="잉수 몸통"><img src="../assets/snacks/strawberry.webp" alt="딸기"><img src="../assets/snacks/paws.webp" alt="앞발"></main>
+<p><input type="range" min="1" max="9" value="1" aria-label="프레임"> <output>1 / 9</output></p>
+<button>냠냠 재생</button> <button>배경 바꾸기</button>
+<p><label><input type="checkbox" checked>몸통</label> <label><input type="checkbox" checked>딸기</label> <label><input type="checkbox" checked>앞발</label></p>
+<script>
+const stage=document.querySelector('main'),slider=document.querySelector('input'),[play,bg]=document.querySelectorAll('button')
+let timer
+function draw(i){slider.value=i;stage.style.setProperty('--i',i-1);document.querySelector('output').textContent=i+' / 9'}
+function stop(){clearInterval(timer);timer=null;play.textContent='냠냠 재생'}
+slider.oninput=()=>{stop();draw(+slider.value)}
+play.onclick=()=>{if(timer)return stop();draw(1);play.textContent='일시 정지';timer=setInterval(()=>{draw(+slider.value+1);if(slider.value==='9')stop()},1000/6.45)}
+bg.onclick=()=>stage.classList.toggle('dark')
+document.querySelectorAll('input[type=checkbox]').forEach((box,i)=>box.onchange=()=>document.images[i].hidden=!box.checked)
+draw(3)
+</script></html>
