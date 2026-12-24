@@ -41,3 +41,5 @@ export interface PoseDef {
 export const SPRITES: Record<string, SpriteDef> = {};
 export const SHOP: ShopCatalog | null = null;
 export const POSES: Record<string, PoseDef> = {};
+/** 업적 배지 그림(업적 ID → data URI). locked 는 아직 받지 못한 업적용 */
+export const BADGES: Record<string, string> = {};

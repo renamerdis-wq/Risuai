@@ -926,6 +926,46 @@ async function chooseDevice(page) {
   });
 
 
+  /* ===================== 1.7.0 업적 배지 · 멍뭉이 ===================== */
+
+  await test('업적 배지와 멍뭉이: 받은 업적만 제 배지를 보여 주고, 누렁이·솜솜이를 사서 서재에 둘 수 있다', async () => {
+    const p = await open('date=2026-06-10&chat=empty');
+    await skipOnboarding(p);
+    await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.acorns.total = 200; await a.store.commit('core'); return a.render(); });
+    // 상점: 두 친구가 80알로 보이고, 사면 서재에 나온다
+    await p.locator('header .shop-btn').click();
+    await p.getByRole('tab', { name: '친구' }).click();
+    expect((await p.locator('[data-item="friend.retriever"]').innerText()).includes('누렁이') && (await p.locator('[data-item="friend.maltipoo"]').innerText()).includes('솜솜이'), '상점에 누렁이와 솜솜이');
+    await p.locator('[data-item="friend.retriever"]').click();
+    expect((await p.locator('#shop-buy').innerText()).includes('80알'), '누렁이 80알');
+    await p.locator('#shop-buy').click();
+    await text(p, '도토리 80알을 쓸까요').waitFor();
+    await p.locator('.sheet').getByText('구매하고 적용', { exact: true }).click();
+    await text(p, '구매하고 적용했어요').waitFor();
+    await closeUnlocks(p);
+    const own = await dev(p, () => { const d = window.__dev.app.store.data; return { owned: d.shop.owned.includes('friend.retriever'), friend: d.shop.equipped.friend, acorns: d.acorns.total }; });
+    expect(own.owned && own.friend === 'friend.retriever' && own.acorns === 120, '구매와 장착, 도토리 차감: ' + JSON.stringify(own));
+    await dev(p, async () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; await a.render(); });
+    await p.waitForSelector('.study .friend');
+    const fr = await dev(p, () => { const f = document.querySelector('.study .friend').getBoundingClientRect(); const st = document.querySelector('.study .stage').getBoundingClientRect(); return f.width > 20 && f.left >= st.left && f.right <= st.right && f.bottom <= st.bottom; });
+    expect(fr, '누렁이가 서재 안에 보임');
+    await shot(p, 'b0-puppy');
+    // 수첩: 받은 업적은 제 배지, 나머지는 잠금 배지. 비밀 업적의 배지는 받기 전에 드러나지 않는다
+    await closeUnlocks(p);
+    await dev(p, async () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; await a.go('book'); });
+    await p.waitForSelector('.ach');
+    const rows = async () => dev(p, () => [...document.querySelectorAll('.ach')].map((r) => ({ id: r.dataset.ach, got: r.classList.contains('got'), badge: (r.querySelector('.badge') || { dataset: {} }).dataset.badge, w: r.querySelector('.badge') ? r.querySelector('.badge').getBoundingClientRect().width : 0 })));
+    let all = [];
+    for (const tab of await p.locator('.chips button, .seg button, .tabrow button').all()) { await tab.click(); await p.waitForTimeout(120); all = all.concat(await rows()); }
+    if (!all.length) all = await rows();
+    // 겨울 기념장(W…)은 배지 그림이 없어 그리지 않는다
+    all = all.filter((r) => !/^W/.test(r.id || ''));
+    const got = all.filter((r) => r.got);
+    expect(all.length >= 6 && all.every((r) => r.w === 44) && got.length >= 1 && got.every((r) => r.badge === r.id) && all.filter((r) => !r.got).every((r) => r.badge === 'locked'), '받은 업적만 제 배지: ' + JSON.stringify({ n: all.length, got: got, odd: all.filter((r) => r.w !== 44 || (!r.got && r.badge !== 'locked')).slice(0, 5) }));
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
   /* ===================== 1.5.0 기기에서 표현 찾기 (1단계) ===================== */
 
   await test('기기 사전: 모델 없이 찾기 → 바로 풀기 → 정답 → 재실행 뒤에도 카드가 남는다 (AI 요청 0회)', async () => {

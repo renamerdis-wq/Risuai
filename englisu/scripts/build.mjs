@@ -73,11 +73,15 @@ function writeMascotAssets() {
       shop.ui[k] = `data:${mimeOf(file)};base64,${readFileSync(file).toString('base64')}`;
     }
   }
+  // 업적 배지: 파일 이름이 업적 ID다(R01.webp …). locked 는 아직 받지 못한 업적에 쓴다.
+  const badges = {};
+  const badgeDir = join(root, 'assets/badges');
+  if (existsSync(badgeDir)) for (const f of readdirSync(badgeDir).sort()) if (f.endsWith('.webp')) badges[f.replace(/\.webp$/, '')] = `data:image/webp;base64,${readFileSync(join(badgeDir, f)).toString('base64')}`;
   const src = readFileSync(join(root, 'src/ui/mascotAssets.ts'), 'utf8');
-  const types = src.replace(/export const SPRITES[^\n]*\n/, '').replace(/export const SHOP[^\n]*\n/, '').replace(/export const POSES[^\n]*\n/, '').replace("'../core/shop'", "'../core/shop'");
+  const types = src.replace(/export const SPRITES[^\n]*\n/, '').replace(/export const SHOP[^\n]*\n/, '').replace(/export const POSES[^\n]*\n/, '').replace(/export const BADGES[^\n]*\n/, '').replace("'../core/shop'", "'../core/shop'");
   writeFileSync(
     join(root, 'src/ui/mascotAssets.generated.ts'),
-    `${types}\nexport const SPRITES: Record<string, SpriteDef> = ${JSON.stringify(out)};\nexport const SHOP: ShopCatalog | null = ${JSON.stringify(shop)};\nexport const POSES: Record<string, PoseDef> = ${JSON.stringify(poses)};\n`,
+    `${types}\nexport const SPRITES: Record<string, SpriteDef> = ${JSON.stringify(out)};\nexport const SHOP: ShopCatalog | null = ${JSON.stringify(shop)};\nexport const POSES: Record<string, PoseDef> = ${JSON.stringify(poses)};\nexport const BADGES: Record<string, string> = ${JSON.stringify(badges)};\n`,
   );
 }
 writeMascotAssets();

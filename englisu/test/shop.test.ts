@@ -34,7 +34,7 @@ describe('꾸미기 상점 카탈로그', () => {
     const props = ['비우기', '보랏빛 홍차', '딸기 케이크', '도토리 바구니', '탁상시계', '데이지 화분', '스노우볼', '꼬마 트리', '색동 복주머니', '매화 백자', '삼색 경단', '행운 고양이', '장미 찻잔', '비밀 일기', '비취 다관', '연꽃등', '초승달 물약', '은하 수정구', '진주조개', '황동 잠수모', '한강 라면', '바나나우유'];
     expect(names('propL')).toEqual(props);
     expect(names('propR')).toEqual(props);
-    expect(names('friend')).toEqual(['친구 없음', '쮠토끼', '찌삐삐', '클로쨩', '까망이']);
+    expect(names('friend')).toEqual(['친구 없음', '쮠토끼', '찌삐삐', '클로쨩', '까망이', '누렁이', '솜솜이']);
     expect(names('effect')).toEqual(['효과 없음', '반짝반짝', '사랑둥이', '꽃비', '반딧불이', '포근한 눈']);
     expect(catalog.items.find((i) => i.id === 'effect.crown')).toMatchObject({ enabled: false });
     expect(visibleItems(catalog, 'effect', { 'effect.crown': true }).map((i) => i.id)).toContain('effect.crown');

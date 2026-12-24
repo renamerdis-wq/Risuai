@@ -3431,5 +3431,659 @@
   "kind": "confirm",
   "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
   "set": "독립 자료 4차"
+ },
+ "j01|en.lower_one_voice#main|41|\"Marcus called in sick again,\" she said,": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j01|en.as_though#main|60|\"Marcus called in sick again,\" she said,": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j01|en.glance_over_poss_shoulder#main|12|She finally glanced over her shoulder, a": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j02|en.glance_at#main|4|She glanced at you sideways, quickly, as": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j02|en.as_if#main|38|She glanced at you sideways, quickly, as": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j02|en.press_poss_lips_together#main|65|\"From the cart by the harbour wall. The ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j03|en.as_if#main|54|The shape rose once more, pressed agains": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j03|en.for_a_long_moment#main|24|Brannoch considered her for a long momen": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j04|en.in_a_hurry#main|9|“He left in a hurry, then,” she said.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j04|en.clear_throat#throat|35|Behind him, young Constable Diallo clear": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j04|en.by_then#main|34|“The night guard found it at two. By the": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j05|en.in_front_of#main|74|Vault Nine was kept at minus eighteen, a": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j06|en.for_a_while#main|22|Neither of them spoke for a while.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j06|en.sit_down#main|7|Renata sat down on the fitting stool.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j07|en.without_missing_a_beat#main|42|\"He's MOULTING,\" Mr. Dobbs squeaked back": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j07|en.peer_through#main|46|\"Five minutes!\" hissed Bertie, the stage": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j08|en.in_front_of#main|35|The cups of the anemometer whirled in fr": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j08|en.as_if#main|50|Her voice sounded strange in the small h": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j09|en.hold_one_breath#main|7|\"Don't hold your breath, child. They don": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j10|en.for_a_second#main|0|For a second Wren just stood there with ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j10|en.as_though#main|64|For a second Wren just stood there with ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j11|en.burst_out_laughing#main|6|Maren burst out laughing and had to pres": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j11|en.as_though#main|76|When she had recovered, she reached up a": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j11|en.stare_at#main|8|“You’re staring at the cue marks again. ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j12|en.as_though#main|15|Leclerc looked as though he had been sla": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j12|en.stare_at#main|67|Arbiter Nkemelu saw it from across the h": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j13|en.for_a_moment#main|78|She stood, and the river seemed to stand": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j13|en.sit_down#main|15|Instead Corwin sat down on a wet stone, ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j14|en.as_if#main|36|She turned the old set over gently, as i": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j15|en.in_disbelief#main|89|\"It keeps recurring after our reply. Sho": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j15|en.for_the_first_time#main|42|At 0417 the pattern on the screen change": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j15|en.rub_one_eyes#main|28|\"We didn't know how.\" Amara rubbed her e": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j15|en.raise_an_eyebrow#main|6|Reyes raised an eyebrow.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j16|en.sit_down#main|7|Anders sat down heavily on an upturned b": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j16|en.in_front_of#main|24|Without the folder held in front of him ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j16|en.let_out#exhale|4|She let out a long breath.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j17|en.for_the_first_time#main|32|Something in your chest loosens for the ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j18|en.for_a_while#main|0|For a while there is only the stove and ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j18|en.for_a_moment#main|12|He is quiet for a moment.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j19|en.for_the_first_time#main|44|Oyelaran sealed it in an envelope and fe": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j19|en.purse_poss_lips#main|9|Feldmann pursed his lips and counted on ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j20|en.as_if#main|32|Tonight it was a single stroke, as if a ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j20|en.as_though#main|53|Tonight there was a gap in it, a small r": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j20|en.fall_silent#main|77|Tonight there was a gap in it, a small r": {
+  "ok": false,
+  "kind": "auto",
+  "note": "시계가 멎다. 보여 주는 뜻(말을 멈추고 조용해지다)의 \"말을\"이 맞지 않는다",
+  "set": "독립 자료 5차"
+ },
+ "j21|en.close_one_eyes#main|59|\"Ten minutes' rest. Then you're reversin": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j21|en.as_though#main|71|\"That's all right. That's perfectly all ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j22|en.by_then#main|28|The hatchling had crept out by then and ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j24|en.for_a_moment#main|58|“The drain floods on both sides. I check": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j25|en.glance_at#main|127|\"My dad drove this line before me. Said ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j25|en.with_a_sigh#main|54|She does, grumbling, and the tram settle": {
+  "ok": false,
+  "kind": "auto",
+  "note": "with a sigh of magnets: 뒤에 of … 가 이어지는 명사구. 보여 주는 뜻(한숨을 쉬며)과 다르다",
+  "set": "독립 자료 5차"
+ },
+ "j26|en.fold_arms#cross|5|Wren folded her arms. sighs \"You're goin": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j27|en.in_a_hurry#main|156|\"The retaining ring's been unscrewed fro": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j27|en.stare_at#main|9|Lindgren stared at her as though the fil": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j27|en.as_though#main|23|Lindgren stared at her as though the fil": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j28|en.as_if#main|72|He swept the net through the empty air a": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j28|en.sit_down#main|4|Pim sat down hard.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j29|en.clear_throat#throat|224|\"I didn't drive you to lessons so that t": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j30|en.sit_down#main|27|She came into the room and sat down on t": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j30|en.look_up_at#main|86|She came into the room and sat down on t": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j01|en.lean_against#main|7|Odette leaned against the flour bins, fi": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j01|en.turn_around#main|34|\"You're early,\" she said, without turnin": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j02|en.ask_for#main|100|\"Officially. Unofficially, I saved you a": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j03|en.wipe_poss_face#main|3|He wiped his face with a rag and looked ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j03|en.tighten_poss_grip#main|7|Tamsin tightened her grip on the skimmin": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j04|en.take_obj_off#main|20|“Grey gloves, never took them off. He as": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j04|en.lean_against#main|180|The water in the reading room had droppe": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j05|en.in_case#main|115|\"Every drawer is back within range. Cura": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j06|en.at_least#main|1|\"At least until you've finished mine.\"": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j06|en.across_from#main|0|Across from her, her sister Pilar was re": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j07|en.stand_up#main|29|A small boy in the front row stood up an": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j08|en.ask_for#main|91|Near dawn the hiss on the radio broke in": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j08|en.stand_up#main|23|Every hair on her arms stood up.": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "털이 곤두서다. 보여 주는 뜻(일어서다)과 다르다",
+  "set": "독립 자료 5차"
+ },
+ "j08|en.reach_for#extend|4|She reached for the radio to report the ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j09|en.hand_obj_over#main|94|\"Next week we check for mites, which is ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j10|en.after_all#main|23|\"So you were listening after all. Four y": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "예상과 달리 결국. 보여 주는 뜻(어쨌든)과 다르다",
+  "set": "독립 자료 5차"
+ },
+ "j10|en.step_back#main|19|She took one small step back instead, th": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j10|en.roll_poss_shoulders#main|5|Wren rolled her shoulders.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j10|en.across_from#main|0|Across from her, Katya Brandt bounced li": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j11|en.for_once#main|0|For once in his life Theo did not think ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j11|en.in_case#main|117|“Theo. I asked to be put on your shifts.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j11|en.turn_around#main|58|“Everyone out there is looking at the sc": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j12|en.set_down#place|158|The footage showed Varga rising, Leclerc": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j12|en.step_aside#move|8|When he stepped aside, the bishop had sh": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j13|en.in_the_middle_of#main|10|Somewhere in the middle of it he stopped": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j14|en.wave_obj_over#main|6|Priya waved you over to her station, a s": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j14|en.reach_for#extend|68|She turned the old set over gently, as i": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j15|en.keep_up_with#main|9|\"I can't keep up with you. Captain, I ne": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j16|en.in_the_end#main|0|In the end they did not sell her that da": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j16|en.even_if#main|141|Elin proposed a month: scrape the hull, ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j18|en.on_purpose#main|52|You tell him the truth: that you came up": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j19|en.let_out#emit|35|\"Horn buttons. And that lining was let o": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "옷의 품을 늘리다. 보여 주는 뜻(소리를 내다)과 다르다",
+  "set": "독립 자료 5차"
+ },
+ "j19|en.let_out#emit|1|\"Let out? He'd gained weight?\"": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "옷의 품을 늘리다",
+  "set": "독립 자료 5차"
+ },
+ "j20|en.turn_around#main|16|Desmond did not turn around.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j20|en.point_at#main|87|That was why, at ten past one, he stoppe": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j20|en.point_at#main|87|That was why, at ten past one, he stoppe@r2": {
+  "ok": false,
+  "kind": "auto",
+  "note": "개정 2에서 자동으로 올라감: torch pointed at the floor 는 \"~을 향해 있다\". 보여 주는 뜻(~을 가리키다)과 다르다",
+  "set": "독립 자료 5차"
+ },
+ "j21|en.without_thinking#main|47|But on the way home you change into thir": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j22|en.look_forward_to#main|21|\"Nine years, then. I look forward to lea": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j23|en.step_back#main|5|They stepped back.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j23|en.point_at#main|4|She pointed at the gap in the icing.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j24|en.turn_around#main|4|She turned around.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j24|en.set_down#place|34|He ate a second, more slowly, and set th": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j25|en.through_the_window#main|0|Through the window, the pylon looks exac": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j26|en.next_to#main|0|Next to \"two almonds\" someone had writte": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j26|en.turn_poss_head#main|124|\"Three. Three. Lovely boy. Three.\" He le": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j27|en.run_out_of#deplete|123|\"That it never left the building. I thin": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j28|en.pick_up#lift|23|Pim nodded gravely and picked up the clo": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j30|en.put_obj_away#main|22|“The list. I meant to put it away. I mak": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j30|en.run_out_of#deplete|75|“I’ve been inventing faults for a fortni": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
+ },
+ "j30|en.ask_for#main|31|She brought him tea he had not asked for": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
+  "set": "독립 자료 5차"
  }
 }

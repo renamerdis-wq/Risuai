@@ -1,6 +1,6 @@
 import { h } from './dom';
 import { DEFAULT_LOOK, itemOf, type Look, type ShopCatalog, type ShopItem } from '../core/shop';
-import { POSES, SHOP, SPRITES } from './mascotAssets';
+import { BADGES, POSES, SHOP, SPRITES } from './mascotAssets';
 import { play } from './spritePlayer';
 
 export type Mood =
@@ -84,6 +84,16 @@ export function acornIcon(cls = ''): HTMLElement {
   const uri = SHOP?.ui?.acorn;
   if (!uri) return h('span.acorn-ic.emoji' + (cls ? '.' + cls : ''), { 'aria-hidden': 'true' }, '🌰');
   return h('img.acorn-ic' + (cls ? '.' + cls : ''), { src: uri, alt: '', 'aria-hidden': 'true', draggable: 'false' });
+}
+
+/**
+ * 업적 배지. 받은 업적만 제 그림을 보여 주고, 아직 받지 못했거나 비밀인 업적은 공통 잠금 배지를 보여 준다.
+ * 그림은 장식이라 화면 낭독기에는 읽히지 않는다(이름과 달성 여부는 옆의 글이 알려 준다).
+ */
+export function badgeIcon(id: string, got: boolean): HTMLElement | null {
+  // 배지 그림이 없는 것(시즌 기념장, 환영 선물 등)은 그리지 않는다. 받은 것을 잠금으로 보여 주면 안 된다.
+  const uri = got ? BADGES[id] : BADGES.locked;
+  return uri ? h('img.badge' + (got ? '' : '.locked'), { src: uri, alt: '', 'aria-hidden': 'true', draggable: 'false', 'data-badge': got && BADGES[id] ? id : 'locked' }) : null;
 }
 
 /** 가게 그림(상점 버튼용) */

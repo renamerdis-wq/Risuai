@@ -6,7 +6,7 @@ import { evaluate, tabCounts, TAB_LABEL, titles, type BookTab, type Progress } f
 import { paid, WINTER, winterYears, type Unlock } from '../../core/rewards';
 import type { App } from '../app';
 import { btn, chip, h } from '../dom';
-import { acornIcon, mascot } from '../mascot';
+import { acornIcon, mascot, badgeIcon } from '../mascot';
 import { SHOP } from '../mascotAssets';
 
 const TABS: BookTab[] = ['rp', 'study', 'home', 'secret', 'season'];
@@ -18,7 +18,7 @@ export function showUnlocks(app: App, list: Unlock[], title = '잉수가 배지�
   app.sheet((close) => [
     h('div.center', mascot('reward', 88)),
     h('h3.center', title),
-    h('div.card.acorn.memento', { id: 'unlock-sheet' }, list.map((u) => h('div.kv', h('span', h('b', u.name)), u.acorns ? h('span.cost', acornIcon(), `+${u.acorns}`) : h('span.tiny', u.gift)))),
+    h('div.card.acorn.memento', { id: 'unlock-sheet' }, list.map((u) => h('div.kv', h('span.row', { style: 'gap:8px' }, badgeIcon(u.id, true), h('b', u.name)), u.acorns ? h('span.cost', acornIcon(), `+${u.acorns}`) : h('span.tiny', u.gift)))),
     h('div.row', btn('닫기', close, 'grow'), btn('수첩 보기', () => (close(), app.go('book')), 'grow pri')),
   ]);
 }
@@ -39,6 +39,7 @@ export function book(app: App): HTMLElement {
     return h(
       'div.ach' + (p.got ? '.got' : ''),
       { 'data-ach': p.a.id },
+      badgeIcon(p.a.id, !!p.got),
       h(
         'div.grow',
         h('div.t', secret ? '???' : p.a.name, p.got && b?.title === p.a.id ? chip('대표 칭호', 'pri') : null),

@@ -1,78 +1,889 @@
 {
-  "version": 3,
-  "defaults": {"theme": "theme.moon", "lamp": "lamp.auto", "propL": "prop.none", "propR": "prop.none", "friend": "friend.none", "effect": "effect.none"},
-  "ui": {"acorn": "ui/acorn.webp", "shop": "ui/shop.webp"},
-  "layout": {
-    "mascot": {"left": 29.5, "width": 41, "bottom": 16, "leftWithFriend": 26.5, "bottomByMood": {"sleep": 15}},
-    "shadow": {"left": 36, "width": 28, "bottom": 16, "height": 6},
-    "friend": {"left": 65, "width": 22, "bottom": 13},
-    "crown": {"width": 26},
-    "crowded": {"mascotLeft": 24.5, "friendLeft": 62},
-    "lamp": {"width": 106},
-    "prop": {"maxHeight": 108},
-    "halo": {"dx": -89, "dy": 18, "width": 21, "height": 30},
-    "base": {"petOffsetY": 22}
+ "version": 3,
+ "defaults": {
+  "theme": "theme.moon",
+  "lamp": "lamp.auto",
+  "propL": "prop.none",
+  "propR": "prop.none",
+  "friend": "friend.none",
+  "effect": "effect.none"
+ },
+ "ui": {
+  "acorn": "ui/acorn.webp",
+  "shop": "ui/shop.webp"
+ },
+ "layout": {
+  "mascot": {
+   "left": 29.5,
+   "width": 41,
+   "bottom": 16,
+   "leftWithFriend": 26.5,
+   "bottomByMood": {
+    "sleep": 15
+   }
   },
-  "items": [
-    {"id": "theme.moon", "category": "theme", "name": "달빛 서재", "price": 0, "enabled": true, "asset": "study/moon.webp", "aspect": 1.5, "lamp": "lamp.moon", "room": {"floor": 532, "offsetY": 22, "lampX": 96, "left": [211, 92], "right": [869, 92]}},
-    {"id": "theme.spring", "category": "theme", "name": "벚꽃 서재", "price": 120, "enabled": true, "asset": "study/spring.webp", "aspect": 1.5, "lamp": "lamp.spring", "room": {"floor": 532, "offsetY": 22, "lampX": 96, "left": [211, 92], "right": [869, 92]}},
-    {"id": "theme.day", "category": "theme", "name": "햇살 도서관", "price": 120, "enabled": true, "asset": "study/day.webp", "aspect": 1.5, "lamp": "lamp.day", "room": {"floor": 532, "offsetY": 22, "lampX": 96, "left": [211, 92], "right": [869, 92]}},
-    {"id": "theme.fall", "category": "theme", "name": "단풍 호숫가", "price": 120, "enabled": true, "asset": "study/fall.webp", "aspect": 1.5, "lamp": "lamp.fall", "room": {"floor": 532, "offsetY": 22, "lampX": 96, "left": [211, 92], "right": [869, 92]}},
-    {"id": "theme.xmas", "category": "theme", "name": "크리스마스 이브", "price": 150, "enabled": true, "asset": "study/xmas.webp", "aspect": 1.5, "lamp": "lamp.xmas", "room": {"floor": 532, "offsetY": 22, "lampX": 96, "left": [211, 92], "right": [869, 92]}, "decor": {"slot": "propL", "item": "prop.tree"}},
-    {"id": "theme.hanok", "category": "theme", "name": "매화 사랑방", "price": 120, "enabled": true, "asset": "study/hanok.webp", "aspect": 1.5, "lamp": "lamp.hanok", "room": {"floor": 510, "offsetY": 0, "lampX": 91, "left": [207, 90], "right": [869, 94]}},
-    {"id": "theme.ajisai", "category": "theme", "name": "수국 빗소리", "price": 120, "enabled": true, "asset": "study/ajisai.webp", "aspect": 1.5, "lamp": "lamp.ajisai", "room": {"floor": 510, "offsetY": 0, "lampX": 91, "left": [207, 90], "right": [869, 94]}},
-    {"id": "theme.rose", "category": "theme", "name": "장미 저택", "price": 120, "enabled": true, "asset": "study/rose.webp", "aspect": 1.5, "lamp": "lamp.rose", "room": {"floor": 498, "offsetY": -12, "lampX": 91, "left": [207, 90], "right": [869, 94]}},
-    {"id": "theme.lotus", "category": "theme", "name": "연못에 뜬 달", "price": 120, "enabled": true, "asset": "study/lotus.webp", "aspect": 1.5, "lamp": "lamp.lotus", "room": {"floor": 510, "offsetY": 0, "lampX": 91, "left": [207, 90], "right": [869, 94]}},
-    {"id": "theme.astral", "category": "theme", "name": "마법사의 다락방", "price": 120, "enabled": true, "asset": "study/astral.webp", "aspect": 1.5, "lamp": "lamp.astral", "room": {"floor": 498, "offsetY": -12, "lampX": 91, "left": [207, 100], "right": [869, 94]}},
-    {"id": "theme.coral", "category": "theme", "name": "산호빛 서재", "price": 120, "enabled": true, "asset": "study/coral.webp", "aspect": 1.5, "lamp": "lamp.coral", "room": {"floor": 498, "offsetY": -12, "lampX": 91, "left": [207, 100], "right": [869, 94]}},
-    {"id": "theme.seoul", "category": "theme", "name": "비 오는 한강", "price": 120, "enabled": true, "asset": "study/seoul.webp", "aspect": 1.5, "lamp": "lamp.seoul", "room": {"floor": 498, "offsetY": -12, "lampX": 91, "left": [207, 100], "right": [869, 94]}},
-    {"id": "lamp.auto", "category": "lamp", "name": "서재 기본 조명", "price": 0, "enabled": true, "icon": "💡", "mode": "auto"},
-    {"id": "lamp.none", "category": "lamp", "name": "조명 빼기", "price": 0, "enabled": true, "icon": "–", "mode": "none"},
-    {"id": "lamp.moon", "category": "lamp", "name": "황동등", "price": 0, "enabled": true, "asset": "lamps/moon.webp", "w": 133, "h": 192, "height": 153, "shift": 6, "home": "theme.moon"},
-    {"id": "lamp.spring", "category": "lamp", "name": "벚꽃등", "price": 0, "enabled": true, "asset": "lamps/spring.webp", "w": 134, "h": 192, "height": 153, "shift": 6, "home": "theme.spring", "with": "theme.spring"},
-    {"id": "lamp.day", "category": "lamp", "name": "햇살등", "price": 0, "enabled": true, "asset": "lamps/day.webp", "w": 131, "h": 192, "height": 153, "shift": 6, "home": "theme.day", "with": "theme.day"},
-    {"id": "lamp.fall", "category": "lamp", "name": "단풍등", "price": 0, "enabled": true, "asset": "lamps/fall.webp", "w": 141, "h": 192, "height": 150, "shift": 6, "home": "theme.fall", "with": "theme.fall"},
-    {"id": "lamp.xmas", "category": "lamp", "name": "리본등", "price": 0, "enabled": true, "asset": "lamps/xmas.webp", "w": 134, "h": 192, "height": 153, "shift": 6, "home": "theme.xmas", "with": "theme.xmas"},
-    {"id": "lamp.hanok", "category": "lamp", "name": "한지등", "price": 0, "enabled": true, "asset": "lamps/hanok.webp", "w": 114, "h": 192, "height": 144, "shift": 0, "home": "theme.hanok", "with": "theme.hanok"},
-    {"id": "lamp.ajisai", "category": "lamp", "name": "수국등", "price": 0, "enabled": true, "asset": "lamps/ajisai.webp", "w": 136, "h": 192, "height": 128, "shift": 0, "home": "theme.ajisai", "with": "theme.ajisai"},
-    {"id": "lamp.rose", "category": "lamp", "name": "장미등", "price": 0, "enabled": true, "asset": "lamps/rose.webp", "w": 122, "h": 192, "height": 148, "shift": 0, "home": "theme.rose", "with": "theme.rose"},
-    {"id": "lamp.lotus", "category": "lamp", "name": "매화등", "price": 0, "enabled": true, "asset": "lamps/lotus.webp", "w": 132, "h": 192, "height": 139, "shift": 0, "home": "theme.lotus", "with": "theme.lotus"},
-    {"id": "lamp.astral", "category": "lamp", "name": "초승달등", "price": 0, "enabled": true, "asset": "lamps/astral.webp", "w": 111, "h": 192, "height": 149, "shift": 0, "home": "theme.astral", "with": "theme.astral"},
-    {"id": "lamp.coral", "category": "lamp", "name": "진주등", "price": 0, "enabled": true, "asset": "lamps/coral.webp", "w": 133, "h": 192, "height": 141, "shift": 0, "home": "theme.coral", "with": "theme.coral"},
-    {"id": "lamp.seoul", "category": "lamp", "name": "살구등", "price": 0, "enabled": true, "asset": "lamps/seoul.webp", "w": 116, "h": 192, "height": 146, "shift": 0, "home": "theme.seoul", "with": "theme.seoul"},
-    {"id": "prop.none", "category": "prop", "name": "비우기", "price": 0, "enabled": true, "icon": "–"},
-    {"id": "prop.tea", "category": "prop", "name": "보랏빛 홍차", "price": 15, "enabled": true, "asset": "props/tea.webp", "w": 200, "h": 158},
-    {"id": "prop.cake", "category": "prop", "name": "딸기 케이크", "price": 20, "enabled": true, "asset": "props/cake.webp", "w": 200, "h": 180},
-    {"id": "prop.basket", "category": "prop", "name": "도토리 바구니", "price": 25, "enabled": true, "asset": "props/basket.webp", "w": 189, "h": 200},
-    {"id": "prop.clock", "category": "prop", "name": "탁상시계", "price": 25, "enabled": true, "asset": "props/clock.webp", "w": 160, "h": 200},
-    {"id": "prop.daisy", "category": "prop", "name": "데이지 화분", "price": 30, "enabled": true, "asset": "props/daisy.webp", "w": 185, "h": 200},
-    {"id": "prop.globe", "category": "prop", "name": "스노우볼", "price": 35, "enabled": true, "asset": "props/globe.webp", "w": 180, "h": 200},
-    {"id": "prop.tree", "category": "prop", "name": "꼬마 트리", "price": 40, "enabled": true, "asset": "props/tree.webp", "w": 144, "h": 200},
-    {"id": "prop.pouch", "category": "prop", "name": "색동 복주머니", "price": 25, "enabled": true, "asset": "props/pouch.webp", "w": 168, "h": 176, "from": "theme.hanok"},
-    {"id": "prop.plum-vase", "category": "prop", "name": "매화 백자", "price": 30, "enabled": true, "asset": "props/plum-vase.webp", "w": 172, "h": 176, "from": "theme.hanok"},
-    {"id": "prop.dango", "category": "prop", "name": "삼색 경단", "price": 15, "enabled": true, "asset": "props/dango.webp", "w": 176, "h": 132, "from": "theme.ajisai"},
-    {"id": "prop.lucky-cat", "category": "prop", "name": "행운 고양이", "price": 30, "enabled": true, "asset": "props/lucky-cat.webp", "w": 157, "h": 176, "from": "theme.ajisai"},
-    {"id": "prop.rose-cup", "category": "prop", "name": "장미 찻잔", "price": 20, "enabled": true, "asset": "props/rose-cup.webp", "w": 176, "h": 143, "from": "theme.rose"},
-    {"id": "prop.diary", "category": "prop", "name": "비밀 일기", "price": 25, "enabled": true, "asset": "props/diary.webp", "w": 175, "h": 176, "from": "theme.rose"},
-    {"id": "prop.jade-pot", "category": "prop", "name": "비취 다관", "price": 30, "enabled": true, "asset": "props/jade-pot.webp", "w": 176, "h": 144, "from": "theme.lotus"},
-    {"id": "prop.lotus-light", "category": "prop", "name": "연꽃등", "price": 25, "enabled": true, "asset": "props/lotus-light.webp", "w": 176, "h": 136, "from": "theme.lotus"},
-    {"id": "prop.potion", "category": "prop", "name": "초승달 물약", "price": 30, "enabled": true, "asset": "props/potion.webp", "w": 121, "h": 176, "from": "theme.astral"},
-    {"id": "prop.galaxy", "category": "prop", "name": "은하 수정구", "price": 40, "enabled": true, "asset": "props/galaxy.webp", "w": 148, "h": 176, "from": "theme.astral"},
-    {"id": "prop.pearl", "category": "prop", "name": "진주조개", "price": 25, "enabled": true, "asset": "props/pearl.webp", "w": 176, "h": 170, "from": "theme.coral"},
-    {"id": "prop.helmet", "category": "prop", "name": "황동 잠수모", "price": 35, "enabled": true, "asset": "props/helmet.webp", "w": 145, "h": 176, "from": "theme.coral"},
-    {"id": "prop.ramyeon", "category": "prop", "name": "한강 라면", "price": 20, "enabled": true, "asset": "props/ramyeon.webp", "w": 176, "h": 129, "from": "theme.seoul"},
-    {"id": "prop.banana-milk", "category": "prop", "name": "바나나우유", "price": 20, "enabled": true, "asset": "props/banana-milk.webp", "w": 115, "h": 176, "from": "theme.seoul"},
-    {"id": "friend.none", "category": "friend", "name": "친구 없음", "price": 0, "enabled": true, "icon": "–"},
-    {"id": "friend.bunny", "category": "friend", "name": "쮠토끼", "price": 60, "enabled": true, "asset": "friends/bunny.webp", "frames": 9, "fps": 4.8},
-    {"id": "friend.hedge", "category": "friend", "name": "찌삐삐", "price": 0, "enabled": true, "asset": "friends/hedge.webp", "frames": 9, "fps": 4.8},
-    {"id": "friend.lamb", "category": "friend", "name": "클로쨩", "price": 60, "enabled": true, "asset": "friends/lamb.webp", "frames": 9, "fps": 4.8},
-    {"id": "friend.cat", "category": "friend", "name": "까망이", "price": 80, "enabled": true, "asset": "friends/cat.webp", "frames": 9, "fps": 4.8},
-    {"id": "effect.none", "category": "effect", "name": "효과 없음", "price": 0, "enabled": true, "icon": "–"},
-    {"id": "effect.sparkle", "category": "effect", "name": "반짝반짝", "price": 0, "enabled": true, "icon": "✦", "effect": "sparkle"},
-    {"id": "effect.love", "category": "effect", "name": "사랑둥이", "price": 30, "enabled": true, "icon": "♥", "effect": "love"},
-    {"id": "effect.petal", "category": "effect", "name": "꽃비", "price": 50, "enabled": true, "icon": "🌸", "effect": "petal"},
-    {"id": "effect.firefly", "category": "effect", "name": "반딧불이", "price": 60, "enabled": true, "icon": "✧", "effect": "firefly"},
-    {"id": "effect.snow", "category": "effect", "name": "포근한 눈", "price": 0, "enabled": true, "icon": "❄", "effect": "snow", "unlock": "W03"},
-    {"id": "effect.crown", "category": "effect", "name": "도토리 왕", "price": 80, "enabled": false, "icon": "👑", "effect": "crown"}
-  ]
+  "shadow": {
+   "left": 36,
+   "width": 28,
+   "bottom": 16,
+   "height": 6
+  },
+  "friend": {
+   "left": 65,
+   "width": 22,
+   "bottom": 13
+  },
+  "crown": {
+   "width": 26
+  },
+  "crowded": {
+   "mascotLeft": 24.5,
+   "friendLeft": 62
+  },
+  "lamp": {
+   "width": 106
+  },
+  "prop": {
+   "maxHeight": 108
+  },
+  "halo": {
+   "dx": -89,
+   "dy": 18,
+   "width": 21,
+   "height": 30
+  },
+  "base": {
+   "petOffsetY": 22
+  }
+ },
+ "items": [
+  {
+   "id": "theme.moon",
+   "category": "theme",
+   "name": "달빛 서재",
+   "price": 0,
+   "enabled": true,
+   "asset": "study/moon.webp",
+   "aspect": 1.5,
+   "lamp": "lamp.moon",
+   "room": {
+    "floor": 532,
+    "offsetY": 22,
+    "lampX": 96,
+    "left": [
+     211,
+     92
+    ],
+    "right": [
+     869,
+     92
+    ]
+   }
+  },
+  {
+   "id": "theme.spring",
+   "category": "theme",
+   "name": "벚꽃 서재",
+   "price": 120,
+   "enabled": true,
+   "asset": "study/spring.webp",
+   "aspect": 1.5,
+   "lamp": "lamp.spring",
+   "room": {
+    "floor": 532,
+    "offsetY": 22,
+    "lampX": 96,
+    "left": [
+     211,
+     92
+    ],
+    "right": [
+     869,
+     92
+    ]
+   }
+  },
+  {
+   "id": "theme.day",
+   "category": "theme",
+   "name": "햇살 도서관",
+   "price": 120,
+   "enabled": true,
+   "asset": "study/day.webp",
+   "aspect": 1.5,
+   "lamp": "lamp.day",
+   "room": {
+    "floor": 532,
+    "offsetY": 22,
+    "lampX": 96,
+    "left": [
+     211,
+     92
+    ],
+    "right": [
+     869,
+     92
+    ]
+   }
+  },
+  {
+   "id": "theme.fall",
+   "category": "theme",
+   "name": "단풍 호숫가",
+   "price": 120,
+   "enabled": true,
+   "asset": "study/fall.webp",
+   "aspect": 1.5,
+   "lamp": "lamp.fall",
+   "room": {
+    "floor": 532,
+    "offsetY": 22,
+    "lampX": 96,
+    "left": [
+     211,
+     92
+    ],
+    "right": [
+     869,
+     92
+    ]
+   }
+  },
+  {
+   "id": "theme.xmas",
+   "category": "theme",
+   "name": "크리스마스 이브",
+   "price": 150,
+   "enabled": true,
+   "asset": "study/xmas.webp",
+   "aspect": 1.5,
+   "lamp": "lamp.xmas",
+   "room": {
+    "floor": 532,
+    "offsetY": 22,
+    "lampX": 96,
+    "left": [
+     211,
+     92
+    ],
+    "right": [
+     869,
+     92
+    ]
+   },
+   "decor": {
+    "slot": "propL",
+    "item": "prop.tree"
+   }
+  },
+  {
+   "id": "theme.hanok",
+   "category": "theme",
+   "name": "매화 사랑방",
+   "price": 120,
+   "enabled": true,
+   "asset": "study/hanok.webp",
+   "aspect": 1.5,
+   "lamp": "lamp.hanok",
+   "room": {
+    "floor": 510,
+    "offsetY": 0,
+    "lampX": 91,
+    "left": [
+     207,
+     90
+    ],
+    "right": [
+     869,
+     94
+    ]
+   }
+  },
+  {
+   "id": "theme.ajisai",
+   "category": "theme",
+   "name": "수국 빗소리",
+   "price": 120,
+   "enabled": true,
+   "asset": "study/ajisai.webp",
+   "aspect": 1.5,
+   "lamp": "lamp.ajisai",
+   "room": {
+    "floor": 510,
+    "offsetY": 0,
+    "lampX": 91,
+    "left": [
+     207,
+     90
+    ],
+    "right": [
+     869,
+     94
+    ]
+   }
+  },
+  {
+   "id": "theme.rose",
+   "category": "theme",
+   "name": "장미 저택",
+   "price": 120,
+   "enabled": true,
+   "asset": "study/rose.webp",
+   "aspect": 1.5,
+   "lamp": "lamp.rose",
+   "room": {
+    "floor": 498,
+    "offsetY": -12,
+    "lampX": 91,
+    "left": [
+     207,
+     90
+    ],
+    "right": [
+     869,
+     94
+    ]
+   }
+  },
+  {
+   "id": "theme.lotus",
+   "category": "theme",
+   "name": "연못에 뜬 달",
+   "price": 120,
+   "enabled": true,
+   "asset": "study/lotus.webp",
+   "aspect": 1.5,
+   "lamp": "lamp.lotus",
+   "room": {
+    "floor": 510,
+    "offsetY": 0,
+    "lampX": 91,
+    "left": [
+     207,
+     90
+    ],
+    "right": [
+     869,
+     94
+    ]
+   }
+  },
+  {
+   "id": "theme.astral",
+   "category": "theme",
+   "name": "마법사의 다락방",
+   "price": 120,
+   "enabled": true,
+   "asset": "study/astral.webp",
+   "aspect": 1.5,
+   "lamp": "lamp.astral",
+   "room": {
+    "floor": 498,
+    "offsetY": -12,
+    "lampX": 91,
+    "left": [
+     207,
+     100
+    ],
+    "right": [
+     869,
+     94
+    ]
+   }
+  },
+  {
+   "id": "theme.coral",
+   "category": "theme",
+   "name": "산호빛 서재",
+   "price": 120,
+   "enabled": true,
+   "asset": "study/coral.webp",
+   "aspect": 1.5,
+   "lamp": "lamp.coral",
+   "room": {
+    "floor": 498,
+    "offsetY": -12,
+    "lampX": 91,
+    "left": [
+     207,
+     100
+    ],
+    "right": [
+     869,
+     94
+    ]
+   }
+  },
+  {
+   "id": "theme.seoul",
+   "category": "theme",
+   "name": "비 오는 한강",
+   "price": 120,
+   "enabled": true,
+   "asset": "study/seoul.webp",
+   "aspect": 1.5,
+   "lamp": "lamp.seoul",
+   "room": {
+    "floor": 498,
+    "offsetY": -12,
+    "lampX": 91,
+    "left": [
+     207,
+     100
+    ],
+    "right": [
+     869,
+     94
+    ]
+   }
+  },
+  {
+   "id": "lamp.auto",
+   "category": "lamp",
+   "name": "서재 기본 조명",
+   "price": 0,
+   "enabled": true,
+   "icon": "💡",
+   "mode": "auto"
+  },
+  {
+   "id": "lamp.none",
+   "category": "lamp",
+   "name": "조명 빼기",
+   "price": 0,
+   "enabled": true,
+   "icon": "–",
+   "mode": "none"
+  },
+  {
+   "id": "lamp.moon",
+   "category": "lamp",
+   "name": "황동등",
+   "price": 0,
+   "enabled": true,
+   "asset": "lamps/moon.webp",
+   "w": 133,
+   "h": 192,
+   "height": 153,
+   "shift": 6,
+   "home": "theme.moon"
+  },
+  {
+   "id": "lamp.spring",
+   "category": "lamp",
+   "name": "벚꽃등",
+   "price": 0,
+   "enabled": true,
+   "asset": "lamps/spring.webp",
+   "w": 134,
+   "h": 192,
+   "height": 153,
+   "shift": 6,
+   "home": "theme.spring",
+   "with": "theme.spring"
+  },
+  {
+   "id": "lamp.day",
+   "category": "lamp",
+   "name": "햇살등",
+   "price": 0,
+   "enabled": true,
+   "asset": "lamps/day.webp",
+   "w": 131,
+   "h": 192,
+   "height": 153,
+   "shift": 6,
+   "home": "theme.day",
+   "with": "theme.day"
+  },
+  {
+   "id": "lamp.fall",
+   "category": "lamp",
+   "name": "단풍등",
+   "price": 0,
+   "enabled": true,
+   "asset": "lamps/fall.webp",
+   "w": 141,
+   "h": 192,
+   "height": 150,
+   "shift": 6,
+   "home": "theme.fall",
+   "with": "theme.fall"
+  },
+  {
+   "id": "lamp.xmas",
+   "category": "lamp",
+   "name": "리본등",
+   "price": 0,
+   "enabled": true,
+   "asset": "lamps/xmas.webp",
+   "w": 134,
+   "h": 192,
+   "height": 153,
+   "shift": 6,
+   "home": "theme.xmas",
+   "with": "theme.xmas"
+  },
+  {
+   "id": "lamp.hanok",
+   "category": "lamp",
+   "name": "한지등",
+   "price": 0,
+   "enabled": true,
+   "asset": "lamps/hanok.webp",
+   "w": 114,
+   "h": 192,
+   "height": 144,
+   "shift": 0,
+   "home": "theme.hanok",
+   "with": "theme.hanok"
+  },
+  {
+   "id": "lamp.ajisai",
+   "category": "lamp",
+   "name": "수국등",
+   "price": 0,
+   "enabled": true,
+   "asset": "lamps/ajisai.webp",
+   "w": 136,
+   "h": 192,
+   "height": 128,
+   "shift": 0,
+   "home": "theme.ajisai",
+   "with": "theme.ajisai"
+  },
+  {
+   "id": "lamp.rose",
+   "category": "lamp",
+   "name": "장미등",
+   "price": 0,
+   "enabled": true,
+   "asset": "lamps/rose.webp",
+   "w": 122,
+   "h": 192,
+   "height": 148,
+   "shift": 0,
+   "home": "theme.rose",
+   "with": "theme.rose"
+  },
+  {
+   "id": "lamp.lotus",
+   "category": "lamp",
+   "name": "매화등",
+   "price": 0,
+   "enabled": true,
+   "asset": "lamps/lotus.webp",
+   "w": 132,
+   "h": 192,
+   "height": 139,
+   "shift": 0,
+   "home": "theme.lotus",
+   "with": "theme.lotus"
+  },
+  {
+   "id": "lamp.astral",
+   "category": "lamp",
+   "name": "초승달등",
+   "price": 0,
+   "enabled": true,
+   "asset": "lamps/astral.webp",
+   "w": 111,
+   "h": 192,
+   "height": 149,
+   "shift": 0,
+   "home": "theme.astral",
+   "with": "theme.astral"
+  },
+  {
+   "id": "lamp.coral",
+   "category": "lamp",
+   "name": "진주등",
+   "price": 0,
+   "enabled": true,
+   "asset": "lamps/coral.webp",
+   "w": 133,
+   "h": 192,
+   "height": 141,
+   "shift": 0,
+   "home": "theme.coral",
+   "with": "theme.coral"
+  },
+  {
+   "id": "lamp.seoul",
+   "category": "lamp",
+   "name": "살구등",
+   "price": 0,
+   "enabled": true,
+   "asset": "lamps/seoul.webp",
+   "w": 116,
+   "h": 192,
+   "height": 146,
+   "shift": 0,
+   "home": "theme.seoul",
+   "with": "theme.seoul"
+  },
+  {
+   "id": "prop.none",
+   "category": "prop",
+   "name": "비우기",
+   "price": 0,
+   "enabled": true,
+   "icon": "–"
+  },
+  {
+   "id": "prop.tea",
+   "category": "prop",
+   "name": "보랏빛 홍차",
+   "price": 15,
+   "enabled": true,
+   "asset": "props/tea.webp",
+   "w": 200,
+   "h": 158
+  },
+  {
+   "id": "prop.cake",
+   "category": "prop",
+   "name": "딸기 케이크",
+   "price": 20,
+   "enabled": true,
+   "asset": "props/cake.webp",
+   "w": 200,
+   "h": 180
+  },
+  {
+   "id": "prop.basket",
+   "category": "prop",
+   "name": "도토리 바구니",
+   "price": 25,
+   "enabled": true,
+   "asset": "props/basket.webp",
+   "w": 189,
+   "h": 200
+  },
+  {
+   "id": "prop.clock",
+   "category": "prop",
+   "name": "탁상시계",
+   "price": 25,
+   "enabled": true,
+   "asset": "props/clock.webp",
+   "w": 160,
+   "h": 200
+  },
+  {
+   "id": "prop.daisy",
+   "category": "prop",
+   "name": "데이지 화분",
+   "price": 30,
+   "enabled": true,
+   "asset": "props/daisy.webp",
+   "w": 185,
+   "h": 200
+  },
+  {
+   "id": "prop.globe",
+   "category": "prop",
+   "name": "스노우볼",
+   "price": 35,
+   "enabled": true,
+   "asset": "props/globe.webp",
+   "w": 180,
+   "h": 200
+  },
+  {
+   "id": "prop.tree",
+   "category": "prop",
+   "name": "꼬마 트리",
+   "price": 40,
+   "enabled": true,
+   "asset": "props/tree.webp",
+   "w": 144,
+   "h": 200
+  },
+  {
+   "id": "prop.pouch",
+   "category": "prop",
+   "name": "색동 복주머니",
+   "price": 25,
+   "enabled": true,
+   "asset": "props/pouch.webp",
+   "w": 168,
+   "h": 176,
+   "from": "theme.hanok"
+  },
+  {
+   "id": "prop.plum-vase",
+   "category": "prop",
+   "name": "매화 백자",
+   "price": 30,
+   "enabled": true,
+   "asset": "props/plum-vase.webp",
+   "w": 172,
+   "h": 176,
+   "from": "theme.hanok"
+  },
+  {
+   "id": "prop.dango",
+   "category": "prop",
+   "name": "삼색 경단",
+   "price": 15,
+   "enabled": true,
+   "asset": "props/dango.webp",
+   "w": 176,
+   "h": 132,
+   "from": "theme.ajisai"
+  },
+  {
+   "id": "prop.lucky-cat",
+   "category": "prop",
+   "name": "행운 고양이",
+   "price": 30,
+   "enabled": true,
+   "asset": "props/lucky-cat.webp",
+   "w": 157,
+   "h": 176,
+   "from": "theme.ajisai"
+  },
+  {
+   "id": "prop.rose-cup",
+   "category": "prop",
+   "name": "장미 찻잔",
+   "price": 20,
+   "enabled": true,
+   "asset": "props/rose-cup.webp",
+   "w": 176,
+   "h": 143,
+   "from": "theme.rose"
+  },
+  {
+   "id": "prop.diary",
+   "category": "prop",
+   "name": "비밀 일기",
+   "price": 25,
+   "enabled": true,
+   "asset": "props/diary.webp",
+   "w": 175,
+   "h": 176,
+   "from": "theme.rose"
+  },
+  {
+   "id": "prop.jade-pot",
+   "category": "prop",
+   "name": "비취 다관",
+   "price": 30,
+   "enabled": true,
+   "asset": "props/jade-pot.webp",
+   "w": 176,
+   "h": 144,
+   "from": "theme.lotus"
+  },
+  {
+   "id": "prop.lotus-light",
+   "category": "prop",
+   "name": "연꽃등",
+   "price": 25,
+   "enabled": true,
+   "asset": "props/lotus-light.webp",
+   "w": 176,
+   "h": 136,
+   "from": "theme.lotus"
+  },
+  {
+   "id": "prop.potion",
+   "category": "prop",
+   "name": "초승달 물약",
+   "price": 30,
+   "enabled": true,
+   "asset": "props/potion.webp",
+   "w": 121,
+   "h": 176,
+   "from": "theme.astral"
+  },
+  {
+   "id": "prop.galaxy",
+   "category": "prop",
+   "name": "은하 수정구",
+   "price": 40,
+   "enabled": true,
+   "asset": "props/galaxy.webp",
+   "w": 148,
+   "h": 176,
+   "from": "theme.astral"
+  },
+  {
+   "id": "prop.pearl",
+   "category": "prop",
+   "name": "진주조개",
+   "price": 25,
+   "enabled": true,
+   "asset": "props/pearl.webp",
+   "w": 176,
+   "h": 170,
+   "from": "theme.coral"
+  },
+  {
+   "id": "prop.helmet",
+   "category": "prop",
+   "name": "황동 잠수모",
+   "price": 35,
+   "enabled": true,
+   "asset": "props/helmet.webp",
+   "w": 145,
+   "h": 176,
+   "from": "theme.coral"
+  },
+  {
+   "id": "prop.ramyeon",
+   "category": "prop",
+   "name": "한강 라면",
+   "price": 20,
+   "enabled": true,
+   "asset": "props/ramyeon.webp",
+   "w": 176,
+   "h": 129,
+   "from": "theme.seoul"
+  },
+  {
+   "id": "prop.banana-milk",
+   "category": "prop",
+   "name": "바나나우유",
+   "price": 20,
+   "enabled": true,
+   "asset": "props/banana-milk.webp",
+   "w": 115,
+   "h": 176,
+   "from": "theme.seoul"
+  },
+  {
+   "id": "friend.none",
+   "category": "friend",
+   "name": "친구 없음",
+   "price": 0,
+   "enabled": true,
+   "icon": "–"
+  },
+  {
+   "id": "friend.bunny",
+   "category": "friend",
+   "name": "쮠토끼",
+   "price": 60,
+   "enabled": true,
+   "asset": "friends/bunny.webp",
+   "frames": 9,
+   "fps": 4.8
+  },
+  {
+   "id": "friend.hedge",
+   "category": "friend",
+   "name": "찌삐삐",
+   "price": 0,
+   "enabled": true,
+   "asset": "friends/hedge.webp",
+   "frames": 9,
+   "fps": 4.8
+  },
+  {
+   "id": "friend.lamb",
+   "category": "friend",
+   "name": "클로쨩",
+   "price": 60,
+   "enabled": true,
+   "asset": "friends/lamb.webp",
+   "frames": 9,
+   "fps": 4.8
+  },
+  {
+   "id": "friend.cat",
+   "category": "friend",
+   "name": "까망이",
+   "price": 80,
+   "enabled": true,
+   "asset": "friends/cat.webp",
+   "frames": 9,
+   "fps": 4.8
+  },
+  {
+   "id": "friend.retriever",
+   "category": "friend",
+   "name": "누렁이",
+   "price": 80,
+   "enabled": true,
+   "asset": "friends/retriever.webp",
+   "frames": 9,
+   "fps": 4.8
+  },
+  {
+   "id": "friend.maltipoo",
+   "category": "friend",
+   "name": "솜솜이",
+   "price": 80,
+   "enabled": true,
+   "asset": "friends/maltipoo.webp",
+   "frames": 9,
+   "fps": 4.8
+  },
+  {
+   "id": "effect.none",
+   "category": "effect",
+   "name": "효과 없음",
+   "price": 0,
+   "enabled": true,
+   "icon": "–"
+  },
+  {
+   "id": "effect.sparkle",
+   "category": "effect",
+   "name": "반짝반짝",
+   "price": 0,
+   "enabled": true,
+   "icon": "✦",
+   "effect": "sparkle"
+  },
+  {
+   "id": "effect.love",
+   "category": "effect",
+   "name": "사랑둥이",
+   "price": 30,
+   "enabled": true,
+   "icon": "♥",
+   "effect": "love"
+  },
+  {
+   "id": "effect.petal",
+   "category": "effect",
+   "name": "꽃비",
+   "price": 50,
+   "enabled": true,
+   "icon": "🌸",
+   "effect": "petal"
+  },
+  {
+   "id": "effect.firefly",
+   "category": "effect",
+   "name": "반딧불이",
+   "price": 60,
+   "enabled": true,
+   "icon": "✧",
+   "effect": "firefly"
+  },
+  {
+   "id": "effect.snow",
+   "category": "effect",
+   "name": "포근한 눈",
+   "price": 0,
+   "enabled": true,
+   "icon": "❄",
+   "effect": "snow",
+   "unlock": "W03"
+  },
+  {
+   "id": "effect.crown",
+   "category": "effect",
+   "name": "도토리 왕",
+   "price": 80,
+   "enabled": false,
+   "icon": "👑",
+   "effect": "crown"
+  }
+ ]
 }

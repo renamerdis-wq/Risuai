@@ -85,7 +85,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'D01', tab: 'home', name: '내 집 마련', how: '서재를 처음으로 영구 구매해요.', goal: 1 },
   { id: 'D02', tab: 'home', name: '소확행', how: '소품을 처음 사요.', goal: 1 },
   { id: 'D03', tab: 'home', name: '오늘부터 가족', how: '꼬마 친구를 처음 불러요.', goal: 1 },
-  { id: 'D04', tab: 'home', name: '북적북적', how: '꼬마 친구 넷을 모두 맞이해요.', goal: 4 },
+  { id: 'D04', tab: 'home', name: '북적북적', how: '꼬마 친구 넷을 맞이해요.', goal: 4 },
   { id: 'D05', tab: 'home', name: '도토리 플렉스', how: '도토리를 모두 합쳐 500알 써요.', goal: 500 },
   { id: 'D06', tab: 'home', name: '다람쥐 재벌', how: '도토리 1,000알을 한 번에 가지고 있어요.', goal: 1000 },
   { id: 'D07', tab: 'home', name: '사계절을 함께', how: '계절 서재 네 곳을 영구 소장해요.', goal: 4 },
