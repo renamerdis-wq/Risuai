@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>잉글리수 · 오늘 화면 비교</title>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>잉글리수 · 오늘 · 혼합형</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#efe9df;color:#412f30;font:14px/1.45 "Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;letter-spacing:-.035em}
 button,select{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;letter-spacing:inherit;font-weight:700}
@@ -8,7 +8,7 @@ main{display:flex;justify-content:center;gap:24px;padding:6px 0 24px}
 article{width:min(100%,370px);min-width:0}
 h2{text-align:center;font-size:17px;margin:0 0 13px}h2 b{color:#8753bc;margin-right:7px}
 .phone{background:#fffaf4;border-radius:26px;box-shadow:0 8px 24px #5b311013;overflow:hidden}
-.core{padding:0 14px;height:645px}header{height:61px;gap:8px}
+.core{padding:0 14px;padding-bottom:18px}header{height:61px;gap:8px}
 strong{font-size:18px;margin-right:auto}strong:before{content:"";display:inline-block;width:18px;height:16px;background:#8057ee;clip-path:polygon(50% 0,100% 100%,0 100%);margin-right:6px}
 .tag{background:#ffeed7;border-radius:24px;color:#905119;font-weight:bold;padding:5px 10px;gap:4px}
 .tag img{height:22px}.shop{background:#7850df;color:white;padding:3px 11px 3px 6px}.shop img{height:28px}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -32,8 +32,8 @@ dialog{width:min(100%,440px);height:min(100dvh,830px);max-width:100%;max-height:
 @media(max-width:759px){main{padding:0 0 12px}aside button,select{font-size:12px;padding:10px 8px}h2{display:none}article{width:min(100%,420px)}.core{height:auto;padding-bottom:18px}.phone{border-radius:0}article:not(.chosen){display:none}}
 @media(max-width:340px){.card{padding:12px}.hint{font-size:12px;padding:0 2px}strong{font-size:16px}.tag{padding-inline:6px}}
 </style>
-<aside><button>A · 친밀도</button><button>B · 상태 한 줄</button><select aria-label="잉수 상태"></select></aside>
-<main></main><footer>비교용 시안 · 잉수의 방을 누르면 돌봄을 체험할 수 있어요. 학습과 상점은 예시예요.</footer>
+<aside>혼합형 체험　<select aria-label="잉수 상태"></select></aside>
+<div id="notice" role="status" style="text-align:center"></div><main></main><footer>혼합형 시안 · 잉수의 방을 누르면 돌봄을 체험할 수 있어요. 학습과 상점은 예시예요.</footer>
 <dialog><iframe title="잉수의 방" src="care-ui.html"></iframe></dialog>
 <script>
 const states=[
@@ -42,36 +42,47 @@ const states=[
 ['목욕','뽀득뽀득 씻고 싶어요','../assets/mascot/idle.webp','../assets/ui/care-bath.webp'],
 ['심심함','같이 놀아 줄래요?','../assets/mascot/idle.webp','../assets/ui/care-play.webp'],
 ['졸림','눈이 스르르 감겨요','../assets/mascot/drowsy.webp','../assets/ui/care-sleep.webp'],
-['수면 중','새근새근 자고 있어요','../assets/mascot/sleep.webp','../assets/ui/care-sleep.webp']];
+['수면 중','새근새근 자고 있어요','../assets/mascot/sleep.webp','../assets/ui/care-sleep.webp'],
+['선물 도착','잉수가 선물을 준비했어요!','../assets/mascot/idle.webp','../assets/ui/acorn.webp']];
 const sel=document.querySelector('select'),modal=document.querySelector('dialog'),frame=document.querySelector('iframe');
 states.forEach(([name],i)=>sel.add(new Option(name,i)));
 const icon=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
 const nav=['M12 3 22 21H2Z','M4 3V21M9 3V21M14 4L20 20','M3 4H11L12 6 13 4H21V20H13L12 21 11 20H3ZM12 6V21','M4 7H20M4 17H20M9 4V10M15 14V20'];
-document.querySelector('main').innerHTML=['친밀도만','친밀도 + 상태 한 줄'].map((name,i)=>`
-<article><h2><b>${i?'B':'A'}</b>${name}</h2><div class="phone"><div class="core">
+document.querySelector('main').innerHTML=`
+<article class="chosen"><div class="phone"><div class="core">
 <header><strong>잉글리수</strong><div class="tag"><img src="../assets/ui/acorn.webp" alt="">13</div><div class="tag shop"><img src="../assets/ui/shop.webp" alt="">상점</div>${icon('M5 4H19Q22 4 22 7V15Q22 18 19 18H10L4 22V18Q2 18 2 15V7Q2 4 5 4Z')}</header>
 <button class="room" aria-label="잉수 돌보기"><span class="pet"></span><span class="friend"></span><span class="bond"><span>♥♥♡♡♡</span>Lv.3 공부 단짝</span></button>
-${i?'<button class="hint"><img alt=""><span></span><em>돌봐주기 〉</em></button>':''}
+<button class="hint"><img alt=""><span></span><em>돌봐주기 〉</em></button>
 <div class="card"><div class="row"><div>연속 학습　<b>5일</b></div><small>최근 7일</small></div>
 <div class="days">${['월','화','수','목','금','토','오늘'].map(x=>'<span>'+x+'<i></i></span>').join('')}</div>
 <div class="row">오늘의 목표<b>2 / 5장</b></div><div class="track"></div></div>
 <div class="cta">이어 풀기 · 3장 남음</div><div class="bar"><div>한영 같이 보기</div><div>오늘의 표현 찾기</div></div>
-</div><nav>${['오늘','리수서재','단어장','설정'].map((x,k)=>'<span>'+icon(nav[k])+x+'</span>').join('')}</nav></div></article>`).join('');
-const tabs=[...document.querySelectorAll('aside button')],cards=[...document.querySelectorAll('article')];
-function choose(i){tabs.forEach((b,k)=>{b.setAttribute('aria-pressed',i===k);cards[k].classList.toggle('chosen',i===k)})}
-tabs.forEach((b,i)=>b.onclick=()=>choose(i));choose(1);
-const wide=matchMedia('(min-width:760px)');
-function responsive(){tabs.forEach(b=>b.hidden=wide.matches)}
-wide.onchange=responsive;responsive();
+</div><nav>${['오늘','리수서재','단어장','설정'].map((x,k)=>'<span>'+icon(nav[k])+x+'</span>').join('')}</nav></div></article>`;
+const hint=document.querySelector('.hint');
+let received=false, gift=false;
 function update(){
+ hint.hidden=!gift&&(sel.selectedIndex===1||sel.selectedIndex===5);
+ hint.querySelector('em').textContent=gift?'선물 받기 〉':'돌봐주기 〉';
+ document.querySelector('.tag').lastChild.textContent=received?'14':'13';
  const [,message,pose,pic]=states[sel.selectedIndex];
  document.querySelectorAll('.pet').forEach(p=>p.style.backgroundImage='url('+pose+')');
- document.querySelector('.hint img').src=pic;
- document.querySelector('.hint span').textContent=message
+ document.querySelector('.hint img').src=gift?states[6][3]:pic;
+ document.querySelector('.hint span').textContent=gift?states[6][1]:message
 }
-sel.onchange=update;update();
+sel.onchange=()=>{received=false;gift=sel.selectedIndex===6;update()};update();
 document.querySelectorAll('main button').forEach(b=>b.onclick=()=>{
- modal.showModal();frame.contentWindow.postMessage({preview:sel.selectedIndex},'*')
+ if(gift&&b===hint){
+   gift=false;received=true;if(sel.selectedIndex===6)sel.selectedIndex=1;update();
+   document.querySelector('#notice').textContent='도토리 한 알을 받았어요!';
+   setTimeout(()=>document.querySelector('#notice').textContent='',2200);return
+ }
+ modal.showModal();frame.contentWindow.postMessage({preview:sel.selectedIndex===6?1:sel.selectedIndex},'*')
 });
-addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data==='close-care')modal.close()});
+
+addEventListener('message',e=>{
+ if(e.source!==frame.contentWindow||!modal.open)return;
+ if(e.data==='close-care'){modal.close();return}
+ const n=e.data?.status;
+ if(Number.isInteger(n)&&n>=0&&n<=5){sel.selectedIndex=gift&&n===1?6:n;update()}
+});
 </script></html>
