@@ -181,6 +181,8 @@ input.blank{font-family:inherit;font-size:inherit;outline:none;border-top:0;bord
 .pouch-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);margin-top:10px;font-size:13.5px;font-weight:700}
 .pouch-row img{width:28px;height:28px;object-fit:contain}
 .pouch-row .grow{flex:1;min-width:120px}
+.gift-box{display:flex;align-items:center;justify-content:center;gap:8px}
+.gift-box img{width:40px;height:40px;object-fit:contain}
 .letters .item.on{outline:2px solid var(--pri)}
 .mem-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .mem{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow)}

@@ -1,7 +1,7 @@
 import { acceptReply, canWrite, firstReplyText, giftsOf, LETTERS, memoriesOf, replyReady, writeLetter, type MemoryTab } from '../../core/gifts';
-import { countOf, eatPouch, feedFood, food as foodOf, FOODS, grantGoalSnack, pantryOf, planFeed, returnPouch, stash, type FoodId } from '../../core/pantry';
+import { walkState, countOf, eatPouch, feedFood, food as foodOf, FOODS, grantGoalSnack, pantryOf, planFeed, returnPouch, stash, type FoodId } from '../../core/pantry';
 import { CHEEK_QUIPS, cheeksIdleSteps, crackSteps, eatSteps, pouchSteps, surpriseSteps, takeOutSteps, writingSteps, snackLayer, stepsMs, strainSteps, type SnackStep } from '../snack';
-import { PANTRY_ART } from '../mascotAssets';
+import { PANTRY_ART, REPLY_ART } from '../mascotAssets';
 import { CONFIG } from '../../core/config';
 import { addDays, weekdayKo } from '../../core/dates';
 import { effectiveLevel, levelSummary } from '../../core/level';
@@ -83,7 +83,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   // 오늘의 목표를 처음 채운 날 간식 하나(학습일마다 한 번). 저장고를 열면 알려 준다.
   const goalSnack = goalMet ? grantGoalSnack(data, day, nowMs()) : undefined;
   if (goalSnack) {
-    app.scratch.newSnack = goalSnack;
+    app.scratch.newSnacks = [...(app.scratch.newSnacks || []), `오늘의 목표 선물로 ${foodOf(goalSnack)!.name} 1개를 받았어요.`];
     void app.save('core');
   }
   if (!hadCare) void app.save('core'); // 첫 활성화: 세 시각을 지금으로
@@ -349,10 +349,11 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     ]);
   };
   const openPantry = () => {
-    const fresh = app.scratch.newSnack as FoodId | undefined;
-    delete app.scratch.newSnack;
+    const fresh = (app.scratch.newSnacks as string[] | undefined) || [];
+    delete app.scratch.newSnacks;
+    const walk = walkState(pantry);
     app.sheet((close) => [
-      h('div', { id: 'pantry' }, h('h3', '작은 저장고'), h('p.muted', '무엇을 줄까요? 도토리 · 해바라기씨 · 땅콩은 언제나 줄 수 있어요.'), fresh ? h('div.banner', { id: 'pantry-new' }, `오늘의 목표 선물로 ${foodOf(fresh)!.name} 1개를 받았어요.`) : null),
+      h('div', { id: 'pantry' }, h('h3', '작은 저장고'), h('p.muted', '무엇을 줄까요? 도토리 · 해바라기씨 · 땅콩은 언제나 줄 수 있어요.'), fresh.length ? h('div.banner', { id: 'pantry-new' }, fresh.join(' ')) : null, h('p.tiny', { id: 'pantry-walk' }, `산책 도장 ${walk.stamps}/3 · 다음은 ${foodOf(walk.next)!.name}`)),
       pantry.pouch
         ? h('div.pouch-row', { id: 'pantry-pouch' }, h('img', { src: foodPic(pantry.pouch) || '', alt: '' }), h('span.grow', `볼에 보관 중 · ${foodOf(pantry.pouch)!.name}`), btn('꺼내 먹기', () => (close(), void pouchEat()), 'sm pri', { id: 'pouch-eat' }), btn('돌려놓기', () => (close(), void pouchBack()), 'sm', { id: 'pouch-back' }))
         : null,
@@ -498,7 +499,12 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
             ? h('div.pouch-row', { id: 'care-pouch', style: 'margin-bottom:10px' }, h('img', { src: foodPic(pantry.pouch) || '', alt: '' }), h('span.grow', band(meters.full) >= 2 ? `아 맞다, 내 ${foodOf(pantry.pouch)!.name}!` : `볼에 ${foodOf(pantry.pouch)!.name} 보관 중`), btn('꺼내 먹기', wakeFirst('깨우고 꺼내 먹일까요?', () => void pouchEat()), 'sm pri', { id: 'care-pouch-eat' }), btn('돌려놓기', () => void pouchBack(), 'sm', { id: 'care-pouch-back' }))
             : null,
           // 첫 답례가 기다리고 있으면 맨 위에 알린다.
-          ready && !cst.snack ? btn('잉수가 선물을 내밀고 있어요 · 받기', openReply, 'block pri', { id: 'gift-open', style: 'margin-bottom:10px' }) : null,
+          // 깨어 있으면 잉수가 직접 내밀고, 자는 중이면 방석 옆 상자로 알린다(같은 선물이고, 잉수를 깨우지 않는다).
+          ready && !cst.snack
+            ? cs.asleep
+              ? h('button.btn.block.gift-box', { type: 'button', id: 'gift-open', 'data-way': 'box', style: 'margin-bottom:10px', onclick: openReply }, h('img', { src: REPLY_ART.present || '', alt: '' }), h('span', '방석 옆에 선물이 도착했어요 · 열어 보기'))
+              : btn('잉수가 선물을 내밀고 있어요 · 받기', openReply, 'block pri', { id: 'gift-open', 'data-way': 'hand', style: 'margin-bottom:10px' })
+            : null,
           h('div.care-acts', careBtn.full, careBtn.clean, careBtn.fun, careBtn.energy),
           h('div.row', { style: 'margin-top:10px' }, btn('선물 주기', openGive, 'grow sm', { id: 'gift-give' }), btn(`우리의 추억${gifts.memories.length ? ' ' + gifts.memories.length : ''}`, () => openMemories(), 'grow sm', { id: 'gift-memories' })),
           h('p.tiny.center', { style: 'margin-top:10px' }, '기본 돌봄은 언제나 무료예요. 돌보지 않아도 잃는 것은 없어요.'),
@@ -691,7 +697,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const need = cs.asleep || previewing ? undefined : neediest(meters);
   const HINT_PIC = { full: SHOP?.ui?.acorn, clean: SHOP?.ui?.careBath, fun: SHOP?.ui?.carePlay, energy: SHOP?.ui?.careSleep };
   // 첫 답례가 기다리고 있으면 오늘 화면에서도 한 줄로 알린다(돌봄 재촉보다 먼저, 자는 중에는 알리지 않는다).
-  const giftHint = !room && ready && !cs.asleep && !previewing ? h('button.care-hint', { type: 'button', id: 'gift-hint', onclick: () => app.go('care') }, pic(PANTRY_ART.gift), h('span', '잉수가 뭔가 준비했어요'), h('em', '보러 가기 〉')) : null;
+  const giftHint = !room && ready && !previewing ? h('button.care-hint', { type: 'button', id: 'gift-hint', onclick: () => app.go('care') }, pic(PANTRY_ART.gift), h('span', cs.asleep ? '방석 옆에 선물이 있어요' : '잉수가 뭔가 준비했어요'), h('em', '보러 가기 〉')) : null;
   const hint = giftHint ? giftHint : !room && need ? h('button.care-hint', { type: 'button', id: 'care-hint', 'data-need': need, onclick: () => app.go('care') }, pic(HINT_PIC[need]), h('span', HINT_LINE[need]), h('em', '돌봐주기 〉')) : null;
 
   if (room)

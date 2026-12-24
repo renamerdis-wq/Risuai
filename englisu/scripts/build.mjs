@@ -91,7 +91,8 @@ function writeMascotAssets() {
   const snackArt = dirArt('assets/snacks');
   const pantryArt = dirArt('assets/pantry');
   // 선물 2단계 그림(편지 쓰는 잉수, 선물 방석, 등 뒤에서 꺼내는 9칸).
-  const replyArt = dirArt('assets/reply');
+  // 아직 앱에서 쓰지 않는 그림(hug 등)은 배포 파일에 넣지 않는다.
+  const replyArt = Object.fromEntries(Object.entries(dirArt('assets/reply')).filter(([k]) => ['writing', 'surprise', 'present'].includes(k)));
   const src = readFileSync(join(root, 'src/ui/mascotAssets.ts'), 'utf8');
   const types = src.replace(/export const SPRITES[^\n]*\n/, '').replace(/export const SHOP[^\n]*\n/, '').replace(/export const POSES[^\n]*\n/, '').replace(/export const BADGES[^\n]*\n/, '').replace(/export const CARD_ART[^\n]*\n/, '').replace(/export const SNACK_ART[^\n]*\n/, '').replace(/export const PANTRY_ART[^\n]*\n/, '').replace(/export const REPLY_ART[^\n]*\n/, '').replace("'../core/shop'", "'../core/shop'");
   writeFileSync(

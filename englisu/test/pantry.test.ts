@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ensureCare, mergeCare, metersOf } from '../src/core/care';
-import { cleanPantry, countOf, eatPouch, feedFood, FOODS, grantGoalSnack, pantryOf, planFeed, returnPouch, stash } from '../src/core/pantry';
+import { cleanPantry, countOf, eatPouch, feedFood, FOODS, grantGoalSnack, pantryOf, planFeed, returnPouch, stash, walkStamp, walkState } from '../src/core/pantry';
 import type { AppData } from '../src/core/types';
 
 const T0 = Date.UTC(2026, 5, 10, 3);
@@ -95,4 +95,30 @@ describe('작은 저장고', () => {
     mergeCare(d, { ...JSON.parse(JSON.stringify(d.care)), changedAt: T0 + 5, pantry: { stock: { strawberry: 1 }, pouch: 'apple' } }, T0 + 10);
     expect(pantryOf(d.care!)).toEqual({ stock: { strawberry: 1 }, pouch: 'apple' });
   });
+  it('산책 도장: 학습일마다 하나, 세 날마다 호두 → 블루베리 → 당근 → 밤을 차례로 준다', () => {
+    const d = fresh();
+    const got: (string | undefined)[] = [];
+    for (let i = 1; i <= 13; i++) {
+      const day = '2026-06-' + String(i).padStart(2, '0');
+      got.push(walkStamp(d, day, T0));
+      expect(walkStamp(d, day, T0)).toBeUndefined(); // 같은 학습일에는 한 번만
+    }
+    expect(got.map((x) => x || '-').join(' ')).toBe('- - walnut - - blueberry - - carrot - - chestnut -');
+    const p = pantryOf(d.care!);
+    expect(p.stock).toEqual({ strawberry: 1, walnut: 1, blueberry: 1, carrot: 1, chestnut: 1 });
+    expect(walkState(p)).toEqual({ stamps: 1, next: 'walnut' }); // 다섯 번째 바구니는 다시 호두
+  });
+  it('산책 도장은 목표 간식과 따로 돈다. 상한 99개에는 볼에 넣어 둔 것도 센다', () => {
+    const d = fresh();
+    expect(grantGoalSnack(d, '2026-06-10', T0)).toBe('strawberry');
+    walkStamp(d, '2026-06-10', T0);
+    expect(walkState(pantryOf(d.care!))).toEqual({ stamps: 1, next: 'walnut' });
+    const p = pantryOf(d.care!);
+    p.stock.strawberry = 99;
+    stash(d, 'strawberry', T0);
+    expect(grantGoalSnack(d, '2026-06-12', T0)).toBe('apple');
+    expect(grantGoalSnack(d, '2026-06-13', T0)).toBe('strawberry');
+    expect(p.stock.strawberry).toBe(98); // 볼의 한 개까지 99
+  });
 });
+

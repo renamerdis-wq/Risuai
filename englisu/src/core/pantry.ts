@@ -27,12 +27,12 @@ export const FOODS: Food[] = [
   { id: 'acorn', name: '도토리', full: 70, free: true, line: '역시 이게 최고야!' },
   { id: 'sunflower', name: '해바라기씨', full: 25, free: true, line: '셋… 어? 다 먹었네?' },
   { id: 'peanut', name: '땅콩', full: 45, free: true, line: '껍질 쏙! 반씩 나눠 먹자!' },
-  { id: 'strawberry', name: '딸기', full: 35, free: false, line: '내 볼보다 빨개!', how: '오늘의 목표를 채우면 받아요' },
-  { id: 'apple', name: '사과 조각', full: 30, free: false, line: '아삭! 소리 들렸어?', how: '오늘의 목표를 채우면 받아요' },
-  { id: 'blueberry', name: '블루베리', full: 20, free: false, line: '나 혀 보라색 됐어?', how: '선물로 받아요' },
-  { id: 'walnut', name: '호두', full: 40, free: false, line: '고소해! 도와줘서 고마워.', how: '선물로 받아요' },
-  { id: 'chestnut', name: '밤', full: 40, free: false, line: '호호 불어서 먹어야지!', how: '가을에 만나요' },
-  { id: 'carrot', name: '당근', full: 25, free: false, line: '토끼 친구 것도 남겨 둘래!', how: '친구가 가져와요' },
+  { id: 'strawberry', name: '딸기', full: 35, free: false, line: '내 볼보다 빨개!', how: '목표를 채우면 사과와 번갈아 받아요' },
+  { id: 'apple', name: '사과 조각', full: 30, free: false, line: '아삭! 소리 들렸어?', how: '목표를 채우면 딸기와 번갈아 받아요' },
+  { id: 'blueberry', name: '블루베리', full: 20, free: false, line: '나 혀 보라색 됐어?', how: '산책길 덤불에서 발견해요' },
+  { id: 'walnut', name: '호두', full: 40, free: false, line: '고소해! 도와줘서 고마워.', how: '같이 깨 먹을 호두를 찾아요' },
+  { id: 'chestnut', name: '밤', full: 40, free: false, line: '호호 불어서 먹어야지!', how: '잎사귀 밑에서 찾아요' },
+  { id: 'carrot', name: '당근', full: 25, free: false, line: '토끼 친구 것도 남겨 둘래!', how: '작은 텃밭에서 뽑아 와요' },
 ];
 export const food = (id: string): Food | undefined => FOODS.find((f) => f.id === id);
 
@@ -53,6 +53,9 @@ export interface Pantry {
   /** 목표 간식을 마지막으로 받은 학습일과 받은 횟수(번갈아 주는 데 쓴다) */
   goalDay?: string;
   goalN?: number;
+  /** 산책 도장: 마지막으로 찍은 학습일과 지금까지 찍은 날 수(세 날마다 산책 바구니가 열린다) */
+  walkDay?: string;
+  walkN?: number;
 }
 
 /** 저장고를 꺼낸다. 처음이면 딸기 한 개(첫 체험)를 넣어 만든다 */
@@ -73,6 +76,8 @@ export function cleanPantry(v: unknown): Pantry | undefined {
   if (typeof raw.pouch === 'string' && food(raw.pouch)) out.pouch = raw.pouch;
   if (typeof raw.goalDay === 'string') out.goalDay = raw.goalDay;
   if (typeof raw.goalN === 'number' && raw.goalN > 0) out.goalN = Math.floor(raw.goalN);
+  if (typeof raw.walkDay === 'string') out.walkDay = raw.walkDay;
+  if (typeof raw.walkN === 'number' && raw.walkN > 0) out.walkN = Math.floor(raw.walkN);
   return out;
 }
 
@@ -94,7 +99,9 @@ const take = (p: Pantry, id: FoodId): boolean => {
 };
 const give = (p: Pantry, id: FoodId, n = 1): void => {
   if (food(id)?.free) return; // 무료 먹이는 수량이 없다(돌려놓아도 늘지 않는다)
-  p.stock[id] = Math.min(MAX_STOCK, (p.stock[id] || 0) + n);
+  // 상한 99개에는 볼에 넣어 둔 것도 센다.
+  const room = MAX_STOCK - (p.pouch === id ? 1 : 0);
+  p.stock[id] = Math.min(room, (p.stock[id] || 0) + n);
 };
 
 const recover = (data: AppData, id: FoodId, now: number, day?: string): void => {
@@ -170,6 +177,33 @@ export function grantGoalSnack(data: AppData, day: string, now: number): FoodId 
   p.goalN = n + 1;
   give(p, id);
   return id;
+}
+
+/** 산책 바구니에서 차례로 나오는 간식 */
+export const WALK_SNACKS: FoodId[] = ['walnut', 'blueberry', 'carrot', 'chestnut'];
+export const WALK_EVERY = 3;
+
+/** 지금 도장 수(0~2)와 다음에 나올 간식 */
+export function walkState(p: Pantry): { stamps: number; next: FoodId } {
+  const n = p.walkN || 0;
+  return { stamps: n % WALK_EVERY, next: WALK_SNACKS[Math.floor(n / WALK_EVERY) % WALK_SNACKS.length] };
+}
+
+/**
+ * 산책 도장: 그 학습일에 카드 한 장을 처음 채점하면 하나 찍는다(복습 포함, 정답 여부와 무관, 건너뛰기는 부르지 않는다).
+ * 서로 다른 학습일 세 날마다 산책 바구니가 열려 호두 → 블루베리 → 당근 → 밤을 차례로 하나 준다.
+ * 실제 위치나 걸음 수는 읽지 않는다. 받은 간식이 있으면 돌려준다.
+ */
+export function walkStamp(data: AppData, day: string, now: number): FoodId | undefined {
+  const c = ensureCare(data, now);
+  const p = pantryOf(c);
+  if (p.walkDay === day) return undefined;
+  const { next } = walkState(p);
+  p.walkDay = day;
+  p.walkN = (p.walkN || 0) + 1;
+  if (p.walkN % WALK_EVERY !== 0) return undefined;
+  give(p, next);
+  return next;
 }
 
 /** 백업을 합칠 때: 더 늦게 바뀐 쪽의 저장고를 통째로 쓴다(수량을 더하지 않는다 — 같은 간식이 두 번 생기지 않게) */
