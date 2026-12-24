@@ -31,10 +31,11 @@ h2{font-size:17px;margin:18px 0 11px}
 #actions{grid-template-columns:repeat(4,1fr);gap:8px}
 #actions button{background:linear-gradient(#ffffff50,transparent),var(--bg);border-radius:20px;box-shadow:inset 0 -3px 0 #762b0712,0 3px 6px #9e694317;padding:8px 0 11px;font-size:14px}
 svg,.food{display:block;width:clamp(46px,14vw,63px);height:auto;margin:0 auto 3px;filter:drop-shadow(0 3px 1px #54240720)}
-.links{margin:18px 0 12px;border-block:1px dashed #dac4a9;padding:6px 0}
-.links button{flex:1;font-size:14px}
-.links img{width:30px;vertical-align:middle;margin-right:5px}
-.links button+button{border-left:1px solid #eedec9}
+.links{margin:14px 0 8px;color:#705546}
+.links button{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;font-size:14px;font-weight:500}
+.links svg{width:20px;height:20px;margin:0;filter:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.links:before{content:"";width:1px;height:16px;background:#ddcbb9;order:1}
+#album{order:2}
 footer{justify-content:center;gap:12px;color:#846a5b;font-size:12px}
 footer button{text-decoration:underline}
 dialog{border:0;background:#fffaf0;color:inherit;border-radius:24px;width:min(90vw,360px);padding:22px;text-align:center}
@@ -63,7 +64,7 @@ dialog button,#open{background:#7955c9;color:white;border-radius:16px;padding:10
 <ellipse cx="32" cy="31" rx="10" ry="7" fill="#ffe7bc"/><path d="M21 41l11 4 11-4v11l-11-4-11 4Z" fill="#dc4b72"/><g fill="#593122"><circle cx="23" cy="23" r="2.5"/><circle cx="41" cy="23" r="2.5"/><ellipse cx="32" cy="29" rx="4" ry="3"/></g></svg>놀아주기</button>
 <button><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M38 6A25 25 0 1 0 57 41Q21 45 38 6Z" fill="#ffcf61" stroke="#cd8547" stroke-width="2"/><path d="M46 7l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z" fill="#ad86ea" stroke="#8358c1" stroke-width="2"/><path d="M14 30q0-8 7-12" fill="none" stroke="#fff9ce" stroke-width="4" stroke-linecap="round"/></svg><span id="sleepText">재우기</span></button>
 </div>
-<div class="links"><button id="gift"><img src="../assets/props/pouch.webp" alt="">선물하기</button><button id="album"><img src="../assets/props/diary.webp" alt="">우리의 추억</button></div>
+<div class="links"><button id="gift"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="8" width="20" height="4" rx="1.3"/><path d="M4 12v8q0 1 1 1h14q1 0 1-1v-8M12 21V8C11 1 5 1 5 5q0 3 7 3c7 0 7-2 7-3 0-4-6-4-7 3"/></svg>선물하기</button><button id="album"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="2.5" width="18" height="19" rx="3"/><path d="M3 17h18M12 14c-2-1.5-5-3.4-5-5.6C7 6 10 5 12 7.5 14 5 17 6 17 8.4c0 2.2-3 4.1-5 5.6Z"/></svg>우리의 추억</button></div>
 </section>
 <button hidden id="open">돌봄 열기</button>
 <footer>체험용 기록 · 상태를 눌러 점수 보기<button id="reset">처음부터</button></footer>
