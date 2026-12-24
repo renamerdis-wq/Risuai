@@ -5,6 +5,8 @@ import { Store, type Part } from '../core/store';
 import type { BankItem } from '../core/types';
 import type { Host } from '../risu/host';
 import { btn, clear, h, icon, ICON, LOGO, type Child } from './dom';
+import { migrateBook, noteShopVisit } from '../core/book';
+import { SHOP } from './mascotAssets';
 import { acornIcon, mascot, shopIcon } from './mascot';
 import { CSS, CSS2 } from "./styles";
 
@@ -56,6 +58,8 @@ export class App {
     this.root = h('div#app');
     doc.body.appendChild(this.root);
     await this.store.init();
+    // 덕질 수첩: 처음이면 기존 기록으로 확인되는 업적을 보상·알림 없이 옮긴다(어느 화면에서 시작하든 한 번).
+    if (migrateBook(this.store.data, SHOP, this.store.today()) && this.store.choice !== 'temp') void this.store.commit('core');
     await this.applyTheme();
     if (!this.store.data.settings.onboarded) this.stack = [{ name: 'welcome' }];
     await this.render();
@@ -158,6 +162,9 @@ export class App {
               'aria-label': opt.shopBadge ? `도토리 상점, ${opt.shopBadge} 서재 있음` : '도토리 상점',
               onclick: () => {
                 delete this.scratch.shop; // 지난 미리보기는 남기지 않는다
+                // 다른 화면에서 상점으로 들어온 횟수(탭 전환·다시 그리기는 세지 않는다)
+                noteShopVisit(this.store.data, this.store.today());
+                void this.store.commit('core');
                 this.go('shop');
               },
             },

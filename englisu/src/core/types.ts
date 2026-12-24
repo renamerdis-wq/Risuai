@@ -268,6 +268,8 @@ export interface AppData {
   cache: AnalysisCacheEntry[];
   session?: SessionState;
   acorns: Acorns;
+  /** 덕질 수첩(v0.5): 해금한 업적과 집계. 없으면 아직 옮기지 않은 이전 자료 */
+  book?: import('./book').BookState;
   /** 꾸미기 상점: 보유·장착·구매 기록 */
   shop: import('./shop').ShopState;
 }

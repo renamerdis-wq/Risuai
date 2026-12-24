@@ -35,6 +35,8 @@ export const CONFIG = {
     { id: 'fall', item: 'theme.fall', from: [10, 20], to: [11, 5], name: '단풍 호숫가' },
     { id: 'winter', item: 'theme.xmas', from: [12, 18], to: [1, 1], name: '크리스마스 이브' },
   ],
+  /** 추가 보상(v0.5, 조정 가능한 기본값). 각 1회 */
+  rewards: { firstStudy: 20, dailyGoal: 5, streak7: 15, streak30: 50 },
   /** 겨울 한정 기념장(겨울마다 각 1회). day 는 [월, 일] */
   winter: {
     visit: 10,

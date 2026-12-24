@@ -1,0 +1,118 @@
+/**
+ * 덕질 수첩: 업적과 칭호. 판정은 core/book.ts 가 저장된 기록으로 한다(모델 요청 없음).
+ * 화면과 알림에는 캐릭터 이름·대사·작품 이름을 쓰지 않는다.
+ */
+import { evaluate, tabCounts, TAB_LABEL, titles, type BookTab, type Progress } from '../../core/book';
+import { paid, WINTER, winterYears, type Unlock } from '../../core/rewards';
+import type { App } from '../app';
+import { btn, chip, h } from '../dom';
+import { acornIcon, mascot } from '../mascot';
+import { SHOP } from '../mascotAssets';
+
+const TABS: BookTab[] = ['rp', 'study', 'home', 'secret', 'season'];
+const SHORT: Record<BookTab, string> = { rp: 'RP에 진심', study: '공부', home: '꾸미기', secret: '비밀', season: '시즌' };
+
+/** 방금 열린 업적·보상을 한 장에 모아 보여준다(여러 개여도 창은 하나). */
+export function showUnlocks(app: App, list: Unlock[], title = '잉수가 배지를 건넸어요'): void {
+  if (!list.length) return;
+  app.sheet((close) => [
+    h('div.center', mascot('reward', 88)),
+    h('h3.center', title),
+    h('div.card.acorn.memento', { id: 'unlock-sheet' }, list.map((u) => h('div.kv', h('span', h('b', u.name)), u.acorns ? h('span.cost', acornIcon(), `+${u.acorns}`) : h('span.tiny', u.gift)))),
+    h('div.row', btn('닫기', close, 'grow'), btn('수첩 보기', () => (close(), app.go('book')), 'grow pri')),
+  ]);
+}
+
+export function book(app: App): HTMLElement {
+  const data = app.store.data;
+  const list = evaluate(data, SHOP);
+  const tab: BookTab = app.scratch.bookTab || 'rp';
+  const rerender = () => void app.render();
+  const b = data.book!;
+  const myTitles = titles(data);
+  const title = myTitles.find((t) => t.id === b?.title);
+  const years = winterYears(data);
+
+  const row = (p: Progress) => {
+    const secret = p.a.hidden && !p.got;
+    const pinned = b?.pin === p.a.id;
+    return h(
+      'div.ach' + (p.got ? '.got' : ''),
+      { 'data-ach': p.a.id },
+      h(
+        'div.grow',
+        h('div.t', secret ? '???' : p.a.name, p.got && b?.title === p.a.id ? chip('대표 칭호', 'pri') : null),
+        // 비밀 업적은 달성 전 이름과 조건을 모두 숨긴다.
+        h('div.s', secret ? '아직 비밀이에요.' : p.a.how),
+        secret || p.got || p.a.goal <= 1 ? null : [h('div.bar', { style: 'margin-top:6px' }, h('i', { style: `width:${(p.n / p.a.goal) * 100}%` })), h('div.tiny', { style: 'margin-top:3px' }, `${p.n.toLocaleString()} / ${p.a.goal.toLocaleString()}`)],
+        p.got ? h('div.tiny', { style: 'margin-top:3px' }, `${p.got} 달성`) : null,
+      ),
+      p.got
+        ? btn(
+            b?.title === p.a.id ? '해제' : '칭호로',
+            async () => {
+              b.title = b.title === p.a.id ? undefined : p.a.id;
+              await app.save('core');
+              rerender();
+            },
+            'sm',
+          )
+        : secret
+          ? null
+          : btn(
+              pinned ? '고정 해제' : '홈에 고정',
+              async () => {
+                b.pin = pinned ? undefined : p.a.id;
+                await app.save('core');
+                rerender();
+              },
+              'sm ghost',
+            ),
+    );
+  };
+
+  const seasonRows = Object.entries(WINTER).map(([id, w]) => {
+    const ys = years[id] || [];
+    return h(
+      'div.ach' + (ys.length ? '.got' : ''),
+      { 'data-ach': id },
+      h('div.grow', h('div.t', w.name, id === 'W04' && b?.title === 'W04' ? chip('대표 칭호', 'pri') : null), h('div.s', w.how), ys.length ? h('div.tiny', { style: 'margin-top:3px' }, `획득: ${ys.map((y) => `${y}년 겨울`).join(' · ')}`) : null),
+      id === 'W04' && ys.length
+        ? btn(
+            b?.title === 'W04' ? '해제' : '칭호로',
+            async () => {
+              b.title = b.title === 'W04' ? undefined : 'W04';
+              await app.save('core');
+              rerender();
+            },
+            'sm',
+          )
+        : null,
+    );
+  });
+  const shown = list.filter((p) => p.a.tab === tab && p.available);
+  const held = list.filter((p) => p.a.tab === tab && !p.available && !p.a.hidden);
+  const count = (t: BookTab) => (t === 'season' ? { got: Object.keys(WINTER).filter((id) => years[id]?.length).length, total: Object.keys(WINTER).length } : tabCounts(list, t));
+
+  return h(
+    'div',
+    { style: 'display:flex;flex-direction:column;height:100%;min-height:0' },
+    app.header('덕질 수첩', { back: true }),
+    h(
+      'main.fade',
+      h('div.card.flat', { id: 'book-title' }, h('div.tiny', '대표 칭호'), h('div.ko.lead', title ? title.name : '아직 고르지 않았어요'), h('div.tiny', '수첩에만 보여요. 채팅에는 넣지 않아요.')),
+      h(
+        'div.seg.shop-tabs',
+        { role: 'tablist' },
+        TABS.map((t) => {
+          const c = count(t);
+          return h('button' + (t === tab ? '.on' : ''), { type: 'button', role: 'tab', 'aria-selected': String(t === tab), 'aria-label': `${TAB_LABEL[t]} ${c.got}/${c.total}`, onclick: () => ((app.scratch.bookTab = t), rerender()) }, `${SHORT[t]} ${c.got}/${c.total}`);
+        }),
+      ),
+      tab === 'season' ? h('div.list.ach-list', seasonRows) : h('div.list.ach-list', shown.map(row)),
+      tab === 'secret' ? h('p.tiny', '비밀 업적은 도토리를 주지 않아요. 일부러 찾지 않아도 돼요.') : null,
+      tab === 'season' ? h('p.tiny', paid(data, 'once:first-study') ? '겨울 기념장은 겨울마다 한 번씩 받을 수 있어요.' : '겨울 기념장은 12월 18일부터 1월 1일 사이에 받을 수 있어요.') : null,
+      held.length ? h('p.tiny', { id: 'book-held' }, `자료가 아직 없어 세지 않는 업적 ${held.length}개는 목록에서 뺐어요. (${held.map((p) => p.a.name).join(', ')})`) : null,
+    ),
+  );
+}

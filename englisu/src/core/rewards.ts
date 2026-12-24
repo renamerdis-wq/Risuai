@@ -116,3 +116,23 @@ export function winterYears(data: AppData): Record<string, number[]> {
   for (const v of Object.values(out)) v.sort();
   return out;
 }
+
+/* ---------- 추가 보상(v0.5 2장) ---------- */
+
+/**
+ * 첫 학습 완료 선물(전체 1회). 기존 학습자도 업데이트 뒤 첫 실제 카드 완료 때 환영 선물로 같은 값을 받는다.
+ * 가상 예문만 푼 경우도 첫 카드 완료로 친다(진단은 카드가 아니다).
+ */
+export function welcomeGift(data: AppData, today: LocalDate): Unlock | undefined {
+  const key = 'once:first-study';
+  const a = grant(data, key, CONFIG.rewards.firstStudy, today);
+  return a === undefined ? undefined : { id: 'first-study', key, name: '첫 학습 완료', gift: `환영 선물 도토리 ${a}알`, acorns: a };
+}
+
+/** 일일 목표 달성 보상: 그날 새로 찍힌 황금 도장에 한 번. 이미 기록된 날에는 주지 않는다. */
+export function dailyGoalGift(data: AppData, today: LocalDate, newlyStamped: boolean): Unlock | undefined {
+  if (!newlyStamped) return undefined;
+  const key = `daily:${today}`;
+  const a = grant(data, key, CONFIG.rewards.dailyGoal, today);
+  return a === undefined ? undefined : { id: 'daily', key, name: '오늘의 목표 달성', gift: `도토리 ${a}알`, acorns: a };
+}

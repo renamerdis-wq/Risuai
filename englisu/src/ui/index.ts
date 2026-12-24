@@ -15,6 +15,7 @@ import { reading } from './screens/reading';
 import { settings } from './screens/settings';
 import { shop } from './screens/shop';
 import { today } from './screens/today';
+import { book } from './screens/book';
 import { usage } from './screens/usage';
 import { vocab } from './screens/vocab';
 
@@ -39,6 +40,7 @@ export function createApp(host: Host, opts: { rng?: Rng; clock?: () => Date; ban
     workStats: { render: workStats },
     shop: { render: shop },
     usage: { render: usage },
+    book: { render: book },
   };
   // 계절 기간·오늘 날짜는 앱 복귀와 현지 자정에 다시 계산한다(화면을 다시 그리면 그때 판정한다).
   // 입력 중인 화면(문제 풀이 등)은 건드리지 않고, 오늘·상점 화면만 다시 그린다.

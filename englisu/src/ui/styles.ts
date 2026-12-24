@@ -286,6 +286,19 @@ p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
 .seg.shop-tabs{gap:4px}
 .seg.shop-tabs button{padding:0 9px;font-size:12.5px;flex:1 0 auto}
 @media (max-width:350px){.seg.shop-tabs button{padding:0 6px;font-size:12px}}
+/* 덕질 수첩 */
+.ach{display:flex;align-items:center;gap:10px;padding:13px 14px;border-bottom:1px solid var(--line)}
+.ach:last-child{border-bottom:0}
+.ach .t{font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ach .s{font-size:13px;color:var(--ink2);margin-top:2px}
+.ach:not(.got) .t{color:var(--ink2)}
+.ach.got{background:var(--acorn-soft)}
+.ach-list{margin-top:12px;overflow:hidden}
+.week b{position:relative}
+.week b .acorn-ic.pale{opacity:.32;filter:grayscale(.5)}
+.week .crown-mini{position:absolute;left:50%;top:-9px;transform:translateX(-50%);font-size:11px;line-height:1}
+.spot{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding-top:10px;margin-top:10px;border-top:1px dashed var(--line);min-height:44px}
+.spot .bar{flex:1}
 /* 계절 초대장과 상점 배지 */
 .card.invite{background:linear-gradient(135deg,var(--acorn-soft),var(--pri-soft));box-shadow:none;border:1.5px dashed var(--line);margin-bottom:12px}
 .shop-btn{position:relative}
@@ -294,7 +307,7 @@ p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
 /* 책상 위 소품 */
 .study .stage .prop{position:absolute;background-size:contain;background-repeat:no-repeat;background-position:center bottom;filter:drop-shadow(0 3px 2px rgba(78,30,18,.27))}
 /* 도토리 도장 */
-.week .part b::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--acorn);opacity:.45}
+
 @media (prefers-reduced-motion:no-preference){.week .stamp b .acorn-ic{animation:stamp .42s cubic-bezier(.2,.9,.3,1.2) both}}
 @keyframes stamp{0%{transform:scale(1.9) rotate(-20deg);opacity:.1}60%{transform:scale(.82) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0)}}
 /* 좁은 화면: 채팅으로 버튼은 아이콘만(접근성 이름은 그대로) */

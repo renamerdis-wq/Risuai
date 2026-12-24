@@ -1,5 +1,6 @@
 import { needsBlankPick } from '../../core/blank';
-import { winterCardDone, type Unlock } from '../../core/rewards';
+import { noteCardDone, syncBook } from '../../core/book';
+import { welcomeGift, winterCardDone, type Unlock } from '../../core/rewards';
 import { SHOP } from '../mascotAssets';
 import { alternatesFor, buildQuestion, cardKind, gradeChoice, type Question } from '../../core/cards';
 import { countKo, grade, hintText } from '../../core/grade';
@@ -136,12 +137,15 @@ export function quiz(app: App): HTMLElement {
     const idx = data.cards.findIndex((x) => x.id === card.id);
     if (idx !== -1) data.cards[idx] = out.card;
     if (out.log) {
+      // 수첩: 기록을 넣기 전에 심야·복귀를 판정한다.
+      noteCardDone(data, app.store.today(), app.store.clock());
       data.reviews.push(out.log);
       // 오늘 처음 채점한 카드에만 도토리 한 알(같은 날 재시도는 더 주지 않는다).
       app.scratch.sessionAcorns = (app.scratch.sessionAcorns || 0) + awardStudy(data, app.store.today());
       // 그날 처음 유효하게 완료한 카드에만 기념장을 판정한다(재시도·연습·정답 다시 보기는 여기 오지 않는다).
       // 열린 것은 학습을 마친 뒤 한 장에 모아 보여준다.
-      const unlocked = winterCardDone(data, SHOP, app.store.today(), sentence);
+      const gift = welcomeGift(data, app.store.today());
+      const unlocked = [...(gift ? [gift] : []), ...winterCardDone(data, SHOP, app.store.today(), sentence), ...syncBook(data, SHOP, app.store.today())];
       if (unlocked.length) app.scratch.unlocks = [...(app.scratch.unlocks || []), ...unlocked];
     }
     session.queue.shift();
@@ -711,7 +715,7 @@ function finish(app: App): HTMLElement {
         ? h(
             'div.card.acorn.memento',
             { id: 'unlocks', style: 'text-align:left;margin-top:14px' },
-            h('div.ko.lead', '잉수가 기념장을 건넸어요'),
+            h('div.ko.lead', '잉수가 배지를 건넸어요'),
             unlocks.map((u) => h('div.kv', h('span', h('b', u.name)), h('span', u.acorns ? h('span.cost', acornIcon(), `+${u.acorns}`) : u.gift))),
           )
         : null,

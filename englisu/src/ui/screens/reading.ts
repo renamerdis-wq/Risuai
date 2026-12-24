@@ -4,7 +4,10 @@ import { shortDate } from '../../core/dates';
 import { startSession } from '../../core/store';
 import type { Card, Sentence } from '../../core/types';
 import { tokenize } from '../../core/text';
+import { noteOpen, syncBook } from '../../core/book';
 import type { App } from '../app';
+import { SHOP } from '../mascotAssets';
+import { showUnlocks } from './book';
 import { btn, chip, h } from '../dom';
 import { analysisConsent, requestNumber } from '../flows';
 import { confirmDeleteSentences } from './library';
@@ -19,6 +22,14 @@ export function reading(app: App, params: Record<string, any>): HTMLElement {
   const rerender = () => void app.render();
   const frame = (...kids: any[]) => h('div', { style: 'display:flex;flex-direction:column;height:100%;min-height:0' }, app.header('리수독해', { back: true }), h('main.fade', kids));
   if (!s) return frame(h('div.empty', h('p', '이 문장은 지워졌어요.')));
+  // 수첩: 저장한 문장의 영문을 펼친 횟수. 화면에 들어올 때 한 번만 센다(다시 그리기는 세지 않는다).
+  if (!params._opened) {
+    params._opened = true;
+    noteOpen(data, app.store.today(), s.id);
+    const got = syncBook(data, SHOP, app.store.today());
+    void app.save('core');
+    if (got.length) setTimeout(() => showUnlocks(app, got), 400);
+  }
 
   const st: { id: string; a?: number; b?: number; showKo: boolean } = app.scratch.read?.id === s.id ? app.scratch.read : (app.scratch.read = { id: s.id, showKo: false });
   const cards = data.cards.filter((c) => c.sentenceId === s.id);

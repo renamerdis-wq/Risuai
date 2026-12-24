@@ -1,7 +1,9 @@
 import { CONFIG } from '../../core/config';
 import { CATEGORIES, CATEGORY_LABEL, itemOf, normalizeShop, owns, priceOf, purchaseAndEquip, quote, visibleItems, type Look, type ShopCategory } from '../../core/shop';
 import { dayShort, freeToday } from '../../core/season';
+import { noteLook, syncBook } from '../../core/book';
 import type { App } from '../app';
+import { showUnlocks } from './book';
 import { btn, h } from '../dom';
 import { acornIcon, itemThumb, studyBanner } from '../mascot';
 import { SHOP } from '../mascotAssets';
@@ -61,7 +63,12 @@ export function shop(app: App): HTMLElement {
         st.msg = r.stale ? '그 사이 무료 기간이나 값이 바뀌었어요. 도토리는 쓰지 않았어요. 값을 다시 확인해 주세요.' : r.reason;
         return;
       }
+      // 수첩: 그날 첫 카드 전의 조합 확정을 세고, 이번 확정으로 열린 업적을 한 창에 모은다.
+      noteLook(data, app.store.today(), data.shop.equipped);
+      const unlocked = syncBook(data, catalog, app.store.today());
       const saved = await app.save('core');
+      // 확인 버튼을 연달아 눌러도 새 창의 버튼이 눌리지 않게 조금 뒤에 띄운다.
+      if (unlocked.length) setTimeout(() => showUnlocks(app, unlocked), 500);
       st.pick = { ...data.shop.equipped };
       st.msg = r.cost ? `도토리 ${r.cost}알로 구매하고 적용했어요!${saved ? '' : ' (아직 저장되지 않았어요)'}` : '잉수의 서재에 적용했어요!';
     } finally {
