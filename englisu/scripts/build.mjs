@@ -90,11 +90,13 @@ function writeMascotAssets() {
   };
   const snackArt = dirArt('assets/snacks');
   const pantryArt = dirArt('assets/pantry');
+  // 선물 2단계 그림(편지 쓰는 잉수, 선물 방석, 등 뒤에서 꺼내는 9칸).
+  const replyArt = dirArt('assets/reply');
   const src = readFileSync(join(root, 'src/ui/mascotAssets.ts'), 'utf8');
-  const types = src.replace(/export const SPRITES[^\n]*\n/, '').replace(/export const SHOP[^\n]*\n/, '').replace(/export const POSES[^\n]*\n/, '').replace(/export const BADGES[^\n]*\n/, '').replace(/export const CARD_ART[^\n]*\n/, '').replace(/export const SNACK_ART[^\n]*\n/, '').replace(/export const PANTRY_ART[^\n]*\n/, '').replace("'../core/shop'", "'../core/shop'");
+  const types = src.replace(/export const SPRITES[^\n]*\n/, '').replace(/export const SHOP[^\n]*\n/, '').replace(/export const POSES[^\n]*\n/, '').replace(/export const BADGES[^\n]*\n/, '').replace(/export const CARD_ART[^\n]*\n/, '').replace(/export const SNACK_ART[^\n]*\n/, '').replace(/export const PANTRY_ART[^\n]*\n/, '').replace(/export const REPLY_ART[^\n]*\n/, '').replace("'../core/shop'", "'../core/shop'");
   writeFileSync(
     join(root, 'src/ui/mascotAssets.generated.ts'),
-    `${types}\nexport const SPRITES: Record<string, SpriteDef> = ${JSON.stringify(out)};\nexport const SHOP: ShopCatalog | null = ${JSON.stringify(shop)};\nexport const POSES: Record<string, PoseDef> = ${JSON.stringify(poses)};\nexport const BADGES: Record<string, string> = ${JSON.stringify(badges)};\nexport const CARD_ART: Record<string, string> = ${JSON.stringify(cardArt)};\n\nexport const SNACK_ART: Record<string, string> = ${JSON.stringify(snackArt)};\nexport const PANTRY_ART: Record<string, string> = ${JSON.stringify(pantryArt)};`,
+    `${types}\nexport const SPRITES: Record<string, SpriteDef> = ${JSON.stringify(out)};\nexport const SHOP: ShopCatalog | null = ${JSON.stringify(shop)};\nexport const POSES: Record<string, PoseDef> = ${JSON.stringify(poses)};\nexport const BADGES: Record<string, string> = ${JSON.stringify(badges)};\nexport const CARD_ART: Record<string, string> = ${JSON.stringify(cardArt)};\n\nexport const SNACK_ART: Record<string, string> = ${JSON.stringify(snackArt)};\nexport const PANTRY_ART: Record<string, string> = ${JSON.stringify(pantryArt)};\nexport const REPLY_ART: Record<string, string> = ${JSON.stringify(replyArt)};`,
   );
 }
 writeMascotAssets();

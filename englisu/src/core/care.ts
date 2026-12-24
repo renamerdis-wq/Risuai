@@ -5,6 +5,7 @@
  * - 시각은 UTC 밀리초로 저장한다. 날짜·시간대가 바뀌어도 상태가 초기화되지 않는다.
  * - 추가 AI 요청·외부 요청·알림은 없다. 문구는 이 파일의 목록에서 고른다.
  */
+import { mergeGifts } from './gifts';
 import { CONFIG } from './config';
 import type { AppData } from './types';
 
@@ -29,6 +30,8 @@ export interface CareState {
   bond?: Bond;
   /** 작은 저장고: 간식 수량과 볼주머니(core/pantry.ts) */
   pantry?: import('./pantry').Pantry;
+  /** 선물과 추억(core/gifts.ts) */
+  gifts?: import('./gifts').Gifts;
 }
 
 /**
@@ -498,6 +501,7 @@ export function mergeCare(current: AppData, incoming: (Partial<CareState> & { as
     made.m = cleanMeters(incoming.m, now);
     if (incoming.bond && okNum(incoming.bond.pts)) made.bond = { pts: Math.max(0, incoming.bond.pts) };
     if (incoming.pantry) made.pantry = incoming.pantry;
+    if (incoming.gifts) made.gifts = incoming.gifts;
     current.care = made;
     return;
   }
@@ -514,6 +518,8 @@ export function mergeCare(current: AppData, incoming: (Partial<CareState> & { as
     if (incoming.pantry) c.pantry = incoming.pantry;
     c.changedAt = num(incoming.changedAt);
   }
+  // 추억은 어느 쪽이 늦게 바뀌었든 ID로 모은다(사라지지도, 두 번 생기지도 않는다).
+  if (incoming.gifts) c.gifts = mergeGifts(c.gifts, incoming.gifts);
   // 친밀도는 내려가지 않는다: 큰 쪽을 남긴다(더하지 않는다).
   if (incoming.bond && okNum(incoming.bond.pts) && incoming.bond.pts > (c.bond?.pts || 0)) c.bond = { ...(c.bond || {}), pts: incoming.bond.pts };
 }

@@ -181,6 +181,14 @@ input.blank{font-family:inherit;font-size:inherit;outline:none;border-top:0;bord
 .pouch-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);margin-top:10px;font-size:13.5px;font-weight:700}
 .pouch-row img{width:28px;height:28px;object-fit:contain}
 .pouch-row .grow{flex:1;min-width:120px}
+.letters .item.on{outline:2px solid var(--pri)}
+.mem-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.mem{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow)}
+.mem img{width:44px;height:44px;object-fit:contain;flex:none}
+.mem b{font-size:14px}
+.mem p{margin:2px 0 0;font-size:13.5px;line-height:1.5;overflow-wrap:anywhere}
+.gift-big{width:112px;height:112px;object-fit:contain;margin:8px auto;display:block}
+.reply-text{margin:8px 0 14px;padding:10px 12px;background:var(--card);border-radius:12px;font-size:14px;line-height:1.6;text-align:left}
 .vtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .vtile{background:var(--card);border-radius:14px;padding:12px 4px;box-shadow:var(--shadow);min-height:64px;border:2px solid transparent}
 .vtile b{display:block;font-size:22px;font-weight:900}

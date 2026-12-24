@@ -49,3 +49,5 @@ export const CARD_ART: Record<string, string> = {};
 export const SNACK_ART: Record<string, string> = {};
 /** 먹이·선물 아이콘. 빌드할 때 채운다 */
 export const PANTRY_ART: Record<string, string> = {};
+/** 선물 2단계 그림. 빌드할 때 채운다 */
+export const REPLY_ART: Record<string, string> = {};

@@ -1344,7 +1344,7 @@ async function chooseDevice(page) {
     const lay = await dev(p, () => ({ acts: [...document.querySelectorAll('.care-act')].map((b) => { const x = b.getBoundingClientRect(); return [b.id, b.innerText.trim(), !!b.querySelector('img'), x.width >= 44 && x.height >= 44]; }), cells: document.querySelectorAll('.care-row[data-meter="full"] .care-bar i').length, label: document.querySelector('.care-row[data-meter="full"]').getAttribute('aria-label'), over: document.querySelector('main').scrollWidth - document.querySelector('main').clientWidth }));
     expect(JSON.stringify(lay.acts) === JSON.stringify([['care-feed', '먹이 주기', true, true], ['care-bathe', '씻겨주기', true, true], ['care-play', '놀아주기', true, true], ['care-sleep', '재우기', true, true]]), '그림 버튼 네 개(44px 이상): ' + JSON.stringify(lay.acts));
     expect(lay.cells === 5 && lay.label === '포만감 배고파요, 38점' && lay.over <= 1, '다섯 칸 막대, 글자로 읽히는 상태, 가로로 넘치지 않음: ' + JSON.stringify([lay.cells, lay.label, lay.over]));
-    expect((await p.locator('#care-bond').innerText()).includes('Lv.1 첫 만남') && (await p.locator('text=선물하기').count()) === 0 && (await p.locator('text=우리의 추억').count()) === 0, '친밀도 표시, 아직 없는 선물·추억 버튼은 숨김');
+    expect((await p.locator('#care-bond').innerText()).includes('Lv.1 첫 만남') && (await p.locator('#gift-give').count()) === 1 && (await p.locator('#gift-memories').innerText()) === '우리의 추억' && (await p.locator('#gift-open').count()) === 0, '친밀도 표시, 선물 주기와 우리의 추억 버튼(받을 선물이 없으면 받기 버튼은 없음)');
     await shot(p, '96-care-room');
     const state = async () => ({ ...(await careView(p)), acorns: await dev(p, () => window.__dev.app.store.data.acorns.total) });
     // 잉수를 누르면 쓰다듬기: 더러우면 grin, 즐거움만 오른다
@@ -2801,6 +2801,65 @@ async function chooseDevice(page) {
     await p.waitForTimeout(1300);
     const w2 = await pan();
     expect(w2.full === 60 && w2.bond === w1.bond && (await p.locator('#walnut-help').count()) === 0 && (await dev(p, () => [...document.querySelectorAll('.study .mascot .snack i')].map((i) => i.dataset.sheet).includes('kernel'))), '도와주면 알맹이를 먹고, 더 반영되지 않음: ' + JSON.stringify(w2));
+    expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, '모델 요청·오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('선물과 추억: 손편지 한 통 → 다음 방문에 잉수가 내미는 첫 답례 → 고마워를 눌러야 추억에 남고, 한 번만 받으며, 그때의 호칭이 그대로 남는다', async () => {
+    const p = await careSetup('date=2026-06-10&chat=empty');
+    await dev(p, () => { const a = window.__dev.app; a.store.data.settings.nickname = '도토리'; return a.store.commit('settings'); });
+    await toRoom(p);
+    const mem = () => dev(p, () => ((window.__dev.app.store.data.care.gifts || {}).memories || []).map((m) => m.id + ':' + m.from).join());
+    // 추억이 비어 있으면 첫 편지 쓰기를 권한다
+    await p.locator('#gift-memories').click();
+    await p.waitForSelector('#memories');
+    await p.locator('#mem-write').click();
+    await p.waitForSelector('#give');
+    expect((await p.locator('.letters .item').count()) === 3, '준비된 문구 세 가지');
+    await p.locator('.letters .item[data-letter="1"]').click();
+    await p.locator('#give-send').click();
+    await p.waitForSelector('.study .mascot .snack i[data-sheet="writing"]');
+    expect((await mem()) === 'first-letter:me' && (await p.locator('#gift-open').count()) === 0, '편지 한 통 기록, 답례는 아직: ' + (await mem()));
+    await shot(p, '84-letter-writing');
+    // 한 통만: 다시 누르면 안내만
+    await p.waitForTimeout(2800);
+    await p.locator('#gift-give').click();
+    expect((await p.locator('#give-done').innerText()).includes('답장을 준비하고'), '편지는 한 통만');
+    await p.locator('.sheet').getByRole('button', { name: '닫기' }).click();
+    // 한 시간 뒤(다음 방문): 오늘 화면에 한 줄, 방에서는 잉수가 선물을 내민다
+    await toHome(p);
+    await careAt(p, 1.1);
+    expect((await p.locator('#gift-hint').innerText()).includes('잉수가 뭔가 준비했어요'), '오늘 화면에 한 줄');
+    await p.locator('#gift-hint').click();
+    await p.waitForSelector('#gift-open');
+    await p.waitForTimeout(3200);
+    expect((await dev(p, () => { const i = document.querySelector('.study .mascot .snack i'); return i.dataset.sheet + ':' + i.dataset.f; })) === 'surprise:8', '등 뒤에서 꺼내 내민 채 기다림');
+    await shot(p, '85-gift-offer');
+    // 열어만 보고 닫으면 선물은 그대로 기다린다
+    await p.locator('#gift-open').click();
+    await p.waitForSelector('#reply');
+    expect((await p.locator('.reply-text').innerText()).startsWith('도토리, 산책하다가'), '설정한 호칭으로 부름');
+    await p.locator('#reply-later').click();
+    expect((await mem()) === 'first-letter:me' && (await p.locator('#gift-open').count()) === 1, '나중에: 아직 받지 않음');
+    // 고마워: 한 번만 받는다
+    await p.locator('#gift-open').click();
+    await p.locator('#reply-thanks').click();
+    await p.waitForTimeout(300);
+    expect((await mem()) === 'first-letter:me,first-reply:ingsu' && (await p.locator('#gift-open').count()) === 0 && (await p.locator('.study .mascot .snack').count()) === 0, '추억에 남고 다시 내밀지 않음: ' + (await mem()));
+    // 호칭을 바꾸고 새로 열어도 추억의 문구는 그때 그대로
+    await dev(p, () => { const a = window.__dev.app; a.store.data.settings.nickname = '밤톨'; return a.store.commit('settings'); });
+    await p.reload();
+    await p.waitForSelector('nav.tabs');
+    expect((await p.locator('#gift-hint').count()) === 0, '받은 뒤에는 알리지 않음');
+    await toRoom(p);
+    await p.locator('#gift-memories').click();
+    await p.waitForSelector('#memories');
+    const rowsM = await dev(p, () => [...document.querySelectorAll('.mem')].map((m) => m.dataset.id + '|' + m.querySelector('.tiny').textContent + '|' + m.querySelector('p').textContent.slice(0, 12)));
+    expect(rowsM.length === 2 && rowsM[0].startsWith('first-reply|6월 10일 · 잉수가 나에게|도토리, 산책하다가') && rowsM[1].startsWith('first-letter|6월 10일 · 내가 잉수에게|잉수야, 네가'), '추억: 날짜 · 누가 누구에게 · 그때의 문구 ' + JSON.stringify(rowsM));
+    expect((await dev(p, () => [...document.querySelectorAll('.mem img')].every((i) => i.naturalWidth > 0))), '추억 그림이 뜸');
+    await shot(p, '86-memories');
+    await p.locator('#memories').locator('xpath=..').locator('[data-tab="got"]').click();
+    expect((await p.locator('.mem').count()) === 1, '받은 선물만');
     expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, '모델 요청·오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
