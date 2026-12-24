@@ -71,7 +71,7 @@ function animate(id,msg){
  timer=setInterval(()=>{
   if(nut&&!waiting){
    // Hold the split shell, then lift the kernel twice before swallowing.
-   const bites=[0,1,2,3,4,5,5,5,4,4,5,6,6,5,4,5,6,7,8,8]
+   const bites=[0,1,2,3,4,5,4,5,4,5,4,5,4,5,6,6,6,7,8,8]
    step++
    if(step<5){$('mascot').style.setProperty('--f',8);return}
    const bite=step-5
