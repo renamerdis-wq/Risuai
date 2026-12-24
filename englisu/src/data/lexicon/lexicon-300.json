@@ -3026,7 +3026,7 @@
   },
   {
     "id": "en.for_a_moment",
-    "revision": 2,
+    "revision": 3,
     "display": "for a moment",
     "senses": [
       {
@@ -3057,7 +3057,7 @@
   },
   {
     "id": "en.for_a_second",
-    "revision": 2,
+    "revision": 3,
     "display": "for a second",
     "senses": [
       {
@@ -3077,32 +3077,7 @@
           2
         ],
         "sense": "main",
-        "confirmIfNext": [
-          "season",
-          "time",
-          "chance",
-          "opinion",
-          "round",
-          "attempt",
-          "look",
-          "helping",
-          "year",
-          "day",
-          "week",
-          "month",
-          "term",
-          "night",
-          "try",
-          "cup",
-          "copy",
-          "visit",
-          "date",
-          "interview",
-          "meeting",
-          "turn",
-          "question",
-          "pair"
-        ]
+        "confirmIfContinued": true
       }
     ],
     "tags": [
@@ -5409,7 +5384,7 @@
   },
   {
     "id": "en.point_at",
-    "revision": 1,
+    "revision": 2,
     "display": "point at",
     "senses": [
       {
@@ -5423,12 +5398,27 @@
         "t": [
           {
             "oneOf": [
-              "point",
               "points",
               "pointed",
               "pointing"
             ]
           },
+          "at"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "confirmIfEnd": true,
+        "confirmIfNext": [
+          "stake",
+          "issue",
+          "which"
+        ]
+      },
+      {
+        "t": [
+          "point",
           "at"
         ],
         "mask": [
@@ -10408,7 +10398,7 @@
   },
   {
     "id": "en.across_from",
-    "revision": 1,
+    "revision": 2,
     "display": "across from",
     "senses": [
       {
@@ -10427,7 +10417,7 @@
           0
         ],
         "sense": "main",
-        "auto": false
+        "confirmIfEnd": true
       }
     ],
     "tags": [
@@ -10499,7 +10489,7 @@
   },
   {
     "id": "en.in_the_middle_of",
-    "revision": 1,
+    "revision": 2,
     "display": "in the middle of",
     "senses": [
       {
@@ -10520,7 +10510,7 @@
           2
         ],
         "sense": "main",
-        "auto": false
+        "confirmIfEnd": true
       }
     ],
     "tags": [

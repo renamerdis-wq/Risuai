@@ -54,3 +54,35 @@ it.each(cases)('L4 문맥 %s', (en, id, auto, senseId = 'main') => {
   expect(matches[0]).toMatchObject({ auto, senseId });
   expect(validMatch(en, matches[0])).toBe(true);
 });
+
+const round2: [string, string, string, boolean][] = [
+  ['He went back for a second slice of cake.', 'for_a_second', 'second', false],
+  ['We asked for a second rehearsal.', 'for_a_second', 'second', false],
+  ['For a second I forgot.', 'for_a_second', 'second', false],
+  ['Wait for a second, please.', 'for_a_second', 'second', true],
+  ['She had not, for a moment, looked away from the door.', 'for_a_moment', 'moment', false],
+  ["I don't think anyone in that room believed it for a moment.", 'for_a_moment', 'moment', false],
+  ['I didn’t think anyone in that room believed it for a moment.', 'for_a_moment', 'moment', false],
+  ['She never left. He waited for a moment.', 'for_a_moment', 'moment', true],
+  ['He did not speak for a moment.', 'for_a_moment', 'moment', false],
+  ['She stood in the middle of the bridge.', 'in_the_middle_of', 'middle', true],
+  ['In the middle of…', 'in_the_middle_of', 'middle', false],
+  ['He sat across from me.', 'across_from', 'across', true],
+  ['Across from?', 'across_from', 'Across', false],
+  ['He pointed at the red gate.', 'point_at', 'pointed', true],
+  ['She points at a train.', 'point_at', 'points', true],
+  ['The point at which we stopped.', 'point_at', 'point', false],
+  ['There are two points at stake.', 'point_at', 'points', false],
+  ['It costs next to nothing.', 'next_to', 'next', false],
+  ['They set down the rules.', 'set_down', 'down', false],
+  ['Can we turn around the business?', 'turn_around', 'turn', false],
+  ['A change of course was needed.', 'of_course', 'course', false],
+  ['Reach for the stars.', 'reach_for', 'Reach', false],
+];
+
+it.each(round2)('RP300 2차 %s', (en, id, answer, auto) => {
+  const matches = matchSentence(en, index).filter((m) => m.exprId === 'en.' + id);
+  expect(matches).toHaveLength(1);
+  expect(matches[0]).toMatchObject({ answer, auto });
+  expect(validMatch(en, matches[0])).toBe(true);
+});
