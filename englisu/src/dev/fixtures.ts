@@ -46,6 +46,20 @@ export const FIXTURES: Record<string, ChatSnapshot> = {
     streaming: false,
     messages: [u('창밖을 본다.'), c(EN_3, 'm1'), u('지도를 건넨다.'), c(EN_2, 'm2'), u(`이건 비밀이야: ${SECRET}`), c(EN_4, 'm3'), u('커피를 찾는다.'), c(EN_1, 'm4')],
   },
+  /** 내장 사전의 표현이 든 영문 답변(가상). 자동 후보 · 뜻 확인 후보 · 아무것도 없는 문장이 섞여 있다 */
+  lex: {
+    key: 'lex',
+    title: '가상 채팅 · 사전 표현',
+    streaming: false,
+    messages: [
+      u('문을 연다.'),
+      c('Mara shook her head and set the lantern on the step. The harbor was quiet tonight. "You came back," she said.', 'x1'),
+      u('고개를 끄덕인다.'),
+      c('For a moment nobody spoke. Then Tom cleared his throat and looked away. He picked up the map from the table.', 'x2'),
+      u('지도를 본다.'),
+      c('She folded her arms and waited by the door. Rain tapped on the glass. "We ran out of time," she said at last.', 'x3'),
+    ],
+  },
   /** 한글 본문 + <GigaTrans> 안의 영어 */
   gigatrans: {
     key: 'gigatrans',

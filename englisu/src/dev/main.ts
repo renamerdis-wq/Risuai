@@ -118,6 +118,8 @@ if (params.get('crown')) CONFIG.shopFlags['effect.crown'] = true;
 (dev as any).sprites = spriteDebug;
 // ?season=off : 계절 무료 기간과 기념장을 끈다(계절과 무관한 시험용)
 if (params.get('season') === 'off') setSeasonCalendar([]);
+// lex=off: 기기 사전 찾기를 끄고 예전 후보 목록부터 보는 시험용
+if (params.get('lex') === 'off') (CONFIG.features as { localLexicon: boolean }).localLexicon = false;
 const app = createApp(host, { clock, rng: seededRng(Number(params.get('seed') || 7)) });
 dev.app = app;
 if (floatMode) {

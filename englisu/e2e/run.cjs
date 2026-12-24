@@ -21,7 +21,9 @@ async function open(query, storage, contextOptions) {
   if (storage) await page.addInitScript((items) => { for (const [k, v] of Object.entries(items)) localStorage.setItem(k, v); }, storage);
   page.errors = [];
   page.on('pageerror', (e) => page.errors.push(e.message));
-  await page.goto(`${PAGE}?${/season=/.test(query) ? query : query + '&season=off'}`);
+  // 기존 시험은 예전 후보 목록(직접 담기·AI)부터 보므로 기기 사전을 끈다. 사전 시험은 chat=lex 나 lex=on 으로 켠다.
+  const q1 = /season=/.test(query) ? query : query + '&season=off';
+  await page.goto(`${PAGE}?${/lex=|chat=lex/.test(q1) ? q1 : q1 + '&lex=off'}`);
   await page.waitForSelector('#app main');
   return page;
 }
@@ -923,6 +925,84 @@ async function chooseDevice(page) {
     }
   });
 
+
+  /* ===================== 1.5.0 기기에서 표현 찾기 (1단계) ===================== */
+
+  await test('기기 사전: 모델 없이 찾기 → 바로 풀기 → 정답 → 재실행 뒤에도 카드가 남는다 (AI 요청 0회)', async () => {
+    const p = await open('date=2026-06-10&chat=lex');
+    await skipOnboarding(p);
+    await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); app.store.data.settings.savedNoticeShown = true; await app.store.commit('core', 'settings'); return app.render(); });
+    expect((await dev(p, () => window.__dev.app.store.data.settings.provider)) === 'off', '분석 방식은 꺼진 채(모델 없이)');
+    await p.locator('.actionbar .btn.pri').click();
+    await p.waitForSelector('#lex-head');
+    const counts = await p.locator('#lex-counts').innerText();
+    expect(/^\d+문장 탐색 · 후보 \d+문장 · 추천 3장 · AI 요청 0회$/.test(counts), '실제 수를 구분해 표시: ' + counts);
+    const rows = await dev(p, () => [...document.querySelectorAll('.lexpick')].map((r) => ({ mark: r.querySelector('mark').textContent, text: r.innerText.replace(/\s+/g, ' ') })));
+    expect(rows.length === 3 && new Set(rows.map((r) => r.mark)).size === 3, '서로 다른 표현 세 장: ' + JSON.stringify(rows.map((r) => r.mark)));
+    expect(rows.every((r) => r.text.includes('내장 사전') && /단어 입력/.test(r.text)), '뜻의 출처와 입력할 낱말 수(정답은 미리 보여 주지 않음)');
+    const spoil = await dev(p, () => [...document.querySelectorAll('.lexpick .chip')].map((c) => c.textContent).join('|'));
+    expect(!/folded|away|shook|cleared|moment/.test(spoil), '칩에 정답이 드러나지 않음: ' + spoil);
+    expect((await p.locator('#lex-confirm').innerText()).includes('뜻을 확인하면'), '뜻 확인 후보는 따로 알림(자동 추천에 섞지 않음)');
+    expect((await dev(p, () => window.__dev.app.store.data.sentences.length)) === 0, '찾았다는 이유로 저장하지 않음');
+    await shot(p, 'a0-lex-found');
+    // 하나를 빼면 두 장만 푼다
+    await p.locator('.lexpick').nth(2).click();
+    expect((await p.locator('.actionbar .btn.pri').innerText()).includes('2장'), '뺀 만큼 줄어듦');
+    await p.locator('.lexpick').nth(2).click();
+    await p.locator('.actionbar .btn.pri').click();
+    await p.waitForSelector('input.blank');
+    const made = await dev(p, () => { const d = window.__dev.app.store.data; return { s: d.sentences.length, cards: d.cards.map((c) => ({ src: c.source, expr: c.exprId, sense: c.senseId, rev: c.dictRev, ans: c.answer, short: c.short ? d.sentences.find((x) => x.id === c.sentenceId).en.slice(c.short.start, c.short.end) : null, ok: d.sentences.find((x) => x.id === c.sentenceId).en.slice(c.start, c.end) === c.answer, chat: d.sentences.find((x) => x.id === c.sentenceId).src })) }; });
+    expect(made.s === 3 && made.cards.length === 3 && made.cards.every((c) => c.src === 'dict' && c.expr && c.sense && c.rev >= 1 && c.ok && c.chat === 'chat'), '고른 문장과 표현만 저장, 원문 위치 일치: ' + JSON.stringify(made));
+    // 첫 문제: 표현 전체가 강조되고 첫 빈칸은 사전이 정한 낱말
+    const q = await dev(p, () => ({ expr: [...document.querySelectorAll('.expr')].map((e) => e.textContent).join(''), need: document.querySelector('input.blank').getAttribute('aria-label') || '' }));
+    const first = await dev(p, () => { const d = window.__dev.app.store.data; const c = d.cards.find((x) => x.id === d.session.queue[d.session.pos] || true); const id = d.session.queue ? d.session.queue[d.session.pos || 0] : null; const card = d.cards.find((x) => x.id === id) || d.cards[0]; const s = d.sentences.find((x) => x.id === card.sentenceId); return { short: card.short ? s.en.slice(card.short.start, card.short.end) : card.answer, answer: card.answer }; });
+    await p.locator('input.blank').fill(first.short);
+    await p.keyboard.press('Enter');
+    await p.waitForSelector('#q-explain, .actionbar .btn.pri');
+    expect((await p.locator('main').innerText()).includes(first.answer.split(' ')[0]) , '정답 화면에 표현이 보임');
+    await p.locator('.actionbar .btn.pri').click(); // 다음 문제로(이때 복습 기록이 저장된다)
+    await p.waitForTimeout(300);
+    expect((await dev(p, () => window.__dev.requests.length)) === 0, 'AI 요청 0회');
+    // 재실행: 카드와 표현 ID가 남고, 같은 장면을 다시 찾으면 이미 담은 문장은 추천하지 않는다
+    await p.reload();
+    await p.waitForSelector('#app main');
+    const after = await dev(p, () => { const d = window.__dev.app.store.data; return { cards: d.cards.filter((c) => c.source === 'dict' && c.exprId).length, reviews: d.reviews.length }; });
+    expect(after.cards === 3 && after.reviews >= 1, '재실행 뒤에도 카드와 복습 기록 유지: ' + JSON.stringify(after));
+    await dev(p, () => { const a = window.__dev.app; delete a.scratch.find; delete a.store.data.session; a.stack = [{ name: 'today' }]; return a.go('find'); });
+    await p.waitForSelector('main');
+    await p.waitForTimeout(300);
+    const again = await dev(p, () => { const d = window.__dev.app.store.data; const have = new Set(d.cards.map((c) => c.exprId)); const saved = new Set(d.sentences.map((x) => x.en)); const sc = window.__dev.app.scratch.find.scan; return { dupExpr: sc.picks.filter((x) => have.has(x.match.exprId)).length, dupSentence: sc.picks.filter((x) => saved.has(x.en)).length, picks: sc.picks.length }; });
+    expect(again.dupExpr === 0 && again.dupSentence === 0 && again.picks <= 2, '이미 담은 문장·표현은 다시 추천하지 않음(남은 새 표현만): ' + JSON.stringify(again));
+    expect((await dev(p, () => window.__dev.requests.length)) === 0, '재실행 뒤에도 AI 요청 0회');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('기기 사전: 추천을 건너뛰면 기존 후보 목록(직접 담기·AI)이 그대로 있고, 못 찾은 장면은 억지로 채우지 않는다', async () => {
+    const p = await open('date=2026-06-10&chat=lex');
+    await skipOnboarding(p);
+    await p.locator('.actionbar .btn.pri').click();
+    await p.waitForSelector('#lex-head');
+    await tap(p, '다른 방법으로 찾기');
+    await p.waitForSelector('#lex-back');
+    expect((await text(p, '서재에만 담기').isVisible()) && (await text(p, 'AI로 고르기').isVisible()), '기존 동선 유지');
+    await p.locator('#lex-back .btn').click();
+    await p.waitForSelector('#lex-head');
+    // 방이 바뀌면 미저장 후보를 버린다
+    await dev(p, () => { window.__dev.chat = 'ko'; });
+    await p.locator('.actionbar .btn.pri').click();
+    await p.waitForTimeout(500);
+    expect((await dev(p, () => window.__dev.app.store.data.cards.length)) === 0 && (await p.locator('input.blank').count()) === 0, '방이 바뀌면 카드를 만들지 않음');
+    await p.context().close();
+    // 한국어만 있는 방: 영어를 지어내지 않는다
+    const q = await open('date=2026-06-10&chat=ko');
+    await skipOnboarding(q);
+    await q.locator('.actionbar .btn.pri').click();
+    await q.waitForTimeout(500);
+    expect((await q.locator('.lexpick').count()) === 0 && (await q.locator('main').innerText()).includes('한국어만'), '영어가 없으면 추천 없음');
+    expect((await dev(q, () => window.__dev.requests.length)) === 0, 'AI 요청 없음');
+    await q.context().close();
+  });
 
   /* ===================== 1.3.0 돌봄(v0.6.1): 정지 포즈 · 찌삐삐의 도토리 ===================== */
 
