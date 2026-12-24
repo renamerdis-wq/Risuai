@@ -5384,12 +5384,17 @@
   },
   {
     "id": "en.point_at",
-    "revision": 2,
+    "revision": 3,
     "display": "point at",
     "senses": [
       {
         "id": "main",
         "ko": "~을 가리키다",
+        "levelHint": "B1"
+      },
+      {
+        "id": "direction",
+        "ko": "~을 가리켰다 / ~을 향해 있었다",
         "levelHint": "B1"
       }
     ],
@@ -5399,7 +5404,6 @@
           {
             "oneOf": [
               "points",
-              "pointed",
               "pointing"
             ]
           },
@@ -5425,6 +5429,17 @@
           0
         ],
         "sense": "main",
+        "auto": false
+      },
+      {
+        "t": [
+          "pointed",
+          "at"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "direction",
         "auto": false
       }
     ],
@@ -6561,12 +6576,12 @@
   },
   {
     "id": "en.fall_silent",
-    "revision": 1,
+    "revision": 2,
     "display": "fall silent",
     "senses": [
       {
         "id": "main",
-        "ko": "말을 멈추고 조용해지다",
+        "ko": "조용해지다 / 말을 멈추다",
         "levelHint": "B1"
       }
     ],
@@ -11345,7 +11360,7 @@
   },
   {
     "id": "en.with_a_sigh",
-    "revision": 1,
+    "revision": 2,
     "display": "with a sigh",
     "senses": [
       {
@@ -11364,7 +11379,10 @@
         "mask": [
           2
         ],
-        "sense": "main"
+        "sense": "main",
+        "confirmIfNext": [
+          "of"
+        ]
       }
     ],
     "tags": [

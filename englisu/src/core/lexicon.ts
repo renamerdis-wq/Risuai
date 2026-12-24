@@ -538,7 +538,9 @@ export interface WordMatch {
   ko: string;
   level: Cefr;
   auto: boolean;
-  why?: 'entry' | 'tie' | 'senses';
+  why?: 'entry' | 'tie' | 'senses' | 'particle';
+  /** 뒤에 이어진 부사·전치사. 뜻 확인 화면의 안내용이며 정답 범위에는 포함하지 않는다. */
+  particle?: string;
   start: number;
   end: number;
   answer: string;
@@ -565,12 +567,20 @@ export function matchWords(en: string, index: WordIndex, taken: { start: number;
     const list = index.byForm.get(t.text.toLowerCase());
     if (!list) continue;
     // 문장 부호, 줄바꿈, 다른 낱말의 일부(outside 등)는 경계로 구분한다.
-    if (list.every((entry) => entry.skipBeforeParticle) &&
-        /^[ \t\u00a0]+(?:out|up|off|away|down|back|over|around)(?![a-z0-9_'’‐‑-])/i.test(en.slice(t.end))) continue;
     const e = list[0];
+    const particle = e.pos === 'verb'
+      ? /^[ \t\u00a0]+(out|up|off|away|down|back|over|around)(?![a-z0-9_'’‐‑-])/i.exec(en.slice(t.end))?.[1].toLowerCase()
+      : undefined;
+    // Words300의 이전 평가를 재현할 때만 제외 규칙을 쓴다.
+    if (particle && list.every((entry) => entry.skipBeforeParticle)) continue;
     const tie = list.length > 1;
     const many = e.senses.length > 1;
-    out.push({ exprId: e.id, senseId: e.senses[0].id, dictRev: e.revision, lemma: e.lemma, ko: e.senses[0].ko, level: e.level, auto: e.auto !== false && !tie && !many, why: tie ? 'tie' : many ? 'senses' : e.auto === false ? 'entry' : undefined, start: t.start, end: t.end, answer: en.slice(t.start, t.end) });
+    out.push({
+      exprId: e.id, senseId: e.senses[0].id, dictRev: e.revision, lemma: e.lemma, ko: e.senses[0].ko, level: e.level, particle,
+      auto: e.auto !== false && !tie && !many && !particle,
+      why: tie ? 'tie' : many ? 'senses' : particle ? 'particle' : e.auto === false ? 'entry' : undefined,
+      start: t.start, end: t.end, answer: en.slice(t.start, t.end),
+    });
   }
   return out;
 }

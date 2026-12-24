@@ -69,7 +69,7 @@ const round2: [string, string, string, boolean][] = [
   ['In the middle of…', 'in_the_middle_of', 'middle', false],
   ['He sat across from me.', 'across_from', 'across', true],
   ['Across from?', 'across_from', 'Across', false],
-  ['He pointed at the red gate.', 'point_at', 'pointed', true],
+  ['He pointed at the red gate.', 'point_at', 'pointed', false],
   ['She points at a train.', 'point_at', 'points', true],
   ['The point at which we stopped.', 'point_at', 'point', false],
   ['There are two points at stake.', 'point_at', 'points', false],
@@ -85,4 +85,17 @@ it.each(round2)('RP300 2차 %s', (en, id, answer, auto) => {
   expect(matches).toHaveLength(1);
   expect(matches[0]).toMatchObject({ answer, auto });
   expect(validMatch(en, matches[0])).toBe(true);
+});
+
+it.each([
+  ['The torch pointed at the floor.', 'point_at', false, '향해'],
+  ['Mina is pointing at the door.', 'point_at', true, '가리키다'],
+  ['One clock had fallen silent.', 'fall_silent', true, '조용해지다'],
+  ['The children fell silent.', 'fall_silent', true, '말을 멈추다'],
+  ['It shut with a sigh of magnets.', 'with_a_sigh', false, '한숨'],
+  ['With a sigh, he stood up.', 'with_a_sigh', true, '한숨'],
+] as const)('5차 문맥 %s', (en, id, auto, meaning) => {
+  const m = matchSentence(en, index).find((x) => x.exprId === 'en.' + id);
+  expect(m?.auto).toBe(auto);
+  expect(m?.ko).toContain(meaning);
 });

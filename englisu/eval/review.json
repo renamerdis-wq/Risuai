@@ -4085,5 +4085,59 @@
   "kind": "confirm",
   "note": "범위·뜻·정답 모두 적합(자동으로 올라간 표현은 자동 기준으로 봄)",
   "set": "독립 자료 5차"
+ },
+ "j20|en.fall_silent#main|77|Tonight there was a gap in it, a small r@r2": {
+  "ok": true,
+  "kind": "auto",
+  "note": "찌삐삐 재검토. 조용해지다는 시계 소리가 멎는 문맥에도 맞는다.",
+  "set": "독립 자료 5차"
+ },
+ "b13|en.point_at#direction|64|Theo Marsh walked the length of the east@r3": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "찌삐삐 재검토. 손전등이 향한 방향에 맞는 뜻을 포함한다.",
+  "set": "개발용 50묶음"
+ },
+ "b14|en.point_at#direction|25|Hana sat up straight and pointed at the @r3": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "찌삐삐 재검토. 사람이 가리킨 대상에 맞는 뜻을 포함한다.",
+  "set": "개발용 50묶음"
+ },
+ "n22|en.point_at#direction|12|So when she pointed at the bench beside @r3": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "찌삐삐 재검토. 사람이 가리킨 대상에 맞는 뜻을 포함한다.",
+  "set": "회귀 2차"
+ },
+ "n26|en.point_at#direction|65|Sunmi actually smiled, which was rare en@r3": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "찌삐삐 재검토. 사람이 가리킨 대상에 맞는 뜻을 포함한다.",
+  "set": "회귀 2차"
+ },
+ "m14|en.point_at#direction|43|Desmond, mid-sentence about road closure@r3": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "찌삐삐 재검토. 사람이 가리킨 대상에 맞는 뜻을 포함한다.",
+  "set": "회귀 3차"
+ },
+ "k17|en.point_at#direction|106|Priya watched him wheel his bicycle away@r3": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "찌삐삐 재검토. 손전등이 향한 방향에 맞는 뜻을 포함한다.",
+  "set": "회귀 4차"
+ },
+ "j20|en.point_at#direction|87|That was why, at ten past one, he stoppe@r3": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "찌삐삐 재검토. 손전등이 향한 방향에 맞는 뜻을 포함한다.",
+  "set": "독립 자료 5차"
+ },
+ "j23|en.point_at#direction|4|She pointed at the gap in the icing.@r3": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "찌삐삐 재검토. 사람이 가리킨 대상에 맞는 뜻을 포함한다.",
+  "set": "독립 자료 5차"
  }
 }
