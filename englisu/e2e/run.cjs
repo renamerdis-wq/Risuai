@@ -2209,6 +2209,34 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
+  await test('모습 미리 보기: 설정에서 고르면 홈에서 그 모습으로 보이고, 돌봄 기록은 바뀌지 않는다', async () => {
+    const p = await open('date=2026-06-10');
+    await skipOnboarding(p);
+    const before = await dev(p, () => JSON.stringify(window.__dev.app.store.data.care));
+    const see = async (label) => {
+      await dev(p, () => window.__dev.app.tab('settings'));
+      await p.waitForSelector('#care-preview-btns');
+      await p.locator('#care-preview-btns').getByText(label, { exact: true }).click();
+      await p.waitForSelector('#care-preview');
+      await p.waitForTimeout(300);
+      return dev(p, () => ({ banner: document.querySelector('#care-preview').innerText, mood: (document.querySelector('.study .mascot .sprite') || { dataset: {} }).dataset.mood }));
+    };
+    const a = await see('많이 꼬질 (48시간)');
+    expect(a.banner.includes('많이 꼬질') && a.mood === 'grin', '꼬질한 모습: ' + JSON.stringify(a));
+    await p.screenshot({ path: SHOTS + '/preview-dirty.png' });
+    const b = await see('꼬질하고 배고픔');
+    expect(b.mood === 'dirty', '꼬질하고 배고픈 모습: ' + JSON.stringify(b));
+    const c = await see('지침 (48시간)');
+    expect(c.mood === 'tired', '지친 모습: ' + JSON.stringify(c));
+    expect((await dev(p, () => JSON.stringify(window.__dev.app.store.data.care))) === before, '돌봄 기록은 그대로');
+    await tap(p, '끝내기');
+    await p.waitForTimeout(200);
+    const d = await dev(p, () => ({ banner: !!document.querySelector('#care-preview'), mood: (document.querySelector('.study .mascot .sprite') || { dataset: {} }).dataset.mood }));
+    expect(!d.banner && d.mood !== 'tired', '끝내면 원래 모습: ' + JSON.stringify(d));
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
   await test('플로팅 잉수 진단: 설정에서 채팅 화면의 마지막 상태를 알려 주고, 접힘·오늘 그만 보기를 한 번에 되돌린다', async () => {
     const p = await floatSetup('date=2026-06-10&chat=en&float=grant&auto=60000');
     await turnOn(p);
@@ -2267,6 +2295,7 @@ async function chooseDevice(page) {
     expect(f.menu && f.bubble === null, '길게 누르면 메뉴(탭 대사는 안 나옴)');
     await shot(p, '83-float-menu');
     const item = (i) => dev(p, (n) => { const r = document.querySelectorAll('.englisu-mi')[n].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.height]; }, i);
+    const home = await fl(p);
     let m = await item(0);
     expect(m[2] >= 44, '메뉴 조작 영역 44px 이상');
     await tapAt(p, m[0], m[1]);
@@ -2274,9 +2303,14 @@ async function chooseDevice(page) {
     expect(f.tab && !f.sprite && !f.menu, '접으면 작은 탭만');
     const tabBox = await dev(p, () => { const r = document.querySelector('.englisu-tab').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.height]; });
     expect(tabBox[2] >= 44, '탭 조작 영역 44px');
+    // 접으면 그 자리가 아니라 화면 오른쪽 끝에 붙는 반투명 동그라미가 된다. 펴면 원래 자리로 돌아온다.
+    const dock = await dev(p, () => { const t = document.querySelector('.englisu-tab'); const r = t.getBoundingClientRect(); const cs = getComputedStyle(t); return { gap: Math.round(document.documentElement.clientWidth - r.right), round: cs.borderRadius, alpha: cs.backgroundColor, w: Math.round(r.width) }; });
+    expect(dock.gap >= 0 && dock.gap <= 8 && dock.round === '50%' && /rgba\(.*0\.\d+\)/.test(dock.alpha) && dock.w === 44, '오른쪽 끝의 반투명 동그라미: ' + JSON.stringify(dock));
+    await p.screenshot({ path: SHOTS + '/float-collapsed.png' });
     await tapAt(p, tabBox[0], tabBox[1]);
     f = await fl(p);
     expect(f.sprite && !f.tab, '탭을 누르면 다시 펴짐');
+    expect(Math.abs(f.y - home.y) <= 1 && Math.abs(f.x - home.x) <= 1, '펴면 원래 자리로: ' + JSON.stringify({ home: { x: home.x, y: home.y }, after: { x: f.x, y: f.y } }));
     // 오늘 그만 보기 → 자정까지
     await longPress();
     m = await item(1);

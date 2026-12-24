@@ -8,7 +8,7 @@ import { DOMAIN_LABEL } from '../../core/types';
 import type { App } from '../app';
 import { btn, chip, h } from '../dom';
 import { hasStamp, stampGoalDay } from '../../core/acorns';
-import { act, ensureCare, GIFT_FRIEND, GIFT_LINE, giftEligible, greetOnce, lineOf, needsOf, nextChangeIn, poseOf, statusOf, wantsOf, type CareAction } from '../../core/care';
+import { act, ensureCare, GIFT_FRIEND, GIFT_LINE, giftEligible, greetOnce, lineOf, needsOf, nextChangeIn, poseOf, statusOf, wantsOf, type CareAction, type CareStatus } from '../../core/care';
 import { evaluate, migrateBook, notePoke, noteShopVisit, spotlight, syncBook } from '../../core/book';
 import { dailyGoalGift, winterVisit, snowProgress } from '../../core/rewards';
 import { showUnlocks } from './book';
@@ -72,12 +72,17 @@ export function today(app: App): HTMLElement {
   const hadCare = !!data.care;
   const care = ensureCare(data, nowMs());
   if (!hadCare) void app.save('core'); // 첫 활성화: 세 시각을 지금으로
-  const cs = statusOf(care, nowMs());
+  // 설정의 "모습 미리 보기": 저장된 돌봄 시각은 그대로 두고 이 화면에서만 잠깐 다른 상태로 그린다. 돌봄을 하거나 시간이 지나면 끝난다.
+  const pv = app.scratch.carePreview as { status: CareStatus; label: string; until: number; timer?: unknown } | undefined;
+  const previewing = !!pv && pv.until > Date.now();
+  if (pv && !previewing) delete app.scratch.carePreview;
+  const cs = previewing ? pv!.status : statusOf(care, nowMs());
   const pose = poseOf(cs);
   const cst: { open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; offerAt?: number; bath?: { n: number }; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; greeted?: boolean; wakeAt?: number; poseMood?: Mood; poseAt?: number; offerUntil?: number; rollUntil?: number; giftShown?: boolean } = (app.scratch.care ??= {});
   const rerender = () => void app.render();
   const onHome = () => app.stack[app.stack.length - 1]?.name === 'today';
   const later = (ms: number) => setTimeout(() => onHome() && rerender(), ms);
+  if (previewing && !pv!.timer) (pv as any).timer = later(pv!.until - Date.now() + 50);
   const say = (text: string, ms = 4200) => {
     if (!text) return;
     cst.say = { text, until: Date.now() + ms };
@@ -176,6 +181,7 @@ export function today(app: App): HTMLElement {
   const doCare = async (action: CareAction, anim?: Mood, line?: string, animMs = 1700) => {
     if (cst.busy) return; // 연속 탭은 무시한다
     cst.busy = true;
+    delete app.scratch.carePreview; // 미리 보기 중에 돌보면 동작만 보여 주고 미리 보기는 끝낸다
     const before = JSON.stringify(data.care);
     act(data, action, nowMs());
     const ok = await app.save('core');
@@ -242,7 +248,7 @@ export function today(app: App): HTMLElement {
           h(
             'div.care-grid',
             btn('먹이 주기', feed, cs.hunger ? 'pri' : '', { id: 'care-feed' }),
-            btn('씻겨주기', () => ((cst.bath = { n: 0 }), delete cst.say, rerender()), cs.dirt ? 'pri' : '', { id: 'care-bathe' }),
+            btn('씻겨주기', () => ((cst.bath = { n: 0 }), delete cst.say, delete app.scratch.carePreview, rerender()), cs.dirt ? 'pri' : '', { id: 'care-bathe' }),
             btn('쓰다듬기', pat, cs.tired && !cs.asleep ? 'pri' : '', { id: 'care-pat' }),
             cs.asleep ? btn('깨우기', wake, '', { id: 'care-wake' }) : btn('재우기', tuck, '', { id: 'care-sleep' }),
           ),
@@ -406,6 +412,7 @@ export function today(app: App): HTMLElement {
       'main.fade',
       app.store.unsaved ? h('div.banner.bad', '아직 저장되지 않았어요. 선택은 그대로 두었어요. 설정에서 백업하고 정리해 주세요.') : null,
       app.store.choice === 'temp' && data.sentences.some((s) => !s.sample) ? h('div.banner.warn', '지금은 임시 보관 중이에요. 화면을 새로 열면 사라져요. 설정 → 저장 위치에서 정해 주세요.') : null,
+      previewing ? h('div.banner', { id: 'care-preview' }, h('div.row', h('span.grow', `모습 미리 보기: ${pv!.label}. 실제 돌봄 기록은 그대로예요.`), btn('끝내기', () => (delete app.scratch.carePreview, rerender()), 'sm'))) : null,
       pokeable(studyBanner(mood, data.shop.equipped, { label: `잉수의 서재 · ${saidFull || said}`, glow: data.shop.glow, decorOff: data.shop.decorOff, dirt: cs.dirt, bath: cst.bath?.n, say: cst.bath ? undefined : cst.say?.text,
         sayFrom: cst.say?.text === GIFT_LINE ? 'friend' : undefined,
         // 찌삐삐의 도토리: 고슴도치가 장착돼 있을 때만 그림을 보여준다(친구를 빼면 그림만 숨기고 선물은 남는다).

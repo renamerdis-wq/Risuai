@@ -83,6 +83,8 @@ export const SEL = {
   hostMenu: 'div.right-2.bottom-16.bg-darkbg',
 };
 const MARK = 'x-englisu-float';
+/** 접었을 때 남는 동그라미의 크기(누르는 자리) */
+const TAB = 44;
 
 export type FloatCode = 'OK' | 'APP_OPEN' | 'HIDDEN_TODAY' | 'NO_INPUT' | 'TYPING' | 'GENERATING' | 'MODAL' | 'NO_ROOM' | 'CHECK_FAILED' | 'STOPPED';
 
@@ -253,7 +255,8 @@ export class Floating {
     const { prefs } = this.d;
     const maxX = this.area.w - SIZE - MARGIN;
     const maxY = this.area.h - SIZE;
-    const x = Math.round(MARGIN + clamp(prefs.rx) * Math.max(0, maxX - MARGIN));
+    // 접었을 때는 화면 오른쪽 끝에 붙인다(높이는 그대로). 펴면 원래 자리로 돌아온다.
+    const x = prefs.collapsed ? Math.max(0, this.area.w - SIZE) : Math.round(MARGIN + clamp(prefs.rx) * Math.max(0, maxX - MARGIN));
     const y = Math.round(MARGIN + clamp(prefs.ry) * Math.max(0, maxY - MARGIN));
     if (x === this.pos.x && y === this.pos.y && this.visible) return;
     this.pos = { x, y };
@@ -336,7 +339,7 @@ export class Floating {
     const { x, y } = this.pos;
     return {
       sprite: { x, y, w: SIZE, h: SIZE },
-      tab: { x: x + SIZE - 28, y: y + 10, w: 28, h: 44 },
+      tab: { x: x + SIZE - TAB - 4, y: y + 10, w: TAB, h: TAB },
       bubble: this.popup(BUBBLE.w, BUBBLE.h),
       menu: this.popup(MENU.w, MENU.h),
     };
@@ -360,6 +363,7 @@ export class Floating {
         prefs.collapsed = false;
         this.d.savePrefs(prefs);
         await this.dress();
+        await this.place();
       }
       return;
     }
@@ -377,6 +381,7 @@ export class Floating {
         this.d.savePrefs(prefs);
         await this.setBubble(false);
         await this.dress();
+        await this.place();
       } else if (i === 1) {
         prefs.hideDay = this.d.today(); // 현지 자정까지
         this.d.savePrefs(prefs);
@@ -475,7 +480,9 @@ const CSS = `
 .englisu-menu{width:${MENU.w}px;overflow:hidden}
 .englisu-mi{height:44px;line-height:44px;padding:0 14px;cursor:pointer}
 .englisu-mi+.englisu-mi{border-top:1px solid #eee6ef}
-.englisu-tab{display:none;position:absolute;right:0;top:10px;width:28px;height:44px;line-height:44px;text-align:center;background:#fffaf3;border-radius:12px 0 0 12px;box-shadow:0 2px 8px rgba(0,0,0,.2);font-size:15px;cursor:pointer}
+.englisu-tab{display:none;position:absolute;right:4px;top:10px;width:44px;height:44px;line-height:44px;text-align:center;background:rgba(255,250,243,.55);border-radius:50%;box-shadow:0 1px 5px rgba(0,0,0,.16);font-size:17px;cursor:pointer;opacity:.75;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.is-collapsed{pointer-events:none}
+.is-collapsed .englisu-tab{pointer-events:auto}
 .is-collapsed .englisu-sp,.is-collapsed .englisu-bubble,.is-collapsed .englisu-menu{display:none !important}
 .is-collapsed .englisu-tab{display:block}
 `;

@@ -5,7 +5,7 @@ import { CONFIG } from '../../core/config';
 import { firstWeekReport } from '../../core/srs';
 import { exportBackup, inspectBackup, mergeBackup } from '../../core/store';
 import type { StorageChoice } from '../../core/types';
-import { statusOf } from '../../core/care';
+import { statusOf, type CareStatus } from '../../core/care';
 import type { App } from '../app';
 import { btn, h } from '../dom';
 import { loadRecent } from '../flows';
@@ -249,6 +249,20 @@ export async function settings(app: App): Promise<HTMLElement> {
         nick,
         h('div.row', { style: 'margin-top:8px' }, btn('저장', () => set(() => (s.nickname = nick.value.trim().slice(0, 12) || undefined)), 'sm'), h('span.tiny.grow', '비워 두면 호칭 없이 말해요. 직접 적은 이름만 써요.')),
         h('div.tiny', { id: 'care-debug', style: 'margin-top:8px' }, careLine(app)),
+        // 시간이 지나야 보이는 모습을 바로 본다. 저장된 돌봄 시각은 건드리지 않고 홈 화면에서 1분 동안만 그렇게 그린다.
+        h('div.ko', { style: 'margin-top:12px;font-weight:700' }, '모습 미리 보기'),
+        h('div.tiny', '시간이 지나야 나오는 모습을 홈에서 1분 동안 보여 줘요. 돌봄 기록은 바뀌지 않아요.'),
+        h(
+          'div.row',
+          { id: 'care-preview-btns', style: 'flex-wrap:wrap;gap:6px;margin-top:8px' },
+          CARE_PREVIEWS.map(([label, status]) =>
+            btn(label, () => {
+              app.scratch.carePreview = { status, label, until: Date.now() + 60000 };
+              delete app.scratch.care; // 진행 중이던 동작·대사를 비우고 새로 그린다
+              app.tab('today');
+            }, 'sm'),
+          ),
+        ),
       ),
 
       h('div.sec', '채팅에 잉수 띄우기'),
@@ -324,6 +338,18 @@ const FLOAT_STATUS: Record<string, string> = {
 };
 
 /** 채팅 화면에서 잉수가 보였는지, 안 보였다면 왜인지 */
+/** 모습 미리 보기 목록: 이름과 그때의 돌봄 상태 */
+const CARE_PREVIEWS: [string, CareStatus][] = [
+  ['배고픔 (12시간)', { hunger: 1, dirt: 0, tired: 0, asleep: false }],
+  ['많이 배고픔 (24시간)', { hunger: 2, dirt: 0, tired: 0, asleep: false }],
+  ['꼬질 (24시간)', { hunger: 0, dirt: 1, tired: 0, asleep: false }],
+  ['많이 꼬질 (48시간)', { hunger: 0, dirt: 2, tired: 0, asleep: false }],
+  ['꼬질하고 배고픔', { hunger: 1, dirt: 2, tired: 0, asleep: false }],
+  ['졸림 (24시간)', { hunger: 0, dirt: 0, tired: 1, asleep: false }],
+  ['지침 (48시간)', { hunger: 0, dirt: 0, tired: 2, asleep: false }],
+  ['깊은 잠 (72시간)', { hunger: 0, dirt: 0, tired: 3, asleep: false }],
+];
+
 const FLOAT_WHY: Record<string, string> = {
   OK: '보였어요',
   STOPPED: '아직 채팅 화면을 확인하지 못했어요. 잉글리수를 닫고 채팅방에 들어가 보세요',
