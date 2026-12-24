@@ -125,8 +125,8 @@ export function dueLabel(today: LocalDate, due: LocalDate | undefined): string |
   return due;
 }
 
-/** 복습 예고 한 줄. 예: '이번 묶음 끝에 한 번 더 · 다음 복습은 내일' */
+/** 복습 예고 한 줄. 예: '이번 묶음 마지막에 한 번 더 · 다음 복습은 내일' */
 export function reviewLine(o: { again: boolean; today: LocalDate; due?: LocalDate }): string {
   const when = dueLabel(o.today, o.due);
-  return [o.again ? '이번 묶음 끝에 한 번 더' : '', when ? `다음 복습은 ${when}` : ''].filter(Boolean).join(' · ');
+  return [o.again ? '이번 묶음 마지막에 한 번 더' : '', when ? `다음 복습은 ${when}` : ''].filter(Boolean).join(' · ');
 }

@@ -84,13 +84,13 @@ describe('복습 예고는 실제 채점과 같은 계산을 쓴다', () => {
   };
   it('새 카드는 맞혀도 내일, 도움을 받았으면 묶음 끝에 한 번 더', () => {
     expect(line(card(-1), 'correct')).toBe('다음 복습은 내일');
-    expect(line(card(-1), 'correct', true)).toBe('이번 묶음 끝에 한 번 더 · 다음 복습은 내일');
+    expect(line(card(-1), 'correct', true)).toBe('이번 묶음 마지막에 한 번 더 · 다음 복습은 내일');
   });
   it('복습 카드는 도움 없는 첫 정답이면 3 · 7 · 14 · 30일로 늘어난다', () => {
     expect(line(card(0), 'correct')).toBe('다음 복습은 3일 뒤');
     expect(line(card(1), 'correct')).toBe('다음 복습은 7일 뒤');
     expect(line(card(3), 'correct')).toBe('다음 복습은 30일 뒤');
-    expect(line(card(2), 'wrong')).toBe('이번 묶음 끝에 한 번 더 · 다음 복습은 내일');
+    expect(line(card(2), 'wrong')).toBe('이번 묶음 마지막에 한 번 더 · 다음 복습은 내일');
   });
   it('날짜 표기', () => {
     expect(dueLabel('2026-06-10', '2026-06-11')).toBe('내일');

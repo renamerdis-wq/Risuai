@@ -8,7 +8,7 @@ import { DOMAIN_LABEL } from '../../core/types';
 import type { App } from '../app';
 import { btn, chip, h } from '../dom';
 import { hasStamp, stampGoalDay } from '../../core/acorns';
-import { act, bondLevel, cells, ensureCare, gainBond, GIFT_FRIEND, GIFT_LINE, giftEligible, greetOnce, lineOf, METER_NAME, METERS, metersOf, meterWord, needsOf, nextChangeIn, poseOf, shown, statusOf, wantsOf, type CareAction, type CareStatus, type MeterId } from '../../core/care';
+import { act, bondLevel, cells, ensureCare, gainBond, HINT_LINE, neediest, GIFT_FRIEND, GIFT_LINE, giftEligible, greetOnce, lineOf, METER_NAME, METERS, metersOf, meterWord, needsOf, nextChangeIn, poseOf, shown, statusOf, type CareAction, type CareStatus, type MeterId } from '../../core/care';
 import { evaluate, migrateBook, notePoke, noteShopVisit, spotlight, syncBook } from '../../core/book';
 import { dailyGoalGift, winterVisit, snowProgress } from '../../core/rewards';
 import { showUnlocks } from './book';
@@ -18,7 +18,9 @@ import { acornIcon, mascot, studyBanner, type Mood } from '../mascot';
 import { SHOP, SPRITES } from '../mascotAssets';
 import { syncShop } from './shop';
 
-export function today(app: App): HTMLElement {
+export function today(app: App, params: Record<string, any> = {}): HTMLElement {
+  /** 잉수의 방(돌봄 전용 화면)으로 그릴지. 같은 상태와 연출을 쓰고 배치만 다르다 */
+  const room = !!params.room;
   syncShop(app);
   const data = app.store.data;
   const day = app.store.today();
@@ -83,7 +85,8 @@ export function today(app: App): HTMLElement {
   const pose = poseOf(cs);
   const cst: { peek?: MeterId; delta?: { id: MeterId; from: number; to: number }[]; deltaAt?: number; open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; offerAt?: number; bath?: { n: number }; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; greeted?: boolean; wakeAt?: number; poseMood?: Mood; poseAt?: number; offerUntil?: number; rollUntil?: number; giftShown?: boolean } = (app.scratch.care ??= {});
   const rerender = () => void app.render();
-  const onHome = () => app.stack[app.stack.length - 1]?.name === 'today';
+  // 오늘 화면이나 잉수의 방이 보이는 동안에만 연출이 끝났을 때 다시 그린다.
+  const onHome = () => ['today', 'care'].includes(app.stack[app.stack.length - 1]?.name);
   const later = (ms: number) => setTimeout(() => onHome() && rerender(), ms);
   if (previewing && !pv!.timer) (pv as any).timer = later(pv!.until - Date.now() + 50);
   const say = (text: string, ms = 4200) => {
@@ -218,7 +221,6 @@ export function today(app: App): HTMLElement {
     rerender();
   };
   // 먹기: 더러우면 bite, 깨끗하면 eat. 쓰다듬기: 더러우면 grin, 깨끗하면 pat. 끝나면 필요한 상태를 다시 판정한다.
-  const band2 = (v: number) => shown(v) <= 40;
   const feed = () => doCare('feed', cs.dirt ? 'bite' : 'eat', cs.hunger ? '냠냠… 살 것 같아!' : '한 입만 맛볼게. 냠!');
   // 비밀 업적의 횟수: 잉수를 직접 누른 것과 쓰다듬기를 함께 센다(기존 카운터와 스무 번 기준 그대로). 스무 번째면 true.
   const countPoke = (): boolean => {
@@ -235,6 +237,8 @@ export function today(app: App): HTMLElement {
     // 깨끗하면 쓰다듬기 모션(컷별 시간 합계 약 1.9초), 더러우면 꼬질한 채 웃는 그림
     return doCare('pat', cs.dirt ? 'grin' : 'pat', cs.tired >= 2 ? '헤헤… 기다렸어.' : '헤헤, 좋아.', cs.dirt ? 1700 : 1950);
   };
+  // 놀아주기: 아직 놀이가 없어서 바로 놀아 준다(성공·실패가 없다).
+  const play = () => doCare('play', 'correct', '같이 노니까 신나!', 1700);
   const tuck = () => doCare('sleep', undefined, '잘 자… 쿨쿨');
   const wake = () => doCare('wake', undefined, '으음… 잘 잤다!');
   const scrub = () => {
@@ -246,11 +250,14 @@ export function today(app: App): HTMLElement {
   };
   const meters = metersOf(care, nowMs());
   const bond = bondLevel(care.bond?.pts || 0);
+  // 그림 버튼 네 개(먹이 · 씻기 · 놀이 · 잠). 그림은 장식이고 이름은 글자로 읽힌다.
+  const pic = (uri: string | undefined) => (uri ? h('img', { src: uri, alt: '', 'aria-hidden': 'true', draggable: 'false' }) : null);
+  const actBtn = (id: string, cls: string, label: string, img: string | undefined, run: () => void) => h('button.care-act.' + cls, { type: 'button', id, onclick: run }, pic(img), h('span', label));
   const careBtn: Record<MeterId, HTMLElement> = {
-    full: btn('먹이 주기', feed, cs.hunger ? 'pri sm' : 'sm', { id: 'care-feed' }),
-    clean: btn('씻겨주기', () => ((cst.bath = { n: 0 }), delete cst.say, delete app.scratch.carePreview, rerender()), cs.dirt ? 'pri sm' : 'sm', { id: 'care-bathe' }),
-    fun: btn('쓰다듬기', pat, band2(meters.fun) && !cs.asleep ? 'pri sm' : 'sm', { id: 'care-pat' }),
-    energy: cs.asleep ? btn('깨우기', wake, 'sm', { id: 'care-wake' }) : btn('재우기', tuck, cs.tired ? 'pri sm' : 'sm', { id: 'care-sleep' }),
+    full: actBtn('care-feed', 'full', '먹이 주기', SHOP?.ui?.acorn, feed),
+    clean: actBtn('care-bathe', 'clean', '씻겨주기', SHOP?.ui?.careBath, () => ((cst.bath = { n: 0 }), delete cst.say, delete app.scratch.carePreview, rerender())),
+    fun: actBtn('care-play', 'fun', '놀아주기', SHOP?.ui?.carePlay, play),
+    energy: cs.asleep ? actBtn('care-wake', 'energy', '깨우기', SHOP?.ui?.careSleep, wake) : actBtn('care-sleep', 'energy', '재우기', SHOP?.ui?.careSleep, tuck),
   };
   const carePanel = cst.bath
     ? h(
@@ -265,34 +272,28 @@ export function today(app: App): HTMLElement {
         ),
         btn('그만하기', () => (delete cst.bath, rerender()), 'block ghost', { id: 'bath-cancel', style: 'margin-top:8px' }),
       )
-    : cst.open
+    : room
       ? h(
-          'div.card.care-panel',
+          'div',
           { id: 'care-panel' },
+          // 네 상태: 다섯 칸과 한마디. 숫자는 눌렀을 때만 보인다.
           h(
-            'div.row',
-            h('div.grow', h('div.ko.lead', '잉수 돌보기'), h('div.muted', { id: 'care-needs' }, cs.asleep ? (cs.alone ? '혼자 자고 있어요.' : '자고 있어요.') : needs.length ? needs.join(' · ') : '지금은 기분이 좋아요.')),
-            h('span.care-bond', { id: 'care-bond', title: bond.toNext ? `다음 단계까지 ${bond.toNext}점` : '가장 가까운 사이예요', 'aria-label': `친밀도 ${bond.level}단계 ${bond.name}, 하트 ${bond.hearts}칸` }, `${'♥'.repeat(bond.hearts)}${'♡'.repeat(5 - bond.hearts)} Lv.${bond.level} ${bond.name}`),
-            h('button.iconbtn', { type: 'button', 'aria-label': '돌봄 메뉴 닫기', onclick: () => ((cst.open = false), rerender()) }, '✕'),
-          ),
-          // 네 상태와 그 상태를 채우는 행동을 한 줄씩 짝지어 놓는다. 색 말고 글자와 숫자로도 읽힌다.
-          h(
-            'div.care-rows',
+            'div.card.care-stats',
             METERS.map((id) => {
               const v = shown(meters[id]);
               const d = cst.delta?.find((x) => x.id === id);
+              const word = cs.asleep && id === 'energy' ? '자는 중' : meterWord(id, meters[id]);
               return h(
-                'div.care-row',
-                // 숫자는 그 줄(이름이나 막대)을 눌렀을 때만 한 번 보여 준다.
-                { 'data-meter': id, 'data-score': String(v), onclick: (e: Event) => { if ((e.target as HTMLElement).closest('.btn')) return; cst.peek = cst.peek === id ? undefined : id; rerender(); } },
-                h('div.care-name', METER_NAME[id]),
-                h('div.care-bar', { role: 'img', 'aria-label': `${METER_NAME[id]} ${v}점` }, cells(meters[id]).map((f) => h('i', h('b', { style: `width:${Math.round(f * 100)}%` })))),
-                h('div.care-word', d ? h('b.care-delta', `${d.from} → ${d.to}`) : [meterWord(id, meters[id]), cst.peek === id ? h('span.tiny', ` ${v}/100`) : null]),
-                careBtn[id],
+                'button.care-row',
+                { type: 'button', 'data-meter': id, 'data-score': String(v), 'aria-pressed': String(cst.peek === id), 'aria-label': `${METER_NAME[id]} ${word}, ${v}점`, onclick: () => ((cst.peek = cst.peek === id ? undefined : id), rerender()) },
+                h('span.care-line', h('b.care-name', METER_NAME[id]), h('small.care-word', d ? h('b.care-delta', `${d.from} → ${d.to}`) : cst.peek === id ? `${v}점` : word)),
+                h('span.care-bar', cells(meters[id]).map((f) => h('i', h('b', { style: `width:${Math.round(f * 100)}%` })))),
               );
             }),
           ),
-          h('div.tiny', { style: 'margin-top:8px' }, '기본 돌봄은 언제나 무료예요. 돌보지 않아도 잃는 것은 없고, 학습은 언제든 할 수 있어요.'),
+          h('h3.care-q', '잉수랑 뭐 할까?'),
+          h('div.care-acts', careBtn.full, careBtn.clean, careBtn.fun, careBtn.energy),
+          h('p.tiny.center', { style: 'margin-top:10px' }, '기본 돌봄은 언제나 무료예요. 돌보지 않아도 잃는 것은 없어요.'),
         )
       : null;
   const careFail = cst.failed
@@ -372,14 +373,15 @@ export function today(app: App): HTMLElement {
     if (!who) return banner;
     who.style.pointerEvents = 'auto';
     who.addEventListener('click', () => {
-      // 잉수를 누르면 돌봄 메뉴가 펼쳐지고, 지금 필요한 것을 한 가지씩 말한다(누를 때만 말한다).
-      const twentieth = countPoke();
-      if (!cst.bath) {
-        const wants = wantsOf(statusOf(care, nowMs()));
-        cst.open = true;
-        if (wants.length) say(cs.asleep ? '쿨쿨…' : wants[(cst.want = (cst.want ?? -1) + 1) % wants.length]);
-        if (!twentieth) rerender();
+      // 오늘 화면에서는 잉수의 방으로 간다. 방에서는 잉수를 누르면 쓰다듬는다(자는 동안에는 깨우지 않고 그대로 둔다).
+      if (!room) return void app.go('care');
+      if (cst.bath) return;
+      if (cs.asleep) {
+        countPoke();
+        say('쿨쿨…');
+        return rerender();
       }
+      void pat();
     });
     // 욕조 위에서 시작한 쓸기만 인식한다(나머지 화면의 스크롤은 그대로).
     const tub = banner.querySelector('#tub') as HTMLElement | null;
@@ -444,6 +446,37 @@ export function today(app: App): HTMLElement {
       h('div.row', btn('닫기', close, 'grow'), btn('내 실력 열기', () => (close(), app.go('myLevel')), 'grow pri')),
     ]);
 
+  /* ----- 서재 그림, 친밀도, (필요할 때만) 한마디 ----- */
+  const banner = pokeable(studyBanner(mood, data.shop.equipped, { label: `잉수의 서재 · ${saidFull || said}`, glow: data.shop.glow, decorOff: data.shop.decorOff, dirt: cs.dirt, bath: cst.bath?.n, say: cst.bath ? undefined : cst.say?.text,
+        sayFrom: cst.say?.text === GIFT_LINE ? 'friend' : undefined,
+        // 찌삐삐의 도토리: 고슴도치가 장착돼 있을 때만 그림을 보여준다(친구를 빼면 그림만 숨기고 선물은 남는다).
+        friendPose: hedge && cst.offerUntil && cst.offerUntil > Date.now() && !cst.bath ? 'offer' : undefined,
+        gift: care.pendingGift && hedge && !cst.bath && cst.giftShown !== false ? (cst.rollUntil && cst.rollUntil > Date.now() ? 'roll' : 'rest') : undefined,
+        giftDelay: cst.offerAt ? cst.offerAt + GIFT_RELEASE_MS - Date.now() : 0,
+        friendSince: cst.offerAt,
+        since: cst.bath ? undefined : cst.anim ? cst.anim.at : cst.poseAt,
+        onGift: feed,
+      }));
+  const bondChip = h('span.bond-chip' + (room ? '.low' : ''), { id: 'care-bond', title: bond.toNext ? `다음 단계까지 ${bond.toNext}점` : '가장 가까운 사이예요', 'aria-label': `친밀도 ${bond.level}단계 ${bond.name}, 하트 ${bond.hearts}칸` }, h('span', `${'♥'.repeat(bond.hearts)}${'♡'.repeat(5 - bond.hearts)}`), ` Lv.${bond.level} ${bond.name}`);
+  // 혼합형: 평소에는 친밀도만, 돌봄이 필요할 때만 방 아래에 한 줄. 자는 동안에는 재촉하지 않는다.
+  const need = cs.asleep || previewing ? undefined : neediest(meters);
+  const HINT_PIC = { full: SHOP?.ui?.acorn, clean: SHOP?.ui?.careBath, fun: SHOP?.ui?.carePlay, energy: SHOP?.ui?.careSleep };
+  const hint = !room && need ? h('button.care-hint', { type: 'button', id: 'care-hint', 'data-need': need, onclick: () => app.go('care') }, pic(HINT_PIC[need]), h('span', HINT_LINE[need]), h('em', '돌봐주기 〉')) : null;
+
+  if (room)
+    return h(
+      'div',
+      { style: 'display:flex;flex-direction:column;height:100%;min-height:0' },
+      app.header('잉수의 방', { back: true, acorns: true }),
+      h(
+        'main.fade.care-room',
+        previewing ? h('div.banner', { id: 'care-preview' }, h('div.row', h('span.grow', `모습 미리 보기: ${pv!.label}. 실제 돌봄 기록은 그대로예요.`), btn('끝내기', () => (delete app.scratch.carePreview, rerender()), 'sm'))) : null,
+        h('div.study-wrap.room', banner, bondChip),
+        careFail,
+        carePanel,
+      ),
+    );
+
   return h(
     'div',
     { style: 'display:flex;flex-direction:column;height:100%;min-height:0' },
@@ -453,28 +486,8 @@ export function today(app: App): HTMLElement {
       app.store.unsaved ? h('div.banner.bad', '아직 저장되지 않았어요. 선택은 그대로 두었어요. 설정에서 백업하고 정리해 주세요.') : null,
       app.store.choice === 'temp' && data.sentences.some((s) => !s.sample) ? h('div.banner.warn', '지금은 임시 보관 중이에요. 화면을 새로 열면 사라져요. 설정 → 저장 위치에서 정해 주세요.') : null,
       previewing ? h('div.banner', { id: 'care-preview' }, h('div.row', h('span.grow', `모습 미리 보기: ${pv!.label}. 실제 돌봄 기록은 그대로예요.`), btn('끝내기', () => (delete app.scratch.carePreview, rerender()), 'sm'))) : null,
-      // 서재 그림 아래쪽에 네 상태를 한 줄로 겹쳐 둔다(아래 화면을 밀어내지 않는다). 누르면 돌봄 패널이 열린다.
-      h('div.study-wrap', pokeable(studyBanner(mood, data.shop.equipped, { label: `잉수의 서재 · ${saidFull || said}`, glow: data.shop.glow, decorOff: data.shop.decorOff, dirt: cs.dirt, bath: cst.bath?.n, say: cst.bath ? undefined : cst.say?.text,
-        sayFrom: cst.say?.text === GIFT_LINE ? 'friend' : undefined,
-        // 찌삐삐의 도토리: 고슴도치가 장착돼 있을 때만 그림을 보여준다(친구를 빼면 그림만 숨기고 선물은 남는다).
-        friendPose: hedge && cst.offerUntil && cst.offerUntil > Date.now() && !cst.bath ? 'offer' : undefined,
-        gift: care.pendingGift && hedge && !cst.bath && cst.giftShown !== false ? (cst.rollUntil && cst.rollUntil > Date.now() ? 'roll' : 'rest') : undefined,
-        giftDelay: cst.offerAt ? cst.offerAt + GIFT_RELEASE_MS - Date.now() : 0,
-        friendSince: cst.offerAt,
-        since: cst.bath ? undefined : cst.anim ? cst.anim.at : cst.poseAt,
-        onGift: feed,
-      })),
-      !cst.open && !cst.bath
-        ? h(
-            'button.care-summary',
-            { type: 'button', id: 'care-summary', 'aria-label': '잉수 상태 보기: ' + METERS.map((id) => `${METER_NAME[id]} ${meterWord(id, meters[id])}`).join(', '), onclick: () => ((cst.open = true), rerender()) },
-            // 눌리는 영역은 44px, 보이는 알약은 그 안에 작게
-            h('span.care-pill', cs.asleep ? h('span', cs.alone ? '혼자 자고 있어요' : '자고 있어요') : METERS.map((id) => h('span' + (shown(meters[id]) <= 40 ? '.low' : ''), meterWord(id, meters[id])))),
-          )
-        : null,
-      ),
-      careFail,
-      carePanel,
+      h('div.study-wrap' + (room ? '.room' : ''), room ? {} : { onclick: (e: Event) => { if (!(e.target as HTMLElement).closest('.gift, .tub-hit, #tub')) app.go('care'); } }, banner, cst.say && cst.say.until > Date.now() ? null : bondChip),
+      hint,
       inviteCard,
       // 겨울 서재를 쓰는 동안: '포근한 눈' 기념장까지 남은 장수
       snow && !snow.got && data.shop.equipped.theme === 'theme.xmas' ? h('div.tiny.center', { id: 'snow-progress', style: 'margin:-4px 0 8px' }, `❄ 화이트 크리스마스 · 겨울 서재에서 ${snow.done}/${snow.goal}장`) : null,

@@ -27,6 +27,8 @@ export function createApp(host: Host, opts: { rng?: Rng; clock?: () => Date; ban
   app.screens = {
     welcome: { render: welcome },
     today: { render: today, tabs: true, tab: 'today' },
+    // 잉수의 방: 오늘 화면과 같은 상태·연출을 쓰는 돌봄 전용 화면(하단 탭과 학습 버튼이 없다)
+    care: { render: (app) => today(app, { room: true }) },
     library: { render: library, tabs: true, tab: 'library' },
     vocab: { render: vocab, tabs: true, tab: 'vocab' },
     settings: { render: settings, tabs: true, tab: 'settings' },

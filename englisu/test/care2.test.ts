@@ -2,7 +2,7 @@
  * 돌봄 2.0(docs/CARE-2.md 3장·9장): 네 점수, 수면, 혼자 잠들기, 옛 기록 옮기기, 친밀도.
  */
 import { describe, expect, it } from 'vitest';
-import { act, ALONE_AFTER_H, band, bondLevel, cells, decay, ensureCare, gainBond, lineOf, mergeCare, meterWord, metersNow, metersOf, neediest, needsOf, poseOf, shown, sleepEnergy, statusOf, wantsOf, type Meters } from '../src/core/care';
+import { act, ALONE_AFTER_H, CARE_ENERGY, CARE_ENERGY_CAP, perk, band, bondLevel, cells, decay, ensureCare, gainBond, lineOf, mergeCare, meterWord, metersNow, metersOf, neediest, needsOf, poseOf, shown, sleepEnergy, statusOf, wantsOf, type Meters } from '../src/core/care';
 import { emptyData, exportBackup, inspectBackup, mergeBackup } from '../src/core/store';
 
 const H = 3600000;
@@ -85,12 +85,48 @@ describe('돌봄 2.0: 행동', () => {
     act(d, 'bathe', T0 + 6 * H);
     expect(pts(d, T0 + 6 * H).slice(1, 3)).toEqual([100, 85]);
   });
-  it('먹이·목욕·쓰다듬기로는 활력이 돌아오지 않는다(잠으로만 회복한다)', () => {
+  it('돌보면 활력도 조금 오른다: 도토리 +10 · 쓰다듬기 +5 · 목욕 +5. 함께 공부하기로는 오르지 않는다', () => {
     const d = fresh();
-    stay(d, T0, 10);
-    const e = pts(d, T0 + 10 * H)[3];
-    for (const a of ['feed', 'bathe', 'pat', 'study'] as const) act(d, a, T0 + 10 * H);
-    expect([e, pts(d, T0 + 10 * H)[3]]).toEqual([40, 40]);
+    stay(d, T0, 14); // 활력 20
+    const t = T0 + 14 * H;
+    const e = () => pts(d, t)[3];
+    expect(e()).toBe(20);
+    act(d, 'feed', t);
+    expect(e()).toBe(30);
+    act(d, 'pat', t);
+    expect(e()).toBe(35);
+    act(d, 'bathe', t);
+    expect(e()).toBe(40);
+    act(d, 'study', t);
+    expect(e()).toBe(40);
+  });
+  it('돌봄으로는 60까지만 오른다: 58 → 60, 이미 80이면 80 그대로. 횟수 제한은 없고 그 위는 잠으로만', () => {
+    expect([perk(58, 10), perk(60, 10), perk(80, 10), perk(0, 10), perk(57, 5), perk(55, 15)]).toEqual([60, 60, 80, 10, 60, 60]);
+    expect([CARE_ENERGY.feed, CARE_ENERGY.snack, CARE_ENERGY.pat, CARE_ENERGY.bathe, CARE_ENERGY_CAP]).toEqual([10, 15, 5, 5, 60]);
+    const d = fresh();
+    stay(d, T0, 18); // 활력 0
+    const t = T0 + 18 * H;
+    for (let i = 0; i < 12; i++) act(d, 'feed', t);
+    expect(pts(d, t)[3]).toBe(60);
+    act(d, 'sleep', t);
+    expect(pts(d, t + 6 * H)[3]).toBe(100);
+  });
+  it('지쳐 웅크린 잉수(활력 0)에게 밥을 한 번 주면 10이 되어 엎드린 모습으로 바뀐다', () => {
+    const d = fresh();
+    stay(d, T0, 18);
+    const t = T0 + 18 * H;
+    expect(poseOf(statusOf(d.care!, t))).toBe('curled');
+    act(d, 'feed', t);
+    const s = statusOf(d.care!, t);
+    expect([pts(d, t)[3], s.tired]).toEqual([10, 2]);
+  });
+  it('놀아주기: 즐거움 +60, 포만감 −5, 활력 −10', () => {
+    const d = fresh();
+    stay(d, T0, 6); // 포만감 30 · 즐거움 40 · 활력 60
+    const t = T0 + 6 * H;
+    act(d, 'play', t, '2026-12-24');
+    expect([pts(d, t)[0], pts(d, t)[2], pts(d, t)[3]]).toEqual([25, 100, 50]);
+    expect(d.care!.bond!.pts).toBe(3);
   });
   it('30일을 비우고 도토리가 0알이어도 무료 행동으로 회복하고 잃는 것이 없다', () => {
     const d = fresh();

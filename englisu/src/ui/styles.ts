@@ -316,22 +316,36 @@ p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
 .care-panel{margin:-4px 0 12px;padding:12px}
 .care-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .care-grid .btn{min-height:48px}
-.care-bond{font-size:12px;font-weight:800;color:#d8527c;white-space:nowrap;margin-right:4px;align-self:flex-start;margin-top:4px}
-.care-row .btn{padding:0 10px}
-.care-rows{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-.care-row{display:grid;grid-template-columns:3.4em 1fr auto;grid-template-areas:"name bar btn" "name word btn";column-gap:8px;row-gap:2px;align-items:center}
-.care-name{grid-area:name;font-weight:800;font-size:13.5px}
-.care-bar{grid-area:bar;display:flex;gap:3px}
-.care-bar i{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden;display:block}
-.care-bar b{display:block;height:100%;background:var(--pri);border-radius:5px}
-.care-word{grid-area:word;font-size:12.5px;color:var(--ink2)}
-.care-delta{color:var(--ok)}
-.care-row .btn{grid-area:btn;min-height:44px;min-width:92px}
 .study-wrap{position:relative}
-.care-summary{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;max-width:calc(100% - 16px);min-height:44px;min-width:44px;padding:0;background:none;border:0;font:inherit;cursor:pointer;z-index:3}
-.care-pill{display:flex;flex-wrap:nowrap;gap:0 8px;padding:5px 12px;background:rgba(255,252,247,.86);border-radius:999px;color:#4a3f55;font-size:11.5px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.14)}
-.care-pill span+span::before{content:'· ';opacity:.5}
-.care-pill .low{color:#b4541a}
+.study-wrap:not(.room){cursor:pointer}
+.bond-chip{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:3;white-space:nowrap;background:#fffaf2;color:#964053;border-radius:22px;padding:5px 11px;font-size:12px;font-weight:800;box-shadow:0 2px 4px rgba(66,33,10,.2);pointer-events:none}
+.bond-chip span{color:#e95176;letter-spacing:1px;margin-right:4px}
+.bond-chip.low{top:auto;bottom:-14px;padding:7px 14px;font-size:13px}
+.care-hint{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;margin-top:4px;padding:0 10px;background:none;border:0;color:inherit;font:inherit;font-size:13px;font-weight:700;text-align:left;cursor:pointer}
+.care-hint img{width:23px;height:25px;object-fit:contain;flex:none}
+.care-hint em{font-style:normal;margin-left:auto;color:#87522d;font-size:12px;white-space:nowrap}
+.care-room .study-wrap.room{margin-bottom:26px}
+.care-stats{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;padding:16px}
+.care-row{display:block;width:100%;min-height:44px;padding:0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.care-line{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:7px}
+.care-name{font-size:14.5px;font-weight:800}
+.care-word{font-size:12px;color:var(--ink2);font-weight:600;white-space:nowrap}
+.care-bar{display:flex;gap:3px}
+.care-bar i{flex:1;height:9px;border-radius:5px;background:var(--line);overflow:hidden;display:block}
+.care-bar b{display:block;height:100%;border-radius:5px;background:var(--pri)}
+.care-row[data-meter=full] .care-bar b{background:#f98b35}
+.care-row[data-meter=clean] .care-bar b{background:#52b8df}
+.care-row[data-meter=fun] .care-bar b{background:#f27494}
+.care-row[data-meter=energy] .care-bar b{background:#a587ed}
+.care-delta{color:var(--ok)}
+.care-q{margin:18px 2px 10px;font-size:17px}
+.care-acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.care-act{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;aspect-ratio:.86;min-height:88px;padding:8px 2px 10px;border:0;border-radius:20px;color:#412f30;font:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:inset 0 -3px rgba(90,50,20,.1)}
+.care-act img{width:62%;aspect-ratio:1;object-fit:contain}
+.care-act span{white-space:nowrap}
+.care-act.full{background:#ffe2b8}.care-act.clean{background:#d3f1fc}.care-act.fun{background:#ffdae3}.care-act.energy{background:#e6dcff}
+.care-act:active{transform:translateY(1px)}
+@media (max-width:340px){.care-stats{gap:12px 12px;padding:14px 12px}.care-act{font-size:12px}}
 /* 덕질 수첩 */
 .ach{display:flex;align-items:center;gap:10px;padding:13px 14px;border-bottom:1px solid var(--line)}
 .ach:last-child{border-bottom:0}

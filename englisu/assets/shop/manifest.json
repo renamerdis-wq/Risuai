@@ -10,7 +10,10 @@
  },
  "ui": {
   "acorn": "ui/acorn.webp",
-  "shop": "ui/shop.webp"
+  "shop": "ui/shop.webp",
+  "careBath": "ui/care-bath.webp",
+  "carePlay": "ui/care-play.webp",
+  "careSleep": "ui/care-sleep.webp"
  },
  "layout": {
   "mascot": {

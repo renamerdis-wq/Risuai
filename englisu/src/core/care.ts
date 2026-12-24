@@ -142,6 +142,16 @@ export function metersNow(m: Meters, now: number): Meters {
   return awake({ at: wake, full: up.full, clean: up.clean, fun: up.fun, energy: up.energy }, now);
 }
 
+/**
+ * 돌봄으로 오르는 활력(우체통 003, 쮠·찌삐삐 확정): 기본 도토리 +10 · 특별 간식 +15 · 쓰다듬기와 목욕 +5.
+ * 이 행동들로는 CARE_ENERGY_CAP(60)까지만 오른다(58 → 60, 80 은 80 그대로). 하루 횟수 제한은 없고, 그 위는 잠으로만 회복한다.
+ */
+export const CARE_ENERGY = { feed: 10, snack: 15, pat: 5, bathe: 5 } as const;
+export const CARE_ENERGY_CAP = 60;
+export function perk(energy: number, gain: number): number {
+  return energy >= CARE_ENERGY_CAP ? clamp100(energy) : Math.min(CARE_ENERGY_CAP, clamp100(energy + gain));
+}
+
 /** 화면에 보이는 정수 점수. 상태 판정도 이 정수로 한다 */
 export const shown = (v: number) => Math.round(clamp100(v));
 /** 61~100 편안 · 41~60 약간 부족 · 21~40 돌봄 추천 · 0~20 많이 부족 → 0 · 1 · 2 · 3 */
@@ -152,10 +162,12 @@ export function band(v: number): 0 | 1 | 2 | 3 {
 export const METER_NAME: Record<MeterId, string> = { full: '포만감', clean: '청결함', fun: '즐거움', energy: '활력' };
 const BAND_WORD: Record<MeterId, [string, string, string, string]> = {
   full: ['배불러요', '출출해요', '배고파요', '많이 배고파요'],
-  clean: ['깨끗해요', '조금 꼬질해요', '씻을 때예요', '많이 꼬질해요'],
-  fun: ['신나요', '괜찮아요', '심심해요', '많이 심심해요'],
-  energy: ['쌩쌩해요', '조금 나른해요', '졸려요', '많이 졸려요'],
+  clean: ['깨끗해요', '말끔해요', '꼬질해요', '많이 꼬질해요'],
+  fun: ['신나요', '기분 좋아요', '심심해요', '많이 심심해요'],
+  energy: ['쌩쌩해요', '괜찮아요', '졸려요', '많이 졸려요'],
 };
+/** 서재(오늘 화면) 아래에 띄우는 한마디: 돌봄이 필요할 때만 */
+export const HINT_LINE: Record<MeterId, string> = { full: '배에서 꼬르륵 소리가 나요', clean: '뽀득뽀득 씻고 싶어요', fun: '같이 놀아 줄래요?', energy: '눈이 스르르 감겨요' };
 export const meterWord = (id: MeterId, v: number) => BAND_WORD[id][band(v)];
 /** 다섯 칸(칸마다 20점). 마지막 칸은 일부만 찰 수 있다. 각 칸이 찬 비율(0~1) */
 export function cells(v: number): number[] {
@@ -187,6 +199,7 @@ export const BOND_GAIN: Record<string, { pts: number; perDay: number }> = {
   pat: { pts: 1, perDay: 2 },
   goal: { pts: 5, perDay: 1 },
   wake: { pts: 3, perDay: 1 },
+  play: { pts: 3, perDay: 1 },
 };
 export function bondLevel(pts: number): { level: number; name: string; hearts: number; toNext?: number } {
   let i = 0;
@@ -370,7 +383,7 @@ export function wantsOf(s: CareStatus): string[] {
   return out;
 }
 
-export type CareAction = 'feed' | 'bathe' | 'pat' | 'sleep' | 'wake' | 'study';
+export type CareAction = 'feed' | 'bathe' | 'pat' | 'play' | 'sleep' | 'wake' | 'study';
 
 /**
  * 돌봄 행동을 확정한다. 교류(쓰다듬기·먹이·목욕·재우기·학습 카드 완료)는 활력을 바로 되돌리고,
@@ -402,6 +415,7 @@ export function act(data: AppData, action: CareAction, now: number, day?: string
   if (action === 'feed') {
     m.full = clamp100(m.full + 70);
     m.fun = clamp100(m.fun + 5);
+    m.energy = perk(m.energy, CARE_ENERGY.feed);
     c.lastFedAt = now;
     delete c.pendingGift; // 어느 경로로 먹이든 선물은 한 번만 처리하고 지운다
     bond('feed');
@@ -409,12 +423,21 @@ export function act(data: AppData, action: CareAction, now: number, day?: string
   if (action === 'bathe') {
     m.clean = 100;
     m.fun = clamp100(m.fun + 10);
+    m.energy = perk(m.energy, CARE_ENERGY.bathe);
     c.lastBathAt = now;
     bond('bathe');
   }
   if (action === 'pat') {
     m.fun = clamp100(m.fun + 25);
+    m.energy = perk(m.energy, CARE_ENERGY.pat);
     bond('pat');
+  }
+  if (action === 'play') {
+    // 놀아주기: 즐거움이 크게 오르고 배와 기운이 조금 준다.
+    m.fun = clamp100(m.fun + 60);
+    m.full = clamp100(m.full - 5);
+    m.energy = clamp100(m.energy - 10);
+    bond('play');
   }
   if (action === 'sleep') {
     // 재우기: 잠든 순간에는 그대로이고, 잔 시간만큼 회복한다.
