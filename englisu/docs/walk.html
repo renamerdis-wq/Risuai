@@ -19,13 +19,23 @@ section button{flex:1;padding:7px 1px;font-size:13px}#pals img{width:44px;vertic
 button[aria-pressed=true]{background:#f2ebff;box-shadow:inset 0 0 0 2px #936bea;border-color:transparent;color:#6341bd}
 label{font-size:13px;margin-top:12px}input{width:60%}footer{text-align:center;margin-top:18px;font-size:12px;color:#86695b}
 @media(max-width:365px){#pals img{width:32px}}
+[hidden]{display:none!important}
+#mode{margin-top:17px}
+#sleep{position:absolute;inset:0;background:url(../assets/mascot/sleep.webp) left center/900% 100%}
+.night #pet{position:absolute;width:42%;left:-27%;bottom:0}
+.night p{font-size:12px}
+@media(prefers-reduced-motion:no-preference){
+ #food.pop{animation:drop .55s ease-out}
+ @keyframes drop{from{translate:-75% -130%;scale:.45}50%{translate:-35% -100%}to{translate:0 0}}
+}
 </style>
 <main>
 <header>잉글리수　/　산책 체험판<b id="stamp">산책 도장 ● ● ●</b></header>
 <h1 id="title"></h1>
-<article><aside><img id="pet" alt=""><img id="food" alt=""></aside><p id="say" aria-live="polite"></p></article>
+<article><aside><div id="sleep" hidden></div><img id="pet" alt=""><img id="food" alt=""></aside><p id="say" aria-live="polite"></p></article>
 <button id="take"></button>
-<h2>함께 산책할 친구</h2><section id="pals"></section>
+<section id="mode"><button>친구 없음</button><button>친구와 함께</button><button>자는 중</button></section>
+<h2 id="choose">함께 산책할 친구</h2><section id="pals"></section>
 <label><span id="species"></span><input id="alias" maxlength="12"></label>
 <h2>바구니 속 간식</h2><section id="snacks"></section>
 <footer>미리보기예요. 실제 저장고와 친구 이름은 바뀌지 않아요.</footer>
@@ -41,7 +51,8 @@ const friends=[
 ];
 const foods=[['../assets/pantry/walnut.webp','호두'],['../assets/pantry/blueberry.webp','블루베리'],['../assets/pantry/carrot.webp','당근'],['../assets/pantry/chestnut.webp','밤']];
 const el=id=>document.getElementById(id), names=[];
-let pet=1, snack=1, taken=false;
+let pet=1, snack=0, taken=false, mode=0, revealed=false;
+Array.from(el('mode').children).forEach((b,i)=>b.onclick=()=>{mode=i;render()});
 function choices(id,list,select){
  list.forEach(([url,label],i)=>{
   const b=document.createElement('button'),img=new Image();
@@ -49,9 +60,15 @@ function choices(id,list,select){
  })
 }
 choices('pals',friends,i=>{pet=i;el('alias').value=names[i]||''});
-choices('snacks',foods,i=>snack=i);
+choices('snacks',foods,i=>{snack=i;revealed=false});
 el('alias').oninput=e=>{names[pet]=e.target.value;render()};
-el('take').onclick=()=>{if(taken)snack=(snack+1)%4;taken=!taken;render()};
+el('pet').onclick=()=>{if(puff())el('take').click()};
+function puff(){return mode===0&&snack===0&&!taken&&!revealed}
+el('take').onclick=()=>{
+ if(puff()){revealed=true;render();el('food').classList.add('pop');return}
+ if(taken){snack=(snack+1)%4;revealed=false}
+ taken=!taken;render()
+};
 function render(){
  const [url,n,s,x,y]=friends[pet], [icon,label]=foods[snack];
  el('pet').src=url;el('food').src=icon;el('food').hidden=taken;
@@ -61,7 +78,20 @@ function render(){
  el('say').textContent=taken?'다음엔 뭘 주워 올까?':'공부 끝났어? 이거 봐!';
  el('take').textContent=taken?'다음 산책 체험하기':label+' 1개 저장고에 담기';
  el('stamp').textContent=taken?'간식 받기 완료':'산책 도장 ● ● ●';
- for(const [id,index] of [['pals',pet],['snacks',snack]])
+ el('food').classList.remove('pop');
+ const night=mode===2;
+ document.querySelector('article').classList.toggle('night',night);
+ el('sleep').hidden=!night;
+ for(const node of [el('choose'),el('pals'),document.querySelector('label')])node.hidden=mode!==1;
+ if(mode!==1){
+  el('pet').src=night?'../assets/walk/basket.webp':puff()?'../assets/walk/puffy.webp':'../assets/walk/solo.webp';
+  Object.assign(el('food').style,night?{left:'-6%',bottom:'20%',width:'18%'}:{left:'46%',bottom:'28%',width:'24%'});
+  el('food').hidden=taken||puff();
+  if(!taken)el('title').textContent=night?'머리맡에 작은 선물이 있어요':puff()?'잉수야, 볼에 뭐 들었어?':'잉수가 산책을 다녀왔어요';
+  el('say').textContent=night?(taken?'잉수는 아직 꿈나라에 있어요':'잉수가 잠들기 전에 챙겨 뒀어요.'):taken?'다음엔 뭘 주워 올까?':puff()?'……안 먹었는데?':revealed?'짜잔! 호두였지롱!':['나도 산책 다녀왔어!','이거 봐! 내가 직접 찾았어!','큰 걸로 골라 왔지롱!','하나 먹을까 하다가 참았어…'][snack];
+  if(puff())el('take').textContent='잉수 볼을 살짝 콕!';
+ }else el('food').style.width='17%';
+ for(const [id,index] of [['mode',mode],['pals',pet],['snacks',snack]])
   Array.from(el(id).children).forEach((b,i)=>{b.setAttribute('aria-pressed',i===index);b.disabled=taken&&id==='snacks'})
 }
 render()
