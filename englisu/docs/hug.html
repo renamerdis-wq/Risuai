@@ -1,0 +1,89 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>잉수에게 주는 선물</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#482d27;background:#efe4d8;font:15px/1.55 system-ui,sans-serif;letter-spacing:-.03em}
+main{max-width:440px;margin:auto;padding:20px 16px;background:#fff9ef;min-height:100vh}
+header,label{display:flex;align-items:center;justify-content:space-between;gap:10px}h1{font-size:22px;margin:0}small,label,footer{color:#83614c;font-size:13px}
+#room{position:relative;aspect-ratio:1.5;background:center/cover url(../assets/study/moon.webp);border-radius:22px;margin:15px 0}
+#su,#gift{position:absolute;display:block;width:41%;left:29.5%;bottom:16%;aspect-ratio:1;background:left center/900% url(../assets/mascot/idle.webp)}
+#su.writing{background:center/contain url(../assets/reply/writing.webp)}
+#gift{width:47%;left:26.5%;bottom:9.5%;background:center/contain url(../assets/reply/present.webp);padding:0;margin:0;border:0}
+#room [hidden]{display:none}
+#say{position:absolute;top:6%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fffaf2;border-radius:22px;font-weight:700;padding:6px 13px;font-size:14px}
+article{background:#fffefa;border:1px solid #eedbc7;border-radius:22px;padding:18px;text-align:center;box-shadow:0 4px 8px #7a452609}
+h2{margin:4px 0 12px;font-size:19px}input,button{font:inherit;color:inherit;border:1px solid #e8d6c3;border-radius:14px;padding:12px;background:#fff}
+input{min-width:0;flex:1;padding:9px}button{display:block;width:100%;cursor:pointer;font-weight:650;margin-top:9px}
+button:hover{background-color:#fff3da}button.primary{background:#7349b5;color:white;border-color:transparent}
+img{width:94px;display:block;margin:auto}p{word-break:keep-all;margin:10px 0 16px}footer{text-align:center;margin-top:15px}footer button{color:#715b4e;background:none;border:none}blockquote{background:#fcf2e4;padding:13px;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}
+#su.offering{background-image:url(../assets/reply/surprise.webp)}
+#hit{position:absolute;width:26%;height:32%;left:35%;bottom:18%;background:transparent;border:none;margin:0}
+button:disabled{opacity:.65;cursor:default}
+</style>
+<style>
+#su{background-image:url(../assets/reply/hug.webp);width:43%;left:28.5%;bottom:16%}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+.grid button{font-size:14px;margin:0;padding:9px 0}
+.grid img{width:68%;margin-bottom:4px}
+[aria-pressed=true]{background:#f5edff;border-color:#8052bd;box-shadow:inset 0 0 0 1px #8052bd}
+#say{font-size:13px;max-width:96%}
+blockquote{word-break:keep-all}
+</style>
+<main><header><h1>잉수에게 주는 선물</h1><small>서재 체험판</small></header>
+<div id="room"><div id="su" role="img" aria-label="기다리는 잉수"></div><div id="say" aria-live="polite"></div></div>
+<article id="panel"></article>
+<footer>체험용이라 도토리나 간식은 줄지 않아요.<button onclick="choose()">다시 고르기</button></footer></main>
+<script>
+const gifts=[
+['../assets/pantry/letter.webp','손편지','오늘도 같이 있어 줘서 고마워.','한 번만 더 읽을래. 아까는 너무 좋아서 끝까지 못 읽었어.'],
+['../assets/pantry/flowers.webp','꽃다발','서재에 꽃향기를 선물해요.','내가 제일 자주 보는 곳에 둘래. 네가 앉는 자리 옆!'],
+['../assets/gifts/plush.webp','애착인형','낮잠 친구를 선물해요.','얘도 안경이 있어야 할까? 내 거 잠깐 씌워 볼래!'],
+['../assets/gifts/blanket.webp','폭신한 담요','포근하게 덮어 줘요.','꼬리까지 쏙 들어가! 네 무릎 덮을 자리도 남았어.'],
+['../assets/gifts/book.webp','작은 그림책','함께 읽을 책을 건네요.','여기 도토리 그림 있는 장부터 같이 읽자.'],
+['../assets/gifts/cookie.webp','도토리 쿠키','직접 구운 쿠키를 건네요.','반으로 나눠 먹자. 하트 있는 쪽은 네 거야.']
+]
+const $=id=>document.getElementById(id)
+let selected=2,nick='',timer,stage
+function pose(i,line){
+ $('su').style.backgroundPositionX=i*12.5+'%'
+ if(line)$('say').textContent=line
+ $('su').ariaLabel=i===0?'기다리는 잉수':i<3?'선물을 보고 놀란 잉수':i<5?'상자를 받은 잉수':'선물을 꼭 안은 잉수'
+}
+function choose(){
+ clearTimeout(timer)
+ stage='choose'
+ pose(0,'오늘은 무슨 날이야?')
+ $('panel').innerHTML='<label>잉수가 부를 이름<input id="nick" placeholder="비워도 돼요" maxlength="12"></label><div class="grid">'+gifts.map(([src,name],i)=>'<button onclick="selectGift('+i+')"><img alt="" src="'+src+'">'+name+'</button>').join('')+'</div><button id="give" class="primary" onclick="give()"></button>'
+ $('nick').value=nick
+ $('nick').oninput=e=>nick=e.target.value.trim()
+ selectGift(selected)
+}
+function selectGift(i){
+ selected=i
+ document.querySelectorAll('.grid button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ $('give').textContent=gifts[i][1]+' 포장해서 건네기'
+}
+function give(){
+ clearTimeout(timer)
+ stage='hug'
+ $('panel').innerHTML='<img alt="빨간 리본을 묶은 선물" src="../assets/pantry/gift.webp"><p>두 앞발을 내밀 때까지 잠깐만…</p>'
+ window.scrollTo(0,0)
+ const lines=['응?','…나 주는 거야?','','와아…!','','꼬옥 안아도 돼?','','히히!','조금만 더 안고 있을래.']
+ const hold=[260,650,360,460,370,460,480,370]
+ function tick(i){
+  pose(i,lines[i])
+  if(i<8){timer=setTimeout(()=>tick(i+1),hold[i]);return}
+  stage='wrapped'
+  $('panel').innerHTML='<h2>리본을 같이 풀어 볼까요?</h2><button class="primary" onclick="openBox()">같이 열어 보기</button><button onclick="give()">꼬옥 안는 모습 다시 보기</button>'
+ }
+ tick(matchMedia('(prefers-reduced-motion: reduce)').matches?8:0)
+}
+function openBox(){
+ if(stage!=='wrapped')return
+ stage='open'
+ const [src,name,,line]=gifts[selected]
+ pose(0,'고마워! 정말 마음에 들어.')
+ $('panel').innerHTML='<img alt="" src="'+src+'"><h2>'+name+'</h2><blockquote></blockquote><button class="primary" onclick="choose()">다른 선물 고르기</button><button onclick="give()">한 번 더 보기</button>'
+ document.querySelector('blockquote').textContent=(nick?nick+', ':'')+line
+}
+choose()
+</script></html>
