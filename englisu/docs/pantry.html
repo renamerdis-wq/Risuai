@@ -1,0 +1,189 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>잉수의 간식 저장고</title>
+<style>
+*{box-sizing:border-box}body{background:#f4ece3;color:#442d27;margin:0;font:15px/1.45 system-ui,sans-serif;letter-spacing:-.04em}
+main{max-width:460px;background:#fff9f0;margin:auto;min-height:100vh;padding:16px}
+button{font:inherit;letter-spacing:inherit;color:inherit;background:#fffefa;border:1px solid #ebdac9;border-radius:15px;padding:10px;font-weight:700;cursor:pointer}
+button:active{transform:scale(.97)}button:disabled{opacity:.48;cursor:default}
+header,section,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:6px}
+h1,h2,p{margin:0}h1{font-size:22px}h2{font-size:18px}small,footer button{font-size:12px;color:#815e4e}
+header{margin:0 2px 12px}header small{background:#f5e7d6;border-radius:16px;padding:4px 10px}
+#room{position:relative;overflow:hidden;aspect-ratio:1.82;border-radius:24px;background:center bottom/cover url(../assets/study/moon.webp)}
+#mascot{position:absolute;width:37%;left:31.5%;bottom:16%;aspect-ratio:1;overflow:hidden}
+#mascot img{position:absolute;width:900%;left:0;top:0;transform:translateX(calc(var(--f,0)*-100%/9))}
+#speech{position:absolute;top:5%;left:50%;transform:translateX(-50%);background:#fff9ef;border-radius:18px;padding:6px 14px;white-space:nowrap;font-weight:bold;font-size:13px}
+section{margin:12px 3px;font-weight:700;font-size:14px}meter{flex:1}#bar{background:#f3e5d6;flex:1;border-radius:10px;height:10px;margin:0 5px}#fill{background:linear-gradient(90deg,#ee915a,#ffbe59);height:100%;border-radius:10px}
+nav{padding:4px;background:#f4e9dc;border-radius:17px;margin:14px 0}nav button{flex:1;background:none;border:0;color:#806351;padding:9px 0}
+nav .on{background:white;color:#7547ad;box-shadow:0 2px 5px #80421e18}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:10px 0}
+.grid button{padding:8px 0;box-shadow:0 3px #ebdac966;font-size:14px;border-radius:18px}
+.grid img,.big{display:block;margin:auto;width:62px;height:54px;object-fit:contain}
+.grid small{display:block;color:#89592d;font-weight:500}
+.box,dialog{background:#fffefa;border:1px solid #ecd9c7;padding:16px;border-radius:22px;text-align:center}
+.big{height:106px;width:130px;margin:5px auto}p{margin:7px 0 12px;color:#785846;font-size:14px}
+.box button,dialog button,#help{display:block;width:100%;margin-top:8px}
+.primary{background:#734cb4;border-color:transparent;color:white}
+#pocket{background:#f7edde;padding:10px 12px;border-radius:16px;font-size:13px;margin-bottom:14px}
+#pocket button,footer button{padding:7px 9px;font-size:12px}
+footer{margin-top:16px;flex-wrap:wrap}dialog{color:inherit;width:min(90%,360px)}dialog::backdrop{background:#341b145e}
+@media(max-width:350px){main{padding:10px}.grid{gap:6px}#pocket{padding:8px}#mascot{width:35%;left:32.5%}}
+</style>
+<main>
+<header><h1>잉수의 작은 서재</h1><small>돌봄 체험판</small></header>
+<div id="room"><div id="mascot"></div><div id="speech" aria-live="polite"></div></div>
+<div id="action"></div>
+<section>포만감<div id="bar"><div id="fill"></div></div><span id="score"></span></section>
+<nav id="tabs"></nav><div id="content"></div>
+<footer><small>새로 열면 초기화돼요</small><button onclick="later()">4시간 뒤</button><button onclick="resetDemo()">처음부터</button></footer>
+</main>
+<dialog id="modal"></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const icons={"album":"../assets/pantry/album.webp","apple":"../assets/pantry/apple.webp","blueberry":"../assets/pantry/blueberry.webp","carrot":"../assets/pantry/carrot.webp","chestnut":"../assets/pantry/chestnut.webp","flowers":"../assets/pantry/flowers.webp","gift":"../assets/pantry/gift.webp","letter":"../assets/pantry/letter.webp","peanut":"../assets/pantry/peanut.webp","pebble":"../assets/pantry/pebble.webp","strawberry":"../assets/pantry/strawberry.webp","sunflower":"../assets/pantry/sunflower.webp","walnut":"../assets/pantry/walnut.webp","acorn":"../assets/ui/acorn.webp"}, sheets={kernel:"../assets/snacks/kernel.webp","apple":"../assets/snacks/apple.webp","blueberry":"../assets/snacks/blueberry.webp","body":"../assets/snacks/body.webp","carrot":"../assets/snacks/carrot.webp","chestnut":"../assets/snacks/chestnut.webp","paws":"../assets/snacks/paws.webp","peanut":"../assets/snacks/peanut.webp","pouch":"../assets/snacks/pouch.webp","strawberry":"../assets/snacks/strawberry.webp","sunflower":"../assets/snacks/sunflower.webp","walnut":"../assets/snacks/walnut.webp","acorn":"../assets/mascot/eat.webp","idle":"../assets/mascot/idle.webp"}
+const foods={
+ acorn:['도토리',70],sunflower:['해바라기씨',25],peanut:['땅콩',45],
+ strawberry:['딸기',35],blueberry:['블루베리',20],apple:['사과',30],
+ walnut:['호두',40],chestnut:['밤',40],carrot:['당근',25]
+}
+const letters=['오늘도 함께 공부해 줘서 고마워.','네가 웃으면 나도 기분이 좋아!','내일도 이 자리에서 만나자.']
+let level,stock,held,tab,gift,letter,timer,busy
+function resetDemo(){
+ clearTimeout(timer);level=55;stock={strawberry:1,blueberry:1,apple:2,walnut:1,chestnut:2,carrot:1}
+ held=null;tab=gift=0;busy=false;letter=''
+ idle('오늘은 뭘 먹어 볼까?');render()
+}
+function sprite(...names){
+ $('mascot').innerHTML=names.map(n=>'<img alt="" src="'+sheets[n]+'">').join('')
+ $('mascot').style.setProperty('--f',0)
+}
+function idle(msg){sprite('idle');$('speech').textContent=msg;$('action').innerHTML=''}
+function animate(id,msg){
+ busy=true;window.scrollTo(0,0)
+ const nut=id==='walnut', reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const frame=(n,el=$('mascot'))=>el.style.setProperty('--f',n)
+ const finish=()=>{busy=false;idle(msg);render()}
+ const after=(ms,fn)=>{timer=setTimeout(fn,ms)}
+ function eatOnce(){
+  const acorn=id==='acorn'
+  if(acorn)sprite('acorn')
+  else sprite('body',nut?'kernel':id,'paws')
+  const [face,food]=$('mascot').children
+  $('speech').textContent=nut?'한 입… 냠냠!':foods[id][0]+' 냠냠!'
+  // One upward reach. Keep the paws still while the face changes independently.
+  const beats=nut?[5,6,5,6,5,6,5,6,5,6,5,6]:[5,6,5,6,5,6,5,6]
+  const poses=[0,1,2,3,4,...beats.map(()=>acorn?5:4),5,6,7,8]
+  let i=0
+  function tick(){
+   if(i===poses.length){finish();return}
+   const j=i-5, chewing=j>=0&&j<beats.length
+   frame(reduced?(i<poses.length-4?5:8):poses[i])
+   if(chewing&&!reduced){
+    if(acorn){
+     // The original acorn is painted into the paws. Only replace the upper face.
+     if(!j){
+      const upper=new Image()
+      upper.alt='';upper.src=sheets.body
+      upper.style.clipPath='inset(0 0 50% 0)'
+      $('mascot').append(upper)
+     }
+     frame(beats[j],$('mascot').lastElementChild)
+    }else{
+     frame(beats[j],face)
+     if(nut&&j===7){
+      frame(6,food)
+      food.style.top='-6%'
+     }
+     if(j===beats.length-1)food.style.visibility='hidden'
+    }
+   }
+   if(j===3)$('speech').textContent=nut?'오물오물… 고소해!':'오물오물…'
+   if(j===beats.length){
+    if(acorn&&!reduced)$('mascot').lastElementChild.remove()
+    face.style.removeProperty('--f')
+    if(food)food.style.visibility='hidden'
+    $('speech').textContent='꿀꺽!'
+   }
+   const ms=chewing?[160,205,145,180][j%4]:[160,135,145,130,170][i]||155
+   i++;after(ms,tick)
+  }
+  tick()
+ }
+ if(nut){
+  sprite('walnut');$('speech').textContent='으쌰… 호두가 안 열려!'
+  let f=0
+  function strain(){frame(reduced?4:f);f=f===6?2:f+1;after(180,strain)}
+  strain()
+  $('action').innerHTML='<button id="help" class="primary">호두 까기 도와주기</button>'
+  $('help').onclick=()=>{
+   clearTimeout(timer);frame(7);$('action').innerHTML=''
+   $('speech').textContent='와! 같이 하니까 열렸다!'
+   after(250,()=>{frame(8);after(620,eatOnce)})
+  }
+ }else if(id==='pouch'){
+  sprite('pouch');$('speech').textContent=msg
+  let f=0
+  function stash(){if(f===9)return finish();frame(reduced?7:f);f++;after(180,stash)}
+  stash()
+ }else eatOnce()
+ render()
+}
+function later(){if(!busy){level=Math.max(0,level-70);idle('간식 먹을 시간이야!');render()}}
+const pic=(id,cls='big')=>'<img class="'+cls+'" alt="" src="'+icons[id]+'">'
+const btn=(label,fn,primary=false,disabled=false)=>'<button '+(disabled?'disabled ':'')+'class="'+(primary?'primary':'')+'" onclick="'+fn+'">'+label+'</button>'
+function choose(id){
+ if(busy||stock[id]===0)return
+ const [name,points]=foods[id]
+ $('modal').innerHTML=pic(id)+'<h2>'+name+'</h2><p>포만감 +'+points+' · 지금 먹으면 '+Math.min(100,level+points)+'점</p>'+
+ btn(level===100?'배가 가득 찼어요':'지금 먹기',"take('"+id+"',false)",true,level===100)+
+ btn(held?'볼주머니에 이미 간식이 있어요':'볼주머니에 넣기',"take('"+id+"',true)",false,!!held)+btn('닫기',"$('modal').close()")
+ $('modal').showModal()
+}
+function take(id,store){
+ if(busy||stock[id]===0||(store?held:level===100))return
+ $('modal').close()
+ if(id in stock)stock[id]--
+ if(store){held=id;animate('pouch','이따 먹으려고 쏙 넣어뒀어!')}
+ else eat(id)
+}
+function eat(id){
+ level=Math.min(100,level+foods[id][1])
+ animate(id,foods[id][0]+' 냠냠! 고마워!')
+}
+function unpack(back){
+ if(!held||busy||(!back&&level===100))return
+ const id=held;held=null
+ if(back){if(id in stock)stock[id]++;idle('저장고에 다시 넣었어.');render()}
+ else eat(id)
+}
+function pantry(){
+ return '<div class="row" id="pocket"><b>볼주머니 · '+(held?foods[held][0]:'비었어요')+'</b>'+
+ (held?btn('꺼내 먹기','unpack(false)',false,busy||level===100)+btn('돌려놓기','unpack(true)',false,busy):'<small>간식 하나를 쏙!</small>')+'</div>'+
+ '<div class="row"><h2>간식 저장고</h2><small>먹고 싶은 걸 골라요</small></div><div class="grid">'+
+ Object.entries(foods).map(([id,[name]])=>btn(pic(id,'')+name+'<small>'+(id in stock?stock[id]+'개':'무료')+'</small>',"choose('"+id+"')",false,busy||stock[id]===0)).join('')+'</div>'
+}
+function advance(i){
+ if(gift===0)letter=letters[i]
+ if(gift<4)gift++
+ if(!busy)idle(['','편지다! 소중히 간직할게.','쮠아, 눈 감고 손 내밀어 봐!','하트가 꼭 너 닮았지?','우리 추억이 하나 더 생겼네!'][gift])
+ if(gift===4)tab=2
+ render()
+}
+function presents(){
+ if(!gift)return pic('letter')+'<h2>잉수에게 손편지 쓰기</h2><p>마음을 담아 한 문장을 골라요. 무료예요.</p>'+letters.map((l,i)=>btn(l,'advance('+i+')')).join('')
+ return [
+ '',pic('flowers')+'<h2>편지를 건넸어요</h2><p>'+letter+'</p>'+btn('다음 방문 체험','advance()',true),
+ pic('gift')+'<h2>잉수가 선물을 준비했어요</h2>'+btn('살짝 열어 보기','advance()',true),
+ pic('pebble')+'<h2>하트 돌멩이</h2><p>산책하다가 발견했는데, 쮠이 생각이 났어!</p>'+btn('고마워, 잉수야!','advance()',true),
+ pic('letter')+'<h2>오늘은 편지를 건넸어요</h2>'+btn('추억 펼치기','tab=2;render()')
+ ][gift]
+}
+function memories(){
+ return gift===4?'<small>'+new Date().toLocaleDateString('ko-KR')+' · 첫 선물</small>'+pic('pebble')+'<h2>하트 돌멩이</h2><p>“산책하다가 발견했는데, 쮠이 생각이 났어!”</p><hr><small>내가 건넨 손편지</small><p>'+letter+'</p>':pic('album')+'<h2>우리의 첫 추억을 기다려요</h2><p>잉수와 선물을 주고받으면 여기에 남아요.</p>'+btn('선물 보러 가기','tab=1;render()')
+}
+function render(){
+ $('score').textContent=level+' / 100';$('fill').style.width=level+'%'
+ $('tabs').innerHTML=['저장고','선물','추억'].map((v,i)=>'<button class="'+(tab===i?'on':'')+'" onclick="tab='+i+';render()">'+v+'</button>').join('')
+ $('content').innerHTML=tab?'<div class="box">'+(tab===1?presents():memories())+'</div>':pantry()
+}
+resetDemo()
+</script></html>
