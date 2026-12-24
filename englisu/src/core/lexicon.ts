@@ -102,6 +102,22 @@ export function validateLexicon(entries: LexEntry[]): string[] {
   return errors;
 }
 
+/**
+ * 형식은 맞지만 손봐야 할 곳을 알려 준다(색인에는 그대로 넣는다).
+ * - notNext 는 대신 잡아 줄 일반 패턴(같은 표현의 auto:false 패턴)이 있을 때만 쓴다. 없으면 정상 문장을 통째로 잃는다.
+ */
+export function lintLexicon(entries: LexEntry[]): string[] {
+  const out: string[] = [];
+  for (const e of entries) {
+    (e.patterns || []).forEach((p, i) => {
+      if (!p.notNext?.length) return;
+      const fallback = e.patterns.some((q, j) => j !== i && q.auto === false && !q.notNext?.length && q.t.length < p.t.length);
+      if (!fallback) out.push(`${e.id}: 패턴 ${i}: notNext 를 쓰는데 대신 잡아 줄 일반 패턴이 없다(confirmIfNext 를 권한다)`);
+    });
+  }
+  return out;
+}
+
 interface Compiled {
   entry: LexEntry;
   pattern: LexPattern;

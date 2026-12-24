@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import raw from '../src/data/lexicon/lexicon-30.json';
+import rawL2 from '../src/data/lexicon/lexicon-30-l2.json';
 import { blankLevels, currentBlank } from '../src/core/blank';
 import { buildQuestion } from '../src/core/cards';
 import { extractAnswer } from '../src/core/extract';
 import { grade } from '../src/core/grade';
-import { buildIndex, cardFromMatch, knownKeys, matchSentence, scanAll, scanPicked, validMatch, validateLexicon, type LexEntry, type LexMatch } from '../src/core/lexicon';
+import { lintLexicon, buildIndex, cardFromMatch, knownKeys, matchSentence, scanAll, scanPicked, validMatch, validateLexicon, type LexEntry, type LexMatch } from '../src/core/lexicon';
 import { pickCandidates } from '../src/core/extract';
 import type { Sentence } from '../src/core/types';
 
@@ -213,6 +214,40 @@ describe('뒤따르는 낱말 조건(notNext · confirmIfNext)', () => {
     bad[1].patterns[0].confirmIfNext = ['@nope'];
     expect(validateLexicon(bad)).toEqual(['t.die: 패턴 0: confirmIfNext']);
     expect(validateLexicon(lex)).toEqual([]);
+  });
+});
+
+describe('L2 수정 후보(시험용)', () => {
+  const l2 = rawL2 as LexEntry[];
+  const ix = buildIndex(l2);
+  const got = (en: string) => matchSentence(en, ix).map((m) => `${m.senseId}|${en.slice(m.start, m.end)}|${m.answer}|${m.auto ? 'auto' : 'confirm'}`);
+  it('형식 오류가 없고, 기존 30개의 ID를 그대로 쓰며, notNext 는 대체 패턴이 있는 표현에만 쓴다', () => {
+    expect(validateLexicon(l2)).toEqual([]);
+    expect(l2.map((e) => e.id)).toEqual(lexicon.map((e) => e.id));
+    expect(lintLexicon(l2)).toEqual([]);
+  });
+  it('notNext 만 있고 대체 패턴이 없으면 알려 준다', () => {
+    const lone: LexEntry[] = [{ id: 'x.a', revision: 1, display: 'a b', senses: [{ id: 's', ko: '뜻' }], patterns: [{ t: ['a', 'b'], mask: [1], sense: 's', notNext: ['c'] }] }];
+    expect(lintLexicon(lone)).toHaveLength(1);
+    lone[0].patterns.push({ t: ['a', 'b'], mask: [1], sense: 's', auto: false });
+    expect(lintLexicon(lone)).toHaveLength(1); // 길이가 같은 패턴은 대체가 아니다
+  });
+  it.each([
+    ['He let out a breath.', ['exhale|let out a breath|out|auto']],
+    ['She let out her breath slowly.', ['exhale|let out her breath|out|auto']],
+    ['He let out a shaky breath.', ['exhale|let out a shaky breath|out|auto']],
+    ['He let out a laugh.', ['emit|let out|out|confirm']],
+    ['His laughter trailed off.', ['dwindle|trailed off|off|auto']],
+    ['Her voice trailed off.', ['fade|trailed off|off|confirm']],
+    ['Nobody would speak up for her.', ['defend|speak up for|up|confirm']],
+    ['She was put off by his tone.', ['deter|put off by|off|confirm']],
+    ['The wind picked up.', ['strengthen|picked up|up|confirm']],
+    ['The noise died down.', ['subside|died down|down|auto']],
+    ['The argument died down.', ['subside|died down|down|confirm']],
+    ['Did it hit him that hard?', ['realize|it hit him|hit|confirm']],
+  ])('%s', (en, want) => {
+    expect(got(en)).toEqual(want);
+    for (const m of matchSentence(en, ix)) expect(validMatch(en, m)).toBe(true);
   });
 });
 

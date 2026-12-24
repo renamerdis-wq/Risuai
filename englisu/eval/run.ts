@@ -6,7 +6,7 @@
 import { CONFIG } from '../src/core/config';
 import { lemma } from '../src/core/cards';
 import { extractAnswer, pickCandidates, type ExtractedAnswer } from '../src/core/extract';
-import { buildIndex, matchSentence, scanAll, scanPicked, validMatch, type LexEntry, type LexMatch, type ScanResult } from '../src/core/lexicon';
+import { lintLexicon, buildIndex, matchSentence, scanAll, scanPicked, validMatch, validateLexicon, type LexEntry, type LexMatch, type ScanResult } from '../src/core/lexicon';
 import { tokenize } from '../src/core/text';
 
 export interface Bundle {
@@ -36,7 +36,8 @@ export function answersOf(b: Bundle): ExtractedAnswer[] {
     .map((text, i) => ({ ...extractAnswer(text), recency: i, msgId: `${b.id}-r${b.replies.length - i}` }));
 }
 
-export const reviewKey = (bundle: string, en: string, m: LexMatch) => `${bundle}|${m.exprId}|${m.start}|${en.slice(0, 40)}`;
+// 검수는 '이 문장의 이 자리에서 이 뜻을 보여 주는 것'에 대한 판단이라 뜻 ID까지 열쇠에 넣는다(사전이 바뀌어 뜻이 달라지면 다시 검수한다).
+export const reviewKey = (bundle: string, en: string, m: LexMatch) => `${bundle}|${m.exprId}#${m.senseId}|${m.start}|${en.slice(0, 40)}`;
 
 /** 엄격한 일치는 없지만 사전 표현의 낱말이 가까이 모여 있는 문장: 놓친 것인지 사람이 가려야 한다. */
 function looseHits(en: string, lexicon: LexEntry[], strict: LexMatch[]): { exprId: string; display: string }[] {
@@ -186,6 +187,7 @@ export function evaluate(bundles: Bundle[], lexicon: LexEntry[], annotations: An
       counts,
       old: side('old'),
       full: side('full'),
+      unreviewed: { auto: autoList.length - reviewed.length, confirm: confirmList.length - cReviewed.length },
       accuracy: { reviewed: reviewed.length, ok: good, text: rate(good, reviewed.length), note: reviewed.length < 100 ? '표본 부족(검수 100개 미만)' : '' },
       confirmFit: { reviewed: cReviewed.length, ok: cGood, text: rate(cGood, cReviewed.length), note: '뜻 확인 항목 중 사전의 대표 뜻이 문맥에 맞는 비율' + (cReviewed.length < 100 ? ' · 표본 부족' : '') },
       badPositions,
@@ -273,3 +275,5 @@ export function withOverlay(lexicon: LexEntry[], overlay: Record<string, { notNe
   }
   return copy;
 }
+
+export const lint = (lexicon: LexEntry[]) => [...validateLexicon(lexicon), ...lintLexicon(lexicon)];

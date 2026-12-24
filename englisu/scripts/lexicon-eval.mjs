@@ -36,7 +36,27 @@ const notNext = { traps: { before: brief(trapResult), after: brief(checkTraps(tr
 writeFileSync(join(out, 'notnext.json'), JSON.stringify(notNext, null, 1));
 if (process.argv.includes('--notnext')) console.log(JSON.stringify(notNext, null, 1));
 writeFileSync(join(out, 'result.json'), JSON.stringify({ ...result, perf, size, traps: trapResult }, null, 1));
-console.log(JSON.stringify({ traps: { ...trapResult, fails: trapResult.fails.map((f) => `${f.kind} | 기대 ${f.expect} → ${f.got} | ${f.en} | ${f.spans.join(', ')} | ${f.note}`) }, summary: result.summary, perf, size, annotated: { ...result.annotated, topMissing: result.annotated.topMissing.slice(0, 25) } }, null, 1));
+if (!process.argv.includes('--compare')) console.log(JSON.stringify({ traps: { ...trapResult, fails: trapResult.fails.map((f) => `${f.kind} | 기대 ${f.expect} → ${f.got} | ${f.en} | ${f.spans.join(', ')} | ${f.note}`) }, summary: result.summary, perf, size, annotated: { ...result.annotated, topMissing: result.annotated.topMissing.slice(0, 25) } }, null, 1));
+// 사전 후보 견주기: 기존 / 기존+조건 / L2. 개발용 50묶음과 새 독립 자료를 따로 적는다.
+if (process.argv.includes('--compare')) {
+  const { lint } = await import(pathToFileURL(join(out, 'run.mjs')).href);
+  const l2 = read('src/data/lexicon/lexicon-30-l2.json', []);
+  const variants = { '기존': lexicon, '기존+조건': lex2, L2: l2 };
+  const sets = { '개발용 50묶음': { b: bundles, a: annotations }, '새 독립 자료': { b: read('eval/corpus2/bundles.json', []), a: [] } };
+  const table = {};
+  for (const [vn, lx] of Object.entries(variants)) {
+    const row = (table[vn] = { lint: lint(lx), traps: brief(checkTraps(traps, lx)), controls: brief(checkTraps(controls, lx)) });
+    for (const [sn, d] of Object.entries(sets)) {
+      if (!d.b.length) continue;
+      const r = evaluate(d.b, lx, d.a, review);
+      const f = r.summary.full;
+      row[sn] = { scanned: f.scannedTotal, auto1: f.atLeast1, auto3: f.atLeast3, autoDist: f.dist, withConfirm1: f.withConfirmAtLeast1, withConfirmDist: f.withConfirmDist, confirmOnly: f.confirmOnly, nothing: f.nothing, autoMatches: r.summary.counts.autoMatches, confirmMatches: r.summary.counts.confirmMatches, accuracy: r.summary.accuracy.text, confirmFit: r.summary.confirmFit.text, unreviewed: r.summary.unreviewed, bad: r.summary.badPositions, leaks: r.summary.leaks, old: { auto1: r.summary.old.atLeast1, withConfirm1: r.summary.old.withConfirmAtLeast1 } };
+      if (process.argv.includes('--todo')) for (const x of [...r.autoList.map((y) => ({ ...y, kind: 'auto' })), ...r.confirmList.map((y) => ({ ...y, kind: 'confirm' }))]) if (!review[x.key]) console.log(`TODO ${x.kind} ${x.key}\n      [${x.span}] 뜻:${x.ko}\n      ${x.en}`);
+    }
+  }
+  writeFileSync(join(out, 'compare.json'), JSON.stringify(table, null, 1));
+  console.log('COMPARE ' + JSON.stringify(table));
+}
 if (process.argv.includes('--list')) {
   console.log('\n# 자동 후보(검수 대상)');
   for (const a of result.autoList) console.log(`${review[a.key] ? (review[a.key].ok ? 'OK ' : 'BAD') : '???'} ${a.key}\n      [${a.span}] 답:${a.answer} 뜻:${a.ko} 추천:${a.picked}\n      ${a.en}`);
