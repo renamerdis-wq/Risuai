@@ -5591,5 +5591,941 @@
   "kind": "confirm",
   "note": "보여 주는 뜻이 문맥에 맞음",
   "set": "독립 자료 6차"
+ },
+ "j01|en.as_though#main|35|He hesitated before picking it up, as th": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j01|en.as_if#main|108|He simply crossed the room, dropped into": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j01|en.for_a_long_moment#main|16|She studied him for a long moment, searc": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j01|en.as_though#main|73|Imogen slid the debate trophy back onto ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j01|en.glance_over_poss_shoulder#main|12|She finally glanced over her shoulder, o": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j02|en.as_though#main|13|Sorrel beams as though she has been hand": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j02|en.as_if#main|84|Sorrel returns with two dented cups and ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j02|en.for_a_while#main|32|When you finish he says nothing for a wh": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j02|en.point_at#main|20|\"And you,\" he adds, pointing at Sorrel, ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j02|en.for_the_first_time#main|26|He turns back to you, and for the first ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j02|en.without_warning#main|45|\"The canyon saves a full day. It also fl": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j03|en.lean_forward#main|4|She leans forward over the handlebars, f": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j03|en.as_if#main|28|Dov, her dispatcher, sounds as if he is ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j04|en.let_out#exhale|76|When the shop had finally emptied, Margu": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j04|en.fold_arms#cross|68|\"You can't sell, Marguerite,\" said Mrs O": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j04|en.glance_at#main|9|Pip kept glancing at the clock.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j05|en.shake_one_head#main|4|She shakes her head.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j05|en.for_the_first_time#main|34|\"Sustained. Rephrase, Ms Sloane.\" For th": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j06|en.as_if#main|42|Her voice came back to her a moment late": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j06|en.look_up_at#main|95|He had dropped her on the rocks, muttere": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j07|en.as_if#main|88|Rourke feeds it twig by twig, shielding ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j08|en.without_hesitation#main|182|\"The truth. That we have both been playe": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j08|en.close_one_eyes#main|5|Vane closed his eyes briefly.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j08|en.for_the_first_time#main|66|\"There are excellent beds in Corvale, I ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j08|en.glance_at#main|5|Vane glanced at the two guards by the do": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j08|en.lower_one_voice#main|47|\"The compliments are sincere enough,\" he": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j08|en.in_front_of#main|26|\"He means to humiliate me in front of th": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j09|en.break_down#fail|8|The van breaks down forty minutes outsid": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j10|en.crouch_down#main|3|He crouches down and pokes one finger th": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j10|en.look_away#avert|33|You notice him blink rapidly and look aw": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j10|en.look_down_at#main|54|You pull up a stool and sit so that you ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j10|en.as_though#main|105|You hold the door open with your hip as ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j11|en.for_a_moment#main|0|For a moment nobody spoke.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j11|en.let_out#exhale|7|Hollis let out a breath through his teet": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j12|en.stare_at#main|76|\"I was returning this. Quietly. So I wou": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j12|en.burst_out_laughing#main|9|Then she bursts out laughing, loud enoug": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j12|en.hold_one_breath#main|66|Still, here you are, crouched between th": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j13|en.in_the_middle_of#main|37|Now it was eleven, and Bettina stood in ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j13|en.close_one_eyes#main|8|Bettina closed her eyes.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j14|en.point_at#main|73|He lowers himself onto the floor anyway,": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j14|en.shake_one_head#main|84|\"I wasn't sure it would work. You were s": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j14|en.stare_at#main|8|Leopold stares at it, searching for the ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j14|en.as_if#main|14|The girl nods as if he has confirmed som": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j14|en.glance_at#main|3|He glances at the clock.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j15|en.as_though#main|40|At the door she paused and turned back, ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j15|en.as_if#main|20|The governor looked as if he might burst": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j15|en.lean_forward#main|4|She leaned forward on her elbows.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j15|en.as_if#main|118|Captain Marisol Quill put her boots up o": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j15|en.in_a_hurry#main|126|\"You have a harbour full of merchant shi": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j16|en.in_front_of#main|33|On the twelfth morning you stand in fron": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j16|en.clear_throat#throat|61|\"Good. Now say the binding word. Clearly": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j17|en.for_the_first_time#main|22|His eyes widened, and for the first time": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j17|en.shake_one_head#main|16|He nodded, then shook his head, then cov": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j17|en.as_if#main|97|\"With a code. Your code, as it happens.\"": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j18|en.fall_silent#main|112|The sea comes into view all at once as t": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j18|en.without_a_word#main|14|In the front, without a word, her mother": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j18|en.run_out_of#deplete|93|The argument about the map starts somewh": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j19|en.for_a_moment#main|17|But she is quiet for a moment, turning a": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j19|en.for_a_while#main|45|The two of you work in companionable sil": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j19|en.squint_at#main|50|\"I brought the tomatoes you asked for.\" ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j20|en.as_if#main|80|He was new this season, eager and broad-": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j21|en.without_a_word#main|35|Yusra hands him the strand of wool witho": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j21|en.clear_throat#throat|55|\"Ah. That's from my scarf. My daughter k": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j21|en.as_if#main|0|As if summoned, a ginger shape sails thr": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j22|en.as_if#main|85|The boy turned up at the office after sc": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j22|en.sit_down#main|1|\"Sit down. Bring a pen. This will take a": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j22|en.for_a_while#main|33|She chewed the end of her pencil for a w": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j22|en.sit_down#main|30|\"Well. That would do it.\" She sat down h": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j24|en.as_if#main|19|She nodded slowly, as if he had told her": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j24|en.press_poss_lips_together#main|36|Whatever was written there made her pres": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j25|en.for_a_while#main|9|They sit for a while in the hum of the e": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j25|en.as_if#main|79|\"Table six sent it back,\" says the waite": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j25|en.for_a_long_moment#main|56|He wipes his hands, walks over and studi": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j26|en.as_if#main|66|Tenzo comes back with a steaming bowl an": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j26|en.for_a_while#main|65|The warmth from the brazier makes your f": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j26|en.shake_one_head#main|56|\"Do you know how I choose which nut to o": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j26|en.in_silence#main|56|Inside the courtyard, a dozen monks are ": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j27|en.raise_an_eyebrow#main|3|He raised an eyebrow, the tiniest fracti": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j27|en.as_if#main|18|The words arrived as if they had been wa": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j28|en.as_if#main|0|As if she has heard, Elspeth opens the t": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j29|en.clear_throat#throat|5|Hugo cleared his throat.": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j30|en.squint_at#main|38|He wipes his fingers on his jeans and sq": {
+  "ok": true,
+  "kind": "auto",
+  "note": "범위·뜻·정답 모두 적합",
+  "set": "독립 자료 8차"
+ },
+ "j01|en.for_a_second#main|0|For a second she had no answer at all, w": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j01|en.pick_up#it_unsure|20|He hesitated before picking it up, as th": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j01|en.reach_for#extend|129|\"Hartley hates clever. Start with the du": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j01|en.turn_around#main|12|She did not turn around when the door cr": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j02|en.at_the_edge_of#main|105|Later, when the fires have burned low an": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j02|en.keep_an_eye_on#main|81|\"And you,\" he adds, pointing at Sorrel, ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j02|en.at_least#main|40|\"Sorrel, if you are going to eavesdrop, ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j02|en.wave_obj_over#main|11|Old Tavish waves you over to the lead wa": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j04|en.through_the_window#main|0|Through the window he could see a silver": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j04|en.lock_the_door#main|9|\"Shall I lock the door?\"": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j05|en.tuck_poss_hair_behind_poss_ear#main|88|The witness is younger than you expected": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j05|en.catch_poss_eye#main|4|She catches your eye and gives you the s": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "catches your eye and nods = 눈이 마주치다. 보여 주는 뜻(시선을 끌다)과 다르다",
+  "set": "독립 자료 8차"
+ },
+ "j06|en.lean_closer#main|7|Ingrid leaned closer.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j06|en.turn_around#main|15|Ingrid did not turn around straight away": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j08|en.reach_for#extend|8|When he reached for it, she did not let ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j08|en.ask_for#main|50|\"Tonight I will smile and admire the sil": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j08|en.in_the_doorway#main|18|She let him stand in the doorway for a f": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j08|en.set_down#place|21|\"So I can tell.\" She set down her pen an": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j09|en.pick_up#lift|10|A tractor picks them up after a mile.": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "A tractor picks them up = 태워 주다. 보여 주는 뜻(집어 들다)과 다르다",
+  "set": "독립 자료 8차"
+ },
+ "j09|en.catch_one_breath#main|19|\"Right,\" she says, catching her breath.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j09|en.at_least#main|82|The van breaks down forty minutes outsid": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j09|en.check_poss_phone#main|4|Dex checks his phone, holds it up toward": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j09|en.under_poss_breath#main|65|Dex checks his phone, holds it up toward": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j10|en.let_out#emit|43|When she sees Callum she stops, stares a": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j10|en.next_to#main|9|\"She was next to a biscuit tin.\" \"Biscui": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j10|en.put_obj_on#other|13|\"I'd like to put her on a drip overnight": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "put her on a drip = 수액을 맞히다. 보여 주는 뜻에 맞는 것이 없다",
+  "set": "독립 자료 8차"
+ },
+ "j11|en.pick_up#it_unsure|9|Twice he picked it up again.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j12|en.lean_against#main|86|Then she bursts out laughing, loud enoug": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j13|en.run_out_of#deplete|126|Now it was eleven, and Bettina stood in ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j13|en.raise_poss_hand#main|24|A teenage waiter slowly raised his hand.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j14|en.hold_out_poss_hand#main|47|Leopold tips his king over with one fing": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j14|en.reach_out#main|4|She reaches out, finally, and pushes a p": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j15|en.walk_away#main|130|They settled on eight and a half, which ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j15|en.open_poss_mouth#main|7|Alcott opened his mouth, shut it again a": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j15|en.reach_for#extend|43|Alcott opened his mouth, shut it again a": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j16|en.for_once#main|0|For once it has nothing to say.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j16|en.keep_an_eye_on#main|27|\"I suppose somebody has to keep an eye o": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j18|en.all_at_once#main|24|The sea comes into view all at once as t": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j18|en.after_all#main|51|Zuzana meant to stay unimpressed; she is": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j18|en.reach_out#main|23|Her mother sighs, then reaches out and s": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j19|en.as_usual#main|32|Mrs Achebe is there before you, as usual": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j19|en.set_down#place|4|You set the tray down in the shade of th": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j19|en.ask_for#main|28|\"I brought the tomatoes you asked for.\" ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j20|en.for_once#main|97|\"Jonas,\" she said into the radio, \"haul ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j20|en.at_the_edge_of#main|72|They found the first boarder within twen": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j20|en.of_course#main|1|\"Of course they were,\" Annika muttered, ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j22|en.put_obj_on#assign|31|\"I didn't think you'd actually put me on": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j22|en.pick_up#lift|6|Emeka picked up the page and skimmed it.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j23|en.pick_up#it_unsure|52|Down the corridor a phone rings, and you": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j23|en.light_up#glow|71|You are halfway through the drug chart f": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j24|en.reach_for#extend|18|The woman did not reach for it.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j24|en.set_down#place|10|Cornelius set down his tweezers.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j25|en.pick_up#lift|9|Baptiste picks up the plate, scrapes it ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j25|en.set_down#place|47|\"Table six sent it back,\" says the waite": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j25|en.raise_poss_voice#main|23|Chef Baptiste does not raise his voice.": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j27|en.step_back#main|28|At the curtain call, Lionel stepped back": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j27|en.on_the_other_side_of#main|0|On the other side of the curtain, the au": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j27|en.for_some_reason#main|53|He had a clipboard in one hand and a thr": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j28|en.of_course#main|1|\"Of course it's the Petrel. That girl wo": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j29|en.from_behind#main|16|Gerald came out from behind the pot plan": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j29|en.pick_up#it_unsure|9|Priyanka picked it up and read aloud: \"P": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j29|en.ask_for#main|3|\"I asked for forty copies of the quarter": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j30|en.run_out_of#deplete|30|You thank them both until you run out of": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j30|en.wave_obj_off#main|8|The man waves it off and wanders away in": {
+  "ok": false,
+  "kind": "confirm",
+  "note": "waves it off = 괜찮다며 손사래 치다. 보여 주는 뜻(손을 흔들어 배웅하다)과 다르다",
+  "set": "독립 자료 8차"
+ },
+ "j30|en.walk_past#main|36|He leads you down an alley you have walk": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j30|en.call_poss_name#main|11|You try to call her name, but nothing co": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j30|en.for_a_second#main|0|For a second she simply stares, and then": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j30|en.hold_out_poss_hand#main|10|But he is holding out his hand for a spa": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "j30|en.lean_against#main|42|At the corner by the laundrette, a man i": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 8차"
+ },
+ "i05|en.pick_up#acquire|40|\"You're new, so you haven't had time to ": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 7차"
+ },
+ "i07|en.hold_one_breath#expect|16|\"Then I'll stop holding my breath.\"": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 7차"
+ },
+ "i07|en.pick_up#strengthen|9|The rain picks up, drumming on the awnin": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 7차"
+ },
+ "i22|en.break_down#dismantle|36|\"That, I can work with.\" She begins brea": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 7차"
+ },
+ "i24|en.stand_up#support|196|\"Right. Tomorrow you ring Councillor Mar": {
+  "ok": true,
+  "kind": "confirm",
+  "note": "보여 주는 뜻이 문맥에 맞음",
+  "set": "독립 자료 7차"
  }
 }

@@ -147,3 +147,62 @@ B2 전체 추천 수는 663 → 632다. 난도 조정으로 세 개 확보율이
 ### 🐑 엔진 연동 제안
 
 선택 필드 `verbOnlyForms?: string[]`는 forms에 속하는 동사 전용 표기다. place에는 placed·placing, sound에는 sounded·sounding을 넣었다. 필드가 없으면 기존 처리, 목록에 없으면 문맥 판정을 제안한다. 예를 들어 the place over, the sound away의 명사에는 안내를 생략하되 place down처럼 동사인 기본형까지 일괄 제외하지 않는다. 이번 변경은 자료와 형식 검사까지이며 앱 안내 동작은 그대로다.
+
+## 🐑 독립 평가 2 (8차 자료 · 앱 1.10.2)
+
+찌삐삐의 `0e3a6c4` 를 합쳤다. `verbOnlyForms` 는 1.10.1의 엔진 구현을 그대로 쓴다(양쪽에서 선언이 겹쳐 하나를 지웠다). 단위 시험 421개 통과.
+
+평가에는 새로 쓴 **8차 독립 자료 30묶음**(`eval/corpus8/`, 답변 100개, 탐색 문장 1,031개)을 썼다. 전수 검수, 검수자는 나다(사람 검수 아님). 7차까지는 회귀 자료다.
+
+### RP300 5차 보완
+
+| | 4차 | **5차 보완** |
+|---|---|---|
+| 8차 자동 정확도 | 82/82 | **82/82** |
+| 8차 자동 1장 이상 · 3장 이상 | 29/30 · 15/30 | 29/30 · 15/30 |
+| 8차 뜻 확인 적합 | 65/69 | 65/69 (94%) |
+| 7차 자동 정확도(회귀) | 67/68 | **67/67** |
+| 7차 뜻 확인 적합(회귀) | 66/73 | **71/74** |
+| 7차 3장 이상(회귀) | 10/30 | 11/30 |
+
+- **7차의 자동 오답 1건(stop holding my breath) 해결.** 뜻 확인에서 "기대하며 기다리다 / 숨을 참다"로 나온다. 8차의 `holding your breath while a torch beam wanders`(실제로 숨을 참음)는 자동 그대로다.
+- **정상 문장 손실**: 대조 37문장 0건(이전과 같다). 회귀 자료에서 자동이 준 것은 5차 1건(`Don't hold your breath` → 뜻 확인. 찌삐삐가 적은 대로다)과 7차 1건(위의 오답)뿐이다. 5차의 "자동 1장 이상"이 28 → 27로 한 묶음 줄었다. 뜻 확인으로는 여전히 나온다.
+- 7차에서 지적한 `pick up`(습관·비·소리), `breaking down`(해체), `stand up`(버티다)은 모두 맞는 뜻으로 나온다.
+- 8차 뜻 확인에서 안 맞은 4건: `catches your eye and gives you a nod`(눈이 마주치다 ↔ 시선을 끌다), `A tractor picks them up`(태워 주다), `put her on a drip`(수액을 맞히다), `waves it off`(괜찮다며 손사래 ↔ 배웅하다).
+
+### Words1000 2차: 실제로 보이는 후보
+
+| | B1 학습자 | B2 학습자 |
+|---|---|---|
+| 보인 후보 | 90건(30묶음 모두 3개) | 88건(28묶음이 3개) |
+| 뜻·품사가 문맥에 맞음 | **85/90 (94%)** | **84/88 (95%)** |
+
+안 맞은 것: `trail mix` · `place cards`(합성어), `flush the lines`(씻어 내다), `ease the blanket up`(살며시 움직이다), `teased it free`(살살 빼내다), `with a flick of her fingers`(명사인데 뜻은 동사뿐). 7차에서 지적한 hum · crouch · pass · trail · stone · stern 은 뜻이 보완돼 이번 자료의 crouch · trail(paper trail) · panic 에서 맞게 나왔다.
+
+### 난도 조정: 채택을 권한다
+
+같은 사전에서 난도만 이전 값으로 되돌린 판과 8차에서 나란히 비교했다(29개 낱말의 난도가 다르다).
+
+| 8차 | 난도 그대로 | **난도 조정** |
+|---|---|---|
+| B1 학습자: 3개 채운 묶음 | 30/30 | 30/30 |
+| B2 학습자: 3개 채운 묶음 | 29/30 | 28/30 |
+| B2 학습자: 보인 후보 | 89 | 88 |
+
+- 조정으로 **B1 학습자에게서 빠진 것**: miss ×4, order ×3, pass ×2, cross ×2, deal ×2, matter, consider, balance, frame, block, rope. **대신 들어온 것**: guilty, route, figure, briefly, frown, deliver, corridor ×2, detail, blame, exhale, fade, storm. 한 단계 위 낱말로서 뒤쪽이 분명히 낫다.
+- **B2 학습자에게서 빠진 것**: C1로 나오던 counter ×2, corridor ×2, odd. 대신 rattle, hushed 같은 진짜 C1이 들어왔다.
+- 잃는 것은 B2 학습자의 한 묶음(3개 → 2개)이다. 모자라면 두 개만 보여 주므로 화면이 깨지지 않는다. 찌삐삐가 잰 전체 자료의 212/230 → 190/230도 같은 성격이다: 쉬운 낱말로 세 개를 채우던 묶음이 두 개가 된 것이다.
+- 그래서 **채택**했다(1.10.2에 들어 있다). 수를 되찾는 길은 난도를 되돌리는 것이 아니라 B2·C1 낱말을 늘리는 것이다.
+- 아직 쉬워 보이는 B2(내 판단): storm, chin, movement, agreement, view, fix.
+
+### 구동사 주의 정보
+
+- `verbOnlyForms`(place · sound) 적용 확인: 7차에서 잘못 붙던 `the place over` · `the sound away` 2건이 사라졌다.
+- 8차에는 68건이 붙는다. 뜻이 실제로 달라지는 것 18건쯤(mark down, turn out ×4, turn up ×3, pull out · pull up, burst out ×2, turn off, tear down, snap up, hang back, wander off course). 잘못 붙은 것 1건: `bent lower over his paper`(lower 가 비교급).
+
+### 찌삐삐에게
+
+1. `lower` 에 `verbOnlyForms: ["lowered", "lowering"]`. 다만 `lower over` 는 앞 낱말로 못 가린다(bent 뒤). 형용사 겸용 형태는 "주의 정보를 붙이지 않는 형태" 목록이 따로 필요할 수 있다. 필요하면 `noParticleForms` 를 엔진에 넣겠다.
+2. 표현 뜻: `catch someone's eye` 에 "눈이 마주치다", `pick … up` 에 "태워 주다", `wave … off` 에 "손사래 치다 / 사양하다", `put … on a drip` 류는 건너뛰어도 된다.
+3. 낱말 뜻: ease(살며시 움직이다), tease(살살 빼내다 · 풀다), flush(씻어 내다), flick(명사).
+4. B2·C1 낱말 보강(B2 학습자의 세 개 확보율).
