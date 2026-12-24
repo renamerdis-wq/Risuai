@@ -114,7 +114,7 @@
   },
   {
     "id": "en.pick_up",
-    "revision": 3,
+    "revision": 4,
     "display": "pick up",
     "senses": [
       {
@@ -140,6 +140,16 @@
       {
         "id": "it_unsure",
         "ko": "그것을 집어 들다 / 전화를 받다 / 앞서 말한 것이 묻다 등 (문맥 확인)",
+        "levelHint": "B1"
+      },
+      {
+        "id": "phone",
+        "ko": "전화를 받다",
+        "levelHint": "B1"
+      },
+      {
+        "id": "learn",
+        "ko": "~에게서 배우다 / 습관이 옮다",
         "levelHint": "B1"
       }
     ],
@@ -317,6 +327,156 @@
         "span": [
           0,
           1
+        ],
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "pick",
+              "picks",
+              "picked",
+              "picking"
+            ]
+          },
+          "up",
+          "on",
+          "the",
+          {
+            "oneOf": [
+              "first",
+              "second",
+              "third",
+              "fourth",
+              "fifth",
+              "sixth",
+              "seventh",
+              "eighth",
+              "ninth",
+              "tenth",
+              "last"
+            ]
+          },
+          "ring"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "phone",
+        "span": [
+          0,
+          1
+        ],
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "pick",
+              "picks",
+              "picked",
+              "picking"
+            ]
+          },
+          "up",
+          "from",
+          {
+            "oneOf": [
+              "me",
+              "you",
+              "him",
+              "her",
+              "us",
+              "them"
+            ]
+          }
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "learn",
+        "span": [
+          0,
+          1
+        ],
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "wind",
+              "winds",
+              "breeze"
+            ]
+          },
+          {
+            "oneOf": [
+              "has",
+              "have",
+              "had"
+            ]
+          },
+          "been",
+          {
+            "oneOf": [
+              "pick",
+              "picks",
+              "picked",
+              "picking"
+            ]
+          },
+          "up"
+        ],
+        "mask": [
+          4
+        ],
+        "sense": "strengthen",
+        "span": [
+          3,
+          4
+        ],
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "wind",
+              "winds",
+              "breeze"
+            ]
+          },
+          {
+            "oneOf": [
+              "is",
+              "was",
+              "were",
+              "are",
+              "has",
+              "had",
+              "have"
+            ]
+          },
+          {
+            "oneOf": [
+              "pick",
+              "picks",
+              "picked",
+              "picking"
+            ]
+          },
+          "up"
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "strengthen",
+        "span": [
+          2,
+          3
         ],
         "auto": false
       }
@@ -2755,12 +2915,12 @@
   },
   {
     "id": "en.walk_away",
-    "revision": 1,
+    "revision": 2,
     "display": "walk away",
     "senses": [
       {
         "id": "main",
-        "ko": "걸어서 자리를 뜨다",
+        "ko": "걸어서 자리를 뜨다 / 일에서 손을 떼다",
         "levelHint": "A2"
       }
     ],
@@ -2780,7 +2940,8 @@
         "mask": [
           0
         ],
-        "sense": "main"
+        "sense": "main",
+        "auto": false
       }
     ],
     "tags": [
@@ -2865,7 +3026,7 @@
   },
   {
     "id": "en.for_a_moment",
-    "revision": 1,
+    "revision": 2,
     "display": "for a moment",
     "senses": [
       {
@@ -2884,7 +3045,8 @@
         "mask": [
           2
         ],
-        "sense": "main"
+        "sense": "main",
+        "confirmIfNegated": true
       }
     ],
     "tags": [
@@ -2895,7 +3057,7 @@
   },
   {
     "id": "en.for_a_second",
-    "revision": 1,
+    "revision": 2,
     "display": "for a second",
     "senses": [
       {
@@ -2914,7 +3076,33 @@
         "mask": [
           2
         ],
-        "sense": "main"
+        "sense": "main",
+        "confirmIfNext": [
+          "season",
+          "time",
+          "chance",
+          "opinion",
+          "round",
+          "attempt",
+          "look",
+          "helping",
+          "year",
+          "day",
+          "week",
+          "month",
+          "term",
+          "night",
+          "try",
+          "cup",
+          "copy",
+          "visit",
+          "date",
+          "interview",
+          "meeting",
+          "turn",
+          "question",
+          "pair"
+        ]
       }
     ],
     "tags": [
@@ -2954,12 +3142,17 @@
   },
   {
     "id": "en.at_the_same_time",
-    "revision": 1,
+    "revision": 2,
     "display": "at the same time",
     "senses": [
       {
         "id": "main",
         "ko": "동시에",
+        "levelHint": "B1"
+      },
+      {
+        "id": "clock",
+        "ko": "같은 시각에",
         "levelHint": "B1"
       }
     ],
@@ -2975,6 +3168,36 @@
           3
         ],
         "sense": "main"
+      },
+      {
+        "t": [
+          "at",
+          "the",
+          "same",
+          "time",
+          {
+            "oneOf": [
+              "each",
+              "every",
+              "daily",
+              "weekly",
+              "monthly",
+              "nightly",
+              "on",
+              "tomorrow",
+              "yesterday"
+            ]
+          }
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "clock",
+        "span": [
+          0,
+          3
+        ],
+        "auto": false
       }
     ],
     "tags": [
@@ -8705,12 +8928,27 @@
   },
   {
     "id": "en.put_obj_on",
-    "revision": 1,
+    "revision": 2,
     "display": "put (someone/something) on",
     "senses": [
       {
         "id": "main",
         "ko": "착용하다",
+        "levelHint": "B1"
+      },
+      {
+        "id": "place",
+        "ko": "~을 위에 올려놓다",
+        "levelHint": "B1"
+      },
+      {
+        "id": "assign",
+        "ko": "~을 팀에 넣다 / 일을 맡기다",
+        "levelHint": "B1"
+      },
+      {
+        "id": "other",
+        "ko": "~을 놓다 / 착용하다 / 맡기다 (문맥 확인)",
         "levelHint": "B1"
       }
     ],
@@ -8732,7 +8970,186 @@
         "mask": [
           2
         ],
+        "sense": "other",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          {
+            "oneOf": [
+              "it",
+              "them"
+            ]
+          },
+          "on",
+          {
+            "oneOf": [
+              "properly",
+              "again",
+              "carefully",
+              "backwards"
+            ]
+          }
+        ],
+        "mask": [
+          2
+        ],
         "sense": "main",
+        "span": [
+          0,
+          2
+        ],
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          {
+            "slot": "obj"
+          },
+          "on",
+          {
+            "oneOf": [
+              "a",
+              "the",
+              "this",
+              "that",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their"
+            ]
+          },
+          {
+            "oneOf": [
+              "counter",
+              "table",
+              "hob",
+              "shelf",
+              "desk",
+              "floor",
+              "bed",
+              "stove",
+              "chair",
+              "bench",
+              "tray",
+              "wall",
+              "ground",
+              "rack"
+            ]
+          }
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "place",
+        "span": [
+          0,
+          2
+        ],
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          {
+            "oneOf": [
+              "me",
+              "you",
+              "him",
+              "her",
+              "us",
+              "them"
+            ]
+          },
+          "on",
+          {
+            "oneOf": [
+              "a",
+              "the",
+              "this",
+              "that",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their"
+            ]
+          },
+          {
+            "oneOf": [
+              "team",
+              "project",
+              "case",
+              "committee",
+              "job",
+              "list",
+              "roster"
+            ]
+          }
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "assign",
+        "span": [
+          0,
+          2
+        ],
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          {
+            "oneOf": [
+              "me",
+              "you",
+              "him",
+              "her",
+              "us",
+              "them"
+            ]
+          },
+          "on",
+          "it"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "assign",
+        "span": [
+          0,
+          2
+        ],
         "auto": false
       }
     ],
@@ -10051,7 +10468,7 @@
   },
   {
     "id": "en.in_front_of",
-    "revision": 1,
+    "revision": 2,
     "display": "in front of",
     "senses": [
       {
@@ -10071,7 +10488,7 @@
           1
         ],
         "sense": "main",
-        "auto": false
+        "confirmIfEnd": true
       }
     ],
     "tags": [
@@ -11271,7 +11688,7 @@
   },
   {
     "id": "en.as_if",
-    "revision": 1,
+    "revision": 2,
     "display": "as if",
     "senses": [
       {
@@ -11290,7 +11707,7 @@
           1
         ],
         "sense": "main",
-        "auto": false
+        "confirmIfEnd": true
       }
     ],
     "tags": [
@@ -11301,7 +11718,7 @@
   },
   {
     "id": "en.as_though",
-    "revision": 1,
+    "revision": 2,
     "display": "as though",
     "senses": [
       {
@@ -11320,7 +11737,7 @@
           1
         ],
         "sense": "main",
-        "auto": false
+        "confirmIfEnd": true
       }
     ],
     "tags": [
@@ -11362,12 +11779,22 @@
   },
   {
     "id": "en.as_long_as",
-    "revision": 1,
+    "revision": 2,
     "display": "as long as",
     "senses": [
       {
         "id": "main",
-        "ko": "~하는 한",
+        "ko": "~하는 한 / ~만큼 길게 또는 오래",
+        "levelHint": "B1"
+      },
+      {
+        "id": "length",
+        "ko": "~만큼 길다",
+        "levelHint": "B1"
+      },
+      {
+        "id": "duration",
+        "ko": "필요한 만큼 오래",
         "levelHint": "B1"
       }
     ],
@@ -11382,6 +11809,56 @@
           1
         ],
         "sense": "main",
+        "auto": false
+      },
+      {
+        "t": [
+          "as",
+          "long",
+          "as",
+          "it",
+          {
+            "oneOf": [
+              "takes",
+              "took"
+            ]
+          }
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "duration",
+        "span": [
+          0,
+          2
+        ],
+        "auto": false
+      },
+      {
+        "t": [
+          "as",
+          "long",
+          "as",
+          {
+            "slot": "poss"
+          },
+          {
+            "oneOf": [
+              "arm",
+              "leg",
+              "hand",
+              "finger"
+            ]
+          }
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "length",
+        "span": [
+          0,
+          2
+        ],
         "auto": false
       }
     ],

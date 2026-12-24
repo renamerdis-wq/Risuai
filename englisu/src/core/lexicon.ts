@@ -34,6 +34,10 @@ export interface LexPattern {
   notNext?: string[];
   /** 바로 뒤에 이 낱말이 오면 일치는 하되 뜻 확인으로 보낸다(뜻이 불확실할 때). */
   confirmIfNext?: string[];
+  /** 뒤에 이어지는 말이 없으면 뜻 확인(예: 독립 감탄사 As if!). */
+  confirmIfEnd?: boolean;
+  /** 바로 앞 네 낱말 안에 부정어가 있으면 뜻 확인. 문장 부호에서 멈춘다. */
+  confirmIfNegated?: boolean;
 }
 export interface LexSense {
   id: string;
@@ -105,6 +109,9 @@ export function validateLexicon(entries: LexEntry[]): string[] {
       for (const key of ['notNext', 'confirmIfNext'] as const) {
         const list = p[key];
         if (list !== undefined && !(Array.isArray(list) && list.length && list.every((w) => word.test(w) || !!CLASSES[w]))) at(`패턴 ${i}: ${key}`);
+      }
+      for (const key of ['confirmIfEnd', 'confirmIfNegated'] as const) {
+        if (p[key] !== undefined && typeof p[key] !== 'boolean') at(`패턴 ${i}: ${key}`);
       }
       const m = p.mask || [];
       if (!m.length || !m.every((x, k) => Number.isInteger(x) && x >= a && x <= b && (k === 0 || x === m[k - 1] + 1))) at(`패턴 ${i}: mask 는 강조 범위 안의 연속된 번호여야 한다`);
@@ -265,8 +272,17 @@ export function matchSentence(en: string, index: LexIndex): LexMatch[] {
       const after = words[at[n - 1][1] + 1];
       const next = after && HSPACE.test(en.slice(last.end, after.start)) ? norm(after.text) : undefined;
       if (next && c.notNext?.has(next)) continue;
-      const doubt = !!next && !!c.confirmIfNext?.has(next);
       const p = c.pattern;
+      let doubt = next ? !!c.confirmIfNext?.has(next) : !!p.confirmIfEnd;
+      if (p.confirmIfNegated) {
+        for (let j = i - 1; j >= Math.max(0, i - 4); j--) {
+          if (!HSPACE.test(en.slice(words[j].end, words[j + 1].start))) break;
+          if (/^(?:not|never|no|nothing|nobody|cannot|[a-z]+n't)$/.test(norm(words[j].text))) {
+            doubt = true;
+            break;
+          }
+        }
+      }
       const [a, b] = p.span || [0, n - 1];
       const sense = c.entry.senses.find((s) => s.id === p.sense)!;
       const mask = { start: words[at[p.mask[0]][0]].start, end: words[at[p.mask[p.mask.length - 1]][1]].end };
