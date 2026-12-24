@@ -1,0 +1,121 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>잉수의 방 · 돌봄 시안</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1e6da;color:#493128;font:15px/1.45 "Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;letter-spacing:-.035em}
+button{font:inherit;font-weight:700;color:inherit;letter-spacing:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;min-height:44px}
+button:active{transform:translateY(2px)}
+button:focus-visible{outline:3px solid #7351c8;outline-offset:2px}
+main{margin:auto;max-width:466px;background:linear-gradient(#fff9ef,#fff4df 50%,#fffaf2);padding:max(6px,env(safe-area-inset-top)) 4% max(14px,env(safe-area-inset-bottom));padding-inline:min(4vw,18px);min-height:100svh}
+header,.line,.wallet,.bond,footer,.links{display:flex;align-items:center;justify-content:space-between}
+header{height:54px;margin-bottom:6px}
+h1{margin:0;font-size:21px;flex:1}
+#exit{width:42px;margin-left:-8px;font-size:26px}
+.wallet{background:#f8e8cf;padding:4px 13px 4px 7px;border-radius:30px;gap:5px;color:#815022;font-weight:bold}
+.wallet img{width:26px}
+.room{position:relative;aspect-ratio:1.5;background:center/cover url(../assets/study/moon.webp);border-radius:26px;box-shadow:0 6px 14px #914a211c,inset 0 0 0 2px #81390020}
+#pet{position:absolute;width:41%;bottom:16%;left:29.5%;aspect-ratio:1;background-size:900% 100%;filter:drop-shadow(0 4px 3px #6a301950)}
+@keyframes act{to{background-position:100% 0}}
+#say{position:absolute;top:5%;left:50%;transform:translateX(-50%);background:#fffaf2;border-radius:18px;padding:7px 14px;color:#583528;font-weight:bold;font-size:clamp(13px,3.7vw,16px);white-space:nowrap;box-shadow:0 3px 6px #45140044}
+#say:after{content:"";position:absolute;bottom:-6px;left:48%;border:7px solid transparent;border-top-color:#fffaf2;border-bottom:none}
+.bond{position:absolute;bottom:-15px;background:#fffdf8;padding:6px 14px;left:50%;transform:translateX(-50%);border:1px solid #f1dcc2;border-radius:40px;white-space:nowrap;box-shadow:0 3px 6px #6a330b12;gap:8px;font-size:13px}
+.bond b{color:#b94c62}.bond span{color:#ee6883;letter-spacing:1px}
+#stats,#actions{display:grid;gap:10px}
+#stats{margin-top:32px;grid-template-columns:repeat(2,minmax(0,1fr));background:#fffdfa;padding:15px;border-radius:22px;border:1px solid #f0dfc9;box-shadow:0 4px 10px #ae60330c;gap:14px 20px}
+.line{font-size:14px;gap:3px;flex-wrap:wrap}
+small{font-size:12px;font-weight:500;color:#795e50}
+.track{display:flex;gap:3px;margin-top:7px}
+i{height:10px;border-radius:6px;flex:1;background:#f2ebe3;overflow:hidden}
+i:before{content:"";display:block;width:var(--fill);height:100%;background:linear-gradient(#ffffff36,transparent),var(--c);border-radius:5px;transition:width .35s}
+h2{font-size:17px;margin:18px 0 11px}
+#actions{grid-template-columns:repeat(4,1fr);gap:8px}
+#actions button{background:linear-gradient(#ffffff50,transparent),var(--bg);border-radius:20px;box-shadow:inset 0 -3px 0 #762b0712,0 3px 6px #9e694317;padding:8px 0 11px;font-size:14px}
+svg,.food{display:block;width:clamp(46px,14vw,63px);height:auto;margin:0 auto 3px;filter:drop-shadow(0 3px 1px #54240720)}
+.links{margin:18px 0 12px;border-block:1px dashed #dac4a9;padding:6px 0}
+.links button{flex:1;font-size:14px}
+.links img{width:30px;vertical-align:middle;margin-right:5px}
+.links button+button{border-left:1px solid #eedec9}
+footer{justify-content:center;gap:12px;color:#846a5b;font-size:12px}
+footer button{text-decoration:underline}
+dialog{border:0;background:#fffaf0;color:inherit;border-radius:24px;width:min(90vw,360px);padding:22px;text-align:center}
+dialog::backdrop{background:#39231480}
+dialog button,#open{background:#7955c9;color:white;border-radius:16px;padding:10px 18px;margin:6px}
+#detail{white-space:pre-line;word-break:keep-all;line-height:1.8}
+[hidden]{display:none!important}
+@media(max-width:355px){#stats{padding:10px;gap:8px 12px}.line{font-size:13px}small{font-size:11px}.links button{font-size:13px}}
+@media(prefers-reduced-motion:reduce){#pet{animation:none!important}i:before{transition:none}}
+</style>
+<main>
+<header><button id="exit" aria-label="돌봄 닫기">‹</button><h1>잉수의 방</h1><div class="wallet"><img src="../assets/ui/acorn.webp" alt="도토리">13</div></header>
+<div class="room"><button id="pet" aria-label="잉수 쓰다듬기"></button><div id="say" role="status"></div>
+<div class="bond"><span aria-label="친밀도 5칸 중 2칸">♥♥♡♡♡</span><b>Lv.3 공부 단짝</b></div></div>
+<section id="care">
+<div id="stats" aria-label="상태를 누르면 점수가 보여요"></div>
+<h2>잉수랑 뭐 할까?</h2>
+<div id="actions">
+<button><img class="food" src="../assets/ui/acorn.webp" alt="">먹이 주기</button>
+<button><svg viewBox="0 0 64 64" aria-hidden="true">
+<g stroke="#4394b8" stroke-width="2"><path fill="#79d7ef" d="M8 30h48l-5 16q-2 8-19 8T13 46Z"/>
+<g fill="#f7ffff"><circle cx="20" cy="24" r="9"/><circle cx="32" cy="22" r="11"/><circle cx="45" cy="25" r="8"/><circle cx="52" cy="10" r="4"/><circle cx="11" cy="11" r="3"/></g>
+<rect x="4" y="27" width="56" height="8" rx="4" fill="#b1efff"/></g><path d="M17 39q1 6 6 7" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>씻겨주기</button>
+<button><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#df9561" stroke="#994b32" stroke-width="2">
+<circle cx="15" cy="16" r="9"/><circle cx="49" cy="16" r="9"/><ellipse cx="32" cy="43" rx="16" ry="15"/><circle cx="15" cy="49" r="9"/><circle cx="49" cy="49" r="9"/><rect x="11" y="9" width="42" height="32" rx="16"/></g>
+<ellipse cx="32" cy="31" rx="10" ry="7" fill="#ffe7bc"/><path d="M21 41l11 4 11-4v11l-11-4-11 4Z" fill="#dc4b72"/><g fill="#593122"><circle cx="23" cy="23" r="2.5"/><circle cx="41" cy="23" r="2.5"/><ellipse cx="32" cy="29" rx="4" ry="3"/></g></svg>놀아주기</button>
+<button><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M38 6A25 25 0 1 0 57 41Q21 45 38 6Z" fill="#ffcf61" stroke="#cd8547" stroke-width="2"/><path d="M46 7l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z" fill="#ad86ea" stroke="#8358c1" stroke-width="2"/><path d="M14 30q0-8 7-12" fill="none" stroke="#fff9ce" stroke-width="4" stroke-linecap="round"/></svg><span id="sleepText">재우기</span></button>
+</div>
+<div class="links"><button id="gift"><img src="../assets/props/pouch.webp" alt="">선물하기</button><button id="album"><img src="../assets/props/diary.webp" alt="">우리의 추억</button></div>
+</section>
+<button hidden id="open">돌봄 열기</button>
+<footer>체험용 기록 · 상태를 눌러 점수 보기<button id="reset">처음부터</button></footer>
+</main>
+<dialog><h2 id="title"></h2><p id="detail"></p><button id="yes"></button><button id="closeBox">닫기</button></dialog>
+<script>
+const $=id=>document.getElementById(id),box=document.querySelector('dialog');
+const pictures={idle:'../assets/mascot/idle.webp',eat:'../assets/mascot/eat.webp',bath:'../assets/mascot/bath.webp',pat:'../assets/mascot/pat.webp',sleep:'../assets/mascot/sleep.webp',welcome:'../assets/mascot/welcome.webp'};
+const names=['포만감','청결함','즐거움','활력'],colors=['#f98b35','#52b8df','#f27494','#a587ed'],pastels=['#ffe2b8','#d3f1fc','#ffdae3','#e6dcff'];
+const labels=[['배고파요','출출해요','배불러요'],['꼬질해요','말끔해요','깨끗해요'],['심심해요','기분 좋아요','신나요'],['졸려요','괜찮아요','쌩쌩해요']];
+let scores,asleep,letter,timer;
+const stats=names.map((name,i)=>{
+ const b=document.createElement('button');b.style.setProperty('--c',colors[i]);
+ b.innerHTML='<span class="line">'+name+'<small></small></span><span class="track">'+'<i></i>'.repeat(5)+'</span>';
+ b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');paint()};
+ $('stats').append(b);return b
+});
+function paint(){
+ stats.forEach((b,i)=>{
+ const value=scores[i],label=asleep&&i===3?'자는 중':labels[i][value<40?0:value<70?1:2];
+ b.querySelector('small').textContent=b.getAttribute('aria-pressed')==='true'?value+'점':label;
+ b.querySelectorAll('i').forEach((s,k)=>s.style.setProperty('--fill',Math.min(100,Math.max(0,(value-k*20)*5))+'%'))
+ });
+ $('sleepText').textContent=asleep?'깨우기':'재우기'
+}
+function show(pose,msg){
+ clearTimeout(timer);const p=$('pet');p.style.backgroundImage='url('+pictures[pose]+')';
+ p.style.animation='none';void p.offsetWidth;
+ p.style.animation='act '+(pose==='sleep'?2.2:1.6)+'s steps(9,jump-none) infinite';
+ $('say').textContent=msg;paint();
+ if(!asleep&&pose!=='idle')timer=setTimeout(()=>show('idle','같이 있으니까 좋아!'),1590)
+}
+function modal(title,detail,label,fn){
+ $('title').textContent=title;$('detail').textContent=detail;$('yes').hidden=!label;
+ $('yes').textContent=label||'';$('yes').onclick=()=>{box.close();fn?.()};box.showModal()
+}
+$('closeBox').onclick=()=>box.close();
+function wake(){asleep=false;scores[3]=100;show('welcome','잘 잤어! 기지개 쭈욱~')}
+function guard(){if(asleep)modal('잉수가 자고 있어요','지금 깨워서 함께할까요?','깨우기',wake);return asleep}
+Array.from($('actions').children).forEach((b,i)=>{
+ b.style.setProperty('--bg',pastels[i]);b.onclick=()=>{
+ if(i===3){if(asleep)return wake();asleep=true;return show('sleep','새근새근…')}
+ if(guard())return;
+ scores[i]=100;
+ show(['eat','bath','welcome'][i],['냠냠! 배가 빵빵해!','뽀득뽀득, 개운해!','와아! 한 번 더 놀자!'][i])
+ }
+});
+$('pet').onclick=()=>{if(!$('care').hidden&&!guard())show('pat','헤헤, 손이 따뜻해!')};
+$('gift').onclick=()=>{if(!guard())modal('잉수에게 편지 한 통',letter?'오늘 편지는 이미 전했어요.':'“오늘도 같이 있어 줘서 고마워.”',letter?null:'편지 주기',()=>{letter=true;show('welcome','소중히 간직할게!')})};
+$('album').onclick=()=>modal('우리의 추억',letter?'잉수에게 보낸 첫 편지\n“오늘도 같이 있어 줘서 고마워.”':'첫 편지를 보내면 여기에 남아요.');
+function fold(v){$('care').hidden=$('exit').hidden=v;$('open').hidden=!v;$('pet').disabled=v}
+$('exit').onclick=()=>fold(true);$('open').onclick=()=>fold(false);
+function init(){scores=[38,72,54,86];asleep=letter=false;fold(false);stats.forEach(b=>b.setAttribute('aria-pressed','false'));show('idle','도토리 하나만 줄래?')}
+$('reset').onclick=init;init()
+</script></html>
