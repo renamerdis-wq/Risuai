@@ -1,0 +1,113 @@
+{
+ "_": "Words300 의 B2 후보 표본 검수(새 독립 자료 5차에서 다섯 번째마다 하나). 검수자: 클로쨩. ok = 보여 주는 뜻과 품사가 문맥에 맞는다.",
+ "j01|w.loose#main|136|\"No, no, gently. You're not wringing out": {
+  "ok": true,
+  "lemma": "loose",
+  "note": ""
+ },
+ "j03|w.surface#main|46|The shape rose once more, pressed agains": {
+  "ok": true,
+  "lemma": "surface",
+  "note": ""
+ },
+ "j04|w.frown#main|42|“Eleven years, sir. Spotless record.” Sh": {
+  "ok": true,
+  "lemma": "frown",
+  "note": ""
+ },
+ "j05|w.murmur#main|45|Tern read the temperatures aloud in a st": {
+  "ok": true,
+  "lemma": "murmur",
+  "note": ""
+ },
+ "j06|w.sleeve#main|82|\"That sounds like him.\" Pilar gave a wet": {
+  "ok": true,
+  "lemma": "sleeve",
+  "note": ""
+ },
+ "j09|w.grin#main|29|Jun licks a sticky thumb and grins.": {
+  "ok": true,
+  "lemma": "grin",
+  "note": ""
+ },
+ "j10|w.retreat#main|5|\"You retreated,\" she said, half accusing": {
+  "ok": true,
+  "lemma": "retreat",
+  "note": ""
+ },
+ "j11|w.collar#main|60|When she had recovered, she reached up a": {
+  "ok": true,
+  "lemma": "collar",
+  "note": ""
+ },
+ "j11|w.twist#main|83|She was perched on the rewind bench, kne": {
+  "ok": false,
+  "lemma": "twist",
+  "note": "a paper twist = 꼬아 접은 종이 봉지. 보여 주는 뜻(비틀다 / 반전)과 다르다"
+ },
+ "j13|w.direction#main|23|No one had ever argued directions with h": {
+  "ok": true,
+  "lemma": "direction",
+  "note": ""
+ },
+ "j14|w.steady#main|46|\"I think I've got one that matches. Hold": {
+  "ok": true,
+  "lemma": "steady",
+  "note": ""
+ },
+ "j16|w.jaw#main|4|His jaw worked.": {
+  "ok": true,
+  "lemma": "jaw",
+  "note": ""
+ },
+ "j17|w.forgive#main|55|\"You plant it in autumn and it sleeps al": {
+  "ok": false,
+  "lemma": "forgive",
+  "note": "forgiving(형용사) = 너그러운·까다롭지 않은. 보여 주는 뜻(용서하다)과 다르다"
+ },
+ "j20|w.wander#main|64|\"Twenty to two. You've nearly two hours ": {
+  "ok": true,
+  "lemma": "wander",
+  "note": ""
+ },
+ "j20|w.frown#main|8|Desmond frowned.": {
+  "ok": true,
+  "lemma": "frown",
+  "note": ""
+ },
+ "j23|w.gaze#main|119|A small bridesmaid stood on the landing ": {
+  "ok": true,
+  "lemma": "gaze",
+  "note": ""
+ },
+ "j24|w.collar#main|40|Water was running off his hair into his ": {
+  "ok": true,
+  "lemma": "collar",
+  "note": ""
+ },
+ "j25|w.require#main|39|It stays a moment longer than the task r": {
+  "ok": true,
+  "lemma": "require",
+  "note": ""
+ },
+ "j26|w.precisely#main|79|Dinner, the instructions explained, was ": {
+  "ok": true,
+  "lemma": "precisely",
+  "note": ""
+ },
+ "j28|w.sleeve#main|71|Something circled his ankles, cool and q": {
+  "ok": true,
+  "lemma": "sleeve",
+  "note": ""
+ },
+ "j29|w.tremble#main|22|\"Don't.\" Her chin was trembling.": {
+  "ok": true,
+  "lemma": "tremble",
+  "note": ""
+ },
+ "j30|w.anxious#main|63|Miss Cecily Wren was thirty or so, with ": {
+  "ok": true,
+  "lemma": "anxious",
+  "note": ""
+ }
+}
