@@ -1,0 +1,55 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>나란히 낮잠</title>
+<style>
+body{margin:0;background:#171628;display:grid;min-height:100dvh;place-items:center;color:#fff6df;font:16px system-ui}
+main{width:min(960px,100vw);text-align:center}canvas{width:100%;display:block;border-radius:5%;cursor:pointer}button,select{font:inherit;color:inherit;background:#353249;border:0;border-radius:14px;min-height:44px;padding:0 12px;cursor:pointer}button[aria-pressed=true]{background:#ffdda0;color:#422922}nav,footer{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:14px 4px}h2{margin:12px}small{color:#ddd2eb}
+</style><main><h2>나란히 낮잠</h2>
+<canvas width=960 height=640 aria-label="잉수와 친구의 낮잠"></canvas>
+<nav></nav><footer><select aria-label="잠자리"><option>폭신한 담요</option><option>애착 인형</option><option>그림책</option><option>기본 잠자리</option></select><button id=decor aria-pressed=true>오른쪽 소품</button><button id=pause>멈춤</button><button id=reset>처음부터</button></footer>
+<small>친구가 살짝 기대면 같이 꿈나라로 떠나요</small></main>
+<script>
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
+const src=['../../assets/study/moon.webp','../../assets/props/tree.webp','../../assets/bedtime/layers/blanket.webp','../../assets/bedtime/layers/plush.webp','../../assets/bedtime/layers/book.webp','../../assets/mascot/sleep.webp','../../assets/bedtime/layers/dream.webp','../../assets/friends/hedge.webp','../../assets/friends/lamb.webp','../../assets/friends/bunny.webp','../../assets/friends/cat.webp','../../assets/friends/retriever.webp','../../assets/friends/maltipoo.webp']
+const art=src.map(src=>Object.assign(new Image,{src})),names=['밤송이','몽실이','모찌','까망이','누렁이','솜솜이','혼자']
+let friend=0,bed=0,right=true,run=!matchMedia('(prefers-reduced-motion:reduce)').matches,time=run?0:4,last=0
+function paint(c,t,j,b,r,layer='all',angle=5){
+ const all=layer==='all',W=393.6,w=211.2,x=j===6?283.2:(r?235.2:254.4)-(b===3?14:6),f=(r?595.2:624)+11
+ const step=(a,d)=>.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,(t-a)/d)))
+ const p=step(.55+j*.09,1.42),phase=2*Math.PI*t/12
+ if(all){
+  c.drawImage(art[0],0,0)
+  if(r)c.drawImage(art[1],830.12,424,77.76,108)
+  for(let [cx,sy,radius] of [[x+192,521,146],[f+104,539,j===6?0:85]]){
+   if(!radius)continue
+   c.save();c.translate(cx,sy);c.scale(radius,17)
+   let g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'#40122ba6');g.addColorStop(1,'#40122b00')
+   c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
+  }
+ }
+ if(all||layer==='su'){
+  c.save();c.translate(x,544);c.scale(1,1+.007*Math.sin(phase*3))
+  const frame=Math.floor(t*4.2)%9
+  if(b===3)c.drawImage(art[5],416*frame,0,416,416,0,-W,W,W)
+  else{c.drawImage(art[2+b],0,-W,W,W);c.drawImage(art[6],416*frame,0,416,416,0,-W,W,W)}
+  c.restore()
+ }
+ if(j!==6&&(all||layer==='pal')){
+  let closed=[0,6,4,4,4,3][j],k=Math.round(closed*step(.2+j*.09,1.03))
+  if(j===0)k=Math.round(2*Math.sin(Math.PI*step(.12,1.55)))
+  c.save();c.translate(f+w/2,556.8-13);c.rotate(-p*(angle+.45*Math.sin(phase*3+j))*Math.PI/180)
+  c.scale(1,1+.016*Math.sin(phase*(j%2?4:3)+j*.9))
+  c.drawImage(art[7+j],256*k,0,256,256,-w/2,13-w,w,w);c.restore()
+  if(all)for(let i=0;i<2;i++){
+   let q=((t+i*2)%4)/4
+   c.save();c.globalAlpha=p*.9*Math.sin(q*Math.PI);c.fillStyle='#fff1bd';c.font='bold '+(18+q*14)+'px system-ui';c.translate(f+170+q*29,365-q*74);c.rotate(.14);c.fillText('z',0,0);c.restore()
+  }
+ }
+}
+function show(){paint(ctx,time,friend,bed,right);pause.textContent=run?'멈춤':'재생';decor.setAttribute('aria-pressed',right)}
+function tick(now){if(run){time+=Math.min(60,now-last)/1000;show()}last=now;requestAnimationFrame(tick)}
+const ready=Promise.all(art.map(a=>a.decode())).then(()=>{
+ names.forEach((n,i)=>{let el=document.createElement('button');el.textContent=n;el.setAttribute('aria-pressed',!i);el.onclick=()=>{friend=i;time=run?0:4;document.querySelectorAll('nav button').forEach((btn,k)=>btn.setAttribute('aria-pressed',k===i));show()};document.querySelector('nav').append(el)})
+ document.querySelector('select').onchange=e=>{bed=e.target.selectedIndex;show()}
+ decor.onclick=()=>{right=!right;show()};pause.onclick=canvas.onclick=()=>{run=!run;show()};reset.onclick=()=>{time=0;run=true;show()}
+ show();requestAnimationFrame(tick)
+})
+</script></html>
