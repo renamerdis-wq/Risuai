@@ -18,7 +18,7 @@ export interface CareState {
   greetedForInteractionAt?: number;
   /** 직접 재운 상태(v0.6.1). 기본은 false */
   manualSleep?: boolean;
-  /** 찌삐삐가 건넨 도토리가 방석에 놓여 있는지. 누르면 무료 식사 한 번으로 처리하고 지운다 */
+  /** 고슴도치 친구가 건넨 도토리가 방석에 놓여 있는지. 누르면 무료 식사 한 번으로 처리하고 지운다 */
   pendingGift?: boolean;
   /** 돌봄 상태를 마지막으로 바꾼 시각(백업을 합칠 때 수동 잠과 선물을 어느 쪽에서 가져올지 정한다) */
   changedAt?: number;
@@ -148,7 +148,7 @@ export function metersNow(m: Meters, now: number): Meters {
 }
 
 /**
- * 돌봄으로 오르는 활력(우체통 003, 쮠·찌삐삐 확정): 기본 도토리 +10 · 특별 간식 +15 · 쓰다듬기와 목욕 +5.
+ * 돌봄으로 오르는 활력(우체통 003에서 확정): 기본 도토리 +10 · 특별 간식 +15 · 쓰다듬기와 목욕 +5.
  * 이 행동들로는 CARE_ENERGY_CAP(60)까지만 오른다(58 → 60, 80 은 80 그대로). 하루 횟수 제한은 없고, 그 위는 잠으로만 회복한다.
  */
 export const CARE_ENERGY = { feed: 10, snack: 15, pat: 5, bathe: 5 } as const;
@@ -456,7 +456,7 @@ export function act(data: AppData, action: CareAction, now: number, day?: string
 }
 
 /**
- * 찌삐삐의 도토리: 고슴도치가 장착돼 있고 마지막 식사와 교류가 모두 48시간 넘게 지났을 때만 나온다.
+ * 고슴도치 친구의 도토리: 고슴도치가 장착돼 있고 마지막 식사와 교류가 모두 48시간 넘게 지났을 때만 나온다.
  * 직접 재운 동안에는 보류한다. 선물은 무료 식사의 연출일 뿐 지급·지출·업적·학습 실적과 무관하다.
  */
 export function giftEligible(c: CareState, now: number, friendId: string | undefined): boolean {

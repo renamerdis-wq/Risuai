@@ -176,7 +176,7 @@ export function returnPouch(data: AppData, now: number): FoodId | undefined {
 
 /**
  * 오늘의 목표를 처음 채운 날 간식 하나(딸기 → 사과 번갈아). 같은 학습일에는 한 번만 준다.
- * (임시 규칙: 간식을 얻는 길은 찌삐삐·쮠과 정하는 중이다.)
+ * (산책 간식과 따로 도는 목표 보상이다.)
  */
 export function grantGoalSnack(data: AppData, day: string, now: number): { id: FoodId; added: boolean } | undefined {
   const c = ensureCare(data, now);

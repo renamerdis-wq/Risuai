@@ -45,6 +45,38 @@ export async function settings(app: App): Promise<HTMLElement> {
     const field = h('input.field', { id: 'nick-' + item.id.replace('.', '-'), maxlength: 12, placeholder: item.name, value: current === item ? '' : current.name }) as HTMLInputElement;
     return { item, field };
   });
+  /** 꼬마 친구 이름 짓기: 따로 열리는 창에서 여섯 이름을 적고 저장한다. 초기화하면 모두 기본 별명으로 돌아간다 */
+  const openFriendNames = () =>
+    app.sheet((close) => [
+      h('div', { id: 'friend-names' }, h('h3', '꼬마 친구 이름 짓기'), h('p.muted', '각각 12자까지 적을 수 있어요. 비워 두면 기본 별명을 써요.')),
+      friends.map(({ item, field }) => h('label.lab', `${item.species || item.name} · 기본 별명 ${item.name}`, field)),
+      h(
+        'div.row',
+        { style: 'margin-top:14px' },
+        btn('취소', close, 'grow'),
+        btn(
+          '저장',
+          () => {
+            const names: Record<string, string> = {};
+            for (const { item, field } of friends) if (field.value.trim()) names[item.id] = Array.from(field.value.trim()).slice(0, 12).join('');
+            close();
+            set(() => (s.friendNames = Object.keys(names).length ? names : undefined));
+          },
+          'pri grow',
+          { id: 'friend-names-save' },
+        ),
+      ),
+      btn(
+        '모두 기본 별명으로 초기화',
+        async () => {
+          if (!(await app.confirm('친구 이름을 초기화할까요?', '여섯 친구가 모두 기본 별명으로 돌아가요. 친구와 꾸미기, 학습 기록은 그대로예요.', '초기화', true))) return;
+          close();
+          set(() => (s.friendNames = undefined));
+        },
+        'block ghost danger',
+        { id: 'friend-names-reset', style: 'margin-top:8px', disabled: Object.keys(s.friendNames || {}).length ? undefined : true },
+      ),
+    ]);
   const nick = h('input.field', { id: 'nickname', value: s.nickname || '', maxlength: 12, placeholder: '예: 도토리' }) as HTMLInputElement;
   const stepper = h(
     'div.row',
@@ -290,21 +322,11 @@ export async function settings(app: App): Promise<HTMLElement> {
         h('label.lab', { style: 'margin-top:0' }, '잉수가 부를 이름 (선택)'),
         nick,
         h('div.tiny', '직접 적은 이름만 써요. 비워 두면 호칭 없이 말해요.'),
-        friends.length ? h('details', { style: 'margin:12px 0' },
-          h('summary', '꼬마 친구 이름 짓기'),
-          h('div.tiny', '각각 12자까지 적을 수 있어요. 이름을 지우고 저장하면 기본 별명으로 돌아가요.'),
-          friends.map(({ item, field }) => h('label.lab', item.species || item.name, field)),
-        ) : null,
-        btn('이름 저장', () => set(() => {
+        btn('호칭 저장', () => set(() => {
           // 화면의 글자 수 제한과 별개로, 저장할 때도 12자로 자른다.
           s.nickname = Array.from(nick.value.trim()).slice(0, 12).join('') || undefined;
-          const names = { ...s.friendNames };
-          for (const { item, field } of friends) {
-            if (field.value.trim()) names[item.id] = Array.from(field.value.trim()).slice(0, 12).join('');
-            else delete names[item.id];
-          }
-          s.friendNames = Object.keys(names).length ? names : undefined;
-        }), 'sm'),
+        }), 'sm', { id: 'nick-save', style: 'margin-top:8px' }),
+        friends.length ? btn(`꼬마 친구 이름 짓기${Object.keys(s.friendNames || {}).length ? ` · ${Object.keys(s.friendNames || {}).length}마리 지음` : ''}`, openFriendNames, 'block', { id: 'friend-names-open', style: 'margin-top:12px' }) : null,
         h('div.tiny', { id: 'care-debug', style: 'margin-top:8px' }, careLine(app)),
         // 시간이 지나야 보이는 모습을 바로 본다. 저장된 돌봄 시각은 건드리지 않고 홈 화면에서 1분 동안만 그렇게 그린다.
         h('div.ko', { style: 'margin-top:12px;font-weight:700' }, '모습 미리 보기'),

@@ -108,12 +108,12 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     cst.say = { text, until: Date.now() + ms };
     later(ms + 60);
   };
-  // 찌삐삐가 도토리를 놓는 순간: offer 시트의 releaseFrame 이 시작될 때
+  // 고슴도치 친구가 도토리를 놓는 순간: offer 시트의 releaseFrame 이 시작될 때
   const GIFT_RELEASE_MS = SPRITES.offer?.releaseFrame ? Math.round((SPRITES.offer.releaseFrame / SPRITES.offer.fps) * 1000) : 0;
   const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hedge = data.shop.equipped.friend === GIFT_FRIEND;
   // 48시간 넘게 비웠다가 처음 들어온 홈: 한 번만 인사한다(인사만으로는 기운이 돌아오지 않는다).
-  // 찌삐삐의 도토리도 같은 공백에 한 번만 자동으로 보여준다(같은 키).
+  // 고슴도치 친구의 도토리도 같은 공백에 한 번만 자동으로 보여준다(같은 키).
   if (greetOnce(care, nowMs())) {
     cst.greeted = true;
     cst.say = { text: lineOf(cs, data.settings.nickname), until: Date.now() + 5200 };
@@ -122,12 +122,12 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       // 선물은 눌러 먹일 수 있는지를 따로 적어 둔다. 보기만 해서는 잉수가 회복되지 않는다.
       care.pendingGift = true;
       care.changedAt = nowMs();
-      // 잠깐 뒤 찌삐삐가 손을 내밀고 도토리가 방석 가장자리로 굴러온다. 동작 줄이기에서는 움직임 없이 바로 보여준다.
+      // 잠깐 뒤 고슴도치 친구가 손을 내밀고 도토리가 방석 가장자리로 굴러온다. 동작 줄이기에서는 움직임 없이 바로 보여준다.
       const start = () => {
         const now = Date.now();
         cst.offerAt = now;
         cst.offerUntil = now + 2600; // 한 번 재생(약 1.4초)한 뒤 빈손인 마지막 컷으로 잠깐 머문다
-        // 도토리는 찌삐삐가 손을 펴는 프레임이 시작될 때 굴러 나온다. 동작 줄이기에서는 바로 놓여 있다.
+        // 도토리는 고슴도치 친구가 손을 펴는 프레임이 시작될 때 굴러 나온다. 동작 줄이기에서는 바로 놓여 있다.
         cst.rollUntil = calm ? 0 : now + GIFT_RELEASE_MS + 1200;
         cst.giftShown = true;
         cst.say = { text: GIFT_LINE, until: now + 5600 };
@@ -815,7 +815,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   /* ----- 서재 그림, 친밀도, (필요할 때만) 한마디 ----- */
   const banner = pokeable(studyBanner(mood, data.shop.equipped, { label: `잉수의 서재 · ${saidFull || said}`, glow: data.shop.glow, decorOff: data.shop.decorOff, dirt: cs.dirt, bath: cst.bath?.n, say: cst.bath ? undefined : cst.say?.text,
         sayFrom: cst.say?.text === GIFT_LINE ? 'friend' : undefined,
-        // 찌삐삐의 도토리: 고슴도치가 장착돼 있을 때만 그림을 보여준다(친구를 빼면 그림만 숨기고 선물은 남는다).
+        // 고슴도치 친구의 도토리: 고슴도치가 장착돼 있을 때만 그림을 보여준다(친구를 빼면 그림만 숨기고 선물은 남는다).
         friendPose: hedge && cst.offerUntil && cst.offerUntil > Date.now() && !cst.bath ? 'offer' : undefined,
         gift: care.pendingGift && hedge && !cst.bath && cst.giftShown !== false ? (cst.rollUntil && cst.rollUntil > Date.now() ? 'roll' : 'rest') : undefined,
         giftDelay: cst.offerAt ? cst.offerAt + GIFT_RELEASE_MS - Date.now() : 0,
@@ -868,7 +868,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   return h(
     'div',
     { style: 'display:flex;flex-direction:column;height:100%;min-height:0' },
-    app.header('잉글리수', { acorns: true, shop: true, shopBadge: seasons.some((sn) => { const it = itemOf(SHOP!, sn.item); return !!it && !owns(data.shop, it); }) ? '무료' : undefined }),
+    app.header('잉글리수', { acorns: true, shop: true, shopBadge: seasons.some((sn) => { const it = itemOf(SHOP!, sn.item); return !!it && !owns(data.shop, it); }) ? '무료 서재' : undefined }),
     h(
       'main.fade',
       app.store.unsaved ? h('div.banner.bad', '아직 저장되지 않았어요. 선택은 그대로 두었어요. 설정에서 백업하고 정리해 주세요.') : null,
@@ -939,6 +939,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       // 문장을 찾고 담는 두 입구와 학습 시작 버튼은 화면 아래에 늘 보이게 둔다(스크롤하지 않아도 닿는다).
       h(
         'div.actionbar.home',
+        // 무엇부터 누르면 되는지 한 줄로 알려 준다.
+        h('p.cta-guide', { id: 'cta-guide' }, resume ? '풀던 묶음이 남아 있어요. 이어서 풀어요.' : c.due > 0 ? `오늘 복습할 카드가 ${c.due}장 있어요. 복습부터 하고, 새 표현은 ‘오늘의 표현 찾기’에서 담아요.` : c.fresh > 0 && c.learnedToday < c.goal ? '담아 둔 새 표현을 풀 차례예요.' : '복습할 카드가 없어요. 채팅에서 새 표현을 찾아 담아 보세요.'),
         findIsPrimary ? null : primary,
         h('div.row', btn('한영 같이 보기', () => app.go('bilingual'), 'grow'), findIsPrimary ? h('div.grow2', primary) : btn('오늘의 표현 찾기', () => app.go('find'), 'grow')),
       ),

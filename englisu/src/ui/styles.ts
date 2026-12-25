@@ -365,7 +365,7 @@ p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
 .study .stage .suds-row{position:absolute;width:30%;height:9%;transform:translateX(-50%);pointer-events:none}
 .study .stage .suds-row .suds{position:absolute;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,rgba(255,255,255,.82) 55%,rgba(214,232,255,.7));box-shadow:0 0 0 1px rgba(180,205,235,.5);animation:suds 2.4s ease-in-out infinite alternate}
 .study .stage .suds-row .suds:nth-child(even){animation-delay:-1.2s}
-/* 찌삐삐가 건넨 도토리: 방석 오른쪽 가장자리. 처음에만 친구 쪽에서 굴러온다(동작 줄이기에서는 바로 놓인다) */
+/* 고슴도치 친구가 건넨 도토리: 방석 오른쪽 가장자리. 처음에만 친구 쪽에서 굴러온다(동작 줄이기에서는 바로 놓인다) */
 .study .stage .gift{position:absolute;width:44px;height:44px;transform:translateX(-50%);display:grid;place-items:center;pointer-events:auto;background:none}
 .study .stage .gift .acorn-ic{width:22px;height:26px;filter:drop-shadow(0 2px 2px rgba(60,30,20,.35))}
 @media (prefers-reduced-motion:no-preference){.study .stage .gift.roll{animation:giftroll 1.1s cubic-bezier(.3,.8,.4,1) var(--delay,0ms) both}.study .stage .gift.roll .acorn-ic{animation:giftspin 1.1s linear var(--delay,0ms) both}}
@@ -441,6 +441,7 @@ p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
 /* 계절 초대장과 상점 배지 */
 .card.invite{background:linear-gradient(135deg,var(--acorn-soft),var(--pri-soft));box-shadow:none;border:1.5px dashed var(--line);margin-bottom:12px}
 .shop-btn{position:relative}
+.cta-guide{margin:0 2px 8px;font-size:12.5px;font-weight:700;color:var(--ink2);text-align:center;line-height:1.4;pointer-events:auto}
 .shop-btn .badge{position:absolute;right:-4px;top:-6px;font-style:normal;font-size:10.5px;font-weight:900;line-height:1;padding:3px 6px;border-radius:999px;background:#e5484d;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .memento .kv{align-items:center}
 /* 책상 위 소품 */

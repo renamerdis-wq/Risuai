@@ -239,11 +239,11 @@ export function studyBanner(mood: Mood, look?: Partial<Look>, opt: { label?: str
       who,
       hasFriend
         ? opt.friendPose && (SPRITES[opt.friendPose] || POSES[opt.friendPose])
-          ? // 친구의 돌봄 동작(찌삐삐가 도토리를 내미는 장면). 한 번 재생하고 빈손인 마지막 컷에서 멈춘다. 끝나면 원래 친구 그림으로 돌아간다.
+          ? // 친구의 돌봄 동작(고슴도치 친구가 도토리를 내미는 장면). 한 번 재생하고 빈손인 마지막 컷에서 멈춘다. 끝나면 원래 친구 그림으로 돌아간다.
             friendAct(opt.friendPose, `left:${friendLeft}%;width:${L.friend.width}%;bottom:${L.friend.bottom + lift}%`, opt.friendSince)
           : strip(friend!, 'friend', `left:${friendLeft}%;width:${L.friend.width}%;bottom:${L.friend.bottom + lift}%`)
         : null,
-      // 찌삐삐가 건넨 도토리: 방석 오른쪽 가장자리에 놓인다. 누르면 잉수에게 먹인다(44px 이상).
+      // 고슴도치 친구가 건넨 도토리: 방석 오른쪽 가장자리에 놓인다. 누르면 잉수에게 먹인다(44px 이상).
       opt.gift && hasFriend
         ? h(
             'button.gift' + (opt.gift === 'roll' ? '.roll' : ''),
@@ -259,7 +259,7 @@ export function studyBanner(mood: Mood, look?: Partial<Look>, opt: { label?: str
       opt.dirt && !bathing && !drawnDirty(mood) && mood !== 'towel' ? h('i.dust', { 'aria-hidden': 'true', style: `left:${seatLeft}%;bottom:${seatBottom}%` }, h('b'), h('b'), h('b')) : null,
       // 이펙트는 목욕하는 동안 잠시 쉰다.
       bathing ? null : effectLayer(effect),
-      // 말풍선은 말하는 쪽 위에 둔다(찌삐삐의 대사는 찌삐삐 쪽으로, 서재 밖으로 나가지 않게).
+      // 말풍선은 말하는 쪽 위에 둔다(친구의 대사는 친구 쪽으로, 서재 밖으로 나가지 않게).
       opt.say ? h('div.care-say' + (opt.sayFrom === 'friend' && hasFriend ? '.from-friend' : ''), { role: 'status', style: `left:${opt.sayFrom === 'friend' && hasFriend ? Math.min(64, friendLeft + L.friend.width / 2 - 8) : seatLeft}%` }, opt.say) : null,
     ),
     opt.action || null,

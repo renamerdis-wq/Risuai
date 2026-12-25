@@ -987,22 +987,45 @@ async function chooseDevice(page) {
 
   /* ===================== 1.7.0 업적 배지 · 멍뭉이 ===================== */
 
-  await test('친구 이름 설정과 초기화', async () => {
+  await test('친구 이름 설정과 초기화: 버튼으로 창을 열어 이름을 짓고, 지우면 기본 별명으로, 초기화하면 모두 기본 별명으로 돌아간다', async () => {
     const p = await open('date=2026-06-10&chat=empty');
     await skipOnboarding(p);
     await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); return a.render(); });
-    for (const name of ['찌삐삐','']) {
-      await tap(p, '설정');
-      await p.locator('#care-card summary').first().click();
-      await p.locator('#nick-friend-hedge').fill(name);
-      await p.locator('#nickname').fill('하늘');
-      await p.getByRole('button',{name:'이름 저장',exact:true}).click();
-      await p.locator('nav.tabs button', { hasText: '오늘' }).click();
-      await p.locator('header .shop-btn').click();
-      await p.getByRole('tab',{name:'친구'}).click();
-      expect((await p.locator('[data-item="friend.hedge"]').innerText()).includes(name || '밤송이'), '친구 표시 이름');
-      await dev(p, () => window.__dev.app.back());
-    }
+    const shopName = async (id) => { await p.locator('nav.tabs button', { hasText: '오늘' }).click(); await p.locator('header .shop-btn').click(); await p.getByRole('tab', { name: '친구' }).click(); const t = await p.locator('[data-item="' + id + '"]').innerText(); await dev(p, () => window.__dev.app.back()); return t; };
+    await tap(p, '설정');
+    expect((await p.locator('#care-card details').count()) === 0 && (await p.locator('#friend-names-open').evaluate((b) => b.tagName)) === 'BUTTON', '접기·펴기가 아니라 버튼');
+    await p.locator('#nickname').fill('하늘');
+    await p.locator('#nick-save').click();
+    await p.locator('#friend-names-open').click();
+    await p.waitForSelector('#friend-names');
+    expect((await p.locator('#friend-names-reset').isDisabled()), '지은 이름이 없으면 초기화는 꺼져 있음');
+    await p.locator('#nick-friend-hedge').fill('가시공');
+    await p.locator('#nick-friend-cat').fill('열두글자를넘는아주아주긴이름');
+    await p.locator('#friend-names-save').click();
+    await p.waitForSelector('#friend-names', { state: 'detached' });
+    let saved = await dev(p, () => window.__dev.app.store.data.settings);
+    expect(saved.nickname === '하늘' && saved.friendNames['friend.hedge'] === '가시공' && Array.from(saved.friendNames['friend.cat']).length === 12 && (await p.locator('#friend-names-open').innerText()).includes('2마리'), '이름 저장(12자까지): ' + JSON.stringify(saved.friendNames));
+    expect((await shopName('friend.hedge')).includes('가시공'), '상점에 지은 이름');
+    // 한 칸만 지우고 저장하면 그 친구만 기본 별명으로
+    await tap(p, '설정');
+    await p.locator('#friend-names-open').click();
+    await p.locator('#nick-friend-hedge').fill('');
+    await p.locator('#friend-names-save').click();
+    await p.waitForSelector('#friend-names', { state: 'detached' });
+    expect((await shopName('friend.hedge')).includes('밤송이') && (await dev(p, () => Object.keys(window.__dev.app.store.data.settings.friendNames).join())) === 'friend.cat', '지우면 기본 별명');
+    // 초기화: 확인을 받고 모두 기본 별명으로. 취소하면 그대로
+    await tap(p, '설정');
+    await p.locator('#friend-names-open').click();
+    await p.locator('#friend-names-reset').click();
+    await p.locator('.sheet').last().getByRole('button', { name: '취소' }).click();
+    expect((await dev(p, () => !!window.__dev.app.store.data.settings.friendNames)), '취소하면 그대로');
+    await p.locator('#friend-names-reset').click();
+    await p.locator('.sheet').last().getByRole('button', { name: '초기화' }).click();
+    await p.waitForSelector('#friend-names', { state: 'detached' });
+    saved = await dev(p, () => window.__dev.app.store.data.settings);
+    expect(saved.friendNames === undefined && saved.nickname === '하늘', '초기화: 친구 이름만 지우고 호칭은 그대로 ' + JSON.stringify(saved.friendNames));
+    expect((await shopName('friend.cat')).includes('까망이') && p.errors.length === 0, '모두 기본 별명 · 오류 없음');
+    await p.context().close();
   });
   await test('업적 배지와 멍뭉이: 받은 업적만 제 배지를 보여 주고, 리트리버·말티푸를 사서 서재에 둘 수 있다', async () => {
     const p = await open('date=2026-06-10&chat=empty');
@@ -1853,7 +1876,7 @@ async function chooseDevice(page) {
     const invite = await p.locator('#season-invite').innerText();
     expect(invite.includes('잉수의 크리스마스에 초대해') && invite.includes('1월 1일까지'), '초대장: ' + invite);
     expect((await p.locator('.study').getAttribute('data-theme-id')) === 'theme.moon', '초대만으로 장착을 바꾸지 않음');
-    expect((await p.locator('header .shop-btn .badge').innerText()) === '무료', '상점 배지');
+    expect((await p.locator('header .shop-btn .badge').innerText()) === '무료 서재', '상점 배지: 무엇이 무료인지 적는다');
     await shot(p, '60-season-invite');
     // 무료로 꾸미기 → 그 서재를 미리 고른 상점
     await tap(p, '무료로 꾸미기');
