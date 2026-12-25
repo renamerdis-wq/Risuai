@@ -625,4 +625,31 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .pal button{flex:1;min-width:92px;min-height:64px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:800;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .pal button.on{border-color:var(--pri)}
 .pal i{width:44px;height:14px;border-radius:999px;display:block}
+
+/* 잉수 탐정단 */
+.det-entry{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;text-align:left;margin-bottom:12px;color:var(--ink)}
+.det-entry .t{font-weight:800}.det-entry .s{font-size:13px;color:var(--ink2);margin-top:2px}
+.det-entry-ic{font-size:24px}
+.cast-row{display:flex;justify-content:center;gap:4px;margin:8px 0}
+.cast{display:block;width:120px;height:120px;background-size:900% 100%;background-position:0 0;background-repeat:no-repeat}
+@media (prefers-reduced-motion:no-preference){.cast{animation:castidle 1.607s steps(9) infinite}@keyframes castidle{to{background-position:112.5% 0}}}
+.det-icon{width:44px;height:44px;object-fit:contain;flex:none}
+.det-state{font-size:13px;color:var(--pri);white-space:nowrap}
+.det-award{display:flex;align-items:center;gap:12px;margin-top:12px}
+.det-award .ach-badge{width:56px;height:56px;flex:none}
+.det-say{margin:4px 0 10px;padding:10px 14px;border-radius:14px;background:var(--pri-soft);color:var(--ink);font-weight:700}
+.det-step{font-size:12.5px;font-weight:800;color:var(--ink2);margin-bottom:6px}
+.det-words{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.det-word{min-height:46px;min-width:44px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:18px;font-weight:700;color:var(--ink);display:inline-flex;align-items:center}
+.det-word.no,.det-prop.no{border-style:dashed;color:var(--ink2);opacity:.75}
+.det-word.yes{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.det-props{display:flex;gap:8px;margin-top:12px}
+.det-prop{flex:1;min-height:96px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:800;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 4px}
+.det-prop img{width:52px;height:52px;object-fit:contain}
+.det-msg{margin-top:12px;min-height:44px;font-weight:700;color:var(--warn)}
+.det-book{margin-top:12px}.det-book summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.det-note{border-top:1px solid var(--line);padding:12px 0}
+.det-note .en{font-weight:800;font-size:16px}.det-note .ko{margin:2px 0 4px}
+.det-note .btn{margin-top:8px;min-height:44px}
+.det-kept{margin-top:8px;font-weight:800;color:var(--ok);font-size:13px}
 `;

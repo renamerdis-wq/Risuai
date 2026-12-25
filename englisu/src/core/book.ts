@@ -81,6 +81,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'L07', tab: 'study', name: '오답과의 이별', how: '복습 카드 20장을 연달아 도움 없이 첫 제출에 맞혀요.', goal: 20 },
   { id: 'L08', tab: 'study', name: '찍은 거 아니죠?', how: '직접 입력 10장을 연달아 도움 없이 첫 제출에 맞혀요.', goal: 10 },
   { id: 'L09', tab: 'study', name: '인간 사전', how: '‘익숙함’ 판정 어휘 1,000개를 모아요.', goal: 1000 },
+  { id: 'T01', tab: 'study', name: '도토리 탐정', how: '잉수 탐정단에서 사건 하나를 해결해요.', goal: 1 },
 
   { id: 'D01', tab: 'home', name: '내 집 마련', how: '서재를 처음으로 영구 구매해요.', goal: 1 },
   { id: 'D02', tab: 'home', name: '소확행', how: '소품을 처음 사요.', goal: 1 },
@@ -176,6 +177,7 @@ export function evaluate(data: AppData, catalog: ShopCatalog | null): Progress[]
   const maxOpen = Math.max(0, ...Object.values(book.n.opens).map((o) => o.n));
 
   const value: Record<string, number> = {
+    T01: data.detective && Object.keys(data.detective.solved || {}).length ? 1 : 0,
     R01: rpLogs.length ? 1 : 0,
     R02: book.n.rpOpens,
     R03: data.sentences.filter((s) => s.en && isRpSentence(s)).length,

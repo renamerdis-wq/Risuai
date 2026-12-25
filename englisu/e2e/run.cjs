@@ -2170,7 +2170,7 @@ async function chooseDevice(page) {
     await p.locator('#open-book').click();
     await text(p, '덕질 수첩').waitFor();
     const tabs = await p.locator('.seg.shop-tabs button').allInnerTexts();
-    expect(tabs.join('|') === 'RP에 진심 0/6|공부 0/9|꾸미기 0/8|비밀 0/8|시즌 0/5', '탭과 달성 가능한 전체 수: ' + tabs.join('|'));
+    expect(tabs.join('|') === 'RP에 진심 0/6|공부 0/10|꾸미기 0/8|비밀 0/8|시즌 0/5', '탭과 달성 가능한 전체 수: ' + tabs.join('|'));
     expect((await p.locator('#book-held').innerText()).includes('영어로 사랑을 배웠어요'), '자료가 없는 업적은 분모에서 뺐다고 알림');
     await p.getByRole('tab', { name: /^비밀/ }).click();
     const secret = await p.locator('.ach-list').innerText();
@@ -3428,6 +3428,83 @@ async function chooseDevice(page) {
   });
 
   const closeOverlays = async (p) => { await p.waitForTimeout(1300); for (let i = 0; i < 4; i++) { const x = p.locator('.overlay button', { hasText: '닫기' }); if (!(await x.count())) break; await x.first().click(); await p.waitForTimeout(350); } };
+  await test('잉수 탐정단: 리수서재에서 들어가 사건을 풀면 첫 해결에 배지를 한 번 받고, 학습 기록은 그대로이며, 낱말은 직접 고를 때만 단어장에 담긴다', async () => {
+    const p = await open('date=2026-12-23&chat=empty');
+    await skipOnboarding(p);
+    await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+    const snap = () => dev(p, () => { const d = window.__dev.app.store.data; return JSON.stringify([d.cards.length, d.sentences.length, d.reviews.length, d.acorns.total, (d.acorns.goalDays || []).length, d.shop.equipped]); });
+    const before = await snap();
+    await p.locator('nav.tabs button', { hasText: '리수서재' }).click();
+    await p.waitForSelector('#det-entry');
+    expect((await p.locator('#det-entry').innerText()).includes('0 / 6 해결'), '서재의 한 줄');
+    await p.locator('#det-entry').click();
+    await p.waitForSelector('#det-cases');
+    const list = await dev(p, () => ({ n: document.querySelectorAll('#det-cases .item').length, count: document.querySelector('#det-count').textContent, state: document.querySelector('[data-case="s1-01"] .det-state').textContent, cast: [...document.querySelectorAll('.cast')].map((e) => getComputedStyle(e).backgroundImage.startsWith('url("data:image/webp')), icons: [...document.querySelectorAll('.det-icon')].every((i) => i.naturalWidth > 0), locked: document.querySelector('#det-award .ach-badge').className.includes('locked'), small: [...document.querySelectorAll('#det-cases .item')].filter((e) => e.getBoundingClientRect().height < 44).length }));
+    expect(list.n === 6 && list.count === '0 / 6 해결' && list.state === '시작 ›' && list.cast.join() === 'true,true' && list.icons && list.locked && list.small === 0, '사건 수첩: 여섯 편, 배역 그림, 잠긴 배지: ' + JSON.stringify(list));
+    await shot(p, '102-detective-list');
+    await p.locator('[data-case="s1-01"]').click();
+    await p.waitForSelector('#det-ask');
+    // 틀린 낱말 → 힌트, 넘어가지 않음
+    await p.locator('[data-word="0"]').click();
+    await p.waitForTimeout(200);
+    let s = await dev(p, () => ({ msg: document.querySelector('#det-msg').textContent, no: document.querySelector('[data-word="0"]').className.includes('no'), step: document.querySelector('.det-step').textContent }));
+    expect(s.msg === '동그란 물건이 빙글빙글 움직였어.' && s.no && s.step === '단서 01 / 03', '오답이면 뜻 힌트, 그대로 첫 단서: ' + JSON.stringify(s));
+    await shot(p, '102-detective-clue');
+    // 정답 → 해석과 쓰임 → 다음 단서
+    const answers = [2, 3, 3];
+    for (let i = 0; i < 3; i++) {
+      await p.locator(`[data-word="${answers[i]}"]`).click();
+      await p.waitForSelector('#det-right');
+      if (i === 0) { const r = await dev(p, () => ({ ko: document.querySelector('#det-right .ko').textContent, yes: document.querySelector('.det-word.yes').textContent, notes: document.querySelector('#det-notes summary').textContent })); expect(r.ko === '도토리가 탁자에서 굴러 떨어졌어.' && r.yes === 'rolled' && r.notes === '모은 단서 1 / 3', '맞히면 해석과 쓰임, 수첩에 기록: ' + JSON.stringify(r)); }
+      await p.locator('#det-next').click();
+      await p.waitForSelector('#det-ask');
+    }
+    // 나갔다 와도 이어진다
+    await dev(p, () => { const a = window.__dev.app; a.back(); });
+    await p.waitForSelector('#det-cases');
+    expect((await dev(p, () => document.querySelector('[data-case="s1-01"] .det-state').textContent)) === '계속 3/3', '이어 풀 자리 표시');
+    await p.reload();
+    await p.waitForSelector('nav.tabs');
+    await dev(p, () => window.__dev.app.go('detective', { case: 's1-01' }));
+    await p.waitForSelector('#det-ask');
+    expect((await dev(p, () => document.querySelector('.det-step').textContent)) === '마지막 수색', '다시 열어도 마지막 수색부터');
+    await p.locator('[data-prop="0"]').click();
+    await p.waitForTimeout(200);
+    expect((await dev(p, () => !!document.querySelector('#det-ask'))), '틀린 물건이면 그대로');
+    await p.locator('[data-prop="1"]').click();
+    await p.waitForSelector('#det-solved');
+    const done = await dev(p, () => { const d = window.__dev.app.store.data; return { got: d.book.got.T01, badge: document.querySelector('#det-award .ach-badge').getAttribute('data-badge'), solved: d.detective.solved['s1-01'], notes: document.querySelectorAll('#det-notes .det-note').length, title: d.book.title || null }; });
+    expect(done.got === '2026-12-23' && done.badge === 'T01' && done.solved === '2026-12-23' && done.notes === 3 && done.title === null, '첫 해결: 배지와 칭호를 받고 자동 장착은 하지 않음: ' + JSON.stringify(done));
+    await shot(p, '102-detective-solved');
+    expect((await snap()) === before, '사건 풀이만으로는 카드 · 기록 · 도토리 · 도장 · 방이 그대로');
+    // 다시 수사해도 보상은 한 번
+    await p.locator('#det-replay').click();
+    await p.waitForSelector('#det-ask');
+    await dev(p, () => { const { app } = window.__dev; const d = app.store.data.detective; d.pos['s1-01'] = 3; return app.render(); });
+    await p.locator('[data-prop="1"]').click();
+    await p.waitForSelector('#det-solved');
+    expect((await dev(p, () => { const d = window.__dev.app.store.data; return [d.detective.solved['s1-01'], d.book.got.T01, d.acorns.total].join(); })) === '2026-12-23,2026-12-23,' + JSON.parse(before)[3], '다시 풀어도 첫 해결 날과 배지는 그대로, 도토리 변화 없음');
+    // 낱말 담기: 알리고, 한 번만
+    await p.locator('[data-keep="s1-01-1"]').click();
+    await p.waitForSelector('.overlay');
+    expect((await p.locator('.overlay').innerText()).includes('복습에 들어와요'), '담기 전에 복습 대상이 된다고 알림');
+    await p.locator('.overlay button', { hasText: '취소' }).click();
+    expect((await dev(p, () => window.__dev.app.store.data.cards.length)) === 0, '취소하면 담지 않음');
+    await p.locator('[data-keep="s1-01-1"]').click();
+    await p.locator('.overlay button', { hasText: '담기' }).last().click();
+    await p.waitForSelector('[data-kept="s1-01-1"]');
+    const kept = await dev(p, () => { const d = window.__dev.app.store.data; const c = d.cards[0]; const s = d.sentences[0]; return { n: d.cards.length, a: c.answer, m: c.meaningKo, slice: s.en.slice(c.start, c.end), stage: c.srs.stage, again: !!document.querySelector('[data-keep="s1-01-1"]'), others: document.querySelectorAll('[data-keep]').length }; });
+    expect(kept.n === 1 && kept.a === 'rolled' && kept.m === '굴러갔다' && kept.slice === 'rolled' && kept.stage === -1 && !kept.again && kept.others === 2, '고른 낱말 하나만 새 표현으로: ' + JSON.stringify(kept));
+    // 수첩(업적)과 오늘 화면
+    await dev(p, () => { const a = window.__dev.app; a.stack.length = 1; a.stack[0] = { name: 'today' }; return a.render(); });
+    await p.waitForSelector('#goal-text');
+    await closeOverlays(p);
+    const home = await dev(p, () => ({ goal: document.querySelector('#goal-text').textContent, cta: document.querySelector('.actionbar.home .btn.pri').textContent }));
+    expect(home.goal === '0 / 1장' && home.cta === '새 표현 1장 풀기', '담은 낱말은 오늘 화면에서 새 표현으로: ' + JSON.stringify(home));
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
   await test('하루 학습량(학습 UX 2.0 ②): 복습이 많이 밀려도 하루 10장(새 3 · 복습 7)만 섞어 내고, 진행은 하루 계획 기준이며, 다 풀면 달성이고 더 하기는 따로 고른다', async () => {
     const p = await open('date=2026-12-23&chat=empty');
     await skipOnboarding(p);

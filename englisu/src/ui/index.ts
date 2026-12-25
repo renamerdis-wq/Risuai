@@ -17,6 +17,7 @@ import { shop } from './screens/shop';
 import { today } from './screens/today';
 import { book } from './screens/book';
 import { card } from './screens/card';
+import { detective } from './screens/detective';
 import { usage } from './screens/usage';
 import { vocab } from './screens/vocab';
 
@@ -43,6 +44,8 @@ export function createApp(host: Host, opts: { rng?: Rng; clock?: () => Date; ban
     workStats: { render: workStats },
     shop: { render: shop },
     usage: { render: usage },
+    // 잉수 탐정단: 리수서재에서 들어가는 독립 놀이
+    detective: { render: detective },
     book: { render: book },
     card: { render: card },
   };

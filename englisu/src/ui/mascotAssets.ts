@@ -57,3 +57,5 @@ export const GIFT_ART: Record<string, string> = {};
 export const WALK_ART: Record<string, string> = {};
 /** 잠잘 때 곁에 두는 소장품 그림과 꿈 효과. 빌드할 때 채운다 */
 export const BED_ART: Record<string, string> = {};
+/** 잉수 탐정단의 배역 그림(탐정 · 꿀벌 대기 시트). 빌드할 때 채운다 */
+export const CAST_ART: Record<string, string> = {};

@@ -99,11 +99,17 @@ function writeMascotAssets() {
   const bedArt = dirArt('assets/bedtime/layers');
   // 산책에서 돌아온 장면: 바구니, 혼자 다녀온 잉수 두 장, 킁킁대는 고슴도치(세 칸). 예전 친구 정지 그림은 넣지 않는다.
   const walkArt = Object.fromEntries(Object.entries(dirArt('assets/walk')).filter(([k]) => ['basket', 'solo', 'puffy', 'sniff'].includes(k)));
+  // 잉수 탐정단의 배역 그림: 탐정과 꿀벌의 대기 시트(416px 아홉 칸). 의상 소유와 무관하게 사건 화면에서만 쓴다. 딸기 시트는 아직 넣지 않는다.
+  const castArt = {};
+  for (const k of ['detective', 'bee']) {
+    const f = join(root, 'assets/outfits', k, 'idle.webp');
+    if (existsSync(f)) castArt[k] = `data:image/webp;base64,${readFileSync(f).toString('base64')}`;
+  }
   const src = readFileSync(join(root, 'src/ui/mascotAssets.ts'), 'utf8');
-  const types = src.replace(/export const SPRITES[^\n]*\n/, '').replace(/export const SHOP[^\n]*\n/, '').replace(/export const POSES[^\n]*\n/, '').replace(/export const BADGES[^\n]*\n/, '').replace(/export const CARD_ART[^\n]*\n/, '').replace(/export const SNACK_ART[^\n]*\n/, '').replace(/export const PANTRY_ART[^\n]*\n/, '').replace(/export const REPLY_ART[^\n]*\n/, '').replace(/export const GIFT_ART[^\n]*\n/, '').replace(/export const WALK_ART[^\n]*\n/, '').replace(/export const BED_ART[^\n]*\n/, '').replace("'../core/shop'", "'../core/shop'");
+  const types = src.replace(/export const SPRITES[^\n]*\n/, '').replace(/export const SHOP[^\n]*\n/, '').replace(/export const POSES[^\n]*\n/, '').replace(/export const BADGES[^\n]*\n/, '').replace(/export const CARD_ART[^\n]*\n/, '').replace(/export const SNACK_ART[^\n]*\n/, '').replace(/export const PANTRY_ART[^\n]*\n/, '').replace(/export const REPLY_ART[^\n]*\n/, '').replace(/export const GIFT_ART[^\n]*\n/, '').replace(/export const WALK_ART[^\n]*\n/, '').replace(/export const BED_ART[^\n]*\n/, '').replace(/export const CAST_ART[^\n]*\n/, '').replace("'../core/shop'", "'../core/shop'");
   writeFileSync(
     join(root, 'src/ui/mascotAssets.generated.ts'),
-    `${types}\nexport const SPRITES: Record<string, SpriteDef> = ${JSON.stringify(out)};\nexport const SHOP: ShopCatalog | null = ${JSON.stringify(shop)};\nexport const POSES: Record<string, PoseDef> = ${JSON.stringify(poses)};\nexport const BADGES: Record<string, string> = ${JSON.stringify(badges)};\nexport const CARD_ART: Record<string, string> = ${JSON.stringify(cardArt)};\n\nexport const SNACK_ART: Record<string, string> = ${JSON.stringify(snackArt)};\nexport const PANTRY_ART: Record<string, string> = ${JSON.stringify(pantryArt)};\nexport const REPLY_ART: Record<string, string> = ${JSON.stringify(replyArt)};\nexport const GIFT_ART: Record<string, string> = ${JSON.stringify(giftArt)};\nexport const WALK_ART: Record<string, string> = ${JSON.stringify(walkArt)};\nexport const BED_ART: Record<string, string> = ${JSON.stringify(bedArt)};`,
+    `${types}\nexport const SPRITES: Record<string, SpriteDef> = ${JSON.stringify(out)};\nexport const SHOP: ShopCatalog | null = ${JSON.stringify(shop)};\nexport const POSES: Record<string, PoseDef> = ${JSON.stringify(poses)};\nexport const BADGES: Record<string, string> = ${JSON.stringify(badges)};\nexport const CARD_ART: Record<string, string> = ${JSON.stringify(cardArt)};\n\nexport const SNACK_ART: Record<string, string> = ${JSON.stringify(snackArt)};\nexport const PANTRY_ART: Record<string, string> = ${JSON.stringify(pantryArt)};\nexport const REPLY_ART: Record<string, string> = ${JSON.stringify(replyArt)};\nexport const GIFT_ART: Record<string, string> = ${JSON.stringify(giftArt)};\nexport const WALK_ART: Record<string, string> = ${JSON.stringify(walkArt)};\nexport const BED_ART: Record<string, string> = ${JSON.stringify(bedArt)};\nexport const CAST_ART: Record<string, string> = ${JSON.stringify(castArt)};`,
   );
 }
 writeMascotAssets();

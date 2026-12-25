@@ -1,0 +1,166 @@
+/**
+ * 잉수 탐정단: 사건 수첩(목록)과 사건 풀이.
+ * 학습량 · 도장 · 복습 · 도토리와 무관한 놀이다. 낱말은 수첩에서 직접 고를 때만 단어장에 담는다.
+ */
+import { syncBook } from '../../core/book';
+import { CASES, caseOf, detectiveOf, foundClues, hasWord, keepWord, pickProp, pickWord, posOf, replay, solvedCount, type Case, type Clue } from '../../core/detective';
+import type { App } from '../app';
+import { btn, h } from '../dom';
+import { badgeIcon } from '../mascot';
+import { CAST_ART, SHOP } from '../mascotAssets';
+
+const propArt = (name: string): string | undefined => SHOP?.items.find((i) => i.asset === `props/${name}.webp`)?.uri;
+const no = (i: number) => `CASE ${String(i + 1).padStart(2, '0')}`;
+
+/** 탐정과 꿀벌 배달부(배역 그림. 방과 옷은 바꾸지 않는다) */
+function cast(): HTMLElement {
+  const one = (k: 'detective' | 'bee', label: string) => (CAST_ART[k] ? h('i.cast', { role: 'img', 'aria-label': label, style: `background-image:url("${CAST_ART[k]}")` }) : null);
+  return h('div.cast-row', one('detective', '꼬마 탐정 잉수'), one('bee', '꿀벌 배달부 잉수'));
+}
+
+export function detective(app: App, params: Record<string, any> = {}): HTMLElement {
+  const data = app.store.data;
+  const d = detectiveOf(data);
+  const c = params.case ? caseOf(params.case) : undefined;
+  const page = (title: string, ...body: any[]) => h('div', { style: 'display:flex;flex-direction:column;height:100%;min-height:0' }, app.header(title, { back: true }), h('main.fade.det', body));
+  const save = () => app.save('core');
+  const award = () => {
+    const got = !!data.book?.got.T01;
+    return h('div.card.det-award', { id: 'det-award' }, badgeIcon('T01', got), h('div.grow', h('div.ko.lead', '도토리 탐정'), h('div.muted', got ? '첫 사건 해결 · 배지와 칭호를 받았어요' : '사건 하나를 해결하면 받는 배지예요')));
+  };
+
+  /* ----- 단서 수첩 한 줄: 문장 · 해석 · 쓰임 · 단어장에 담기 ----- */
+  const note = (k: Clue) => {
+    const had = hasWord(data, k);
+    return h(
+      'div.det-note',
+      { 'data-clue': k.id },
+      h('div.en', { lang: 'en' }, k.en),
+      h('div.ko', k.ko),
+      h('div.muted', h('b', { lang: 'en' }, k.word), ` · ${k.pos} · ${k.meaning}`),
+      h('div.muted', k.usage),
+      had
+        ? h('div.det-kept', { 'data-kept': k.id }, '단어장에 담았어요')
+        : btn(
+            '단어장에 담기',
+            async () => {
+              // 담기 전에 복습 대상이 된다는 것을 알린다.
+              const ok = await app.confirm(`‘${k.word}’ 낱말을 단어장에 담을까요?`, `${k.pos} · ${k.meaning}\n\n담은 낱말은 새 표현이 되어 하루 학습량과 복습에 들어와요. 사건을 푸는 것만으로는 담기지 않아요.`, '담기');
+              if (!ok) return;
+              const r = keepWord(data, k, app.store.clock().toISOString());
+              await save();
+              app.toast(r === 'added' ? '단어장에 담았어요. 오늘 화면에서 새 표현으로 만나요.' : '이미 단어장에 있어요.');
+              void app.render();
+            },
+            'sm',
+            { 'data-keep': k.id },
+          ),
+    );
+  };
+  const notebook = (x: Case, open: boolean) => {
+    const list = foundClues(d, x);
+    // 수사 중에 펼쳐 둔 수첩은 다시 그려도 펼친 채로 둔다.
+    const el = h('details.card.det-book', { id: 'det-notes' }, h('summary', `모은 단서 ${list.length} / 3`), list.length ? list.map(note) : h('p.muted', '아직 찾은 단서가 없어요.')) as HTMLDetailsElement;
+    el.open = open || app.scratch.detOpen === x.id;
+    el.addEventListener('toggle', () => (app.scratch.detOpen = el.open ? x.id : undefined));
+    return el;
+  };
+
+  /* ----- 사건 수첩(목록) ----- */
+  if (!c) {
+    return page(
+      '잉수 탐정단',
+      h('div.row', h('h2.grow', { style: 'margin:0' }, '사건 수첩'), h('b', { id: 'det-count', style: 'color:var(--pri)' }, `${solvedCount(d)} / ${CASES.length} 해결`)),
+      h('p.muted', { style: 'margin:4px 0 0' }, '지어낸 짧은 사건이에요. 풀어도 하루 목표 · 도장 · 복습에는 영향이 없어요.'),
+      cast(),
+      h(
+        'div.list.card',
+        { id: 'det-cases', style: 'padding:0' },
+        CASES.map((x, i) => {
+          const p = posOf(d, x.id);
+          const state = p === 4 || (d.solved[x.id] && p === 0) ? '해결 ✓' : p ? `계속 ${Math.min(p, 3)}/3` : '시작 ›';
+          const art = propArt(x.icon);
+          return h('button.item', { type: 'button', 'data-case': x.id, onclick: () => app.go('detective', { case: x.id }) }, art ? h('img.det-icon', { src: art, alt: '', draggable: 'false' }) : null, h('div.grow', h('div.s', `${no(i)} · ${x.topic}`), h('div.t', x.title)), h('b.det-state', state));
+        }),
+      ),
+      award(),
+    );
+  }
+
+  /* ----- 사건 풀이 ----- */
+  const idx = CASES.indexOf(c);
+  const p = posOf(d, c.id);
+  const st: { msg?: 'hint' | 'right'; wrong: number[] } = (app.scratch.det?.key === c.id + ':' + p ? app.scratch.det : (app.scratch.det = { key: c.id + ':' + p, wrong: [] })) as any;
+  const rerender = () => void app.render();
+
+  if (p === 4) {
+    return page(
+      no(idx),
+      h('h2', { style: 'margin:0' }, c.title),
+      cast(),
+      h('div.card.ok', { id: 'det-solved' }, h('div.ko.lead', '사건 해결!'), h('p', { style: 'margin:6px 0 0' }, c.ending)),
+      award(),
+      notebook(c, true),
+      h('div.stack', { style: 'margin-top:16px' }, btn('수첩으로 돌아가기', () => app.back(), 'pri big', { id: 'det-home' }), btn('다시 수사하기', async () => (replay(d, c), await save(), rerender()), 'block ghost', { id: 'det-replay' })),
+    );
+  }
+
+  const last = p === 3;
+  const clue = c.clues[Math.min(p, 2)];
+  // 방금 맞힌 단서(다음 단서로 넘어가기 전): 해석과 쓰임을 보여 준다.
+  const justId: string | undefined = app.scratch.detJust;
+  const just = justId ? c.clues.find((k) => k.id === justId) : undefined;
+  if (just) {
+    const n = c.clues.indexOf(just);
+    return page(
+      no(idx),
+      h('h2', { style: 'margin:0' }, c.title),
+      cast(),
+      h('div.card', { id: 'det-right' }, h('div.det-step', `단서 0${n + 1} / 03`), h('div.det-words', just.en.split(' ').map((w, i) => h('span.det-word' + (i === just.at ? '.yes' : ''), { lang: 'en' }, w))), h('div.ko.lead', { style: 'margin-top:10px' }, just.ko), h('p.muted', { style: 'margin:6px 0 0' }, just.usage)),
+      notebook(c, false),
+      h('div.stack', { style: 'margin-top:16px' }, btn(n === 2 ? '마지막 수색 →' : '다음 단서 →', () => ((app.scratch.detJust = undefined), rerender()), 'pri big', { id: 'det-next' })),
+    );
+  }
+
+  const pick = async (i: number) => {
+    if (last) {
+      const r = pickProp(d, c, i, app.store.today());
+      if (!r.ok) {
+        if (!st.wrong.includes(i)) st.wrong.push(i);
+        st.msg = 'hint';
+        return rerender();
+      }
+      // 첫 해결이면 배지를 건넨다(다시 풀어도 한 번뿐).
+      const unlocks = syncBook(data, SHOP, app.store.today());
+      if (unlocks.length) app.scratch.lastUnlock = unlocks[unlocks.length - 1].id;
+      await app.save('core');
+      return rerender();
+    }
+    if (!pickWord(d, c, p, i)) {
+      if (!st.wrong.includes(i)) st.wrong.push(i);
+      st.msg = 'hint';
+      return rerender();
+    }
+    app.scratch.detJust = clue.id;
+    await save();
+    rerender();
+  };
+
+  return page(
+    no(idx),
+    h('h2', { style: 'margin:0' }, c.title),
+    cast(),
+    h('p.det-say', { id: 'det-say' }, p === 0 ? c.intro : last ? '수첩의 단서를 모아 마지막 수색을 해 보자.' : '다음 단서를 읽어 봐.'),
+    h(
+      'div.card',
+      { id: 'det-ask' },
+      h('div.det-step', last ? '마지막 수색' : `단서 0${p + 1} / 03`),
+      h('div.ko.lead', { id: 'det-q' }, last ? c.question : `‘${clue.meaning}’ — 영어로는 어떤 말일까?`),
+      last
+        ? h('div.det-props', c.options.map((o, i) => h('button.det-prop' + (st.wrong.includes(i) ? '.no' : ''), { type: 'button', 'data-prop': String(i), onclick: () => pick(i) }, propArt(o.prop) ? h('img', { src: propArt(o.prop), alt: '', draggable: 'false' }) : null, o.name)))
+        : h('div.det-words', clue.en.split(' ').map((w, i) => h('button.det-word' + (st.wrong.includes(i) ? '.no' : ''), { type: 'button', lang: 'en', 'data-word': String(i), onclick: () => pick(i) }, w))),
+      h('div.det-msg', { id: 'det-msg', 'aria-live': 'polite' }, st.msg === 'hint' ? (last ? '모은 단서를 펼쳐서 앞 문장도 함께 읽어 봐.' : clue.hint) : btn('힌트 보기', () => ((st.msg = 'hint'), rerender()), 'sm', { id: 'det-hint' })),
+    ),
+    notebook(c, false),
+  );
+}

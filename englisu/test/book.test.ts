@@ -29,11 +29,11 @@ const done = (d: AppData, cardId: string, date: string, first: any = 'correct', 
 const prog = (d: AppData, id: string) => evaluate(d, catalog).find((p) => p.a.id === id)!;
 
 describe('덕질 수첩: 구성', () => {
-  it('RP 10 · 공부 9 · 꾸미기 8 · 비밀 8, ID 와 이름이 겹치지 않는다', () => {
+  it('RP 10 · 공부 10(탐정단 배지 포함) · 꾸미기 8 · 비밀 8, ID 와 이름이 겹치지 않는다', () => {
     const by = (t: string) => ACHIEVEMENTS.filter((a) => a.tab === t).length;
-    expect([by('rp'), by('study'), by('home'), by('secret')]).toEqual([10, 9, 8, 8]);
-    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(35);
-    expect(new Set(ACHIEVEMENTS.map((a) => a.name)).size).toBe(35);
+    expect([by('rp'), by('study'), by('home'), by('secret')]).toEqual([10, 10, 8, 8]);
+    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(36);
+    expect(new Set(ACHIEVEMENTS.map((a) => a.name)).size).toBe(36);
     expect(ACHIEVEMENTS.filter((a) => a.hidden).every((a) => !a.acorns)).toBe(true); // 비밀 업적은 도토리를 주지 않는다
   });
   it('자료가 없는 업적은 분모에서 뺀다: 감정 태그(R08), 출처가 없는 동안의 R04~R06. 소품이 10종을 넘었으므로 D08 은 센다', () => {

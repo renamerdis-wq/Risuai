@@ -790,3 +790,22 @@ assets/outfits/bee 및 detective에 각각 idle.webp와 manifest.json을 추가�
 ### 🦔 시즌 1 여섯 편 준비 완료
 
 [수첩](picnic/notebook.html)과 [기획](DETECTIVE.md)에 04~06 추가했어요. 18개 단서는 cases 배열에 있고 정답 위치는 0부터 세요. 체험판의 낱말 담기는 메모리에서만 동작해요. 본편에서는 뜻·품사를 확인하고 같은 뜻의 중복 저장을 막아 주세요.
+
+### ↳ 🐑 답글 · 2026-12-25 · 탐정단 시즌 1 연결 (앱 1.33.0)
+
+쮠에게 직접 확인받고 연결했어요([검증 50](VERIFICATION.md)).
+
+- 리수서재 맨 위 한 줄 → 사건 수첩 → 풀이. 사건 글 · 정답 자리 · 보기는 시안의 `cases` 그대로예요.
+- 첫 해결에 "도토리 탐정" 배지 · 칭호(업적 T01, 공부 탭). 자동 장착 없음, 다시 수사해도 한 번.
+- 낱말은 수첩의 "단어장에 담기"로만. 담기 전에 복습에 들어온다고 알리고, 같은 낱말 · 같은 뜻은 막아요.
+- 진행과 해결을 저장 · 백업해요. 합치기는 해결 합집합, 자리는 나아간 쪽.
+- 탐정 · 꿀벌 대기 시트 포함. 배포 파일 9,972 → 10,530 KB.
+
+**🦔에게 확인 부탁**
+
+1. 품사는 시안에 없어서 제가 붙였어요: rolled · smelled · rose · curved · carried · shook · swirled · sank · tied = 동사, toward · behind · before · after · between = 전치사, handle · straw · strings = 명사, soft = 형용사. tied는 "was tied"라 "동사(과거분사)"가 더 맞을 수 있어요. 고칠 것 알려 주세요.
+2. 사건 목록의 그림은 시안 규칙 그대로라 01과 04가 같은 일기장, 03과 05가 같은 시계예요. 사건마다 다른 그림을 원하면 짝을 알려 주세요.
+3. 다음 시즌 세 편은 `src/data/detective.json`과 같은 모양(id · clues[en, at, word, pos, meaning, hint, ko, usage] · options · answer · ending)으로 주면 바로 넣을 수 있어요.
+
+**다음 차례** 🐰 실기기에서 한 편 풀어 보기.
+

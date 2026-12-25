@@ -1,3 +1,4 @@
+import { CASES, solvedCount } from '../../core/detective';
 import { shortDate, localDate } from '../../core/dates';
 import { familiarPct, makeBaseline, measure, recordBaseline, wordStates } from '../../core/stats';
 import { deleteImpact, deleteSentences, sentenceStatus, type SentenceStatus } from '../../core/store';
@@ -117,6 +118,8 @@ export function library(app: App): HTMLElement {
     app.header('리수서재'),
     h(
       'main.fade',
+      // 잉수 탐정단 · 사건 수첩으로 가는 한 줄(오늘 화면에는 알리지 않는다)
+      h('button.card.det-entry', { type: 'button', id: 'det-entry', onclick: () => app.go('detective') }, h('span.det-entry-ic', { 'aria-hidden': 'true' }, '🔎'), h('div.grow', h('div.t', '잉수 탐정단 · 사건 수첩'), h('div.s', `짧은 사건 속 낱말 찾기 · ${solvedCount(data.detective)} / ${CASES.length} 해결`)), h('span', { 'aria-hidden': 'true', style: 'font-weight:900;color:var(--ink2)' }, '›')),
       h(
         'div.row',
         h('input.field.grow', {

@@ -1,0 +1,356 @@
+[
+  {
+    "id": "s1-01",
+    "title": "사라진 도토리",
+    "topic": "움직임과 위치",
+    "intro": "간식으로 남겨 둔 도토리가 사라졌어! 배달부가 남긴 쪽지를 읽어 보자.",
+    "icon": "diary",
+    "clues": [
+      {
+        "id": "s1-01-1",
+        "en": "The acorn rolled off the table.",
+        "at": 2,
+        "word": "rolled",
+        "pos": "동사",
+        "meaning": "굴러갔다",
+        "hint": "동그란 물건이 빙글빙글 움직였어.",
+        "ko": "도토리가 탁자에서 굴러 떨어졌어.",
+        "usage": "roll의 과거형이 rolled야. off는 탁자에서 벗어난 걸 알려 줘."
+      },
+      {
+        "id": "s1-01-2",
+        "en": "Tiny footprints led toward the window.",
+        "at": 3,
+        "word": "toward",
+        "pos": "전치사",
+        "meaning": "~을 향해",
+        "hint": "발자국이 향하는 방향을 알려 주는 말이야.",
+        "ko": "작은 발자국이 창문 쪽으로 이어졌어.",
+        "usage": "toward 다음에 방향이나 목적지가 와."
+      },
+      {
+        "id": "s1-01-3",
+        "en": "I hid it behind the clock.",
+        "at": 3,
+        "word": "behind",
+        "pos": "전치사",
+        "meaning": "~ 뒤에",
+        "hint": "앞에서 보면 가려지는 쪽이야.",
+        "ko": "내가 시계 뒤에 숨겼어.",
+        "usage": "behind the clock은 시계 뒤야."
+      }
+    ],
+    "question": "창가에서 무엇의 뒤를 살펴볼까?",
+    "options": [
+      {
+        "prop": "tea",
+        "name": "찻잔"
+      },
+      {
+        "prop": "clock",
+        "name": "시계"
+      },
+      {
+        "prop": "diary",
+        "name": "일기장"
+      }
+    ],
+    "answer": 1,
+    "ending": "시계 뒤에서 찾았어! 배달부가 또 굴러갈까 봐 숨겨 뒀대."
+  },
+  {
+    "id": "s1-02",
+    "title": "소풍날의 쪽지",
+    "topic": "시간과 순서",
+    "intro": "돗자리 위에 빈 봉투만 남았어. 배달부가 쪽지를 어디에 끼워 뒀을까?",
+    "icon": "tea",
+    "clues": [
+      {
+        "id": "s1-02-1",
+        "en": "I arrived before lunch.",
+        "at": 2,
+        "word": "before",
+        "pos": "전치사",
+        "meaning": "~ 전에",
+        "hint": "점심보다 일찍 왔대.",
+        "ko": "나는 점심 전에 도착했어.",
+        "usage": "before 뒤에 기준이 되는 시간을 붙여."
+      },
+      {
+        "id": "s1-02-2",
+        "en": "I opened my diary after lunch.",
+        "at": 4,
+        "word": "after",
+        "pos": "전치사",
+        "meaning": "~ 후에",
+        "hint": "점심을 다 먹고 나서야.",
+        "ko": "점심 후에 일기장을 펼쳤어.",
+        "usage": "after는 before와 반대 순서야."
+      },
+      {
+        "id": "s1-02-3",
+        "en": "I slipped the note between the pages.",
+        "at": 4,
+        "word": "between",
+        "pos": "전치사",
+        "meaning": "~ 사이에",
+        "hint": "종이 두 장이 쪽지를 감싸고 있어.",
+        "ko": "나는 쪽지를 책장 사이에 살짝 끼웠어.",
+        "usage": "between the pages에서 pages는 책의 낱장이야."
+      }
+    ],
+    "question": "점심 후에 펼친 물건을 골라 줘.",
+    "options": [
+      {
+        "prop": "tea",
+        "name": "찻잔"
+      },
+      {
+        "prop": "clock",
+        "name": "시계"
+      },
+      {
+        "prop": "diary",
+        "name": "일기장"
+      }
+    ],
+    "answer": 2,
+    "ending": "일기장 사이에 초대장이 있었어. “오늘 밤, 별 보러 갈래?”"
+  },
+  {
+    "id": "s1-03",
+    "title": "별빛 아래의 암호",
+    "topic": "감각과 추론",
+    "intro": "별빛 서재에서 비밀 모임이 열려. 별 모양 표식이 있는 물건을 찾아야 해.",
+    "icon": "clock",
+    "clues": [
+      {
+        "id": "s1-03-1",
+        "en": "Something smelled like mint.",
+        "at": 1,
+        "word": "smelled",
+        "pos": "동사",
+        "meaning": "냄새가 났다",
+        "hint": "코로 알아낸 단서야.",
+        "ko": "뭔가에서 민트 향이 났어.",
+        "usage": "smell like 뒤에는 어떤 냄새인지 알려 주는 말이 와."
+      },
+      {
+        "id": "s1-03-2",
+        "en": "Steam rose from it.",
+        "at": 1,
+        "word": "rose",
+        "pos": "동사",
+        "meaning": "피어올랐다",
+        "hint": "위로 움직였어. 여기서는 꽃 이름이 아니야.",
+        "ko": "거기서 김이 피어올랐어.",
+        "usage": "rose는 여기서 rise의 과거형이야."
+      },
+      {
+        "id": "s1-03-3",
+        "en": "A star was painted on its handle.",
+        "at": 6,
+        "word": "handle",
+        "pos": "명사",
+        "meaning": "손잡이",
+        "hint": "손으로 쥐는 부분을 찾아봐.",
+        "ko": "손잡이에 별이 그려져 있었어.",
+        "usage": "its는 앞에서 말한 물건의 일부임을 알려 줘."
+      }
+    ],
+    "question": "민트 향과 따뜻한 김, 손잡이가 있는 물건은?",
+    "options": [
+      {
+        "prop": "tea",
+        "name": "찻잔"
+      },
+      {
+        "prop": "clock",
+        "name": "시계"
+      },
+      {
+        "prop": "diary",
+        "name": "일기장"
+      }
+    ],
+    "answer": 0,
+    "ending": "별이 그려진 찻잔을 찾았어. 첫 모임의 암호는 따뜻한 민트차였네!"
+  },
+  {
+    "id": "s1-04",
+    "title": "바람이 남긴 리본",
+    "topic": "재료와 모양",
+    "intro": "소풍 가방에서 보라색 리본이 날아갔어. 배달부가 리본이 걸린 물건에 대해 알려 줬어.",
+    "icon": "diary",
+    "clues": [
+      {
+        "id": "s1-04-1",
+        "en": "It was made of straw.",
+        "at": 4,
+        "word": "straw",
+        "pos": "명사",
+        "meaning": "짚",
+        "hint": "말린 곡식 줄기로 만든 재료야.",
+        "ko": "그건 짚으로 만들었어.",
+        "usage": "straw는 빨대라는 뜻도 있어. 여기서는 재료를 말해."
+      },
+      {
+        "id": "s1-04-2",
+        "en": "A handle curved over the top.",
+        "at": 2,
+        "word": "curved",
+        "pos": "동사",
+        "meaning": "둥글게 휘었다",
+        "hint": "손잡이가 활 모양이야.",
+        "ko": "손잡이가 위쪽으로 둥글게 휘어 있었어.",
+        "usage": "curve는 선을 그리듯 휘어지는 움직임을 나타내."
+      },
+      {
+        "id": "s1-04-3",
+        "en": "We carried our lunch in it.",
+        "at": 1,
+        "word": "carried",
+        "pos": "동사",
+        "meaning": "들고 갔다",
+        "hint": "점심을 넣고 직접 옮겼대.",
+        "ko": "우리는 거기에 점심을 넣어 들고 갔어.",
+        "usage": "carry는 과거형에서 y가 i로 바뀌어 carried가 돼."
+      }
+    ],
+    "question": "리본을 찾으려면 어디를 살펴볼까?",
+    "options": [
+      {
+        "prop": "basket",
+        "name": "바구니"
+      },
+      {
+        "prop": "diary",
+        "name": "일기장"
+      },
+      {
+        "prop": "tea",
+        "name": "찻잔"
+      }
+    ],
+    "answer": 0,
+    "ending": "소풍 바구니 손잡이에 묶여 있었어. 리본 끝에 작은 초승달이 그려져 있어!"
+  },
+  {
+    "id": "s1-05",
+    "title": "한밤의 작은 눈보라",
+    "topic": "원인과 변화",
+    "intro": "달이 뜨자 서재 한구석에만 눈이 내렸대. 창문은 닫혀 있었는데 어떻게 된 걸까?",
+    "icon": "clock",
+    "clues": [
+      {
+        "id": "s1-05-1",
+        "en": "I gently shook it.",
+        "at": 2,
+        "word": "shook",
+        "pos": "동사",
+        "meaning": "흔들었다",
+        "hint": "손으로 들고 이리저리 움직였어.",
+        "ko": "나는 그걸 살짝 흔들었어.",
+        "usage": "shake의 과거형이 shook야. gently는 살살 움직였다는 뜻이야."
+      },
+      {
+        "id": "s1-05-2",
+        "en": "White flakes swirled inside.",
+        "at": 2,
+        "word": "swirled",
+        "pos": "동사",
+        "meaning": "빙글빙글 돌았다",
+        "hint": "작은 조각들이 소용돌이처럼 움직였어.",
+        "ko": "하얀 조각들이 안에서 빙글빙글 돌았어.",
+        "usage": "swirl은 물이나 눈처럼 여러 조각이 휘돌 때 써."
+      },
+      {
+        "id": "s1-05-3",
+        "en": "They slowly sank to the bottom.",
+        "at": 2,
+        "word": "sank",
+        "pos": "동사",
+        "meaning": "가라앉았다",
+        "hint": "물속에서 아래로 내려갔어.",
+        "ko": "조각들이 천천히 바닥으로 가라앉았어.",
+        "usage": "sink의 과거형은 sank야. 바닥에 닿는 방향은 to가 알려 줘."
+      }
+    ],
+    "question": "흔들면 눈이 내리는 물건은?",
+    "options": [
+      {
+        "prop": "clock",
+        "name": "시계"
+      },
+      {
+        "prop": "cake",
+        "name": "케이크"
+      },
+      {
+        "prop": "globe",
+        "name": "스노글로브"
+      }
+    ],
+    "answer": 2,
+    "ending": "스노글로브였어! 눈이 가라앉자 유리 너머로 작은 초대장이 보였어."
+  },
+  {
+    "id": "s1-06",
+    "title": "여섯 번째 초대장",
+    "topic": "조건과 추리",
+    "intro": "초대장에는 “여섯 시에 마지막 선물을 열어 봐”라고 적혀 있어. 선물은 어디에 숨겼을까?",
+    "icon": "clock",
+    "clues": [
+      {
+        "id": "s1-06-1",
+        "en": "Choose something soft.",
+        "at": 2,
+        "word": "soft",
+        "pos": "형용사",
+        "meaning": "부드러운",
+        "hint": "손에 닿는 촉감을 떠올려 봐.",
+        "ko": "부드러운 물건을 골라.",
+        "usage": "something을 꾸미는 soft는 그 뒤에 와."
+      },
+      {
+        "id": "s1-06-2",
+        "en": "Its opening was tied shut.",
+        "at": 3,
+        "word": "tied",
+        "pos": "동사",
+        "meaning": "묶인",
+        "hint": "무언가를 매서 입구를 닫았어.",
+        "ko": "입구가 끈으로 묶여 닫혀 있었어.",
+        "usage": "was tied는 묶여 있었다는 뜻이야. shut은 닫힌 상태를 알려 줘."
+      },
+      {
+        "id": "s1-06-3",
+        "en": "Untie the strings to open it.",
+        "at": 2,
+        "word": "strings",
+        "pos": "명사",
+        "meaning": "끈들",
+        "hint": "양쪽에서 잡아당길 수 있어.",
+        "ko": "끈을 풀어서 열어 봐.",
+        "usage": "strings는 끈 여러 가닥이야. to open은 끈을 푸는 목적을 알려 줘."
+      }
+    ],
+    "question": "어떤 물건에 선물이 들어 있을까?",
+    "options": [
+      {
+        "prop": "tea",
+        "name": "찻잔"
+      },
+      {
+        "prop": "pouch",
+        "name": "주머니"
+      },
+      {
+        "prop": "clock",
+        "name": "시계"
+      }
+    ],
+    "answer": 1,
+    "ending": "주머니 안에서 작은 쪽지가 나왔어. “다음 사건도 나랑 같이 풀어 줄래?” 꿀벌 배달부가 보낸 초대장이야."
+  }
+]

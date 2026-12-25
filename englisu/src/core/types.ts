@@ -306,6 +306,8 @@ export interface AppData {
   lexUser?: import('./lexUser').LexUser;
   /** 덕질 수첩(v0.5): 해금한 업적과 집계. 없으면 아직 옮기지 않은 이전 자료 */
   book?: import('./book').BookState;
+  /** 잉수 탐정단: 해결한 사건과 수사 자리. 없으면 아직 시작하지 않은 것 */
+  detective?: import('./detective').DetectiveState;
   /** 꾸미기 상점: 보유·장착·구매 기록 */
   shop: import('./shop').ShopState;
 }
