@@ -1,0 +1,41 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>잉글리수 · 테마 비교</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eae9e6;color:#302f32;font:16px/1.5 system-ui,sans-serif;word-break:keep-all}nav{display:flex;justify-content:center;flex-wrap:wrap;padding:16px;gap:5px}button{border:none;background:transparent;font:inherit;font-weight:650;color:inherit;min-height:44px;padding:0 13px;cursor:pointer;border-radius:30px}button.on{background:#343237;color:white}
+main{max-width:1170px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:0 16px 24px}
+article{--a:#245948;--bg:#faf8ef;--ink:#252f28;--paper:white;--mut:#586357;--t:#e7eee3;--btn:var(--a);--label:white;background:var(--bg);color:var(--ink);border-radius:25px;padding:20px;box-shadow:0 6px 18px #30201109}
+.moon{--a:#594789;--bg:#f6f5fb;--ink:#29263c;--mut:#625c73;--t:#e9e5fa}
+.berry{--a:#a32c4d;--bg:#fff8f2;--ink:#412d2b;--mut:#755759;--t:#ffe9e8;--btn:#ffe0e4;--label:#a32c4d}
+.dark article{--bg:#172923;--paper:#223a31;--ink:#fffbed;--mut:#c9dacd;--a:#a9dbbd;--t:#324d40;--label:#15241d}.dark .moon{--bg:#201e30;--paper:#302d47;--a:#d4c6ff;--mut:#dad5ed;--t:#40395e}.dark .berry{--bg:#332329;--paper:#493139;--mut:#f3d6d8;--a:#ffb1c2;--t:#603545;--label:#a32c4d}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:6px}header{color:var(--a);font-weight:750;padding-bottom:14px;border-bottom:1px solid #b997664f}small{font-size:13px;color:var(--mut);font-weight:500;display:block}h2{font-size:24px;letter-spacing:-.8px;margin:18px 0 12px}section{background:var(--paper);border-radius:17px;padding:16px;margin:14px 0}figure{margin:0;aspect-ratio:1.66;position:relative;background:center/cover url(../../assets/study/ajisai.webp);border-radius:16px;overflow:hidden}.moon figure{background-image:url(../../assets/study/astral.webp)}.berry figure{background:#fff0dc}.field{position:absolute;width:100%;height:100%}i{position:absolute;width:45%;aspect-ratio:1;bottom:12%;left:27%;background:left/900% 100% url(../../assets/mascot/reading.webp)}i.friend{width:22%;left:67%;background-image:url(../../assets/friends/hedge.webp)}.moon i.friend{background-image:url(../../assets/friends/lamb.webp)}.berry i:first-of-type{background-image:url(../../assets/outfits/strawberry/idle.webp)}
+strong{color:var(--a)}.bar{background:var(--t);height:8px;border-radius:12px;margin:14px 0}.bar:before{content:"";display:block;background:var(--a);width:60%;height:100%;border-radius:12px}footer{margin-top:18px;background:var(--btn);color:var(--label);padding:13px 16px;border-radius:16px;font-weight:700;position:relative}footer span{margin-right:auto}em{font:22px/34px system-ui;text-align:center;width:34px;border-radius:50%;background:#ffffff29}.berry em{background:#cc335b;color:white}img{width:36px;transform:rotate(16deg)}.link{color:var(--a);text-align:center;padding:12px 0;font-weight:650;font-size:14px}.row{min-height:62px;border-bottom:1px solid #95877c35}.row:last-child{border:0}.hint{background:var(--t);padding:14px;border-radius:12px;margin:16px 0;font-size:15px}.en{font:500 21px/1.6 system-ui;margin:4px 0 12px}u{color:var(--a);text-underline-offset:5px}mark,del{background:#ffe5cd;color:#863917;border-radius:4px;padding:1px 4px}p{margin:8px 0}.search{background:var(--t);padding:12px;border-radius:13px;color:var(--mut)}
+@media(max-width:960px){main{grid-template-columns:1fr;max-width:425px;padding:0 8px 16px}article{padding:16px}nav{position:sticky;top:0;background:#eae9e6;z-index:2;padding:4px}button{padding:0 8px;font-size:14px}}
+</style>
+<nav></nav><main></main>
+<script>
+const tabs=['오늘','오답','해설','설정'],menu=['학습과 난도','AI 분석과 번역','채팅과 개인정보','잉수와 친구들','화면 테마','저장과 백업'],field=`<svg class="field" aria-hidden="true" viewBox="0 0 390 230" preserveAspectRatio="none">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b6e9f6"/><stop offset="1" stop-color="#fffdd9"/></linearGradient>
+<g id="bloom"><path fill="white" d="M0-3C-7-12-10 2-3 1C-10 7 1 11 1 4C6 12 12 1 4 1C12-6 2-11 1-4Z"/><circle fill="#ffbe36" r="2.7"/></g>
+<pattern id="ging" width="26" height="22" patternUnits="userSpaceOnUse" patternTransform="skewX(-15)"><rect width="26" height="22" fill="#fff9e9"/><path fill="#ff8492" opacity=".34" d="M0 0h13v22H0z"/><path fill="#ff8492" opacity=".37" d="M0 0h26v11H0z"/></pattern></defs>
+<rect width="390" height="230" fill="url(#sky)"/>
+<g fill="#fffef5"><path d="M39 63q1-12 16-10q9-28 35-8q20-4 23 14q17-3 18 6Z"/><path d="M245 40q4-12 18-10q17-26 39-4q20-1 21 14Z"/></g>
+<path fill="#c4e897" d="M0 88Q67 78 200 131Q324 64 390 80V208H0Z"/>
+<path fill="#9ed98c" d="M0 106Q63 106 160 144Q307 87 390 105V205H0Z"/>
+<path fill="#cee988" d="M0 148Q174 113 390 147V230H0Z"/>
+<path fill="url(#ging)" d="M15 168Q120 153 375 168L450 240H-60Z"/>
+<g fill="#7fc580"><path d="M0 0H108Q101 19 79 16Q68 41 45 30Q45 52 25 53Q25 74 0 74Z"/><path d="M390 0H292Q300 13 319 11Q327 36 353 26Q344 53 370 52Q371 68 390 69Z"/></g>
+<path fill="#acdf74" d="M0 0H70Q70 18 42 16Q28 42 0 33ZM390 0H330Q340 22 363 15Q370 38 390 35Z"/>
+<use href="#bloom" transform="translate(16 21) scale(1)"/><use href="#bloom" transform="translate(56 11) scale(0.65)"/><use href="#bloom" transform="translate(28 40) scale(0.55)"/><use href="#bloom" transform="translate(339 14) scale(0.7)"/><use href="#bloom" transform="translate(375 32) scale(1)"/><use href="#bloom" transform="translate(14 146) scale(1)"/><use href="#bloom" transform="translate(29 136) scale(0.5)"/><use href="#bloom" transform="translate(362 146) scale(0.8)"/><use href="#bloom" transform="translate(380 151) scale(0.55)"/><use href="#bloom" transform="translate(25 211) scale(1)"/><use href="#bloom" transform="translate(42 216) scale(0.57)"/><use href="#bloom" transform="translate(366 205) scale(0.93)"/><use href="#bloom" transform="translate(348 216) scale(0.5)"/>
+<g fill="#975555" opacity=".18"><ellipse cx="195" cy="201" rx="65" ry="10"/><ellipse cx="82" cy="203" rx="37" ry="6"/><ellipse cx="308" cy="203" rx="37" ry="6"/></g></svg>`
+function render(k){
+document.querySelector('nav').innerHTML=tabs.map((t,j)=>'<button class="'+(k===j?'on':'')+'" onclick="render('+j+')">'+t+'</button>').join('')+'<button onclick="document.body.classList.toggle(\'dark\')">◐ 밝기</button>'
+document.querySelector('main').innerHTML=['숲의 서가','달빛 서재','딸기 피크닉'].map((name,j)=>{
+let foot=t=>'<footer>'+(j===2?'<img alt="" src="../../assets/pantry/strawberry.webp">':'')+'<span>'+t+'</span><em>→</em></footer>'
+let title='<small style="margin-top:18px">복습　·　표현　　　　　　　　 5 / 17</small>'
+return `<article class="${['forest','moon','berry'][j]}"><header>${['❧','☾','✿'][j]}　${name}<small>${j===2?'특별 테마':'기본 선택지'}</small></header>`+[
+`<h2>오늘의 공부</h2><figure>${j===2?field:''}<i></i><i class="friend"></i></figure><section><header>7일 연속 공부 중<strong>6 / 10장</strong></header><div class="bar"></div><small>새 카드 2 / 3장　 ·　 복습 4 / 7장</small><div class="row"><strong>자랑 카드 만들기</strong>↗</div></section>`+foot('이어 풀기 · 4장 남음')+'<div class="link">한영 같이 보기　　 표현 찾기</div>',
+title+'<h2>엉뚱한 곳에</h2><small>영어 4단어로 완성해 주세요.</small><section><div class="en">I put the stamp <u>the wrong on place</u>.</div>우표를 엉뚱한 곳에 붙였어요.</section><div class="hint"><b>맨 앞에 한 단어가 필요해요.</b><p><mark>＋</mark> the wrong <del>on</del> place</p>wrong 뒤의 on은 빼 볼까요?</div>'+foot('다시 제출하기'),
+title+'<h2>두 번째에 맞혔어요!</h2><section><strong>이 표현의 쓰임</strong><div class="en">in the wrong place</div><b>엉뚱한 곳에</b><p>물건이 있어야 할 자리를 벗어났을 때 써요. 장소를 나타내는 in이 맨 앞에 와요.</p><div class="hint">I put the stamp <b>in the wrong place</b>.</div><small>문장과 번역 펼치기　⌄</small></section><strong>다음 복습은 내일</strong><div class="link">한 번 더 풀기　　 이미 알아요</div>'+foot('다음 문제'),
+'<h2>설정</h2><div class="search">설정 검색</div><section>'+menu.map((m,n)=>'<div class="row"><b>'+m+'<small>'+['하루 학습량 · 추천 난도','분석 방식 · 모델 · 사용량','출처 이름 · 전송 범위','호칭 · 친구 이름 · 선물 알림',name+' · 리수 따르기','저장 위치 · 복원 · 자료 관리'][n]+'</small>›</b></div>'.replace('›</b>','</b>›')).join('')+'</section>'
+][k]+'</article>'}).join('')}
+render(0)
+</script></html>
