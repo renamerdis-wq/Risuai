@@ -11,6 +11,7 @@ import { localDate, type Clock, systemClock } from './dates';
 import { emptyDomainLevel, emptyLevelState } from './level';
 import { cardKind, type CardKind } from './cards';
 import { dueCards, learnedToday, newCards } from './srs';
+import { dayPlan, mixCards, type DayPlan } from './plan';
 import { DOMAINS, type AppData, type Card, type Sentence, type SessionState, type Settings, type StorageChoice } from './types';
 import { normalizeAnswer } from './text';
 
@@ -348,6 +349,8 @@ export interface TodayCounts {
   learnedToday: number;
   goal: number;
   extra: number;
+  /** 하루 계획(총량 · 새 표현 몫 · 복습 몫) */
+  plan: DayPlan;
 }
 
 export function todayCounts(data: AppData, today: string): TodayCounts {
@@ -360,29 +363,33 @@ export function todayCounts(data: AppData, today: string): TodayCounts {
     learnedToday: learned,
     goal: data.settings.dailyNew,
     extra: Math.max(0, learned - data.settings.dailyNew),
+    plan: dayPlan(data, today),
   };
 }
 
 /**
- * 학습 묶음을 만든다. 밀린 복습부터, 이어서 새 카드.
- * 새 카드는 하루 목표까지만 넣고, extra 를 주면 목표를 넘겨 더 넣는다.
+ * 학습 묶음을 만든다. 하루 계획에서 남은 만큼만 담는다: 가장 오래 밀린 복습과 새 표현을 섞어서.
+ * 유형을 골라도, 같은 날 다시 들어와도 한도는 오늘 마친 장수를 뺀 그대로다.
+ * extra 는 계획을 넘겨 새 표현을 더, moreReview 는 밀린 복습을 더 담는다(둘 다 직접 고를 때만).
  */
-export function startSession(data: AppData, today: string, opt: { kind?: CardKind; extra?: number; only?: string[]; as?: SessionState['kind'] } = {}): SessionState {
+export function startSession(data: AppData, today: string, opt: { kind?: CardKind; extra?: number; moreReview?: number; only?: string[]; as?: SessionState['kind'] } = {}): SessionState {
   const map = new Map(data.sentences.map((s) => [s.id, s]));
   const match = (c: Card) => !opt.kind || cardKind(c) === opt.kind;
   if (opt.only) {
     return { date: today, queue: opt.only.slice(), done: [], retry: [], skipped: [], kind: opt.as || 'new' };
   }
-  const due = dueCards(data.cards, map, today).filter(match);
-  const room = Math.max(0, data.settings.dailyNew - learnedToday(data.reviews, today)) + (opt.extra || 0);
-  const fresh = newCards(data.cards, map).filter(match).slice(0, room);
+  const plan = dayPlan(data, today);
+  const more = !!(opt.extra || opt.moreReview);
+  const due = dueCards(data.cards, map, today).filter(match).slice(0, Math.max(0, plan.reviewLimit - plan.reviewDone) + (opt.moreReview || 0));
+  const fresh = newCards(data.cards, map).filter(match).slice(0, Math.max(0, plan.freshLimit - plan.freshDone) + (opt.extra || 0));
   return {
     date: today,
-    queue: [...due, ...fresh].map((c) => c.id),
+    queue: mixCards(due, fresh).map((c) => c.id),
     done: [],
     retry: [],
     skipped: [],
     kind: due.length && fresh.length ? 'mixed' : due.length ? 'review' : 'new',
+    plan: more ? undefined : true,
   };
 }
 

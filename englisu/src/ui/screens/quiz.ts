@@ -11,7 +11,8 @@ import { countKo, grade, hintText } from '../../core/grade';
 import { variantFor, type Variant, type VariantSet } from '../../core/variants';
 import variantSets from '../../data/variants.json';
 import { awardStudy } from '../../core/acorns';
-import { gradeCard, learnedToday } from '../../core/srs';
+import { gradeCard } from '../../core/srs';
+import { dayPlan } from '../../core/plan';
 import { ALTERNATE_LINE, CHOICE_LINE, compareLine, praiseLine, REVEAL_LINE, reviewLine, wrongLine, type SolveCtx } from '../../core/feedback';
 import { wordIndex } from '../../core/lexiconData';
 import { deleteCard } from '../../core/store';
@@ -169,6 +170,14 @@ export function quiz(app: App): HTMLElement {
 
   /** 이번 묶음 끝에 다시 나온 재도전인지 */
   const isRetry = session.retry.includes(card.id);
+  const prog = (() => {
+    if (session.plan) {
+      const p = dayPlan(data, app.store.today());
+      if (isRetry || p.done >= p.size) return { text: '추가 연습', pct: 100, extra: true };
+      return { text: `${p.done + 1} / ${p.size}`, pct: (p.done / Math.max(1, p.size)) * 100, extra: false };
+    }
+    return { text: `${session.done.length + 1}/${total}`, pct: (session.done.length / Math.max(1, total)) * 100, extra: false };
+  })();
   const ctx = (): SolveCtx => ({ typed: st.typed, help: [...st.help].filter((x) => x !== 'choice' || !st.choiceSolved), afterChoice: st.choiceSolved, retry: isRetry });
   const gradeInput = () => ({ first: st.first || ('correct' as FirstResult), hint: st.help.size > 0, mode: 'recall' as const, today: app.store.today(), at: app.store.now(), blankLevel: q.level, blankLevels: q.levels, help: [...st.help] });
 
@@ -715,8 +724,9 @@ export function quiz(app: App): HTMLElement {
     h(
       'div.quiz-top',
       h('button.iconbtn', { type: 'button', 'aria-label': '나가기', onclick: () => app.tab('today') }, icon('close')),
-      h('div.bar', h('i', { style: `width:${(session.done.length / Math.max(1, total)) * 100}%` })),
-      h('span.tiny', { style: 'font-weight:800' }, `${session.done.length + 1}/${total}`),
+      // 하루 계획으로 만든 묶음은 하루 계획 기준으로 센다(예: 7 / 10). 다시 나온 카드는 분모를 늘리지 않고 '추가 연습'이라고 한다.
+      h('div.bar', h('i', { style: `width:${prog.pct}%` })),
+      h('span.tiny', { id: 'q-prog', class: prog.extra ? 'q-extra' : '', style: 'font-weight:800' }, prog.text),
       h('button.iconbtn', { type: 'button', 'aria-label': '카드 메뉴', onclick: menu }, icon('more')),
     ),
     main,
@@ -802,7 +812,9 @@ function finish(app: App): HTMLElement {
   const unlocks: Unlock[] = app.scratch.unlocks || [];
   // 수첩을 열면 방금 받은 업적으로 바로 가게 기억해 둔다.
   if (unlocks.length) app.scratch.lastUnlock = unlocks[unlocks.length - 1].id;
-  const goalMet = learnedToday(data.reviews, app.store.today()) >= data.settings.dailyNew;
+  // 달성 기준은 오늘 화면과 같다: 오늘 가능한 분량(하루 계획)을 다 풀었을 때.
+  const planNow = dayPlan(data, app.store.today());
+  const goalMet = planNow.met;
   // 오늘의 목표를 처음 채운 날의 간식(학습일마다 한 번). 산책 간식과 함께 한 줄로 알린다.
   if (goalMet && done.length && CONFIG.features.ingsuGifts) noteCandidate(data, 'daisy', app.store.today(), app.store.clock().getTime());
   if (goalMet && done.length) {
@@ -835,6 +847,8 @@ function finish(app: App): HTMLElement {
       h('div', { style: 'margin-top:20px' }, mascot(!done.length ? 'sleep' : goalMet ? 'complete' : 'reward', 132)),
       h('h2', { style: 'font-size:23px;margin:8px 0 2px' }, done.length ? `${NUM[done.length] || done.length} 장 완료 · 내일 다시 만나요` : '오늘은 여기까지!'),
       done.length ? h('div.acorns', Array.from({ length: Math.min(10, Math.max(earned, 1)) }, (_, i) => h('span', { style: `animation-delay:${i * 0.12}s` }, acornIcon()))) : h('p.muted', '건너뛴 카드는 완료 수에 넣지 않았어요.'),
+      // 하루 계획에서 어디까지 왔는지: 다 했으면 그렇게, 남았으면 남은 장수를 말한다(더 하기는 오늘 화면에서 직접 고른다).
+      done.length ? h('p', { id: 'finish-plan', style: 'margin:4px 0 0;font-weight:700;color:var(--ink2)' }, goalMet ? (planNow.size < planNow.target && planNow.size > 0 ? `오늘 가능한 ${planNow.size}장을 다 풀었어요.` : '오늘 몫을 다 했어요.') : planNow.left > 0 ? `오늘 계획에서 ${planNow.left}장 남았어요.` : '') : null,
       snackText ? h('p', { id: 'finish-snacks', style: 'margin:6px 0 0;font-weight:800' }, '🧺 ' + snackText) : null,
       done.length ? h('p.muted', { style: 'margin:0' }, earned ? `도토리 ${earned}알을 받았어요 · 모은 도토리 ${data.acorns.total}알` : `오늘 이미 받은 카드예요 · 모은 도토리 ${data.acorns.total}알`) : null,
       // 목표를 채운 마무리에서 자랑 카드로 바로 가기(편집기에 다녀와도 이 화면과 기록·보상은 그대로다).

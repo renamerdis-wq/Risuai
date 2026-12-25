@@ -9,6 +9,7 @@ import { addDays, weekdayKo } from '../../core/dates';
 import { effectiveLevel, levelSummary } from '../../core/level';
 import { streak } from '../../core/srs';
 import { resumableSession, startSession, todayCounts } from '../../core/store';
+import { PLAN, planSetting } from '../../core/plan';
 import type { CardKind } from '../../core/cards';
 import { DOMAIN_LABEL } from '../../core/types';
 import type { App } from '../app';
@@ -24,6 +25,9 @@ import { acornIcon, mascot, studyBanner, type Mood } from '../mascot';
 import { SHOP, SPRITES } from '../mascotAssets';
 import { syncShop } from './shop';
 
+/** '복습 더 하기' 한 번에 담는 장수 */
+const MORE_REVIEW = 7;
+
 export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   /** 잉수의 방(돌봄 전용 화면)으로 그릴지. 같은 상태와 연출을 쓰고 배치만 다르다 */
   const room = !!params.room;
@@ -37,21 +41,23 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const resume = resumableSession(data, day);
   const diagOn = !!data.diag && !data.diag.done;
 
-  const begin = async (extra = 0) => {
-    data.session = startSession(data, day, { kind: filter, extra });
+  // 하루 총량을 아직 고르지 않았고 풀이 기록도 없으면(처음 쓰는 사람) 제안값(10장 · 새 3)으로 시작한다.
+  if (data.settings.dailyTotal === undefined && !data.reviews.some((r) => r.first !== 'skipped')) data.settings.dailyTotal = PLAN.total;
+  const p = c.plan;
+  const begin = async (extra = 0, moreReview = 0) => {
+    data.session = startSession(data, day, { kind: filter, extra, moreReview });
     if (!data.session.queue.length) return app.toast(filter ? '이 유형은 지금 풀 카드가 없어요.' : '지금 풀 카드가 없어요.');
     await app.save('settings');
     app.go('quiz');
   };
 
   let primary: HTMLElement;
-  const studiedToday = studied.has(day);
-  const goalMet = c.learnedToday >= c.goal;
+  // 달성: 오늘 가능한 분량(하루 계획)을 다 풀었을 때. 아무것도 풀지 않은 날은 달성이 아니다. 도장 · 간식 · 들꽃 · 친밀도가 모두 이 기준을 쓴다.
+  const goalMet = p.met;
   // 도장: 새 표현 목표를 채웠거나, 오늘 학습했고 남은 카드가 없으면 그날 몫을 다 한 것으로 본다(복습만 있는 날).
   // 처음 찍히는 순간에만 콩! 찍히는 효과를 보여준다. 도장은 보상을 주지 않는다.
   const hadDays = Array.isArray(data.acorns.goalDays);
-  const allDone = studiedToday && !c.due && !c.fresh;
-  const newStamp = stampGoalDay(data, day, goalMet || allDone);
+  const newStamp = stampGoalDay(data, day, goalMet);
   // 수첩: 처음이면 기존 기록으로 확인되는 업적을 보상 없이 옮기고, 그 뒤로는 새로 달성한 것만 해금한다.
   const firstBook = migrateBook(data, SHOP, day);
   // 일일 목표 보상(+5)은 그날 새로 찍힌 도장에 한 번만. 다시 열거나 목표를 바꿔도 다시 주지 않는다.
@@ -459,6 +465,30 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   };
   // 자동으로 띄우기: 오늘 화면이나 잉수의 방에서, 다른 창이 없을 때, 아직 알리지 않은 선물 하나만. 설정에서 끌 수 있다.
   // 받은 직후에는 다음 선물을 이어서 띄우지 않는다(다음에 들를 때 알린다).
+  // 하루 학습량이 바뀐 것을 기존 사용자에게 한 번 알리고 고르게 한다(고르기 전에는 예전 새 표현 수를 지킨다).
+  if (data.settings.dailyTotal === undefined && CONFIG.features.planAsk && !resume && !cst.bath && !cst.snack) {
+    clearTimeout(app.scratch.planTimer);
+    app.scratch.planTimer = setTimeout(() => {
+      const top = app.stack[app.stack.length - 1]?.name;
+      if (top !== 'today' || document.querySelector('.overlay') || data.settings.dailyTotal !== undefined) return;
+      const keep = planSetting(data.settings);
+      const choose = async (total: number, fresh: number, close: () => void, then?: () => void) => {
+        data.settings.dailyTotal = total;
+        data.settings.dailyNew = fresh;
+        await app.save('settings');
+        close();
+        then ? then() : void app.render();
+      };
+      app.sheet((close) => [
+        h('h3', { id: 'plan-ask' }, '하루 학습량을 정해요'),
+        h('p', '이제 복습과 새 표현을 합쳐 하루에 풀 장수를 정해요. 복습이 많이 밀려 있어도 새 표현 몫은 꼭 나와요. 밀린 카드는 지워지지 않고 날짜도 그대로예요.'),
+        btn(`추천 · 하루 ${PLAN.total}장 (새 표현 ${PLAN.fresh} · 복습 ${PLAN.total - PLAN.fresh})`, () => choose(PLAN.total, PLAN.fresh, close), 'block pri', { id: 'plan-ask-rec' }),
+        keep.fresh !== PLAN.fresh || keep.total !== PLAN.total ? btn(`지금처럼 새 표현 ${keep.fresh}장 · 하루 ${keep.total}장`, () => choose(keep.total, keep.fresh, close), 'block', { id: 'plan-ask-keep', style: 'margin-top:8px' }) : null,
+        btn('직접 정하기', () => choose(keep.total, keep.fresh, close, () => app.go('settings')), 'block ghost', { id: 'plan-ask-custom', style: 'margin-top:8px' }),
+        h('p.tiny', '설정 → 하루 학습량에서 언제든 바꿀 수 있어요.'),
+      ]);
+    }, 700);
+  }
   if (waitingId && CONFIG.features.giftPopup && data.settings.giftPopup !== false && !previewing && shouldAnnounce(gifts, waitingId) && !app.scratch.giftJustTaken && !cst.bath && !cst.snack) {
     clearTimeout(app.scratch.arriveTimer);
     app.scratch.arriveTimer = setTimeout(() => {
@@ -805,8 +835,9 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     return banner;
   };
   if (resume) primary = btn(`이어 풀기 · ${resume.queue.length}장 남음`, () => app.go('quiz'), 'pri big');
-  else if (c.due > 0) primary = btn(`복습 ${c.due}장 시작`, () => begin(), 'pri big');
-  else if (c.fresh > 0 && c.learnedToday < c.goal) primary = btn(`새 표현 ${Math.min(c.fresh, c.goal - c.learnedToday)}장 풀기`, () => begin(), 'pri big');
+  else if (p.reviewLeft > 0 && p.freshLeft > 0) primary = btn(`오늘 학습 ${p.left}장 시작`, () => begin(), 'pri big');
+  else if (p.reviewLeft > 0) primary = btn(`복습 ${p.reviewLeft}장 시작`, () => begin(), 'pri big');
+  else if (p.freshLeft > 0) primary = btn(`새 표현 ${p.freshLeft}장 풀기`, () => begin(), 'pri big');
   else {
     primary = btn('오늘의 표현 찾기', () => app.go('find'), 'pri big');
   }
@@ -816,14 +847,20 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const stampedToday = hasStamp(data, day);
   const freshDone = doneToday.filter((r) => r.fresh).length;
   const total = doneToday.length;
-  let goalTitle = '오늘의 목표';
-  let goalText = c.learnedToday >= c.goal ? `${c.goal}/${c.goal} 완료${c.extra ? ` · 추가 ${c.extra}개` : ''}` : `${c.learnedToday}/${c.goal}`;
-  let goalPct = Math.min(100, (c.learnedToday / Math.max(1, c.goal)) * 100);
-  if (stampedToday && c.learnedToday < c.goal) {
-    goalTitle = freshDone ? '오늘 가능한 학습' : '오늘의 복습';
-    goalText = `${total}/${total} 완료`;
-    goalPct = 100;
+  // 진도는 하루 계획 기준이다. 카드가 모자라 목표보다 적으면 '오늘 가능한 학습'이라고 따로 말한다.
+  const short = p.size < p.target;
+  let goalTitle = short && p.size > 0 ? (p.freshSize ? '오늘 가능한 학습' : '오늘의 복습') : '오늘의 목표';
+  let goalText = `${p.done} / ${p.size || p.target}장`;
+  let goalPct = Math.min(100, (p.done / Math.max(1, p.size || p.target)) * 100);
+  if (p.met || stampedToday) {
+    const n = p.size || total;
+    if (p.left === 0) {
+      goalText = `${n}/${n} 완료${p.extra && p.size ? ` · 추가 ${p.extra}장` : ''}`;
+      goalPct = 100;
+    }
+    if (!p.size) goalTitle = freshDone ? '오늘 가능한 학습' : '오늘의 복습';
   }
+  const splitLine = [p.freshSize || p.freshLimit ? `새 표현 ${Math.min(p.freshDone, p.freshLimit)} / ${p.freshSize}장` : '', p.reviewSize || p.reviewLimit ? `복습 ${Math.min(p.reviewDone, p.reviewLimit)} / ${p.reviewSize}장` : ''].filter(Boolean).join(' · ') + (short && p.size > 0 ? ` (목표 ${p.target}장)` : '');
   // 아직 열지 않은 유형은 기능 플래그(CONFIG.features)가 켜질 때만 보인다.
   const kinds: [string, CardKind | undefined | null][] = [['전체', undefined], ['어휘', 'vocab'], ['표현', 'expression']];
   if (CONFIG.features.grammar) kinds.push(['문법', null]);
@@ -928,7 +965,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
             );
           }),
         ),
-        h('div.goal', h('div.row', h('b.grow', { id: 'goal-title' }, goalTitle), h('b', { id: 'goal-text', style: 'color:var(--pri)' }, goalText)), h('div.bar', { style: 'margin-top:6px' }, h('i', { style: `width:${goalPct}%` })), h('div.muted', { style: 'margin-top:6px' }, `복습 ${c.due}장 · 새 문장 ${c.fresh}개 · 미분석 ${c.unanalyzed}개`)),
+        h('div.goal', h('div.row', h('b.grow', { id: 'goal-title' }, goalTitle), h('b', { id: 'goal-text', style: 'color:var(--pri)' }, goalText)), h('div.bar', { style: 'margin-top:6px' }, h('i', { style: `width:${goalPct}%` })), h('div.goal-split', { id: 'goal-split' }, splitLine), p.backlog > 0 ? h('div.goal-backlog', { id: 'goal-backlog' }, `밀린 복습 ${p.backlog}장은 오늘 계획 밖이에요. 날짜는 그대로 기다려요.`) : null, h('div.muted', { style: 'margin-top:6px' }, `복습 ${c.due}장 · 새 문장 ${c.fresh}개 · 미분석 ${c.unanalyzed}개`)),
         // 자랑 카드로 바로 가기: 진도 바로 아래에 늘 둔다(보조 동작. 학습 시작이 주 동작으로 남는다).
         // 7일·30일째에 오늘 실제로 푼 것이 있을 때만 기념 문구로 바꾼다. 어제까지의 기록은 축하하지 않는다.
         cardEntry(app, 'card-from-today', !data.reviews.some((r) => r.first !== 'skipped') ? '첫 카드를 미리 꾸며 보세요' : doneToday.length && (st === 7 || st === 30) ? `${st}일 연속 학습을 기념해요` : '연속 학습과 누적 풀이를 담아요'),
@@ -965,12 +1002,14 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
           ),
         ),
       ),
-      c.fresh > 0 && c.learnedToday >= c.goal && !resume ? btn(`목표를 넘겨 ${Math.min(c.fresh, 3)}장 더 풀기`, () => begin(Math.min(c.fresh, 3)), 'block ghost', { style: 'margin-top:12px' }) : null,
+      // 오늘 계획을 마친 뒤에만 더 하기를 권한다. 새 표현과 복습을 따로 고른다(분모는 늘리지 않는다).
+      p.left === 0 && !resume && p.spareFresh > 0 ? btn(`새 표현 더 배우기 · ${Math.min(p.spareFresh, 3)}장`, () => begin(Math.min(p.spareFresh, 3)), 'block ghost', { id: 'more-new', style: 'margin-top:12px' }) : null,
+      p.left === 0 && !resume && p.backlog > 0 ? btn(`복습 더 하기 · ${Math.min(p.backlog, MORE_REVIEW)}장`, () => begin(0, Math.min(p.backlog, MORE_REVIEW)), 'block ghost', { id: 'more-review', style: 'margin-top:8px' }) : null,
       // 문장을 찾고 담는 두 입구와 학습 시작 버튼은 화면 아래에 늘 보이게 둔다(스크롤하지 않아도 닿는다).
       h(
         'div.actionbar.home',
         // 무엇부터 누르면 되는지 한 줄로 알려 준다.
-        h('p.cta-guide', { id: 'cta-guide' }, resume ? '풀던 묶음이 남아 있어요. 이어서 풀어요.' : c.due > 0 ? `오늘 복습할 카드가 ${c.due}장 있어요. 복습부터 하고, 새 표현은 ‘오늘의 표현 찾기’에서 담아요.` : c.fresh > 0 && c.learnedToday < c.goal ? '담아 둔 새 표현을 풀 차례예요.' : '복습할 카드가 없어요. 채팅에서 새 표현을 찾아 담아 보세요.'),
+        h('p.cta-guide', { id: 'cta-guide' }, resume ? '풀던 묶음이 남아 있어요. 이어서 풀어요.' : p.reviewLeft > 0 && p.freshLeft > 0 ? `오늘은 복습 ${p.reviewLeft}장과 새 표현 ${p.freshLeft}장을 섞어서 풀어요.` : p.reviewLeft > 0 ? `오늘 복습할 카드가 ${p.reviewLeft}장 있어요. 복습부터 하고, 새 표현은 ‘오늘의 표현 찾기’에서 담아요.` : p.freshLeft > 0 ? '담아 둔 새 표현을 풀 차례예요.' : p.met ? '오늘 몫을 다 했어요. 더 하고 싶으면 아래에서 골라요.' : '지금 풀 카드가 없어요. 채팅에서 새 표현을 찾아 담아 보세요.'),
         findIsPrimary ? null : primary,
         h('div.row', btn('한영 같이 보기', () => app.go('bilingual'), 'grow'), findIsPrimary ? h('div.grow2', primary) : btn('오늘의 표현 찾기', () => app.go('find'), 'grow')),
       ),

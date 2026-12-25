@@ -561,6 +561,13 @@ details.fold[open]>summary::after{content:'▴'}
 .typing .q-mean{font-size:18px;line-height:1.3}
 .typing .q-count{font-size:12.5px;margin-top:0}
 @media (max-height:520px){.typing .q-mean{font-size:17px}.typing .q-line{line-height:1.45}.typing input.blank{min-height:38px;padding-top:4px;padding-bottom:4px}}
+/* 하루 학습량: 새 표현 · 복습 몫 */
+.goal-split{margin-top:6px;font-size:13px;font-weight:700;color:var(--ink2)}
+.goal-backlog{margin-top:4px;font-size:12.5px;color:var(--ink2)}
+.plan-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.plan-row .btn{min-width:44px;min-height:44px}
+.plan-sum{margin-top:10px;font-weight:800}
+.q-extra{font-weight:800;font-size:12px;white-space:nowrap}
 /* 오답 비교 줄 */
 .q-diff{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px;font-size:17px;font-weight:800;font-family:inherit}
 .q-diff .d-miss{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:30px;border:2px dashed currentColor;border-radius:8px;font-weight:900}

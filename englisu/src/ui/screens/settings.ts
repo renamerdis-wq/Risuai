@@ -1,3 +1,4 @@
+import { PLAN, mixOrder, planSetting } from '../../core/plan';
 import { SHOP } from '../mascotAssets';
 import { namedFriend } from '../../core/shop';
 import { RP_LEXICON, WORD_LEXICON } from '../../core/lexiconData';
@@ -78,11 +79,24 @@ export async function settings(app: App): Promise<HTMLElement> {
       ),
     ]);
   const nick = h('input.field', { id: 'nickname', value: s.nickname || '', maxlength: 12, placeholder: '예: 도토리' }) as HTMLInputElement;
+  // 하루 학습량: 총량(5 · 10 · 20 또는 1~30)과 그 안의 새 표현 몫. 복습은 나머지다.
+  const plan = planSetting(s);
+  const setPlan = (total: number, fresh: number) =>
+    set(() => {
+      const t = Math.max(PLAN.min, Math.min(PLAN.max, total));
+      const f = Math.max(0, Math.min(t, fresh));
+      if (f !== fresh && fresh === plan.fresh) app.toast(`하루 ${t}장에 맞춰 새 표현 몫도 ${f}장으로 줄였어요.`);
+      s.dailyTotal = t;
+      s.dailyNew = f;
+    });
   const stepper = h(
-    'div.row',
-    btn('−', () => set(() => (s.dailyNew = Math.max(1, s.dailyNew - 1))), 'sm'),
-    h('b', { style: 'min-width:54px;text-align:center' }, `${s.dailyNew}개`),
-    btn('+', () => set(() => (s.dailyNew = Math.min(10, s.dailyNew + 1))), 'sm'),
+    'div',
+    { id: 'plan-set' },
+    h('div.plan-row', PLAN.presets.map((n) => btn(`${n}장`, () => setPlan(n, plan.fresh), 'sm' + (plan.total === n ? ' pri' : ''), { id: `plan-${n}`, 'aria-pressed': String(plan.total === n) }))),
+    h('div.plan-row', h('span.grow', '하루 총량'), btn('−', () => setPlan(plan.total - 1, plan.fresh), 'sm', { id: 'plan-total-dec', 'aria-label': '하루 총량 줄이기', disabled: plan.total <= PLAN.min ? true : undefined }), h('b', { id: 'plan-total', style: 'min-width:54px;text-align:center' }, `${plan.total}장`), btn('+', () => setPlan(plan.total + 1, plan.fresh), 'sm', { id: 'plan-total-inc', 'aria-label': '하루 총량 늘리기', disabled: plan.total >= PLAN.max ? true : undefined })),
+    h('div.plan-row', h('span.grow', '그중 새 표현'), btn('−', () => setPlan(plan.total, plan.fresh - 1), 'sm', { id: 'plan-new-dec', 'aria-label': '새 표현 몫 줄이기', disabled: plan.fresh <= 0 ? true : undefined }), h('b', { id: 'plan-new', style: 'min-width:54px;text-align:center' }, `${plan.fresh}장`), btn('+', () => setPlan(plan.total, plan.fresh + 1), 'sm', { id: 'plan-new-inc', 'aria-label': '새 표현 몫 늘리기', disabled: plan.fresh >= plan.total ? true : undefined })),
+    h('div.plan-sum', { id: 'plan-sum' }, plan.fresh === 0 ? `복습만 ${plan.review}장` : plan.review === 0 ? `새 표현만 ${plan.fresh}장` : `새 표현 ${plan.fresh}장 + 복습 ${plan.review}장`),
+    h('div.tiny', { id: 'plan-order', 'aria-label': '나오는 순서' }, mixOrder(plan.review, plan.fresh).map((k) => (k === 'fresh' ? '새' : '복')).join(' ')),
   );
 
   const names = h('input.field', { value: s.maskNames.join(', '), placeholder: '예: Alex, Mina' }) as HTMLInputElement;
@@ -218,7 +232,7 @@ export async function settings(app: App): Promise<HTMLElement> {
       h('div.list', h('button.item', { type: 'button', onclick: () => app.go('myLevel') }, h('div.grow', h('div.t', '내 실력'), h('div.s', '영역별 추천 난도 · 진단 · 짧은 점검 · 난도 고정')), '›')),
 
       h('div.sec', '학습'),
-      h('div.card', h('div.row', h('div.grow', h('div.ko.lead', '하루 새 표현'), h('div.muted', '어려운 날은 복습 한 장으로 끝내도 돼요.')), stepper)),
+      h('div.card', h('div.ko.lead', '하루 학습량'), h('div.muted', '복습과 새 표현을 합친 장수예요. 복습이 밀려도 새 표현 몫은 꼭 나와요. 카드가 모자란 날은 가능한 만큼만 풀어도 목표 달성이에요.'), stepper),
 
       h('div.sec', '분석 방식'),
       h(

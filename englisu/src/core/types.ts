@@ -211,7 +211,10 @@ export interface StatBaseline {
 export type StorageChoice = 'temp' | 'device' | 'save';
 
 export interface Settings {
+  /** 하루에 배울 새 표현 몫(하루 총량 안에서) */
   dailyNew: number;
+  /** 하루 총량(새 표현 + 복습). 없으면 아직 고르지 않은 것: 예전 새 표현 수를 지키고 10장 이상으로 본다 */
+  dailyTotal?: number;
   /** 분석 방식: off = 외부 분석 안 함 */
   provider: 'off' | 'risu';
   /** 리수의 어느 모델을 쓸지: 보조 모델 또는 메인 모델 */
@@ -262,6 +265,8 @@ export interface SessionState {
   retry: string[];
   skipped: string[];
   kind: 'review' | 'new' | 'mixed';
+  /** 하루 계획으로 만든 묶음인지(진행 표시를 하루 계획 기준으로 한다) */
+  plan?: boolean;
 }
 
 export interface Acorns {

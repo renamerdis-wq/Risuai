@@ -132,6 +132,8 @@ if (params.get('lex') === 'off') (CONFIG.features as { localLexicon: boolean }).
 // gifts=off: 잉수가 먼저 준비하는 선물(계절·친밀도 편지)을 끈다(돌봄 그림을 보는 기존 시험용)
 if (params.get('gifts') === 'off') (CONFIG.features as { ingsuGifts: boolean }).ingsuGifts = false;
 // giftpop=off: 선물 도착 알림 창을 자동으로 띄우지 않는다(다른 것을 보는 시험이 창에 가리지 않게)
+// planask=on 일 때만 하루 학습량 확인 창을 띄운다(다른 시험이 창에 가리지 않게 기본은 끔)
+if (params.get('planask') !== 'on') (CONFIG.features as { planAsk: boolean }).planAsk = false;
 if (params.get('giftpop') === 'off') (CONFIG.features as { giftPopup: boolean }).giftPopup = false;
 const app = createApp(host, { clock, rng: seededRng(Number(params.get('seed') || 7)) });
 dev.app = app;
