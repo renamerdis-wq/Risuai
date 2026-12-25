@@ -18,6 +18,7 @@ import { deleteCard } from '../../core/store';
 import type { Card, FirstResult, Sentence } from '../../core/types';
 import { normalizeAnswer, tokenize } from '../../core/text';
 import type { App } from '../app';
+import { cardEntry } from './book';
 import { analysisReady, translateConsent } from '../flows';
 import { btn, chip, h, icon } from '../dom';
 import { acornIcon, mascot, type Mood } from '../mascot';
@@ -804,6 +805,8 @@ function finish(app: App): HTMLElement {
       done.length ? h('div.acorns', Array.from({ length: Math.min(10, Math.max(earned, 1)) }, (_, i) => h('span', { style: `animation-delay:${i * 0.12}s` }, acornIcon()))) : h('p.muted', '건너뛴 카드는 완료 수에 넣지 않았어요.'),
       snackText ? h('p', { id: 'finish-snacks', style: 'margin:6px 0 0;font-weight:800' }, '🧺 ' + snackText) : null,
       done.length ? h('p.muted', { style: 'margin:0' }, earned ? `도토리 ${earned}알을 받았어요 · 모은 도토리 ${data.acorns.total}알` : `오늘 이미 받은 카드예요 · 모은 도토리 ${data.acorns.total}알`) : null,
+      // 목표를 채운 마무리에서 자랑 카드로 바로 가기(편집기에 다녀와도 이 화면과 기록·보상은 그대로다).
+      goalMet && done.length ? h('div', { style: 'margin-top:14px;text-align:left' }, cardEntry(app, 'card-from-finish', '오늘 채운 목표를 기념해요')) : null,
       unlocks.length
         ? h(
             'div.card.acorn.memento',

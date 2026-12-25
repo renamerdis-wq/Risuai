@@ -3252,6 +3252,47 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
+  await test('자랑 카드 진입: 오늘의 진도 아래와 목표를 채운 마무리에서 한 번에 편집기를 열고, 다녀와도 도토리·간식·선물 후보·기록이 그대로다', async () => {
+    const p = await open('date=2026-06-10&chat=empty&gifts=on');
+    await skipOnboarding(p);
+    await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+    // 기록이 없을 때: 미리 꾸며 보라는 부제. 한 번 눌러 편집기가 열리고, 돌아오면 오늘 화면 그대로
+    await toHome(p);
+    expect((await p.locator('#card-from-today-sub').innerText()) === '첫 카드를 미리 꾸며 보세요' && (await p.locator('#open-book').innerText()).includes('내 업적 · 덕질 수첩'), '기록이 없을 때의 부제와 수첩 이름');
+    const size = await dev(p, () => { const r = document.querySelector('#card-from-today').getBoundingClientRect(); return Math.round(r.height); });
+    expect(size >= 68, '행 높이 68px 이상: ' + size);
+    await p.locator('#card-from-today').click();
+    await p.waitForFunction(() => window.__dev.app.stack[window.__dev.app.stack.length - 1].name === 'card');
+    await dev(p, () => window.__dev.app.back());
+    await p.waitForSelector('#card-from-today');
+    expect((await dev(p, () => window.__dev.app.stack.map((x) => x.name).join())) === 'today' && (await dev(p, () => window.__dev.requests.length)) === 0, '돌아오면 오늘 화면, 외부 요청 없음');
+    // 목표를 채운 마무리: 편집기에 두 번 다녀와도 최초 마무리 직후와 같다
+    await seedCards(p, [{ en: 'We ran out of time.', ko: '우리는 시간이 다 떨어졌다.', quote: 'ran out of', meaning: '~이 다 떨어지다' }]);
+    // 목표는 새 표현으로 센다: 담아 둔 카드를 새 카드로 두고 하루 목표를 한 장으로 한다
+    await dev(p, () => { const a = window.__dev.app; a.store.data.settings.dailyNew = 1; a.store.data.cards[a.store.data.cards.length - 1].srs = { stage: -1 }; return a.store.commit('core', 'settings').then(() => a.render()); });
+    expect((await p.locator('#card-from-today-sub').innerText()) === '첫 카드를 미리 꾸며 보세요', '아직 푼 기록이 없으면 그대로');
+    await p.locator('.actionbar .btn.pri').click();
+    await p.waitForSelector('input.blank');
+    for (let n = 0; n < 5 && !(await p.locator('#card-from-finish').count()); n++) {
+      for (let k = 0; k < 3 && (await p.locator('#q-hint').count()) && !(await p.locator('#q-known').count()); k++) { await p.locator('#q-hint').click(); await p.waitForTimeout(150); }
+      if (await p.locator('#q-next').count()) await p.locator('#q-next').click();
+      await p.waitForTimeout(350);
+    }
+    await p.waitForSelector('#card-from-finish');
+    const snap = () => dev(p, () => { const d = window.__dev.app.store.data; const g = d.care.gifts || {}; return JSON.stringify({ acorns: d.acorns.total, stock: (d.care.pantry || {}).stock, goalN: (d.care.pantry || {}).goalN, cands: g.cands, queue: (g.queue || []).map((o) => o.id), book: Object.keys(d.book.got).sort(), reviews: d.reviews.length, done: d.session ? d.session.done.length : -1, snackLine: (document.querySelector('#finish-snacks') || {}).textContent || '' }); });
+    const first = await snap();
+    for (let i = 0; i < 2; i++) {
+      await p.locator('#card-from-finish').click();
+      await p.waitForFunction(() => window.__dev.app.stack[window.__dev.app.stack.length - 1].name === 'card');
+      await dev(p, () => window.__dev.app.back());
+      await p.waitForSelector('#card-from-finish');
+    }
+    expect((await snap()) === first, '두 번 다녀와도 그대로: ' + (await snap()).slice(0, 260));
+    expect(JSON.parse(first).reviews >= 1 && JSON.parse(first).done >= 1, '마무리 화면의 기록이 살아 있음');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
   await test('모습 미리 보기: 설정에서 고르면 홈에서 그 모습으로 보이고, 돌봄 기록은 바뀌지 않는다', async () => {
     const p = await open('date=2026-06-10');
     await skipOnboarding(p);

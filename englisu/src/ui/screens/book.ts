@@ -7,12 +7,41 @@ import { paid, WINTER, winterYears, type Unlock } from '../../core/rewards';
 import type { App } from '../app';
 import { btn, chip, h } from '../dom';
 import { acornIcon, mascot, badgeIcon } from '../mascot';
-import { SHOP } from '../mascotAssets';
+import { CARD_ART, SHOP } from '../mascotAssets';
 
 const TABS: BookTab[] = ['rp', 'study', 'home', 'secret', 'season'];
 const SHORT: Record<BookTab, string> = { rp: 'RP에 진심', study: '공부', home: '꾸미기', secret: '비밀', season: '시즌' };
 
 /** 방금 열린 업적·보상을 한 장에 모아 보여준다(여러 개여도 창은 하나). */
+/**
+ * 자랑 카드 편집기를 연다(수첩 · 오늘 · 학습 마무리 어디서든 같은 편집기, 같은 기본 설정).
+ * 열 때마다 수첩에서 새로 가져온다. 여는 것만으로 저장·게시·전송은 일어나지 않고, 학습 기록·보상도 바꾸지 않는다.
+ * from: 돌아왔을 때 초점을 되돌릴 버튼의 id
+ */
+export function openCardEditor(app: App, from?: string): void {
+  app.scratch.card = undefined;
+  app.scratch.cardFrom = from;
+  app.go('card');
+}
+
+/** 자랑 카드로 가는 한 줄 버튼(오늘의 진도 아래 · 학습 마무리). 그림과 화살표는 장식이다 */
+export function cardEntry(app: App, id: string, sub: string): HTMLElement {
+  const subId = id + '-sub';
+  const el = h(
+    'button.card-entry',
+    { type: 'button', id, 'aria-label': '자랑 카드 만들기', 'aria-describedby': subId, onclick: () => openCardEditor(app, id) },
+    CARD_ART.strawberry ? h('span.card-entry-art', { 'aria-hidden': 'true' }, h('img', { src: CARD_ART.strawberry, alt: '', draggable: 'false' })) : null,
+    h('span.grow', h('b', '자랑 카드 만들기'), h('span.card-entry-sub', { id: subId }, sub)),
+    h('span.card-entry-go', { 'aria-hidden': 'true' }, '›'),
+  );
+  // 편집기에서 돌아왔으면 눌렀던 버튼으로 초점을 되돌린다.
+  if (app.scratch.cardFrom === id) {
+    delete app.scratch.cardFrom;
+    setTimeout(() => el.isConnected && el.focus(), 80);
+  }
+  return el;
+}
+
 export function showUnlocks(app: App, list: Unlock[], title = '잉수가 배지를 건넸어요'): void {
   if (!list.length) return;
   // 방금 받은 것을 기억해 둔다: 수첩을 어느 길로 열든 그 업적이 있는 갈래와 자리로 바로 간다(한 번).
@@ -119,7 +148,7 @@ export function book(app: App): HTMLElement {
     h('div.row', { style: 'gap:12px;align-items:center' }, big, h('div.grow', h('div.tiny', '대표 칭호'), h('div.ko.lead', { id: 'book-title-name' }, title ? title.name : '좋아하는 업적을 칭호로 골라 봐요'))),
     h('div.tiny', { style: 'margin-top:8px' }, '수첩에만 보여요. 채팅에는 넣지 않아요.'),
     // 자랑 카드: 열 때마다 수첩에서 새로 가져온다.
-    btn('자랑 카드 만들기', () => ((app.scratch.card = undefined), app.go('card')), 'pri', { id: 'card-make', style: 'margin-top:12px;width:100%' }),
+    btn('자랑 카드 만들기', () => openCardEditor(app), 'pri', { id: 'card-make', style: 'margin-top:12px;width:100%' }),
   );
 
   return h(

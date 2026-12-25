@@ -17,7 +17,7 @@ import { hasStamp, stampGoalDay } from '../../core/acorns';
 import { act, bondLevel, cells, ensureCare, gainBond, HINT_LINE, neediest, GIFT_FRIEND, GIFT_LINE, giftEligible, greetOnce, lineOf, METER_NAME, METERS, metersOf, meterWord, needsOf, nextChangeIn, poseOf, shown, statusOf, type CareAction, type CareStatus, type MeterId, band } from '../../core/care';
 import { evaluate, migrateBook, notePoke, noteShopVisit, spotlight, syncBook } from '../../core/book';
 import { dailyGoalGift, winterVisit, snowProgress } from '../../core/rewards';
-import { showUnlocks } from './book';
+import { showUnlocks, cardEntry } from './book';
 import { activeSeasons, dayLabel } from '../../core/season';
 import { itemOf, owns } from '../../core/shop';
 import { acornIcon, mascot, studyBanner, type Mood } from '../mascot';
@@ -929,11 +929,14 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
           }),
         ),
         h('div.goal', h('div.row', h('b.grow', { id: 'goal-title' }, goalTitle), h('b', { id: 'goal-text', style: 'color:var(--pri)' }, goalText)), h('div.bar', { style: 'margin-top:6px' }, h('i', { style: `width:${goalPct}%` })), h('div.muted', { style: 'margin-top:6px' }, `복습 ${c.due}장 · 새 문장 ${c.fresh}개 · 미분석 ${c.unanalyzed}개`)),
+        // 자랑 카드로 바로 가기: 진도 바로 아래에 늘 둔다(보조 동작. 학습 시작이 주 동작으로 남는다).
+        // 7일·30일째에 오늘 실제로 푼 것이 있을 때만 기념 문구로 바꾼다. 어제까지의 기록은 축하하지 않는다.
+        cardEntry(app, 'card-from-today', !data.reviews.some((r) => r.first !== 'skipped') ? '첫 카드를 미리 꾸며 보세요' : doneToday.length && (st === 7 || st === 30) ? `${st}일 연속 학습을 기념해요` : '연속 학습과 누적 풀이를 담아요'),
         // 내 업적: 가장 가까운(또는 고정한) 업적 하나를 보여주고, 누르면 수첩이 열린다.
         h(
           'button.spot',
           { type: 'button', id: 'open-book', onclick: () => app.go('book'), 'aria-label': '내 업적 열기' },
-          h('span.tiny', { style: 'font-weight:800;color:var(--pri)' }, '내 업적'),
+          h('span.tiny', { style: 'font-weight:800;color:var(--pri)' }, '내 업적 · 덕질 수첩'),
           spot ? [h('span.tiny', { style: 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42%' }, spot.a.name), h('div.bar', h('i', { style: `width:${(spot.n / spot.a.goal) * 100}%` })), h('span.tiny', `${spot.n}/${spot.a.goal}`)] : h('span.tiny.grow', '수첩 열기'),
           h('span.tiny', '›'),
         ),

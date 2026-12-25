@@ -543,6 +543,15 @@ details.fold[open]>summary::after{content:'▴'}
 @media (max-height:620px){.care-hint{min-height:44px}}
 .ach.just-got{outline:2px solid var(--pri);outline-offset:2px;border-radius:14px}
 @media (prefers-reduced-motion:no-preference){.ach.just-got{animation:justgot 1.4s ease-out 1}@keyframes justgot{0%,40%{background:var(--pri-soft)}100%{background:transparent}}}
+/* 자랑 카드로 가는 한 줄(오늘의 진도 아래 · 학습 마무리). 보조 동작이라 연한 바탕을 쓴다 */
+.card-entry{display:flex;align-items:center;gap:8px;width:100%;min-height:68px;padding:10px;margin-top:12px;border-radius:16px;background:var(--pri-soft);text-align:left}
+.card-entry b{display:block;font-size:15px;font-weight:800;color:var(--pri)}
+.card-entry-sub{display:block;font-size:13px;color:#564C69;margin-top:2px}
+[data-theme=dark] .card-entry-sub{color:#F2EDF8}
+.card-entry-art{flex:none;width:46px;height:46px;border-radius:10px;background:#fffaf2;border:2px solid #f3d9c9;box-shadow:0 1px 2px rgba(66,33,10,.15);overflow:hidden;display:block}
+.card-entry-art img{width:100%;height:100%;object-fit:cover;display:block}
+.card-entry-go{flex:none;font-size:20px;color:var(--pri);padding:0 4px}
+@media (max-width:330px){.card-entry-go{display:none}}
 /* 누르는 곳은 44px 이상 */
 .btn.sm,.seg button,.pill,.shop-btn,.acorn-count{min-height:44px}
 .pill,.shop-btn,.acorn-count{height:44px}
