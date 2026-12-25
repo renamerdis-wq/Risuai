@@ -1,0 +1,38 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>잉글리수 · 풀이에서 해설까지</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9f0e4;color:#283a32;font:16px/1.55 system-ui,"Noto Sans CJK KR",sans-serif;letter-spacing:-.025em;word-break:keep-all}
+main{display:flex;justify-content:center;gap:16px;padding:18px}article{width:365px;background:#fffcf6;padding:18px;display:flex;flex-direction:column;border-radius:21px;min-height:645px}
+header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{font-size:14px;color:#31664b;font-weight:700}progress{flex:1;min-width:0;height:9px;accent-color:#267958}
+h1{font-size:23px;margin:28px 0 3px}small{color:#58645b;font-size:14px}section{background:white;border:1px solid #ede4dc;border-radius:17px;padding:16px;margin:16px 0 0}
+p{margin:8px 0}p.en,h2{font-size:21px;line-height:1.6;letter-spacing:0;margin:0 0 12px}h2{font-size:23px;line-height:1.3}h3{margin:0 0 15px;font-size:19px}
+.blank{display:inline-block;min-width:136px;min-height:44px;background:#fff0f1;border-bottom:2px solid #be365c;border-radius:6px 6px 0 0;padding:4px 6px;font-weight:600}
+.tip{background:#fff0d6;color:#663e18;padding:14px 16px;margin-top:12px;border-radius:15px}.tokens{display:flex;gap:7px;flex-wrap:wrap;font:600 17px/1.8 system-ui;margin-bottom:8px}.gap{min-width:40px;border:2px dashed #9f5c19;border-radius:7px;text-align:center}del{background:#ffd4b9;padding:0 4px}
+button{min-height:44px;border-radius:14px;border:1px solid #e5d9c9;font:700 15px system-ui;letter-spacing:inherit;background:white;padding:8px 13px;color:inherit;cursor:pointer}
+footer{margin-top:auto;padding-top:22px}footer button{min-height:54px}footer button:last-child,nav button[aria-pressed=true]{flex:1;color:#982345;background:#ffe0e4;border-color:#ffc8d1}
+nav{display:none}.ok{margin-top:20px;color:#176546;font-weight:700}.ex{border-top:4px solid #5c9e76;margin-top:10px}.example{padding-top:12px;border-top:1px solid #e2ebdf;margin-top:12px}
+.extra{background:none;border:none;color:#236948}.row{justify-content:flex-start;flex-wrap:wrap;margin-top:10px}
+@media(max-width:1130px){main{padding:0}article{display:none;width:min(100%,410px);border-radius:0;min-height:calc(100dvh - 56px)}article.active{display:flex}nav{display:flex;justify-content:center;padding:6px;max-width:410px;margin:auto}nav button{flex:1;padding:4px;font-size:14px}}
+</style>
+<nav><button>문제</button><button>위치 안내</button><button>해설</button></nav>
+<main>
+<article class="active"><header>복습　·　표현<progress max="10" value="6"></progress>7 / 10</header>
+<h1>엉뚱한 곳에</h1><small>영어 4단어로 완성해 주세요.</small>
+<section><p class="en">I put the stamp <span class="blank" aria-label="빈칸"></span>.</p>우표를 엉뚱한 곳에 붙였어요.</section>
+<footer><button>힌트</button><button>제출</button></footer></article>
+<article><header>복습　·　표현<progress max="10" value="6"></progress>7 / 10</header>
+<h1>엉뚱한 곳에</h1><small>영어 4단어로 완성해 주세요.</small>
+<section><p class="en">I put the stamp <span class="blank">the wrong on place</span>.</p>우표를 엉뚱한 곳에 붙였어요.</section>
+<div class="tip"><div class="tokens"><span class="gap" aria-label="맨 앞에 빠진 단어">＋</span> the wrong <del>on</del> place</div>맨 앞에 한 단어가 빠졌어요. <b>on</b>은 빼고 다시 써 볼까요?</div>
+<footer><button>힌트</button><button>다시 제출</button></footer></article>
+<article><header>복습　·　표현<progress max="10" value="7"></progress>7 / 10</header>
+<div class="ok">두 번째에 스스로 맞혔어요!</div>
+<section class="ex"><h2>in the wrong place</h2><h3>엉뚱한 곳에</h3>
+<small>쓰임</small><p>무언가가 있어야 할 자리와 실제 위치가 다를 때 써요. 여기서 <b>wrong</b>은 ‘제자리가 아닌’이라는 뜻이에요.</p>
+<div class="example">I put the stamp <b>in the wrong place</b>.<p>우표를 엉뚱한 곳에 붙였어요.</p></div></section>
+<p><small>다음 복습은 내일이에요.</small></p><div class="row"><button>한 번 더 연습</button><button>이미 알아요</button></div>
+<footer><button>다음 문제 →</button></footer></article></main>
+<script>
+function show(i){document.querySelectorAll('nav button').forEach((b,j)=>{b.setAttribute('aria-pressed',i===j);b.onclick=()=>show(j)});document.querySelectorAll('article').forEach((a,j)=>{a.classList.toggle('active',i===j);a.querySelector('footer button:last-child').onclick=()=>show((j+1)%3)});window.scrollTo(0,0)}
+show(0);document.querySelectorAll('footer button:first-child:not(:last-child)').forEach(b=>b.onclick=()=>{b.textContent='i_ t__ w____ p____';document.querySelector('.ok').textContent='힌트를 잘 활용했어요!'});document.querySelectorAll('.row button').forEach(b=>b.onclick=()=>b.textContent='선택했어요')
+</script></html>
