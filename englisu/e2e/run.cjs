@@ -3337,8 +3337,8 @@ async function chooseDevice(page) {
     await skipOnboarding(p);
     await tap(p, '설정');
     await p.waitForSelector('#set-menus');
-    const idx = await dev(p, () => ({ menus: [...document.querySelectorAll('.set-menu .t')].map((e) => e.textContent), theme: document.querySelector('#menu-theme .s').textContent, plan: document.querySelector('#set-plan').textContent, small: [...document.querySelectorAll('.set-menu, #set-search, #set-plan')].filter((e) => e.getBoundingClientRect().height < 44).length, cards: !!document.querySelector('#plan-set, #palette') }));
-    expect(idx.menus.join('|') === '학습과 난도|AI 분석과 번역|채팅과 개인정보|잉수와 친구들|화면 테마|저장과 백업' && idx.theme === '달빛 · 리수 따르기' && idx.plan === '하루 학습량 · 10장' && idx.small === 0 && !idx.cards, '여섯 메뉴의 이름과 순서, 현재 화면 테마 표시: ' + JSON.stringify(idx));
+    const idx = await dev(p, () => ({ menus: [...document.querySelectorAll('.set-menu .t')].map((e) => e.textContent), theme: document.querySelector('#menu-theme .s').textContent, plan: document.querySelector('#set-plan').textContent, hero: getComputedStyle(document.querySelector('#set-hero')).backgroundImage.startsWith('url("data:image') && document.querySelectorAll('#set-hero .set-cast i').length === 3, icons: document.querySelectorAll('.set-menu svg').length, small: [...document.querySelectorAll('.set-menu, #set-search, #set-plan')].filter((e) => e.getBoundingClientRect().height < 44).length, cards: !!document.querySelector('#plan-set, #palette') }));
+    expect(idx.menus.join('|') === '학습과 난도|AI 분석과 번역|채팅과 개인정보|잉수와 친구들|화면 테마|저장과 백업' && idx.theme === '달빛 · 리수 따르기' && idx.plan.includes('하루 학습량') && idx.plan.includes('새 표현 3장 · 복습 7장') && idx.plan.includes('총 10장') && idx.hero && idx.icons === 6 && idx.small === 0 && !idx.cards, '여섯 메뉴의 이름과 순서, 현재 화면 테마 표시: ' + JSON.stringify(idx));
     await shot(p, '100-settings-index');
     await p.locator('#menu-learn').click();
     await p.waitForSelector('#plan-set');
@@ -3351,6 +3351,7 @@ async function chooseDevice(page) {
     await p.locator('#set-search').focus();
     let r = await typeQ('별명');
     expect(r.secs.join() === '잉수' && r.focus === 'set-search', '별명 → 잉수 묶음, 입력란은 그대로: ' + JSON.stringify(r));
+    expect((await dev(p, () => getComputedStyle(document.querySelector('#set-hero')).display)) === 'none', '검색하는 동안 삽화는 접힘');
     r = await typeQ('다크모드');
     expect(r.secs.join() === '화면', '다크모드 → 화면: ' + JSON.stringify(r));
     r = await typeQ('복습');
@@ -3440,14 +3441,14 @@ async function chooseDevice(page) {
     expect((await p.locator('#closet-open').innerText()).includes('첫 선물'), '방의 옷장 입구에 첫 선물 표시');
     await p.locator('#closet-open').click();
     await p.waitForSelector('#closet-cards');
-    let c = await dev(p, () => ({ on: document.querySelector('.closet-card.on').getAttribute('data-outfit'), act: document.querySelector('#closet-act').textContent, stage: (document.querySelector('#closet-stage .mascot') || {}).getAttribute && document.querySelector('#closet-stage .mascot').getAttribute('data-outfit'), tags: [...document.querySelectorAll('.closet-tag')].map((e) => e.textContent).join('|'), saved: window.__dev.app.store.data.shop.outfit || null, small: [...document.querySelectorAll('.closet-card, #closet-act')].filter((e) => e.getBoundingClientRect().height < 44).length }));
-    expect(c.on === 'strawberry' && c.act === '무료로 받고 입기' && c.stage === 'strawberry' && c.tags === '입는 중|첫 선물|도장 0/7|미리보기' && c.saved === null && c.small === 0, '처음에는 딸기 옷을 미리 보여 줌(저장 전): ' + JSON.stringify(c));
+    let c = await dev(p, () => ({ on: document.querySelector('.closet-card.on').getAttribute('data-outfit'), act: document.querySelector('#closet-act').textContent, stage: (document.querySelector('#closet-stage .mascot') || {}).getAttribute && document.querySelector('#closet-stage .mascot').getAttribute('data-outfit'), tags: [...document.querySelectorAll('.closet-tag')].map((e) => e.textContent).join('|'), saved: window.__dev.app.store.data.shop.outfit || null, note: (document.querySelector('#closet-note') || {}).textContent, base: getComputedStyle(document.querySelector('[data-outfit="none"] .closet-thumb')).backgroundImage.startsWith('url("data:image'), small: [...document.querySelectorAll('.closet-card, #closet-act')].filter((e) => e.getBoundingClientRect().height < 44).length }));
+    expect(c.on === 'strawberry' && c.act === '무료로 받고 입기' && c.stage === 'strawberry' && c.tags === '입는 중|첫 선물|도장 0/7|첫 사건 해결' && c.note === '첫 선물이에요.' && c.base && c.saved === null && c.small === 0, '처음에는 딸기 옷을 미리 보여 줌(저장 전): ' + JSON.stringify(c));
     await shot(p, '104-closet-first');
     // 꿀벌은 입어 보기만
     await p.locator('[data-outfit="bee"].closet-card').click();
     await p.waitForTimeout(200);
     c = await dev(p, () => ({ stage: document.querySelector('#closet-stage .mascot').getAttribute('data-outfit'), dis: document.querySelector('#closet-act').disabled, act: document.querySelector('#closet-act').textContent }));
-    expect(c.stage === 'bee' && c.dis && c.act === '아직 받을 수 없어요', '꿀벌은 조건을 채우기 전에는 입어 보기만: ' + JSON.stringify(c));
+    expect(c.stage === 'bee' && c.dis && c.act === '도장 7개를 모으면 열려요', '꿀벌은 조건을 채우기 전에는 입어 보기만: ' + JSON.stringify(c));
     // 그냥 나가면 아무것도 저장되지 않는다
     await p.locator('header.top .iconbtn').click();
     await p.waitForSelector('#closet-open');
@@ -3614,6 +3615,88 @@ async function chooseDevice(page) {
     await p.waitForTimeout(600);
     const woke = await dev(p, () => ({ nap: !!document.querySelector('.friend.nap'), f: parseFloat(document.querySelector('.study .stage .friend').style.left) }));
     expect(!woke.nap && Math.abs(woke.f - awake.f) < 0.01, '깨우면 친구는 원래 자리와 자세: ' + JSON.stringify(woke));
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('1.37.0 디자인 반영: 탐정단 결말이 가려지지 않고, 꿀벌·탐정 옷이 움직이며(배는 그대로), 탭 줄은 더 있는 쪽만 흐려지고, 리수서재 배너에 옷 안내가 없다', async () => {
+    for (const width of [320, 390]) {
+      const p = await open('date=2026-12-23&chat=empty', undefined, { viewport: { width, height: width === 320 ? 568 : 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+      // 마지막 수색에서 맞히면 결말이 화면 위쪽에 보인다(수첩을 펼쳐 아래로 내려가 있어도)
+      await dev(p, () => { const a = window.__dev.app; a.store.data.detective = { solved: {}, pos: { 's2-01': 3 } }; a.go('detective', { case: 's2-01' }); });
+      await p.waitForSelector('#det-ask');
+      await p.locator('#det-notes summary').click();
+      await dev(p, () => { const m = document.querySelector('main.det'); m.scrollTop = m.scrollHeight; });
+      await p.locator('[data-prop="1"]').click();
+      await p.waitForSelector('#det-solved');
+      await p.waitForTimeout(250);
+      const top = await dev(p, () => { const m = document.querySelector('main.det').getBoundingClientRect(); const e = document.querySelector('#det-solved').getBoundingClientRect(); return { top: Math.round(e.top - m.top), scroll: document.querySelector('main.det').scrollTop, view: Math.round(m.height) }; });
+      expect(top.top >= 0 && top.top < top.view - 40 && top.scroll === 0, `${width}px 해결 안내가 화면 안에: ` + JSON.stringify(top));
+      // 낱말 담기처럼 같은 단계에서 다시 그릴 때는 보던 자리를 지킨다
+      await dev(p, () => { const m = document.querySelector('main.det'); m.scrollTop = 160; });
+      await p.locator('[data-keep="s2-01-1"]').scrollIntoViewIfNeeded();
+      const y0 = await dev(p, () => document.querySelector('main.det').scrollTop);
+      await p.locator('[data-keep="s2-01-1"]').click();
+      await p.locator('.overlay button', { hasText: '담기' }).last().click();
+      await p.waitForSelector('[data-kept="s2-01-1"]');
+      // (담기 단추가 짧은 글로 바뀌어 맨 아래에서는 조금 당겨질 수 있다. 맨 위로 튀지만 않으면 된다)
+      await p.waitForTimeout(300);
+      const y1 = await dev(p, () => document.querySelector('main.det').scrollTop);
+      expect(y0 > 40 && Math.abs(y1 - y0) < 60, '담은 뒤에도 보던 자리 근처(맨 위로 튀지 않음): ' + JSON.stringify([y0, y1]));
+      if (width === 320) await shot(p, '106-detective-solved-320');
+      // 리수서재 배너
+      await dev(p, () => window.__dev.app.tab('library'));
+      await p.waitForSelector('#det-entry');
+      await closeOverlays(p);
+      const ban = await dev(p, () => { const e = document.querySelector('#det-entry'); return { text: e.textContent, art: getComputedStyle(e.querySelector('.det-banner-art')).backgroundImage.startsWith('url("data:image'), h: Math.round(e.getBoundingClientRect().height), wide: document.documentElement.scrollWidth <= innerWidth, search: !!document.querySelector('main input[type=search]') }; });
+      expect(ban.text.includes('잉수 탐정단') && ban.text.includes('1 / 9 해결') && ban.text.includes('사건 수첩 열기') && !/옷|선물/.test(ban.text) && ban.art && ban.h >= 44 && ban.wide && ban.search, `${width}px 배너: ` + JSON.stringify(ban));
+      // 탭 줄: 더 있는 쪽만 흐림, 고른 탭은 화면 안으로
+      await dev(p, () => { const a = window.__dev.app; a.go('shop'); });
+      await p.waitForSelector('.seg.shop-tabs');
+      const tabs = async () => dev(p, () => { const r = document.querySelector('.seg.shop-tabs'); const on = r.querySelector('.on').getBoundingClientRect(); const b = r.getBoundingClientRect(); return { on: r.querySelector('.on').textContent, sl: r.scrollLeft, first: r.querySelector('button').textContent, l: r.classList.contains('more-l'), r: r.classList.contains('more-r'), overflow: r.scrollWidth > r.clientWidth + 4, inside: on.left >= b.left - 1 && on.right <= b.right + 1 }; });
+      let t = await tabs();
+      expect(t.inside, `${width}px 상점: 고른 탭이 화면 안: ` + JSON.stringify(t));
+      await p.getByRole('tab', { name: '서재' }).click();
+      await p.waitForTimeout(250);
+      t = await tabs();
+      expect(!t.l && t.r === t.overflow && t.inside, `${width}px 첫 탭에서는 오른쪽만 흐림(넘칠 때만): ` + JSON.stringify(t));
+      await p.getByRole('tab', { name: '이펙트' }).click();
+      await p.waitForTimeout(250);
+      t = await tabs();
+      expect(t.inside && (!t.overflow || (t.l && !t.r)), `${width}px 마지막 탭을 고르면 화면 안으로 오고 왼쪽만 흐림: ` + JSON.stringify(t));
+      // 꿀벌 옷의 동작: 그림판이 돌고, 배 가운데는 변하지 않는다
+      await dev(p, () => { const a = window.__dev.app; a.store.data.shop.outfits = ['strawberry', 'bee', 'detective']; a.store.data.shop.outfit = 'bee'; a.stack.length = 1; a.stack[0] = { name: 'today' }; return a.render(); });
+      await p.waitForSelector('.study .mascot canvas.outfit-cv');
+      await closeOverlays(p);
+      await p.waitForFunction(() => Number((document.querySelector('.study .mascot canvas.outfit-cv') || { dataset: {} }).dataset.t) > 0.3);
+      const grab = () => dev(p, () => { const cv = document.querySelector('.study .mascot canvas.outfit-cv'); const c = cv.getContext('2d'); const hash = (x, y, w, h) => { const d = c.getImageData(x, y, w, h).data; let s = 0; for (let i = 0; i < d.length; i++) s = (s * 31 + d[i]) % 1000003; return s; }; return { t: Number(cv.dataset.t), belly: hash(164, 330, 88, 18), jar: hash(170, 250, 60, 50), wing: hash(70, 230, 50, 60), box: Math.round(cv.getBoundingClientRect().width - document.querySelector('.study .mascot').getBoundingClientRect().width) }; });
+      const seen = [];
+      for (let i = 0; i < 6; i++) { seen.push(await grab()); await p.waitForTimeout(330); }
+      const uniq = (k) => new Set(seen.map((x) => x[k])).size;
+      expect(seen[5].t > seen[0].t && uniq('belly') === 1 && uniq('jar') > 1 && seen[0].box === 0, `${width}px 꿀벌: 꿀단지는 움직이고 배 줄무늬는 그대로: ` + JSON.stringify({ belly: uniq('belly'), jar: uniq('jar'), wing: uniq('wing'), t: [seen[0].t, seen[5].t] }));
+      await dev(p, () => { const a = window.__dev.app; a.store.data.shop.outfit = 'detective'; return a.render(); });
+      await p.waitForSelector('.study .mascot canvas[data-motion="detective"]');
+      await p.waitForFunction(() => Number((document.querySelector('.study .mascot canvas[data-motion="detective"]') || { dataset: {} }).dataset.t) > 0.3);
+      const det = [];
+      const grabD = () => dev(p, () => { const cv = document.querySelector('.study .mascot canvas.outfit-cv'); const c = cv.getContext('2d'); const hash = (x, y, w, h) => { const d = c.getImageData(x, y, w, h).data; let s = 0; for (let i = 0; i < d.length; i++) s = (s * 31 + d[i]) % 1000003; return s; }; return { feet: hash(130, 350, 150, 50), tail: hash(320, 120, 80, 120) }; });
+      for (let i = 0; i < 6; i++) { det.push(await grabD()); await p.waitForTimeout(330); }
+      expect(new Set(det.map((x) => x.feet)).size === 1 && new Set(det.map((x) => x.tail)).size > 1, `${width}px 탐정: 발은 그대로, 꼬리 끝만 움직임: ` + JSON.stringify(det));
+      // 딸기 옷은 기존 시트 그대로(그림판 아님), 평소 모습도
+      await dev(p, () => { const a = window.__dev.app; a.store.data.shop.outfit = 'strawberry'; return a.render(); });
+      expect((await dev(p, () => !document.querySelector('.study .mascot canvas') && !!document.querySelector('.study .mascot .sprite'))), '딸기 옷은 기존 시트');
+      expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
+  await test('1.37.0 동작 줄이기: 꿀벌 옷은 정지 그림으로 보인다', async () => {
+    const p = await open('date=2026-12-23&chat=empty', undefined, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+    await skipOnboarding(p);
+    await dev(p, () => { const a = window.__dev.app; a.store.data.shop.outfits = ['bee']; a.store.data.shop.outfit = 'bee'; return a.render(); });
+    await p.waitForSelector('.study .mascot[data-outfit="bee"]');
+    expect((await dev(p, () => !document.querySelector('.study .mascot canvas') && getComputedStyle(document.querySelector('.study .mascot .sprite')).backgroundImage.startsWith('url("data:image'))), '그림판 없이 첫 칸 정지 그림');
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });

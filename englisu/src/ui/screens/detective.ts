@@ -24,6 +24,9 @@ export function detective(app: App, params: Record<string, any> = {}): HTMLEleme
   const c = params.case ? caseOf(params.case) : undefined;
   const page = (title: string, ...body: any[]) => h('div', { style: 'display:flex;flex-direction:column;height:100%;min-height:0' }, app.header(title, { back: true }), h('main.fade.det', body));
   const save = () => app.save('core');
+  // 단계가 바뀔 때(정답 · 다음 단서 · 해결)만 화면을 맨 위로 올려 새 안내가 보이게 한다.
+  // 오답 · 힌트 · 낱말 담기처럼 같은 단계에서 다시 그릴 때는 보던 자리를 그대로 둔다.
+  const toTop = () => (app.scratch.toTop = true);
   const award = () => {
     const got = !!data.book?.got.T01;
     return h('div.card.det-award', { id: 'det-award' }, badgeIcon('T01', got), h('div.grow', h('div.ko.lead', '도토리 탐정'), h('div.muted', got ? '첫 사건 해결 · 배지와 칭호를 받았어요' : '사건 하나를 해결하면 받는 배지예요')));
@@ -60,7 +63,8 @@ export function detective(app: App, params: Record<string, any> = {}): HTMLEleme
   const notebook = (x: Case, open: boolean) => {
     const list = foundClues(d, x);
     // 수사 중에 펼쳐 둔 수첩은 다시 그려도 펼친 채로 둔다.
-    const el = h('details.card.det-book', { id: 'det-notes' }, h('summary', `모은 단서 ${list.length} / 3`), list.length ? list.map(note) : h('p.muted', '아직 찾은 단서가 없어요.')) as HTMLDetailsElement;
+    // 펼쳐질 때 스스로 화면 위로 올라오지 않게 한다(data-noscroll): 해결 화면에서 수첩이 올라오며 결말을 가렸다.
+    const el = h('details.card.det-book', { id: 'det-notes', 'data-noscroll': '' }, h('summary', `모은 단서 ${list.length} / 3`), list.length ? list.map(note) : h('p.muted', '아직 찾은 단서가 없어요.')) as HTMLDetailsElement;
     el.open = open || app.scratch.detOpen === x.id;
     el.addEventListener('toggle', () => (app.scratch.detOpen = el.open ? x.id : undefined));
     return el;
@@ -104,7 +108,7 @@ export function detective(app: App, params: Record<string, any> = {}): HTMLEleme
       h('div.card.ok', { id: 'det-solved' }, h('div.ko.lead', '사건 해결!'), h('p', { style: 'margin:6px 0 0' }, c.ending)),
       award(),
       notebook(c, true),
-      h('div.stack', { style: 'margin-top:16px' }, btn('수첩으로 돌아가기', () => app.back(), 'pri big', { id: 'det-home' }), btn('다시 수사하기', async () => (replay(d, c), await save(), rerender()), 'block ghost', { id: 'det-replay' })),
+      h('div.stack', { style: 'margin-top:16px' }, btn('수첩으로 돌아가기', () => app.back(), 'pri big', { id: 'det-home' }), btn('다시 수사하기', async () => (replay(d, c), await save(), toTop(), rerender()), 'block ghost', { id: 'det-replay' })),
     );
   }
 
@@ -121,7 +125,7 @@ export function detective(app: App, params: Record<string, any> = {}): HTMLEleme
       cast(),
       h('div.card', { id: 'det-right' }, h('div.det-step', `단서 0${n + 1} / 03`), h('div.det-words', just.en.split(' ').map((w, i) => h('span.det-word' + (i === just.at ? '.yes' : ''), { lang: 'en' }, w))), h('div.ko.lead', { style: 'margin-top:10px' }, just.ko), h('p.muted', { style: 'margin:6px 0 0' }, just.usage)),
       notebook(c, false),
-      h('div.stack', { style: 'margin-top:16px' }, btn(n === 2 ? '마지막 수색 →' : '다음 단서 →', () => ((app.scratch.detJust = undefined), rerender()), 'pri big', { id: 'det-next' })),
+      h('div.stack', { style: 'margin-top:16px' }, btn(n === 2 ? '마지막 수색 →' : '다음 단서 →', () => ((app.scratch.detJust = undefined), toTop(), rerender()), 'pri big', { id: 'det-next' })),
     );
   }
 
@@ -137,6 +141,7 @@ export function detective(app: App, params: Record<string, any> = {}): HTMLEleme
       const unlocks = syncBook(data, SHOP, app.store.today());
       if (unlocks.length) app.scratch.lastUnlock = unlocks[unlocks.length - 1].id;
       await app.save('core');
+      toTop();
       return rerender();
     }
     if (!pickWord(d, c, p, i)) {
@@ -146,6 +151,7 @@ export function detective(app: App, params: Record<string, any> = {}): HTMLEleme
     }
     app.scratch.detJust = clue.id;
     await save();
+    toTop();
     rerender();
   };
 

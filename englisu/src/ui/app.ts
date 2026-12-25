@@ -162,7 +162,10 @@ export class App {
     // 다시 틀면 누를 때마다 화면이 한 번 사라졌다 나타나 번쩍인다.
     const same = this.lastDrawn === this.route.name;
     this.lastDrawn = this.route.name;
-    const scroll = same ? this.root.querySelector('main')?.scrollTop || 0 : 0;
+    // 화면이 '이번에는 맨 위부터 보여 달라'고 하면(단계가 바뀐 탐정단 등) 스크롤을 되살리지 않는다.
+    const toTop = !!this.scratch.toTop;
+    delete this.scratch.toTop;
+    const scroll = same && !toTop ? this.root.querySelector('main')?.scrollTop || 0 : 0;
     if (same) {
       el.classList.remove('fade');
       el.querySelectorAll('.fade').forEach((n) => n.classList.remove('fade'));
@@ -174,6 +177,22 @@ export class App {
       const m = this.root.querySelector('main');
       if (m) m.scrollTop = scroll;
     }
+    // 가로로 넘기는 탭 줄(상점 · 수첩): 고른 탭을 화면 안으로 들이고, 더 있는 쪽 가장자리에만 흐림을 준다.
+    this.root.querySelectorAll<HTMLElement>('.seg.shop-tabs').forEach((row) => {
+      const on = row.querySelector<HTMLElement>('.on');
+      if (on) {
+        const a = on.getBoundingClientRect();
+        const b = row.getBoundingClientRect();
+        if (a.left < b.left + 16) row.scrollLeft += a.left - b.left - 16;
+        else if (a.right > b.right - 28) row.scrollLeft += a.right - (b.right - 28);
+      }
+      const mark = () => {
+        row.classList.toggle('more-l', row.scrollLeft > 4);
+        row.classList.toggle('more-r', row.scrollLeft + row.clientWidth < row.scrollWidth - 4);
+      };
+      row.addEventListener('scroll', mark, { passive: true });
+      mark();
+    });
     if (def.tabs) {
       this.root.appendChild(
         h(

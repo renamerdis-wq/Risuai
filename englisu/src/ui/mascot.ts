@@ -1,3 +1,4 @@
+import { MOVING_OUTFITS, outfitCanvas } from './outfitMotion';
 import { namedFriend } from '../core/shop';
 import { h } from './dom';
 import { DEFAULT_LOOK, itemOf, type Look, type ShopCatalog, type ShopItem } from '../core/shop';
@@ -34,6 +35,13 @@ export function mascot(mood: Mood, size = 72, opt: { crown?: boolean; crownWidth
   if (key === 'idle' && opt.outfit && CAST_ART[opt.outfit]) {
     const box = h('div.mascot.' + mood, { style: size ? `width:${size}px;height:${size}px` : undefined, role: 'img', 'aria-label': '잉수', 'data-outfit': opt.outfit });
     const def: SpriteDef = { ...SPRITES.idle, uri: CAST_ART[opt.outfit], frames: 9, fps: 5.6, loop: true, alternate: false, offset: Array.from({ length: 9 }, () => [0, 0]), anchors: undefined };
+    // 꿀벌과 탐정은 첫 칸 위에서 일부만 움직이는 전용 동작을 쓴다(동작 줄이기에서는 정지 그림).
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (MOVING_OUTFITS.includes(opt.outfit)) {
+      if (reduced) box.appendChild(h('div.sprite', { 'data-mood': 'idle', style: `background-image:url(${def.uri});background-size:900% 100%;background-position:0 0` }));
+      else box.appendChild(outfitCanvas(opt.outfit, def.uri, opt.since));
+      return box;
+    }
     const sprite = h('div.sprite', { 'data-mood': 'idle', style: `background-image:url(${def.uri});background-size:900% 100%;background-position:0 0` });
     box.appendChild(sprite);
     play(sprite, def, null, opt.since);

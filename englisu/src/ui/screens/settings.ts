@@ -1,3 +1,4 @@
+import { CAST_ART, SPRITES } from '../mascotAssets';
 import { PLAN, mixOrder, planSetting } from '../../core/plan';
 import { SHOP } from '../mascotAssets';
 import { namedFriend } from '../../core/shop';
@@ -30,9 +31,9 @@ function careLine(app: App): string {
 
 /** 설정의 여섯 메뉴. 순서와 이름은 UI 전달본(THEMES.md)을 따른다. */
 const MENUS = [
-  ['learn', '학습과 난도', '하루 학습량 · 추천 난도'],
+  ['learn', '학습과 난도', '내 실력 · 표현 찾기 · 최근 기록'],
   ['ai', 'AI 분석과 번역', '분석 방식 · 모델 · 사용량'],
-  ['chat', '채팅과 개인정보', '출처 이름 · 전송 범위'],
+  ['chat', '채팅과 개인정보', '출처 이름 · AI에 보낼 내용'],
   ['ingsu', '잉수와 친구들', '호칭 · 친구 이름 · 선물 알림'],
   ['theme', '화면 테마', ''],
   ['data', '저장과 백업', '저장 위치 · 복원 · 자료 관리'],
@@ -53,6 +54,17 @@ const SECTION: Record<string, [MenuId, string]> = {
   '최근 7일': ['learn', '기록 통계'],
   자료: ['data', '백업 복원 삭제 초기화 내보내기'],
 };
+/** 메뉴의 단색 선 그림(화면 색을 따른다) */
+const MENU_ICON: Record<MenuId, string> = {
+  learn: '<path d="M12 6.5C10 5 7 4.6 3.5 5v13c3.5-.4 6.500 0 8.500 1.500 2-1.500 5-1.900 8.500-1.500V5C17 4.600 14 5 12 6.500zM12 6.500v13"/><path d="M6.500 9h2.500M6.500 12h2.500"/>',
+  ai: '<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20 20M10.500 8v5M8 10.500h5"/>',
+  chat: '<path d="M4 5.500h16v11H9l-4 3.500v-3.500H4z"/><path d="M8 9.500h8M8 12.500h5"/>',
+  ingsu: '<circle cx="7" cy="9" r="1.700"/><circle cx="12" cy="6.500" r="1.700"/><circle cx="17" cy="9" r="1.700"/><path d="M12 11.500c-3 0-5.500 2.500-5.500 5 0 1.700 1.400 2.500 2.800 2.200 1-.2 1.700-.7 2.700-.7s1.700.5 2.700.7c1.400.3 2.800-.5 2.800-2.200 0-2.500-2.500-5-5.500-5z"/>',
+  theme: '<path d="M6 3.500h12v17H6z"/><path d="M9 3.500v7l3-2 3 2v-7M6 17.500h12"/>',
+  data: '<path d="M3.500 5h17v4h-17zM5 9v10.500h14V9M10 13h4"/>',
+};
+/** 설정 삽화의 배경(이미 들어 있는 서재 그림을 다시 쓴다) */
+const HERO_BG: Record<string, string> = { moon: 'theme.astral', forest: 'theme.moon', berry: 'theme.picnic' };
 const PALETTES = [['moon', '달빛', '#6945DA'], ['forest', '숲', '#245948'], ['berry', '딸기', '#A32C4D']] as const;
 
 export async function settings(app: App, params: Record<string, any> = {}): Promise<HTMLElement> {
@@ -498,11 +510,26 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
   }
   const themeNow = `${PALETTES.find((x) => x[0] === (s.palette || 'moon'))![1]} · ${{ auto: '리수 따르기', light: '밝게', dark: '어둡게' }[s.theme]}`;
   const index = h(
-    'div.card',
+    'div.set-list',
     { id: 'set-menus' },
-    MENUS.map(([id, name, sub]) => h('button.set-menu', { type: 'button', id: `menu-${id}`, onclick: () => app.go('settings', { menu: id }) }, h('div.grow', h('div.t', name), h('div.s', id === 'theme' ? themeNow : sub)), h('span.go', { 'aria-hidden': 'true' }, '›'))),
+    MENUS.map(([id, name, sub]) => h('button.set-menu', { type: 'button', id: `menu-${id}`, onclick: () => app.go('settings', { menu: id }) }, h('span', { 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24">${MENU_ICON[id]}</svg>` }), h('div.grow', h('div.t', name), h('div.s', id === 'theme' ? themeNow : sub)), h('span.go', { 'aria-hidden': 'true' }, '›'))),
   );
-  const shortcut = btn(`하루 학습량 · ${planSetting(s).total}장`, () => app.go('settings', { menu: 'learn' }), 'block ghost', { id: 'set-plan', style: 'margin-top:10px' });
+  const ps = planSetting(s);
+  const shortcut = h(
+    'div',
+    h('div.set-sec', '학습 계획'),
+    h('button.set-plan', { type: 'button', id: 'set-plan', onclick: () => app.go('settings', { menu: 'learn' }) }, h('i.ring', { 'aria-hidden': 'true', style: `--p:${Math.round((ps.fresh / Math.max(1, ps.total)) * 100)}%` }), h('div.grow', h('div.t', '하루 학습량'), h('div.s', ps.fresh === 0 ? `복습만 ${ps.review}장` : ps.review === 0 ? `새 표현만 ${ps.fresh}장` : `새 표현 ${ps.fresh}장 · 복습 ${ps.review}장`)), h('b', `총 ${ps.total}장`), h('span.go', { 'aria-hidden': 'true', style: 'color:var(--ink2);font-weight:900' }, '›')),
+    h('div.set-sec', '모든 설정'),
+  );
+  // 삽화: 화면 색에 맞는 서재 그림 위에 고슴도치 · 잉수 · 양이 앉는다. 실제 보유 · 착용 · 친구 선택과 무관한 그림이다.
+  const pal = s.palette || 'moon';
+  const art = (id: string) => SHOP?.items.find((i) => i.id === id)?.uri || '';
+  const hero = h(
+    'div.set-hero',
+    { id: 'set-hero', 'data-palette': pal, style: `background-image:url("${art(HERO_BG[pal])}")` },
+    h('h2', '설정'),
+    h('div.set-cast', { 'aria-hidden': 'true' }, h('i.pal', { style: `background-image:url("${art('friend.hedge')}")` }), h('i.su', { 'data-su': pal === 'berry' ? 'strawberry' : 'reading', style: `background-image:url("${pal === 'berry' ? CAST_ART.strawberry || '' : SPRITES.reading?.uri || SPRITES.idle?.uri || ''}")` }), h('i.pal', { style: `background-image:url("${art('friend.lamb')}")` })),
+  );
   const results = h('div', { id: 'set-results' });
   const search = h('input.set-search', {
     id: 'set-search',
@@ -518,11 +545,13 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
   // 입력란은 다시 만들지 않는다(입력 중인 글자와 커서를 지킨다). 아래 결과만 바꾼다.
   const filter = () => {
     const q = search.value.trim().toLowerCase().replace(/\s+/g, '');
-    if (!q) return results.replaceChildren(shortcut, h('div', { style: 'height:12px' }), index);
+    // 검색하는 동안에는 삽화를 접는다.
+    hero.style.display = q ? 'none' : '';
+    if (!q) return results.replaceChildren(shortcut, index);
     const hit = groups.filter((g) => (g.title + g.words + g.nodes.map((n) => n.textContent).join('')).toLowerCase().replace(/\s+/g, '').includes(q));
     results.replaceChildren(...(hit.length ? show(hit) : [h('p.muted', { id: 'set-none', style: 'margin-top:14px' }, '찾는 설정이 없어요. 다른 말로 찾아 보세요.')]));
   };
-  main.replaceChildren(search, results);
+  main.replaceChildren(hero, search, results);
   filter();
   return page;
 }

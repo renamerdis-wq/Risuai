@@ -1,3 +1,4 @@
+import { CAST_ART } from '../mascotAssets';
 import { CASES, solvedCount } from '../../core/detective';
 import { shortDate, localDate } from '../../core/dates';
 import { familiarPct, makeBaseline, measure, recordBaseline, wordStates } from '../../core/stats';
@@ -119,7 +120,17 @@ export function library(app: App): HTMLElement {
     h(
       'main.fade',
       // 잉수 탐정단 · 사건 수첩으로 가는 한 줄(오늘 화면에는 알리지 않는다)
-      h('button.card.det-entry', { type: 'button', id: 'det-entry', onclick: () => app.go('detective') }, h('span.det-entry-ic', { 'aria-hidden': 'true' }, '🔎'), h('div.grow', h('div.t', '잉수 탐정단 · 사건 수첩'), h('div.s', `짧은 사건 속 낱말 찾기 · ${solvedCount(data.detective)} / ${CASES.length} 해결`)), h('span', { 'aria-hidden': 'true', style: 'font-weight:900;color:var(--ink2)' }, '›')),
+      (() => {
+        // 그림 · 제목 · 진행도 · '사건 수첩 열기'를 한 버튼으로 묶는다. 옷 선물 안내는 여기에 넣지 않는다(옷장에서만).
+        const n = solvedCount(data.detective);
+        const next = CASES.find((x) => !data.detective?.solved[x.id]);
+        return h(
+          'button.det-banner',
+          { type: 'button', id: 'det-entry', onclick: () => app.go('detective') },
+          CAST_ART.detective ? h('i.det-banner-art', { 'aria-hidden': 'true', style: `background-image:url("${CAST_ART.detective}")` }) : null,
+          h('div.grow', h('div.det-banner-t', '잉수 탐정단'), h('div.det-banner-s', { id: 'det-entry-sub' }, `${n} / ${CASES.length} 해결 · ${next ? '다음 사건: ' + next.title : '모든 사건을 해결했어요'}`), h('span.det-banner-go', '사건 수첩 열기 ›')),
+        );
+      })(),
       h(
         'div.row',
         h('input.field.grow', {

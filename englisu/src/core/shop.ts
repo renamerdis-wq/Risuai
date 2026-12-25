@@ -166,8 +166,8 @@ export function priceOf(state: ShopState, item: ShopItem, free: FreeSet = NONE):
  */
 export const OUTFITS = [
   { id: 'strawberry', name: '딸기 소풍', how: 'free', need: '' },
-  { id: 'bee', name: '꿀벌 배달부', how: 'earn', need: '도토리 도장을 7개 모으면 받을 수 있어요.' },
-  { id: 'detective', name: '꼬마 탐정', how: 'earn', need: '탐정단에서 첫 사건을 해결하면 받을 수 있어요.' },
+  { id: 'bee', name: '꿀벌 배달부', how: 'earn', need: '오늘의 학습 목표를 채울 때마다 도장이 하나씩 쌓여요.' },
+  { id: 'detective', name: '꼬마 탐정', how: 'earn', need: '잉수 탐정단에서 사건 하나를 해결하면 받을 수 있어요.' },
 ] as const;
 export type OutfitId = (typeof OUTFITS)[number]['id'];
 const CLAIMABLE = new Set<string>(OUTFITS.map((o) => o.id));

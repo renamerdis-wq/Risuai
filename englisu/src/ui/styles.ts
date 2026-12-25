@@ -360,7 +360,10 @@ p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
 .shop-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--pri-d)}
 .shop-btn .shop-ic{width:30px;height:30px;object-fit:contain}
 /* 상점 탭 다섯 개가 360px 에서도 한 줄에 들어가게 */
-.seg.shop-tabs{gap:6px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding-right:18px;mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
+.seg.shop-tabs{gap:6px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding-right:18px}
+.seg.shop-tabs.more-r{mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+.seg.shop-tabs.more-l{mask-image:linear-gradient(270deg,#000 calc(100% - 26px),transparent);-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 26px),transparent)}
+.seg.shop-tabs.more-l.more-r{mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
 .seg.shop-tabs button{padding:0 12px;font-size:13px;flex:0 0 auto;scroll-snap-align:start}
 .shop-tools{margin-top:8px;gap:6px}
 .shop-tools .chip{height:32px;font-size:12.5px}
@@ -691,4 +694,33 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
   @keyframes napbreath{50%{transform:scaleY(1.016)}}
   @keyframes napzz{0%{opacity:0;transform:translate(0,0) scale(.7)}50%{opacity:.9}100%{opacity:0;transform:translate(14px,-34px) scale(1.25)}}
 }
+
+/* 리수서재의 잉수 탐정단 배너: 그림 · 제목 · 진행도 · 열기를 한 버튼으로 */
+.det-banner{display:flex;align-items:center;gap:12px;width:100%;min-height:84px;padding:10px 14px;margin-bottom:12px;border-radius:var(--r);border:1.5px solid var(--line);background:var(--pri-soft);color:var(--ink);text-align:left}
+.det-banner-art{flex:none;width:68px;height:68px;background-size:900% 100%;background-position:0 0;background-repeat:no-repeat}
+.det-banner-t{font-weight:800;font-size:17px}
+.det-banner-s{font-size:13px;color:var(--ink2);margin-top:2px;font-weight:600}
+.det-banner-go{display:inline-block;margin-top:6px;font-size:13px;font-weight:800;color:var(--pri)}
+/* 설정 첫 화면: 서재 그림 위에 세 캐릭터가 검색창 위에 앉는다(삽화일 뿐, 보유 · 착용 · 친구 선택과 무관) */
+.set-hero{position:relative;height:118px;margin:-16px -16px 0;background-size:cover;background-position:center 58%;overflow:hidden}
+.set-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(23,19,41,.72),rgba(21,16,43,.3) 48%,rgba(30,24,41,0) 86%)}
+.set-hero h2{position:absolute;left:18px;bottom:30px;margin:0;color:#fff;font-size:28px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.set-cast{position:absolute;right:10px;bottom:6px;display:flex;align-items:flex-end}
+.set-cast i{display:block;background-size:900% 100%;background-position:0 0;background-repeat:no-repeat;filter:drop-shadow(0 2px 2px rgba(40,18,30,.35))}
+.set-cast .pal{width:56px;height:56px}
+.set-cast .su{width:92px;height:92px;margin:0 -12px -4px}
+.set-hero + .set-search{position:relative;margin-top:-22px;background:var(--card);box-shadow:0 2px 9px rgba(24,20,43,.14)}
+@media (max-width:350px){.set-hero{height:106px}.set-cast .pal{width:48px;height:48px}.set-cast .su{width:80px;height:80px}.set-hero h2{font-size:25px}}
+.set-sec{display:flex;align-items:center;gap:12px;margin:18px 2px 8px;font-size:12.5px;font-weight:800;color:var(--pri)}
+.set-sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.set-plan{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:10px 14px;border-radius:var(--r);background:var(--card);border:0;color:var(--ink);text-align:left;box-shadow:var(--shadow)}
+.set-plan .ring{flex:none;width:36px;height:36px;border-radius:50%;background:conic-gradient(var(--pri) var(--p),var(--line) 0);-webkit-mask:radial-gradient(circle,transparent 11px,#000 12px);mask:radial-gradient(circle,transparent 11px,#000 12px)}
+.set-plan .t{font-weight:800;font-size:16px}.set-plan .s{font-size:13px;color:var(--ink2);margin-top:2px}
+.set-plan b{color:var(--pri);white-space:nowrap}
+.set-list{padding:0}
+.set-menu{gap:14px;min-height:68px;padding:10px 2px}
+.set-menu svg{flex:none;width:23px;height:23px;stroke:var(--pri);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* 움직이는 옷(꿀벌 · 탐정)의 그림판: 평소 그림과 같은 자리와 크기 */
+.mascot canvas.outfit-cv{display:block;width:100%;height:100%}
 `;
