@@ -3340,28 +3340,34 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
-  await test('플로팅 잉수: 길게 눌러 연 메뉴의 자랑 카드로 채팅에서 바로 편집기에 들어가고, 뒤로 가면 오늘 화면이다', async () => {
+  await test('플로팅 잉수로 잉글리수 열기: 말풍선에 열기 표시가 보이고 누르면 오늘 화면이 열리며, 길게 눌러 연 메뉴의 잉글리수 열기로도 열린다', async () => {
     const p = await floatSetup('date=2026-06-10&chat=en&float=grant&auto=60000');
     await turnOn(p);
     await toChat(p);
     await p.waitForTimeout(500);
-    const f = await fl(p);
+    let f = await fl(p);
+    // 1) 작은 잉수를 누르면 말풍선, 말풍선에 '열기 ›' 표시. 말풍선을 누르면 잉글리수가 열린다
+    await tapAt(p, f.x + f.w / 2, f.y + f.h / 2);
+    const tag = await dev(p, () => { const b = document.querySelector('[x-englisu-float="root"] .englisu-bubble'); const cs = getComputedStyle(b, '::after'); const r = b.getBoundingClientRect(); return { text: cs.content, on: getComputedStyle(b).display !== 'none', x: r.left + r.width / 2, y: r.top + r.height / 2, line: b.textContent }; });
+    expect(tag.on && tag.text.includes('열기') && !tag.line.includes('열기'), '말풍선에 열기 표시(대사 글자는 그대로): ' + JSON.stringify(tag));
+    await shot(p, '96-float-open-tag');
+    await tapAt(p, tag.x, tag.y);
+    await p.waitForFunction(() => window.__dev.open === true);
+    expect((await dev(p, () => window.__dev.app.stack.map((x) => x.name).join())) === 'today', '말풍선을 누르면 오늘 화면');
+    // 2) 다시 채팅으로 가서, 길게 눌러 연 메뉴의 맨 아래 '잉글리수 열기'
+    await toChat(p);
+    await p.waitForTimeout(500);
+    f = await fl(p);
     await p.mouse.move(f.x + f.w / 2, f.y + f.h / 2);
     await p.mouse.down();
     await p.waitForTimeout(500);
     await p.mouse.up();
     await p.waitForTimeout(250);
-    const menu = await dev(p, () => { const m = document.querySelector('[x-englisu-float="root"] .englisu-menu'); const r = m.getBoundingClientRect(); const items = [...m.children].map((c) => c.textContent); return { on: getComputedStyle(m).display !== 'none', left: r.left, top: r.top, w: r.width, h: r.height, items, inView: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth }; });
-    expect(menu.on && menu.items.join() === '접기,오늘 그만 보기,끄기,자랑 카드' && menu.inView && Math.round(menu.h) >= 176, '메뉴 네 항목(기존 셋의 자리는 그대로), 화면 안: ' + JSON.stringify(menu));
-    const before = await dev(p, () => { const d = window.__dev.app.store.data; return JSON.stringify([d.acorns.total, d.reviews.length, Object.keys(d.book.got).length]); });
+    const menu = await dev(p, () => { const m = document.querySelector('[x-englisu-float="root"] .englisu-menu'); const r = m.getBoundingClientRect(); return { on: getComputedStyle(m).display !== 'none', left: r.left, top: r.top, w: r.width, h: r.height, items: [...m.children].map((c) => c.textContent), inView: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth }; });
+    expect(menu.on && menu.items.join() === '접기,오늘 그만 보기,끄기,잉글리수 열기' && menu.inView, '메뉴 네 항목(기존 셋의 자리는 그대로), 화면 안: ' + JSON.stringify(menu));
     await tapAt(p, menu.left + menu.w / 2, menu.top + 44 * 3 + 22);
-    await p.waitForFunction(() => window.__dev.open && window.__dev.app.stack[window.__dev.app.stack.length - 1].name === 'card');
-    expect((await dev(p, () => window.__dev.app.stack.map((x) => x.name).join())) === 'today,card', '채팅에서 바로 편집기로');
-    await p.waitForTimeout(400);
-    await dev(p, () => window.__dev.app.back());
-    await p.waitForSelector('nav.tabs');
-    const after = await dev(p, () => { const d = window.__dev.app.store.data; return JSON.stringify([d.acorns.total, d.reviews.length, Object.keys(d.book.got).length]); });
-    expect(after === before && (await dev(p, () => window.__dev.requests.length)) === 0, '뒤로 가면 오늘 화면, 기록·보상 그대로, 외부 요청 없음');
+    await p.waitForFunction(() => window.__dev.open === true);
+    expect((await dev(p, () => window.__dev.app.stack.map((x) => x.name).join())) === 'today' && (await dev(p, () => window.__dev.requests.length)) === 0, '메뉴로도 오늘 화면이 열림, 외부 요청 없음');
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });

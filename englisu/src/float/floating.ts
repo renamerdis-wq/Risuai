@@ -58,8 +58,6 @@ export interface FloatDeps {
   open(): void;
   /** 메뉴의 '끄기' */
   turnOff(): void;
-  /** 자랑 카드 편집기를 바로 연다(여는 것만으로 저장·전송은 없다) */
-  openCard(): void;
   /** 잉수를 눌렀다(드래그 제외). 같은 화면에서 누른 횟수를 돌려받아 비밀 업적 판정에 쓴다 */
   poked?(count: number): void;
   prefs: FloatPrefs;
@@ -163,8 +161,8 @@ export class Floating {
     await bubble.setClassName('englisu-bubble');
     const menu = (this.els.menu = await doc.createElement('div'));
     await menu.setClassName('englisu-menu');
-    // 자랑 카드는 맨 아래에 둔다(기존 세 항목의 자리는 그대로).
-    for (const label of ['접기', '오늘 그만 보기', '끄기', '자랑 카드']) {
+    // 잉글리수 열기는 맨 아래에 둔다(기존 세 항목의 자리는 그대로).
+    for (const label of ['접기', '오늘 그만 보기', '끄기', '잉글리수 열기']) {
       const b = await doc.createElement('div');
       await b.setClassName('englisu-mi');
       await b.setTextContent(label);
@@ -399,7 +397,7 @@ export class Floating {
         this.d.savePrefs(prefs);
         await this.tick();
       } else if (i === 2) this.d.turnOff();
-      else if (i === 3) this.d.openCard();
+      else if (i === 3) this.d.open();
       return;
     }
     if (this.bubbleOn && this.inside(e, b.bubble)) {
@@ -507,7 +505,10 @@ const CSS = `
 @keyframes englisu-walk{to{background-position:var(--englisu-end,0) 0}}
 @media (prefers-reduced-motion:reduce){.englisu-sp{animation:none}}
 .englisu-bubble,.englisu-menu{display:none;position:absolute;background:#fffaf3;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.22)}
-.englisu-bubble{width:${BUBBLE.w}px;height:${BUBBLE.h}px;padding:9px 12px;box-sizing:border-box;cursor:pointer;display:none;overflow:hidden;align-items:center;justify-content:center;text-align:center}
+/* 말풍선을 누르면 잉글리수가 열린다는 것을 알려 주는 작은 표시 */
+.englisu-bubble{position:absolute}
+.englisu-bubble::after{content:'열기 ›';position:absolute;right:8px;bottom:-9px;padding:2px 8px;border-radius:999px;background:#6945DA;color:#fff;font-size:11px;font-weight:800;line-height:1.5;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.englisu-bubble{width:${BUBBLE.w}px;height:${BUBBLE.h}px;padding:9px 12px;box-sizing:border-box;cursor:pointer;display:none;overflow:visible;align-items:center;justify-content:center;text-align:center}
 .englisu-menu{width:${MENU.w}px;overflow:hidden}
 .englisu-mi{height:44px;line-height:44px;padding:0 14px;cursor:pointer}
 .englisu-mi+.englisu-mi{border-top:1px solid #eee6ef}
