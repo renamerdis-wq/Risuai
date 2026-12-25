@@ -2,7 +2,7 @@ import { cleanPantry } from './pantry';
 import { cleanGifts } from './gifts';
 import { migrateAcorns } from './acorns';
 import { CONFIG } from './config';
-import { emptyShop, mergeShop, type ShopState } from './shop';
+import { emptyShop, mergeShop, type ShopState, cleanOutfits } from './shop';
 import { mergeBook } from './book';
 import { mergeCare } from './care';
 import { mergeLexUser, readLexUser } from './lexUser';
@@ -110,6 +110,7 @@ function unpack(data: AppData, part: Part, raw: string | null): void {
       data.detective = readDetective(v.detective);
       if (v.book && typeof v.book === 'object' && v.book.got && v.book.n) data.book = { ...v.book, n: { shop: 0, rpOpens: 0, ...v.book.n, opens: v.book.n.opens || {} } };
       if (v.shop && typeof v.shop === 'object') data.shop = { ...emptyShop(), ...v.shop, equipped: { ...emptyShop().equipped, ...(v.shop.equipped || {}) } } as ShopState;
+      if (data.shop.outfits) data.shop.outfits = cleanOutfits(data.shop.outfits);
       break;
     case 'reviews':
       data.reviews = Array.isArray(v) ? v : [];
@@ -493,7 +494,7 @@ export function inspectBackup(text: string, current: AppData): BackupInspection 
       diagHistory: Array.isArray(d.diagHistory) ? d.diagHistory : undefined,
       settings: d.settings,
       acorns: d.acorns && isNum(d.acorns.total) && d.acorns.total >= 0 ? { total: Math.floor(d.acorns.total), bonuses: Array.isArray(d.acorns.bonuses) ? d.acorns.bonuses.filter(isStr) : [], lastOn: isStr(d.acorns.lastOn) ? d.acorns.lastOn : undefined, migrated: true, goalDays: Array.isArray(d.acorns.goalDays) ? d.acorns.goalDays.filter(isStr) : undefined } : undefined,
-      shop: d.shop && typeof d.shop === 'object' && Array.isArray(d.shop.owned) ? { owned: d.shop.owned.filter(isStr), equipped: d.shop.equipped && typeof d.shop.equipped === 'object' ? d.shop.equipped : emptyShop().equipped, purchases: Array.isArray(d.shop.purchases) ? d.shop.purchases : [] } : undefined,
+      shop: d.shop && typeof d.shop === 'object' && Array.isArray(d.shop.owned) ? { owned: d.shop.owned.filter(isStr), equipped: d.shop.equipped && typeof d.shop.equipped === 'object' ? d.shop.equipped : emptyShop().equipped, purchases: Array.isArray(d.shop.purchases) ? d.shop.purchases : [], outfits: cleanOutfits(d.shop.outfits), outfit: isStr(d.shop.outfit) ? d.shop.outfit : undefined } : undefined,
       book: d.book && typeof d.book === 'object' && d.book.got && typeof d.book.got === 'object' && d.book.n && typeof d.book.n === 'object' ? { got: d.book.got, n: { shop: 0, rpOpens: 0, ...d.book.n, opens: d.book.n.opens || {} }, title: isStr(d.book.title) ? d.book.title : undefined, pin: isStr(d.book.pin) ? d.book.pin : undefined } : undefined,
       care: d.care && typeof d.care === 'object' && d.care.schemaVersion === 1 && isNum(d.care.lastFedAt) && isNum(d.care.lastBathAt) && isNum(d.care.lastInteractionAt) ? { schemaVersion: 1, lastFedAt: d.care.lastFedAt, lastBathAt: d.care.lastBathAt, lastInteractionAt: d.care.lastInteractionAt, greetedForInteractionAt: isNum(d.care.greetedForInteractionAt) ? d.care.greetedForInteractionAt : undefined, manualSleep: d.care.manualSleep === true || d.care.asleep === true || undefined, pendingGift: d.care.pendingGift === true || undefined, changedAt: isNum(d.care.changedAt) ? d.care.changedAt : undefined, m: d.care.m && typeof d.care.m === 'object' ? d.care.m : undefined, bond: d.care.bond && isNum(d.care.bond.pts) ? { pts: d.care.bond.pts } : undefined, pantry: cleanPantry(d.care.pantry), gifts: cleanGifts(d.care.gifts) } : undefined,
       lexUser: readLexUser(d.lexUser),

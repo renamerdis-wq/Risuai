@@ -12,9 +12,12 @@ const solve = (d: any, c: any, day = T) => {
 };
 
 describe('잉수 탐정단', () => {
-  it('시즌 1은 여섯 편, 단서는 세 개씩이고 정답 낱말이 그 자리에 있다', () => {
-    expect(CASES.length).toBe(6);
-    expect(new Set(CASES.map((c) => c.id)).size).toBe(6);
+  it('시즌 1 여섯 편 + 시즌 2 세 편, 단서는 세 개씩이고 정답 낱말이 그 자리에 있다', () => {
+    expect(CASES.length).toBe(9);
+    expect(CASES.map((c) => c.id)).toEqual(['s1-01', 's1-02', 's1-03', 's1-04', 's1-05', 's1-06', 's2-01', 's2-02', 's2-03']);
+    // 목록 그림은 사건마다 다르고, 그 사건의 보기와 겹치지 않는다
+    expect(new Set(CASES.map((c) => c.icon)).size).toBe(9);
+    for (const c of CASES) expect(c.options.map((o) => o.prop)).not.toContain(c.icon);
     for (const c of CASES) {
       expect(c.clues.length).toBe(3);
       expect(c.options.length).toBe(3);
@@ -26,7 +29,7 @@ describe('잉수 탐정단', () => {
         expect(k.pos && k.meaning && k.hint && k.ko && k.usage).toBeTruthy();
       }
     }
-    expect(new Set(CASES.flatMap((c) => c.clues.map((k) => k.id))).size).toBe(18);
+    expect(new Set(CASES.flatMap((c) => c.clues.map((k) => k.id))).size).toBe(27);
   });
   it('틀린 낱말은 넘어가지 않고, 맞히면 한 칸씩만 나아간다(같은 답을 두 번 눌러도 한 번)', () => {
     const d = emptyDetective();
@@ -60,7 +63,7 @@ describe('잉수 탐정단', () => {
     const before = JSON.stringify([data.cards, data.sentences, data.reviews, data.acorns, dayPlan(data, T)]);
     for (const c of CASES) solve(detectiveOf(data), c);
     expect(JSON.stringify([data.cards, data.sentences, data.reviews, data.acorns, dayPlan(data, T)])).toBe(before);
-    expect(solvedCount(data.detective)).toBe(6);
+    expect(solvedCount(data.detective)).toBe(9);
   });
   it('직접 고른 낱말만 단어장에 담고, 같은 낱말 · 같은 뜻은 다시 담지 않는다. 담은 카드는 새 표현이고 RP 업적에 세지 않는다', () => {
     const data = emptyData();
@@ -80,6 +83,20 @@ describe('잉수 탐정단', () => {
     other.cards.push({ ...card, id: 'mine', sentenceId: 'x' });
     expect(keepWord(other, k, T)).toBe('dup');
     expect(evaluate(data, null).find((p) => p.a.id === 'R03')!.n).toBe(0);
+  });
+  it('시즌 1을 다 푼 기록은 그대로 6 / 9로 이어지고, 시즌 2를 풀어도 배지는 다시 주지 않는다', () => {
+    const data = emptyData();
+    // 1.33 때의 저장 모양(여섯 편 해결, 배지 받음)
+    data.detective = readDetective({ solved: Object.fromEntries(CASES.slice(0, 6).map((c) => [c.id, '2026-12-20'])), pos: Object.fromEntries(CASES.slice(0, 6).map((c) => [c.id, 4])) });
+    data.book = { got: { T01: '2026-12-20' }, n: { shop: 0, opens: {}, rpOpens: 0 } };
+    expect(solvedCount(data.detective)).toBe(6);
+    const acorns = data.acorns.total;
+    expect(solve(data.detective!, CASES[6], '2026-12-26')).toEqual({ ok: true, first: true });
+    expect(syncBook(data, null, '2026-12-26').some((u) => u.id === 'T01')).toBe(false);
+    expect([solvedCount(data.detective), data.book.got.T01, data.acorns.total]).toEqual([7, '2026-12-20', acorns]);
+    // 복원으로 같은 기록이 다시 들어와도 그대로다
+    mergeDetective(data, { solved: { 's1-01': '2026-12-21', 's2-01': '2026-12-27' }, pos: {} });
+    expect([data.detective!.solved['s1-01'], data.detective!.solved['s2-01'], solvedCount(data.detective)]).toEqual(['2026-12-20', '2026-12-26', 7]);
   });
   it('저장 자료 읽기와 기기 사이 합치기: 모르는 사건과 잘못된 값은 버리고, 해결은 합집합(먼저 푼 날), 자리는 더 나아간 쪽', () => {
     expect(readDetective(undefined)).toBeUndefined();

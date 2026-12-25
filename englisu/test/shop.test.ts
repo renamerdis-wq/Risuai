@@ -32,7 +32,7 @@ describe('꾸미기 상점 카탈로그', () => {
   });
   it('요청한 아이템이 모두 있고, 도토리 왕은 자료는 남기되 기본으로 꺼져 있다', () => {
     const names = (c: any) => visibleItems(catalog, c).map((i) => i.name);
-    expect(names('theme')).toEqual(['달빛 서재', '벚꽃 서재', '햇살 도서관', '단풍 호숫가', '크리스마스 이브', '매화 사랑방', '수국 빗소리', '장미 저택', '연못에 뜬 달', '마법사의 다락방', '산호빛 서재', '비 오는 한강']);
+    expect(names('theme')).toEqual(['달빛 서재', '벚꽃 서재', '햇살 도서관', '단풍 호숫가', '크리스마스 이브', '매화 사랑방', '수국 빗소리', '장미 저택', '연못에 뜬 달', '마법사의 다락방', '산호빛 서재', '비 오는 한강', '딸기 피크닉']);
     const props = ['비우기', '보랏빛 홍차', '딸기 케이크', '도토리 바구니', '탁상시계', '데이지 화분', '스노우볼', '꼬마 트리', '색동 복주머니', '매화 백자', '삼색 경단', '행운 고양이', '장미 찻잔', '비밀 일기', '비취 다관', '연꽃등', '초승달 물약', '은하 수정구', '진주조개', '황동 잠수모', '한강 라면', '바나나우유'];
     expect(names('propL')).toEqual(props);
     expect(names('propR')).toEqual(props);
@@ -240,7 +240,7 @@ describe('0.7.0 소품과 신규 서재', () => {
     const L = catalog.layout;
     const themes = catalog.items.filter((i) => i.category === 'theme');
     const lamps = catalog.items.filter((i) => i.category === 'lamp' && i.asset);
-    expect(themes).toHaveLength(12);
+    expect(themes).toHaveLength(13); // 딸기 피크닉 포함
     expect(lamps).toHaveLength(12);
     for (const t of themes) {
       const R = t.room!;
@@ -268,7 +268,7 @@ describe('1.1.0 조명 슬롯과 세계 서재', () => {
   const lamp = (id: string) => catalog.items.find((i) => i.id === id)!;
   it('신규 서재 7종은 120알, 기존 서재의 값과 ID 는 그대로다', () => {
     const price = Object.fromEntries(catalog.items.filter((i) => i.category === 'theme').map((i) => [i.id, i.price]));
-    expect(price).toEqual({ 'theme.moon': 0, 'theme.spring': 120, 'theme.day': 120, 'theme.fall': 120, 'theme.xmas': 150, 'theme.hanok': 120, 'theme.ajisai': 120, 'theme.rose': 120, 'theme.lotus': 120, 'theme.astral': 120, 'theme.coral': 120, 'theme.seoul': 120 });
+    expect(price).toEqual({ 'theme.moon': 0, 'theme.spring': 120, 'theme.day': 120, 'theme.fall': 120, 'theme.xmas': 150, 'theme.hanok': 120, 'theme.ajisai': 120, 'theme.rose': 120, 'theme.lotus': 120, 'theme.astral': 120, 'theme.coral': 120, 'theme.seoul': 120, 'theme.picnic': 120 });
     expect(catalog.items.filter((i) => i.id === 'prop.tree')).toHaveLength(1); // 트리는 중복 등록하지 않는다
   });
   it('기존 서재 보유자는 그 조명을 따로 옮길 것 없이 가진다. 달빛 서재의 조명은 누구나 가진다', () => {

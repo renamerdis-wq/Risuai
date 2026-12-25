@@ -341,6 +341,29 @@
    }
   },
   {
+   "id": "theme.picnic",
+   "category": "theme",
+   "name": "딸기 피크닉",
+   "price": 120,
+   "enabled": true,
+   "asset": "study/picnic.webp",
+   "aspect": 1.5,
+   "lamp": "lamp.none",
+   "room": {
+    "floor": 532,
+    "offsetY": 22,
+    "lampX": 130,
+    "left": [
+     241,
+     80
+    ],
+    "right": [
+     869,
+     92
+    ]
+   }
+  },
+  {
    "id": "lamp.auto",
    "category": "lamp",
    "name": "서재 기본 조명",

@@ -144,6 +144,8 @@ export function shop(app: App): HTMLElement {
     tabs,
     h(
       'div.row.shop-tools',
+      // 옷장 바로가기(고르던 꾸미기는 그대로 두고 다녀온다)
+      h('button.chip', { type: 'button', id: 'shop-closet', onclick: () => (delete app.scratch.closet, app.go('closet')) }, '👕 옷장'),
       h(
         'button.chip' + (st.ownedOnly ? '.pri' : ''),
         { type: 'button', id: 'shop-owned', 'aria-pressed': String(!!st.ownedOnly), onclick: () => ((st.ownedOnly = !st.ownedOnly), rerender()) },

@@ -1,7 +1,7 @@
 import { namedFriend } from '../core/shop';
 import { h } from './dom';
 import { DEFAULT_LOOK, itemOf, type Look, type ShopCatalog, type ShopItem } from '../core/shop';
-import { BADGES, POSES, SHOP, SPRITES } from './mascotAssets';
+import { BADGES, CAST_ART, POSES, SHOP, SPRITES, type SpriteDef } from './mascotAssets';
 import { play } from './spritePlayer';
 
 export type Mood =
@@ -27,8 +27,18 @@ const CROWN_SVG =
   '<svg viewBox="0 0 100 70"><defs><linearGradient id="egold"><stop stop-color="#c86a10"/><stop offset=".3" stop-color="#ffe890"/><stop offset=".55" stop-color="#ffb526"/><stop offset=".8" stop-color="#fff2a5"/><stop offset="1" stop-color="#ce7013"/></linearGradient></defs><g stroke="#c4701f" stroke-width="2" fill="url(#egold)"><path d="M17 56L9 17Q33 49 50 9Q65 46 91 17L83 56Q50 65 17 56"/><circle cx="9" cy="17" r="6"/><circle cx="50" cy="9" r="7"/><circle cx="91" cy="17" r="6"/><rect x="14" y="52" width="72" height="11" rx="5"/></g><path d="M50 28l9 11-9 11-9-11Z" fill="#ab67e9" stroke="#fff5c8" stroke-width="3"/></svg>';
 
 /** 잉수. size 는 px. 0 이면 크기를 정하지 않는다(부모의 CSS 가 정함). */
-export function mascot(mood: Mood, size = 72, opt: { crown?: boolean; crownWidth?: number; since?: number } = {}): HTMLElement {
+export function mascot(mood: Mood, size = 72, opt: { crown?: boolean; crownWidth?: number; since?: number; outfit?: string } = {}): HTMLElement {
   const key = spriteKey(mood);
+  // 옷: 평소 대기 동작에만 입힌다(먹기 · 목욕 · 잠 같은 전용 동작은 기존 그림을 쓰고, 끝나면 다시 옷으로 돌아온다).
+  // 옷 시트는 대기 그림과 같은 416px 아홉 칸이다. 모자가 옷에 들어 있어 왕관은 얹지 않는다.
+  if (key === 'idle' && opt.outfit && CAST_ART[opt.outfit]) {
+    const box = h('div.mascot.' + mood, { style: size ? `width:${size}px;height:${size}px` : undefined, role: 'img', 'aria-label': '잉수', 'data-outfit': opt.outfit });
+    const def: SpriteDef = { ...SPRITES.idle, uri: CAST_ART[opt.outfit], frames: 9, fps: 5.6, loop: true, alternate: false, offset: Array.from({ length: 9 }, () => [0, 0]), anchors: undefined };
+    const sprite = h('div.sprite', { 'data-mood': 'idle', style: `background-image:url(${def.uri});background-size:900% 100%;background-position:0 0` });
+    box.appendChild(sprite);
+    play(sprite, def, null, opt.since);
+    return box;
+  }
   const box = h('div.mascot.' + mood, { style: size ? `width:${size}px;height:${size}px` : undefined, role: 'img', 'aria-label': '잉수' });
   if (key && !SPRITES[key] && POSES[key]) {
     // 정지 포즈: 한 컷을 그대로 보여준다(프레임을 복제하지 않고 재생기도 거치지 않는다).
@@ -181,7 +191,7 @@ export const activeLook = (look?: Partial<Look>): Look => ({ ...DEFAULT_LOOK, ..
  * 잉수와 친구는 각자 자기 속도로 움직인다.
  * 배경이 없으면(그림을 빼고 빌드한 경우) 잉수만 가운데에 보여준다.
  */
-export function studyBanner(mood: Mood, look?: Partial<Look>, opt: { label?: string; action?: HTMLElement | null; glow?: boolean; decorOff?: string[]; dirt?: number; bath?: number; say?: string; sayFrom?: 'friend'; friendPose?: string; since?: number; friendSince?: number; gift?: 'roll' | 'rest'; friendNames?: Record<string, string>; giftDelay?: number; onGift?: () => void } = {}): HTMLElement {
+export function studyBanner(mood: Mood, look?: Partial<Look>, opt: { outfit?: string; label?: string; action?: HTMLElement | null; glow?: boolean; decorOff?: string[]; dirt?: number; bath?: number; say?: string; sayFrom?: 'friend'; friendPose?: string; since?: number; friendSince?: number; gift?: 'roll' | 'rest'; friendNames?: Record<string, string>; giftDelay?: number; onGift?: () => void } = {}): HTMLElement {
   const catalog: ShopCatalog | null = SHOP;
   const pick = activeLook(look);
   const theme = catalog ? itemOf(catalog, pick.theme) || itemOf(catalog, catalog.defaults.theme) : undefined;
@@ -192,7 +202,7 @@ export function studyBanner(mood: Mood, look?: Partial<Look>, opt: { label?: str
   const friend = baseFriend && namedFriend(baseFriend, opt.friendNames);
   const effect = itemOf(catalog, pick.effect)?.effect;
   const hasFriend = !!friend?.uri;
-  const who = mascot(mood, 0, { crown: effect === 'crown', crownWidth: L.crown?.width, since: opt.since });
+  const who = mascot(mood, 0, { crown: effect === 'crown', crownWidth: L.crown?.width, since: opt.since, outfit: opt.outfit });
   // 서재마다 책상 높이가 다르다: 기존 서재를 기준으로 잉수·친구·그림자를 같은 만큼 올리거나 내린다.
   const lift = (((L.base?.petOffsetY ?? ROOM.offsetY) - R.offsetY) / H) * 100;
   const bottom = (L.mascot.bottomByMood?.[spriteKey(mood) || mood] ?? L.mascot.bottom) + lift;

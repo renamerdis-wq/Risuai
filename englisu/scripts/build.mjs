@@ -99,9 +99,9 @@ function writeMascotAssets() {
   const bedArt = dirArt('assets/bedtime/layers');
   // 산책에서 돌아온 장면: 바구니, 혼자 다녀온 잉수 두 장, 킁킁대는 고슴도치(세 칸). 예전 친구 정지 그림은 넣지 않는다.
   const walkArt = Object.fromEntries(Object.entries(dirArt('assets/walk')).filter(([k]) => ['basket', 'solo', 'puffy', 'sniff'].includes(k)));
-  // 잉수 탐정단의 배역 그림: 탐정과 꿀벌의 대기 시트(416px 아홉 칸). 의상 소유와 무관하게 사건 화면에서만 쓴다. 딸기 시트는 아직 넣지 않는다.
+  // 잉수 탐정단의 배역 그림: 탐정과 꿀벌의 대기 시트(416px 아홉 칸). 탐정단의 배역과 옷장(딸기 소풍은 입는 옷, 꿀벌 · 탐정은 미리보기)에서 함께 쓴다.
   const castArt = {};
-  for (const k of ['detective', 'bee']) {
+  for (const k of ['detective', 'bee', 'strawberry']) {
     const f = join(root, 'assets/outfits', k, 'idle.webp');
     if (existsSync(f)) castArt[k] = `data:image/webp;base64,${readFileSync(f).toString('base64')}`;
   }

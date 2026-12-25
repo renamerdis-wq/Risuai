@@ -1,3 +1,4 @@
+import { hasOutfit, wornOutfit } from '../../core/shop';
 import { josa } from '../../core/text';
 import { markAnnounced, shouldAnnounce, buyPresent, ownsPresent, present, PRESENTS, toggleBed, AWAY_MS, noteCandidate, acceptOffer, nextOffer, prepareOffers, acceptReply, canWrite, firstReplyText, giftsOf, LETTERS, memoriesOf, replyReady, writeLetter, type MemoryTab } from '../../core/gifts';
 import { basketsOf, walkSeen, snackLine, walkState, countOf, eatPouch, feedFood, food as foodOf, FOODS, grantGoalSnack, pantryOf, planFeed, returnPouch, stash, type FoodId } from '../../core/pantry';
@@ -707,6 +708,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
           room && walkHint ? h('div', { style: 'margin-bottom:10px' }, walkHint) : null,
           h('div.care-acts', careBtn.full, careBtn.clean, careBtn.fun, careBtn.energy),
           h('div.row', { style: 'margin-top:10px' }, btn('선물 주기', openGive, 'grow sm', { id: 'gift-give' }), btn(`우리의 추억${gifts.memories.length ? ' ' + gifts.memories.length : ''}`, () => openMemories(), 'grow sm', { id: 'gift-memories' })),
+          // 옷장: 친밀도 아래의 작은 입구. 첫 옷을 받기 전에는 '첫 선물' 표시를 붙인다.
+          btn(hasOutfit(data.shop, 'strawberry') ? '👕 옷장' : '👕 옷장 · 첫 선물', () => (delete app.scratch.closet, app.go('closet')), 'block sm', { id: 'closet-open', style: 'margin-top:8px' }),
           h('p.tiny.center', { style: 'margin-top:10px' }, '기본 돌봄은 언제나 무료예요. 돌보지 않아도 잃는 것은 없어요.'),
         )
       : null;
@@ -874,7 +877,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     ]);
 
   /* ----- 서재 그림, 친밀도, (필요할 때만) 한마디 ----- */
-  const banner = pokeable(studyBanner(mood, data.shop.equipped, { label: `잉수의 서재 · ${saidFull || said}`, glow: data.shop.glow, decorOff: data.shop.decorOff, dirt: cs.dirt, bath: cst.bath?.n, say: cst.bath ? undefined : cst.say?.text,
+  const banner = pokeable(studyBanner(mood, data.shop.equipped, { outfit: wornOutfit(data.shop), label: `잉수의 서재 · ${saidFull || said}`, glow: data.shop.glow, decorOff: data.shop.decorOff, dirt: cs.dirt, bath: cst.bath?.n, say: cst.bath ? undefined : cst.say?.text,
         sayFrom: cst.say?.text === GIFT_LINE ? 'friend' : undefined,
         // 고슴도치 친구의 도토리: 고슴도치가 장착돼 있을 때만 그림을 보여준다(친구를 빼면 그림만 숨기고 선물은 남는다).
         friendPose: hedge && cst.offerUntil && cst.offerUntil > Date.now() && !cst.bath ? 'offer' : undefined,

@@ -100,6 +100,9 @@ export interface ShopState {
   purchases: { at: string; items: string[]; cost: number }[];
   /** 계절 무료 이용(v0.5) */
   season?: SeasonUse;
+  /** 옷장: 받은 옷과 입고 있는 옷. 없으면 평소 모습 */
+  outfits?: string[];
+  outfit?: string;
   /** 조명의 은은한 후광. 없으면 켜짐 */
   glow?: boolean;
   /** 서재에 딸린 무료 장식을 치운 서재 ID(예: 크리스마스 방의 배경 트리) */
@@ -154,6 +157,38 @@ export function priceOf(state: ShopState, item: ShopItem, free: FreeSet = NONE):
   return usable(state, item, free) ? 0 : item.price;
 }
 
+
+/* ---------- 옷장 ---------- */
+
+/** 옷 목록. free: 누구나 한 번 받아 영구 소장. preview: 아직 받을 수 없고 입어 보기만 한다. */
+export const OUTFITS = [
+  { id: 'strawberry', name: '딸기 소풍', how: 'free' },
+  { id: 'bee', name: '꿀벌 배달부', how: 'preview' },
+  { id: 'detective', name: '꼬마 탐정', how: 'preview' },
+] as const;
+export type OutfitId = (typeof OUTFITS)[number]['id'];
+const CLAIMABLE = new Set<string>(OUTFITS.filter((o) => o.how === 'free').map((o) => o.id));
+
+/** 저장 자료를 읽을 때: 받을 수 있는 옷의 ID만 남긴다(모르는 ID · 미리보기 전용은 버린다). */
+export const cleanOutfits = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && CLAIMABLE.has(x)))] : []);
+export const hasOutfit = (shop: ShopState, id: string): boolean => !!shop.outfits?.includes(id);
+/** 지금 입은 옷(가진 옷일 때만). 없으면 평소 모습 */
+export const wornOutfit = (shop: ShopState): string | undefined => (shop.outfit && hasOutfit(shop, shop.outfit) ? shop.outfit : undefined);
+
+/** 무료 옷을 받고 입는다. 도토리 · 업적 · 다른 기록은 건드리지 않는다. 이미 받았으면 입기만 한다. */
+export function claimOutfit(shop: ShopState, id: string): boolean {
+  if (!CLAIMABLE.has(id)) return false;
+  if (!hasOutfit(shop, id)) shop.outfits = [...(shop.outfits || []), id];
+  shop.outfit = id;
+  return true;
+}
+/** 가진 옷을 입거나(''이면 평소 모습으로) 벗는다. 보유 목록은 그대로다. */
+export function wearOutfit(shop: ShopState, id: string): boolean {
+  if (id && !hasOutfit(shop, id)) return false;
+  shop.outfit = id;
+  return true;
+}
+
 /**
  * 저장된 상태를 지금 카탈로그에 맞춘다: 없는(또는 꺼진) 아이템을 장착하고 있으면 기본값으로 돌리고,
  * 소유 목록에서 중복을 없앤다. 소유 기록 자체는 지우지 않는다(아이템이 다시 켜지면 그대로 쓴다).
@@ -165,6 +200,10 @@ export function normalizeShop(raw: Partial<ShopState> | undefined, catalog: Shop
     equipped: { ...DEFAULT_LOOK, ...catalog.defaults },
     purchases: Array.isArray(raw?.purchases) ? raw!.purchases.filter((p) => p && Array.isArray(p.items) && typeof p.cost === 'number') : [],
   };
+  // 옷장: 받은 옷과 입은 옷을 그대로 가져간다(받을 수 있는 옷의 ID만 남긴다).
+  const outfits = cleanOutfits(raw?.outfits);
+  if (outfits.length) state.outfits = outfits;
+  if (typeof raw?.outfit === 'string' && (raw.outfit === '' || outfits.includes(raw.outfit))) state.outfit = raw.outfit;
   if (raw?.glow === false) state.glow = false;
   if (Array.isArray(raw?.decorOff) && raw!.decorOff.length) state.decorOff = raw!.decorOff.filter((x) => typeof x === 'string');
   const season: SeasonUse = raw?.season && typeof raw.season === 'object' ? { ...raw.season } : {};
@@ -294,6 +333,10 @@ export function purchaseAndEquip(data: Pick<AppData, 'acorns' | 'shop'>, catalog
 /** 백업을 합칠 때: 소유는 합집합, 구매 기록은 시각·내용이 같은 것을 한 번만. 도토리는 건드리지 않는다. */
 export function mergeShop(current: ShopState, incoming: Partial<ShopState> | undefined): void {
   if (!incoming) return;
+  // 옷은 합집합. 입은 옷은 지금 기기에서 고른 적이 없을 때만 가져온 것을 따른다.
+  const outfits = cleanOutfits([...(current.outfits || []), ...(Array.isArray(incoming.outfits) ? incoming.outfits : [])]);
+  if (outfits.length) current.outfits = outfits;
+  if (current.outfit === undefined && typeof incoming.outfit === 'string' && outfits.includes(incoming.outfit)) current.outfit = incoming.outfit;
   current.owned = [...new Set([...current.owned, ...(Array.isArray(incoming.owned) ? incoming.owned : [])])];
   const key = (p: { at: string; items: string[] }) => p.at + '|' + p.items.join(',');
   const seen = new Set(current.purchases.map(key));

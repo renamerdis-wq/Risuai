@@ -77,10 +77,13 @@ export function detective(app: App, params: Record<string, any> = {}): HTMLEleme
         'div.list.card',
         { id: 'det-cases', style: 'padding:0' },
         CASES.map((x, i) => {
+          // 시즌이 바뀌는 자리에 작은 머리말을 둔다(번호는 전체로 이어 센다).
+          const season = x.id.slice(1, 2);
+          const head = i === 0 || CASES[i - 1].id.slice(1, 2) !== season ? h('div.det-season', { 'data-season': season }, `시즌 ${season}`) : null;
           const p = posOf(d, x.id);
           const state = p === 4 || (d.solved[x.id] && p === 0) ? '해결 ✓' : p ? `계속 ${Math.min(p, 3)}/3` : '시작 ›';
           const art = propArt(x.icon);
-          return h('button.item', { type: 'button', 'data-case': x.id, onclick: () => app.go('detective', { case: x.id }) }, art ? h('img.det-icon', { src: art, alt: '', draggable: 'false' }) : null, h('div.grow', h('div.s', `${no(i)} · ${x.topic}`), h('div.t', x.title)), h('b.det-state', state));
+          return [head, h('button.item', { type: 'button', 'data-case': x.id, onclick: () => app.go('detective', { case: x.id }) }, art ? h('img.det-icon', { src: art, alt: '', draggable: 'false' }) : null, h('div.grow', h('div.s', `${no(i)} · ${x.topic}`), h('div.t', x.title)), h('b.det-state', state))];
         }),
       ),
       award(),

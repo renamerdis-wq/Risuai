@@ -817,7 +817,7 @@ async function chooseDevice(page) {
     expect(e.propL === 'prop.tea' && e.propR === 'prop.none', '좌우 독립 해제: ' + JSON.stringify(e));
     // 신규 서재는 잔액이 모자라면 살 수 없다
     await p.getByRole('tab', { name: '서재' }).click();
-    expect((await p.locator('.shop-item').count()) === 12, '서재 열두 종');
+    expect((await p.locator('.shop-item').count()) === 13, '서재 열세 종(딸기 피크닉 포함)');
     await p.locator('[data-item="theme.xmas"]').click();
     expect((await p.locator('.study').getAttribute('data-theme-id')) === 'theme.xmas' && (await p.locator('#shop-buy').isDisabled()), '미리보기는 되고, 모자라면 살 수 없음');
     await shot(p, '51-shop-xmas-preview');
@@ -3428,6 +3428,89 @@ async function chooseDevice(page) {
   });
 
   const closeOverlays = async (p) => { await p.waitForTimeout(1300); for (let i = 0; i < 4; i++) { const x = p.locator('.overlay button', { hasText: '닫기' }); if (!(await x.count())) break; await x.first().click(); await p.waitForTimeout(350); } };
+  await test('옷장과 딸기 피크닉: 0알로 딸기 옷을 받아 오늘 화면과 방에서 입고, 꿀벌·탐정은 입어 보기만 하며, 피크닉 서재는 120알로 따로 산다', async () => {
+    const p = await open('date=2026-12-23&chat=empty');
+    await skipOnboarding(p);
+    await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+    const snap = () => dev(p, () => { const d = window.__dev.app.store.data; return JSON.stringify([d.acorns.total, d.shop.owned, d.shop.equipped, d.shop.purchases.length, d.settings.palette || 'moon', Object.keys((d.book || { got: {} }).got).length]); });
+    const before = await snap();
+    expect(JSON.parse(before)[0] === 0, '도토리 0알로 시작');
+    await toRoom(p);
+    await p.waitForSelector('#closet-open');
+    expect((await p.locator('#closet-open').innerText()).includes('첫 선물'), '방의 옷장 입구에 첫 선물 표시');
+    await p.locator('#closet-open').click();
+    await p.waitForSelector('#closet-cards');
+    let c = await dev(p, () => ({ on: document.querySelector('.closet-card.on').getAttribute('data-outfit'), act: document.querySelector('#closet-act').textContent, stage: (document.querySelector('#closet-stage .mascot') || {}).getAttribute && document.querySelector('#closet-stage .mascot').getAttribute('data-outfit'), tags: [...document.querySelectorAll('.closet-tag')].map((e) => e.textContent).join('|'), saved: window.__dev.app.store.data.shop.outfit || null, small: [...document.querySelectorAll('.closet-card, #closet-act')].filter((e) => e.getBoundingClientRect().height < 44).length }));
+    expect(c.on === 'strawberry' && c.act === '무료로 받고 입기' && c.stage === 'strawberry' && c.tags === '입는 중|첫 선물|미리보기|미리보기' && c.saved === null && c.small === 0, '처음에는 딸기 옷을 미리 보여 줌(저장 전): ' + JSON.stringify(c));
+    await shot(p, '104-closet-first');
+    // 꿀벌은 입어 보기만
+    await p.locator('[data-outfit="bee"].closet-card').click();
+    await p.waitForTimeout(200);
+    c = await dev(p, () => ({ stage: document.querySelector('#closet-stage .mascot').getAttribute('data-outfit'), dis: document.querySelector('#closet-act').disabled, act: document.querySelector('#closet-act').textContent }));
+    expect(c.stage === 'bee' && c.dis && c.act === '입어 보기만 할 수 있어요', '꿀벌은 미리보기만: ' + JSON.stringify(c));
+    // 그냥 나가면 아무것도 저장되지 않는다
+    await p.locator('header.top .iconbtn').click();
+    await p.waitForSelector('#closet-open');
+    expect((await dev(p, () => JSON.stringify([window.__dev.app.store.data.shop.outfits || null, window.__dev.app.store.data.shop.outfit || null, (document.querySelector('.study .mascot') || { getAttribute: () => null }).getAttribute('data-outfit')]))) === '[null,null,null]', '미리보기만 하고 나가면 그대로');
+    // 받고 입기(두 번 눌러도 한 벌)
+    await p.locator('#closet-open').click();
+    await p.waitForSelector('#closet-act');
+    await p.locator('#closet-act').dblclick();
+    await p.waitForTimeout(500);
+    c = await dev(p, () => { const s = window.__dev.app.store.data.shop; return { outfits: s.outfits, outfit: s.outfit, act: document.querySelector('#closet-act').textContent, dis: document.querySelector('#closet-act').disabled }; });
+    expect(JSON.stringify(c.outfits) === '["strawberry"]' && c.outfit === 'strawberry' && c.act === '입는 중' && c.dis, '받고 입음: ' + JSON.stringify(c));
+    expect((await snap()) === before, '도토리 · 꾸미기 · 화면 색 · 업적은 그대로');
+    await p.locator('header.top .iconbtn').click();
+    await p.waitForSelector('#closet-open');
+    const room = await dev(p, () => ({ worn: document.querySelector('.study .mascot').getAttribute('data-outfit'), entry: document.querySelector('#closet-open').textContent }));
+    expect(room.worn === 'strawberry' && !room.entry.includes('첫 선물'), '방에서 딸기 옷: ' + JSON.stringify(room));
+    await toHome(p);
+    await p.waitForSelector('.study .mascot');
+    expect((await dev(p, () => document.querySelector('.study .mascot').getAttribute('data-outfit'))) === 'strawberry', '오늘 화면에서도 같은 옷');
+    await shot(p, '104-closet-home');
+    // 다시 열어도 유지, 평소 모습으로 돌아가도 보유는 남는다
+    await p.reload();
+    await p.waitForSelector('.study .mascot');
+    expect((await dev(p, () => document.querySelector('.study .mascot').getAttribute('data-outfit'))) === 'strawberry', '다시 열어도 입고 있음');
+    await dev(p, () => { const a = window.__dev.app; delete a.scratch.closet; a.go('closet'); });
+    await p.waitForSelector('#closet-cards');
+    await p.locator('[data-outfit="none"].closet-card').click();
+    await p.locator('#closet-act').click();
+    await p.waitForTimeout(400);
+    expect((await dev(p, () => { const s = window.__dev.app.store.data.shop; return JSON.stringify([s.outfits, s.outfit]); })) === '[["strawberry"],""]', '평소 모습으로, 보유는 그대로');
+    await p.locator('[data-outfit="strawberry"].closet-card').click();
+    await p.waitForTimeout(200);
+    expect((await dev(p, () => document.querySelector('#closet-act').textContent)) === '이 옷 입기', '가진 옷은 다시 입기');
+    await p.locator('#closet-act').click();
+    await p.waitForTimeout(400);
+    // 딸기 피크닉 서재: 0알로는 살 수 없고 옷과 무관, 120알이면 한 번 차감
+    const picnic = await dev(p, () => { const { app } = window.__dev; const it = (window.__dev.SHOP || { items: [] }).items; return { owned: app.store.data.shop.owned.includes('theme.picnic') }; });
+    expect(!picnic.owned, '옷을 받아도 피크닉 서재는 따로');
+    await dev(p, () => { const a = window.__dev.app; a.store.data.acorns.total = 150; a.stack.length = 1; delete a.scratch.shop; return a.store.commit('core').then(() => a.go('shop')); });
+    await p.waitForSelector('#shop-closet');
+    await p.getByRole('tab', { name: '서재' }).click();
+    await p.locator('[data-item="theme.picnic"]').scrollIntoViewIfNeeded();
+    await p.locator('[data-item="theme.picnic"]').click();
+    await p.waitForTimeout(300);
+    const prev = await dev(p, () => ({ theme: document.querySelector('.study').getAttribute('data-theme-id'), lamp: document.querySelector('.study').getAttribute('data-lamp'), total: window.__dev.app.store.data.acorns.total }));
+    expect(prev.theme === 'theme.picnic' && prev.total === 150, '미리보기는 차감하지 않음: ' + JSON.stringify(prev));
+    await shot(p, '104-picnic-preview');
+    expect((await p.locator('#shop-buy').innerText()).includes('120알'), '값은 120알');
+    await p.locator('#shop-buy').click();
+    await p.locator('.sheet').getByText('구매하고 적용', { exact: true }).dblclick();
+    await p.waitForTimeout(700);
+    const bought = await dev(p, () => { const d = window.__dev.app.store.data; return { total: d.acorns.total, owned: d.shop.owned.includes('theme.picnic'), theme: d.shop.equipped.theme, lamp: d.shop.equipped.lamp, outfits: d.shop.outfits, outfit: d.shop.outfit, n: d.shop.purchases.length }; });
+    expect(bought.total === 30 && bought.owned && bought.theme === 'theme.picnic' && bought.n === 1 && JSON.stringify(bought.outfits) === '["strawberry"]' && bought.outfit === 'strawberry', '한 번만 120알 차감, 옷은 그대로: ' + JSON.stringify(bought));
+    await dev(p, () => { const a = window.__dev.app; a.stack.length = 1; a.stack[0] = { name: 'today' }; delete a.scratch.shop; return a.render(); });
+    await p.waitForSelector('.study[data-theme-id="theme.picnic"]');
+    await closeOverlays(p);
+    const home2 = await dev(p, () => ({ lamp: document.querySelector('.study').getAttribute('data-lamp'), worn: document.querySelector('.study .mascot').getAttribute('data-outfit'), bg: getComputedStyle(document.querySelector('.study .bg')).backgroundImage.startsWith('url("data:image/webp') }));
+    expect(home2.lamp === 'none' && home2.worn === 'strawberry' && home2.bg, '피크닉 서재: 기본 조명 없음, 딸기 옷 그대로: ' + JSON.stringify(home2));
+    await shot(p, '104-picnic-home');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
   await test('1.33.1 다듬기: 딸기 색의 두 버튼 줄은 한 줄에 들어가고, 상점의 보유 필터는 44px 높이로 눌리며, 사건 목록의 그림은 여섯 편이 서로 다르다', async () => {
     for (const width of [320, 390]) {
       const p = await open('date=2026-12-23&chat=empty', undefined, { viewport: { width, height: 760 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
@@ -3445,7 +3528,7 @@ async function chooseDevice(page) {
         await dev(p, () => { const a = window.__dev.app; a.stack.length = 1; a.go('detective'); });
         await p.waitForSelector('#det-cases');
         const icons = await dev(p, () => [...document.querySelectorAll('.det-icon')].map((i) => i.src.slice(-40)));
-        expect(icons.length === 6 && new Set(icons).size === 6, '사건 여섯 편의 그림이 서로 다름');
+        expect(icons.length === 9 && new Set(icons).size === 9, '사건 아홉 편의 그림이 서로 다름');
         await dev(p, () => { const a = window.__dev.app; a.store.data.detective = { solved: { 's1-06': '2026-12-20' }, pos: { 's1-06': 4 } }; a.go('detective', { case: 's1-06' }); });
         await p.waitForSelector('#det-notes');
         expect((await p.locator('[data-clue="s1-06-2"]').innerText()).includes('tied · 동사(과거분사) · 묶인'), 'tied 는 동사(과거분사)');
@@ -3463,11 +3546,11 @@ async function chooseDevice(page) {
     const before = await snap();
     await p.locator('nav.tabs button', { hasText: '리수서재' }).click();
     await p.waitForSelector('#det-entry');
-    expect((await p.locator('#det-entry').innerText()).includes('0 / 6 해결'), '서재의 한 줄');
+    expect((await p.locator('#det-entry').innerText()).includes('0 / 9 해결'), '서재의 한 줄');
     await p.locator('#det-entry').click();
     await p.waitForSelector('#det-cases');
-    const list = await dev(p, () => ({ n: document.querySelectorAll('#det-cases .item').length, count: document.querySelector('#det-count').textContent, state: document.querySelector('[data-case="s1-01"] .det-state').textContent, cast: [...document.querySelectorAll('.cast')].map((e) => getComputedStyle(e).backgroundImage.startsWith('url("data:image/webp')), icons: [...document.querySelectorAll('.det-icon')].every((i) => i.naturalWidth > 0), locked: document.querySelector('#det-award .ach-badge').className.includes('locked'), small: [...document.querySelectorAll('#det-cases .item')].filter((e) => e.getBoundingClientRect().height < 44).length }));
-    expect(list.n === 6 && list.count === '0 / 6 해결' && list.state === '시작 ›' && list.cast.join() === 'true,true' && list.icons && list.locked && list.small === 0, '사건 수첩: 여섯 편, 배역 그림, 잠긴 배지: ' + JSON.stringify(list));
+    const list = await dev(p, () => ({ n: document.querySelectorAll('#det-cases .item').length, seasons: [...document.querySelectorAll('.det-season')].map((e) => e.textContent).join('|'), count: document.querySelector('#det-count').textContent, state: document.querySelector('[data-case="s1-01"] .det-state').textContent, cast: [...document.querySelectorAll('.cast')].map((e) => getComputedStyle(e).backgroundImage.startsWith('url("data:image/webp')), icons: [...document.querySelectorAll('.det-icon')].every((i) => i.naturalWidth > 0), locked: document.querySelector('#det-award .ach-badge').className.includes('locked'), small: [...document.querySelectorAll('#det-cases .item')].filter((e) => e.getBoundingClientRect().height < 44).length }));
+    expect(list.n === 9 && list.count === '0 / 9 해결' && list.seasons === '시즌 1|시즌 2' && list.state === '시작 ›' && list.cast.join() === 'true,true' && list.icons && list.locked && list.small === 0, '사건 수첩: 아홉 편(시즌 둘), 배역 그림, 잠긴 배지: ' + JSON.stringify(list));
     await shot(p, '102-detective-list');
     await p.locator('[data-case="s1-01"]').click();
     await p.waitForSelector('#det-ask');

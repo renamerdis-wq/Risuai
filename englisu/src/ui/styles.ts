@@ -633,6 +633,8 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .cast-row{display:flex;justify-content:center;gap:4px;margin:8px 0}
 .cast{display:block;width:120px;height:120px;background-size:900% 100%;background-position:0 0;background-repeat:no-repeat}
 @media (prefers-reduced-motion:no-preference){.cast{animation:castidle 1.607s steps(9) infinite}@keyframes castidle{to{background-position:112.5% 0}}}
+.det-season{padding:10px 16px 4px;font-size:12.5px;font-weight:800;color:var(--ink2)}
+.det-season+.item{border-top:0}
 .det-icon{width:44px;height:44px;object-fit:contain;flex:none}
 .det-state{font-size:13px;color:var(--pri);white-space:nowrap}
 .det-award{display:flex;align-items:center;gap:12px;margin-top:12px}
@@ -661,4 +663,14 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 /* 상점 '보유한 것만': 보이는 크기는 그대로 두고 누르는 영역만 44px로 넓힌다 */
 .shop-tools .chip{position:relative}
 .shop-tools .chip::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+
+/* 잉수의 옷장 */
+.closet-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+@media (max-width:350px){.closet-row{grid-template-columns:repeat(2,1fr)}}
+.closet-card{min-height:112px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px}
+.closet-card.on{border-color:var(--pri)}
+.closet-thumb{display:block;width:56px;height:56px;background-size:900% 100%;background-position:0 0;background-repeat:no-repeat;font-style:normal;font-size:34px;line-height:56px;text-align:center}
+.closet-name{font-weight:800;font-size:13px;word-break:keep-all;text-align:center}
+.closet-tag{font-size:12px;color:var(--ink2);font-weight:700}
+.closet-tag.worn{color:var(--ok)}
 `;
