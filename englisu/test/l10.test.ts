@@ -1,0 +1,45 @@
+import { expect, it } from 'vitest';
+import { rp306, words1560 } from '../eval/l10/index';
+import { buildIndex, buildWordIndex, lintLexicon, matchSentence, matchWords, validateLexicon, validateWords, validMatch } from '../src/core/lexicon';
+
+const rp = buildIndex(rp306);
+const words = buildWordIndex(words1560);
+const extra = words1560.slice(1500);
+it('L10 사전 형식, 난도, 활용형 중복', () => {
+  expect(rp306).toHaveLength(306);
+  expect(words1560).toHaveLength(1560);
+  expect(validateLexicon(rp306)).toEqual([]);
+  expect(lintLexicon(rp306)).toEqual([]);
+  expect(validateWords(words1560)).toEqual([]);
+  expect([...words.byForm.values()].every(list => list.length === 1)).toBe(true);
+  for (const level of ['C1','C2']) expect(extra.filter(e=>e.level===level)).toHaveLength(30);
+});
+it.each(extra)('$lemma 모든 활용형은 뜻 확인 전용', e => {
+  expect(e.auto).toBe(false);
+  for (const form of e.forms) {
+    const m = matchWords(form, words);
+    expect(m.map(x=>x.exprId)).toEqual([e.id]);
+    expect(m[0].answer).toBe(form);
+  }
+});
+it.each([
+  ['At last, we were home.', 'at_last','last'],
+  ['I waited for a long time.', 'for_a_long_time','long'],
+  ['Neither of them spoke.', 'neither_of_them','Neither'],
+  ['By the time we arrived, it was dark.', 'by_the_time','time'],
+  ['Her head bobbed up and down.', 'up_and_down','down'],
+  ['Put the kettle on, please.', 'put_the_kettle_on','kettle'],
+  ['She puts the kettle on.', 'put_the_kettle_on','kettle'],
+  ['He is putting the kettle on.', 'put_the_kettle_on','kettle'],
+])('%s', (en,id,answer)=>{
+  const hit=matchSentence(en,rp).find(m=>m.exprId==='en.'+id)!;
+  expect(hit.auto).toBe(false);
+  expect(hit.answer).toBe(answer);
+  expect(validMatch(en,hit)).toBe(true);
+});
+it.each(["At last year's meeting we voted.",'We met at last night’s party.',
+  'They were paid by the time spent writing.', 'She put the kettle on the shelf.',
+  'He put the kettle on his desk.', 'I put the kettle on top of a box.'])('오인식 방지 %s',en=>{
+  const ids=new Set(rp306.slice(300).map(e=>e.id));
+  expect(matchSentence(en,rp).filter(m=>ids.has(m.exprId))).toEqual([]);
+});

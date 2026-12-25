@@ -116,7 +116,7 @@ export function validateLexicon(entries: LexEntry[]): string[] {
       if (!(Number.isInteger(a) && Number.isInteger(b) && a >= 0 && b < n && a <= b)) at(`패턴 ${i}: span`);
       for (const key of ['notNext', 'notPrev', 'confirmIfNext'] as const) {
         const list = p[key];
-        if (list !== undefined && !(Array.isArray(list) && list.length && list.every((w) => word.test(w) || !!CLASSES[w]))) at(`패턴 ${i}: ${key}`);
+        if (list !== undefined && !(Array.isArray(list) && list.length && list.every((w) => word.test(w) || (key === 'notNext' && /^[a-z]+'s$/.test(w)) || !!CLASSES[w]))) at(`패턴 ${i}: ${key}`);
       }
       for (const key of ['confirmIfEnd', 'confirmIfContinued', 'confirmIfNegated'] as const) {
         if (p[key] !== undefined && typeof p[key] !== 'boolean') at(`패턴 ${i}: ${key}`);

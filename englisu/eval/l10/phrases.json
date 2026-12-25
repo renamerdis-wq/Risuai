@@ -1,0 +1,245 @@
+[
+  {
+    "id": "en.at_last",
+    "revision": 1,
+    "display": "at last",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "마침내, 드디어",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "at",
+          "last"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false,
+        "notNext": [
+          "year's",
+          "week's",
+          "month's",
+          "night's",
+          "season's",
+          "summer's",
+          "winter's",
+          "sunday's",
+          "monday's",
+          "friday's",
+          "year",
+          "week",
+          "month",
+          "night",
+          "count"
+        ]
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.for_a_long_time",
+    "revision": 1,
+    "display": "for a long time",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "오랫동안",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "for",
+          "a",
+          "long",
+          "time"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.neither_of_them",
+    "revision": 1,
+    "display": "neither of them",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "둘 중 어느 쪽도 ~않다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "neither",
+          "of",
+          "them"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.by_the_time",
+    "revision": 1,
+    "display": "by the time",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~할 때쯤에는",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "by",
+          "the",
+          "time"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false,
+        "notNext": [
+          "spent",
+          "taken",
+          "required",
+          "elapsed",
+          "allocated",
+          "needed",
+          "available",
+          "remaining",
+          "limit",
+          "clock",
+          "stamp",
+          "zone",
+          "difference",
+          "of"
+        ]
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.up_and_down",
+    "revision": 1,
+    "display": "up and down",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "위아래로 / 이리저리",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "up",
+          "and",
+          "down"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.put_the_kettle_on",
+    "revision": 1,
+    "display": "put the kettle on",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "차를 끓이려고 물을 올리다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "the",
+          "kettle",
+          "on"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false,
+        "notNext": [
+          "@det",
+          "@poss",
+          "top",
+          "it",
+          "there",
+          "here",
+          "shelf",
+          "stove",
+          "counter",
+          "display",
+          "sale",
+          "hold",
+          "high",
+          "low",
+          "medium"
+        ]
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  }
+]
