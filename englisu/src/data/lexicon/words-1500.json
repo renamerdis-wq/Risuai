@@ -13513,10 +13513,10 @@
   },
   {
     "id": "w.inch",
-    "revision": 2,
+    "revision": 3,
     "lemma": "inch",
     "pos": "verb",
-    "level": "C1",
+    "level": "B2",
     "forms": [
       "inch",
       "inches",
@@ -14267,10 +14267,10 @@
   },
   {
     "id": "w.counter",
-    "revision": 3,
+    "revision": 4,
     "lemma": "counter",
     "pos": "verb",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "counter",
       "counters",
@@ -14280,7 +14280,7 @@
     "senses": [
       {
         "id": "main",
-        "ko": "반박하다 / 계산대"
+        "ko": "반박하다 / 계산대, 조리대"
       }
     ],
     "source": "original",
@@ -16472,10 +16472,10 @@
   },
   {
     "id": "w.place",
-    "revision": 2,
+    "revision": 3,
     "lemma": "place",
     "pos": "verb",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "place",
       "places",
@@ -16485,7 +16485,7 @@
     "senses": [
       {
         "id": "main",
-        "ko": "놓다 / 장소"
+        "ko": "놓다 / 장소, 가게"
       }
     ],
     "source": "original",
@@ -31746,17 +31746,17 @@
   },
   {
     "id": "w.properly",
-    "revision": 1,
+    "revision": 2,
     "lemma": "properly",
     "pos": "adv",
-    "level": "B2",
+    "level": "B1",
     "forms": [
       "properly"
     ],
     "senses": [
       {
         "id": "main",
-        "ko": "제대로"
+        "ko": "제대로, 알맞게 / 충분히"
       }
     ],
     "source": "original",
@@ -32192,6 +32192,161 @@
       {
         "id": "main",
         "ko": "분배된 몫 / 빌려서 가꾸는 작은 텃밭"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.haul",
+    "revision": 1,
+    "lemma": "haul",
+    "pos": "verb",
+    "level": "C1",
+    "forms": [
+      "haul",
+      "hauls",
+      "hauled",
+      "hauling"
+    ],
+    "verbOnlyForms": [
+      "hauled",
+      "hauling"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "힘껏 끌다, 운반하다 / 한 번에 거둔 양"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.grumble",
+    "revision": 2,
+    "lemma": "grumble",
+    "pos": "verb",
+    "level": "B2",
+    "forms": [
+      "grumble",
+      "grumbles",
+      "grumbled",
+      "grumbling"
+    ],
+    "verbOnlyForms": [
+      "grumbled",
+      "grumbling"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "투덜거리다, 우르릉거리다 / 투덜거림"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.unhurried",
+    "revision": 1,
+    "lemma": "unhurried",
+    "pos": "adj",
+    "level": "C1",
+    "forms": [
+      "unhurried"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "서두르지 않는, 느긋한"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.dent",
+    "revision": 1,
+    "lemma": "dent",
+    "pos": "verb",
+    "level": "C1",
+    "forms": [
+      "dent",
+      "dents",
+      "dented",
+      "denting"
+    ],
+    "verbOnlyForms": [
+      "dented",
+      "denting"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "움푹 들어가게 하다 / 움푹 팬 자국"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.compartment",
+    "revision": 2,
+    "lemma": "compartment",
+    "pos": "noun",
+    "level": "B2",
+    "forms": [
+      "compartment",
+      "compartments"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "구획, 수납칸 / (열차의) 객실 칸"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.gruffly",
+    "revision": 2,
+    "lemma": "gruffly",
+    "pos": "adv",
+    "level": "C1",
+    "forms": [
+      "gruffly"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "퉁명스럽게, 거친 목소리로"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.hunched",
+    "revision": 2,
+    "lemma": "hunched",
+    "pos": "adj",
+    "level": "C1",
+    "forms": [
+      "hunched"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "등을 구부린, 어깨를 웅크린"
       }
     ],
     "source": "original",

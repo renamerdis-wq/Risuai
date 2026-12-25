@@ -8,8 +8,8 @@ const entries = draft as WordEntry[];
 const index = buildWordIndex(entries);
 
 it('Words1500의 모든 표기는 한 항목에만 연결되고 뜻 확인이 필요하다', () => {
-  // Words1500 + L10 시험판에서 12차 독립 자료로 확인한 낱말 9개
-  expect(entries).toHaveLength(1509);
+  // Words1500 + L10 시험판에서 12·13차에서 확인한 낱말 16개
+  expect(entries).toHaveLength(1516);
   expect(entries.slice(0, 1000).map((e) => e.id)).toEqual(old.map((e) => e.id));
   expect(validateWords(entries)).toEqual([]);
   expect(index.shared).toEqual([]);
@@ -22,8 +22,8 @@ it('Words1500의 모든 표기는 한 항목에만 연결되고 뜻 확인이 �
   }
 });
 
-it.each([['B1',14],['B2',247],['C1',239]] as const)('신규 난도 %s', (level, count) => {
-  // Words1500에서 새로 넣은 500개의 난도(뒤에 붙인 L10 낱말 9개는 따로 센다)
+it.each([['B1',15],['B2',246],['C1',239]] as const)('신규 난도 %s', (level, count) => {
+  // Words1500에서 새로 넣은 500개의 난도(뒤에 붙인 L10 낱말 16개는 따로 센다)
   expect(entries.slice(1000, 1500).filter(e => e.level === level)).toHaveLength(count);
 });
 
@@ -78,7 +78,21 @@ it.each([
 });
 
 it('L10 시험판에서 넣은 낱말 9개: B2 여섯, C1 둘, C2 하나. 모두 뜻 확인 전용', () => {
-  const added = entries.slice(1500);
+  const added = entries.slice(1500, 1509);
   expect(added.map(e => e.lemma + ':' + e.level).sort()).toEqual(['allotment:C2', 'crackle:C1', 'crumpled:B2', 'scribble:B2', 'stiffly:B2', 'thump:B2', 'upturned:B2', 'wedge:C1', 'wobble:B2']);
 });
 
+
+it('13차 선별 7개와 기존 4개는 뜻 확인 전용이며 명사 뜻도 보인다', () => {
+  expect(entries.slice(1509).map(e => e.lemma).sort()).toEqual(['compartment','dent','gruffly','grumble','haul','hunched','unhurried']);
+  for (const [form, level, gloss] of [
+    ['hauled','C1','끌다'], ['grumbled','B2','우르릉'], ['unhurried','C1','느긋'],
+    ['dents','C1','자국'], ['compartments','B2','객실 칸'], ['gruffly','C1','퉁명'],
+    ['hunched','C1','웅크린'], ['counter','B1','조리대'], ['place','B1','가게'],
+    ['inched','B2','조금씩'], ['properly','B1','충분히'],
+  ]) {
+    const [m] = matchWords(form, index);
+    expect(m, form).toMatchObject({ level, auto: false });
+    expect(m.ko).toContain(gloss);
+  }
+});
