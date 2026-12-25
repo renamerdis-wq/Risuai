@@ -1,3 +1,4 @@
+import { PANTRY_ART } from './mascotAssets';
 import { SingleFlight } from '../core/analysis';
 import { seededRng, type Rng } from '../core/dates';
 import { Bank } from '../core/level';
@@ -84,6 +85,17 @@ export class App {
       t = fromHost || (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     }
     document.documentElement.setAttribute('data-theme', t);
+    this.applyPalette();
+  }
+  /** 화면 색을 입힌다. preview 를 주면 저장하지 않고 그 색으로만 보여 준다(취소하면 인자 없이 다시 부른다). */
+  applyPalette(preview?: 'moon' | 'forest' | 'berry'): void {
+    const p = preview || this.store.data.settings.palette || 'moon';
+    const root = document.documentElement;
+    if (p === 'forest' || p === 'berry') root.setAttribute('data-palette', p);
+    else root.removeAttribute('data-palette');
+    // 딸기 화면 색의 큰 버튼에 붙는 딸기 스티커(이미 들어 있는 간식 그림을 다시 쓴다)
+    if (p === 'berry' && PANTRY_ART.strawberry) root.style.setProperty('--sticker', `url("${PANTRY_ART.strawberry}")`);
+    else root.style.removeProperty('--sticker');
   }
 
   get route(): Route {

@@ -484,7 +484,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
         h('p', '이제 복습과 새 표현을 합쳐 하루에 풀 장수를 정해요. 복습이 많이 밀려 있어도 새 표현 몫은 꼭 나와요. 밀린 카드는 지워지지 않고 날짜도 그대로예요.'),
         btn(`추천 · 하루 ${PLAN.total}장 (새 표현 ${PLAN.fresh} · 복습 ${PLAN.total - PLAN.fresh})`, () => choose(PLAN.total, PLAN.fresh, close), 'block pri', { id: 'plan-ask-rec' }),
         keep.fresh !== PLAN.fresh || keep.total !== PLAN.total ? btn(`지금처럼 새 표현 ${keep.fresh}장 · 하루 ${keep.total}장`, () => choose(keep.total, keep.fresh, close), 'block', { id: 'plan-ask-keep', style: 'margin-top:8px' }) : null,
-        btn('직접 정하기', () => choose(keep.total, keep.fresh, close, () => app.go('settings')), 'block ghost', { id: 'plan-ask-custom', style: 'margin-top:8px' }),
+        btn('직접 정하기', () => choose(keep.total, keep.fresh, close, () => app.go('settings', { menu: 'learn' })), 'block ghost', { id: 'plan-ask-custom', style: 'margin-top:8px' }),
         h('p.tiny', '설정 → 하루 학습량에서 언제든 바꿀 수 있어요.'),
       ]);
     }, 700);

@@ -28,7 +28,34 @@ function careLine(app: App): string {
   return `돌봄 상태 · 포만감 ${shown(m.full)} · 청결함 ${shown(m.clean)} · 즐거움 ${shown(m.fun)} · 활력 ${shown(m.energy)}${st.asleep ? (st.alone ? ' · 혼자 자는 중' : ' · 재우는 중') : ''} · 친밀도 ${c.bond?.pts || 0}점`;
 }
 
-export async function settings(app: App): Promise<HTMLElement> {
+/** 설정의 여섯 메뉴. 순서와 이름은 UI 전달본(THEMES.md)을 따른다. */
+const MENUS = [
+  ['learn', '학습과 난도', '하루 학습량 · 추천 난도'],
+  ['ai', 'AI 분석과 번역', '분석 방식 · 모델 · 사용량'],
+  ['chat', '채팅과 개인정보', '출처 이름 · 전송 범위'],
+  ['ingsu', '잉수와 친구들', '호칭 · 친구 이름 · 선물 알림'],
+  ['theme', '화면 테마', ''],
+  ['data', '저장과 백업', '저장 위치 · 복원 · 자료 관리'],
+] as const;
+type MenuId = (typeof MENUS)[number][0];
+/** 기존 묶음 제목 → 메뉴, 그리고 검색에서 함께 찾을 말 */
+const SECTION: Record<string, [MenuId, string]> = {
+  '': ['learn', '내 실력 난도 진단 점검'],
+  학습: ['learn', '하루 학습량 목표 복습 새 표현 총량'],
+  '분석 방식': ['ai', 'AI 모델 번역 사용량 토큰 절약'],
+  '표현 찾기': ['learn', '사전 후보 낱말 단어'],
+  '출처 이름': ['chat', '캐릭터 이름 별칭 개인정보'],
+  잉수: ['ingsu', '별명 호칭 친구 이름 선물 알림 돌봄'],
+  '채팅에 잉수 띄우기': ['chat', '작은 잉수 플로팅 권한'],
+  가져오기: ['chat', '현재 채팅 읽기 전송 범위'],
+  '저장 위치': ['data', '기기 리수 저장 동기화'],
+  화면: ['theme', '다크모드 다크 모드 어둡게 밝게 색 테마 숲 달빛 딸기'],
+  '최근 7일': ['learn', '기록 통계'],
+  자료: ['data', '백업 복원 삭제 초기화 내보내기'],
+};
+const PALETTES = [['moon', '달빛', '#6945DA'], ['forest', '숲', '#245948'], ['berry', '딸기', '#A32C4D']] as const;
+
+export async function settings(app: App, params: Record<string, any> = {}): Promise<HTMLElement> {
   const data = app.store.data;
   const s = data.settings;
   const mode: 'local' | 'saver' | 'deep' = s.provider === 'off' ? 'local' : s.aiMode === 'saver' ? 'saver' : 'deep';
@@ -39,6 +66,28 @@ export async function settings(app: App): Promise<HTMLElement> {
     fn();
     await app.save('settings');
     rerender();
+  };
+
+  // 화면 색은 먼저 입혀 보여 주고, 정해야 저장한다. 취소하거나 창 밖을 누르면 원래 색으로 돌아간다.
+  const previewPalette = (id: 'moon' | 'forest' | 'berry') => {
+    if ((s.palette || 'moon') === id) return;
+    app.applyPalette(id);
+    let kept = false;
+    const close = app.sheet((done) => [
+      h('h3', { id: 'pal-ask' }, `화면 색을 ‘${PALETTES.find((x) => x[0] === id)![1]}’${id === 'berry' ? '로' : '으로'} 바꿀까요?`),
+      h('p.muted', '지금 보이는 색이 미리 보기예요. 학습 기록 · 방 · 친구 · 밝기는 바뀌지 않아요.'),
+      h('div.row', { style: 'margin-top:16px' }, btn('취소', () => done(), 'grow', { id: 'pal-cancel' }), btn('이 색으로 정하기', async () => ((kept = true), done(), await set(() => (s.palette = id)), app.applyPalette()), 'grow pri', { id: 'pal-ok' })),
+    ]);
+    // 어떤 길로 닫히든(취소 · 창 밖 · 다른 화면) 정하지 않았으면 되돌린다.
+    const overlay = document.querySelector('.overlay:last-of-type');
+    const watch = new MutationObserver(() => {
+      if (overlay && !overlay.isConnected) {
+        watch.disconnect();
+        if (!kept) app.applyPalette();
+      }
+    });
+    watch.observe(document.body, { childList: true });
+    void close;
   };
 
   const friends = (SHOP?.items || []).filter(i => i.category === 'friend' && i.enabled && i.id !== 'friend.none').map(item => {
@@ -223,10 +272,11 @@ export async function settings(app: App): Promise<HTMLElement> {
     });
   };
 
-  return h(
+  const menu: MenuId | 'all' | undefined = params.menu;
+  const page = h(
     'div',
     { style: 'display:flex;flex-direction:column;height:100%;min-height:0' },
-    app.header('설정'),
+    menu && menu !== 'all' ? app.header(MENUS.find((m) => m[0] === menu)![1], { back: true }) : app.header('설정'),
     h(
       'main.fade',
       h('div.list', h('button.item', { type: 'button', onclick: () => app.go('myLevel') }, h('div.grow', h('div.t', '내 실력'), h('div.s', '영역별 추천 난도 · 진단 · 짧은 점검 · 난도 고정')), '›')),
@@ -393,7 +443,15 @@ export async function settings(app: App): Promise<HTMLElement> {
       ),
 
       h('div.sec', '화면'),
-      h('div.card', h('div.seg', (['auto', 'light', 'dark'] as const).map((t) => h('button' + (s.theme === t ? '.on' : ''), { type: 'button', onclick: async () => (await set(() => (s.theme = t)), void app.applyTheme()) }, { auto: '리수 테마 따르기', light: '밝게', dark: '어둡게' }[t])))),
+      h(
+        'div.card',
+        { id: 'theme-card' },
+        h('div.ko.lead', '화면 색'),
+        h('div.muted', '색과 버튼 장식만 바뀌어요. 방 · 친구 · 의상과 밝기는 그대로예요.'),
+        h('div.pal', { id: 'palette', style: 'margin-top:10px' }, PALETTES.map(([id, name, c]) => h('button' + ((s.palette || 'moon') === id ? '.on' : ''), { type: 'button', id: `pal-${id}`, 'aria-pressed': String((s.palette || 'moon') === id), onclick: () => previewPalette(id) }, h('i', { style: `background:${c}` }), name))),
+        h('div.ko.lead', { style: 'margin-top:16px' }, '밝기'),
+        h('div.seg', { id: 'theme-mode', style: 'margin-top:8px' }, (['auto', 'light', 'dark'] as const).map((t) => h('button' + (s.theme === t ? '.on' : ''), { type: 'button', onclick: async () => (await set(() => (s.theme = t)), void app.applyTheme()) }, { auto: '리수 테마 따르기', light: '밝게', dark: '어둡게' }[t]))),
+      ),
 
       h('div.sec', '최근 7일'),
       h('div.card', h('div.kv', h('span', '문장을 담은 날'), h('b', `${week.savedDays}일`)), h('div.kv', h('span', '다시 열어 푼 날'), h('b', `${week.solvedDays}일`)), h('div.kv', h('span', '복습에서 힌트 없이 맞힌 수'), h('b', `${week.recallCorrect} / ${week.recallTotal}`)), h('div.tiny', '이 기록은 기기 안에서만 계산해요.')),
@@ -420,6 +478,53 @@ export async function settings(app: App): Promise<HTMLElement> {
       h('p.tiny.center', { style: 'margin-top:20px' }, `EngliSu v${typeof __VERSION__ === 'string' ? __VERSION__ : 'dev'} · 자료 형식 v${CONFIG.formatVersion} · ${CONFIG.promptVersion} · MIT`),
     ),
   );
+
+  /* ----- 여섯 메뉴와 검색: 만들어 둔 묶음들을 메뉴별로 나눠 보여 준다(묶음의 내용과 동작은 그대로다) ----- */
+  const main = page.querySelector('main')!;
+  const groups: { title: string; menu: MenuId; words: string; nodes: Node[] }[] = [{ title: '', menu: 'learn', words: SECTION[''][1], nodes: [] }];
+  for (const n of [...main.childNodes]) {
+    if (n instanceof HTMLElement && n.classList.contains('sec')) {
+      const title = n.textContent || '';
+      const [m, words] = SECTION[title] || ['data', ''];
+      groups.push({ title, menu: m, words, nodes: [] });
+    }
+    groups[groups.length - 1].nodes.push(n);
+  }
+  const show = (list: typeof groups) => list.flatMap((g) => g.nodes);
+  if (menu === 'all') return page;
+  if (menu) {
+    main.replaceChildren(...show(groups.filter((g) => g.menu === menu)));
+    return page;
+  }
+  const themeNow = `${PALETTES.find((x) => x[0] === (s.palette || 'moon'))![1]} · ${{ auto: '리수 따르기', light: '밝게', dark: '어둡게' }[s.theme]}`;
+  const index = h(
+    'div.card',
+    { id: 'set-menus' },
+    MENUS.map(([id, name, sub]) => h('button.set-menu', { type: 'button', id: `menu-${id}`, onclick: () => app.go('settings', { menu: id }) }, h('div.grow', h('div.t', name), h('div.s', id === 'theme' ? themeNow : sub)), h('span.go', { 'aria-hidden': 'true' }, '›'))),
+  );
+  const shortcut = btn(`하루 학습량 · ${planSetting(s).total}장`, () => app.go('settings', { menu: 'learn' }), 'block ghost', { id: 'set-plan', style: 'margin-top:10px' });
+  const results = h('div', { id: 'set-results' });
+  const search = h('input.set-search', {
+    id: 'set-search',
+    type: 'search',
+    placeholder: '설정 검색',
+    'aria-label': '설정 검색',
+    value: app.scratch.setQuery || '',
+    oninput: () => {
+      app.scratch.setQuery = search.value;
+      filter();
+    },
+  }) as HTMLInputElement;
+  // 입력란은 다시 만들지 않는다(입력 중인 글자와 커서를 지킨다). 아래 결과만 바꾼다.
+  const filter = () => {
+    const q = search.value.trim().toLowerCase().replace(/\s+/g, '');
+    if (!q) return results.replaceChildren(shortcut, h('div', { style: 'height:12px' }), index);
+    const hit = groups.filter((g) => (g.title + g.words + g.nodes.map((n) => n.textContent).join('')).toLowerCase().replace(/\s+/g, '').includes(q));
+    results.replaceChildren(...(hit.length ? show(hit) : [h('p.muted', { id: 'set-none', style: 'margin-top:14px' }, '찾는 설정이 없어요. 다른 말로 찾아 보세요.')]));
+  };
+  main.replaceChildren(search, results);
+  filter();
+  return page;
 }
 
 

@@ -13,6 +13,11 @@ export const CSS = `
   --acorn:#E0A963;--acorn-soft:#33281A;--ok:#5CC796;--ok-soft:#18301F;--bad:#F0807B;--bad-soft:#3A1E1D;--warn:#F0B35A;--warn-soft:#352914;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
 }
+/* 화면 색 세 가지: 달빛(기본, 위의 값) · 숲 · 딸기. 색과 버튼 장식만 바꾼다. 여섯 벌 모두 글자 대비 4.5:1 이상(docs/VERIFICATION.md 49) */
+[data-palette=forest]{--bg:#FAF7EE;--line:#E9E3D2;--pri:#245948;--pri-d:#1B4638;--pri-ink:#fff;--pri-soft:#E4EFE7}
+[data-palette=forest][data-theme=dark]{--bg:#141A17;--card:#1D2521;--line:#2C3832;--pri:#8FD1B4;--pri-d:#74B899;--pri-ink:#10211A;--pri-soft:#1F3329}
+[data-palette=berry]{--bg:#FFFCF6;--line:#F3E6E3;--pri:#A32C4D;--pri-d:#86223E;--pri-ink:#fff;--pri-soft:#FFE9EC;--btn:#FFE0E4;--btn-ink:#A32C4D;--btn-d:#F0B9C4}
+[data-palette=berry][data-theme=dark]{--bg:#1B1416;--card:#271D20;--line:#3A2B2F;--pri:#FF9DB4;--pri-d:#E58199;--pri-ink:#2A0F18;--pri-soft:#3D2029;--btn:#4A2230;--btn-ink:#FFD3DD;--btn-d:#341722}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg) !important;color:var(--ink);
   font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -599,4 +604,25 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .actionbar.result #q-next{width:100%;min-height:56px}
 /* 좁은 화면: 돌봄 네 칸을 그대로 두고 칸 너비만 줄인다 */
 @media (max-width:350px){.care-acts{grid-template-columns:repeat(4,minmax(0,1fr))}.care-act{min-width:0;width:100%;aspect-ratio:auto}}
+
+/* 딸기 화면 색: 연분홍 큰 버튼과 딸기 스티커(오늘 화면의 주 버튼에만) */
+[data-palette=berry] .btn.pri{background:var(--btn);color:var(--btn-ink);box-shadow:0 4px 0 var(--btn-d)}
+[data-palette=berry] .btn.pri:active{box-shadow:0 1px 0 var(--btn-d)}
+[data-palette=berry] .actionbar.home .btn.pri.big{position:relative;min-height:58px;border-radius:14px;padding-left:56px;padding-right:56px}
+[data-palette=berry] .actionbar.home .btn.pri.big::before{content:"";position:absolute;left:12px;top:50%;width:36px;height:36px;transform:translateY(-50%);background:var(--sticker) center/contain no-repeat}
+[data-palette=berry] .actionbar.home .btn.pri.big::after{content:"→";position:absolute;right:10px;top:50%;width:38px;height:38px;transform:translateY(-50%);border-radius:50%;background:var(--pri);color:var(--pri-ink);display:flex;align-items:center;justify-content:center;font-weight:900}
+@media (max-width:350px){[data-palette=berry] .actionbar.home .btn.pri.big{padding-left:48px;padding-right:50px}[data-palette=berry] .actionbar.home .btn.pri.big::before{width:32px;height:32px;left:10px}}
+/* 설정: 검색과 여섯 메뉴 */
+.set-search{width:100%;min-height:48px;border-radius:14px;border:1.5px solid transparent;background:var(--pri-soft);padding:11px 14px;outline:none;color:var(--ink)}
+.set-search:focus{border-color:var(--pri)}
+.set-search::placeholder{color:var(--ink2)}
+.set-menu{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;padding:10px 2px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink)}
+.set-menu:last-child{border-bottom:0}
+.set-menu .t{font-weight:800;font-size:16px}
+.set-menu .s{font-size:13px;color:var(--ink2);margin-top:2px}
+.set-menu .go{color:var(--ink2);font-weight:900}
+.pal{display:flex;gap:8px;flex-wrap:wrap}
+.pal button{flex:1;min-width:92px;min-height:64px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:800;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.pal button.on{border-color:var(--pri)}
+.pal i{width:44px;height:14px;border-radius:999px;display:block}
 `;

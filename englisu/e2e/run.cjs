@@ -124,7 +124,7 @@ async function chooseDevice(page) {
     // 임시 보관 중이므로 같은 화면에서 나갔다가 들어온다(닫기는 응답으로 세지 않는다)
     await p.locator('.quiz-top .iconbtn').first().click();
     await p.waitForSelector('nav.tabs');
-    await tap(p, '설정');
+    await toSettings(p);
     await tap(p, '내 실력');
     await text(p, '진단 중 · 12문항까지').waitFor();
     await shot(p, '06-mylevel-partial');
@@ -420,7 +420,7 @@ async function chooseDevice(page) {
 
   await test('백업 → 전체 삭제 → 복원, 원본 채팅은 그대로', async () => {
     const p = await open('date=2026-12-24&chat=gigatrans', state);
-    await tap(p, '설정');
+    await toSettings(p);
     await shot(p, '24-settings');
     const backup = await dev(p, () => JSON.stringify(window.__dev.app.store.data.sentences.length));
     const text0 = await dev(p, async () => {
@@ -432,7 +432,7 @@ async function chooseDevice(page) {
     await text(p, '어느 정도부터 시작할까요').waitFor();
     expect((await dev(p, () => Object.keys(localStorage).filter((k) => k.includes('englisu')).length)) === 0, '저장소에서 잉글리수 키 삭제');
     await skipOnboarding(p);
-    await tap(p, '설정');
+    await toSettings(p);
     await tap(p, '복원하기');
     await p.locator('.sheet textarea').fill('{"app":"englisu","data":{"sentences":[{"id":1}],"cards":[]}}');
     await tap(p, '검사하기');
@@ -937,7 +937,7 @@ async function chooseDevice(page) {
     const p = await open('date=2026-06-10&chat=lex&ai=ok');
     await skipOnboarding(p);
     await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); app.store.data.settings.savedNoticeShown = true; await app.store.commit('core', 'settings'); return app.render(); });
-    const mode = async () => { await dev(p, async () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; await a.go('settings'); }); await p.waitForSelector('#ai-mode'); return dev(p, () => ({ on: document.querySelector('#ai-mode .on').dataset.mode, model: !!document.querySelector('#ai-model'), lean: document.querySelector('#ai-lean').innerText, s: (({ provider, modelMode, aiMode, saverAsked, aiLean }) => ({ provider, modelMode, aiMode, saverAsked, aiLean }))(window.__dev.app.store.data.settings) })); };
+    const mode = async () => { await dev(p, async () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; await a.go('settings', { menu: 'all' }); }); await p.waitForSelector('#ai-mode'); return dev(p, () => ({ on: document.querySelector('#ai-mode .on').dataset.mode, model: !!document.querySelector('#ai-model'), lean: document.querySelector('#ai-lean').innerText, s: (({ provider, modelMode, aiMode, saverAsked, aiLean }) => ({ provider, modelMode, aiMode, saverAsked, aiLean }))(window.__dev.app.store.data.settings) })); };
     // 새 사용자: 기기에서만. 모델 선택은 보이지 않는다
     let m = await mode();
     expect(m.on === 'local' && !m.model && m.s.provider === 'off' && m.lean.includes('해설·추가 예문 생략') && !m.lean.includes('절약 모드'), '기본은 기기에서만, 예전 절약 모드는 이름만 바뀜: ' + JSON.stringify(m));
@@ -955,7 +955,7 @@ async function chooseDevice(page) {
     m = await dev(p, () => ({ offer: document.querySelectorAll('#saver-offer').length, on: document.querySelectorAll('.pair.on').length, all: document.querySelectorAll('.pair').length, s: window.__dev.app.store.data.settings.aiMode }));
     expect(m.offer === 0 && m.s === undefined && m.on === m.all && m.all > 0, '거절하면 다시 묻지 않고 기존 동선(모두 골라진 채) 유지: ' + JSON.stringify(m));
     // 필요한 문장만 AI: 설정에서 고르면, 기기에서 찾은 문장은 빠지고 아무것도 미리 고르지 않는다
-    await dev(p, async () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; await a.go('settings'); });
+    await dev(p, async () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; await a.go('settings', { menu: 'all' }); });
     await p.locator('#ai-mode [data-mode="saver"]').click();
     await p.waitForTimeout(150);
     expect((await mode()).s.aiMode === 'saver', '설정 저장');
@@ -975,7 +975,7 @@ async function chooseDevice(page) {
     const others = sv.all.slice(1).filter((t) => body.includes(t.slice(0, 24)));
     expect(body.includes(sv.all[0].slice(0, 24)) && others.length === 0 && (await dev(p, () => window.__dev.requests.length)) === before + 1, '고른 한 문장만, 한 번만 전송: 다른 문장 ' + others.length + '개 포함');
     // 기기에서만으로 돌리면 AI 버튼이 막히고 요청이 늘지 않는다
-    await dev(p, async () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; await a.go('settings'); });
+    await dev(p, async () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; await a.go('settings', { menu: 'all' }); });
     await p.locator('#ai-mode [data-mode="local"]').click();
     await p.waitForTimeout(150);
     const n1 = await dev(p, () => window.__dev.requests.length);
@@ -995,7 +995,7 @@ async function chooseDevice(page) {
     await skipOnboarding(p);
     await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); return a.render(); });
     const shopName = async (id) => { await p.locator('nav.tabs button', { hasText: '오늘' }).click(); await p.locator('header .shop-btn').click(); await p.getByRole('tab', { name: '친구' }).click(); const t = await p.locator('[data-item="' + id + '"]').innerText(); await dev(p, () => window.__dev.app.back()); return t; };
-    await tap(p, '설정');
+    await toSettings(p);
     expect((await p.locator('#care-card details').count()) === 0 && (await p.locator('#friend-names-open').evaluate((b) => b.tagName)) === 'BUTTON', '접기·펴기가 아니라 버튼');
     await p.locator('#nickname').fill('하늘');
     await p.locator('#nick-save').click();
@@ -1010,14 +1010,14 @@ async function chooseDevice(page) {
     expect(saved.nickname === '하늘' && saved.friendNames['friend.hedge'] === '가시공' && Array.from(saved.friendNames['friend.cat']).length === 12 && (await p.locator('#friend-names-open').innerText()).includes('2마리'), '이름 저장(12자까지): ' + JSON.stringify(saved.friendNames));
     expect((await shopName('friend.hedge')).includes('가시공'), '상점에 지은 이름');
     // 한 칸만 지우고 저장하면 그 친구만 기본 별명으로
-    await tap(p, '설정');
+    await toSettings(p);
     await p.locator('#friend-names-open').click();
     await p.locator('#nick-friend-hedge').fill('');
     await p.locator('#friend-names-save').click();
     await p.waitForSelector('#friend-names', { state: 'detached' });
     expect((await shopName('friend.hedge')).includes('밤송이') && (await dev(p, () => Object.keys(window.__dev.app.store.data.settings.friendNames).join())) === 'friend.cat', '지우면 기본 별명');
     // 초기화: 확인을 받고 모두 기본 별명으로. 취소하면 그대로
-    await tap(p, '설정');
+    await toSettings(p);
     await p.locator('#friend-names-open').click();
     await p.locator('#friend-names-reset').click();
     await p.locator('.sheet').last().getByRole('button', { name: '취소' }).click();
@@ -1225,7 +1225,7 @@ async function chooseDevice(page) {
     await p.waitForTimeout(400);
     const re = await dev(p, () => { const a = window.__dev.app; const lu = a.store.data.lexUser; return { senses: lu.senses.length, muted: lu.muted.length, text: document.querySelector('main').innerText }; });
     expect(re.senses === 2 && re.muted === 1 && !/picked it up/.test(re.text.split('뜻을 확인하면')[1] || ''), '재실행 뒤에도 유지, 묻지 않기로 한 표현은 후보에 없음');
-    await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; return a.go('settings'); });
+    await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; return a.go('settings', { menu: 'all' }); });
     await p.waitForSelector('#lex-card');
     expect((await p.locator('#lex-info').innerText()).includes('내가 적은 뜻 2개') && (await p.locator('#lex-info').innerText()).includes('표현 1개'), '설정에 개수 표시');
     await p.locator('#lex-card .btn').click();
@@ -1453,7 +1453,7 @@ async function chooseDevice(page) {
     await toHome(p);
     expect((await p.locator('#care-hint').count()) === 0, '돌보고 돌아오면 해결된 안내는 없음');
     // 호칭은 선택: 직접 적었을 때만 붙는다
-    await tap(p, '설정');
+    await toSettings(p);
     expect((await p.locator('#nickname').inputValue()) === '' && /돌봄 상태 · 포만감 \d+ · 청결함 \d+ · 즐거움 \d+ · 활력 \d+/.test(await p.locator('#care-debug').innerText()), '호칭은 비어 있고 네 점수를 보여 줌');
     await p.locator('#nickname').fill('리수');
     await p.locator('#care-card').getByRole('button', { name: '저장' }).click();
@@ -2239,7 +2239,7 @@ async function chooseDevice(page) {
   });
   const tapAt = async (p, x, y) => { await p.mouse.move(x, y); await p.mouse.down(); await p.waitForTimeout(40); await p.mouse.up(); await p.waitForTimeout(200); };
   const turnOn = async (p) => {
-    await tap(p, '설정');
+    await toSettings(p);
     await p.locator('#float-toggle').scrollIntoViewIfNeeded();
     await p.locator('#float-toggle').click();
     await p.waitForSelector('#float-consent');
@@ -2253,7 +2253,7 @@ async function chooseDevice(page) {
     let f = await fl(p);
     expect(!f.exists && f.all === 0 && (await dev(p, () => window.__dev.permissionAsked)) === 0, '기본은 꺼짐, 권한 요청 없음');
     // 안내: 나중에 → 요청하지 않음
-    await tap(p, '설정');
+    await toSettings(p);
     await p.locator('#float-toggle').scrollIntoViewIfNeeded();
     await p.locator('#float-toggle').click();
     const consent = await p.locator('#float-consent').innerText();
@@ -2352,7 +2352,7 @@ async function chooseDevice(page) {
     const p = await open('date=2026-06-10');
     await skipOnboarding(p);
     const first = await dev(p, () => getComputedStyle(document.querySelector('main')).animationName);
-    await dev(p, () => window.__dev.app.tab('settings'));
+    await dev(p, () => { const a = window.__dev.app; a.tab('settings'); a.stack[a.stack.length - 1] = { name: 'settings', params: { menu: 'all' } }; return a.render(); });
     await dev(p, () => window.__dev.app.tab('today'));
     await p.waitForTimeout(400);
     const entered = await dev(p, () => document.querySelector('main').classList.contains('fade'));
@@ -2680,7 +2680,7 @@ async function chooseDevice(page) {
     // 새로 담을 때는 담는 순간의 이름을 읽는다(읽어서 적기일 때만)
     const reads1 = await dev(p, () => window.__dev.nameReads);
     // 숨기기: 목록·상세에서 이름이 사라지고 읽지도 않는다
-    await dev(p, () => window.__dev.app.go('settings'));
+    await dev(p, () => window.__dev.app.go('settings', { menu: 'all' }));
     await p.waitForSelector('#src-mode');
     await p.locator('#src-mode button[data-mode="hide"]').click();
     await p.waitForTimeout(200);
@@ -3193,7 +3193,7 @@ async function chooseDevice(page) {
     expect(a1.id === 'winter-2026' && a1.asleep === '1' && a1.box && a1.still, '자는 중의 도착 알림: 깨우지 않음 ' + JSON.stringify(a1));
     await p.locator('#arrive-later').click();
     // 설정에서 끄면 자동으로 뜨지 않고, 상자로는 열 수 있다
-    await dev(p, () => { const a = window.__dev.app; a.store.data.care.gifts.shown = []; a.go('settings'); });
+    await dev(p, () => { const a = window.__dev.app; a.store.data.care.gifts.shown = []; a.go('settings', { menu: 'all' }); });
     await p.waitForSelector('#gift-popup');
     await p.locator('#gift-popup').uncheck();
     await p.waitForTimeout(200);
@@ -3328,6 +3328,105 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
+  // 설정은 여섯 메뉴로 나뉘었다. 예전 시험들은 묶음 전체가 한 화면에 있다고 보고 쓰였으므로, 탭을 누른 뒤 모든 묶음을 펼친 화면으로 간다.
+  // (메뉴와 검색 자체는 아래 '설정: 검색과 여섯 메뉴' 시험이 본다)
+  async function toSettings(p) { await dev(p, () => { const a = window.__dev.app; a.tab('settings'); a.stack[a.stack.length - 1] = { name: 'settings', params: { menu: 'all' } }; return a.render(); }); await p.waitForSelector('main .sec'); }
+
+  await test('설정: 검색과 여섯 메뉴 — 메뉴로 들어가면 그 묶음만 보이고, 검색은 입력란을 지키며 결과만 바꾼다', async () => {
+    const p = await open('date=2026-12-23&chat=empty');
+    await skipOnboarding(p);
+    await tap(p, '설정');
+    await p.waitForSelector('#set-menus');
+    const idx = await dev(p, () => ({ menus: [...document.querySelectorAll('.set-menu .t')].map((e) => e.textContent), theme: document.querySelector('#menu-theme .s').textContent, plan: document.querySelector('#set-plan').textContent, small: [...document.querySelectorAll('.set-menu, #set-search, #set-plan')].filter((e) => e.getBoundingClientRect().height < 44).length, cards: !!document.querySelector('#plan-set, #palette') }));
+    expect(idx.menus.join('|') === '학습과 난도|AI 분석과 번역|채팅과 개인정보|잉수와 친구들|화면 테마|저장과 백업' && idx.theme === '달빛 · 리수 따르기' && idx.plan === '하루 학습량 · 10장' && idx.small === 0 && !idx.cards, '여섯 메뉴의 이름과 순서, 현재 화면 테마 표시: ' + JSON.stringify(idx));
+    await shot(p, '100-settings-index');
+    await p.locator('#menu-learn').click();
+    await p.waitForSelector('#plan-set');
+    const learn = await dev(p, () => ({ title: document.querySelector('header.top h1').textContent, back: !!document.querySelector('header.top .iconbtn'), other: !!document.querySelector('#palette, #nickname'), secs: [...document.querySelectorAll('main .sec')].map((e) => e.textContent) }));
+    expect(learn.title === '학습과 난도' && learn.back && !learn.other && learn.secs.includes('학습') && !learn.secs.includes('자료'), '학습 메뉴에는 학습 묶음만: ' + JSON.stringify(learn));
+    await p.locator('header.top .iconbtn').click();
+    await p.waitForSelector('#set-menus');
+    // 검색
+    const typeQ = async (q) => { await p.locator('#set-search').fill(q); await p.waitForTimeout(150); return dev(p, () => ({ secs: [...document.querySelectorAll('#set-results .sec')].map((e) => e.textContent), none: !!document.querySelector('#set-none'), focus: document.activeElement && document.activeElement.id, menus: !!document.querySelector('#set-menus') })); };
+    await p.locator('#set-search').focus();
+    let r = await typeQ('별명');
+    expect(r.secs.join() === '잉수' && r.focus === 'set-search', '별명 → 잉수 묶음, 입력란은 그대로: ' + JSON.stringify(r));
+    r = await typeQ('다크모드');
+    expect(r.secs.join() === '화면', '다크모드 → 화면: ' + JSON.stringify(r));
+    r = await typeQ('복습');
+    expect(r.secs.includes('학습'), '복습 → 학습: ' + JSON.stringify(r));
+    r = await typeQ('없는말없는말');
+    expect(r.none && !r.secs.length, '없으면 없다고 말함');
+    r = await typeQ('');
+    expect(r.menus, '지우면 메뉴로 돌아옴');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('화면 색: 숲 · 달빛 · 딸기 — 미리 보고 취소하면 돌아오고, 정하면 색과 버튼만 바뀐다. 밝기 두 벌 모두 대비 4.5:1 이상', async () => {
+    const p = await open('date=2026-12-23&chat=empty');
+    await skipOnboarding(p);
+    await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+    await seedCards(p, [{ en: 'She gave up too soon.', ko: '그녀는 너무 일찍 포기했다.', quote: 'gave up', meaning: '포기하다' }]);
+    const before = await dev(p, () => { const d = window.__dev.app.store.data; return JSON.stringify([d.shop.equipped, d.cards.length, d.reviews.length, d.settings.theme]); });
+    await dev(p, () => window.__dev.app.go('settings', { menu: 'theme' }));
+    await p.waitForSelector('#palette');
+    const state = () => dev(p, () => ({ attr: document.documentElement.getAttribute('data-palette'), saved: window.__dev.app.store.data.settings.palette || 'moon', pri: getComputedStyle(document.documentElement).getPropertyValue('--pri').trim(), on: (document.querySelector('.pal button.on') || {}).id }));
+    // 미리 보기 → 취소
+    await p.locator('#pal-forest').click();
+    await p.waitForSelector('#pal-ask');
+    let s = await state();
+    expect(s.attr === 'forest' && s.saved === 'moon' && s.pri === '#245948', '미리 보기는 저장하지 않고 색만 입힘: ' + JSON.stringify(s));
+    await p.locator('#pal-cancel').click();
+    await p.waitForTimeout(250);
+    s = await state();
+    expect(s.attr === null && s.saved === 'moon' && s.pri === '#6945DA', '취소하면 원래 색: ' + JSON.stringify(s));
+    // 창 밖을 눌러 닫아도 돌아온다
+    await p.locator('#pal-berry').click();
+    await p.waitForSelector('#pal-ask');
+    await p.mouse.click(20, 20);
+    await p.waitForTimeout(300);
+    s = await state();
+    expect(s.attr === null && s.saved === 'moon', '창 밖을 눌러도 원래 색: ' + JSON.stringify(s));
+    // 대비: 세 색 × 두 밝기
+    const contrast = await dev(p, () => {
+      const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
+      const cr = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+      const probe = document.createElement('div'); document.body.appendChild(probe);
+      const col = (v) => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+      const out = {}; const root = document.documentElement; const was = [root.getAttribute('data-palette'), root.getAttribute('data-theme')];
+      for (const pal of ['moon', 'forest', 'berry']) for (const mode of ['light', 'dark']) {
+        pal === 'moon' ? root.removeAttribute('data-palette') : root.setAttribute('data-palette', pal); root.setAttribute('data-theme', mode);
+        const btnBg = pal === 'berry' ? col('--btn') : col('--pri'); const btnInk = pal === 'berry' ? col('--btn-ink') : col('--pri-ink');
+        out[pal + '-' + mode] = Math.min(cr(col('--ink'), col('--bg')), cr(col('--ink2'), col('--bg')), cr(col('--ink2'), col('--card')), cr(col('--ink2'), col('--pri-soft')), cr(col('--pri'), col('--card')), cr(col('--pri'), col('--bg')), cr(col('--pri'), col('--pri-soft')), cr(col('--pri-ink'), col('--pri')), cr(btnInk, btnBg)).toFixed(2);
+      }
+      was[0] ? root.setAttribute('data-palette', was[0]) : root.removeAttribute('data-palette'); root.setAttribute('data-theme', was[1]); probe.remove();
+      return out;
+    });
+    expect(Object.values(contrast).every((v) => Number(v) >= 4.5), '여섯 벌의 가장 낮은 대비가 4.5 이상: ' + JSON.stringify(contrast));
+    // 정하기
+    await p.locator('#pal-berry').click();
+    await p.waitForSelector('#pal-ask');
+    await p.locator('#pal-ok').click();
+    await p.waitForTimeout(400);
+    s = await state();
+    expect(s.attr === 'berry' && s.saved === 'berry' && s.on === 'pal-berry', '정하면 저장: ' + JSON.stringify(s));
+    await dev(p, () => { const a = window.__dev.app; a.stack.length = 1; a.stack[0] = { name: 'today' }; return a.render(); });
+    await p.waitForSelector('.actionbar.home .btn.pri.big');
+    const cta = await dev(p, () => { const b = document.querySelector('.actionbar.home .btn.pri.big'); const c = getComputedStyle(b); const st = getComputedStyle(b, '::before'); return { bg: c.backgroundColor, ink: c.color, h: b.getBoundingClientRect().height, sticker: st.backgroundImage.startsWith('url("data:image/webp'), text: b.textContent, wide: document.documentElement.scrollWidth <= innerWidth }; });
+    expect(cta.bg === 'rgb(255, 224, 228)' && cta.ink === 'rgb(163, 44, 77)' && cta.h >= 58 && cta.sticker && cta.wide, '딸기: 연분홍 버튼과 딸기 스티커: ' + JSON.stringify({ ...cta, sticker: cta.sticker }));
+    await shot(p, '101-palette-berry');
+    const after = await dev(p, () => { const d = window.__dev.app.store.data; return JSON.stringify([d.shop.equipped, d.cards.length, d.reviews.length, d.settings.theme]); });
+    expect(after === before, '방 · 친구 · 학습 기록 · 밝기는 그대로');
+    // 다시 열어도 유지
+    await dev(p, () => window.__dev.app.applyTheme());
+    expect((await state()).attr === 'berry', '다시 입혀도 딸기');
+    await dev(p, () => { const a = window.__dev.app; a.store.data.settings.palette = 'forest'; a.applyPalette(); return a.render(); });
+    await shot(p, '101-palette-forest');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
   const closeOverlays = async (p) => { await p.waitForTimeout(1300); for (let i = 0; i < 4; i++) { const x = p.locator('.overlay button', { hasText: '닫기' }); if (!(await x.count())) break; await x.first().click(); await p.waitForTimeout(350); } };
   await test('하루 학습량(학습 UX 2.0 ②): 복습이 많이 밀려도 하루 10장(새 3 · 복습 7)만 섞어 내고, 진행은 하루 계획 기준이며, 다 풀면 달성이고 더 하기는 따로 고른다', async () => {
     const p = await open('date=2026-12-23&chat=empty');
@@ -3338,6 +3437,8 @@ async function chooseDevice(page) {
     const home = await dev(p, () => ({ goal: document.querySelector('#goal-text').textContent, split: document.querySelector('#goal-split').textContent, backlog: (document.querySelector('#goal-backlog') || {}).textContent, cta: document.querySelector('.actionbar.home .btn.pri').textContent, more: !!document.querySelector('#more-review, #more-new') }));
     expect(home.goal === '0 / 10장' && home.split === '새 표현 0 / 3장 · 복습 0 / 7장' && /밀린 복습 23장/.test(home.backlog) && home.cta === '오늘 학습 10장 시작' && !home.more, '오늘 화면: 10장 계획, 밀린 수 표시, 더 하기는 아직 없음: ' + JSON.stringify(home));
     await shot(p, '99-plan-home');
+    // 카드를 넣자마자 배지 알림이 늦게 뜰 수 있다. 닫고 나서 시작한다.
+    await closeOverlays(p);
     await p.locator('.actionbar.home .btn.pri').click();
     await p.waitForSelector('input.blank');
     const q = await dev(p, () => { const a = window.__dev.app; const s = a.store.data.session; return { order: s.queue.map((id) => (id.startsWith('c_f') ? '새' : '복')).join(' '), prog: document.querySelector('#q-prog').textContent }; });
@@ -3373,7 +3474,7 @@ async function chooseDevice(page) {
     await dev(p, () => { const a = window.__dev.app; a.store.data.session = undefined; a.stack.length = 1; return a.render(); });
     expect((await dev(p, () => document.querySelector('#goal-text').textContent)) === '10/10 완료 · 추가 1장', '추가는 따로 센다');
     // 설정: 총량과 새 표현 몫
-    await dev(p, () => window.__dev.app.go('settings'));
+    await dev(p, () => window.__dev.app.go('settings', { menu: 'learn' }));
     await p.waitForSelector('#plan-set');
     await p.locator('#plan-5').click();
     await p.waitForTimeout(200);
@@ -3413,7 +3514,7 @@ async function chooseDevice(page) {
     await skipOnboarding(p);
     const before = await dev(p, () => JSON.stringify(window.__dev.app.store.data.care));
     const see = async (label) => {
-      await dev(p, () => window.__dev.app.tab('settings'));
+      await dev(p, () => { const a = window.__dev.app; a.tab('settings'); a.stack[a.stack.length - 1] = { name: 'settings', params: { menu: 'all' } }; return a.render(); });
       await p.waitForSelector('#care-preview-btns');
       await p.locator('#care-preview-btns').getByText(label, { exact: true }).click();
       await p.waitForSelector('#care-preview');
@@ -3499,7 +3600,7 @@ async function chooseDevice(page) {
     expect(!(await fl(p)).shown, '오늘 그만 보기 중에는 숨음');
     await dev(p, () => window.__dev.reopen());
     await p.waitForSelector('nav.tabs');
-    await tap(p, '설정');
+    await toSettings(p);
     await p.locator('#float-diag').scrollIntoViewIfNeeded();
     let d = await p.locator('#float-diag').innerText();
     expect(d.includes('HIDDEN_TODAY') && d.includes('접혀 있어요') && d.includes('오늘 그만 보기'), '왜 안 보였는지 알려 줌: ' + d.replace(/\s+/g, ' '));
@@ -3513,7 +3614,7 @@ async function chooseDevice(page) {
     expect(f.shown && f.sprite && !f.tab, '채팅 화면에 다시 펴진 채로 보임: ' + JSON.stringify({ shown: f.shown, tab: f.tab }));
     await dev(p, () => window.__dev.reopen());
     await p.waitForSelector('nav.tabs');
-    await tap(p, '설정');
+    await toSettings(p);
     expect((await p.locator('#float-diag').innerText()).includes('보였어요 (OK)'), '마지막 상태: 보였어요');
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
@@ -3664,7 +3765,7 @@ async function chooseDevice(page) {
     await p.waitForTimeout(500);
     st = await dev(p, () => ({ s: window.__dev.app.float.status, asked: window.__dev.permissionAsked, els: document.querySelectorAll('[x-englisu-float]').length }));
     expect(st.s === 'reapprove' && st.asked === 0 && st.els === 0, '업데이트 뒤: 멈춤, 요청 없음 ' + JSON.stringify(st));
-    await tap(p, '설정');
+    await toSettings(p);
     expect((await p.locator('#float-card').innerText()).includes('업데이트돼서 멈췄어요'), '재승인 안내');
     await p.locator('#float-toggle').scrollIntoViewIfNeeded();
     await p.locator('#float-toggle').click();
@@ -3679,7 +3780,7 @@ async function chooseDevice(page) {
     // 미지원 호스트(본화면 접근 API 없음)
     p = await open('date=2026-06-10&chat=en');
     await skipOnboarding(p);
-    await tap(p, '설정');
+    await toSettings(p);
     expect((await p.locator('#float-card').innerText()).includes('쓸 수 없어요') && (await p.locator('#float-toggle').count()) === 0, '미지원: 켜기 버튼 없음');
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();

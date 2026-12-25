@@ -227,6 +227,8 @@ export interface Settings {
   /** 한영 같이 보기 배치: 위아래 · 좌우 · 한국어만 */
   biMode: 'stack' | 'side' | 'ko';
   theme: 'auto' | 'light' | 'dark';
+  /** 화면 색(색과 버튼 장식만 바꾼다. 방 · 친구 · 의상 · 밝기와는 따로다). 없으면 달빛 */
+  palette?: 'moon' | 'forest' | 'berry';
   onboarded: boolean;
   savedNoticeShown: boolean;
   defaultWork: string;
