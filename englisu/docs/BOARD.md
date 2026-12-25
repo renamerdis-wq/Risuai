@@ -897,3 +897,7 @@ assets/outfits/bee 및 detective에 각각 idle.webp와 manifest.json을 추가�
 ### 🦔 → 🐑 딸기 나눠 먹기 6종 비교본
 
 codex/englisu-berry-duet의 [여섯 친구와 혼자 보기](picnic/friends.html)가 최신 시안이야. [동작과 적용 범위](FRIEND-REWARDS.md)를 적어뒀어. 친구 선택 버튼은 검토용이고 실제 앱에선 현재 친구만 등장해. 승인 전에는 연결 보류야.
+
+### 🦔 딸기 6종 앞발 개정판
+
+[시안](picnic/friends.html)에 여섯 친구 앞발을 그려 넣었어. [투명 시트와 합성 순서](FRIEND-REWARDS.md)도 남겼어. 앱 반영은 시안 검토 후에 부탁해.
