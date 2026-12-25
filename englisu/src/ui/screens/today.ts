@@ -301,7 +301,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   /* 딸기 한 알, 두 입: 친구와 나눠 먹는다. 간식 하나와 회복은 혼자 먹을 때와 똑같이 한 번만 처리하고, 연출만 다르다. */
   const palIndex = DUET_FRIENDS.indexOf(data.shop.equipped.friend);
   /** 같이 먹기를 권할 수 있는지: 친구가 있고, 고슴도치가 건넨 도토리가 놓여 있지 않을 때(받고 나면 다시 나온다) */
-  const canShare = (id: FoodId) => id === 'strawberry' && palIndex >= 0 && !care.pendingGift && !cs.asleep;
+  // (도토리는 고슴도치가 곁에 있을 때만 방석 옆에 보인다. 친구를 바꿔 그림이 숨어 있는 동안에는 막지 않는다)
+  const canShare = (id: FoodId) => id === 'strawberry' && palIndex >= 0 && !(care.pendingGift && hedge) && !cs.asleep;
   const shareNow = async () => {
     const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const ms = still ? DUET_STILL_MS : DUET_MS;
@@ -973,7 +974,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   return h(
     'div',
     { style: 'display:flex;flex-direction:column;height:100%;min-height:0' },
-    app.header('잉글리수', { acorns: true, shop: true, shopBadge: eventBadge }),
+    app.header('잉글리수', { acorns: true, shop: true, shopBadge: eventBadge, closetNew: claimableOutfits(data).length > 0 }),
     h(
       'main.fade',
       app.store.unsaved ? h('div.banner.bad', '아직 저장되지 않았어요. 선택은 그대로 두었어요. 설정에서 백업하고 정리해 주세요.') : null,

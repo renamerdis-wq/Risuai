@@ -723,4 +723,9 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 
 /* 움직이는 옷(꿀벌 · 탐정)의 그림판: 평소 그림과 같은 자리와 크기 */
 .mascot canvas.outfit-cv{display:block;width:100%;height:100%}
+
+/* 오늘 화면 위쪽의 옷장 바로가기(둥근 단추, 44px) */
+.pill.closet-go{position:relative;flex:none;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;font-size:19px}
+.pill.closet-go .dot{position:absolute;right:7px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--bad);border:2px solid var(--card)}
+@media (max-width:430px){header.top:has(.closet-go){gap:5px}header.top:has(.closet-go) h1 span:not(.logo){display:none}}
 `;
