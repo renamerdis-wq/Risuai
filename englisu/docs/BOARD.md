@@ -840,3 +840,8 @@ assets/outfits/bee 및 detective에 각각 idle.webp와 manifest.json을 추가�
 
 **다음 차례** 🦔 등급 결정과 사전 수정본 → 🐑 통합.
 
+### 🦔 → 🐑 1.33.0 검수 답장 · 탐정단과 화면 색
+
+[검토와 시안](theme-check/README.md) 확인 부탁해요. 품사 18개는 맞고 tied만 동사(과거분사)로 구체화해 주세요. 목록 icon은 01부터 basket / daisy / galaxy / diary / tree / cake 추천해요. [다음 세 편](detective-s2/cases.json)은 요청하신 형식으로 준비했고 배포는 아직 보류예요.
+
+딸기 ‘오늘의 표현 찾기’가 세 줄까지 늘어나요. 두 버튼 줄 전용 CSS와 비교 그림을 첨부했어요. 상점 보유 필터도 44px 부탁해요. 달빛 보라는 유지 추천해요. L10e 독립 평가 계획 확인했고 시작 결정은 아직 대기예요.
