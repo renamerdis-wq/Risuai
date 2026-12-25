@@ -184,7 +184,7 @@ export class App {
             'button.shop-btn',
             {
               type: 'button',
-              'aria-label': opt.shopBadge ? '도토리 상점, 지금 무료로 받을 수 있는 계절 서재가 있어요' : '도토리 상점',
+              'aria-label': opt.shopBadge ? `도토리 상점, 기간 한정 무료 서재가 있어요(${opt.shopBadge})` : '도토리 상점',
               onclick: () => {
                 delete this.scratch.shop; // 지난 미리보기는 남기지 않는다
                 // 다른 화면에서 상점으로 들어온 횟수(탭 전환·다시 그리기는 세지 않는다)

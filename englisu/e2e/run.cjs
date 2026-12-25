@@ -1887,7 +1887,7 @@ async function chooseDevice(page) {
     const invite = await p.locator('#season-invite').innerText();
     expect(invite.includes('잉수의 크리스마스에 초대해') && invite.includes('1월 1일까지'), '초대장: ' + invite);
     expect((await p.locator('.study').getAttribute('data-theme-id')) === 'theme.moon', '초대만으로 장착을 바꾸지 않음');
-    expect((await p.locator('header .shop-btn .badge').innerText()) === '무료 서재', '상점 배지: 무엇이 무료인지 적는다');
+    expect((await p.locator('header .shop-btn .badge').innerText()) === '이벤트 ~1/1', '상점 배지: 기간 한정 이벤트와 끝나는 날');
     await shot(p, '60-season-invite');
     // 무료로 꾸미기 → 그 서재를 미리 고른 상점
     await tap(p, '무료로 꾸미기');

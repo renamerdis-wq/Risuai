@@ -889,10 +889,13 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       ),
     );
 
+  // 상점 위 배지: 기간 한정 계절 서재가 있고 아직 받지 않았을 때 "이벤트 ~1/1"처럼 끝나는 날을 함께 보여 준다.
+  const openEvent = seasons.filter((sn) => { const it = itemOf(SHOP!, sn.item); return !!it && !owns(data.shop, it); }).sort((a, b) => (a.last < b.last ? -1 : 1))[0];
+  const eventBadge = openEvent ? `이벤트 ~${Number(openEvent.last.slice(5, 7))}/${Number(openEvent.last.slice(8, 10))}` : undefined;
   return h(
     'div',
     { style: 'display:flex;flex-direction:column;height:100%;min-height:0' },
-    app.header('잉글리수', { acorns: true, shop: true, shopBadge: seasons.some((sn) => { const it = itemOf(SHOP!, sn.item); return !!it && !owns(data.shop, it); }) ? '무료 서재' : undefined }),
+    app.header('잉글리수', { acorns: true, shop: true, shopBadge: eventBadge }),
     h(
       'main.fade',
       app.store.unsaved ? h('div.banner.bad', '아직 저장되지 않았어요. 선택은 그대로 두었어요. 설정에서 백업하고 정리해 주세요.') : null,
