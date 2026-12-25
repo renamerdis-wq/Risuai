@@ -6,6 +6,7 @@
  * 모두 순수 계산이다. 외부 요청·결제는 없다.
  */
 import { act, ensureCare, metersOf, type CareState } from './care';
+import { josa } from './text';
 import type { AppData } from './types';
 
 export type FoodId = 'acorn' | 'sunflower' | 'peanut' | 'strawberry' | 'blueberry' | 'apple' | 'walnut' | 'chestnut' | 'carrot';
@@ -112,7 +113,7 @@ const give = (p: Pantry, id: FoodId, n = 1): boolean => {
 };
 
 /** 보상 간식을 받았을 때 보여 줄 한 줄. 가득 차서 담지 못했으면 이름과 이유를 알려 준다 */
-export const snackLine = (r: { id: FoodId; added: boolean }, how: string): string => (r.added ? `${how} ${food(r.id)!.name} 1개를 받았어요.` : `${food(r.id)!.name}가 ${MAX_STOCK}개라 더 담을 수 없어요.`);
+export const snackLine = (r: { id: FoodId; added: boolean }, how: string): string => (r.added ? `${how} ${food(r.id)!.name} 1개를 받았어요.` : `${josa(food(r.id)!.name, '이', '가')} ${MAX_STOCK}개라 더 담을 수 없어요.`);
 
 const recover = (data: AppData, id: FoodId, now: number, day?: string): void => {
   const f = food(id)!;

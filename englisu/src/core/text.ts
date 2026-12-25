@@ -159,3 +159,12 @@ export function hashString(s: string): string {
   }
   return (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36);
 }
+
+/** 받침에 맞는 조사를 붙인다: josa('밤', '을', '를') → '밤을', josa('호두', '이', '가') → '호두가' */
+export function josa(word: string, withFinal: string, without: string): string {
+  const ch = word.trim().slice(-1);
+  const code = ch.charCodeAt(0);
+  const hasFinal = code >= 0xac00 && code <= 0xd7a3 ? (code - 0xac00) % 28 !== 0 : false;
+  return word + (hasFinal ? withFinal : without);
+}
+

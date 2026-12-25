@@ -198,6 +198,8 @@ input.blank{font-family:inherit;font-size:inherit;outline:none;border-top:0;bord
 @keyframes walksniff{0%,62%,76%,100%{background-position:0 0}58%,72%{background-position:50% 0}88%{background-position:100% 0}}
 @keyframes walkoffer{50%{transform:translateY(-4%)}}
 }
+.food.mine em{color:var(--ink2)}
+.price-line{margin-top:8px;font-weight:900;font-size:15px}
 .gift-box{display:flex;align-items:center;justify-content:center;gap:8px}
 .gift-box img{width:40px;height:40px;object-fit:contain}
 .letters .item.on{outline:2px solid var(--pri)}

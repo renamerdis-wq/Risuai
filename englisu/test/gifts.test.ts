@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ensureCare, mergeCare } from '../src/core/care';
-import { noteCandidate, acceptOffer, nextOffer, prepareOffers, seasonOf, acceptReply, canWrite, cleanGifts, firstReplyText, giftsOf, LETTERS, memoriesOf, replyReady, writeLetter } from '../src/core/gifts';
+import { buyPresent, ownsPresent, PRESENTS, toggleBed, noteCandidate, acceptOffer, nextOffer, prepareOffers, seasonOf, acceptReply, canWrite, cleanGifts, firstReplyText, giftsOf, LETTERS, memoriesOf, replyReady, writeLetter } from '../src/core/gifts';
 import type { AppData } from '../src/core/types';
 
 const T0 = Date.UTC(2026, 5, 10, 3);
@@ -248,3 +248,67 @@ describe('가끔 오는 선물(복귀 · 차 · 들꽃)', () => {
     expect(order).toEqual(['summer-2026', 'pouch-2026-06-02', 'walk-1', 'tea-2026-06-04', 'daisy-2026-06-05', '']);
   });
 });
+
+describe('내가 건네는 선물', () => {
+  const rich = (n: number): AppData => ({ ...fresh(), acorns: { total: n, bonuses: [] } }) as unknown as AppData;
+  it('가격: 꽃다발 3 · 쿠키 5 · 그림책 12 · 담요 18 · 인형 24', () => {
+    expect(PRESENTS.map((p) => p.id + ':' + p.cost + ':' + p.keep).join(' ')).toBe('flowers:3:false cookie:5:false book:12:true blanket:18:true plush:24:true');
+  });
+  it('모자라면 아무것도 바뀌지 않고 모자란 수를 알려 준다', () => {
+    const d = rich(10);
+    giftsOf(ensureCare(d, T0)); // 빈 선물 기록은 미리 만들어 둔다(비교에서 빼려고)
+    const before = JSON.stringify(d);
+    expect(buyPresent(d, 'plush', T0, '2026-06-10')).toEqual({ ok: false, reason: 'short', short: 14 });
+    expect(buyPresent(d, 'pizza', T0, '2026-06-10')).toEqual({ ok: false, reason: 'unknown' });
+    expect(JSON.stringify(d)).toBe(before);
+  });
+  it('꽃과 쿠키는 건넬 때마다 쓰고 추억을 따로 남긴다. 간식 수량과는 무관하다', () => {
+    const d = rich(20);
+    expect(buyPresent(d, 'flowers', T0, '2026-06-10').ok).toBe(true);
+    expect(buyPresent(d, 'flowers', T0 + 1, '2026-06-10').ok).toBe(true);
+    expect(buyPresent(d, 'cookie', T0 + 2, '2026-06-10').ok).toBe(true);
+    expect(d.acorns.total).toBe(9);
+    const g = giftsOf(d.care!);
+    expect(g.memories.map((m) => m.item + ':' + m.from)).toEqual(['flowers:me', 'flowers:me', 'cookie:me']);
+    expect(new Set(g.memories.map((m) => m.id)).size).toBe(3);
+    expect(g.owned).toBeUndefined();
+    expect(d.care!.pantry).toBeUndefined();
+  });
+  it('소장품은 한 번만 사고, 잠잘 때 곁에 두는 것은 가진 것 가운데 하나만', () => {
+    const d = rich(60);
+    expect(buyPresent(d, 'book', T0, '2026-06-10').ok).toBe(true);
+    expect(buyPresent(d, 'book', T0 + 1, '2026-06-10')).toEqual({ ok: false, reason: 'owned' });
+    expect(d.acorns.total).toBe(48);
+    const g = giftsOf(d.care!);
+    expect(g.memories.filter((m) => m.item === 'book')).toHaveLength(1);
+    expect(ownsPresent(g, 'book')).toBe(true);
+    expect(toggleBed(d, 'plush', T0)).toBeUndefined(); // 가지지 않은 것은 고를 수 없다
+    expect(toggleBed(d, 'book', T0)).toBe('book');
+    buyPresent(d, 'plush', T0 + 2, '2026-06-10');
+    expect(toggleBed(d, 'plush', T0)).toBe('plush'); // 하나만
+    expect(toggleBed(d, 'plush', T0)).toBeUndefined(); // 다시 고르면 해제
+    expect(d.acorns.total).toBe(24);
+  });
+  it('손편지는 학습일마다 한 통. 첫 편지만 첫 답례로 이어진다', () => {
+    const d = fresh();
+    expect(writeLetter(d, 0, T0, '2026-06-10')!.id).toBe('first-letter');
+    expect(writeLetter(d, 1, T0 + 5, '2026-06-10')).toBeUndefined();
+    acceptReply(d, T0 + H, '2026-06-11');
+    expect(writeLetter(d, 1, T0 + 25 * H, '2026-06-11')!.id).toBe('letter-2026-06-11');
+    expect(writeLetter(d, 2, T0 + 26 * H, '2026-06-11')).toBeUndefined();
+    expect(replyReady(d.care, T0 + 80 * H, '2026-06-13')).toBe(false); // 답례는 다시 생기지 않는다
+    expect(giftsOf(d.care!).memories.filter((m) => m.kind === 'letter' && m.from === 'me')).toHaveLength(2);
+  });
+  it('백업을 합치면 소장품은 모으고(같은 물건은 하나), 추억은 두 번 생기지 않는다', () => {
+    const a = rich(60);
+    buyPresent(a, 'book', T0, '2026-06-10');
+    const b = JSON.parse(JSON.stringify(a)) as AppData;
+    buyPresent(b, 'blanket', T0 + 5, '2026-06-10');
+    mergeCare(a, b.care, T0 + 10 * H);
+    const g = giftsOf(a.care!);
+    expect(g.owned!.slice().sort()).toEqual(['blanket', 'book']);
+    expect(g.memories.map((m) => m.id).sort()).toEqual(['keep-blanket', 'keep-book']);
+    expect(cleanGifts({ memories: [], owned: ['book', 'book', 'flowers', 'rocket'], bed: 'plush' })).toEqual({ memories: [], owned: ['book'] });
+  });
+});
+

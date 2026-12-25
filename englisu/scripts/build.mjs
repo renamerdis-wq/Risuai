@@ -91,17 +91,19 @@ function writeMascotAssets() {
   const snackArt = dirArt('assets/snacks');
   const pantryArt = dirArt('assets/pantry');
   // 선물 2단계 그림(편지 쓰는 잉수, 선물 방석, 등 뒤에서 꺼내는 9칸).
-  // 아직 앱에서 쓰지 않는 그림(hug 등)은 배포 파일에 넣지 않는다.
-  const replyArt = Object.fromEntries(Object.entries(dirArt('assets/reply')).filter(([k]) => ['writing', 'surprise', 'present'].includes(k)));
+  // 앱에서 쓰는 그림만 배포 파일에 넣는다.
+  const replyArt = Object.fromEntries(Object.entries(dirArt('assets/reply')).filter(([k]) => ['writing', 'surprise', 'present', 'hug'].includes(k)));
   // 선물 그림: 앱에서 쓰는 것만 넣는다(계절 선물 4종과 잉수의 손편지).
-  const giftArt = Object.fromEntries(Object.entries(dirArt('assets/gifts')).filter(([k]) => ['petal', 'shell', 'maple', 'snow', 'note', 'button', 'twig', 'feather', 'tiny', 'leaf', 'pouch', 'tea', 'daisy'].includes(k)));
+  const giftArt = Object.fromEntries(Object.entries(dirArt('assets/gifts')).filter(([k]) => ['petal', 'shell', 'maple', 'snow', 'note', 'button', 'twig', 'feather', 'tiny', 'leaf', 'pouch', 'tea', 'daisy', 'cookie', 'book', 'blanket', 'plush'].includes(k)));
+  // 잠잘 때 곁에 두는 소장품: 권장 경량판(정지 그림 세 장 + 공통 꿈 효과 한 장)만 넣는다.
+  const bedArt = dirArt('assets/bedtime/layers');
   // 산책에서 돌아온 장면: 바구니, 혼자 다녀온 잉수 두 장, 킁킁대는 고슴도치(세 칸). 예전 친구 정지 그림은 넣지 않는다.
   const walkArt = Object.fromEntries(Object.entries(dirArt('assets/walk')).filter(([k]) => ['basket', 'solo', 'puffy', 'sniff'].includes(k)));
   const src = readFileSync(join(root, 'src/ui/mascotAssets.ts'), 'utf8');
-  const types = src.replace(/export const SPRITES[^\n]*\n/, '').replace(/export const SHOP[^\n]*\n/, '').replace(/export const POSES[^\n]*\n/, '').replace(/export const BADGES[^\n]*\n/, '').replace(/export const CARD_ART[^\n]*\n/, '').replace(/export const SNACK_ART[^\n]*\n/, '').replace(/export const PANTRY_ART[^\n]*\n/, '').replace(/export const REPLY_ART[^\n]*\n/, '').replace(/export const GIFT_ART[^\n]*\n/, '').replace(/export const WALK_ART[^\n]*\n/, '').replace("'../core/shop'", "'../core/shop'");
+  const types = src.replace(/export const SPRITES[^\n]*\n/, '').replace(/export const SHOP[^\n]*\n/, '').replace(/export const POSES[^\n]*\n/, '').replace(/export const BADGES[^\n]*\n/, '').replace(/export const CARD_ART[^\n]*\n/, '').replace(/export const SNACK_ART[^\n]*\n/, '').replace(/export const PANTRY_ART[^\n]*\n/, '').replace(/export const REPLY_ART[^\n]*\n/, '').replace(/export const GIFT_ART[^\n]*\n/, '').replace(/export const WALK_ART[^\n]*\n/, '').replace(/export const BED_ART[^\n]*\n/, '').replace("'../core/shop'", "'../core/shop'");
   writeFileSync(
     join(root, 'src/ui/mascotAssets.generated.ts'),
-    `${types}\nexport const SPRITES: Record<string, SpriteDef> = ${JSON.stringify(out)};\nexport const SHOP: ShopCatalog | null = ${JSON.stringify(shop)};\nexport const POSES: Record<string, PoseDef> = ${JSON.stringify(poses)};\nexport const BADGES: Record<string, string> = ${JSON.stringify(badges)};\nexport const CARD_ART: Record<string, string> = ${JSON.stringify(cardArt)};\n\nexport const SNACK_ART: Record<string, string> = ${JSON.stringify(snackArt)};\nexport const PANTRY_ART: Record<string, string> = ${JSON.stringify(pantryArt)};\nexport const REPLY_ART: Record<string, string> = ${JSON.stringify(replyArt)};\nexport const GIFT_ART: Record<string, string> = ${JSON.stringify(giftArt)};\nexport const WALK_ART: Record<string, string> = ${JSON.stringify(walkArt)};`,
+    `${types}\nexport const SPRITES: Record<string, SpriteDef> = ${JSON.stringify(out)};\nexport const SHOP: ShopCatalog | null = ${JSON.stringify(shop)};\nexport const POSES: Record<string, PoseDef> = ${JSON.stringify(poses)};\nexport const BADGES: Record<string, string> = ${JSON.stringify(badges)};\nexport const CARD_ART: Record<string, string> = ${JSON.stringify(cardArt)};\n\nexport const SNACK_ART: Record<string, string> = ${JSON.stringify(snackArt)};\nexport const PANTRY_ART: Record<string, string> = ${JSON.stringify(pantryArt)};\nexport const REPLY_ART: Record<string, string> = ${JSON.stringify(replyArt)};\nexport const GIFT_ART: Record<string, string> = ${JSON.stringify(giftArt)};\nexport const WALK_ART: Record<string, string> = ${JSON.stringify(walkArt)};\nexport const BED_ART: Record<string, string> = ${JSON.stringify(bedArt)};`,
   );
 }
 writeMascotAssets();

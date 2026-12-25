@@ -61,6 +61,11 @@ export interface Gifts {
   lastMade?: { pouch?: string; tea?: string; daisy?: string };
   /** 겨울 첫 학습일의 차 후보를 이미 챙긴 겨울 */
   teaWinter?: string;
+  /** 마지막으로 편지를 보낸 학습일 */
+  lastLetterDay?: string;
+  /** 내가 선물해 잉수가 간직한 물건들과, 잠잘 때 곁에 두는 하나 */
+  owned?: string[];
+  bed?: string;
 }
 
 export const giftsOf = (c: CareState): Gifts => (c.gifts ||= { memories: [] });
@@ -73,18 +78,26 @@ export const firstReplyText = (nickname?: string): string => {
 };
 
 /** 첫 편지를 보낼 수 있는지(한 통만) */
-export const canWrite = (g: Gifts): boolean => !has(g, FIRST_LETTER_ID);
+/** 손편지를 보낼 수 있는지: 학습일마다 한 통(첫 편지만 첫 답례로 이어진다) */
+export const canWrite = (g: Gifts, day?: string): boolean => !has(g, FIRST_LETTER_ID) || (!!day && g.lastLetterDay !== day && g.letterDay !== day);
 
 /** 손편지를 보낸다. 이미 보냈거나 문구가 없으면 아무것도 하지 않는다 */
 export function writeLetter(data: AppData, index: number, now: number, day: string): Memory | undefined {
   const text = LETTERS[index];
   const c = ensureCare(data, now);
   const g = giftsOf(c);
-  if (!text || !canWrite(g)) return undefined;
-  const m: Memory = { id: FIRST_LETTER_ID, at: new Date(now).toISOString(), day, from: 'me', kind: 'letter', item: 'letter', title: '손편지', text };
+  if (!text || !canWrite(g, day)) return undefined;
+  const first = !has(g, FIRST_LETTER_ID);
+  const id = first ? FIRST_LETTER_ID : `letter-${day}`;
+  if (has(g, id)) return undefined;
+  const m: Memory = { id, at: new Date(now).toISOString(), day, from: 'me', kind: 'letter', item: 'letter', title: '손편지', text };
   g.memories.push(m);
-  g.letterAt = now;
-  g.letterDay = day;
+  if (first) {
+    g.letterAt = now;
+    g.letterDay = day;
+  }
+  // 첫 편지 뒤의 편지는 추억만 남긴다(같은 첫 답례를 다시 만들지 않는다).
+  g.lastLetterDay = day;
   c.changedAt = now;
   return m;
 }
@@ -274,6 +287,60 @@ export function acceptOffer(data: AppData, id: string, now: number, day: string)
   return m;
 }
 
+/* ───────── 내가 건네는 선물(D6): 도토리로 사서 건넨다 ───────── */
+
+export interface Present {
+  id: string;
+  name: string;
+  cost: number;
+  /** 한 번 사면 계속 간직하는 물건인지(아니면 건넬 때마다 쓰고 추억만 남는다) */
+  keep: boolean;
+  detail: string;
+  /** 받은 잉수의 한마디 */
+  reply: string;
+}
+export const PRESENTS: Present[] = [
+  { id: 'flowers', name: '꽃다발', cost: 3, keep: false, detail: '한 번 건네면 추억에 남아요.', reply: '꽃향기가 책장까지 닿았어!' },
+  { id: 'cookie', name: '도토리 쿠키', cost: 5, keep: false, detail: '한 번 건네면 추억에 남아요. 간식 수와 포만감은 그대로예요.', reply: '제일 예쁜 부분은 맨 나중에 먹을래.' },
+  { id: 'book', name: '작은 그림책', cost: 12, keep: true, detail: '소장함에 두고 잠잘 때 곁에 둘 수 있어요.', reply: '첫 장은 내가 읽어 줄게!' },
+  { id: 'blanket', name: '폭신한 담요', cost: 18, keep: true, detail: '소장함에 두고 잠잘 때 덮을 수 있어요.', reply: '발끝까지 따뜻해졌어.' },
+  { id: 'plush', name: '애착인형', cost: 24, keep: true, detail: '소장함에 두고 잠잘 때 안을 수 있어요.', reply: '어? 얘도 나처럼 꼬리가 폭신해!' },
+];
+export const present = (id: string): Present | undefined => PRESENTS.find((p) => p.id === id);
+export const ownsPresent = (g: Gifts | undefined, id: string): boolean => !!g?.owned?.includes(id);
+
+export type BuyResult = { ok: true; memory: Memory } | { ok: false; reason: 'unknown' | 'owned' | 'short'; short?: number };
+/**
+ * 도토리로 선물을 사서 건넨다: 잔액 차감 · 소장 · 추억을 한 번에 바꾼다(저장은 부른 쪽이 하고, 실패하면 통째로 되돌린다).
+ * 이미 간직한 물건은 다시 사지 않는다. 모자라면 아무것도 바꾸지 않는다. 친밀도·도토리·답례는 붙지 않는다.
+ */
+export function buyPresent(data: AppData, id: string, now: number, day: string): BuyResult {
+  const p = present(id);
+  if (!p) return { ok: false, reason: 'unknown' };
+  const c = ensureCare(data, now);
+  const g = giftsOf(c);
+  if (p.keep && ownsPresent(g, id)) return { ok: false, reason: 'owned' };
+  if (data.acorns.total < p.cost) return { ok: false, reason: 'short', short: p.cost - data.acorns.total };
+  data.acorns.total -= p.cost;
+  if (p.keep) g.owned = [...(g.owned || []), id];
+  // 소장품은 물건마다 한 번, 꽃과 쿠키는 건넬 때마다 따로 추억에 남는다.
+  const memory: Memory = { id: p.keep ? `keep-${id}` : `${id}-${now}`, at: new Date(now).toISOString(), day, from: 'me', kind: 'gift', item: id, title: p.name, text: p.reply };
+  g.memories.push(memory);
+  c.changedAt = now;
+  return { ok: true, memory };
+}
+
+/** 잠잘 때 곁에 둘 소장품을 고른다(하나만). 같은 것을 다시 고르면 해제한다. 가진 것만 고를 수 있다 */
+export function toggleBed(data: AppData, id: string, now: number): string | undefined {
+  const c = ensureCare(data, now);
+  const g = giftsOf(c);
+  if (!ownsPresent(g, id)) return g.bed;
+  if (g.bed === id) delete g.bed;
+  else g.bed = id;
+  c.changedAt = now;
+  return g.bed;
+}
+
 export type MemoryTab = 'all' | 'got' | 'gave' | 'letter';
 export function memoriesOf(g: Gifts | undefined, tab: MemoryTab = 'all'): Memory[] {
   const list = (g?.memories || []).filter((m) => (tab === 'all' ? true : tab === 'got' ? m.from === 'ingsu' : tab === 'gave' ? m.from === 'me' : m.kind === 'letter'));
@@ -324,6 +391,10 @@ export function cleanGifts(v: unknown): Gifts | undefined {
   const last = pick(raw.lastMade, ['pouch', 'tea', 'daisy'], dayStr);
   if (last) out.lastMade = last;
   if (typeof raw.teaWinter === 'string') out.teaWinter = raw.teaWinter.slice(0, 20);
+  if (typeof raw.lastLetterDay === 'string') out.lastLetterDay = raw.lastLetterDay.slice(0, 12);
+  const owned = Array.isArray(raw.owned) ? [...new Set(raw.owned.filter((x): x is string => typeof x === 'string' && !!present(x)?.keep))] : [];
+  if (owned.length) out.owned = owned;
+  if (typeof raw.bed === 'string' && owned.includes(raw.bed)) out.bed = raw.bed;
   if (typeof raw.letterAt === 'number' && Number.isFinite(raw.letterAt)) out.letterAt = raw.letterAt;
   if (typeof raw.letterDay === 'string') out.letterDay = raw.letterDay.slice(0, 12);
   return out;
@@ -355,5 +426,12 @@ export function mergeGifts(mine: Gifts | undefined, theirs: Gifts | undefined): 
   if (cd.back || cd.tea || cd.daisy || cd.teaKeep) out.cands = JSON.parse(JSON.stringify(cd));
   const tw = later(mine.teaWinter, theirs.teaWinter);
   if (tw) out.teaWinter = tw;
+  const ll = later(mine.lastLetterDay, theirs.lastLetterDay);
+  if (ll) out.lastLetterDay = ll;
+  // 소장품은 양쪽 것을 모은다(같은 물건은 하나). 잠잘 때 쓰는 것은 내 쪽 선택을 먼저 따른다.
+  const owned = [...new Set([...(mine.owned || []), ...(theirs.owned || [])])];
+  if (owned.length) out.owned = owned;
+  const bed = mine.bed || theirs.bed;
+  if (bed && owned.includes(bed)) out.bed = bed;
   return out;
 }

@@ -1,3 +1,4 @@
+import { josa } from '../src/core/text';
 import { describe, expect, it } from 'vitest';
 import { ensureCare, mergeCare, metersOf } from '../src/core/care';
 import { cleanPantry, countOf, eatPouch, feedFood, FOODS, grantGoalSnack, pantryOf, planFeed, returnPouch, stash, snackLine, walkStamp, walkState, walkSeen, basketsOf } from '../src/core/pantry';
@@ -137,6 +138,11 @@ describe('작은 저장고', () => {
     expect(walkSeen(d, T0)).toBe(false);
     expect(JSON.stringify(p.stock)).toBe(before);
     expect(p.walkShow).toBeUndefined();
+  });
+  it('이름 뒤의 조사는 받침에 맞춘다', () => {
+    expect(snackLine({ id: 'chestnut', added: false }, '')).toBe('밤이 99개라 더 담을 수 없어요.');
+    expect(snackLine({ id: 'walnut', added: false }, '')).toBe('호두가 99개라 더 담을 수 없어요.');
+    expect([josa('작은 그림책', '과', '와'), josa('애착인형', '을', '를'), josa('당근', '은', '는'), josa('사과 조각', '이', '가')]).toEqual(['작은 그림책과', '애착인형을', '당근은', '사과 조각이']);
   });
 });
 

@@ -4,7 +4,7 @@
  * 언제 시작했는지(at)만 알면 지금 어느 칸인지 계산할 수 있어, 화면을 다시 그려도 동작이 처음으로 돌아가지 않는다.
  */
 import { h } from './dom';
-import { REPLY_ART, SNACK_ART } from './mascotAssets';
+import { BED_ART, REPLY_ART, SNACK_ART } from './mascotAssets';
 
 /** 한 박자: [시트 이름, 칸(0부터), 위로 올릴지] 를 아래부터 위로 겹친다 */
 export interface SnackStep {
@@ -49,6 +49,10 @@ export const takeOutSteps = (): SnackStep[] => [0, 5, 4, 6, 7, 8].map((f, i) => 
 export const writingSteps = (): SnackStep[] => [{ ms: 2600, layers: [['writing', 0]] }];
 /** 등 뒤에 숨긴 선물을 꺼내 두 앞발로 건넨다: 여덟 칸을 한 번 재생하고 아홉째 칸에서 기다린다 */
 export const surpriseSteps = (): SnackStep[] => [750, 480, 370, 230, 190, 210, 240, 520].map((ms, f) => ({ ms, layers: [['surprise', f]] as SnackStep['layers'] })).concat([{ ms: 1, layers: [['surprise', 8]] }]);
+/** 선물을 받고 놀라서 품에 꼭 안는다(아홉 칸을 한 번) */
+export const hugSteps = (): SnackStep[] => [0, 1, 2, 3, 4, 5, 6, 7, 8].map((f) => ({ ms: f === 8 ? 700 : 200, layers: [['hug', f]] }));
+/** 잠잘 때 곁에 둔 소장품: 정지 그림 위에 꿈 효과만 4.2fps 로 되풀이한다 */
+export const bedSteps = (id: string): SnackStep[] => [0, 1, 2, 3, 4, 5, 6, 7, 8].map((f) => ({ ms: 238, layers: [['bed-' + id, 0], ['dream', f]] }));
 /** 볼을 콕 눌렀을 때 돌아가며 하는 말 */
 export const CHEEK_QUIPS = ['…응? 나 아무것도 안 먹었는데?', '이건… 나중에 먹으려고…', '내 볼 원래 이만해!'];
 
@@ -69,8 +73,8 @@ function paint(box: HTMLElement, step: SnackStep): void {
   if (box.dataset.step === key) return;
   box.dataset.step = key;
   box.replaceChildren(
-    // writing 은 한 칸짜리 그림이다(나머지는 아홉 칸 시트).
-    ...step.layers.map(([sheet, f, up]) => h('i', { 'data-sheet': sheet, 'data-f': String(f), style: `background-image:url(${SNACK_ART[sheet] || REPLY_ART[sheet] || ''});${sheet === 'writing' ? 'background-size:100% 100%' : `background-position:${(f * 100) / 8}% 0`}${up ? ';top:-6%' : ''}` })),
+    // writing 과 bed-* 는 한 칸짜리 그림이다(나머지는 아홉 칸 시트).
+    ...step.layers.map(([sheet, f, up]) => h('i', { 'data-sheet': sheet, 'data-f': String(f), style: `background-image:url(${SNACK_ART[sheet] || REPLY_ART[sheet] || BED_ART[sheet.replace('bed-', '')] || ''});${sheet === 'writing' || sheet.startsWith('bed-') ? 'background-size:100% 100%' : `background-position:${(f * 100) / 8}% 0`}${up ? ';top:-6%' : ''}` })),
   );
 }
 
@@ -84,7 +88,9 @@ export function snackLayer(steps: SnackStep[], at: number, loop = false): HTMLEl
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced || !total) {
     // 되풀이하는 대기는 첫 칸, 한 번 하는 동작은 가운데 칸만 보여 준다.
-    paint(box, steps[loop ? 0 : steps[0].layers[0][0] === 'surprise' ? steps.length - 1 : Math.min(steps.length - 1, Math.floor(steps.length / 2))]);
+    const still = steps[loop ? 0 : ['surprise', 'hug'].includes(steps[0].layers[0][0]) ? steps.length - 1 : Math.min(steps.length - 1, Math.floor(steps.length / 2))];
+    // 꿈 효과는 움직임 줄이기에서 생략한다.
+    paint(box, { ms: 0, layers: still.layers.filter((l) => l[0] !== 'dream') });
     return box;
   }
   const tick = () => {

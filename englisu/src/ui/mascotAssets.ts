@@ -55,3 +55,5 @@ export const REPLY_ART: Record<string, string> = {};
 export const GIFT_ART: Record<string, string> = {};
 /** 산책에서 돌아온 장면의 그림. 빌드할 때 채운다 */
 export const WALK_ART: Record<string, string> = {};
+/** 잠잘 때 곁에 두는 소장품 그림과 꿈 효과. 빌드할 때 채운다 */
+export const BED_ART: Record<string, string> = {};
