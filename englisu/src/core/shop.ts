@@ -160,24 +160,48 @@ export function priceOf(state: ShopState, item: ShopItem, free: FreeSet = NONE):
 
 /* ---------- 옷장 ---------- */
 
-/** 옷 목록. free: 누구나 한 번 받아 영구 소장. preview: 아직 받을 수 없고 입어 보기만 한다. */
+/**
+ * 옷 목록. free: 누구나 한 번 받아 영구 소장. earn: 조건을 채우면 옷장에서 무료로 받아 영구 소장(받기 전에는 입어 보기만).
+ * 한 번 받은 옷은 기록이 줄어도 회수하지 않는다.
+ */
 export const OUTFITS = [
-  { id: 'strawberry', name: '딸기 소풍', how: 'free' },
-  { id: 'bee', name: '꿀벌 배달부', how: 'preview' },
-  { id: 'detective', name: '꼬마 탐정', how: 'preview' },
+  { id: 'strawberry', name: '딸기 소풍', how: 'free', need: '' },
+  { id: 'bee', name: '꿀벌 배달부', how: 'earn', need: '도토리 도장을 7개 모으면 받을 수 있어요.' },
+  { id: 'detective', name: '꼬마 탐정', how: 'earn', need: '탐정단에서 첫 사건을 해결하면 받을 수 있어요.' },
 ] as const;
 export type OutfitId = (typeof OUTFITS)[number]['id'];
-const CLAIMABLE = new Set<string>(OUTFITS.filter((o) => o.how === 'free').map((o) => o.id));
+const CLAIMABLE = new Set<string>(OUTFITS.map((o) => o.id));
+export const BEE_STAMPS = 7;
 
-/** 저장 자료를 읽을 때: 받을 수 있는 옷의 ID만 남긴다(모르는 ID · 미리보기 전용은 버린다). */
+/** 옷을 받을 조건의 진행도. 저장된 기록만 본다: 꿀벌은 서로 다른 날의 도장 수(예전 도장 포함), 탐정은 해결한 사건이나 도토리 탐정 배지. */
+export function outfitProgress(data: { acorns: { goalDays?: string[] }; detective?: { solved?: Record<string, string> }; book?: { got: Record<string, string> } }, id: string): { n: number; goal: number; ready: boolean } {
+  if (id === 'strawberry') return { n: 1, goal: 1, ready: true };
+  if (id === 'bee') {
+    const n = Math.min(BEE_STAMPS, new Set(data.acorns.goalDays || []).size);
+    return { n, goal: BEE_STAMPS, ready: n >= BEE_STAMPS };
+  }
+  if (id === 'detective') {
+    const n = Object.keys(data.detective?.solved || {}).length || data.book?.got.T01 ? 1 : 0;
+    return { n, goal: 1, ready: n >= 1 };
+  }
+  return { n: 0, goal: 1, ready: false };
+}
+/** 조건을 채웠지만 아직 받지 않은 옷 */
+export function claimableOutfits(data: Parameters<typeof outfitProgress>[0] & { shop: ShopState }): string[] {
+  return OUTFITS.filter((o) => !hasOutfit(data.shop, o.id) && outfitProgress(data, o.id).ready).map((o) => o.id);
+}
+
+/** 저장 자료를 읽을 때: 아는 옷의 ID만 남긴다. */
 export const cleanOutfits = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && CLAIMABLE.has(x)))] : []);
 export const hasOutfit = (shop: ShopState, id: string): boolean => !!shop.outfits?.includes(id);
 /** 지금 입은 옷(가진 옷일 때만). 없으면 평소 모습 */
 export const wornOutfit = (shop: ShopState): string | undefined => (shop.outfit && hasOutfit(shop, shop.outfit) ? shop.outfit : undefined);
 
-/** 무료 옷을 받고 입는다. 도토리 · 업적 · 다른 기록은 건드리지 않는다. 이미 받았으면 입기만 한다. */
-export function claimOutfit(shop: ShopState, id: string): boolean {
+/** 옷을 받고 입는다(무료). 도토리 · 업적 · 다른 기록은 건드리지 않는다. 이미 받았으면 입기만 한다. */
+export function claimOutfit(shop: ShopState, id: string, data?: Parameters<typeof outfitProgress>[0]): boolean {
   if (!CLAIMABLE.has(id)) return false;
+  // 조건이 있는 옷은 조건을 채웠을 때만(이미 가진 옷은 다시 확인하지 않는다).
+  if (id !== 'strawberry' && !hasOutfit(shop, id) && !(data && outfitProgress(data, id).ready)) return false;
   if (!hasOutfit(shop, id)) shop.outfits = [...(shop.outfits || []), id];
   shop.outfit = id;
   return true;

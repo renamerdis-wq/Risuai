@@ -75,6 +75,22 @@ function strip(item: ShopItem, cls: string, style: string): HTMLElement {
   return h('div.' + cls, { style }, sprite);
 }
 
+/** 친구별 눈 감은 칸(기존 시트에서 고른다). 고슴도치는 대기 첫 칸을 그대로 쓴다 */
+const NAP_FRAME: Record<string, number> = { 'friend.hedge': 0, 'friend.lamb': 6, 'friend.bunny': 4, 'friend.cat': 4, 'friend.retriever': 4, 'friend.maltipoo': 3 };
+
+let napShown = false;
+
+/** 잠든 잉수 곁의 친구: 눈 감은 한 칸으로 멈추고, 발치를 중심으로 잉수 쪽으로 5° 기운다. 새근새근 숨 쉬고 z 가 떠오른다(동작 줄이기에서는 멈춘 그림). */
+function napFriend(item: ShopItem, style: string): HTMLElement {
+  const frames = item.frames || 9;
+  const k = NAP_FRAME[item.id] || 0;
+  const sprite = h('div.sprite', { style: `background-image:url(${item.uri});background-size:${frames * 100}% 100%;background-position:${(k / (frames - 1)) * 100}% 0` });
+  // 기대는 움직임은 잠든 뒤 처음 그릴 때만 보여 준다(자는 동안 다시 그려도 되풀이하지 않는다).
+  const enter = !napShown;
+  napShown = true;
+  return h('div.friend.nap' + (enter ? '.enter' : ''), { style, 'data-nap': item.id }, sprite, h('i.zz', { 'aria-hidden': 'true' }, 'z'), h('i.zz.b', { 'aria-hidden': 'true' }, 'z'));
+}
+
 /** 친구 자리에서 한 번 재생하는 동작. 움직이는 시트가 없으면 정지 포즈로 대신한다. */
 function friendAct(name: string, style: string, since?: number): HTMLElement {
   const s = SPRITES[name];
@@ -191,7 +207,7 @@ export const activeLook = (look?: Partial<Look>): Look => ({ ...DEFAULT_LOOK, ..
  * 잉수와 친구는 각자 자기 속도로 움직인다.
  * 배경이 없으면(그림을 빼고 빌드한 경우) 잉수만 가운데에 보여준다.
  */
-export function studyBanner(mood: Mood, look?: Partial<Look>, opt: { outfit?: string; label?: string; action?: HTMLElement | null; glow?: boolean; decorOff?: string[]; dirt?: number; bath?: number; say?: string; sayFrom?: 'friend'; friendPose?: string; since?: number; friendSince?: number; gift?: 'roll' | 'rest'; friendNames?: Record<string, string>; giftDelay?: number; onGift?: () => void } = {}): HTMLElement {
+export function studyBanner(mood: Mood, look?: Partial<Look>, opt: { nap?: 'bed' | 'plain'; outfit?: string; label?: string; action?: HTMLElement | null; glow?: boolean; decorOff?: string[]; dirt?: number; bath?: number; say?: string; sayFrom?: 'friend'; friendPose?: string; since?: number; friendSince?: number; gift?: 'roll' | 'rest'; friendNames?: Record<string, string>; giftDelay?: number; onGift?: () => void } = {}): HTMLElement {
   const catalog: ShopCatalog | null = SHOP;
   const pick = activeLook(look);
   const theme = catalog ? itemOf(catalog, pick.theme) || itemOf(catalog, catalog.defaults.theme) : undefined;
@@ -225,7 +241,13 @@ export function studyBanner(mood: Mood, look?: Partial<Look>, opt: { outfit?: st
   const mascotLeft = crowded ? crowded.mascotLeft : hasFriend ? L.mascot.leftWithFriend ?? L.mascot.left : L.mascot.left;
   // 방석 자리(잉수의 가운데): 친구가 있어 잉수가 옆으로 옮겨 앉아도 욕조와 먼지가 따라간다.
   const seatLeft = mascotLeft + L.mascot.width * 0.5;
-  who.setAttribute('style', `left:${mascotLeft}%;width:${L.mascot.width}%;bottom:${bottom}%`);
+  // 나란히 낮잠: 잉수가 자는 동안(sleep 그림일 때만) 친구가 눈을 감고 잉수 쪽으로 살짝 기댄다.
+  // 겹치지 않게 잉수를 왼쪽으로 6px(곁에 둔 것이 없는 기본 잠은 14px), 친구를 오른쪽으로 11px 옮긴다(960px 기준, 찌삐삐의 여백 검수값).
+  const nap = !!opt.nap && hasFriend && spriteKey(mood) === 'sleep' && !opt.friendPose && friend!.id in NAP_FRAME;
+  if (!nap && spriteKey(mood) !== 'sleep') napShown = false;
+  const napLeft = nap ? ((opt.nap === 'plain' ? 14 : 6) / W) * 100 : 0;
+  const napRight = nap ? (11 / W) * 100 : 0;
+  who.setAttribute('style', `left:${mascotLeft - napLeft}%;width:${L.mascot.width}%;bottom:${bottom}%`);
   who.removeAttribute('role');
   const lamp = lampOf(catalog, pick);
   const lampW = L.lamp?.width ?? 106;
@@ -251,7 +273,9 @@ export function studyBanner(mood: Mood, look?: Partial<Look>, opt: { outfit?: st
         ? opt.friendPose && (SPRITES[opt.friendPose] || POSES[opt.friendPose])
           ? // 친구의 돌봄 동작(고슴도치 친구가 도토리를 내미는 장면). 한 번 재생하고 빈손인 마지막 컷에서 멈춘다. 끝나면 원래 친구 그림으로 돌아간다.
             friendAct(opt.friendPose, `left:${friendLeft}%;width:${L.friend.width}%;bottom:${L.friend.bottom + lift}%`, opt.friendSince)
-          : strip(friend!, 'friend', `left:${friendLeft}%;width:${L.friend.width}%;bottom:${L.friend.bottom + lift}%`)
+          : nap
+            ? napFriend(friend!, `left:${friendLeft + napRight}%;width:${L.friend.width}%;bottom:${L.friend.bottom + lift}%`)
+            : strip(friend!, 'friend', `left:${friendLeft}%;width:${L.friend.width}%;bottom:${L.friend.bottom + lift}%`)
         : null,
       // 고슴도치 친구가 건넨 도토리: 방석 오른쪽 가장자리에 놓인다. 누르면 잉수에게 먹인다(44px 이상).
       opt.gift && hasFriend

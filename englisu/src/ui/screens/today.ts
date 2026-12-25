@@ -1,4 +1,5 @@
-import { hasOutfit, wornOutfit } from '../../core/shop';
+import { DUET_FRIENDS, DUET_MS, DUET_STILL_MS, duetLayer, duetLines, type Box } from '../duet';
+import { claimableOutfits, hasOutfit, wornOutfit } from '../../core/shop';
 import { josa } from '../../core/text';
 import { markAnnounced, shouldAnnounce, buyPresent, ownsPresent, present, PRESENTS, toggleBed, AWAY_MS, noteCandidate, acceptOffer, nextOffer, prepareOffers, acceptReply, canWrite, firstReplyText, giftsOf, LETTERS, memoriesOf, replyReady, writeLetter, type MemoryTab } from '../../core/gifts';
 import { basketsOf, walkSeen, snackLine, walkState, countOf, eatPouch, feedFood, food as foodOf, FOODS, grantGoalSnack, pantryOf, planFeed, returnPouch, stash, type FoodId } from '../../core/pantry';
@@ -104,7 +105,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   if (pv && !previewing) delete app.scratch.carePreview;
   const cs = previewing ? pv!.status : statusOf(care, nowMs());
   const pose = poseOf(cs);
-  const cst: { snack?: { steps: SnackStep[]; at: number; until: number; help?: boolean }; peek?: MeterId; delta?: { id: MeterId; from: number; to: number }[]; deltaAt?: number; open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; offerAt?: number; bath?: { n: number }; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; greeted?: boolean; wakeAt?: number; poseMood?: Mood; poseAt?: number; offerUntil?: number; rollUntil?: number; giftShown?: boolean } = (app.scratch.care ??= {});
+  const cst: { snack?: { steps: SnackStep[]; at: number; until: number; help?: boolean; duet?: number }; peek?: MeterId; delta?: { id: MeterId; from: number; to: number }[]; deltaAt?: number; open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; offerAt?: number; bath?: { n: number }; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; greeted?: boolean; wakeAt?: number; poseMood?: Mood; poseAt?: number; offerUntil?: number; rollUntil?: number; giftShown?: boolean } = (app.scratch.care ??= {});
   const rerender = () => void app.render();
   // 오늘 화면이나 잉수의 방이 보이는 동안에만 연출이 끝났을 때 다시 그린다.
   const onHome = () => ['today', 'care'].includes(app.stack[app.stack.length - 1]?.name);
@@ -206,7 +207,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const saidFull = needs.join(' · ');
   const said = needs.length ? (needs.length === 1 ? needs[0] : `${needs[0]} 외 ${needs.length - 1}`) : mood === 'reward' ? '도토리를 받았어요!' : goalMet ? '오늘 목표를 채웠어요!' : st ? '오늘도 도토리 한 알!' : '천천히 시작해 볼까요?';
   /** 돌봄 행동을 확정한다. 도토리는 쓰지 않는다. 저장에 실패하면 원래 상태로 되돌리고 다시 시도할 수 있게 한다. */
-  const doCare = async (action: CareAction, anim?: Mood, line?: string, animMs = 1700, custom?: { run: () => boolean; steps?: SnackStep[]; help?: boolean }) => {
+  const doCare = async (action: CareAction, anim?: Mood, line?: string, animMs = 1700, custom?: { run: () => boolean; steps?: SnackStep[]; help?: boolean; duet?: number }) => {
     if (cst.busy) return; // 연속 탭은 무시한다
     cst.busy = true;
     delete app.scratch.carePreview; // 미리 보기 중에 돌보면 동작만 보여 주고 미리 보기는 끝낸다
@@ -245,7 +246,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     if (custom?.steps) {
       // 겹쳐 그리는 먹기 동작. 확정한 뒤에 보여 주므로 도중에 닫아도 회복은 남는다.
       const ms = stepsMs(custom.steps);
-      cst.snack = { steps: custom.steps, at: Date.now(), until: Date.now() + ms, help: custom.help };
+      cst.snack = { steps: custom.steps, at: Date.now(), until: Date.now() + ms, help: custom.help, duet: custom.duet };
       delete cst.anim;
       later(ms + 60);
     } else if (anim) {
@@ -297,6 +298,20 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     return doCare('feed', undefined, pre.length ? '여기 숨겨 뒀지! ' + f.line : f.line, 0, { run, steps: [...pre, ...eatSteps(id)] });
   };
   const feedNow = (id: FoodId) => eatWith(id, () => feedFood(data, id, nowMs(), day));
+  /* 딸기 한 알, 두 입: 친구와 나눠 먹는다. 간식 하나와 회복은 혼자 먹을 때와 똑같이 한 번만 처리하고, 연출만 다르다. */
+  const palIndex = DUET_FRIENDS.indexOf(data.shop.equipped.friend);
+  /** 같이 먹기를 권할 수 있는지: 친구가 있고, 고슴도치가 건넨 도토리가 놓여 있지 않을 때(받고 나면 다시 나온다) */
+  const canShare = (id: FoodId) => id === 'strawberry' && palIndex >= 0 && !care.pendingGift && !cs.asleep;
+  const shareNow = async () => {
+    const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ms = still ? DUET_STILL_MS : DUET_MS;
+    const lines = duetLines(palIndex);
+    await doCare('feed', undefined, lines[0][1], 0, { run: () => feedFood(data, 'strawberry', nowMs(), day), steps: [{ ms, layers: [] }], duet: palIndex });
+    const mine = cst.snack;
+    if (!mine || mine.duet === undefined || still) return;
+    // 대사는 장면에 맞춰 바꾼다. 도중에 다른 돌봄을 하거나 화면을 떠나면 그만둔다.
+    for (const [at, text] of lines.slice(1)) setTimeout(() => cst.snack === mine && app.scratch.care === cst && say(text, at > 6 ? 2400 : 1500), at * 1000);
+  };
   const stashNow = async (id: FoodId) => {
     if (cst.busy) return;
     cst.busy = true;
@@ -345,6 +360,13 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     if (countOf(pantry, id) < 1) return app.toast(`${josa(f.name, '은', '는')} 아직 없어요. ${f.how || ''}`.trim());
     const plan = planFeed(data, id, nowMs());
     close();
+    // 친구가 있을 때의 딸기: 같이 먹을지 혼자 먹을지 고른다(배가 불러 볼주머니로 가는 경우에는 묻지 않는다).
+    if (plan === 'eat' && canShare(id))
+      return void app.sheet((c2) => [
+        h('h3', { id: 'share-ask' }, '딸기를 어떻게 먹을까요?'),
+        h('p.muted', '같이 먹어도 딸기는 한 알만 쓰고, 채워지는 만큼도 같아요.'),
+        h('div.stack', btn('같이 먹기', () => (c2(), void shareNow()), 'block pri', { id: 'share-yes' }), btn('혼자 먹기', () => (c2(), void feedNow(id)), 'block', { id: 'share-solo' }), btn('취소', c2, 'block ghost', { id: 'share-cancel' })),
+      ]);
     if (plan === 'eat') return void feedNow(id);
     // 배부를 때: 유한 간식을 바로 쓰지 않고 묻는다. 가득 찼으면 볼에 넣는 것만 권한다.
     app.sheet((c2) => [
@@ -709,7 +731,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
           h('div.care-acts', careBtn.full, careBtn.clean, careBtn.fun, careBtn.energy),
           h('div.row', { style: 'margin-top:10px' }, btn('선물 주기', openGive, 'grow sm', { id: 'gift-give' }), btn(`우리의 추억${gifts.memories.length ? ' ' + gifts.memories.length : ''}`, () => openMemories(), 'grow sm', { id: 'gift-memories' })),
           // 옷장: 친밀도 아래의 작은 입구. 첫 옷을 받기 전에는 '첫 선물' 표시를 붙인다.
-          btn(hasOutfit(data.shop, 'strawberry') ? '👕 옷장' : '👕 옷장 · 첫 선물', () => (delete app.scratch.closet, app.go('closet')), 'block sm', { id: 'closet-open', style: 'margin-top:8px' }),
+          btn(claimableOutfits(data).length ? (hasOutfit(data.shop, 'strawberry') ? '👕 옷장 · 받을 옷' : '👕 옷장 · 첫 선물') : '👕 옷장', () => (delete app.scratch.closet, app.go('closet')), 'block sm', { id: 'closet-open', style: 'margin-top:8px' }),
           h('p.tiny.center', { style: 'margin-top:10px' }, '기본 돌봄은 언제나 무료예요. 돌보지 않아도 잃는 것은 없어요.'),
         )
       : null;
@@ -877,7 +899,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     ]);
 
   /* ----- 서재 그림, 친밀도, (필요할 때만) 한마디 ----- */
-  const banner = pokeable(studyBanner(mood, data.shop.equipped, { outfit: wornOutfit(data.shop), label: `잉수의 서재 · ${saidFull || said}`, glow: data.shop.glow, decorOff: data.shop.decorOff, dirt: cs.dirt, bath: cst.bath?.n, say: cst.bath ? undefined : cst.say?.text,
+  const banner = pokeable(studyBanner(mood, data.shop.equipped, { nap: cs.asleep && !cst.bath && !cst.snack && !previewing ? (giftsOf(care).bed && ownsPresent(giftsOf(care), giftsOf(care).bed!) ? 'bed' : 'plain') : undefined, outfit: wornOutfit(data.shop), label: `잉수의 서재 · ${saidFull || said}`, glow: data.shop.glow, decorOff: data.shop.decorOff, dirt: cs.dirt, bath: cst.bath?.n, say: cst.bath ? undefined : cst.say?.text,
         sayFrom: cst.say?.text === GIFT_LINE ? 'friend' : undefined,
         // 고슴도치 친구의 도토리: 고슴도치가 장착돼 있을 때만 그림을 보여준다(친구를 빼면 그림만 숨기고 선물은 남는다).
         friendPose: hedge && cst.offerUntil && cst.offerUntil > Date.now() && !cst.bath ? 'offer' : undefined,
@@ -902,6 +924,22 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     if (who && bedtime) {
       who.classList.add('snacking');
       who.appendChild(snackLayer(bedSteps(gifts.bed!), (app.scratch.bedAt ??= Date.now()), true));
+    } else if (who && stage && cst.snack?.duet !== undefined) {
+      // 같이 먹기: 평소 잉수와 친구 그림을 숨기고, 같은 자리에 맞춘 그림판을 올린다.
+      const pct = (el: HTMLElement | null, k: 'left' | 'width' | 'bottom') => parseFloat(el?.style[k] || 'NaN');
+      const pal = stage.querySelector('.friend') as HTMLElement | null;
+      const box = (el: HTMLElement | null): Box => {
+        const size = (pct(el, 'width') / 100) * 960;
+        return { x: (pct(el, 'left') / 100) * 960, y: 640 - (pct(el, 'bottom') / 100) * 640 - size, size };
+      };
+      const sq = box(who);
+      const fr = box(pal);
+      const uri = itemOf(SHOP!, data.shop.equipped.friend)?.uri;
+      if (uri && [sq.x, sq.y, sq.size, fr.x, fr.y, fr.size].every(Number.isFinite)) {
+        stage.classList.add('duet-on');
+        const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        stage.appendChild(duetLayer(cst.snack.duet, cst.snack.at, sq, fr, uri, still));
+      }
     } else if (who && room && (cst.snack || held)) {
       who.classList.add('snacking');
       who.appendChild(cst.snack ? snackLayer(cst.snack.steps, cst.snack.at) : snackLayer(cheeksIdleSteps(), (app.scratch.cheeksAt ??= Date.now()), true));

@@ -1,9 +1,9 @@
 /**
  * 잉수의 옷장: 옷을 입어 보고, 무료 옷을 받고, 가진 옷을 갈아입힌다.
  * 옷은 오늘 화면과 잉수의 방의 평소 대기 모습에만 입힌다. 방 · 친구 · 화면 색 · 도토리 · 업적은 건드리지 않는다.
- * 꿀벌 배달부와 꼬마 탐정은 아직 받을 수 없고 입어 보기만 한다.
+ * 꿀벌 배달부(도장 7개)와 꼬마 탐정(첫 사건 해결)은 조건을 채우면 여기서 무료로 받는다. 그 전에는 입어 보기만 한다.
  */
-import { OUTFITS, claimOutfit, hasOutfit, wearOutfit, wornOutfit } from '../../core/shop';
+import { OUTFITS, claimOutfit, claimableOutfits, hasOutfit, outfitProgress, wearOutfit, wornOutfit } from '../../core/shop';
 import type { App } from '../app';
 import { btn, h } from '../dom';
 import { studyBanner } from '../mascot';
@@ -14,7 +14,9 @@ export function closet(app: App): HTMLElement {
   const shop = data.shop;
   const worn = wornOutfit(shop) || '';
   // 처음 한 번은 딸기 옷을 미리 보여 주고, 그 뒤로는 입고 있는 옷으로 연다.
-  const st: { view: string; busy?: boolean } = (app.scratch.closet ||= { view: hasOutfit(shop, 'strawberry') ? worn : 'strawberry' });
+  // 받을 옷이 있으면 그 옷부터 보여 준다(보기만 하고 나가면 아무것도 바뀌지 않는다).
+  const ready = claimableOutfits(data);
+  const st: { view: string; busy?: boolean } = (app.scratch.closet ||= { view: ready[0] || worn });
   const rerender = () => void app.render();
   const view = st.view;
   const item = OUTFITS.find((o) => o.id === view);
@@ -51,12 +53,14 @@ export function closet(app: App): HTMLElement {
   let note = '';
   if (!item) {
     action = worn ? btn('평소 모습으로', () => commit(() => wearOutfit(shop, ''), '평소 모습으로 돌아왔어요.'), 'pri big', { id: 'closet-act' }) : btn('입는 중', () => undefined, 'big', { id: 'closet-act', disabled: true });
-  } else if (item.how === 'preview') {
-    action = btn('입어 보기만 할 수 있어요', () => undefined, 'big', { id: 'closet-act', disabled: true });
-    note = '아직 받을 수 없는 옷이에요. 나가면 원래 모습으로 돌아가요.';
+  } else if (!owned && !outfitProgress(data, view).ready) {
+    // 아직 조건을 채우지 못한 옷: 입어 보기만. 어디까지 왔는지 알려 준다.
+    const pr = outfitProgress(data, view);
+    action = btn('아직 받을 수 없어요', () => undefined, 'big', { id: 'closet-act', disabled: true });
+    note = item.need + (pr.goal > 1 ? ` 지금 ${pr.n} / ${pr.goal}` : '') + ' 지금은 입어 보기만 할 수 있어요.';
   } else if (!owned) {
-    action = btn('무료로 받고 입기', () => commit(() => claimOutfit(shop, view), `‘${item.name}’ 옷을 받았어요. 오래오래 입을 수 있어요.`), 'pri big', { id: 'closet-act' });
-    note = '첫 선물이에요. 도토리가 들지 않고, 한 번 받으면 계속 가져요.';
+    action = btn(view === 'strawberry' ? '무료로 받고 입기' : '받고 입기', () => commit(() => claimOutfit(shop, view, data), `‘${item.name}’ 옷을 받았어요. 오래오래 입을 수 있어요.`), 'pri big', { id: 'closet-act' });
+    note = view === 'strawberry' ? '첫 선물이에요. 도토리가 들지 않고, 한 번 받으면 계속 가져요.' : '조건을 채웠어요! 도토리가 들지 않고, 한 번 받으면 계속 가져요.';
   } else if (worn === view) {
     action = btn('입는 중', () => undefined, 'big', { id: 'closet-act', disabled: true });
   } else {
@@ -72,7 +76,7 @@ export function closet(app: App): HTMLElement {
       // 지금 서재와 친구 그대로, 보고 있는 옷만 입혀 보여 준다.
       h('div', { id: 'closet-stage' }, studyBanner('idle', shop.equipped, { label: `옷장 미리보기: ${item ? item.name : '평소 모습'}`, glow: shop.glow, decorOff: shop.decorOff, outfit: view || undefined, friendNames: data.settings.friendNames })),
       h('p.muted', { style: 'margin:8px 2px 0' }, '옷은 오늘 화면과 잉수의 방의 평소 모습에 입혀요. 먹거나 씻거나 잘 때, 문제를 풀 때, 채팅 위의 작은 잉수는 원래 모습이에요.'),
-      h('div.closet-row', { id: 'closet-cards' }, card('', '평소 모습', '기본'), OUTFITS.map((o) => card(o.id, o.name, o.how === 'preview' ? '미리보기' : hasOutfit(shop, o.id) ? '보유' : '첫 선물'))),
+      h('div.closet-row', { id: 'closet-cards' }, card('', '평소 모습', '기본'), OUTFITS.map((o) => card(o.id, o.name, hasOutfit(shop, o.id) ? '보유' : outfitProgress(data, o.id).ready ? (o.id === 'strawberry' ? '첫 선물' : '받을 옷') : o.id === 'bee' ? `도장 ${outfitProgress(data, o.id).n}/7` : '미리보기'))),
       note ? h('p.muted', { id: 'closet-note', style: 'margin:10px 2px 0' }, note) : null,
       h('div.stack', { style: 'margin-top:14px' }, action),
     ),

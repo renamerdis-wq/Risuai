@@ -3441,13 +3441,13 @@ async function chooseDevice(page) {
     await p.locator('#closet-open').click();
     await p.waitForSelector('#closet-cards');
     let c = await dev(p, () => ({ on: document.querySelector('.closet-card.on').getAttribute('data-outfit'), act: document.querySelector('#closet-act').textContent, stage: (document.querySelector('#closet-stage .mascot') || {}).getAttribute && document.querySelector('#closet-stage .mascot').getAttribute('data-outfit'), tags: [...document.querySelectorAll('.closet-tag')].map((e) => e.textContent).join('|'), saved: window.__dev.app.store.data.shop.outfit || null, small: [...document.querySelectorAll('.closet-card, #closet-act')].filter((e) => e.getBoundingClientRect().height < 44).length }));
-    expect(c.on === 'strawberry' && c.act === '무료로 받고 입기' && c.stage === 'strawberry' && c.tags === '입는 중|첫 선물|미리보기|미리보기' && c.saved === null && c.small === 0, '처음에는 딸기 옷을 미리 보여 줌(저장 전): ' + JSON.stringify(c));
+    expect(c.on === 'strawberry' && c.act === '무료로 받고 입기' && c.stage === 'strawberry' && c.tags === '입는 중|첫 선물|도장 0/7|미리보기' && c.saved === null && c.small === 0, '처음에는 딸기 옷을 미리 보여 줌(저장 전): ' + JSON.stringify(c));
     await shot(p, '104-closet-first');
     // 꿀벌은 입어 보기만
     await p.locator('[data-outfit="bee"].closet-card').click();
     await p.waitForTimeout(200);
     c = await dev(p, () => ({ stage: document.querySelector('#closet-stage .mascot').getAttribute('data-outfit'), dis: document.querySelector('#closet-act').disabled, act: document.querySelector('#closet-act').textContent }));
-    expect(c.stage === 'bee' && c.dis && c.act === '입어 보기만 할 수 있어요', '꿀벌은 미리보기만: ' + JSON.stringify(c));
+    expect(c.stage === 'bee' && c.dis && c.act === '아직 받을 수 없어요', '꿀벌은 조건을 채우기 전에는 입어 보기만: ' + JSON.stringify(c));
     // 그냥 나가면 아무것도 저장되지 않는다
     await p.locator('header.top .iconbtn').click();
     await p.waitForSelector('#closet-open');
@@ -3507,6 +3507,113 @@ async function chooseDevice(page) {
     const home2 = await dev(p, () => ({ lamp: document.querySelector('.study').getAttribute('data-lamp'), worn: document.querySelector('.study .mascot').getAttribute('data-outfit'), bg: getComputedStyle(document.querySelector('.study .bg')).backgroundImage.startsWith('url("data:image/webp') }));
     expect(home2.lamp === 'none' && home2.worn === 'strawberry' && home2.bg, '피크닉 서재: 기본 조명 없음, 딸기 옷 그대로: ' + JSON.stringify(home2));
     await shot(p, '104-picnic-home');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('옷 보상 · 같이 먹기 · 나란히 낮잠: 도장 7개와 첫 사건 해결로 옷을 받고, 친구와 딸기를 한 알만 나눠 먹으며, 잉수가 자면 친구가 곁에 기댄다', async () => {
+    const p = await careSetup('date=2026-06-10&chat=empty', 'friend.cat');
+    await careAt(p, 0);
+    // ── 옷 보상: 도장 6개와 사건 0건 → 받을 수 없음
+    await dev(p, () => { const a = window.__dev.app; a.store.data.acorns.goalDays = ['2026-06-01', '2026-06-02', '2026-06-03', '2026-06-04', '2026-06-05', '2026-06-06']; return a.store.commit('core').then(() => a.render()); });
+    await toRoom(p);
+    expect((await p.locator('#closet-open').innerText()).includes('첫 선물'), '딸기 옷만 받을 수 있을 때');
+    await dev(p, () => { const a = window.__dev.app; a.store.data.shop.outfits = ['strawberry']; a.store.data.shop.outfit = ''; a.store.data.acorns.goalDays.push('2026-06-09'); a.store.data.detective = { solved: { 's1-02': '2026-06-08' }, pos: {} }; return a.store.commit('core').then(() => a.render()); });
+    expect((await p.locator('#closet-open').innerText()).includes('받을 옷'), '조건을 채우면 방의 옷장 입구에 받을 옷 표시');
+    const snap = () => dev(p, () => { const d = window.__dev.app.store.data; return JSON.stringify([d.acorns.total, d.acorns.goalDays.length, Object.keys(d.detective.solved), d.shop.owned, d.shop.purchases.length]); });
+    const before = await snap();
+    await p.locator('#closet-open').click();
+    await p.waitForSelector('#closet-cards');
+    let c = await dev(p, () => ({ on: document.querySelector('.closet-card.on').getAttribute('data-outfit'), tags: [...document.querySelectorAll('.closet-tag')].map((e) => e.textContent).join('|'), act: document.querySelector('#closet-act').textContent, worn: window.__dev.app.store.data.shop.outfit }));
+    expect(c.on === 'bee' && c.tags === '입는 중|보유|받을 옷|받을 옷' && c.act === '받고 입기' && c.worn === '', '둘 다 받을 옷으로 따로 표시, 보기만 해서는 입지 않음: ' + JSON.stringify(c));
+    await p.locator('#closet-act').dblclick();
+    await p.waitForTimeout(500);
+    await p.locator('[data-outfit="detective"].closet-card').click();
+    await p.locator('#closet-act').click();
+    await p.waitForTimeout(500);
+    c = await dev(p, () => { const s = window.__dev.app.store.data.shop; return { outfits: s.outfits.join(), outfit: s.outfit, tags: [...document.querySelectorAll('.closet-tag')].map((e) => e.textContent).join('|') }; });
+    expect(c.outfits === 'strawberry,bee,detective' && c.outfit === 'detective' && c.tags === '기본|보유|보유|입는 중', '두 벌 모두 받고 탐정 옷을 입음: ' + JSON.stringify(c));
+    expect((await snap()) === before, '도토리 · 도장 · 사건 기록 · 구매 기록은 그대로');
+    await p.locator('header.top .iconbtn').click();
+    await p.waitForSelector('#closet-open');
+    expect((await dev(p, () => [document.querySelector('.study .mascot').getAttribute('data-outfit'), document.querySelector('#closet-open').textContent].join('|'))) === 'detective|👕 옷장', '방에서 탐정 옷, 받을 옷 표시는 사라짐');
+    // ── 같이 먹기: 딸기 한 알, 포만감 79
+    await dev(p, () => { const a = window.__dev.app; const c2 = a.store.data.care; c2.pantry = { ...(c2.pantry || {}), stock: { ...((c2.pantry || {}).stock || {}), strawberry: 1 } }; return a.store.commit('core'); });
+    await careSet(p, { full: 79 });
+    await toRoom(p);
+    await feedIt(p, 'strawberry');
+    await p.waitForSelector('#share-ask');
+    await p.locator('#share-cancel').click();
+    expect((await dev(p, () => window.__dev.app.store.data.care.pantry.stock.strawberry)) === 1, '취소하면 딸기는 그대로');
+    await feedIt(p, 'strawberry');
+    await p.locator('#share-yes').dblclick();
+    await p.waitForSelector('canvas.duet');
+    await p.waitForFunction(() => document.querySelector('canvas.duet') && document.querySelector('canvas.duet').dataset.drawn === '1');
+    await p.waitForTimeout(3300);
+    const duet = await dev(p, () => { const cv = document.querySelector('canvas.duet'); const ctx = cv.getContext('2d'); const d = ctx.getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 3; i < d.length; i += 4 * 97) if (d[i] > 16) n++; const st = document.querySelector('.study .stage'); return { friend: cv.dataset.friend, t: Number(cv.dataset.t), painted: n, hidden: getComputedStyle(st.querySelector('.mascot')).visibility + '/' + getComputedStyle(st.querySelector('.friend')).visibility, left: window.__dev.app.store.data.care.pantry.stock.strawberry || 0, say: (document.querySelector('.study .say, .study .bubble') || { textContent: '' }).textContent }; });
+    expect(duet.friend === '3' && duet.t > 2.5 && duet.painted > 300 && duet.hidden === 'hidden/hidden' && duet.left === 0, '고양이와 나눠 먹는 그림이 재생되고 딸기는 한 알만 씀: ' + JSON.stringify(duet));
+    await shot(p, '105-duet');
+    const full1 = await dev(p, () => Math.round(window.__dev.app.store.data.care.m.full));
+    // 도중에 다른 돌봄을 하면 끊고 넘어간다
+    await p.locator('#care-play').click();
+    await p.waitForTimeout(700);
+    expect((await dev(p, () => !document.querySelector('canvas.duet') && getComputedStyle(document.querySelector('.study .stage .mascot')).visibility === 'visible')), '놀아주기를 누르면 연출을 끊고 평소 그림으로');
+    // 혼자 먹기와 회복이 같다
+    await dev(p, () => { const a = window.__dev.app; a.store.data.care.pantry.stock.strawberry = 1; return a.store.commit('core'); });
+    await careSet(p, { full: 79 });
+    await toRoom(p);
+    await feedIt(p, 'strawberry');
+    await p.locator('#share-solo').click();
+    await p.waitForTimeout(600);
+    const solo = await dev(p, () => ({ full: Math.round(window.__dev.app.store.data.care.m.full), duet: !!document.querySelector('canvas.duet'), left: window.__dev.app.store.data.care.pantry.stock.strawberry || 0 }));
+    expect(solo.full === full1 && !solo.duet && solo.left === 0, '혼자 먹어도 채워지는 만큼은 같음: ' + JSON.stringify([full1, solo]));
+    // 포만감 80이면 볼주머니 물음(같이 먹기 없음)
+    await dev(p, () => { const a = window.__dev.app; a.store.data.care.pantry.stock.strawberry = 1; return a.store.commit('core'); });
+    await careSet(p, { full: 80 });
+    await toRoom(p);
+    await feedIt(p, 'strawberry');
+    await p.waitForSelector('#pouch-ask');
+    expect(!(await dev(p, () => !!document.querySelector('#share-ask'))), '80 이상이면 기존 볼주머니 처리');
+    await p.locator('#pa-cancel').click();
+    // 친구가 없으면 묻지 않고 혼자 먹는다
+    await dev(p, () => { const a = window.__dev.app; a.store.data.shop.equipped.friend = 'friend.none'; return a.render(); });
+    await careSet(p, { full: 50 });
+    await toRoom(p);
+    await feedIt(p, 'strawberry');
+    await p.waitForTimeout(500);
+    expect((await dev(p, () => !document.querySelector('#share-ask') && (window.__dev.app.store.data.care.pantry.stock.strawberry || 0) === 0)), '친구가 없으면 바로 혼자 먹음');
+    // 고슴도치가 건넨 도토리가 놓여 있으면 같이 먹기만 숨긴다
+    await dev(p, () => { const a = window.__dev.app; a.store.data.shop.owned = ['friend.cat', 'friend.hedge']; a.store.data.shop.equipped.friend = 'friend.hedge'; a.store.data.care.pendingGift = true; a.store.data.care.pantry.stock.strawberry = 2; return a.store.commit('core'); });
+    await careSet(p, { full: 40 });
+    await dev(p, () => { window.__dev.app.store.data.care.pendingGift = true; return window.__dev.app.render(); });
+    await toRoom(p);
+    await feedIt(p, 'strawberry');
+    await p.waitForTimeout(500);
+    expect((await dev(p, () => !document.querySelector('#share-ask') && window.__dev.app.store.data.care.pantry.stock.strawberry === 1)), '도토리가 놓여 있는 동안에는 묻지 않고 혼자 먹음');
+    // ── 나란히 낮잠
+    await dev(p, () => { const a = window.__dev.app; a.store.data.care.pendingGift = false; a.store.data.shop.equipped.friend = 'friend.cat'; return a.store.commit('core'); });
+    await careSet(p, { energy: 30 });
+    await toRoom(p);
+    const awake = await dev(p, () => ({ m: parseFloat(document.querySelector('.study .stage .mascot').style.left), f: parseFloat(document.querySelector('.study .stage .friend').style.left), nap: !!document.querySelector('.friend.nap') }));
+    await p.locator('#care-sleep').click();
+    await p.waitForSelector('.study .stage .friend.nap');
+    await p.waitForTimeout(1600);
+    const nap = await dev(p, () => { const f = document.querySelector('.study .stage .friend.nap'); const m = document.querySelector('.study .stage .mascot'); const tr = new DOMMatrix(getComputedStyle(f).transform); return { m: parseFloat(m.style.left), f: parseFloat(f.style.left), deg: Math.round(Math.atan2(tr.b, tr.a) * 180 / Math.PI), frame: f.querySelector('.sprite').style.backgroundPosition, zz: f.querySelectorAll('.zz').length, mood: m.className, gap: Math.round(f.getBoundingClientRect().left - m.getBoundingClientRect().left) }; });
+    expect(!awake.nap && Math.abs((awake.m - nap.m) * 9.6 - 14) < 0.2 && Math.abs((nap.f - awake.f) * 9.6 - 11) < 0.2 && nap.deg === -5 && nap.frame.startsWith('50%') && nap.zz === 2, '잠들면 잉수는 왼쪽 14px, 친구는 오른쪽 11px, 5° 기댐, 눈 감은 칸: ' + JSON.stringify([awake, nap]));
+    await shot(p, '105-nap');
+    // 자는 동안 다시 그려도 기대는 움직임을 되풀이하지 않는다
+    await dev(p, () => window.__dev.app.render());
+    await p.waitForTimeout(200);
+    expect((await dev(p, () => !document.querySelector('.friend.nap').classList.contains('enter'))), '다시 그려도 진입 움직임은 한 번');
+    // 오늘 화면에서도 같은 모습, 깨우면 원래 자리
+    await toHome(p);
+    expect((await dev(p, () => !!document.querySelector('.study .stage .friend.nap'))), '오늘 화면에서도 나란히');
+    await toRoom(p);
+    await p.locator('#care-wake').click();
+    await p.locator('.overlay button', { hasText: '깨우기' }).click().catch(() => {});
+    await p.waitForTimeout(600);
+    const woke = await dev(p, () => ({ nap: !!document.querySelector('.friend.nap'), f: parseFloat(document.querySelector('.study .stage .friend').style.left) }));
+    expect(!woke.nap && Math.abs(woke.f - awake.f) < 0.01, '깨우면 친구는 원래 자리와 자세: ' + JSON.stringify(woke));
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });

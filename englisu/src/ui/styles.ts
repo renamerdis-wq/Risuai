@@ -673,4 +673,22 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .closet-name{font-weight:800;font-size:13px;word-break:keep-all;text-align:center}
 .closet-tag{font-size:12px;color:var(--ink2);font-weight:700}
 .closet-tag.worn{color:var(--ok)}
+
+/* 딸기 한 알, 두 입: 그림판이 재생되는 동안 평소 잉수와 친구 그림은 숨긴다(자리는 그대로 둔다) */
+.study .stage canvas.duet{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.study .stage.duet-on .mascot,.study .stage.duet-on .friend{visibility:hidden}
+
+/* 나란히 낮잠: 친구가 발치(아래에서 13px 위)를 중심으로 잉수 쪽으로 5° 기대고 숨 쉰다 */
+.study .stage .friend.nap{transform-origin:50% 93.8%;transform:rotate(-5deg)}
+.study .stage .friend.nap .sprite{width:100%;height:100%;background-repeat:no-repeat;transform-origin:50% 100%}
+.study .stage .friend.nap .zz{position:absolute;left:78%;top:8%;font-style:normal;font-weight:900;font-size:clamp(11px,3.4vw,18px);color:#fff1bd;text-shadow:0 1px 2px rgba(40,18,43,.55);opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  .study .stage .friend.nap.enter{animation:naplean 1.4s ease-out both}
+  .study .stage .friend.nap .sprite{animation:napbreath 4s ease-in-out infinite}
+  .study .stage .friend.nap .zz{animation:napzz 4s linear infinite}
+  .study .stage .friend.nap .zz.b{animation-delay:2s}
+  @keyframes naplean{from{transform:rotate(0)}to{transform:rotate(-5deg)}}
+  @keyframes napbreath{50%{transform:scaleY(1.016)}}
+  @keyframes napzz{0%{opacity:0;transform:translate(0,0) scale(.7)}50%{opacity:.9}100%{opacity:0;transform:translate(14px,-34px) scale(1.25)}}
+}
 `;
