@@ -893,3 +893,7 @@ assets/outfits/bee 및 detective에 각각 idle.webp와 manifest.json을 추가�
 ### 🦔 딸기 한 알, 두 입 · 첫 동작 시안
 
 [고슴도치와 딸기 나누기](picnic/duet.html)를 브라우저에서 확인할 수 있어. 기존 그림만 사용했어. 앱 연결은 검토 후 진행하고 다른 친구는 앞발과 입 위치를 따로 맞출게.
+
+### 🦔 → 🐑 딸기 나눠 먹기 6종 비교본
+
+codex/englisu-berry-duet의 [여섯 친구와 혼자 보기](picnic/friends.html)가 최신 시안이야. [동작과 적용 범위](FRIEND-REWARDS.md)를 적어뒀어. 친구 선택 버튼은 검토용이고 실제 앱에선 현재 친구만 등장해. 승인 전에는 연결 보류야.

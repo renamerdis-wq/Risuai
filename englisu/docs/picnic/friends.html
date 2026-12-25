@@ -1,0 +1,73 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>딸기 한 알, 두 입</title>
+<style>body{margin:0;background:#fff7ed;display:grid;place-content:center;min-height:100dvh}canvas{width:min(100vw,960px);border-radius:5%;cursor:pointer}
+main{width:min(100vw,960px);text-align:center;font:16px system-ui;color:#503428}nav{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:10px}button{font:inherit;color:inherit;border:0;background:#f5e7d7;border-radius:16px;padding:0 12px;min-height:44px;cursor:pointer}button[aria-pressed=true]{background:#215644;color:white}canvas{display:block}h2{margin:12px}
+</style><main><h2>딸기 한 알, 두 입</h2>
+<canvas width=960 height=640 tabindex=0 role=button aria-label="딸기 나눠 먹기 · 재생 또는 일시정지"></canvas>
+<nav></nav><small>그림을 누르면 멈추거나 다시 재생해요</small></main>
+<script>
+const labels=['고슴도치','양','토끼','고양이','누렁이','솜솜이','잉수 혼자']
+let id=0
+const cv=document.querySelector('canvas'),c=cv.getContext('2d'),files=['picnic.webp','../../assets/snacks/body.webp','../../assets/snacks/paws.webp','../../assets/snacks/strawberry.webp','../../assets/friends/hedge.webp','../../assets/friends/lamb.webp','../../assets/friends/bunny.webp','../../assets/friends/cat.webp','../../assets/friends/retriever.webp','../../assets/friends/maltipoo.webp'],images=files.map(src=>Object.assign(new Image,{src}))
+function draw(t,j=id){
+const solo=j===6
+const [bg,body,paws,berry,hedge]=images,pi=Math.PI,s=Math.sin,step=(start,d)=>.5-.5*Math.cos(pi*Math.min(1,Math.max(0,(t-start)/d))),pass=step(1.12,.86),split=step(.8,.32),eat=step(2.35,.53),last=step(6.48,.46),bite=step(3.25,.16)+step(4.35,.16)+step(5.5,.16),chew=(1-last)*eat,beat=chew*s((t-2.9)*pi*3.6),bob=4*beat+2*s(t*4),hop=18*s(pi*step(1.67,.64))+12*s(pi*step(7.18,.5))
+c.drawImage(bg,0,0)
+function shadow(x,w){c.save();c.translate(x,526);c.scale(w,24);let g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'#78362477');g.addColorStop(1,'#78362400');c.fillStyle=g;c.beginPath();c.arc(0,0,1,0,7);c.fill();c.restore()}
+shadow(solo?480:353,145);if(!solo)shadow(631,100)
+function sprite(img,i,x,y,n){c.drawImage(img,n*i,0,n,n,x,y,n,n)}
+const a=t<1.12?0:t<1.3?1:t<1.51?2:t<1.8?1:t<2.5?0:t<2.68?1:t<2.84?2:t<3.1?3:t<6.95?4+Math.round(1-s((t-3.1)*5.6)):t<7.18?6:t<7.36?7:8
+let X=solo?300:176+17*s(pi*step(.85,.95)),Y=120+bob,F=545-9*chew,H=287-hop-4*beat,h=t<2.32?0:t<6.98?Math.round(1+Math.cos((t-2.8)*10)):0
+sprite(body,a,X,Y,416)
+const wave=(u,d)=>s(pi*step(u,d)),v=(t-2)*pi,close=wave(3.8,.72),sniff=wave(2.02,.42)+wave(2.5,.42)
+let tilt=0,scale=1
+if(j===1){h=t<2.8?Math.round(2*wave(1,1.7)):t<6.95?6+(t>5?1:0):8;H=286-6*eat*s(v*1.45)-hop*.3}
+if(j===2){h=Math.round(2*wave(.92,1)+2*wave(2,1)+5*wave(3,1.05)+2*wave(4.25,1)+5*wave(5.6,1.3)+2*wave(7,1));H=286-hop-6*chew*s(v*4.6)}
+if(j===3){h=Math.round(4*wave(1.92,1.15)+4*wave(3.9,.8)+4*wave(5.6,.9)+2*wave(7,1));tilt=-.12*sniff;H=286+6*sniff-3*chew*s(v*2)}
+if(j===4){h=Math.round(4*wave(3.42,.86)+2*wave(1,1)+2*wave(6,1));H=286-20*wave(.8,.62)-33*wave(1.46,.8)-16*wave(2.35,.65)-8*wave(3.48,.5)-18*wave(4.1,.58)-10*wave(7,.68)}
+if(j===5){h=Math.round(3*wave(3.5,.65)+3*wave(5.55,.75)+3*wave(7.22,.55));tilt=.19*wave(1.95,1.25)-.08*wave(3.2,.7);H=286-3*chew*s(v*3)}
+const profile=[[86-4*h,133+10*h,188],[111,117,185],[108,139,179],[101,122,193],[105,120,182],[104,119,182]][j]
+if(!solo){
+c.save();c.translate(F+128,H+230);c.rotate(tilt);c.translate(-128,-230)
+sprite(images[j+4],h,0,0,256);c.restore()
+}
+let size=(1-.162*bite)*(1-last),bx=X+[180,180,181,184,187,187,185,181,180][a],by=Y+[286,259,246,247,236,252,267,280,286][a]
+function part(x,y,r,k,right){
+if(k<=0)return;c.save();c.translate(x,y);c.rotate(r);c.scale(k,k);c.beginPath();c.rect(right?0:-45,-50,45,100);c.clip();c.drawImage(berry,138,241,84,91,-42,-45,84,91);c.restore()
+}
+if(solo){
+if(t<6.94)sprite(berry,a,X,Y,416)
+}else{
+if(t<6.94)part(bx+19*split,by-12*chew,0,size,false)
+const [mx,my,cy]=profile
+const pace=[2.35,2.55,2.14,2.96,3.1,3.08][j],finish=[6.48,6.72,6.1,6.56,3.64,6.74][j]
+const lift=step(pace,.45),gone=step(finish,.36),up=lift*(1-gone)
+const nibble=j===4?0:[0,1,2].reduce((n,i)=>n+step(pace+.62+i*(finish-pace-.85)/3,.18),0)
+const fy=cy-9-(cy-my-22)*lift-(j===3?sniff*26:0)+4*up*s(v*(j+1)),fx=mx-15
+const tx=F+128+(fx-128)*Math.cos(tilt)-(fy-230)*s(tilt),ty=H+230+(fx-128)*s(tilt)+(fy-230)*Math.cos(tilt)
+if(gone<1)part((bx+30*split)*(1-pass)+tx*pass,(by-14*split)*(1-pass)+ty*pass-79*s(pi*pass),-.52*s(pi*pass)+tilt,(1-.23*pass)*(1-.145*nibble)*(1-gone),true)
+if(j===0&&pass>0&&gone<1){
+const [px,py,r]=[[65,184,13],[94,201,12],[90,176,13],[86,226,10],[85,178,15],[89,181,14]][j]
+for(const d of [-1,1]){
+c.save();c.globalAlpha=pass*(1-gone);c.translate(tx+14+20*d,ty+17);c.rotate(.28*d)
+c.beginPath();c.ellipse(0,0,r+1,r,0,0,7);c.clip()
+c.drawImage(images[j+4],px-r,py-r,2*r,2*r,-r-1,-r,2*r+2,2*r);c.restore()
+}}
+}
+sprite(paws,a,X,Y,416)
+for(let i=0;i<3;i++){
+let p=step(6.85+.23*i,1.8)
+if(!p||p===1)continue
+c.save();c.translate(490+42*i+9*s(p*6),351-185*p-18*(i%2));c.scale(1.4*s(p*pi),1.4*s(p*pi));c.fillStyle=['#f5445c','#ff8297','#e93650'][i];c.strokeStyle='#fff3da';c.lineWidth=2;c.beginPath();c.moveTo(0,13);c.bezierCurveTo(-32,-6,-10,-21,0,-10);c.bezierCurveTo(10,-21,32,-6,0,13);c.fill();c.stroke();c.restore()
+}
+let [msg,start,end]=t<2.58?['반쪽은 네 거야!',0,2.58]:t<6.8?['냠냠…',2.58,6.6]:['우리 둘 다 딸기 코야!',6.85,9.4]
+if(solo)msg=t<2.58?'한 알 쏙!':t<6.8?'냠냠…':'달콤해!'
+else if(t>=2.58&&t<6.8)msg=['냠냠…','우물우물…','쫑긋! 앙앙!',t<3.45?'킁킁…':'살짝, 냠!',t<4?'한입에 앙!':'벌써 다 먹었어?',t<3.45?'갸우뚱…':'조금씩 쏙쏙!'][j]
+c.save();c.globalAlpha=step(start,.22)*(1-step(end-.24,.24));c.font='bold 31px "Noto Sans CJK KR", sans-serif';c.textAlign='center';let w=c.measureText(msg).width+66;c.fillStyle='#fffaf0';c.shadowColor='#75251944';c.shadowBlur=12;c.beginPath();c.roundRect(480-w/2,24,w,67,34);c.fill();c.shadowBlur=0;c.fillStyle='#573026';c.fillText(msg,480,68);c.restore()
+}
+let play=!matchMedia('(prefers-reduced-motion:reduce)').matches,time=play?0:3.2,prev=0
+function loop(now){if(play)time=(time+Math.min(50,now-prev)/1000)%9.4;prev=now;draw(time);if(play)raf=requestAnimationFrame(loop)}
+let raf;cv.onclick=()=>{cancelAnimationFrame(raf);play=!play;if(play)raf=requestAnimationFrame(loop)};cv.onkeydown=e=>{if(['Enter',' '].includes(e.key))cv.click()}
+Promise.all(images.map(i=>i.decode())).then(()=>{
+labels.forEach((name,k)=>{const btn=document.createElement('button');btn.textContent=name;btn.setAttribute('aria-pressed',k===0);btn.onclick=()=>{id=k;time=play?0:3.4;draw(time);document.querySelectorAll('button').forEach((el,n)=>el.setAttribute('aria-pressed',k===n))};document.querySelector('nav').append(btn)})
+raf=requestAnimationFrame(loop)})
+</script></html>
