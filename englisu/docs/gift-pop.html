@@ -1,0 +1,127 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>방석 옆에 두고 간 선물 · 잉글리수</title>
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#fcf7f1;color:#392d3d;font:15px/1.55 system-ui;word-break:keep-all}
+main{max-width:454px;margin:auto;padding:18px}button{font:inherit;color:inherit;font-weight:700;border:0;background:none;cursor:pointer;border-radius:15px;min-height:44px}
+header,label,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#subject:focus{outline:none}h1,h2{margin:0;font-size:22px;letter-spacing:-.7px}small,label{color:#705f71;font-size:13px}
+header img{width:23px;vertical-align:middle}header b{background:#ffebcf;padding:6px 13px;border-radius:30px;color:#7d4718}
+article{position:relative;aspect-ratio:1.5;margin:14px 0;border-radius:24px;background:center/cover url(../assets/study/moon.webp)}
+.sprite{display:block;aspect-ratio:1;background-size:900% 100%;animation:strip 2.15s steps(9) infinite}
+#resident{width:43%;position:absolute;left:29%;bottom:14%}
+#box{position:absolute;width:24%;bottom:12%;left:6%;padding:0}
+#box img{animation:float 2.4s ease-in-out infinite;width:100%;display:block}#box:after{content:'!';position:absolute;top:3%;right:4%;background:#e64866;color:white;width:21px;line-height:21px;border-radius:50%}
+#msg{position:absolute;top:7%;left:50%;transform:translateX(-50%);background:#fff9ef;padding:6px 15px;border-radius:24px;white-space:nowrap;font-size:13px;font-weight:bold}
+nav button,.line button{flex:1;padding:8px 2px;background:white;border:1px solid #e8dfe1;font-size:13px}
+nav{margin:12px 0}nav button[aria-pressed=true]{background:#efe7ff;color:#6742ad;border-color:#9976ed}
+section{padding:16px;background:white;border-radius:20px;box-shadow:0 3px 9px #5b31240a;margin:12px 0}
+section h2{font-size:17px}label{margin-top:13px}input{width:21px;height:21px;accent-color:#7649d8}
+#status{font-size:14px;text-align:center;color:#67459c;min-height:24px}
+dialog{padding:22px 22px 12px;border:1px solid #fff;border-radius:30px;background:linear-gradient(#fff3d9,#fffcf6 55%);color:inherit;text-align:center;width:min(88%,346px);max-height:94dvh;box-shadow:0 18px 60px #28183242}
+dialog::backdrop{background:#23192e91;backdrop-filter:blur(3px)}
+#x{position:absolute;right:7px;top:5px;font-size:24px;width:44px;color:#79677a;z-index:2}
+.tag{font-size:12px;font-weight:750;color:#976133;letter-spacing:2px}
+#art{position:relative;display:block;width:100%;height:clamp(122px,25dvh,190px);margin:9px auto;background:radial-gradient(ellipse,#ffe5a8a6,transparent 68%)}
+#art:before,#art:after{content:'✦';color:#f2ad3b;position:absolute;font-size:27px;left:10%;top:23%;animation:glow 1.7s infinite alternate}
+#art:after{left:83%;top:48%;animation-delay:-1s}
+#art .sprite{position:absolute;height:98%;bottom:0;left:50%;translate:-50%}
+#art .sleep{height:90%;left:62%}
+#art img{width:54%;height:86%;object-fit:contain;filter:drop-shadow(0 7px 5px #7e412424);animation:float 2.2s ease-in-out infinite}
+#art .small{position:absolute;width:38%;height:55%;left:0;bottom:1%}
+#art.open img{animation:pop .48s ease-out}#art.open:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(#f6ae39 0deg 4deg,transparent 4deg 30deg);mask-image:radial-gradient(circle,transparent 38%,black 40% 48%,transparent 50%);animation:burst .55s both}@keyframes burst{from{transform:scale(.25)}to{opacity:0;transform:scale(1.2)}}
+#art.open{pointer-events:none}
+#description{margin:7px 0 19px;white-space:pre-line;font-size:14px;color:#6a5866}
+#primary{width:100%;padding:13px;background:#794fdf;box-shadow:0 4px #5733ae;color:white;font-size:16px}
+#later{margin-top:7px;color:#786679;font-size:14px}
+#album{display:grid;gap:8px;text-align:left}
+#album button{display:flex;gap:10px;align-items:center;background:#fff;text-align:left;padding:8px}
+#album img{width:46px}
+.heart{position:absolute;left:var(--left);bottom:40%;font-size:26px;color:#ff88a3;animation:rise 1.1s both;pointer-events:none}
+@keyframes strip{to{background-position:112.5% 0}}
+@keyframes float{45%{transform:translateY(-5px) rotate(-4deg)}60%{transform:rotate(3deg)}}
+@keyframes glow{from{opacity:.24;transform:scale(.5)}to{transform:rotate(36deg)}}
+@keyframes pop{from{transform:scale(.2);opacity:0}65%{transform:scale(1.1) rotate(5deg)}}
+@keyframes rise{to{translate:0 -85px;opacity:0}}
+@media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important}.heart{display:none}}
+</style>
+<main>
+<header><h1>잉수의 방</h1><b><img src="../assets/ui/acorn.webp" alt="도토리"> 41</b></header>
+<article><i id="resident" class="sprite"></i><span id="msg"></span><button id="box" aria-label="기다리는 선물 열기"><img src="../assets/reply/present.webp" alt=""></button></article>
+<div id="status" role="status"></div>
+<div class="line"><button id="again">방 다시 들어오기</button><button id="mem">우리의 추억</button></div>
+<section><h2>도착 장면 체험</h2><nav><button>깨어 있음</button><button>자는 중</button><button>손편지</button><button>산책 보물</button></nav>
+<label>선물 도착 팝업 자동으로 보기<input type="checkbox" id="auto" checked></label>
+<label>학습·채팅 중이라고 가정하기<input type="checkbox" id="busy"></label>
+</section>
+<small>장면마다 선물이 한 개씩 기다려요. 방석 옆 상자를 누르면 미룬 선물을 다시 열 수 있어요. 실제 기록은 바뀌지 않아요.</small>
+<button id="reset">체험 초기화</button>
+</main>
+<dialog id="modal" aria-labelledby="subject" aria-describedby="description">
+<button id="x" aria-label="닫기">×</button>
+<div class="tag" id="tag"></div><button id="art"></button>
+<h2 id="subject" tabindex="-1"></h2><p id="description"></p><div id="album"></div>
+<button id="primary"></button><button id="later">나중에 볼게요</button>
+</dialog>
+<script>
+const $=id=>document.getElementById(id), modal=$('modal')
+const idle='../assets/mascot/idle.webp',sleep='../assets/mascot/sleep.webp',surprise='../assets/reply/surprise.webp'
+const box='../assets/reply/present.webp',letter='../assets/pantry/letter.webp',basket='../assets/walk/basket.webp'
+const items=[
+ ['하트 돌멩이','../assets/pantry/pebble.webp','예쁜 돌멩이를 주웠어.\n보자마자 네 생각이 났어!','잉수가 등 뒤에 뭘 숨겼을까요?'],
+ ['눈 결정','../assets/gifts/snow.webp','녹기 전에 보여 주려고 숨도 꾹 참았어. 후아!','잉수가 잠들기 전에 방석 옆에 두었어요.'],
+ ['잉수의 손편지','../assets/gifts/note.webp','이제 네 발소리를 알아.\n책에서 눈도 안 떼고 맞힐 수 있어.\n\n근데 오늘은 한 줄을 세 번이나 읽었어. 반가워서 자꾸 문 쪽을 보느라.','잉수가 꾹꾹 눌러 쓴 편지예요.'],
+ ['달빛 단추','../assets/gifts/button.webp','달이 떨어진 줄 알았어! 근데 구멍이 네 개나 있더라.','산책 바구니 안에서 뭔가 반짝여요.']]
+let idx=1,seen=new Set(),received=new Set()
+const tabs=[...document.querySelectorAll('nav button')]
+function render(){
+ tabs.forEach((b,i)=>b.setAttribute('aria-pressed',idx===i))
+ $('resident').style.backgroundImage='url('+(idx===1?sleep:idle)+')'
+ $('msg').textContent=idx===1?'새근새근…':'오늘도 같이 있을까?'
+ $('box').hidden=received.has(idx)
+ $('mem').textContent='우리의 추억 '+received.size
+ $('status').textContent=received.has(idx)?'추억에 소중히 담았어요.':$('busy').checked?'집중하는 동안 알림은 잠시 쉴게요.':'방석 옆에 선물이 기다려요.'
+}
+function enter(){
+ render()
+ if(!modal.open&&$('auto').checked&&!$('busy').checked&&!seen.has(idx)&&!received.has(idx))arrival()
+}
+function hide(){modal.close();render();(received.has(idx)?$('mem'):$('box')).focus()}
+function panel(tag,title,text,art,action,fn,waiting=false){
+ $('tag').textContent=tag;$('subject').textContent=title;$('description').textContent=text
+ $('album').replaceChildren()
+ const a=$('art');a.hidden=!art;a.innerHTML=art;a.className=waiting?'':'open';a.disabled=!waiting
+ a.setAttribute('aria-label',waiting?action:title);a.onclick=waiting?fn:null
+ $('primary').textContent=action;$('primary').onclick=fn;$('later').hidden=!waiting
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0;document.getElementById("subject").focus({preventScroll:true})
+}
+function arrival(){
+ if(received.has(idx))return
+ const art=['<i class="sprite" style="background-image:url('+surprise+')"></i>',
+ '<i class="sprite sleep" style="background-image:url('+sleep+')"></i><img class="small" src="'+box+'" alt="">',
+ '<img src="'+letter+'" alt="">','<img src="'+basket+'" alt="">']
+ panel('잉수가 보낸 마음',idx===2?'편지가 도착했어요!':'선물이 도착했어요!',items[idx][3],art[idx],idx===2?'편지 읽기':'열어보기',()=>detail(idx),true)
+ seen.add(idx)
+}
+function detail(i){
+ const [title,pic,text]=items[i],read=received.has(i)
+ panel(read?'우리의 추억':'잉수가 보낸 마음',title,text,'<img src="'+pic+'" alt="">',read?'추억 목록으로':'고마워, 잉수야!',read?album:()=>{
+ if(received.has(i))return
+ received.add(i);hide()
+ for(const left of [32,48,64]){
+ const h=document.createElement('span');h.className='heart';h.style.setProperty('--left',left+'%');h.textContent='♥';h.style.animationDelay=(left-32)*7+'ms';document.querySelector('article').append(h);setTimeout(()=>h.remove(),1500)
+ }
+ })
+}
+function album(){
+ panel('우리의 추억','잉수에게 받은 선물',received.size?'다시 보고 싶은 선물을 골라요.':'선물을 받으면 여기에 남아요.','','닫기',hide)
+ for(const i of received){
+ const b=document.createElement('button');b.innerHTML='<img src="'+items[i][1]+'" alt="">'+items[i][0];b.onclick=()=>detail(i);$('album').append(b)
+ }
+}
+tabs.forEach((b,i)=>b.onclick=()=>{idx=i;enter()})
+$('reset').onclick=()=>{seen.clear();received.clear();idx=1;$('auto').checked=true;$('busy').checked=false;enter()}
+$('again').onclick=enter;$('mem').onclick=album;$('box').onclick=arrival;$('x').onclick=$('later').onclick=hide
+$('busy').onchange=enter;modal.oncancel=e=>{e.preventDefault();hide()}
+enter()
+</script></html>
