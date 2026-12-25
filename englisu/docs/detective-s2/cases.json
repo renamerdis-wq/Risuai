@@ -1,0 +1,179 @@
+[
+  {
+    "id": "s2-01",
+    "title": "파도에 씻긴 편지",
+    "topic": "시각과 질감",
+    "intro": "해변 우체통에 젖은 편지가 왔어. 번진 글씨 사이로 보이는 세 문장이 발신인의 보물을 가리켜.",
+    "icon": "helmet",
+    "clues": [
+      {
+        "id": "s2-01-1",
+        "en": "The tide left it on the sand.",
+        "at": 1,
+        "word": "tide",
+        "pos": "명사",
+        "meaning": "밀물과 썰물",
+        "hint": "바닷물이 주기적으로 들어왔다 나가는 현상이야.",
+        "ko": "물때가 바뀌며 그게 모래 위에 남았어.",
+        "usage": "the tide는 해안의 물이 들고 나는 움직임을 말해."
+      },
+      {
+        "id": "s2-01-2",
+        "en": "Its edges felt rough.",
+        "at": 3,
+        "word": "rough",
+        "pos": "형용사",
+        "meaning": "거친",
+        "hint": "손끝에 매끈하지 않은 감촉이 느껴졌어.",
+        "ko": "가장자리를 만져 보니 까슬까슬했어.",
+        "usage": "felt 뒤의 rough는 만졌을 때의 감촉이야."
+      },
+      {
+        "id": "s2-01-3",
+        "en": "A tiny pearl gleamed inside.",
+        "at": 3,
+        "word": "gleamed",
+        "pos": "동사",
+        "meaning": "은은하게 빛났다",
+        "hint": "작은 진주가 햇빛을 받았어.",
+        "ko": "안에서 작은 진주가 은은하게 빛났어.",
+        "usage": "gleam은 빛을 받아 반짝이거나 은은하게 빛난다는 뜻이야."
+      }
+    ],
+    "question": "보물을 품고 있는 물건은?",
+    "options": [
+      {
+        "prop": "globe",
+        "name": "스노우볼"
+      },
+      {
+        "prop": "pearl",
+        "name": "진주조개"
+      },
+      {
+        "prop": "pouch",
+        "name": "색동 복주머니"
+      }
+    ],
+    "answer": 1,
+    "ending": "조개가 입을 벌리자 진주 옆에서 쌀알만 한 편지가 나왔어. “축제 찻집에서 만나!”"
+  },
+  {
+    "id": "s2-02",
+    "title": "세 잔의 약속",
+    "topic": "용도와 동작",
+    "intro": "찻집에 손님이 세 명 왔어. 잉수가 찻잔은 세 개 꺼냈는데, 정작 차를 따를 물건이 없대.",
+    "icon": "rose-cup",
+    "clues": [
+      {
+        "id": "s2-02-1",
+        "en": "I lifted the lid.",
+        "at": 3,
+        "word": "lid",
+        "pos": "명사",
+        "meaning": "뚜껑",
+        "hint": "내용물이 식지 않게 위를 덮어 줘.",
+        "ko": "나는 뚜껑을 들어 올렸어.",
+        "usage": "lift the lid는 뚜껑을 들어 올리는 동작이야."
+      },
+      {
+        "id": "s2-02-2",
+        "en": "The leaves floated on the surface.",
+        "at": 2,
+        "word": "floated",
+        "pos": "동사",
+        "meaning": "떠 있었다",
+        "hint": "찻잎이 바닥에 가라앉지 않았어.",
+        "ko": "찻잎이 수면에 떠 있었어.",
+        "usage": "float는 물이나 공기 중에 떠 있는 모습을 나타내."
+      },
+      {
+        "id": "s2-02-3",
+        "en": "Tea poured from a curved spout.",
+        "at": 5,
+        "word": "spout",
+        "pos": "명사",
+        "meaning": "주전자 주둥이",
+        "hint": "차가 흘러나오는 좁고 길쭉한 부분이야.",
+        "ko": "구부러진 주둥이에서 차가 흘러나왔어.",
+        "usage": "spout는 주전자처럼 액체를 따르는 용기의 주둥이야."
+      }
+    ],
+    "question": "찻잔 세 개에 차를 따라 줄 물건은?",
+    "options": [
+      {
+        "prop": "jade-pot",
+        "name": "비취 다관"
+      },
+      {
+        "prop": "plum-vase",
+        "name": "매화 백자"
+      },
+      {
+        "prop": "banana-milk",
+        "name": "바나나우유"
+      }
+    ],
+    "answer": 0,
+    "ending": "비취 다관 아래에 축제 지도 한 장이 깔려 있었어. 지도 끝에는 고양이 발자국이 콕!"
+  },
+  {
+    "id": "s2-03",
+    "title": "소리 없는 종",
+    "topic": "몸짓과 상태",
+    "intro": "축제의 마지막 손님을 찾아야 해. 배달부는 그 손님이 종을 달고도 한 번도 소리를 내지 않았대.",
+    "icon": "dango",
+    "clues": [
+      {
+        "id": "s2-03-1",
+        "en": "The guest raised one paw.",
+        "at": 4,
+        "word": "paw",
+        "pos": "명사",
+        "meaning": "동물의 발",
+        "hint": "발바닥에 말랑한 젤리가 있어.",
+        "ko": "손님이 앞발 하나를 들었어.",
+        "usage": "paw는 고양이나 강아지처럼 발바닥이 폭신한 동물의 발이야."
+      },
+      {
+        "id": "s2-03-2",
+        "en": "A bell hung from its collar.",
+        "at": 2,
+        "word": "hung",
+        "pos": "동사",
+        "meaning": "매달려 있었다",
+        "hint": "목걸이 아래로 늘어진 모습을 떠올려 봐.",
+        "ko": "목걸이에 방울이 달려 있었어.",
+        "usage": "물건이 걸려 있다는 뜻의 hang은 과거에 hung으로 써."
+      },
+      {
+        "id": "s2-03-3",
+        "en": "It remained perfectly still.",
+        "at": 3,
+        "word": "still",
+        "pos": "형용사",
+        "meaning": "움직이지 않는",
+        "hint": "여기서는 시간보다 자세를 설명해.",
+        "ko": "그 손님은 꼼짝도 하지 않았어.",
+        "usage": "remain still은 움직이지 않고 가만히 있다는 뜻이야."
+      }
+    ],
+    "question": "발을 든 채 움직이지 않는 손님은?",
+    "options": [
+      {
+        "prop": "helmet",
+        "name": "황동 잠수모"
+      },
+      {
+        "prop": "clock",
+        "name": "탁상시계"
+      },
+      {
+        "prop": "lucky-cat",
+        "name": "행운 고양이"
+      }
+    ],
+    "answer": 2,
+    "ending": "행운 고양이 장식이었어! 잉수가 옆에서 똑같이 앞발을 들었어. “이제 손님이 한 명 더 늘었지?”"
+  }
+]

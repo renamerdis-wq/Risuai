@@ -1,0 +1,14 @@
+/* 좁은 두 버튼 줄에만 적용. 전체 폭 이어 풀기는 기존 장식을 유지한다. */
+[data-palette=berry] .actionbar.home .grow2 > .btn.pri.big {
+  padding: 8px 8px 8px 38px;
+  min-height: 50px;
+  text-wrap: balance;
+}
+[data-palette=berry] .actionbar.home .grow2 > .btn.pri.big::before {
+  width: 26px;
+  height: 26px;
+  left: 7px;
+}
+[data-palette=berry] .actionbar.home .grow2 > .btn.pri.big::after {
+  content: none;
+}
