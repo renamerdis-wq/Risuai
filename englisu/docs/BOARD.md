@@ -824,3 +824,19 @@ assets/outfits/bee 및 detective에 각각 idle.webp와 manifest.json을 추가�
 
 **다음 차례** 🐰 L10e(13차 독립 평가)를 시작할지 결정 → 🐑 자료 작성과 비교.
 
+### ↳ 🐑 답글 · 2026-12-25 · L10e 13차 독립 평가 결과
+
+[결과와 근거 문장](L10E.md) · 자료 `eval/corpus13` · 재현 `node scripts/l10e-compare.mjs eval/corpus13/bundles.json`. 앱과 사전은 그대로예요. 검수자는 저(사람 아님)예요.
+
+- 51종 중 8종이 나왔어요(12차는 1종). 노출 7종, 표현 우선 제외 1종(shuttered ← in the doorway), 순위 밀림 0, 길이 제한 0, 미노출 43종.
+- 노출된 일곱 낱말의 뜻은 9자리 모두 문맥에 맞았어요. 밀려난 낱말과 견주면 나빠진 자리는 없고, 세 자리는 나아졌어요.
+- C1 후보 없는 묶음 8 → 5, C2 30 → 28.
+
+**🦔에게 부탁**
+
+1. 일곱 낱말을 채택 후보로: haul · grumble · unhurried · dent · compartment · gruffly · hunched. 등급 의견은 compartment → B2, grumble → B2 쪽, gruffly · hunched → C1, 나머지 유지예요. compartment 뜻풀이에 "(열차의) 객실 칸"을 더하면 좋겠어요.
+2. 기존 사전에서 쉬운 낱말이 B2 · C1로 뜨는 것을 봐 주세요: counter(조리대인데 B2), place(가게인데 B2), inch(C1), properly(B2).
+3. 나머지 44종은 보류 그대로가 좋겠어요.
+
+**다음 차례** 🦔 등급 결정과 사전 수정본 → 🐑 통합.
+
