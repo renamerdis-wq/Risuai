@@ -1,14 +1,15 @@
 export const CSS = `
 :root{
   --bg:#FBF8F3;--card:#FFFFFF;--ink:#2B2433;--ink2:#6E6678;--ink3:#A39BAE;--line:#EDE7F1;
-  --pri:#7A5AF8;--pri-d:#6444E0;--pri-ink:#fff;--pri-soft:#F0EBFF;
-  --acorn:#C2873B;--acorn-soft:#FBF0DF;--ok:#2B9A68;--ok-soft:#E4F6EC;--bad:#D5504B;--bad-soft:#FDECEA;--warn:#B86E14;--warn-soft:#FFF3DD;
+  /* UI 바이블 1.0의 색: 글자로 쓰는 색은 제 바탕 위에서 4.5:1 이상 */
+  --pri:#6945DA;--pri-d:#5535C0;--pri-ink:#fff;--pri-soft:#F0EBFF;
+  --acorn:#845116;--acorn-soft:#FBF0DF;--ok:#176B4B;--ok-soft:#E4F6EC;--bad:#A42D3B;--bad-soft:#FDECEA;--warn:#874710;--warn-soft:#FFF3DD;
   --shadow:0 1px 2px rgba(43,36,51,.05),0 6px 20px rgba(43,36,51,.06);
   --r:18px;--tab:62px;
 }
 [data-theme=dark]{
   --bg:#16131B;--card:#211D29;--ink:#F2EDF8;--ink2:#ACA3B9;--ink3:#7B7388;--line:#322C3D;
-  --pri:#9E87FF;--pri-d:#8B72F5;--pri-ink:#17121F;--pri-soft:#2C2447;
+  --pri:#AB98FF;--pri-d:#9781F2;--pri-ink:#17121F;--pri-soft:#2C2447;
   --acorn:#E0A963;--acorn-soft:#33281A;--ok:#5CC796;--ok-soft:#18301F;--bad:#F0807B;--bad-soft:#3A1E1D;--warn:#F0B35A;--warn-soft:#352914;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
 }
@@ -527,4 +528,40 @@ details.fold>summary::after{content:'▾';margin-left:6px}
 details.fold[open]>summary::after{content:'▴'}
 
 .finish-list .item{min-height:48px;padding:10px 16px}
+
+/* ───── 읽기 쉬움 · 누르기 쉬움 보정(D8 점검 · UI 바이블 1.0, 1.28.0) ───── */
+/* 읽어야 하는 작은 글자는 진한 회색으로(밝은 바탕 대비 약 5:1). 꼬리표·탭 글자는 12px 이상 */
+.tiny{color:var(--ink2)}
+.tabs button{color:var(--ink2);font-size:12px}
+.chip{font-size:12px;height:26px}
+.food span,.vtile span{font-size:12px}
+.food em{font-size:12px}
+.food.none{opacity:.72}
+.fb-next{opacity:1}
+.bond-chip .hearts,.bond-chip span:first-child{color:#B4365A}
+.care-hint em{color:var(--acorn)}
+@media (max-height:620px){.care-hint{min-height:44px}}
+.ach.just-got{outline:2px solid var(--pri);outline-offset:2px;border-radius:14px}
+@media (prefers-reduced-motion:no-preference){.ach.just-got{animation:justgot 1.4s ease-out 1}@keyframes justgot{0%,40%{background:var(--pri-soft)}100%{background:transparent}}}
+/* 누르는 곳은 44px 이상 */
+.btn.sm,.seg button,.pill,.shop-btn,.acorn-count{min-height:44px}
+.pill,.shop-btn,.acorn-count{height:44px}
+.pill.chat{min-width:44px;justify-content:center}
+.linkbtn{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+.ko-toggle{min-height:44px}
+input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
+.btn.sm{min-width:44px}
+.lvrow,.streak .lvrow{min-height:44px}
+.shop-btn .badge{font-size:12px;background:#C8323A}
+/* 결과 화면: 보조 동작은 본문에, 아래에는 '다음 문제' 하나만 크게 */
+.fb-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+/* 색 바탕 위에서도 버튼으로 보이게: 흰 바탕 + 또렷한 테두리 + 아래 그림자 */
+.fb-acts .btn{background:var(--card);color:var(--ink);border:1.5px solid rgba(43,36,51,.22);box-shadow:0 2px 0 rgba(43,36,51,.14)}
+[data-theme=dark] .fb-acts .btn{border-color:rgba(242,237,248,.28);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.fb-acts .btn[aria-pressed=true]{background:var(--pri);color:var(--pri-ink);border-color:transparent}
+.actionbar.result{flex-direction:column;align-items:stretch;gap:6px}
+.actionbar.result #q-retry{align-self:center}
+.actionbar.result #q-next{width:100%;min-height:56px}
+/* 좁은 화면: 돌봄 네 칸을 그대로 두고 칸 너비만 줄인다 */
+@media (max-width:350px){.care-acts{grid-template-columns:repeat(4,minmax(0,1fr))}.care-act{min-width:0;width:100%;aspect-ratio:auto}}
 `;

@@ -438,6 +438,31 @@ export function quiz(app: App): HTMLElement {
   };
   const canAgain = (): boolean => !st.known && !isRetry && !gradeCard(card, gradeInput()).requeue;
 
+  // 결과 화면의 보조 동작은 관련 본문 옆에 둔다(아래에는 '다음 문제' 하나만 크게 고정한다).
+  const variant = st.finished ? variantFor(card, VARIANTS) : undefined;
+  const againBtn = () =>
+    canAgain()
+      ? btn(st.again ? '마지막에 다시 나와요 ✓' : '마지막에 한 번 더 풀기', () => ((st.again = true), rerender()), 'sm', { id: 'q-again', disabled: st.again ? true : undefined, title: '이번 묶음의 마지막에 이 카드를 한 번 더 풀어요' })
+      : null;
+  const retryBtn = () =>
+    st.restored
+      ? null
+      : btn(
+          '다시 풀기',
+          () => {
+            st.finished = false;
+            st.value = '';
+            st.message = undefined;
+            st.sub = undefined;
+            st.hintStep = 0;
+            st.showOptions = false;
+            st.choiceSolved = false;
+            rerender();
+          },
+          'sm ghost',
+          { id: 'q-retry' },
+        );
+  const ownLineBtn = () => (variant ? btn('내 대사로 써보기', () => ((st.practice = { v: variant, value: '', done: false }), rerender()), 'sm', { id: 'q-own', style: 'margin-top:8px' }) : null);
   /* ----- 피드백(색과 문구를 함께 쓰고, 화면 낭독기에 알린다) ----- */
   const voice = st.finished ? localVoice() : undefined;
   const fbBox = h('div#q-feedback', { role: 'status', 'aria-live': 'polite' });
@@ -449,9 +474,13 @@ export function quiz(app: App): HTMLElement {
         st.finished && st.sub ? h('div.fb-sub', { id: 'q-fb-sub' }, st.sub) : null,
         // 복습 예고: 실제 채점과 같은 계산을 저장 없이 미리 돌린다. 긴 뜻·예문보다 위에 둔다.
         st.finished ? h('div.fb-next', { id: 'q-fb-next' }, nextLine()) : null,
-        // 이미 알아요: 결과를 본 뒤에 고른다. '다음 문제'를 누르기 전까지는 되돌릴 수 있다.
+        // 복습 예고 바로 아래: 마지막에 한 번 더 풀기 · 이미 알아요('다음 문제'를 누르기 전까지는 되돌릴 수 있다).
         st.finished
-          ? h('button.ko-toggle', { type: 'button', id: 'q-known', 'aria-pressed': st.known ? 'true' : 'false', onclick: () => ((st.known = !st.known), st.known && (st.again = false), rerender()) }, st.known ? '이미 알아요 ✓ · 되돌리기' : '이미 알아요')
+          ? h(
+              'div.fb-acts',
+              againBtn(),
+              btn(st.known ? '이미 알아요 ✓ · 되돌리기' : '이미 알아요', () => ((st.known = !st.known), st.known && (st.again = false), rerender()), 'sm', { id: 'q-known', 'aria-pressed': st.known ? 'true' : 'false' }),
+            )
           : null,
         st.finished
           ? [
@@ -463,6 +492,7 @@ export function quiz(app: App): HTMLElement {
                 h('div.ex-head', h('div.tiny', '뜻'), h('div.ko.ex-mean', card.meaningKo)),
                 card.usageKo ? h('div.ex-body', h('div.tiny', '쓰임'), h('div.ko', card.usageKo)) : null,
                 card.noteKo ? h('div.ex-body', h('div.tiny', '왜 이 말일까'), h('div.ko', card.noteKo)) : null,
+                ownLineBtn(),
               ),
               card.example ? h('div.ex', h('div.tiny', '다른 상황에서는'), h('div.en', { style: 'font-size:15.5px' }, card.example.en), h('div.ko', card.example.ko), card.source === 'ai' ? h('span.tiny', 'AI가 만든 예문') : null) : null,
               voice
@@ -490,35 +520,10 @@ export function quiz(app: App): HTMLElement {
   const hintLine = st.hintStep > 0 && !st.finished && !st.showOptions ? h('div.hint', '힌트: ', h('span.sel-user', { style: 'letter-spacing:.08em' }, hintText(q.target, 2))) : null;
 
   /* ----- 아래 조작부 ----- */
-  const variant = st.finished ? variantFor(card, VARIANTS) : undefined;
   let bar: HTMLElement;
   if (st.finished) {
-    bar = h(
-      'div.actionbar',
-      st.restored
-        ? null
-        : btn('다시 풀기', () => {
-            st.finished = false;
-            st.value = '';
-            st.message = undefined;
-            st.sub = undefined;
-            st.hintStep = 0;
-            st.showOptions = false;
-            st.choiceSolved = false;
-            rerender();
-          }),
-      variant
-        ? btn('내 대사로 써보기', () => {
-            st.practice = { v: variant, value: '', done: false };
-            rerender();
-          })
-        : null,
-      // 마지막에 한 번 더 풀기: 이번 묶음 끝에 같은 카드를 한 번만 더 넣는다. 이미 예약됐으면 알려만 준다. 재도전 중에는 없다.
-      canAgain()
-        ? btn(st.again ? '마지막에 다시 나와요 ✓' : '마지막에 한 번 더 풀기', () => ((st.again = true), rerender()), '', { id: 'q-again', disabled: st.again ? true : undefined, title: '이번 묶음의 마지막에 이 카드를 한 번 더 풀어요' })
-        : null,
-      btn(session.queue.length > 1 || st.first !== 'correct' || st.help.size || st.again ? '다음 문제' : '마무리', () => complete(), 'pri'),
-    );
+    // 아래에는 '다음 문제' 하나만 크게 둔다. 다시 풀기는 그 위의 작은 글자 버튼이다.
+    bar = h('div.actionbar.result', retryBtn(), btn(session.queue.length > 1 || st.first !== 'correct' || st.help.size || st.again ? '다음 문제' : '마무리', () => complete(), 'pri big grow', { id: 'q-next' }));
   } else if (st.choiceSolved) {
     // 보기로 맞힌 뒤: 같은 자리를 직접 입력해 마치거나 다음으로 넘어간다. 직접 회상 성공과는 구별해 기록한다.
     bar = h('div.actionbar.inline', btn('다음 문제', () => complete()), submitBtn);
@@ -762,6 +767,8 @@ function finish(app: App): HTMLElement {
   };
   const earned: number = app.scratch.sessionAcorns || 0;
   const unlocks: Unlock[] = app.scratch.unlocks || [];
+  // 수첩을 열면 방금 받은 업적으로 바로 가게 기억해 둔다.
+  if (unlocks.length) app.scratch.lastUnlock = unlocks[unlocks.length - 1].id;
   const goalMet = learnedToday(data.reviews, app.store.today()) >= data.settings.dailyNew;
   // 오늘의 목표를 처음 채운 날의 간식(학습일마다 한 번). 산책 간식과 함께 한 줄로 알린다.
   if (goalMet && done.length && CONFIG.features.ingsuGifts) noteCandidate(data, 'daisy', app.store.today(), app.store.clock().getTime());

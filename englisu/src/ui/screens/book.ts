@@ -15,6 +15,8 @@ const SHORT: Record<BookTab, string> = { rp: 'RP에 진심', study: '공부', ho
 /** 방금 열린 업적·보상을 한 장에 모아 보여준다(여러 개여도 창은 하나). */
 export function showUnlocks(app: App, list: Unlock[], title = '잉수가 배지를 건넸어요'): void {
   if (!list.length) return;
+  // 방금 받은 것을 기억해 둔다: 수첩을 어느 길로 열든 그 업적이 있는 갈래와 자리로 바로 간다(한 번).
+  app.scratch.lastUnlock = list[list.length - 1].id;
   app.sheet((close) => [
     h('div.center', mascot('reward', 88)),
     h('h3.center', title),
@@ -26,7 +28,19 @@ export function showUnlocks(app: App, list: Unlock[], title = '잉수가 배지�
 export function book(app: App): HTMLElement {
   const data = app.store.data;
   const list = evaluate(data, SHOP);
+  // 방금 받은 업적이 있으면 그 갈래를 먼저 연다(한 번만. 그 뒤에는 마지막으로 본 갈래).
+  const focusId: string | undefined = app.scratch.lastUnlock;
+  const focus = focusId ? list.find((p) => p.a.id === focusId) : undefined;
+  if (focusId) delete app.scratch.lastUnlock;
+  if (focus) app.scratch.bookTab = focus.a.tab;
   const tab: BookTab = app.scratch.bookTab || 'rp';
+  if (focus)
+    setTimeout(() => {
+      const el = document.querySelector(`.ach[data-ach="${focus.a.id}"]`) as HTMLElement | null;
+      if (!el) return;
+      el.scrollIntoView({ block: 'center' });
+      el.classList.add('just-got');
+    }, 60);
   const rerender = () => void app.render();
   const b = data.book!;
   const myTitles = titles(data);

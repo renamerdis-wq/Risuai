@@ -3207,6 +3207,51 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
+  await test('읽기 쉬움 · 누르기 쉬움(D8): 결과 화면 아래에는 다음 문제 하나만 크게 있고 보조 동작은 본문에 있으며, 320px에서 돌봄 네 칸이 잘리지 않고, 누르는 곳은 44px 이상이다', async () => {
+    const p = await open('date=2026-12-23&chat=empty', undefined, { viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    await skipOnboarding(p);
+    await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+    await seedCards(p, [{ en: 'We ran out of time.', ko: '우리는 시간이 다 떨어졌다.', quote: 'ran out of', meaning: '~이 다 떨어지다' }, { en: 'He kept his word.', ko: '그는 약속을 지켰다.', quote: 'kept his word', meaning: '약속을 지키다' }]);
+    const small = () => dev(p, () => { const scope = document.querySelector('.overlay .sheet') || document.querySelector('#app'); return [...scope.querySelectorAll('button,a,input,select,summary')].filter((e) => { const b = e.getBoundingClientRect(); const cs = getComputedStyle(e); return b.width > 0 && b.height > 0 && cs.visibility !== 'hidden' && b.bottom > 0 && b.top < innerHeight; }).map((e) => { const b = e.getBoundingClientRect(); return (e.id || e.className.toString().split(' ')[0] || e.tagName) + ' ' + Math.round(b.width) + 'x' + Math.round(b.height); }).filter((t) => { const [w, h] = t.split(' ').pop().split('x').map(Number); return w < 44 || h < 44; }); });
+    expect((await small()).length === 0, '오늘 화면: 44px 미만 없음 ' + (await small()).join(', '));
+    // 잉수의 방: 네 칸이 화면 안에 들어온다(4열 유지)
+    await toRoom(p);
+    const acts = await dev(p, () => { const r = [...document.querySelectorAll('.care-act')].map((b) => b.getBoundingClientRect()); return { n: r.length, right: Math.round(Math.max(...r.map((x) => x.right))), tops: new Set(r.map((x) => Math.round(x.top))).size, minW: Math.round(Math.min(...r.map((x) => x.width))), over: document.documentElement.scrollWidth - innerWidth }; });
+    expect(acts.n === 4 && acts.right <= 320 && acts.tops === 1 && acts.minW >= 44 && acts.over <= 0, '320px: 돌봄 네 칸이 한 줄에 다 보임 ' + JSON.stringify(acts));
+    expect((await small()).length === 0, '잉수의 방: 44px 미만 없음 ' + (await small()).join(', '));
+    await shot(p, '94-room-320');
+    // 문제: 빈칸 입력도 44px. 결과 화면 아래에는 다음 문제 하나만
+    await toHome(p);
+    await startReview(p);
+    expect((await small()).length === 0, '문제 화면: 44px 미만 없음 ' + (await small()).join(', '));
+    for (let k = 0; k < 3 && !(await p.locator('#q-known').count()); k++) { await p.locator('#q-hint').click(); await p.waitForTimeout(150); }
+    const bar = await dev(p, () => { const b = document.querySelector('.actionbar.result'); const next = b.querySelector('#q-next').getBoundingClientRect(); return { pri: b.querySelectorAll('.btn.pri').length, nextW: Math.round(next.width), nextH: Math.round(next.height), lines: Math.round(next.height / parseFloat(getComputedStyle(b.querySelector('#q-next')).lineHeight || '20')), inBar: [...b.querySelectorAll('button')].map((x) => x.id).join(), knownInBody: !!document.querySelector('#q-feedback #q-known'), wrap: document.querySelector('#q-next').scrollHeight > document.querySelector('#q-next').clientHeight + 2 }; });
+    expect(bar.pri === 1 && bar.nextW >= 280 && bar.nextH >= 56 && !bar.wrap && bar.inBar === 'q-retry,q-next' && bar.knownInBody, '아래에는 다음 문제 하나만 크게(한 줄), 이미 알아요는 본문에: ' + JSON.stringify(bar));
+    expect((await small()).length === 0, '결과 화면: 44px 미만 없음 ' + (await small()).join(', '));
+    await shot(p, '95-result-320');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('업적 수첩: 방금 받은 업적이 있으면 그 갈래와 자리로 바로 열리고, 그다음에는 마지막으로 본 갈래로 열린다', async () => {
+    const p = await open('date=2026-06-10&chat=empty');
+    await skipOnboarding(p);
+    await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+    // 공부 갈래의 업적을 방금 받았다고 하고, 오늘 화면의 '내 업적'으로 들어간다(받았다는 창의 버튼이 아닌 다른 길)
+    await dev(p, () => { const a = window.__dev.app; a.store.data.book.got.L03 = '2026-06-10'; a.scratch.lastUnlock = 'L03'; return a.store.commit('core').then(() => a.render()); });
+    await p.locator('#open-book').click();
+    await p.waitForSelector('.ach[data-ach="L03"].just-got');
+    const at = await dev(p, () => { const el = document.querySelector('.ach[data-ach="L03"]'); const r = el.getBoundingClientRect(); return { tab: window.__dev.app.scratch.bookTab, visible: r.top >= 0 && r.bottom <= innerHeight, rp: !!document.querySelector('.ach[data-ach="R01"]') }; });
+    expect(at.tab === 'study' && at.visible && !at.rp, '받은 업적의 갈래가 열리고 그 줄이 화면에 보임: ' + JSON.stringify(at));
+    // 나갔다 다시 들어오면 강조는 되풀이하지 않고 마지막으로 본 갈래 그대로
+    await dev(p, () => window.__dev.app.back());
+    await p.locator('#open-book').click();
+    await p.waitForSelector('.ach[data-ach="L03"]');
+    expect((await p.locator('.ach.just-got').count()) === 0 && (await dev(p, () => window.__dev.app.scratch.bookTab)) === 'study', '한 번만 강조');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
   await test('모습 미리 보기: 설정에서 고르면 홈에서 그 모습으로 보이고, 돌봄 기록은 바뀌지 않는다', async () => {
     const p = await open('date=2026-06-10');
     await skipOnboarding(p);

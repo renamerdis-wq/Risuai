@@ -323,29 +323,55 @@ export class SingleFlight {
  */
 export function buildTranslateRequest(en: string): ChatMessage[] {
   return [
-    { role: 'system', content: 'You translate one English sentence quoted from fiction into natural Korean for a Korean learner. Reply with the Korean translation only, on a single line. No quotes, no notes, no romanization, no English.' },
+    // 답의 모양을 정해 둔다: 추론을 길게 덧붙이는 모델에서도 번역만 골라낼 수 있게 JSON 한 줄을 청한다.
+    { role: 'system', content: 'You translate one English sentence quoted from fiction into natural Korean for a Korean learner. Reply with ONLY one line of JSON: {"ko":"<Korean translation>"}. No explanation, no notes, no romanization, no English, no reasoning.' },
     { role: 'user', content: JSON.stringify({ en }) },
   ];
 }
 
 /**
- * 번역 응답을 검사한다. 한국어 한 줄이 아니면 버린다(오류를 던진다).
- * 따옴표·코드 울타리·"번역:" 같은 머리말은 떼어 낸다. 지나치게 길거나 영어가 대부분이면 번역으로 보지 않는다.
+ * 번역 응답에서 한국어 번역 한 줄을 골라낸다. 번역으로 볼 것이 없으면 버린다(오류를 던진다).
+ * 모델이 추론이나 설명을 길게 덧붙여도 받는다: 생각 꼬리표를 걷어 내고, {"ko":"…"} 를 먼저 찾고,
+ * 없으면 "번역:" 줄이나 마지막의 한국어 줄을 쓴다. 영어가 대부분이거나 지나치게 긴 줄은 번역으로 보지 않는다.
  */
 export function validateTranslation(raw: string, en: string): string {
-  let t = String(raw || '').trim();
-  t = t.replace(/^```[a-z]*\s*/i, '').replace(/\s*```$/, '').trim();
-  // {"ko":"…"} 처럼 돌려준 경우
-  const m = /^\{\s*"(?:ko|translation|korean)"\s*:\s*"((?:[^"\\]|\\.)*)"\s*\}$/.exec(t);
-  if (m) t = m[1].replace(/\\"/g, '"').replace(/\\n/g, ' ');
-  t = t.replace(/^(?:번역|한국어|Korean|Translation)\s*[:：]\s*/i, '').trim();
-  t = t.replace(/^["'“”‘’「『]+|["'“”‘’」』]+$/g, '').trim();
-  t = t.replace(/\s*\n+\s*/g, ' ');
-  const hangul = (t.match(/[가-힣]/g) || []).length;
-  const latin = (t.match(/[A-Za-z]/g) || []).length;
-  if (!t || hangul < 2) throw new Error('not korean');
-  if (latin > hangul) throw new Error('mostly english');
-  if (t.length > Math.max(160, en.length * 3)) throw new Error('too long');
-  return t;
+  const limit = Math.max(160, en.length * 3);
+  const clean = (v: string) =>
+    v
+      .replace(/^[\s>*•·\-–—\d.)]+/, '')
+      .replace(/^\**(?:번역|한국어(?:\s*번역)?|최종\s*번역|Korean(?:\s+translation)?|Translation|Final(?:\s+answer)?)\**\s*[:：]\s*/i, '')
+      .replace(/\*\*/g, '')
+      .replace(/^["'“”‘’「『`]+|["'“”‘’」』`]+$/g, '')
+      .trim();
+  const fit = (v: string): string | undefined => {
+    const t = clean(v);
+    const hangul = (t.match(/[가-힣]/g) || []).length;
+    const latin = (t.match(/[A-Za-z]/g) || []).length;
+    return t && hangul >= 2 && latin <= hangul && t.length <= limit ? t : undefined;
+  };
+  // 생각 과정을 감싼 꼬리표와 코드 울타리를 걷어 낸다.
+  const text = String(raw || '')
+    .replace(/<(think|thinking|thoughts|thought|reasoning)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/```[a-z]*\s*/gi, '')
+    .replace(/```/g, '')
+    .trim();
+  // 1) {"ko":"…"} — 글 어디에 있든 마지막 것을 쓴다.
+  const json = [...text.matchAll(/\{\s*"(?:ko|translation|korean)"\s*:\s*"((?:[^"\\]|\\.)*)"\s*\}/gi)].pop();
+  if (json) {
+    const t = fit(json[1].replace(/\\"/g, '"').replace(/\\n/g, ' '));
+    if (t) return t;
+  }
+  const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  // 2) 한 덩어리로 온 짧은 답(줄바꿈은 띄어쓰기로)
+  const whole = fit(lines.join(' '));
+  if (whole && lines.length <= 3) return whole;
+  // 3) "번역: …" 처럼 표시한 줄(마지막 것)
+  const marked = lines.filter((l) => /^[\s>*•·\-–—\d.)]*\**(?:번역|한국어(?:\s*번역)?|최종\s*번역|Korean(?:\s+translation)?|Translation|Final(?:\s+answer)?)\**\s*[:：]/i.test(l)).map(fit).filter(Boolean) as string[];
+  if (marked.length) return marked[marked.length - 1];
+  // 4) 번역으로 볼 수 있는 마지막 한국어 줄(모델은 보통 맨 끝에 답을 둔다)
+  const cands = lines.map(fit).filter(Boolean) as string[];
+  if (cands.length) return cands[cands.length - 1];
+  if (!/[가-힣]{2}/.test(text)) throw new Error('not korean');
+  throw new Error('too long');
 }
 
