@@ -229,6 +229,8 @@ export interface Settings {
   defaultWork: string;
   /** 출처 이름을 어떻게 다룰지. read = 담을 때 리수에서 읽어 적는다, alias = 직접 붙인 별칭만, hide = 보이지 않는다. 정하지 않았으면 alias 처럼 동작하고 단어장에서 한 번 묻는다 */
   sourceNames?: 'read' | 'alias' | 'hide';
+  /** 선물이 도착했을 때 알림 창을 자동으로 보여 줄지(기본은 보여 준다). 꺼도 방석 옆 상자로 열 수 있다 */
+  giftPopup?: boolean;
   /** 잉수가 부를 이름(선택). 없으면 호칭을 생략한다 */
   nickname?: string;
   friendNames?: Record<string, string>;

@@ -326,6 +326,8 @@ export async function settings(app: App): Promise<HTMLElement> {
           // 화면의 글자 수 제한과 별개로, 저장할 때도 12자로 자른다.
           s.nickname = Array.from(nick.value.trim()).slice(0, 12).join('') || undefined;
         }), 'sm', { id: 'nick-save', style: 'margin-top:8px' }),
+        h('label.row', { style: 'margin-top:12px;gap:8px;align-items:center' }, h('input', { type: 'checkbox', id: 'gift-popup', checked: s.giftPopup !== false ? true : undefined, onchange: (e: Event) => set(() => (s.giftPopup = (e.target as HTMLInputElement).checked ? undefined : false)) }), h('span', '선물이 도착하면 알림 창 자동으로 보기')),
+        h('div.tiny', '꺼도 잉수의 방 방석 옆 상자를 눌러 열 수 있어요.'),
         friends.length ? btn(`꼬마 친구 이름 짓기${Object.keys(s.friendNames || {}).length ? ` · ${Object.keys(s.friendNames || {}).length}마리 지음` : ''}`, openFriendNames, 'block', { id: 'friend-names-open', style: 'margin-top:12px' }) : null,
         h('div.tiny', { id: 'care-debug', style: 'margin-top:8px' }, careLine(app)),
         // 시간이 지나야 보이는 모습을 바로 본다. 저장된 돌봄 시각은 건드리지 않고 홈 화면에서 1분 동안만 그렇게 그린다.

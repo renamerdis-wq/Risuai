@@ -1,5 +1,5 @@
 import { josa } from '../../core/text';
-import { buyPresent, ownsPresent, present, PRESENTS, toggleBed, AWAY_MS, noteCandidate, acceptOffer, nextOffer, prepareOffers, acceptReply, canWrite, firstReplyText, giftsOf, LETTERS, memoriesOf, replyReady, writeLetter, type MemoryTab } from '../../core/gifts';
+import { markAnnounced, shouldAnnounce, buyPresent, ownsPresent, present, PRESENTS, toggleBed, AWAY_MS, noteCandidate, acceptOffer, nextOffer, prepareOffers, acceptReply, canWrite, firstReplyText, giftsOf, LETTERS, memoriesOf, replyReady, writeLetter, type MemoryTab } from '../../core/gifts';
 import { basketsOf, walkSeen, snackLine, walkState, countOf, eatPouch, feedFood, food as foodOf, FOODS, grantGoalSnack, pantryOf, planFeed, returnPouch, stash, type FoodId } from '../../core/pantry';
 import { CHEEK_QUIPS, cheeksIdleSteps, crackSteps, eatSteps, pouchSteps, surpriseSteps, takeOutSteps, writingSteps, hugSteps, bedSteps, snackLayer, stepsMs, strainSteps, type SnackStep } from '../snack';
 import { namedFriend } from '../../core/shop';
@@ -438,6 +438,35 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       ];
     });
   };
+  /* ----- 선물 도착 알림: 그림 → 열어 보기 → 선물 확인 → 고마워. 닫거나 나중에 보면 받지 않은 채로 남는다 ----- */
+  const waitingId = ready ? 'first-reply' : offer?.id;
+  const openArrive = () => {
+    if (!waitingId) return;
+    // 이 선물로 알림 창을 띄웠다고 적어 둔다(다음부터는 자동으로 띄우지 않는다. 받은 것은 아니다).
+    if (markAnnounced(data, waitingId, nowMs())) void app.save('core');
+    const letter = !ready && offer?.kind === 'letter';
+    app.sheet((close) => {
+      const art = h('div.arrive-art' + (cs.asleep ? '.asleep' : ''), { id: 'arrive-art' });
+      // 깨어 있으면 등 뒤에서 꺼내 내미는 잉수, 자는 중이면 잠든 잉수 곁의 상자(깨우지 않는다).
+      if (cs.asleep) art.append(mascot('sleep', 0), h('img.arrive-box', { src: REPLY_ART.present || '', alt: '' }));
+      else art.append(snackLayer(surpriseSteps(), Date.now()));
+      return [
+        h('div.center', { id: 'gift-arrive', 'data-gift': waitingId, 'data-asleep': cs.asleep ? '1' : '0' }, h('div.tiny', '잉수가 보낸 마음'), h('h3', letter ? '편지가 도착했어요!' : '선물이 도착했어요!'), art, h('p.muted', cs.asleep ? '잉수가 잠들기 전에 챙겨 뒀어요.' : '잉수가 등 뒤에 뭔가 숨기고 있었어요.')),
+        btn(letter ? '편지 읽기' : '열어보기', () => (close(), openReply()), 'pri block', { id: 'arrive-open' }),
+        btn('나중에 볼게요', close, 'block ghost', { id: 'arrive-later' }),
+      ];
+    });
+  };
+  // 자동으로 띄우기: 오늘 화면이나 잉수의 방에서, 다른 창이 없을 때, 아직 알리지 않은 선물 하나만. 설정에서 끌 수 있다.
+  // 받은 직후에는 다음 선물을 이어서 띄우지 않는다(다음에 들를 때 알린다).
+  if (waitingId && CONFIG.features.giftPopup && data.settings.giftPopup !== false && !previewing && shouldAnnounce(gifts, waitingId) && !app.scratch.giftJustTaken && !cst.bath && !cst.snack) {
+    clearTimeout(app.scratch.arriveTimer);
+    app.scratch.arriveTimer = setTimeout(() => {
+      const top = app.stack[app.stack.length - 1]?.name;
+      if ((top !== 'today' && top !== 'care') || document.querySelector('.overlay') || !shouldAnnounce(giftsOf(data.care!), waitingId)) return;
+      openArrive();
+    }, 900);
+  }
   /* ----- 산책에서 돌아온 장면: 간식은 채점할 때 이미 저장고에 들어갔다. 여기서는 보여 주고 '담기'로 닫을 뿐이다 ----- */
   const walk = care.pantry?.walkShow;
   const openWalk = () => {
@@ -581,6 +610,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
             return close();
           }
           close();
+          app.scratch.giftJustTaken = true; // 이번에 머무는 동안에는 다음 선물을 이어서 띄우지 않는다
           delete app.scratch.surpriseAt;
           say(ready ? '우리 둘만 아는 하트야!' : '헤헤, 마음에 들어?', 3600);
           rerender();
@@ -645,12 +675,6 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
             : null,
           // 첫 답례가 기다리고 있으면 맨 위에 알린다.
           room && walkHint ? h('div', { style: 'margin-bottom:10px' }, walkHint) : null,
-          // 깨어 있으면 잉수가 직접 내밀고, 자는 중이면 방석 옆 상자로 알린다(같은 선물이고, 잉수를 깨우지 않는다).
-          waiting && !cst.snack
-            ? cs.asleep
-              ? h('button.btn.block.gift-box', { type: 'button', id: 'gift-open', 'data-way': 'box', style: 'margin-bottom:10px', onclick: openReply }, h('img', { src: REPLY_ART.present || '', alt: '' }), h('span', '방석 옆에 선물이 도착했어요 · 열어 보기'))
-              : btn('잉수가 선물을 내밀고 있어요 · 받기', openReply, 'block pri', { id: 'gift-open', 'data-way': 'hand', style: 'margin-bottom:10px' })
-            : null,
           h('div.care-acts', careBtn.full, careBtn.clean, careBtn.fun, careBtn.energy),
           h('div.row', { style: 'margin-top:10px' }, btn('선물 주기', openGive, 'grow sm', { id: 'gift-give' }), btn(`우리의 추억${gifts.memories.length ? ' ' + gifts.memories.length : ''}`, () => openMemories(), 'grow sm', { id: 'gift-memories' })),
           h('p.tiny.center', { style: 'margin-top:10px' }, '기본 돌봄은 언제나 무료예요. 돌보지 않아도 잃는 것은 없어요.'),
@@ -828,16 +852,15 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   {
     const who = banner.querySelector('.stage .mascot') as HTMLElement | null;
     const held = room && pantry.pouch && !cst.snack && !cst.anim && !cst.bath && !cs.asleep && !previewing;
-    // 첫 답례: 등 뒤에서 꺼내 두 앞발로 내민 채 기다린다(자는 중·씻는 중·다른 동작 중에는 그리지 않는다).
-    const offering = room && waiting && !cst.snack && !cst.anim && !cst.bath && !cs.asleep && !previewing;
+    // 기다리는 선물: 방석 옆에 상자를 둔다(자리는 고정, 안의 그림만 움직인다). 잉수는 하던 대로 있고, 자는 중이면 깨우지 않는다.
+    const stage = banner.querySelector('.stage') as HTMLElement | null;
+    if (stage && room && waiting && !cst.bath && !previewing)
+      stage.appendChild(h('button.stage-gift', { type: 'button', id: 'gift-open', 'data-gift': waitingId || '', 'aria-label': '기다리는 선물 열기', onclick: (e: Event) => (e.stopPropagation(), openArrive()) }, h('img', { src: REPLY_ART.present || '', alt: '' }), h('i', { 'aria-hidden': 'true' }, '!')));
     // 잠잘 때 고른 소장품: 자는 그림 대신 그 그림과 꿈 효과를 보여 준다(잠 판정이나 소유는 그림이 바꾸지 않는다).
     const bedtime = room && cs.asleep && gifts.bed && ownsPresent(gifts, gifts.bed) && !cst.snack && !cst.bath && !previewing;
     if (who && bedtime) {
       who.classList.add('snacking');
       who.appendChild(snackLayer(bedSteps(gifts.bed!), (app.scratch.bedAt ??= Date.now()), true));
-    } else if (who && offering) {
-      who.classList.add('snacking');
-      who.appendChild(snackLayer(surpriseSteps(), (app.scratch.surpriseAt ??= Date.now())));
     } else if (who && room && (cst.snack || held)) {
       who.classList.add('snacking');
       who.appendChild(cst.snack ? snackLayer(cst.snack.steps, cst.snack.at) : snackLayer(cheeksIdleSteps(), (app.scratch.cheeksAt ??= Date.now()), true));

@@ -63,6 +63,8 @@ export interface Gifts {
   teaWinter?: string;
   /** 마지막으로 편지를 보낸 학습일 */
   lastLetterDay?: string;
+  /** 도착 알림 창을 이미 한 번 띄운 선물 ID(같은 선물로 다시 자동으로 띄우지 않는다) */
+  shown?: string[];
   /** 내가 선물해 잉수가 간직한 물건들과, 잠잘 때 곁에 두는 하나 */
   owned?: string[];
   bed?: string;
@@ -341,6 +343,16 @@ export function toggleBed(data: AppData, id: string, now: number): string | unde
   return g.bed;
 }
 
+/** 도착 알림 창을 자동으로 띄울 선물인지: 아직 한 번도 띄우지 않은 선물일 때만 */
+export const shouldAnnounce = (g: Gifts | undefined, id: string | undefined): boolean => !!id && !g?.shown?.includes(id);
+/** 도착 알림 창을 띄웠다고 적는다(받은 것은 아니다) */
+export function markAnnounced(data: AppData, id: string, now: number): boolean {
+  const g = giftsOf(ensureCare(data, now));
+  if (g.shown?.includes(id)) return false;
+  g.shown = [...(g.shown || []), id].slice(-60);
+  return true;
+}
+
 export type MemoryTab = 'all' | 'got' | 'gave' | 'letter';
 export function memoriesOf(g: Gifts | undefined, tab: MemoryTab = 'all'): Memory[] {
   const list = (g?.memories || []).filter((m) => (tab === 'all' ? true : tab === 'got' ? m.from === 'ingsu' : tab === 'gave' ? m.from === 'me' : m.kind === 'letter'));
@@ -392,6 +404,8 @@ export function cleanGifts(v: unknown): Gifts | undefined {
   if (last) out.lastMade = last;
   if (typeof raw.teaWinter === 'string') out.teaWinter = raw.teaWinter.slice(0, 20);
   if (typeof raw.lastLetterDay === 'string') out.lastLetterDay = raw.lastLetterDay.slice(0, 12);
+  const shown = Array.isArray(raw.shown) ? [...new Set(raw.shown.filter((x): x is string => typeof x === 'string'))].slice(-60).map((x) => x.slice(0, 60)) : [];
+  if (shown.length) out.shown = shown;
   const owned = Array.isArray(raw.owned) ? [...new Set(raw.owned.filter((x): x is string => typeof x === 'string' && !!present(x)?.keep))] : [];
   if (owned.length) out.owned = owned;
   if (typeof raw.bed === 'string' && owned.includes(raw.bed)) out.bed = raw.bed;
@@ -426,6 +440,8 @@ export function mergeGifts(mine: Gifts | undefined, theirs: Gifts | undefined): 
   if (cd.back || cd.tea || cd.daisy || cd.teaKeep) out.cands = JSON.parse(JSON.stringify(cd));
   const tw = later(mine.teaWinter, theirs.teaWinter);
   if (tw) out.teaWinter = tw;
+  const shown = [...new Set([...(mine.shown || []), ...(theirs.shown || [])])].slice(-60);
+  if (shown.length) out.shown = shown;
   const ll = later(mine.lastLetterDay, theirs.lastLetterDay);
   if (ll) out.lastLetterDay = ll;
   // 소장품은 양쪽 것을 모은다(같은 물건은 하나). 잠잘 때 쓰는 것은 내 쪽 선택을 먼저 따른다.

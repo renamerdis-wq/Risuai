@@ -200,6 +200,13 @@ input.blank{font-family:inherit;font-size:inherit;outline:none;border-top:0;bord
 }
 .food.mine em{color:var(--ink2)}
 .price-line{margin-top:8px;font-weight:900;font-size:15px}
+.stage-gift{position:absolute;left:6%;bottom:12%;width:24%;min-width:44px;min-height:44px;padding:0;z-index:4;pointer-events:auto}
+.stage-gift img{display:block;width:100%}
+.stage-gift i{position:absolute;top:3%;right:4%;width:21px;height:21px;line-height:21px;border-radius:50%;background:#e64866;color:#fff;font-style:normal;font-weight:900;font-size:13px;text-align:center}
+.arrive-art{position:relative;width:min(220px,62%);aspect-ratio:1;margin:8px auto}
+.arrive-art .mascot{position:absolute;inset:0;width:100%!important;height:100%!important}
+.arrive-box{position:absolute;width:42%;left:-6%;bottom:0}
+@media (prefers-reduced-motion:no-preference){.stage-gift img,.arrive-box{animation:giftfloat 2.4s ease-in-out infinite}@keyframes giftfloat{45%{transform:translateY(-5px) rotate(-4deg)}60%{transform:rotate(3deg)}}}
 .gift-box{display:flex;align-items:center;justify-content:center;gap:8px}
 .gift-box img{width:40px;height:40px;object-fit:contain}
 .letters .item.on{outline:2px solid var(--pri)}
