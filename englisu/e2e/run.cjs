@@ -3133,6 +3133,11 @@ async function chooseDevice(page) {
     const bed = await dev(p, () => ({ sheets: [...document.querySelectorAll('.study .mascot .snack i')].map((i) => i.dataset.sheet).join(), asleep: window.__dev.app.store.data.care.m.sleepAt !== undefined }));
     expect(bed.sheets === 'bed-book,dream' && bed.asleep, '그림책과 함께 자는 그림 + 꿈 효과: ' + JSON.stringify(bed));
     await shot(p, '92-bedtime-book');
+    // 오늘 화면에서 봐도 같은 모습이다
+    await toHome(p);
+    await p.waitForTimeout(300);
+    const homeBed = await dev(p, () => [...document.querySelectorAll('.study .mascot .snack i')].map((i) => i.dataset.sheet).join());
+    expect(homeBed === 'bed-book,dream', '오늘 화면도 그림책과 함께 자는 그림: ' + homeBed);
     // 새로 열어도 남아 있다
     await p.reload();
     await p.waitForSelector('nav.tabs');
@@ -3219,6 +3224,25 @@ async function chooseDevice(page) {
     await p.waitForTimeout(200);
     const d = await dev(p, () => ({ banner: !!document.querySelector('#care-preview'), mood: (document.querySelector('.study .mascot .sprite') || { dataset: {} }).dataset.mood }));
     expect(!d.banner && d.mood !== 'tired', '끝내면 원래 모습: ' + JSON.stringify(d));
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('플로팅 잉수: 잠든 동안에는 잠잘 때 곁에 둔 소장품 그림을 쓰고, 해제하면 기본 잠 그림으로 돌아간다(서재와 같은 모습)', async () => {
+    const p = await floatSetup('date=2026-06-10&chat=en&float=grant');
+    await turnOn(p);
+    // 그림책을 가지고 있고 잠잘 때 곁에 두기로 했으며, 지금 자고 있다
+    await dev(p, async () => { const a = window.__dev.app; const d = a.store.data; const now = a.store.clock().getTime(); d.care.m = { at: now, full: 100, clean: 100, fun: 100, energy: 60, sleepAt: now, sleepEnergy: 60 }; d.care.manualSleep = true; d.care.gifts = { memories: [], owned: ['book'], bed: 'book' }; await a.store.commit('core'); return a.render(); });
+    await toChat(p);
+    await p.waitForTimeout(1600);
+    const pic = () => dev(p, () => { const sp = document.querySelector('[x-englisu-float="root"] .englisu-sp'); const st = sp.getAttribute('style') || ''; const m = /background-size:\s*(\d+)px\s+(\d+)px/.exec(st); return { one: !!m && m[1] === m[2], len: (/url\(([^)]*)\)/.exec(st) || ['', ''])[1].length }; });
+    const withBook = await pic();
+    expect(withBook.one, '소장품 그림 한 장(한 칸짜리): ' + JSON.stringify(withBook));
+    // 해제하면 기본 잠 그림(여러 칸짜리 시트)으로
+    await dev(p, async () => { const a = window.__dev.app; delete a.store.data.care.gifts.bed; await a.store.commit('core'); });
+    await p.waitForTimeout(2600);
+    const plain = await pic();
+    expect(!plain.one && plain.len !== withBook.len, '해제하면 기본 잠 그림: ' + JSON.stringify(plain));
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });

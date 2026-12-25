@@ -115,6 +115,7 @@ export class Floating {
   private area = { w: 0, h: 0 };
   private pos = { x: 0, y: 0 };
   private mood?: FloatMood;
+  private spriteUri?: string;
   private line = 0;
   private bubbleOn = false;
   private menuOn = false;
@@ -275,9 +276,11 @@ export class Floating {
     const s = this.d.script();
     const collapsed = this.d.prefs.collapsed;
     await this.els.root!.setClassName('englisu-float' + (collapsed ? ' is-collapsed' : ''));
-    if (s.mood === this.mood) return;
     const sp = this.d.sprite(s.mood) || this.d.sprite('idle');
     if (!sp) return;
+    // 같은 기분이어도 그림이 달라질 수 있다(잠잘 때 곁에 둔 소장품을 바꾼 경우). 그림이 같으면 다시 칠하지 않는다.
+    if (s.mood === this.mood && sp.uri === this.spriteUri) return;
+    this.spriteUri = sp.uri;
     this.mood = s.mood;
     this.line = 0;
     // 그림은 CSS 애니메이션이 넘긴다(본화면을 프레임마다 건드리지 않는다).

@@ -857,7 +857,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     if (stage && room && waiting && !cst.bath && !previewing)
       stage.appendChild(h('button.stage-gift', { type: 'button', id: 'gift-open', 'data-gift': waitingId || '', 'aria-label': '기다리는 선물 열기', onclick: (e: Event) => (e.stopPropagation(), openArrive()) }, h('img', { src: REPLY_ART.present || '', alt: '' }), h('i', { 'aria-hidden': 'true' }, '!')));
     // 잠잘 때 고른 소장품: 자는 그림 대신 그 그림과 꿈 효과를 보여 준다(잠 판정이나 소유는 그림이 바꾸지 않는다).
-    const bedtime = room && cs.asleep && gifts.bed && ownsPresent(gifts, gifts.bed) && !cst.snack && !cst.bath && !previewing;
+    // 오늘 화면과 잉수의 방 어디서 보든 같은 모습이다.
+    const bedtime = cs.asleep && gifts.bed && ownsPresent(gifts, gifts.bed) && !cst.snack && !cst.bath && !previewing;
     if (who && bedtime) {
       who.classList.add('snacking');
       who.appendChild(snackLayer(bedSteps(gifts.bed!), (app.scratch.bedAt ??= Date.now()), true));

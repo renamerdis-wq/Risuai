@@ -12,7 +12,8 @@ import { addDays } from '../core/dates';
 import { activeSeasons } from '../core/season';
 import type { KV } from '../core/store';
 import type { App } from '../ui/app';
-import { SHOP, SPRITES } from '../ui/mascotAssets';
+import { BED_ART, SHOP, SPRITES } from '../ui/mascotAssets';
+import { bedOf } from '../core/gifts';
 import { Floating, type FloatDoc, type FloatPrefs } from './floating';
 import { scriptFor, type FloatState } from './lines';
 
@@ -171,7 +172,16 @@ export class FloatManager {
       const prefs = this.saved;
       this.floating = new Floating({
         doc,
-        sprite: (mood) => (SPRITES[mood] ? { uri: SPRITES[mood].uri, frames: SPRITES[mood].frames, fps: SPRITES[mood].fps } : undefined),
+        sprite: (mood) => {
+          // 잠든 잉수: 잠잘 때 곁에 두기로 한 소장품이 있으면 그 그림(정지 한 장)을 쓴다. 서재에서 보는 모습과 같다.
+          // 꿈 효과는 겹치지 않는다(작은 잉수는 그림 한 장만 바꿔 끼운다).
+          if (mood === 'sleep') {
+            const care = this.app.store.data.care;
+            const bed = care && statusOf(care, this.app.store.clock().getTime()).asleep ? bedOf(care.gifts) : undefined;
+            if (bed && BED_ART[bed]) return { uri: BED_ART[bed], frames: 1, fps: 1 };
+          }
+          return SPRITES[mood] ? { uri: SPRITES[mood].uri, frames: SPRITES[mood].frames, fps: SPRITES[mood].fps } : undefined;
+        },
         script: () => scriptFor(this.state()),
         today: () => this.app.store.today(),
         appOpen: () => this.host.isOpen(),

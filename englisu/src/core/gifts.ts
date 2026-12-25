@@ -332,6 +332,9 @@ export function buyPresent(data: AppData, id: string, now: number, day: string):
   return { ok: true, memory };
 }
 
+/** 지금 잠잘 때 곁에 두고 있는 소장품(가진 것일 때만). 오늘 화면 · 잉수의 방 · 채팅의 작은 잉수가 같은 값을 본다 */
+export const bedOf = (g: Gifts | undefined): string | undefined => (g?.bed && ownsPresent(g, g.bed) ? g.bed : undefined);
+
 /** 잠잘 때 곁에 둘 소장품을 고른다(하나만). 같은 것을 다시 고르면 해제한다. 가진 것만 고를 수 있다 */
 export function toggleBed(data: AppData, id: string, now: number): string | undefined {
   const c = ensureCare(data, now);
