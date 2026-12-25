@@ -5,36 +5,41 @@ nav button,header button{color:#854055}nav button{padding:0 10px;background:#f5e
 </style>
 <main><header><h1>잉수의 옷장</h1><button id="cancel">입어보기 취소</button></header>
 <figure><i></i></figure><nav><span id="scene"></span><button id="room">배경 바꾸기</button><button id="nap"></button></nav>
-<section><aside><button id="basic"><i></i>평소 모습<small></small></button><button id="berry"><i class="red"></i>딸기 소풍<small></small></button></aside>
-<div aria-live="polite"><h2></h2><p></p></div>
-<button id="apply"><img alt="" src="../../assets/pantry/strawberry.webp"><span></span></button></section>
+<style>
+aside{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}aside button{min-width:0;font-size:13px;letter-spacing:-.5px;overflow-wrap:anywhere;padding:8px 0}aside i{width:100%;max-width:76px}aside small{font-size:12px}@media(max-width:365px){aside{grid-template-columns:1fr 1fr}}
+i.bee,i.detective{background-size:contain;background-repeat:no-repeat;background-position:center bottom}i.bee{background-image:url(bee.webp)}i.detective{background-image:url(detective.webp)}figure i:is(.bee,.detective){bottom:16%}
+</style>
+<section><aside></aside><div aria-live="polite"><h2></h2><p></p></div>
+<button id="apply"><span></span></button></section>
 <footer>디자인 시안 · 저장되지 않아요<button id="reset">처음부터</button></footer></main>
 <script>
-const q=s=>document.querySelector(s)
-let worn=false,choice=true,owned=false,sleeping=false,home=false
+const q=s=>document.querySelector(s),items=[
+['','평소 모습','보랏빛 스카프를 두른 잉수예요.'],
+['red','딸기 소풍','딸기 베레모와 작은 바구니까지 한 벌이에요.'],
+['bee','꿀벌','꿀 한 방울만 맛볼래? 꽃밭에서 제일 달콤한 꿀을 모아 왔어.'],
+['detective','꼬마 탐정','사라진 도토리의 단서를 찾았어! 수첩에 적어 둬야지.']]
+let worn=0,choice=2,owned=false,sleeping=false,home=false
+q('aside').innerHTML=items.map(([c,n],j)=>'<button onclick="pick('+j+')"><i class="'+c+'"></i>'+n+'<small></small></button>').join('')
+function pick(j){choice=j;sleeping=false;draw()}
 function draw(){
 const same=worn===choice
 q('figure').classList.toggle('home',home)
-q('figure i').className=sleeping?'sleep':choice?'red':''
+q('figure i').className=sleeping?'sleep':items[choice][0]
 q('#scene').textContent=home?'달빛 서재':'딸기 피크닉'
 q('#nap').textContent=sleeping?'대기 보기':'수면 보기'
-q('#basic small').textContent=worn?'보유':'입는 중'
-q('#berry small').textContent=worn?'입는 중':owned?'보유':'첫 선물 · 무료'
-q('#berry').setAttribute('aria-pressed',choice)
-q('#basic').setAttribute('aria-pressed',!choice)
-q('#cancel').disabled=same
+document.querySelectorAll('aside button').forEach((b,i)=>{
+b.setAttribute('aria-pressed',choice===i)
+b.querySelector('small').textContent=worn===i?'입는 중':i>1?'시안':i===1&&!owned?'첫 선물':'보유'})
 q('#cancel').style.visibility=same?'hidden':'visible'
-q('h2').textContent=sleeping?'잠들면 편안한 모습으로':choice?(same?'딸기 소풍을 입었어요':owned?'딸기 소풍을 입어 볼까요?':'첫 옷은 잉수가 준비했어요!'):'평소 모습'
-q('p').textContent=sleeping?'잠에서 깨면 고른 옷으로 돌아와요. 수면 그림은 그대로 유지돼요.':choice?(owned?'먹거나 씻을 때는 잠시 평소 모습으로 돌아가요.':'딸기 베레모에 바구니까지 한 벌이에요. 한 번 받으면 언제든 다시 입을 수 있어요.'):'보랏빛 스카프를 두른 잉수예요. 갈아입어도 받은 옷은 옷장에 남아요.'
-q('#apply span').textContent=sleeping?'입어보기로 돌아가기':same?'지금 입고 있어요':!owned?'무료로 받고 입기':'이 옷 입기'
-q('#apply img').hidden=!choice||sleeping||same
+q('h2').textContent=sleeping?'잠들면 편안한 모습으로':['평소 모습','딸기 소풍','꿀단지 배달부','도토리 사건 수첩'][choice]
+q('p').textContent=sleeping?'잠에서 깨면 고른 옷으로 돌아와요.':items[choice][2]
+q('#apply span').textContent=sleeping?'입어보기로 돌아가기':same?'지금 입고 있어요':choice===1&&!owned?'무료로 받고 입기':choice>1?'시안에서 입기':'이 옷 입기'
 q('#apply').disabled=same&&!sleeping
 }
-q('#apply').onclick=()=>{if(!sleeping){worn=choice;owned||=choice}sleeping=false;draw()}
-q('#cancel').onclick=()=>{choice=worn;sleeping=false;draw()}
+q('#apply').onclick=()=>{if(!sleeping){worn=choice;owned||=choice===1}sleeping=false;draw()}
+q('#cancel').onclick=()=>pick(worn)
 q('#room').onclick=()=>{home=!home;draw()}
 q('#nap').onclick=()=>{sleeping=!sleeping;draw()}
-for(const s of ['#basic','#berry'])q(s).onclick=()=>{choice=s==='#berry';sleeping=false;draw()}
-q('#reset').onclick=()=>location.reload()
+q('#reset').onclick=()=>{home=owned=false;worn=0;pick(2)}
 draw()
 </script></html>
