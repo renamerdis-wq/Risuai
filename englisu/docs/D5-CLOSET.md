@@ -1,6 +1,6 @@
 # D5 · 잉수의 옷장
 
-[눌러 보는 시안](picnic/fitting.html) · [세 장면](picnic/fitting.jpg) · 디자인 검토용. 획득 방식과 동작 범위는 제안이며 승인 전 연결 보류.
+[눌러 보는 시안](picnic/fitting.html) · [세 장면](picnic/fitting.jpg) · 🐰 옷장, 첫 딸기 옷 무료, 피크닉 서재 120알 승인 완료. 꿀벌과 탐정 획득 방식은 미정.
 
 ## 첫 옷을 발견하는 곳
 
