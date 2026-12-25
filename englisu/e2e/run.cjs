@@ -1192,6 +1192,13 @@ async function chooseDevice(page) {
     await p.waitForFunction((e) => document.querySelector('#cf-ask b') && document.querySelector('#cf-ask b').textContent !== e, c3.expr);
     expect((await snap()).cards.length === 2 && (await snap()).s === 2, '건너뛴 것은 저장하지 않음');
     // 4) 여러 가능성을 적은 임시 안내는 미리 고르지 않고, 고르기 전에는 담을 수 없다. 다시 묻지 않기
+    // (새 표현이 들어오면 차례가 달라질 수 있으니, pick up 이 나올 때까지 다른 후보는 건너뛴다. 건너뛴 것은 저장되지 않는다)
+    for (let k = 0; k < 5 && (await cur()).expr !== 'pick up'; k++) {
+      const was = (await cur()).expr;
+      await p.waitForTimeout(550);
+      await tap(p, '건너뛰기');
+      await p.waitForFunction((e) => document.querySelector('#cf-ask b') && document.querySelector('#cf-ask b').textContent !== e, was);
+    }
     const c4 = await cur();
     expect(c4.expr === 'pick up' && c4.picked === '' && c4.keepOff && (await p.locator('#cf-unsure').count()) === 1, '임시 안내: 미리 선택 없음, 담기 꺼짐 ' + JSON.stringify(c4));
     await tap(p, '이 표현 다시 묻지 않기');

@@ -31990,5 +31990,212 @@
     "source": "original",
     "review": "draft",
     "auto": false
+  },
+  {
+    "id": "w.upturned",
+    "revision": 1,
+    "lemma": "upturned",
+    "pos": "adj",
+    "level": "B2",
+    "forms": [
+      "upturned"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "위로 향한 / 뒤집힌"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.crumpled",
+    "revision": 1,
+    "lemma": "crumpled",
+    "pos": "adj",
+    "level": "B2",
+    "forms": [
+      "crumpled"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "구겨진, 쭈글쭈글한"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.stiffly",
+    "revision": 1,
+    "lemma": "stiffly",
+    "pos": "adv",
+    "level": "B2",
+    "forms": [
+      "stiffly"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "뻣뻣하게 / 딱딱한 태도로"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.wedge",
+    "revision": 1,
+    "lemma": "wedge",
+    "pos": "verb",
+    "level": "C1",
+    "forms": [
+      "wedge",
+      "wedges",
+      "wedged",
+      "wedging"
+    ],
+    "verbOnlyForms": [
+      "wedged",
+      "wedging"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "틈에 끼우다 / 쐐기, 삼각형 조각"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.wobble",
+    "revision": 1,
+    "lemma": "wobble",
+    "pos": "verb",
+    "level": "B2",
+    "forms": [
+      "wobble",
+      "wobbles",
+      "wobbled",
+      "wobbling"
+    ],
+    "verbOnlyForms": [
+      "wobbled",
+      "wobbling"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "흔들리다, 비틀거리다 / 흔들림"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.thump",
+    "revision": 1,
+    "lemma": "thump",
+    "pos": "verb",
+    "level": "B2",
+    "forms": [
+      "thump",
+      "thumps",
+      "thumped",
+      "thumping"
+    ],
+    "verbOnlyForms": [
+      "thumped",
+      "thumping"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "쿵 치다, 쿵쿵 뛰다 / 쿵 소리"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.scribble",
+    "revision": 1,
+    "lemma": "scribble",
+    "pos": "verb",
+    "level": "B2",
+    "forms": [
+      "scribble",
+      "scribbles",
+      "scribbled",
+      "scribbling"
+    ],
+    "verbOnlyForms": [
+      "scribbled",
+      "scribbling"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "휘갈겨 쓰다 / 낙서"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.crackle",
+    "revision": 1,
+    "lemma": "crackle",
+    "pos": "verb",
+    "level": "C1",
+    "forms": [
+      "crackle",
+      "crackles",
+      "crackled",
+      "crackling"
+    ],
+    "verbOnlyForms": [
+      "crackled",
+      "crackling"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "타닥거리다, 지직거리다 / 타닥거리는 소리"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.allotment",
+    "revision": 1,
+    "lemma": "allotment",
+    "pos": "noun",
+    "level": "C2",
+    "forms": [
+      "allotment",
+      "allotments"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "분배된 몫 / 빌려서 가꾸는 작은 텃밭"
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
   }
 ]

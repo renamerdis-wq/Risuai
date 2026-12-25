@@ -7,7 +7,8 @@ const entries = raw as LexEntry[];
 const index = buildIndex(entries);
 
 it('RP300 형식과 규칙', () => {
-  expect(entries).toHaveLength(300);
+  // RP300 + L10 시험판에서 검수를 통과한 표현 6개(at last, neither of them, for a long time, by the time, put the kettle on, up and down)
+  expect(entries).toHaveLength(306);
   expect(validateLexicon(entries)).toEqual([]);
   expect(lintLexicon(entries)).toEqual([]);
 });
