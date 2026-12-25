@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eae4d8;color:#363126;font:16px/1.55 system-ui,sans-serif;word-break:keep-all}main{max-width:440px;background:#fff9ec;margin:auto;min-height:100vh;padding:18px}header,nav,footer{display:flex;align-items:center;justify-content:space-between;color:#22554b;font-weight:700;font-size:14px}header{letter-spacing:1px}h1{font-size:25px;letter-spacing:-1px;margin:5px 0 14px}figure{position:relative;aspect-ratio:1.75;margin:0;border-radius:18px;background:center/cover url(../../assets/study/moon.webp);overflow:hidden}figure img{position:absolute;width:43%;bottom:9%;left:27%;filter:drop-shadow(0 4px 3px #46291b55)}figure img+img{width:23%;left:66%;bottom:7%}aside{padding:11px 5px;font-weight:600}section{background:#fffefa;border:1px solid #ded2bb;border-radius:14px;padding:16px;box-shadow:0 4px #eee4d0}h2{font-size:20px;margin:10px 0}article{font:500 19px/1.6 system-ui;display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}button{font:inherit;font-weight:650;color:inherit;min-height:46px;min-width:44px;padding:6px 10px;border:none;background:#f3edde;border-radius:10px;cursor:pointer}button:focus-visible{outline:3px solid #b56014}button:disabled{cursor:default}button.yes,#next{color:white;background:#205548}button.no{background:#ffe1c2;color:#803716}footer button{background:transparent;text-decoration:underline}#next{width:100%;margin:10px 0}p{margin:6px 0;color:#67523a}small{font-size:13px}article:has(img){display:grid;grid-template-columns:repeat(3,1fr)}article img{width:100%;aspect-ratio:1;object-fit:contain}article:has(img) button{font-size:14px;padding:4px}b{color:#205548}summary{padding:12px 0;cursor:pointer;font-weight:650}hr{border:0;border-top:1px dashed #d8ccb7}
 </style>
-<main><header>잉수 탐정단 <span>CASE　01</span></header><h1>사라진 도토리</h1><figure><img src="detective.webp" alt="돋보기를 든 잉수"><img id="buddy" src="bee.webp" alt="꿀벌 잉수"></figure><aside id="say"></aside>
+<style>figure img{aspect-ratio:1;object-fit:cover;object-position:left center} @media(prefers-reduced-motion:no-preference){figure img:not(.found){animation:outfit 1.607143s steps(9,jump-none) infinite}}@keyframes outfit{to{object-position:100% 50%}}</style><main><header>잉수 탐정단 <span>CASE　01</span></header><h1>사라진 도토리</h1><figure><img src="../../assets/outfits/detective/idle.webp" alt="돋보기를 든 잉수"><img id="buddy" src="../../assets/outfits/bee/idle.webp" alt="꿀벌 잉수"></figure><aside id="say"></aside>
 <section><nav id="step"></nav><h2 id="task"></h2><article id="words"></article><div aria-live="polite" id="msg"></div><button hidden id="next">다음 단서 →</button></section>
 <details id="book"><summary>단서 수첩</summary><div id="notes"></div></details>
 <footer><small>연습 사건 · 기록과 보상은 그대로</small><button id="reset">다시 시작</button></footer></main>
@@ -34,13 +34,13 @@ $('next').textContent=['다음 단서 →','창가로 가기 →','도토리 찾
 if(n===3){
 $('step').textContent='✓ 사건 해결';$('task').textContent='도토리를 찾았어!'
 $('say').textContent='“굴러다니면 잃어버릴까 봐 내가 숨겨 뒀어!” 꿀벌 배달부가 씩 웃었어.'
-$('buddy').src='../../assets/ui/acorn.webp';$('buddy').alt='찾은 도토리'
+$('buddy').className='found';$('buddy').src='../../assets/ui/acorn.webp';$('buddy').alt='찾은 도토리'
 $('msg').textContent='단서 세 개를 모두 풀었어. 수첩에서 배운 표현을 다시 읽어 봐.';return}
 $('msg').innerHTML='<b>'+c[5]+'</b><p>'+c[6]+'</p>'
 if(!n)$('notes').innerHTML=''
 $('notes').innerHTML+='<hr><b>'+c[2]+'</b><p>'+c[5]+'</p>'
 })}
-function start(){n=0;$('quote')?.remove();$('book').open=false;$('notes').textContent='찾은 단서가 여기에 모여요.';$('buddy').src='bee.webp';$('buddy').alt='꿀벌 잉수';render()}
+function start(){$('buddy').className='';n=0;$('quote')?.remove();$('book').open=false;$('notes').textContent='찾은 단서가 여기에 모여요.';$('buddy').src='../../assets/outfits/bee/idle.webp';$('buddy').alt='꿀벌 잉수';render()}
 $('reset').onclick=start;$('next').onclick=()=>{if(n===3)start();else{n++;render()}window.scrollTo(0,0)}
 start()
 </script></html>
