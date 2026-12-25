@@ -1,0 +1,28 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>잉수의 옷장 · 작은 축하</title>
+<style>
+*{box-sizing:border-box}body{margin:24px auto;padding:0 16px;max-width:430px;background:#fffaf3;color:#362923;font:16px/1.55 system-ui}header,nav{display:flex;justify-content:space-between;align-items:center;gap:6px}small{color:#785c49}h2{margin:8px 0}figure{position:relative;margin:8px 0 16px;aspect-ratio:3/2;background:url(picnic.webp) center/cover;border-radius:22px;overflow:hidden}i{position:absolute;width:49%;bottom:11%;left:25%;aspect-ratio:1;background:0 0/900% 100% url(../../assets/outfits/bee/idle.webp)}#pal{width:26%;left:67%;background-image:url(../../assets/friends/hedge.webp)}#fruit{position:absolute;width:12%;bottom:9%;left:60%}b{position:absolute;top:6%;left:50%;transform:translateX(-50%);background:#fffdf4;border-radius:18px;padding:5px 13px;font-size:14px;white-space:nowrap}button,select{font:inherit;color:inherit;border:none;border-radius:13px;min-height:46px;background:#f2e9df;cursor:pointer;padding:5px 9px}nav button{flex:1;font-size:14px;font-weight:bold}button[aria-pressed=true],#act{background:#205649;color:white}article{padding:16px 0}strong{font-size:20px}p{margin:6px 0 14px}#act{width:100%;font-weight:bold}footer{text-align:center;margin-top:12px;font-size:13px;color:#725647}select{max-width:48%}
+</style>
+<header><h2>잉수의 옷장</h2><select id=friend aria-label="함께할 친구"><option>고슴도치</option><option>양</option><option>토끼</option><option>고양이</option><option>누렁이</option><option>솜솜이</option><option>잉수 혼자</option></select></header>
+<figure><i id=su></i><i id=pal></i><img id=fruit alt="" src="../../assets/pantry/strawberry.webp"><b id=talk></b></figure>
+<nav><button>꿀벌</button><button>탐정</button><button>간식</button><button>낮잠</button></nav>
+<article aria-live=polite><small id=tag></small><br><strong id=titleText></strong><p id=note></p><button id=act></button></article>
+<footer>체험용 시안 · 실제 기록과 간식은 그대로예요</footer>
+<script>
+const sheets=['../../assets/outfits/bee/idle.webp','../../assets/outfits/detective/idle.webp','../../assets/outfits/strawberry/idle.webp','../../assets/mascot/deepSleep.webp'],friends=['../../assets/friends/hedge.webp','../../assets/friends/lamb.webp','../../assets/friends/bunny.webp','../../assets/friends/cat.webp','../../assets/friends/retriever.webp','../../assets/friends/maltipoo.webp'],tabs=[...document.querySelectorAll('nav button')]
+let state=[0,0,0,0],idx=0
+function draw(k){
+idx=k;let n=state[k],j=friend.selectedIndex,solo=j===6
+tabs.forEach((t,i)=>t.setAttribute('aria-pressed',i===k))
+pal.hidden=solo;pal.style.backgroundImage=solo?'none':'url('+friends[j]+')'
+su.style.backgroundImage='url('+sheets[k]+')';su.style.left=solo?'25%':'19%'
+fruit.hidden=k!==2||!!n;pal.style.transform=k===3&&n?'rotate(-9deg)':'none';if(k===2&&n&&!solo&&!matchMedia('(prefers-reduced-motion: reduce)').matches)pal.animate([{transform:'none'},{transform:'translateY(5px) rotate(-8deg)'},{transform:'none'}],650);fruit.style.left=solo?'51%':'59%'
+let lines=[
+[n?'도장이 꿀처럼 모였어!':'한 송이만 더 피우면 돼!', '도토리 도장  '+(n?7:6)+' / 7','부지런한 꿀벌','하루 목표를 달성한 날마다 도장 하나. 중간에 쉬어도 모은 도장은 그대로예요.','일곱 번째 도장 찍어 보기'],
+[n?'첫 사건, 멋지게 해결했어!':'단서를 같이 찾아볼까?', '도토리 탐정  '+(n?1:0)+' / 1','꼬마 탐정','잉수 탐정단에서 사건 하나를 해결하면 이 옷을 받을 수 있어요.','첫 사건 해결해 보기'],
+[solo?(n?'냠냠, 달콤해!':'제일 빨간 딸기다!'):n?'우리 둘 다 딸기 코야!':'반쪽은 네 거야!', '잉수의 방 · 간식 한 개',solo?'혼자서 냠냠':'딸기 한 알, 두 입',solo?'잉수가 딸기를 두 손에 꼭 쥐어요.':'잉수가 딸기를 나누면 친구가 고개를 끄덕여요. 간식은 한 개만 써요.',n?'다시 보기':'다음 장면'],
+[solo?(n?'새근새근…':'하암…'):n?'쉿, 꿈꾸는 중이야…':'옆자리 비워 뒀어…','잉수의 방 · 수면',solo?'포근한 낮잠':'나란히 낮잠',solo?'고른 이불을 덮고 편히 쉬어요.':'잉수가 잠들면 친구도 곁에서 조용히 쉬어요. 깨어나는 시간은 그대로예요.',n?'다시 보기':'다음 장면']][k]
+if(k<2&&n){lines[3]=n===1?'옷장에 새 옷이 도착했어요. 원할 때 갈아입어요.':'이제 언제든 옷장에서 꺼내 입을 수 있어요.';lines[4]=n===1?'받고 입기':'처음부터 체험하기'}
+;[talk,tag,titleText,note,act].forEach((e,i)=>e.textContent=lines[i])
+}
+tabs.forEach((t,i)=>t.onclick=()=>draw(i));friend.onchange=()=>draw(idx);act.onclick=()=>{state[idx]=(state[idx]+1)%(idx<2?3:2);draw(idx)};draw(0)
+</script></html>
