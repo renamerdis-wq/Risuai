@@ -652,4 +652,13 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .det-note .en{font-weight:800;font-size:16px}.det-note .ko{margin:2px 0 4px}
 .det-note .btn{margin-top:8px;min-height:44px}
 .det-kept{margin-top:8px;font-weight:800;color:var(--ok);font-size:13px}
+
+/* 딸기 화면 색: 두 버튼이 나란한 줄의 주 버튼은 화살표를 빼고 딸기를 줄여 한 줄에 들어가게 한다(전체 폭 버튼의 장식은 그대로) */
+[data-palette=berry] .actionbar.home .grow2 > .btn.pri.big{padding:8px 8px 8px 38px;min-height:50px;text-wrap:balance}
+[data-palette=berry] .actionbar.home .grow2 > .btn.pri.big::before{width:26px;height:26px;left:7px}
+[data-palette=berry] .actionbar.home .grow2 > .btn.pri.big::after{content:none}
+@media (max-width:350px){[data-palette=berry] .actionbar.home .grow2 > .btn.pri.big{padding-left:32px;padding-right:6px;font-size:14.5px;letter-spacing:-.02em}[data-palette=berry] .actionbar.home .grow2 > .btn.pri.big::before{width:22px;height:22px;left:6px}}
+/* 상점 '보유한 것만': 보이는 크기는 그대로 두고 누르는 영역만 44px로 넓힌다 */
+.shop-tools .chip{position:relative}
+.shop-tools .chip::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
 `;

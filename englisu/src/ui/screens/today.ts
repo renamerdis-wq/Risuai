@@ -965,7 +965,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
             );
           }),
         ),
-        h('div.goal', h('div.row', h('b.grow', { id: 'goal-title' }, goalTitle), h('b', { id: 'goal-text', style: 'color:var(--pri)' }, goalText)), h('div.bar', { style: 'margin-top:6px' }, h('i', { style: `width:${goalPct}%` })), h('div.goal-split', { id: 'goal-split' }, splitLine), p.backlog > 0 ? h('div.goal-backlog', { id: 'goal-backlog' }, `밀린 복습 ${p.backlog}장은 오늘 계획 밖이에요. 날짜는 그대로 기다려요.`) : null, h('div.muted', { style: 'margin-top:6px' }, `복습 ${c.due}장 · 새 문장 ${c.fresh}개 · 미분석 ${c.unanalyzed}개`)),
+        h('div.goal', h('div.row', h('b.grow', { id: 'goal-title' }, goalTitle), h('b', { id: 'goal-text', style: 'color:var(--pri)' }, goalText)), h('div.bar', { style: 'margin-top:6px' }, h('i', { style: `width:${goalPct}%` })), // 풀 카드가 하나도 없을 때는 '0 / 0장'을 적지 않는다.
+          p.size > 0 ? h('div.goal-split', { id: 'goal-split' }, splitLine) : null, p.backlog > 0 ? h('div.goal-backlog', { id: 'goal-backlog' }, `밀린 복습 ${p.backlog}장은 오늘 계획 밖이에요. 날짜는 그대로 기다려요.`) : null, h('div.muted', { style: 'margin-top:6px' }, `복습 ${c.due}장 · 새 문장 ${c.fresh}개 · 미분석 ${c.unanalyzed}개`)),
         // 자랑 카드로 바로 가기: 진도 바로 아래에 늘 둔다(보조 동작. 학습 시작이 주 동작으로 남는다).
         // 7일·30일째에 오늘 실제로 푼 것이 있을 때만 기념 문구로 바꾼다. 어제까지의 기록은 축하하지 않는다.
         cardEntry(app, 'card-from-today', !data.reviews.some((r) => r.first !== 'skipped') ? '첫 카드를 미리 꾸며 보세요' : doneToday.length && (st === 7 || st === 30) ? `${st}일 연속 학습을 기념해요` : '연속 학습과 누적 풀이를 담아요'),

@@ -3428,6 +3428,33 @@ async function chooseDevice(page) {
   });
 
   const closeOverlays = async (p) => { await p.waitForTimeout(1300); for (let i = 0; i < 4; i++) { const x = p.locator('.overlay button', { hasText: '닫기' }); if (!(await x.count())) break; await x.first().click(); await p.waitForTimeout(350); } };
+  await test('1.33.1 다듬기: 딸기 색의 두 버튼 줄은 한 줄에 들어가고, 상점의 보유 필터는 44px 높이로 눌리며, 사건 목록의 그림은 여섯 편이 서로 다르다', async () => {
+    for (const width of [320, 390]) {
+      const p = await open('date=2026-12-23&chat=empty', undefined, { viewport: { width, height: 760 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      await dev(p, () => { const a = window.__dev.app; a.store.data.settings.palette = 'berry'; a.applyPalette(); return a.render(); });
+      await p.waitForSelector('.actionbar.home .grow2 .btn.pri.big');
+      const b = await dev(p, () => { const e = document.querySelector('.actionbar.home .grow2 .btn.pri.big'); const r = document.createRange(); r.selectNodeContents(e); const lines = new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; return { text: e.textContent, lines, h: e.getBoundingClientRect().height, arrow: getComputedStyle(e, '::after').content, wide: document.documentElement.scrollWidth <= innerWidth }; });
+      expect(b.text === '오늘의 표현 찾기' && b.lines === 1 && b.h >= 44 && b.arrow === 'none' && b.wide, `${width}px 딸기: 표현 찾기 버튼이 한 줄: ` + JSON.stringify(b));
+      if (width === 320) {
+        await shot(p, '103-berry-two-buttons-320');
+        await dev(p, () => window.__dev.app.go('shop'));
+        await p.waitForSelector('#shop-owned');
+        const hit = await dev(p, () => { const e = document.querySelector('#shop-owned'); const r = e.getBoundingClientRect(); const cx = r.left + r.width / 2; const mid = r.top + r.height / 2; const at = (dy) => { const t = document.elementFromPoint(cx, mid + dy); return !!t && (t === e || e.contains(t)); }; return { h: r.height, up: at(-21), down: at(21), far: at(-26) }; });
+        expect(hit.up && hit.down && !hit.far, '보유 필터는 위아래 21px까지 눌리고(44px) 그 밖은 아님: ' + JSON.stringify(hit));
+        await dev(p, () => { const a = window.__dev.app; a.stack.length = 1; a.go('detective'); });
+        await p.waitForSelector('#det-cases');
+        const icons = await dev(p, () => [...document.querySelectorAll('.det-icon')].map((i) => i.src.slice(-40)));
+        expect(icons.length === 6 && new Set(icons).size === 6, '사건 여섯 편의 그림이 서로 다름');
+        await dev(p, () => { const a = window.__dev.app; a.store.data.detective = { solved: { 's1-06': '2026-12-20' }, pos: { 's1-06': 4 } }; a.go('detective', { case: 's1-06' }); });
+        await p.waitForSelector('#det-notes');
+        expect((await p.locator('[data-clue="s1-06-2"]').innerText()).includes('tied · 동사(과거분사) · 묶인'), 'tied 는 동사(과거분사)');
+      }
+      expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
   await test('잉수 탐정단: 리수서재에서 들어가 사건을 풀면 첫 해결에 배지를 한 번 받고, 학습 기록은 그대로이며, 낱말은 직접 고를 때만 단어장에 담긴다', async () => {
     const p = await open('date=2026-12-23&chat=empty');
     await skipOnboarding(p);
@@ -3575,7 +3602,8 @@ async function chooseDevice(page) {
     await closeOverlays(p);
     await dev(p, () => window.__dev.app.render());
     await p.waitForSelector('#plan-ask');
-    const ask = await dev(p, () => ({ rec: document.querySelector('#plan-ask-rec').textContent, keep: document.querySelector('#plan-ask-keep').textContent, split: document.querySelector('#goal-split').textContent }));
+    const ask = await dev(p, () => ({ rec: document.querySelector('#plan-ask-rec').textContent, keep: document.querySelector('#plan-ask-keep').textContent, split: !!document.querySelector('#goal-split') }));
+    expect(!ask.split, '풀 카드가 없으면 0 / 0장 줄을 적지 않음');
     expect(ask.rec === '추천 · 하루 10장 (새 표현 3 · 복습 7)' && ask.keep === '지금처럼 새 표현 5장 · 하루 10장', '추천과 유지 두 가지: ' + JSON.stringify(ask));
     await p.locator('#plan-ask-keep').click();
     await p.waitForSelector('#plan-ask', { state: 'detached' });
