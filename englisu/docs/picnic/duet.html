@@ -1,0 +1,41 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>딸기 한 알, 두 입</title>
+<style>body{margin:0;background:#fff7ed;display:grid;place-content:center;min-height:100dvh}canvas{width:min(100vw,960px);border-radius:5%;cursor:pointer}</style>
+<canvas width=960 height=640 tabindex=0 role=button aria-label="딸기 나눠 먹기 · 재생 또는 일시정지"></canvas>
+<script>
+const cv=document.querySelector('canvas'),c=cv.getContext('2d'),files=['picnic.webp','../../assets/snacks/body.webp','../../assets/snacks/paws.webp','../../assets/snacks/strawberry.webp','../../assets/friends/hedge.webp'],images=files.map(src=>Object.assign(new Image,{src}))
+function draw(t){
+const [bg,body,paws,berry,hedge]=images,pi=Math.PI,s=Math.sin,step=(start,d)=>.5-.5*Math.cos(pi*Math.min(1,Math.max(0,(t-start)/d))),pass=step(1.12,.86),split=step(.8,.32),eat=step(2.35,.53),last=step(6.48,.46),bite=step(3.25,.16)+step(4.35,.16)+step(5.5,.16),chew=(1-last)*eat,beat=chew*s((t-2.9)*pi*3.6),bob=4*beat+2*s(t*4),hop=18*s(pi*step(1.67,.64))+12*s(pi*step(7.18,.5))
+c.drawImage(bg,0,0)
+function shadow(x,w){c.save();c.filter='blur(10px)';c.fillStyle='#78362455';c.beginPath();c.ellipse(x,526,w,17,0,0,7);c.fill();c.restore()}
+shadow(353,145);shadow(631,100)
+function sprite(img,i,x,y,n){c.drawImage(img,n*i,0,n,n,x,y,n,n)}
+const a=t<1.12?0:t<1.3?1:t<1.51?2:t<1.8?1:t<2.5?0:t<2.68?1:t<2.84?2:t<3.1?3:t<6.95?4+Math.round(1-s((t-3.1)*5.6)):t<7.18?6:t<7.36?7:8
+let X=176+17*s(pi*step(.85,.95)),Y=120+bob,F=545-9*chew,H=287-hop-4*beat,h=t<2.32?0:t<6.98?Math.round(1+Math.cos((t-2.8)*10)):0
+sprite(body,a,X,Y,416);sprite(hedge,h,F,H,256)
+let size=(1-.162*bite)*(1-last),bx=X+[180,180,181,184,187,187,185,181,180][a],by=Y+[286,259,246,247,236,252,267,280,286][a]
+function part(x,y,r,k,right){
+if(k<=0)return;c.save();c.translate(x,y);c.rotate(r);c.scale(k,k);c.beginPath();c.rect(right?0:-45,-50,45,100);c.clip();c.drawImage(berry,138,241,84,91,-42,-45,84,91);c.restore()
+}
+if(t<6.94){
+part(bx+19*split,by-12*chew,0,size,false)
+part((bx+30*split)*(1-pass)+(F+70-4*h)*pass,(by-14*split)*(1-pass)+(H+177-31*eat+10*h)*pass-79*s(pi*pass),-.52*s(pi*pass),size*(1-.23*pass),true)
+}
+sprite(paws,a,X,Y,416)
+// Lift the two front paws around the snack.
+for(const d of [-1,1]){
+if(!chew)continue;let dx=F+86-4*h+22*d,dy=H+188+3*h-11*chew+2*beat
+c.save();c.globalAlpha=chew;c.translate(dx,dy);c.rotate(d*.35);c.beginPath();c.ellipse(0,0,15,13,0,0,7);c.clip();c.drawImage(hedge,51,171,29,26,-15,-13,30,26);c.restore()
+}
+for(let i=0;i<3;i++){
+let p=step(6.85+.23*i,1.8)
+if(!p||p===1)continue
+c.save();c.translate(490+42*i+9*s(p*6),351-185*p-18*(i%2));c.scale(1.4*s(p*pi),1.4*s(p*pi));c.fillStyle=['#f5445c','#ff8297','#e93650'][i];c.strokeStyle='#fff3da';c.lineWidth=2;c.beginPath();c.moveTo(0,13);c.bezierCurveTo(-32,-6,-10,-21,0,-10);c.bezierCurveTo(10,-21,32,-6,0,13);c.fill();c.stroke();c.restore()
+}
+let [msg,start,end]=t<2.58?['반쪽은 네 거야!',0,2.58]:t<6.8?['냠냠…',2.8,6.6]:['우리 둘 다 딸기 코야!',6.85,9.4]
+c.save();c.globalAlpha=step(start,.22)*(1-step(end-.24,.24));c.font='bold 31px "Noto Sans CJK KR", sans-serif';c.textAlign='center';let w=c.measureText(msg).width+66;c.fillStyle='#fffaf0';c.shadowColor='#75251944';c.shadowBlur=12;c.beginPath();c.roundRect(480-w/2,24,w,67,34);c.fill();c.shadowBlur=0;c.fillStyle='#573026';c.fillText(msg,480,68);c.restore()
+}
+let play=!matchMedia('(prefers-reduced-motion:reduce)').matches,time=play?0:3.2,prev=0
+function loop(now){if(play)time=(time+Math.min(50,now-prev)/1000)%9.4;prev=now;draw(time);if(play)requestAnimationFrame(loop)}
+cv.onclick=()=>{play=!play;if(play)requestAnimationFrame(loop)};cv.onkeydown=e=>{if(['Enter',' '].includes(e.key))cv.click()}
+Promise.all(images.map(i=>i.decode())).then(()=>requestAnimationFrame(loop))
+</script></html>
