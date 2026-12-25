@@ -6,7 +6,7 @@
 figure img{aspect-ratio:1;object-fit:cover;object-position:left center}
 @media(prefers-reduced-motion:no-preference){figure img{animation:idle 1.607143s steps(9,jump-none) infinite}}
 @keyframes idle{to{object-position:100% 50%}}
-figure.s1{background-image:url(picnic.webp)}figure.s2{background-image:url(../../assets/study/astral.webp)}
+figure.s1,figure.s3{background-image:url(picnic.webp)}figure.s4{background-image:url(../../assets/study/xmas.webp)}figure.s2,figure.s5{background-image:url(../../assets/study/astral.webp)}
 .row,.award{display:flex;align-items:center;gap:12px;text-align:left;width:100%;background:#fffdf7;padding:12px;border:1px solid #dfd2b8;border-radius:14px;margin:10px 0}
 .row img,.award img{width:56px;height:56px;object-fit:contain}
 .row span{flex:1}.row small,.award small{display:block;color:#735239;font-weight:500}
@@ -31,19 +31,51 @@ const cases=[
 ['Steam rose from it.',1,'피어올랐다','위로 움직였어. 여기서는 꽃 이름이 아니야.','거기서 김이 피어올랐어.','rose는 여기서 rise의 과거형이야.'],
 ['A star was painted on its handle.',6,'손잡이','손으로 쥐는 부분을 찾아봐.','손잡이에 별이 그려져 있었어.','its는 앞에서 말한 물건의 일부임을 알려 줘.']],
 '민트 향과 따뜻한 김, 손잡이가 있는 물건은?',0,'별이 그려진 찻잔을 찾았어. 첫 모임의 암호는 따뜻한 민트차였네!']]
+cases.push(
+['바람이 남긴 리본','재료와 모양','소풍 가방에서 보라색 리본이 날아갔어. 배달부가 리본이 걸린 물건에 대해 알려 줬어.',[
+['It was made of straw.',4,'짚','말린 곡식 줄기로 만든 재료야.','그건 짚으로 만들었어.','straw는 빨대라는 뜻도 있어. 여기서는 재료를 말해.'],
+['A handle curved over the top.',2,'둥글게 휘었다','손잡이가 활 모양이야.','손잡이가 위쪽으로 둥글게 휘어 있었어.','curve는 선을 그리듯 휘어지는 움직임을 나타내.'],
+['We carried our lunch in it.',1,'들고 갔다','점심을 넣고 직접 옮겼대.','우리는 거기에 점심을 넣어 들고 갔어.','carry는 과거형에서 y가 i로 바뀌어 carried가 돼.']],
+'리본을 찾으려면 어디를 살펴볼까?',0,'소풍 바구니 손잡이에 묶여 있었어. 리본 끝에 작은 초승달이 그려져 있어!'],
+['한밤의 작은 눈보라','원인과 변화','달이 뜨자 서재 한구석에만 눈이 내렸대. 창문은 닫혀 있었는데 어떻게 된 걸까?',[
+['I gently shook it.',2,'흔들었다','손으로 들고 이리저리 움직였어.','나는 그걸 살짝 흔들었어.','shake의 과거형이 shook야. gently는 살살 움직였다는 뜻이야.'],
+['White flakes swirled inside.',2,'빙글빙글 돌았다','작은 조각들이 소용돌이처럼 움직였어.','하얀 조각들이 안에서 빙글빙글 돌았어.','swirl은 물이나 눈처럼 여러 조각이 휘돌 때 써.'],
+['They slowly sank to the bottom.',2,'가라앉았다','물속에서 아래로 내려갔어.','조각들이 천천히 바닥으로 가라앉았어.','sink의 과거형은 sank야. 바닥에 닿는 방향은 to가 알려 줘.']],
+'흔들면 눈이 내리는 물건은?',2,'스노글로브였어! 눈이 가라앉자 유리 너머로 작은 초대장이 보였어.'],
+['여섯 번째 초대장','조건과 추리','초대장에는 “여섯 시에 마지막 선물을 열어 봐”라고 적혀 있어. 선물은 어디에 숨겼을까?',[
+['Choose something soft.',2,'부드러운','손에 닿는 촉감을 떠올려 봐.','부드러운 물건을 골라.','something을 꾸미는 soft는 그 뒤에 와.'],
+['Its opening was tied shut.',3,'묶인','무언가를 매서 입구를 닫았어.','입구가 끈으로 묶여 닫혀 있었어.','was tied는 묶여 있었다는 뜻이야. shut은 닫힌 상태를 알려 줘.'],
+['Untie the strings to open it.',2,'끈들','양쪽에서 잡아당길 수 있어.','끈을 풀어서 열어 봐.','strings는 끈 여러 가닥이야. to open은 끈을 푸는 목적을 알려 줘.']],
+'어떤 물건에 선물이 들어 있을까?',1,'주머니 안에서 작은 쪽지가 나왔어. “다음 사건도 나랑 같이 풀어 줄래?” 꿀벌 배달부가 보낸 초대장이야.'])
 const props=['../../assets/props/tea.webp','../../assets/props/clock.webp','../../assets/props/diary.webp'],names=['찻잔','시계','일기장'],app=document.querySelector('main')
-let progress=[0,0,0],solved=new Set(),idx=0
+const extras=[
+[['../../assets/props/basket.webp','../../assets/props/diary.webp','../../assets/props/tea.webp'],['바구니','일기장','찻잔']],
+[['../../assets/props/clock.webp','../../assets/props/cake.webp','../../assets/props/globe.webp'],['시계','케이크','스노글로브']],
+[['../../assets/props/tea.webp','../../assets/props/pouch.webp','../../assets/props/clock.webp'],['찻잔','주머니','시계']]]
+const saved=new Map()
+function keep(b,i,k){
+const [s,j,m]=cases[i][3][k],key=i+'-'+k
+if(saved.has(key))return
+saved.set(key,s.split(' ')[j].replace('.','')+' · '+m)
+b.textContent='담았어요';b.disabled=true
+}
+function note([s,k,m,h,t,e],j){
+const taken=saved.has(idx+'-'+j)
+return '<hr><b>'+s+'</b><p>'+t+'</p>'+e+'<p><small>앱에서는 담은 낱말만 복습에 포함돼요.</small></p><button onclick="keep(this,'+idx+','+j+')" '+(taken?'disabled>담았어요':'>체험 단어장에 담기')+'</button>'
+}
+let progress=cases.map(()=>0),solved=new Set(),idx=0
 const badge=()=>'<div class="award"><img alt="" class="'+(solved.size?'':'lock')+'" src="sleuth.webp"><div><b>도토리 탐정</b><small>'+(solved.size?'첫 사건 해결 · 배지 획득':'사건 하나를 해결하면 받는 배지')+'</small></div></div>'
 const scene=i=>'<figure class="s'+i+'"><img alt="꼬마 탐정" src="../../assets/outfits/detective/idle.webp"><img alt="꿀벌 배달부" src="../../assets/outfits/bee/idle.webp"></figure>'
 function show(s){app.innerHTML=s+'<footer><small>체험판 · 창을 닫거나 새로고침하면 초기화돼요.</small></footer>';scrollTo(0,0)}
-function home(){show('<header>잉수 탐정단 <span>'+solved.size+' / 3 해결</span></header><h1>사건 수첩</h1>'+scene(0)+cases.map(([title,topic],i)=>'<button class="row" onclick="openCase('+i+')"><img alt="" src="'+props[[2,0,1][i]]+'"><span><small>CASE 0'+(i+1)+'　'+topic+'</small>'+title+'</span><b>'+(progress[i]===4?'해결 ✓':progress[i]?'계속 '+progress[i]+'/3':'시작 ›')+'</b></button>').join('')+badge())}
+function home(){show('<header>잉수 탐정단 <span>'+solved.size+' / 6 해결</span></header><h1>사건 수첩</h1>'+scene(0)+'<details><summary>체험 단어장 · '+saved.size+'개</summary>'+([...saved.values()].join('<br>')||'단서에서 원하는 낱말을 담아 봐.')+'</details>'+cases.map(([title,topic],i)=>'<button class="row" onclick="openCase('+i+')"><img alt="" src="'+(i<3?props[[2,0,1][i]]:extras[i-3][0][[1,0,2][i-3]])+'"><span><small>CASE 0'+(i+1)+'　'+topic+'</small>'+title+'</span><b>'+(progress[i]===4?'해결 ✓':progress[i]?'계속 '+progress[i]+'/3':'시작 ›')+'</b></button>').join('')+badge())}
 function openCase(i){idx=i;play()}
 function play(){
+const [pics,labels]=extras[idx-3]||[props,names]
 const [title,topic,intro,clues,question,answer,end]=cases[idx],n=progress[idx],q=clues[n],last=n===3
-let notes='<details '+(n===4?'open':'')+'><summary>모은 단서 '+Math.min(n,3)+' / 3</summary>'+clues.slice(0,n).map(([s,k,m,h,t,e])=>'<hr><b>'+s+'</b><p>'+t+'</p>'+e).join('')+'</details>'
+let notes='<details '+(n===4?'open':'')+'><summary>모은 단서 '+Math.min(n,3)+' / 3</summary>'+clues.slice(0,n).map(note).join('')+'</details>'
 let head='<header><button onclick="home()">‹ 사건 수첩</button> CASE 0'+(idx+1)+'</header><h1>'+title+'</h1>'+scene(idx)
 if(n===4){show(head+'<h2>사건 해결!</h2>'+end+badge()+notes+'<button id="next" onclick="home()">수첩으로 돌아가기</button><button onclick="progress[idx]=0;play()">다시 수사하기</button>');return}
-show(head+'<aside>'+(n===0?intro:last?'수첩의 단서를 모아 마지막 수색을 해 보자.':'다음 단서를 읽어 봐.')+'</aside><section><nav>'+(last?'마지막 수색':'단서 0'+(n+1)+' / 03')+'</nav><h2>'+(last?question:'‘'+q[2]+'’ — 영어로는 어떤 말일까?')+'</h2><article>'+(last?props.map((x,j)=>'<button><img alt="" src="'+x+'">'+names[j]+'</button>'):q[0].split(' ').map(w=>'<button lang="en">'+w+'</button>')).join('')+'</article><div id="message" aria-live="polite"><button id="hint">힌트 보기</button></div></section>'+notes)
+show(head+'<aside>'+(n===0?intro:last?'수첩의 단서를 모아 마지막 수색을 해 보자.':'다음 단서를 읽어 봐.')+'</aside><section><nav>'+(last?'마지막 수색':'단서 0'+(n+1)+' / 03')+'</nav><h2>'+(last?question:'‘'+q[2]+'’ — 영어로는 어떤 말일까?')+'</h2><article>'+(last?pics.map((x,j)=>'<button><img alt="" src="'+x+'">'+labels[j]+'</button>'):q[0].split(' ').map(w=>'<button lang="en">'+w+'</button>')).join('')+'</article><div id="message" aria-live="polite"><button id="hint">힌트 보기</button></div></section>'+notes)
 const msg=document.querySelector('#message'),hint=()=>msg.textContent=last?'모은 단서를 펼쳐서 앞 문장도 함께 읽어 봐.':q[3]
 document.querySelector('#hint').onclick=hint
 let buttons=document.querySelectorAll('article button')
@@ -53,7 +85,7 @@ progress[idx]++
 if(last){solved.add(idx);play();return}
 buttons.forEach(x=>{x.disabled=true;x.className=''});b.className='yes'
 msg.innerHTML='<b>'+q[4]+'</b><p>'+q[5]+'</p><button id="next" onclick="play()">'+(n===2?'마지막 수색':'다음 단서')+' →</button>'
-document.querySelector('details').outerHTML=notes.replace('</details>','<hr><b>'+q[0]+'</b><p>'+q[4]+'</p>'+q[5]+'</details>').replace(n+' / 3',(n+1)+' / 3')
+document.querySelector('details').outerHTML=notes.replace('</details>',note(q,n)+'</details>').replace(n+' / 3',(n+1)+' / 3')
 })
 }
 home()
