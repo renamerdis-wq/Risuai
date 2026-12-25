@@ -233,7 +233,8 @@ async function chooseDevice(page) {
     // 등록되지 않은 다른 답: 맞은 부분만 알려주고 문법 판단을 지어내지 않는다
     await tap(p, '제출');
     const fb = await p.locator('.fb').innerText();
-    expect(fb.includes('네 단어 중 두 단어가 맞았어요') && !/문법|틀렸/.test(fb), '일치한 부분만 안내: ' + fb);
+    // (1.30.0부터 맞은 개수 대신 어디가 다른지 보여 준다: 내가 쓴 단어와 빠진 자리만. 정답 낱말은 드러내지 않는다)
+    expect(/빠졌어요|바꿔 볼까요|살펴볼까요/.test(fb) && !/문법|틀렸/.test(fb) && !/\blet\b|\bout\b/.test(fb), '어디가 다른지만 안내(정답 낱말·문법 판단 없음): ' + fb);
     await p.waitForFunction(() => { const el = document.querySelector('input.blank'); return el && document.activeElement === el && el.selectionEnd > el.selectionStart; });
     const sel = await p.locator('input.blank').evaluate((el) => [el.value, el.value.slice(el.selectionStart, el.selectionEnd), document.activeElement === el]);
     expect(sel[0] === 'gave a sigh' && sel[1] === 'gave' && sel[2], '입력값을 남기고 고칠 곳만 선택: ' + JSON.stringify(sel));
@@ -2514,8 +2515,8 @@ async function chooseDevice(page) {
     await type(t1);
     f = await fb();
     expect(f.head === '두 번째에 스스로 맞혔어요!' && f.next === '이번 묶음 마지막에 한 번 더 · 다음 복습은 내일' && f.again === null, '두 번째 정답과 복습 예고(이미 한 번 더 볼 예정이면 버튼 없음): ' + JSON.stringify(f));
-    const order = await dev(p, () => { const e = document.querySelector('#q-fb-next'); const x = document.querySelector('#q-explain'); return e.getBoundingClientRect().top < x.getBoundingClientRect().top; });
-    expect(order, '복습 예고가 뜻·예문보다 위');
+    const order = await dev(p, () => { const e = document.querySelector('#q-fb-next'); const x = document.querySelector('#q-explain'); return e.getBoundingClientRect().top > x.getBoundingClientRect().top; });
+    expect(order, '해설(표현·뜻)이 먼저, 복습 예고는 그 아래(1.30.0)');
     await shot(p, '92-feedback');
     await next();
     // 2번 카드: 한 번에 → 한 번 더 연습
@@ -2744,10 +2745,9 @@ async function chooseDevice(page) {
     await dev(p, async () => { const a = window.__dev.app; a.store.data.settings.provider = 'risu'; await a.store.commit('settings'); return a.render(); });
     await p.locator('#q-translate').click();
     await p.locator('#tr-send').click();
-    await p.waitForSelector('#tr-consent, #tr-wait', { state: 'detached' });
-    await p.waitForTimeout(300);
-    const s = await dev(p, () => { const x = window.__dev.app.store.data.sentences[0]; return { ko: x.ko || null, btn: !!document.querySelector('#q-translate'), input: !!document.querySelector('input.blank') }; });
-    expect(s.ko === null && s.btn && s.input, '번역으로 보이지 않는 답은 저장하지 않고 문제는 그대로: ' + JSON.stringify(s));
+    await p.waitForSelector('#q-tr-fail');
+    const s = await dev(p, () => { const x = window.__dev.app.store.data.sentences[0]; return { ko: x.ko || null, fail: document.querySelector('#q-tr-fail').textContent, retry: !!document.querySelector('#q-tr-retry'), toast: (document.querySelector('.toast') || { textContent: '' }).textContent, input: !!document.querySelector('input.blank') }; });
+    expect(s.ko === null && s.fail.includes('번역을 가져오지 못했어요') && s.retry && !s.toast.includes('번역') && s.input, '번역으로 보이지 않는 답은 저장하지 않고, 실패는 번역 자리에 알리며(위에 뜨는 알림 없음) 문제는 그대로: ' + JSON.stringify(s));
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
@@ -3293,6 +3293,41 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
+  await test('풀이 화면(학습 UX 2.0 ①): 뜻과 단어 수를 나눠 보여 주고, 틀리면 입력을 지우지 않고 어디가 다른지 알려 주며, 맞히면 표현·뜻·쓰임이 복습 예고보다 먼저 나온다', async () => {
+    const p = await open('date=2026-12-23&chat=empty');
+    await skipOnboarding(p);
+    await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+    // 지어낸 문장. 표현 전체(네 단어)가 빈칸이 되게 한다
+    await dev(p, () => { const a = window.__dev.app; const d = a.store.data; const en = 'I put the stamp in the wrong place.'; const q = 'in the wrong place'; d.sentences.push({ id: 's_q', en, ko: '우표를 엉뚱한 곳에 붙였어요.', koSource: 'existing', link: 'confirmed', work: '가상 작품', savedAt: '2026-12-20T01:00:00.000Z' }); d.cards.push({ id: 'c_q', sentenceId: 's_q', start: en.indexOf(q), end: en.indexOf(q) + q.length, answer: q, meaningKo: '엉뚱한 곳에', usageKo: '있어야 할 자리와 실제 위치가 다를 때 써요.', source: 'manual', blankLevel: 9, active: true, known: false, createdAt: '2026-12-20T01:00:00.000Z', srs: { stage: 0, due: '2020-01-01', firstOn: '2020-01-01' } }); return a.store.commit('core').then(() => a.render()); });
+    await startReview(p);
+    const ask = await dev(p, () => ({ mean: document.querySelector('#q-mean').textContent, tag: document.querySelector('#q-mean').tagName, size: parseFloat(getComputedStyle(document.querySelector('#q-mean')).fontSize), count: document.querySelector('#q-count').textContent, fontSame: getComputedStyle(document.querySelector('.q-line')).fontFamily === getComputedStyle(document.querySelector('#q-count')).fontFamily, submit: document.querySelector('#q-submit').textContent }));
+    expect(ask.mean === '엉뚱한 곳에' && ask.tag === 'H2' && ask.size >= 22 && ask.count === '영어 4단어로 완성해 주세요.' && ask.fontSame && ask.submit === '제출', '뜻은 제목, 단어 수는 다음 줄, 영어도 같은 글꼴: ' + JSON.stringify(ask));
+    const helpBefore = await dev(p, () => (window.__dev.app.scratch.quiz ? [...window.__dev.app.scratch.quiz.help].join() : ''));
+    // 빠진 것과 필요 없는 단어를 함께
+    const wrong = async (text) => { await p.locator('input.blank').fill(text); await p.keyboard.press('Enter'); await p.waitForTimeout(250); return dev(p, () => ({ diff: [...(document.querySelector('#q-diff') || { children: [] }).children].map((c) => (c.className.includes('miss') ? '＋' : c.className.includes('extra') ? '~' + c.textContent + '~' : c.className.includes('swap') ? '↔' : c.className.includes('spell') ? '*' + c.textContent + '*' : c.textContent)).join(' '), line: document.querySelector('#q-fb-head').textContent.replace('✎ ', ''), kept: document.querySelector('input.blank').value, html: document.querySelector('#q-feedback').innerHTML, submit: document.querySelector('#q-submit').textContent })); };
+    let w = await wrong('the wrong on place');
+    expect(w.diff === '＋ the wrong ~on~ place' && w.line === '맨 앞에 한 단어가 빠졌어요. on은 빼고 다시 써 볼까요?' && w.kept === 'the wrong on place' && w.submit === '다시 제출', '빠진 자리와 필요 없는 단어를 함께, 입력은 그대로: ' + JSON.stringify([w.diff, w.line, w.kept]));
+    expect(!/\bin\b/.test(w.html.replace(/<[^>]+>/g, ' ')), '빠진 단어가 무엇인지는 드러내지 않음');
+    await shot(p, '97-quiz-diff');
+    w = await wrong('in the place wrong');
+    expect(w.diff === 'in the ↔ place wrong' && w.line === '마지막 두 단어의 순서를 바꿔 볼까요?', '순서: ' + JSON.stringify([w.diff, w.line]));
+    w = await wrong('in the wrong plcae');
+    expect(w.diff === 'in the wrong *plcae*' && w.line === '마지막 단어의 철자를 살펴볼까요?', '철자: ' + JSON.stringify([w.diff, w.line]));
+    w = await wrong('something else entirely here');
+    expect(w.diff === '' && !w.line.includes('표시한 곳'), '겹치는 것이 없으면 표시도, 표시한 곳이라는 말도 없음: ' + w.line);
+    expect((await dev(p, () => [...window.__dev.app.scratch.quiz.help].join())) === helpBefore, '비교 줄은 힌트로 세지 않음');
+    // 맞히면: 칭찬 → 표현 → 뜻 → 쓰임 → 복습 예고 → 버튼
+    await p.locator('input.blank').fill('in the wrong place');
+    await p.keyboard.press('Enter');
+    await p.waitForSelector('#q-explain');
+    await p.waitForTimeout(400);
+    const order = await dev(p, () => { const y = (s) => Math.round(document.querySelector(s).getBoundingClientRect().top); return { head: y('#q-fb-head'), explain: y('#q-explain'), next: y('#q-fb-next'), known: y('#q-known'), bar: y('#q-next'), view: innerHeight, diff: !!document.querySelector('#q-diff') }; });
+    expect(order.head < order.explain && order.explain < order.next && order.next < order.known && !order.diff && order.head >= 0 && order.explain < order.view, '해설이 먼저, 복습 예고와 버튼은 그 아래: ' + JSON.stringify(order));
+    await shot(p, '98-quiz-explain-first');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
   await test('모습 미리 보기: 설정에서 고르면 홈에서 그 모습으로 보이고, 돌봄 기록은 바뀌지 않는다', async () => {
     const p = await open('date=2026-06-10');
     await skipOnboarding(p);
@@ -3586,7 +3621,7 @@ async function chooseDevice(page) {
     // 1) 네 단어 중 세 단어
     await p.locator('input.blank').fill('went a third gone');
     await p.keyboard.press('Enter');
-    await text(p, '네 단어 중 세 단어가 맞았어요').waitFor();
+    await text(p, 'went은 다른 단어로 바꿔 볼까요?').waitFor();
     await p.waitForFunction(() => { const el = document.querySelector('input.blank'); return el && document.activeElement === el && el.selectionEnd > el.selectionStart; });
     let sel = await p.locator('input.blank').evaluate((el) => el.value.slice(el.selectionStart, el.selectionEnd));
     expect(sel === 'went', 'went 만 선택됨: ' + sel);

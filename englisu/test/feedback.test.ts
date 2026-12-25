@@ -51,7 +51,7 @@ describe('오답 문구', () => {
   const base = { matched: 0, total: 1, wrongs: 1 };
   it('등록된 도움말과 부분 정답 판정은 그대로 쓴다', () => {
     expect(wrongLine({ ...base, tip: '등록된 설명', input: 'x', target: 'y' })).toBe('등록된 설명');
-    expect(wrongLine({ ...base, total: 3, matched: 2, partial: '세 단어 중 두 단어가 맞았어요.', input: 'a b c', target: 'a b d' })).toBe('세 단어 중 두 단어가 맞았어요. 표시한 곳을 다시 봐요.');
+    expect(wrongLine({ ...base, total: 3, matched: 2, partial: '세 단어 중 두 단어가 맞았어요.', input: 'a b c', target: 'a b d' })).toBe('세 단어 중 두 단어가 맞았어요. 다시 살펴볼까요?');
   });
   it('같은 낱말의 다른 형태일 수 있을 때', () => {
     expect(wrongLine({ ...base, input: 'hesitate', target: 'hesitated' })).toBe('문장에 맞게 단어의 형태를 바꿔 볼까요?');

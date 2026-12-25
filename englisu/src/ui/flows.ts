@@ -481,7 +481,7 @@ function toCacheShape(kind: AnalysisKind, cands: ExpressionCandidate[]): unknown
  * - 그 문장 하나만 보낸다(이름을 고른 것이 있으면 가린다). 받은 번역은 그 문장에 저장해 다시 묻지 않는다.
  * - 거절하거나 실패해도 계속 풀 수 있다. 채점·복습 일정은 바꾸지 않는다.
  */
-export function translateConsent(app: App, sentence: Sentence, onDone: () => void): void {
+export function translateConsent(app: App, sentence: Sentence, onDone: () => void, onFail?: (why: string) => void): void {
   const data = app.store.data;
   const usage = app.store.usage;
   const ready = analysisReady(app);
@@ -542,7 +542,8 @@ export function translateConsent(app: App, sentence: Sentence, onDone: () => voi
           finish(usage, b.id, { status: timedOut ? 'timeout' : 'fail', ms, code });
           logDebug(app, { requestId: b.id, feature: 'translate', stage: timedOut ? 'response' : 'call', code, ms, sentences: 1, inChars });
           void app.store.commitUsage();
-          return app.toast(ERROR_GUIDE[code].messageKo + ' 번역 없이 계속 풀 수 있어요.', 4200);
+          // 실패는 번역 자리에 알린다(화면 위에 뜨는 알림이 뜻을 가리지 않게).
+          return onFail ? onFail(ERROR_GUIDE[code].messageKo) : app.toast(ERROR_GUIDE[code].messageKo + ' 번역 없이 계속 풀 수 있어요.', 4200);
         }
         let ko: string;
         try {
@@ -551,7 +552,7 @@ export function translateConsent(app: App, sentence: Sentence, onDone: () => voi
           finish(usage, b.id, { status: 'fail', ms, code: 'INVALID_RESULT', outChars: result.length });
           logDebug(app, { requestId: b.id, feature: 'translate', stage: 'validate', code: 'INVALID_RESULT', ms, sentences: 1, inChars, outChars: result.length });
           void app.store.commitUsage();
-          return app.toast('받은 답이 번역으로 보이지 않아 쓰지 않았어요. 번역 없이 계속 풀 수 있어요.', 4200);
+          return onFail ? onFail('받은 답이 번역으로 보이지 않았어요.') : app.toast('받은 답이 번역으로 보이지 않아 쓰지 않았어요. 번역 없이 계속 풀 수 있어요.', 4200);
         }
         finish(usage, b.id, { status: 'ok', ms, outChars: result.length });
         void app.store.commitUsage();

@@ -17,6 +17,7 @@ import { wordIndex } from '../../core/lexiconData';
 import { deleteCard } from '../../core/store';
 import type { Card, FirstResult, Sentence } from '../../core/types';
 import { normalizeAnswer, tokenize } from '../../core/text';
+import { diffAnswer, type AnswerDiff } from '../../core/answerDiff';
 import type { App } from '../app';
 import { cardEntry } from './book';
 import { analysisReady, translateConsent } from '../flows';
@@ -51,6 +52,12 @@ interface QState {
   restored: boolean;
   /** try: 틀렸지만 다시 해 볼 수 있다(살구색). bad 는 저장 실패 같은 실제 오류에만 쓴다 */
   message?: { kind: 'ok' | 'bad' | 'info' | 'try'; text: string };
+  /** 오답일 때의 비교 줄(어디가 다른지). 입력을 고치면 지운다 */
+  diff?: AnswerDiff;
+  /** AI 번역을 가져오지 못했을 때 번역 자리에 보여 줄 말 */
+  trFail?: string;
+  /** 결과가 나온 뒤 해설로 한 번 내려갔는지 */
+  scrolled?: boolean;
   full: boolean;
   /** 문단 전체 해석을 펼쳤는지(기본 접힘) */
   showPara?: boolean;
@@ -238,6 +245,7 @@ export function quiz(app: App): HTMLElement {
       st.finished = st.restored = true;
       st.mood = 'correct';
       // 어떻게 맞혔는지 구체적으로 말한다. 첫 응답 기록(st.first)은 나중에 맞혀도 그대로다.
+      st.diff = undefined;
       st.message = { kind: 'ok', text: praiseLine(ctx()) };
       st.sub = compareLine(data.reviews, card.id, app.store.today(), ctx());
     } else if (v.kind === 'alternate') {
@@ -256,7 +264,9 @@ export function quiz(app: App): HTMLElement {
       // 입력은 지우지 않고 고칠 곳을 골라 준다. 철자·형태 안내는 근거가 있을 때만 하고, 정답으로 치지 않는다.
       st.select = v.select;
       const words = wordIndex();
-      st.message = { kind: v.tip ? 'info' : 'try', text: wrongLine({ tip: v.tip ? v.messageKo : undefined, matched: v.matched, total: v.total, partial: v.total > 1 && v.matched > 0 ? v.messageKo : undefined, input: raw, target: q.target, wrongs: st.wrongs, isWord: (w) => words.byForm.has(w) }) };
+      // 어디가 다른지 기기에서 맞춰 본다(정답 글자는 드러내지 않고, 힌트로 세지 않는다). 말할 것이 없으면 기존 한마디를 쓴다.
+      st.diff = v.tip ? undefined : diffAnswer(raw, q.target);
+      st.message = { kind: v.tip ? 'info' : 'try', text: st.diff ? st.diff.line : wrongLine({ tip: v.tip ? v.messageKo : undefined, matched: v.matched, total: v.total, partial: v.total > 1 && v.matched > 0 ? v.messageKo : undefined, input: raw, target: q.target, wrongs: st.wrongs, isWord: (w) => words.byForm.has(w) }) };
     }
     rerender();
   };
@@ -294,7 +304,8 @@ export function quiz(app: App): HTMLElement {
   /* ----- 문장 ----- */
   let input: HTMLInputElement | null = null;
   let blank: HTMLElement;
-  const submitBtn = btn('제출', () => submitTyped(input?.value ?? st.value), 'pri', { disabled: !st.value.trim() });
+  // 틀린 뒤에는 '다시 제출'로 바꿔 지금이 재시도임을 알린다.
+  const submitBtn = btn(st.wrongs > 0 ? '다시 제출' : '제출', () => submitTyped(input?.value ?? st.value), 'pri', { id: 'q-submit', disabled: !st.value.trim() });
   if (st.finished) blank = h('span.blank.' + (st.restored ? 'ok' : 'shown'), q.target);
   else if (st.showOptions) blank = h('span.blank', st.picked || '\u00A0');
   else {
@@ -317,6 +328,7 @@ export function quiz(app: App): HTMLElement {
         // 고치기 시작하면 이전 오답 경고를 지운다.
         if (st.message) {
           st.message = undefined;
+          st.diff = undefined;
           st.select = undefined;
           fbBox.replaceChildren();
           input!.classList.remove('bad');
@@ -398,12 +410,17 @@ export function quiz(app: App): HTMLElement {
               ]
             : null,
           // 번역하기(AI): AI 를 쓸 수 있을 때만 보인다. 누르면 보낼 내용을 보여 주고 동의를 받는다(누르기 전에는 아무것도 보내지 않는다).
-          analysisReady(app).ok ? h('button.ko-toggle', { type: 'button', id: 'q-translate', onclick: () => translateConsent(app, sentence, rerender) }, '번역하기(AI)') : null,
+          analysisReady(app).ok
+            ? st.trFail
+              ? h('div.tr-fail', { id: 'q-tr-fail', role: 'status' }, h('span', '번역을 가져오지 못했어요. ' + st.trFail), btn('다시 시도', () => ((st.trFail = undefined), translateConsent(app, sentence, rerender, (why) => ((st.trFail = why), rerender()))), 'sm', { id: 'q-tr-retry' }))
+              : h('button.ko-toggle', { type: 'button', id: 'q-translate', onclick: () => translateConsent(app, sentence, rerender, (why) => ((st.trFail = why), rerender())) }, '번역하기(AI)')
+            : null,
         ],
   );
 
   /* ----- 단서: 짧은 뜻 하나 ----- */
-  const clue = h('div.q-clue', { style: 'margin:6px 2px 0' }, h('div.ko.lead', h('mark', card.meaningKo), !st.finished ? ` → ${countKo(words)}` : ''));
+  // 뜻은 제목으로 크게, 단어 수는 다음 줄에 따로 적는다.
+  const clue = h('div.q-clue', { style: 'margin:6px 2px 0' }, h('h2.q-mean', { id: 'q-mean' }, card.meaningKo), !st.finished ? h('div.q-count', { id: 'q-count' }, `영어 ${words}단어로 완성해 주세요.`) : null);
 
   /* ----- 보기(요청했을 때만) ----- */
   const opts =
@@ -452,6 +469,8 @@ export function quiz(app: App): HTMLElement {
           '다시 풀기',
           () => {
             st.finished = false;
+            st.scrolled = false;
+            st.diff = undefined;
             st.value = '';
             st.message = undefined;
             st.sub = undefined;
@@ -471,18 +490,12 @@ export function quiz(app: App): HTMLElement {
     fbBox.appendChild(
       h(
         'div.fb.' + st.message.kind,
+        // 오답 비교 줄: 맞는 단어는 그대로, 빠진 자리는 ＋, 필요 없는 단어는 취소선, 순서는 ↔, 철자는 물결 밑줄.
+        !st.finished && st.diff && st.diff.tokens.length
+          ? h('div.q-diff', { id: 'q-diff', 'aria-hidden': 'true' }, st.diff.tokens.map((t) => (t.kind === 'miss' ? h('span.d-miss', '＋') : t.kind === 'extra' ? h('s.d-extra', t.text!) : t.kind === 'swap' ? h('span.d-swap', '↔') : t.kind === 'spell' ? h('span.d-spell', t.text!) : h('span', t.text!))))
+          : null,
         h('div.fb-head', { id: 'q-fb-head' }, st.message.kind === 'try' ? h('span.fb-ic', { 'aria-hidden': 'true' }, '✎ ') : null, st.message.text),
         st.finished && st.sub ? h('div.fb-sub', { id: 'q-fb-sub' }, st.sub) : null,
-        // 복습 예고: 실제 채점과 같은 계산을 저장 없이 미리 돌린다. 긴 뜻·예문보다 위에 둔다.
-        st.finished ? h('div.fb-next', { id: 'q-fb-next' }, nextLine()) : null,
-        // 복습 예고 바로 아래: 마지막에 한 번 더 풀기 · 이미 알아요('다음 문제'를 누르기 전까지는 되돌릴 수 있다).
-        st.finished
-          ? h(
-              'div.fb-acts',
-              againBtn(),
-              btn(st.known ? '이미 알아요 ✓ · 되돌리기' : '이미 알아요', () => ((st.known = !st.known), st.known && (st.again = false), rerender()), 'sm', { id: 'q-known', 'aria-pressed': st.known ? 'true' : 'false' }),
-            )
-          : null,
         st.finished
           ? [
               // 완성된 문장은 위의 풀이 카드에 그대로 있다. 여기에는 표현 해설과 응용 예문만 둔다.
@@ -515,8 +528,27 @@ export function quiz(app: App): HTMLElement {
                   : null,
             ]
           : null,
+        // 복습 예고와 선택 버튼은 해설(표현 → 뜻 → 쓰임) 아래에 둔다. 예고는 실제 채점과 같은 계산을 저장 없이 미리 돌린다.
+        st.finished ? h('div.fb-next', { id: 'q-fb-next' }, nextLine()) : null,
+        // 복습 예고 바로 아래: 마지막에 한 번 더 풀기 · 이미 알아요('다음 문제'를 누르기 전까지는 되돌릴 수 있다).
+        st.finished
+          ? h(
+              'div.fb-acts',
+              againBtn(),
+              btn(st.known ? '이미 알아요 ✓ · 되돌리기' : '이미 알아요', () => ((st.known = !st.known), st.known && (st.again = false), rerender()), 'sm', { id: 'q-known', 'aria-pressed': st.known ? 'true' : 'false' }),
+            )
+          : null,
       ),
     );
+  }
+  // 결과가 나오면 해설(칭찬 → 표현 → 뜻 → 쓰임)이 먼저 보이게 한 번만 내려간다. 그 뒤에는 사용자가 움직인 대로 둔다.
+  if (st.finished && !st.scrolled) {
+    st.scrolled = true;
+    setTimeout(() => {
+      const fb = document.getElementById('q-feedback');
+      const scroller = fb?.closest('main');
+      if (fb && scroller) scroller.scrollTop += fb.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 8;
+    }, 140);
   }
   const hintLine = st.hintStep > 0 && !st.finished && !st.showOptions ? h('div.hint', '힌트: ', h('span.sel-user', { style: 'letter-spacing:.08em' }, hintText(q.target, 2))) : null;
 

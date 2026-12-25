@@ -109,7 +109,8 @@ export interface WrongInfo {
 /** 틀렸을 때의 한마디. 철자·형태 안내는 근거가 있을 때만 쓰고, 정답 처리로 이어지지 않는다. */
 export function wrongLine(w: WrongInfo): string {
   if (w.tip) return w.tip;
-  if (w.total > 1 && w.matched > 0 && w.partial) return `${w.partial} 표시한 곳을 다시 봐요.`;
+  // 표시가 없을 때는 '표시한 곳'을 말하지 않는다.
+  if (w.total > 1 && w.matched > 0 && w.partial) return `${w.partial} 다시 살펴볼까요?`;
   const one = w.total === 1 && w.input.trim().split(/\s+/).length === 1;
   if (one && maybeInflection(w.input, w.target)) return '문장에 맞게 단어의 형태를 바꿔 볼까요?';
   if (one && nearSpelling(w.input, w.target) && !w.isWord?.(letters(w.input))) return '거의 다 왔어요. 철자를 한 번 살펴볼까요?';

@@ -552,6 +552,25 @@ details.fold[open]>summary::after{content:'▴'}
 .card-entry-art img{width:100%;height:100%;object-fit:cover;display:block}
 .card-entry-go{flex:none;font-size:20px;color:var(--pri);padding:0 4px}
 @media (max-width:330px){.card-entry-go{display:none}}
+/* 글꼴: 한국어와 영어 모두 고딕으로 통일한다(쮠 · 찌삐삐 결정, 영어 세리프를 쓰던 것을 바꿈) */
+.en,.en input,.q-line,.ex-term{font-family:inherit;letter-spacing:0}
+/* 풀이 화면(학습 UX 2.0 ①): 뜻은 제목으로, 단어 수는 다음 줄 */
+.q-mean{margin:0;font-size:23px;line-height:1.35;font-weight:800;word-break:keep-all;overflow-wrap:anywhere}
+.q-count{margin-top:2px;font-size:14px;color:var(--ink2);font-weight:600}
+/* 키보드가 올라와 화면이 낮을 때: 뜻과 제출 버튼이 함께 보이도록 제목을 줄이고 단어 수 줄은 한 줄로 붙인다 */
+.typing .q-mean{font-size:18px;line-height:1.3}
+.typing .q-count{font-size:12.5px;margin-top:0}
+@media (max-height:520px){.typing .q-mean{font-size:17px}.typing .q-line{line-height:1.45}.typing input.blank{min-height:38px;padding-top:4px;padding-bottom:4px}}
+/* 오답 비교 줄 */
+.q-diff{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px;font-size:17px;font-weight:800;font-family:inherit}
+.q-diff .d-miss{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:30px;border:2px dashed currentColor;border-radius:8px;font-weight:900}
+.q-diff .d-extra{background:#FFD3BF;color:#7A2E12;border-radius:6px;padding:0 5px;text-decoration-thickness:2px}
+[data-theme=dark] .q-diff .d-extra{background:#5A2E1E;color:#FFD3BF}
+.q-diff .d-spell{text-decoration:underline wavy;text-underline-offset:4px}
+.q-diff .d-swap{font-weight:900}
+.tr-fail{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;color:var(--ink2);font-weight:700}
+.tr-fail span{flex:1;min-width:150px}
+.fb .explain{margin-top:10px}
 /* 누르는 곳은 44px 이상 */
 .btn.sm,.seg button,.pill,.shop-btn,.acorn-count{min-height:44px}
 .pill,.shop-btn,.acorn-count{height:44px}
