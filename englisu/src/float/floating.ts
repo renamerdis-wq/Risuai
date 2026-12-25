@@ -58,6 +58,8 @@ export interface FloatDeps {
   open(): void;
   /** 메뉴의 '끄기' */
   turnOff(): void;
+  /** 자랑 카드 편집기를 바로 연다(여는 것만으로 저장·전송은 없다) */
+  openCard(): void;
   /** 잉수를 눌렀다(드래그 제외). 같은 화면에서 누른 횟수를 돌려받아 비밀 업적 판정에 쓴다 */
   poked?(count: number): void;
   prefs: FloatPrefs;
@@ -71,7 +73,7 @@ export const TIMING = { poll: 1200, autoAfter: 30000, autoFor: 5000, longPress: 
 export const SIZE = 64;
 const MARGIN = 8;
 const BUBBLE = { w: 190, h: 58 };
-const MENU = { w: 144, h: 132 };
+const MENU = { w: 144, h: 176 };
 const DRAG = 8;
 /** 리수 화면에서 확인한 표지. 하나라도 판정이 안 되면 숨긴다. */
 export const SEL = {
@@ -161,7 +163,8 @@ export class Floating {
     await bubble.setClassName('englisu-bubble');
     const menu = (this.els.menu = await doc.createElement('div'));
     await menu.setClassName('englisu-menu');
-    for (const label of ['접기', '오늘 그만 보기', '끄기']) {
+    // 자랑 카드는 맨 아래에 둔다(기존 세 항목의 자리는 그대로).
+    for (const label of ['접기', '오늘 그만 보기', '끄기', '자랑 카드']) {
       const b = await doc.createElement('div');
       await b.setClassName('englisu-mi');
       await b.setTextContent(label);
@@ -396,6 +399,7 @@ export class Floating {
         this.d.savePrefs(prefs);
         await this.tick();
       } else if (i === 2) this.d.turnOff();
+      else if (i === 3) this.d.openCard();
       return;
     }
     if (this.bubbleOn && this.inside(e, b.bubble)) {

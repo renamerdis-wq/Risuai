@@ -191,6 +191,12 @@ export class FloatManager {
           void this.host.open();
         },
         turnOff: () => void this.disable(),
+        openCard: () => {
+          // 채팅에서 바로 자랑 카드 편집기로. 뒤로 가면 오늘 화면이다. 편집기는 수첩에서 새로 가져온다.
+          this.app.scratch.card = undefined;
+          this.app.stack = [{ name: 'today' }, { name: 'card' }];
+          void this.host.open();
+        },
         poked: (n) => {
           // 같은 화면에서 스무 번: 비밀 업적(알림은 다음에 홈을 열 때 한 번)
           if (n !== 20 || this.app.store.data.book?.got.H06) return;
