@@ -12,10 +12,10 @@ it('L10 사전 형식, 난도, 활용형 중복', () => {
   expect(lintLexicon(rp306)).toEqual([]);
   expect(validateWords(words1560)).toEqual([]);
   expect([...words.byForm.values()].every(list => list.length === 1)).toBe(true);
-  for (const [level, count] of Object.entries({ B2: 6, C1: 25, C2: 29 })) {
+  for (const [level, count] of Object.entries({ B2: 8, C1: 25, C2: 27 })) {
     expect(extra.filter(e => e.level === level)).toHaveLength(count);
   }
-  expect(extra.filter(e => e.level === 'B2').map(e => e.lemma).sort()).toEqual(['crumpled', 'scribble', 'stiffly', 'thump', 'upturned', 'wobble']);
+  expect(extra.filter(e => e.level === 'B2').map(e => e.lemma).sort()).toEqual(['compartment', 'crumpled', 'grumble', 'scribble', 'stiffly', 'thump', 'upturned', 'wobble']);
   expect(extra.find(e => e.lemma === 'crackle')?.level).toBe('C1');
 });
 it.each(extra)('$lemma 모든 활용형은 뜻 확인 전용', e => {

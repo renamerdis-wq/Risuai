@@ -1,0 +1,53 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>딸기 소풍 · 옷장과 서재</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eee9e2;color:#382d2b;font:16px/1.5 system-ui,sans-serif;word-break:keep-all}main{max-width:420px;margin:auto;padding:18px;background:#fffaf4;min-height:100vh}header,nav,aside,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}h1{font-size:24px;margin:0;letter-spacing:-1px}button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;font-weight:650;min-height:44px;border-radius:14px}button:focus-visible{outline:3px solid #164c41}small,nav,footer{color:#705c53;font-size:14px}figure{position:relative;background:url(picnic.webp) center/cover;aspect-ratio:1.5;margin:14px 0 5px;border-radius:20px}figure.home{background-image:url(../../assets/study/moon.webp)}i{display:block;aspect-ratio:1;background:left/900% 100% url(../../assets/mascot/idle.webp)}i.red{background-image:url(../../assets/outfits/strawberry/idle.webp)}i.sleep{background-image:url(../../assets/mascot/sleep.webp)}figure i{width:47%;position:absolute;left:26.5%;bottom:15%;filter:drop-shadow(0 4px 3px #60371940)}@media(prefers-reduced-motion:no-preference){figure i.red{animation:blink 1.607s steps(9) infinite}@keyframes blink{to{background-position:112.5%}}}
+nav button,header button{color:#854055}nav button{padding:0 10px;background:#f5ede5}section{border-top:1px solid #eaded1;margin:12px 0;padding-top:16px}aside button{flex:1;background:white;border:1px solid #e6dcd2;padding:8px 4px;font-size:15px}aside button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #c64360;background:#fff1ef;border-color:transparent}aside i{width:72px;margin:auto}aside small{display:block;color:#9d324e;font-size:13px}p{font-size:15px;margin:6px 0 16px;color:#64524c}h2{font-size:19px;margin:16px 0 0}#apply{background:#ffe0e4;color:#922543;width:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:11px;font-size:17px}img{width:32px}#apply:disabled{background:#efeae2;color:#62554f}footer{margin-top:10px}footer button{text-decoration:underline}
+</style>
+<style>figure i.bee,figure i.detective{background-size:900% 100%;background-position:left bottom;bottom:15%}figure i.bee{background-image:url(../../assets/outfits/bee/idle.webp)}figure i.detective{background-image:url(../../assets/outfits/detective/idle.webp)}@media(prefers-reduced-motion:no-preference){figure i:is(.bee,.detective){animation:outfit 1.607143s steps(9,jump-none) infinite}}@keyframes outfit{to{background-position:100% 100%}}</style><main><header><h1>잉수의 옷장</h1><strong id="balance"></strong></header>
+<figure><i></i></figure><nav><button id="wear">옷장</button><button id="room">서재</button><button id="nap">수면 보기</button></nav>
+<style>
+aside{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}aside button{min-width:0;font-size:13px;letter-spacing:-.5px;overflow-wrap:anywhere;padding:8px 0}aside i{width:100%;max-width:76px}aside small{font-size:12px}@media(max-width:365px){aside{grid-template-columns:1fr 1fr}}
+i.bee,i.detective{background-size:contain;background-repeat:no-repeat;background-position:center bottom}i.bee{background-image:url(bee.webp)}i.detective{background-image:url(detective.webp)}figure i:is(.bee,.detective){bottom:16%}
+</style>
+<style>
+#balance{font-size:14px;color:#704722;display:flex;align-items:center;gap:4px}nav{margin:12px 0}nav button{flex:1;padding:0 4px}nav button[aria-pressed=true]{background:#245448;color:white}#nap{background:transparent;color:#60473c}aside.rooms{grid-template-columns:1fr 1fr}aside img{width:90%;border-radius:10px;display:block;margin:2px auto 6px}section{margin:6px 0;padding-top:12px}h2{margin-top:12px}dialog{width:min(340px,92%);border:none;border-radius:22px;padding:22px;background:#fffbf3;color:inherit}dialog::backdrop{background:#24162480}dialog button{width:48%;background:#f3e7dc}#pay{background:#245448;color:white}footer{flex-wrap:wrap}footer button{font-size:13px}figure i{width:41%;left:29.5%;bottom:16%}figure i:is(.bee,.detective){bottom:16%}#cancel{width:100%;color:#785257}button[hidden]{display:none!important}
+</style>
+<section><aside></aside><div aria-live="polite"><h2></h2><p></p></div>
+<button id="apply"></button><button id="cancel">미리보기 취소</button></section>
+<footer>시안 · 실제 도토리는 쓰지 않아요<button id="reset">처음부터</button></footer></main>
+<dialog aria-labelledby="title"><h2 id="title">딸기 피크닉을 소장할까요?</h2><p id="quote"></p><button id="no" autofocus>취소</button> <button id="pay">사고 적용</button></dialog>
+<script>
+const $=s=>document.querySelector(s),dlg=$('dialog')
+const names=[['평소 모습','딸기 소풍','꿀벌','꼬마 탐정'],['달빛 서재','딸기 피크닉']]
+let tab,wear,room,coins,hasDress,hasRoom,sel,sleep
+function reset(){tab=wear=room=0;coins=150;hasDress=hasRoom=sleep=false;sel=1;draw()}
+function choose(i){sleep=false;sel=i;draw()}
+function switchTab(t){tab=t;choose(t?room:wear)}
+function draw(){
+const outfit=tab?wear:sel,background=tab?sel:room,preview=sel!==(tab?room:wear),paid=tab&&sel&&!hasRoom,trial=!tab&&sel>1
+$('#balance').innerHTML='<img alt="도토리" src="../../assets/ui/acorn.webp">'+coins+'알'
+$('figure').classList.toggle('home',!background)
+$('figure i').className=sleep?'sleep':['','red','bee','detective'][outfit]
+$('#nap').textContent=sleep?'대기 보기':'수면 보기'
+$('#wear').setAttribute('aria-pressed',!tab);$('#room').setAttribute('aria-pressed',!!tab)
+$('aside').className=tab?'rooms':''
+$('aside').innerHTML=names[tab].map((name,i)=>{
+const status=i===(tab?room:wear)?(tab?'사용 중':'입는 중'):!i?'보유':tab?(hasRoom?'보유':'120알'):i>1?'미리보기':hasDress?'보유':'첫 선물'
+return '<button aria-pressed="'+(i===sel)+'" onclick="choose('+i+')">'+(tab?'<img alt="" src="'+(i?'picnic.webp':'../../assets/study/moon.webp')+'">':'<i class="'+['','red','bee','detective'][i]+'"></i>')+name+'<small>'+status+'</small></button>'}).join('')
+$('h2').textContent=sleep?'잠시 쉬는 중':!tab&&sel===1&&!hasDress?'첫 옷은 잉수가 준비했어요!':names[tab][sel]
+$('p').textContent=sleep?'선택한 수면 그림을 쓰고 깨어나면 다시 옷을 입어요.':tab?'서재를 바꿔도 옷과 화면 색은 그대로예요.':trial?'탐정단 의상은 여기서만 입어 볼 수 있어요.':sel?'서재를 사지 않아도 입을 수 있어요. 먹고 씻을 땐 잠깐 평소 모습으로 돌아와요.':'기본 스카프를 두른 모습이에요. 받은 옷은 옷장에 남아요.'
+$('#apply').disabled=!sleep&&!preview
+$('#apply').textContent=sleep?'대기 보기':!preview?(tab?'사용 중':'입는 중'):paid?'구매 확인 · 120알':tab?'이 서재로 바꾸기':trial?'입어보기 마치기':sel&&!hasDress?'무료로 받고 입기':'이 모습으로 바꾸기'
+$('#cancel').hidden=!preview||sleep||trial
+}
+$('#room').onclick=()=>switchTab(1);$('#wear').onclick=()=>switchTab(0)
+$('#cancel').onclick=()=>switchTab(tab);$('#nap').onclick=()=>{sleep=!sleep;draw()}
+$('#apply').onclick=()=>{
+if(sleep){sleep=false;draw();return}
+if(tab&&sel&&!hasRoom){$('#quote').textContent='도토리 '+coins+'알 → '+(coins-120)+'알 · 한 번 사면 계속 쓸 수 있어요.';dlg.showModal();return}
+if(tab)room=sel;else if(sel<2){wear=sel;hasDress||=sel===1}
+switchTab(tab)}
+$('#no').onclick=()=>dlg.close()
+$('#pay').onclick=()=>{if(!dlg.open||hasRoom||coins<120)return;coins-=120;hasRoom=true;room=1;dlg.close();switchTab(1)}
+$('#reset').onclick=reset;reset()
+</script></html>
