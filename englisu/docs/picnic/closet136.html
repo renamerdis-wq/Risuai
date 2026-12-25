@@ -29,6 +29,37 @@ function star(x,y,r){if(r<=0)return;c.save();c.translate(x,y);c.fillStyle='#fff6
 const sheet=document.createElement('canvas'),ctx=sheet.getContext('2d')
 sheet.width=sheet.height=416
 function ramp(a,b,v){let u=Math.min(1,Math.max(0,(v-a)/(b-a)));return u*u*(3-2*u)}
+// Local coordinates in the original 416 px pose. Sleeves overlap fixed shoulders.
+const grip=new Path2D('M170 278 L170 271 Q172 269 170 265 C171 246 224 246 227 264 L225 270 Q229 272 227 278 L229 278 C239 255 269 273 264 294 Q261 304 250 306 Q239 317 223 308 Q219 317 199 317 Q179 317 174 308 Q160 317 144 306 Q132 303 130 294 C126 272 156 254 166 278 Z')
+function carry(a){
+ const u=(1-Math.cos(a))/2
+ const smooth=x=>x*x*(3-2*x)
+ const lift=smooth(Math.min(1,u*1.36))
+ ctx.save()
+ // Restore the dark knit stripe behind the jar, stopping above the yellow hem.
+ ctx.clip(new Path2D("M127 285 Q138 267 160 270 L175 254 H221 L235 270 Q256 267 267 285 L263 307 C244 307 231 321 198 321 C162 321 151 307 131 307 Z"))
+ const wool=ctx.createLinearGradient(0,270,0,321)
+ wool.addColorStop(0,'#29100b');wool.addColorStop(1,'#532619')
+ ctx.fillStyle=wool;ctx.fillRect(124,246,150,84)
+ ctx.strokeStyle='#18060330';ctx.lineWidth=1
+ for(let i=130;i<270;i+=3){ctx.beginPath();ctx.moveTo(i,280);ctx.lineTo(i,322);ctx.stroke()}
+ ctx.restore()
+ ctx.save()
+ // Keep shoulder seams attached. The sleeve shortens between shoulder and cuff.
+ const dy=5.5*lift
+ ctx.save()
+ ctx.translate(0,244)
+ ctx.scale(1,1-dy/36)
+ ctx.translate(0,-244)
+ ctx.clip(new Path2D('M122 281 Q122 264 137 246 L139 244 H146 Q156 261 163 265 L169 279 L165 297 L135 300 Z M272 281 Q272 264 257 246 L255 244 H248 Q238 261 231 265 L225 279 L229 297 L259 300 Z'))
+ ctx.drawImage(imgs[2],0,0)
+ ctx.restore()
+ ctx.save()
+ ctx.translate(0,-dy)
+ ctx.clip(grip)
+ ctx.drawImage(imgs[2],0,0)
+ ctx.restore()
+}
 function pose(k,t,a,pulse){
  ctx.clearRect(0,0,416,416)
  ctx.drawImage(imgs[k],0,0,416,416,0,0,416,416)
@@ -36,13 +67,12 @@ function pose(k,t,a,pulse){
  ctx.drawImage(imgs[k],416*(Math.floor(t*5.625)%9)+104,119,190,83,104,119,190,83)
  let bee=k===2,x0=bee?64:286,y0=bee?211:88,w=bee?264:130,h=bee?123:255
  const frame=ctx.getImageData(x0,y0,w,h),out=frame.data,src=out.slice()
- const lift=7*pulse,flutter=5*Math.sin(10*a)*pulse,swish=11*(1-Math.cos(a))/2
+ const flutter=5*Math.sin(10*a)*pulse,swish=11*(1-Math.cos(a))/2
  for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){
    let x=i+x0,y=j+y0,delta,stride
    if(bee){
      const wing=Math.max(ramp(136,87,x),ramp(257,310,x))*ramp(211,231,y)*ramp(307,285,y)
-     const paws=ramp(115,151,x)*ramp(278,246,x)*ramp(233,259,y)*ramp(334,311,y)
-     delta=lift*paws+flutter*wing;stride=w*4
+     delta=flutter*wing;stride=w*4
    }else{
      delta=-swish*ramp(319,366,x)*ramp(343,165,y);stride=4
    }
@@ -51,6 +81,7 @@ function pose(k,t,a,pulse){
    for(let m=0;m<4;m++)out[p+m]=src[q+m]*(1-f)+src[q+stride+m]*f
  }
  ctx.putImageData(frame,x0,y0)
+ if(bee)carry(a)
  c.drawImage(sheet,-208,-416)
 }
 function draw(t){
@@ -68,5 +99,5 @@ function draw(t){
  c.restore()
 }
 function loop(now){if(!window.freeze&&!document.hidden&&!closet.hidden&&!still.matches)draw((now-start)/1000);requestAnimationFrame(loop)}
-Promise.all(imgs.map(i=>i.decode())).then(()=>{['평소 모습','딸기 소풍','꿀벌 배달부','꼬마 탐정'].forEach((name,k)=>{let b=document.createElement('button');b.innerHTML='<i></i>'+name+'<small></small>';b.firstChild.style.backgroundImage='url("'+src[k]+'")';b.onclick=()=>pick(k);document.querySelector('aside').append(b)});pick(1);requestAnimationFrame(loop)})
+Promise.all(imgs.map(i=>i.decode())).then(()=>{['평소 모습','딸기 소풍','꿀벌 배달부','꼬마 탐정'].forEach((name,k)=>{let b=document.createElement('button');b.innerHTML='<i></i>'+name+'<small></small>';b.firstChild.style.backgroundImage='url("'+src[k]+'")';b.onclick=()=>pick(k);document.querySelector('aside').append(b)});pick(2);requestAnimationFrame(loop)})
 </script></html>
