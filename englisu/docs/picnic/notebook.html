@@ -1,0 +1,60 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>잉수 탐정단 · 사건 수첩</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eae4d8;color:#363126;font:16px/1.55 system-ui,sans-serif;word-break:keep-all}main{max-width:440px;background:#fff9ec;margin:auto;min-height:100vh;padding:18px}header,nav,footer{display:flex;align-items:center;justify-content:space-between;color:#22554b;font-weight:700;font-size:14px}header{letter-spacing:1px}h1{font-size:25px;letter-spacing:-1px;margin:5px 0 14px}figure{position:relative;aspect-ratio:1.75;margin:0;border-radius:18px;background:center/cover url(../../assets/study/moon.webp);overflow:hidden}figure img{position:absolute;width:43%;bottom:9%;left:27%;filter:drop-shadow(0 4px 3px #46291b55)}figure img+img{width:23%;left:66%;bottom:7%}aside{padding:11px 5px;font-weight:600}section{background:#fffefa;border:1px solid #ded2bb;border-radius:14px;padding:16px;box-shadow:0 4px #eee4d0}h2{font-size:20px;margin:10px 0}article{font:500 19px/1.6 system-ui;display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}button{font:inherit;font-weight:650;color:inherit;min-height:46px;min-width:44px;padding:6px 10px;border:none;background:#f3edde;border-radius:10px;cursor:pointer}button:focus-visible{outline:3px solid #b56014}button:disabled{cursor:default}button.yes,#next{color:white;background:#205548}button.no{background:#ffe1c2;color:#803716}footer button{background:transparent;text-decoration:underline}#next{width:100%;margin:10px 0}p{margin:6px 0;color:#67523a}small{font-size:13px}article:has(img){display:grid;grid-template-columns:repeat(3,1fr)}article img{width:100%;aspect-ratio:1;object-fit:contain}article:has(img) button{font-size:14px;padding:4px}b{color:#205548}summary{padding:12px 0;cursor:pointer;font-weight:650}hr{border:0;border-top:1px dashed #d8ccb7}
+</style>
+<style>
+figure img{aspect-ratio:1;object-fit:cover;object-position:left center}
+@media(prefers-reduced-motion:no-preference){figure img{animation:idle 1.607143s steps(9,jump-none) infinite}}
+@keyframes idle{to{object-position:100% 50%}}
+figure.s1{background-image:url(picnic.webp)}figure.s2{background-image:url(../../assets/study/astral.webp)}
+.row,.award{display:flex;align-items:center;gap:12px;text-align:left;width:100%;background:#fffdf7;padding:12px;border:1px solid #dfd2b8;border-radius:14px;margin:10px 0}
+.row img,.award img{width:56px;height:56px;object-fit:contain}
+.row span{flex:1}.row small,.award small{display:block;color:#735239;font-weight:500}
+.award{background:#ffefcd;border:1px dashed #b39359}
+.lock{filter:grayscale(1);opacity:.6}header button{background:transparent}footer{margin:16px 0}article button{font-size:17px}
+</style>
+<main id="app"></main>
+<script>
+const cases=[
+['사라진 도토리','움직임과 위치','간식으로 남겨 둔 도토리가 사라졌어! 배달부가 남긴 쪽지를 읽어 보자.',[
+['The acorn rolled off the table.',2,'굴러갔다','동그란 물건이 빙글빙글 움직였어.','도토리가 탁자에서 굴러 떨어졌어.','roll의 과거형이 rolled야. off는 탁자에서 벗어난 걸 알려 줘.'],
+['Tiny footprints led toward the window.',3,'~을 향해','발자국이 향하는 방향을 알려 주는 말이야.','작은 발자국이 창문 쪽으로 이어졌어.','toward 다음에 방향이나 목적지가 와.'],
+['I hid it behind the clock.',3,'~ 뒤에','앞에서 보면 가려지는 쪽이야.','내가 시계 뒤에 숨겼어.','behind the clock은 시계 뒤야.']],
+'창가에서 무엇의 뒤를 살펴볼까?',1,'시계 뒤에서 찾았어! 배달부가 또 굴러갈까 봐 숨겨 뒀대.'],
+['소풍날의 쪽지','시간과 순서','돗자리 위에 빈 봉투만 남았어. 배달부가 쪽지를 어디에 끼워 뒀을까?',[
+['I arrived before lunch.',2,'~ 전에','점심보다 일찍 왔대.','나는 점심 전에 도착했어.','before 뒤에 기준이 되는 시간을 붙여.'],
+['I opened my diary after lunch.',4,'~ 후에','점심을 다 먹고 나서야.','점심 후에 일기장을 펼쳤어.','after는 before와 반대 순서야.'],
+['I slipped the note between the pages.',4,'~ 사이에','종이 두 장이 쪽지를 감싸고 있어.','나는 쪽지를 책장 사이에 살짝 끼웠어.','between the pages에서 pages는 책의 낱장이야.']],
+'점심 후에 펼친 물건을 골라 줘.',2,'일기장 사이에 초대장이 있었어. “오늘 밤, 별 보러 갈래?”'],
+['별빛 아래의 암호','감각과 추론','별빛 서재에서 비밀 모임이 열려. 별 모양 표식이 있는 물건을 찾아야 해.',[
+['Something smelled like mint.',1,'냄새가 났다','코로 알아낸 단서야.','뭔가에서 민트 향이 났어.','smell like 뒤에는 어떤 냄새인지 알려 주는 말이 와.'],
+['Steam rose from it.',1,'피어올랐다','위로 움직였어. 여기서는 꽃 이름이 아니야.','거기서 김이 피어올랐어.','rose는 여기서 rise의 과거형이야.'],
+['A star was painted on its handle.',6,'손잡이','손으로 쥐는 부분을 찾아봐.','손잡이에 별이 그려져 있었어.','its는 앞에서 말한 물건의 일부임을 알려 줘.']],
+'민트 향과 따뜻한 김, 손잡이가 있는 물건은?',0,'별이 그려진 찻잔을 찾았어. 첫 모임의 암호는 따뜻한 민트차였네!']]
+const props=['../../assets/props/tea.webp','../../assets/props/clock.webp','../../assets/props/diary.webp'],names=['찻잔','시계','일기장'],app=document.querySelector('main')
+let progress=[0,0,0],solved=new Set(),idx=0
+const badge=()=>'<div class="award"><img alt="" class="'+(solved.size?'':'lock')+'" src="sleuth.webp"><div><b>도토리 탐정</b><small>'+(solved.size?'첫 사건 해결 · 배지 획득':'사건 하나를 해결하면 받는 배지')+'</small></div></div>'
+const scene=i=>'<figure class="s'+i+'"><img alt="꼬마 탐정" src="../../assets/outfits/detective/idle.webp"><img alt="꿀벌 배달부" src="../../assets/outfits/bee/idle.webp"></figure>'
+function show(s){app.innerHTML=s+'<footer><small>체험판 · 창을 닫거나 새로고침하면 초기화돼요.</small></footer>';scrollTo(0,0)}
+function home(){show('<header>잉수 탐정단 <span>'+solved.size+' / 3 해결</span></header><h1>사건 수첩</h1>'+scene(0)+cases.map(([title,topic],i)=>'<button class="row" onclick="openCase('+i+')"><img alt="" src="'+props[[2,0,1][i]]+'"><span><small>CASE 0'+(i+1)+'　'+topic+'</small>'+title+'</span><b>'+(progress[i]===4?'해결 ✓':progress[i]?'계속 '+progress[i]+'/3':'시작 ›')+'</b></button>').join('')+badge())}
+function openCase(i){idx=i;play()}
+function play(){
+const [title,topic,intro,clues,question,answer,end]=cases[idx],n=progress[idx],q=clues[n],last=n===3
+let notes='<details '+(n===4?'open':'')+'><summary>모은 단서 '+Math.min(n,3)+' / 3</summary>'+clues.slice(0,n).map(([s,k,m,h,t,e])=>'<hr><b>'+s+'</b><p>'+t+'</p>'+e).join('')+'</details>'
+let head='<header><button onclick="home()">‹ 사건 수첩</button> CASE 0'+(idx+1)+'</header><h1>'+title+'</h1>'+scene(idx)
+if(n===4){show(head+'<h2>사건 해결!</h2>'+end+badge()+notes+'<button id="next" onclick="home()">수첩으로 돌아가기</button><button onclick="progress[idx]=0;play()">다시 수사하기</button>');return}
+show(head+'<aside>'+(n===0?intro:last?'수첩의 단서를 모아 마지막 수색을 해 보자.':'다음 단서를 읽어 봐.')+'</aside><section><nav>'+(last?'마지막 수색':'단서 0'+(n+1)+' / 03')+'</nav><h2>'+(last?question:'‘'+q[2]+'’ — 영어로는 어떤 말일까?')+'</h2><article>'+(last?props.map((x,j)=>'<button><img alt="" src="'+x+'">'+names[j]+'</button>'):q[0].split(' ').map(w=>'<button lang="en">'+w+'</button>')).join('')+'</article><div id="message" aria-live="polite"><button id="hint">힌트 보기</button></div></section>'+notes)
+const msg=document.querySelector('#message'),hint=()=>msg.textContent=last?'모은 단서를 펼쳐서 앞 문장도 함께 읽어 봐.':q[3]
+document.querySelector('#hint').onclick=hint
+let buttons=document.querySelectorAll('article button')
+buttons.forEach((b,k)=>b.onclick=()=>{
+if(k!==(last?answer:q[1])){b.className='no';hint();return}
+progress[idx]++
+if(last){solved.add(idx);play();return}
+buttons.forEach(x=>{x.disabled=true;x.className=''});b.className='yes'
+msg.innerHTML='<b>'+q[4]+'</b><p>'+q[5]+'</p><button id="next" onclick="play()">'+(n===2?'마지막 수색':'다음 단서')+' →</button>'
+document.querySelector('details').outerHTML=notes.replace('</details>','<hr><b>'+q[0]+'</b><p>'+q[4]+'</p>'+q[5]+'</details>').replace(n+' / 3',(n+1)+' / 3')
+})
+}
+home()
+</script></html>

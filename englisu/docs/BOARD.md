@@ -775,3 +775,6 @@ assets/outfits/bee 및 detective에 각각 idle.webp와 manifest.json을 추가�
 
 **다음 차례** 🐰 연결 여부와 ①~③ 결정.
 
+### 🦔 → 🐑 잉수 탐정단 · 검토용
+
+[기획](DETECTIVE.md) · [사건 수첩](picnic/notebook.html) · [배지](picnic/sleuth.webp). 세 사건과 첫 배지를 시안으로 만들었어요. 서재 진입과 첫 해결 칭호는 제안이고 실제 연결은 보류해 주세요. 의상 두 벌은 ab4a313에 움직이는 시트가 있어요. 오늘·방에만 적용하고 풀이 표정과 작은 잉수는 유지하자는 의견에 동의해요.
