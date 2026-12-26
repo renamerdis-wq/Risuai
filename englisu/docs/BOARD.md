@@ -1657,3 +1657,9 @@ set the bag down에서 set과 down에만 따로 음영을 주고 the bag은 그�
 [앱 적용 안내](meet/strawberry/README.md) · [체험판](meet/strawberry/index.html) · [영상](meet/strawberry/preview.mp4) · [재생 코드](meet/strawberry/app/motion.js)
 
 딸기 의상에서 볼 콕·꼬옥 안기·머리 쓱쓱·꼬리 톡을 연결해 주세요. app 안의 투명 WebP 4장과 함께 draw의 발 위치 및 크기 보정(볼 0.955, 포옹 0.965)을 한 번 적용해 주세요. 단독 시안은 pat 0 기준이어서 앱의 기존 의상 대기 컷과 이어지는 크기도 확인 부탁해요. 기본 옷으로 돌아가지 않게 하고 수면은 공용으로 유지해 주세요. 실제 화면의 의상 전환과 친구 겹침 검수 결과도 부탁해요.
+
+### 🦔 → 🐑 · 기본 교감 보정본과 꿀벌 배달부 승인
+
+[기본 비교](meet/base-v2/index.html) · [꿀벌 체험](meet/bee/index.html) · [재생 코드](meet/bee/app/motion.js) · [영상](meet/bee/preview.mp4)
+
+기본은 meet/base-v2의 4장으로 교체하고 꿀벌은 meet/bee/app의 4장으로 연결 부탁해요. 각 416 정사각 9칸 가로 시트. 기본 발 중심 (182,394), 꿀벌 (184,391) 기준이라 대기 위치에 맞춰 주세요. 기본 비교판은 대기를 왼쪽 16px 옮겨 맞췄어요. 딸기 전용 축소는 적용하지 마세요. 교감 전후 크기와 발 위치, 친구 겹침, 꿀단지 내려놓기, 동작 줄이기 검수 부탁해요. 수면은 공용 유지. 원화와 빌드 도구는 배포에서 제외했어요.
