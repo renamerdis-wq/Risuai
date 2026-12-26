@@ -702,7 +702,8 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .det-banner-s{font-size:13px;color:var(--ink2);margin-top:2px;font-weight:600}
 .det-banner-go{display:inline-block;margin-top:6px;font-size:13px;font-weight:800;color:var(--pri)}
 /* 설정 첫 화면: 서재 그림 위에 세 캐릭터가 검색창 위에 앉는다(삽화일 뿐, 보유 · 착용 · 친구 선택과 무관) */
-.set-hero{position:relative;height:136px;margin:-16px -16px 0;background-size:cover;background-position:center 58%;overflow:hidden}
+/* (위 여백은 본문의 위쪽 안여백 6px 만큼만 당긴다: 세 화면 색 모두 삽화가 머리줄 바로 아래에서 같은 높이로 시작한다) */
+.set-hero{position:relative;height:136px;margin:-6px -16px 0;background-size:cover;background-position:center 58%;overflow:hidden}
 .set-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(23,19,41,.72),rgba(21,16,43,.3) 48%,rgba(30,24,41,0) 86%)}
 .set-hero h1{position:absolute;left:18px;bottom:44px;margin:0;color:#fff;font-size:28px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.4)}
 /* 세 캐릭터는 검색창 위에 발까지 보이게 앉는다(검색창이 삽화 아래 22px 를 덮는다) */
@@ -780,6 +781,4 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 [data-theme=dark] .set-index[data-set-palette=forest] header.top{background:#1d2b25}
 .set-index[data-set-palette=forest] .set-hero{background-position:left center}
 .set-index[data-set-palette=forest] .set-hero::before{background:linear-gradient(90deg,rgba(22,52,39,.8),rgba(22,52,39,.42) 30%,rgba(22,52,39,0) 55%)}
-.set-index[data-set-palette=forest] main{padding-top:0}
-.set-index[data-set-palette=forest] .set-hero{margin-top:0}
 `;

@@ -3375,6 +3375,12 @@ async function chooseDevice(page) {
     let r = await typeQ('별명');
     expect(r.secs.join() === '잉수' && r.focus === 'set-search', '별명 → 잉수 묶음, 입력란은 그대로: ' + JSON.stringify(r));
     expect((await dev(p, () => getComputedStyle(document.querySelector('#set-hero')).display)) === 'none', '검색하는 동안 삽화는 접힘');
+    // 세 화면 색에서 삽화 · 제목 · 검색창이 같은 높이에 온다(숲만 10px 낮았던 것을 고침)
+    await typeQ('');
+    const spots = [];
+    for (const pal of ['moon', 'forest', 'berry']) { await dev(p, (pal) => { const a = window.__dev.app; a.store.data.settings.palette = pal; a.applyPalette(); return a.render(); }, pal); await p.waitForTimeout(200); spots.push(await dev(p, () => { const hd = document.querySelector('header.top').getBoundingClientRect().bottom; const y = (s) => Math.round(document.querySelector(s).getBoundingClientRect().top - hd); return [y('#set-hero'), y('#set-hero h1'), y('#set-search'), Math.round(document.querySelector('#set-hero').getBoundingClientRect().height)].join(); })); }
+    expect(spots[0] === spots[1] && spots[1] === spots[2] && spots[0].startsWith('0,'), '삽화가 머리줄 바로 아래에서 시작하고 세 색의 자리가 같음: ' + JSON.stringify(spots));
+    await dev(p, () => { const a = window.__dev.app; a.store.data.settings.palette = undefined; a.applyPalette(); return a.render(); });
     r = await typeQ('다크모드');
     expect(r.secs.join() === '화면', '다크모드 → 화면: ' + JSON.stringify(r));
     r = await typeQ('복습');
