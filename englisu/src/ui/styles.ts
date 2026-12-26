@@ -706,7 +706,7 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .set-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(23,19,41,.72),rgba(21,16,43,.3) 48%,rgba(30,24,41,0) 86%)}
 .set-hero h1{position:absolute;left:18px;bottom:44px;margin:0;color:#fff;font-size:28px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.4)}
 /* 세 캐릭터는 검색창 위에 발까지 보이게 앉는다(검색창이 삽화 아래 22px 를 덮는다) */
-.set-cast{position:absolute;right:10px;bottom:24px;display:flex;align-items:flex-end}
+.set-cast{position:absolute;right:10px;bottom:25px;display:flex;align-items:flex-end}
 .set-cast i{display:block;background-size:900% 100%;background-position:0 0;background-repeat:no-repeat;filter:drop-shadow(0 2px 2px rgba(40,18,30,.35))}
 .set-cast .pal{width:56px;height:56px}
 .set-cast .su{width:92px;height:92px;margin:0 -12px -4px}
@@ -774,4 +774,12 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .md-acts .btn{min-height:44px;min-width:64px}
 .md-muted{border-top:1px solid var(--line);padding-top:10px}
 .md-mute{display:flex;align-items:center;gap:8px;min-height:48px}
+
+/* 설정 첫 화면 · 숲의 서가(A안): 연둣빛 머리줄과 숲 삽화를 바로 맞댄다. 경계에 흐림 · 덮개 · 선 · 그림자를 넣지 않는다 */
+.set-index[data-set-palette=forest] header.top{background:#e7eedc;border:0;box-shadow:none}
+[data-theme=dark] .set-index[data-set-palette=forest] header.top{background:#1d2b25}
+.set-index[data-set-palette=forest] .set-hero{background-position:left center}
+.set-index[data-set-palette=forest] .set-hero::before{background:linear-gradient(90deg,rgba(22,52,39,.8),rgba(22,52,39,.42) 30%,rgba(22,52,39,0) 55%)}
+.set-index[data-set-palette=forest] main{padding-top:0}
+.set-index[data-set-palette=forest] .set-hero{margin-top:0}
 `;

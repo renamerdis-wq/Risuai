@@ -528,7 +528,8 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
   const art = (id: string) => SHOP?.items.find((i) => i.id === id)?.uri || '';
   const hero = h(
     'div.set-hero',
-    { id: 'set-hero', 'data-palette': pal, style: `background-image:url("${art(HERO_BG[pal])}")` },
+    // 숲은 설정 전용 삽화(창이 보이게 왼쪽을 살린다)를 쓴다. 달빛과 딸기는 서재 그림을 다시 쓴다.
+    { id: 'set-hero', 'data-palette': pal, style: `background-image:url("${pal === 'forest' && SHOP?.ui?.setForest ? SHOP.ui.setForest : art(HERO_BG[pal])}")` },
     h('h1', '설정'),
     h('div.set-cast', { 'aria-hidden': 'true' }, h('i.pal', { style: `background-image:url("${art('friend.hedge')}")` }), h('i.su', { 'data-su': pal === 'berry' ? 'strawberry' : 'reading', style: `background-image:url("${pal === 'berry' ? CAST_ART.strawberry || '' : SPRITES.reading?.uri || SPRITES.idle?.uri || ''}")` }), h('i.pal', { style: `background-image:url("${art('friend.lamb')}")` })),
   );
@@ -562,6 +563,9 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
     results.replaceChildren(...(hit.length ? show(hit) : [h('p.muted', { id: 'set-none', style: 'margin-top:14px' }, '찾는 설정이 없어요. 다른 말로 찾아 보세요.')]));
   };
   main.replaceChildren(hero, search, results);
+  // 첫 화면의 머리줄은 삽화와 바로 맞닿는다(숲: 연둣빛 머리줄). 하위 메뉴와 다른 탭에는 쓰지 않는다.
+  page.classList.add('set-index');
+  page.setAttribute('data-set-palette', pal);
   filter();
   return page;
 }

@@ -14,7 +14,8 @@
   "careBath": "ui/care-bath.webp",
   "carePlay": "ui/care-play.webp",
   "careSleep": "ui/care-sleep.webp",
-  "closet": "ui/closet.webp"
+  "closet": "ui/closet.webp",
+  "setForest": "ui/set-forest.webp"
  },
  "layout": {
   "mascot": {
