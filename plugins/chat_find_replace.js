@@ -1,7 +1,7 @@
 //@name chat_find_replace
 //@display-name 찾기/바꾸기·정리·대조
 //@api 3.0
-//@version 1.4.2
+//@version 1.4.3
 
 (async () => {
   const api = globalThis.Risuai || globalThis.risuai;
@@ -294,13 +294,26 @@
   }
 
   async function saveChat(nextChat, summary) {
-    await api.pluginStorage.setItem("lastBackup", {
+    // 되돌리기용 백업은 바뀐 메시지만 담는다. (채팅 전체를 매번 저장소에 쓰면 느리고 세이브가 불어난다)
+    const before = state.messages || [];
+    const after = getByPath(nextChat, state.messagePath) || [];
+    const backup = {
       savedAt: new Date().toISOString(),
       charIndex: state.charIndex,
       chatIndex: state.chatIndex,
-      chat: state.chat,
       summary,
-    });
+    };
+    if (before.length === after.length) {
+      backup.path = state.messagePath;
+      backup.count = before.length;
+      backup.msgs = [];
+      before.forEach((message, index) => {
+        if (JSON.stringify(message) !== JSON.stringify(after[index])) backup.msgs.push({ i: index, old: message, now: after[index] });
+      });
+    } else {
+      backup.chat = state.chat;
+    }
+    await api.pluginStorage.setItem("lastBackup", backup);
 
     await api.setChatToIndex(state.charIndex, state.chatIndex, nextChat);
     state.chat = nextChat;
@@ -598,7 +611,6 @@
     else nextMessage[textRef.key] = nextText;
 
     await saveChat(nextChat, "replace current");
-    await refreshChat();
     await runSearch();
     renderStatus("선택한 항목 1개를 바꿨습니다.", "success");
   }
@@ -655,7 +667,6 @@
     }
 
     await saveChat(nextChat, `replace all: ${replacements}`);
-    await refreshChat();
     await runSearch();
     renderStatus(`${changedMessages}개 메시지에서 ${replacements}개 항목을 바꿨습니다.`, "success");
   }
@@ -668,7 +679,7 @@
 
     const backup = await api.pluginStorage.getItem("lastBackup");
     const isLore = backup && backup.kind === "lore";
-    if (!backup || (!isLore && !backup.chat)) {
+    if (!backup || (!isLore && !backup.chat && !backup.msgs)) {
       renderStatus("되돌릴 백업이 없습니다.", "error");
       return;
     }
@@ -696,7 +707,20 @@
         renderStatus("마지막 백업이 현재 채팅의 백업이 아닙니다.", "error");
         return;
       }
-      await api.setChatToIndex(state.charIndex, state.chatIndex, backup.chat);
+      if (backup.msgs) {
+        const chat = await api.getChatFromIndex(state.charIndex, state.chatIndex);
+        const messages = getByPath(chat, backup.path);
+        const same = Array.isArray(messages) && messages.length === backup.count &&
+          backup.msgs.every((item) => JSON.stringify(messages[item.i]) === JSON.stringify(item.now));
+        if (!same) {
+          renderStatus("바꾼 뒤에 채팅이 달라져서 되돌릴 수 없습니다.", "error");
+          return;
+        }
+        backup.msgs.forEach((item) => { messages[item.i] = item.old; });
+        await api.setChatToIndex(state.charIndex, state.chatIndex, chat);
+      } else {
+        await api.setChatToIndex(state.charIndex, state.chatIndex, backup.chat);
+      }
     }
 
     await api.pluginStorage.removeItem("lastBackup");
@@ -1411,7 +1435,6 @@
         else message[textRef.key] = item.after;
       });
       await saveChat(nextChat, `tidy: ${items.length}`);
-      await refreshChat();
       await runSearch();
       renderStatus(`메시지 ${items.length}개를 정리했습니다.`, "success");
       return;
@@ -1439,7 +1462,6 @@
         renderStatus("바뀌는 로어북 항목이 없습니다.", "error");
         return;
       }
-      await refreshAll();
       await runSearch();
       renderStatus(`로어북 ${changed}개 항목을 정리했습니다.`, "success");
     }
@@ -1496,6 +1518,10 @@
     state.chatIndex = await api.getCurrentChatIndex();
     const char = await api.getCharacterFromIndex(state.charIndex);
     const chat = await api.getChatFromIndex(state.charIndex, state.chatIndex);
+    return setLoreState(char && char.globalLore, chat && chat.localLore);
+  }
+
+  function setLoreState(charLore, chatLore) {
     const list = [];
     const push = (source, lore) => {
       (Array.isArray(lore) ? lore : []).forEach((entry, index) => {
@@ -1503,8 +1529,8 @@
         list.push({ uid: `${source}:${index}`, source, index, entry });
       });
     };
-    push("char", char && char.globalLore);
-    push("chat", chat && chat.localLore);
+    push("char", charLore);
+    push("chat", chatLore);
     state.lore = list;
     return list.length;
   }
@@ -1534,10 +1560,17 @@
       await api.setCharacterToIndex(state.charIndex, char);
     }
     if (chatChanged) {
-      const freshChat = charChanged ? await api.getChatFromIndex(state.charIndex, state.chatIndex) : chat;
-      freshChat.localLore = chatLore;
-      await api.setChatToIndex(state.charIndex, state.chatIndex, freshChat);
+      chat.localLore = chatLore;
+      await api.setChatToIndex(state.charIndex, state.chatIndex, chat);
+      const found = findMessageArray(chat);
+      if (found) {
+        state.chat = chat;
+        state.messagePath = found.path;
+        state.messages = found.messages;
+      }
     }
+    // 방금 쓴 내용을 그대로 화면 상태로 쓴다. (캐릭터 전체를 다시 읽어 오지 않는다)
+    setLoreState(charChanged ? charLore : char && char.globalLore, chatChanged ? chatLore : chat && chat.localLore);
     return true;
   }
 
@@ -1706,7 +1739,7 @@
           else if (action === "cancel") {
             state.drafts.delete(uid);
             renderLore();
-          } else if (action === "save") saveLoreEdit(uid);
+          } else if (action === "save") withBusy(() => saveLoreEdit(uid));
         });
       });
     });
@@ -1761,7 +1794,6 @@
       }
 
       state.drafts.delete(uid);
-      await refreshAll();
       runLoreSearch();
       renderStatus(changed ? "로어북 항목을 저장했습니다." : "바뀐 내용이 없습니다.", changed ? "success" : "info");
     } catch (error) {
@@ -1813,7 +1845,6 @@
       return;
     }
 
-    await refreshAll();
     runLoreSearch();
     if (changed) renderStatus("선택한 로어북 항목에서 1개를 바꿨습니다.", "success");
     else renderStatus("바꿀 항목이 없습니다.", "error");
@@ -1868,7 +1899,6 @@
       return;
     }
 
-    await refreshAll();
     runLoreSearch();
     renderStatus(`로어북 ${changedEntries}개 항목에서 ${replacements}개를 바꿨습니다.`, "success");
   }
@@ -3168,13 +3198,29 @@
 
   }
 
-  const guard = (fn) => async () => {
+  // 저장이 끝날 때까지 "처리 중"을 보여 주고, 그 사이 또 누른 것은 무시한다. 오래 걸렸으면 걸린 시간을 붙인다.
+  let busy = false;
+  async function withBusy(fn) {
+    if (busy) return;
+    busy = true;
+    const started = Date.now();
+    document.body.classList.add("busy");
+    renderStatus("처리 중…");
+    await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 30)));
     try {
       await fn();
     } catch (error) {
       renderStatus(`오류: ${error.message}`, "error");
+    } finally {
+      busy = false;
+      document.body.classList.remove("busy");
+      const status = document.getElementById("status");
+      const seconds = (Date.now() - started) / 1000;
+      if (status && status.textContent === "처리 중…") status.textContent = "";
+      else if (status && seconds >= 1.5) status.textContent += ` (${seconds.toFixed(1)}초 걸림)`;
     }
-  };
+  }
+  const guard = (fn) => () => withBusy(fn);
 
   let cross = null;
 
@@ -3458,6 +3504,7 @@
           box-shadow: inset 0 2px 12px var(--gloss);
         }
         .status.error { border-color: var(--danger); color: var(--danger); }
+        body.busy button:not(#closeBtn) { pointer-events: none; opacity: 0.6; }
         .status.success { border-color: var(--ok); color: var(--ok); }
         .resultHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 4px 12px; }
         .resultHead h2 { margin: 0; font-size: 16px; font-weight: 800; text-shadow: 0 2px 4px rgba(var(--glow), 0.2); }
