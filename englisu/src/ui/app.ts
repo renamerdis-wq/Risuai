@@ -212,7 +212,7 @@ export class App {
       opt.acorns ? h('span.acorn-count', { role: 'img', 'aria-label': `모은 도토리 ${this.store.data.acorns.total}알`, title: '모은 도토리' }, acornIcon(), String(this.store.data.acorns.total)) : null,
       // 옷장으로 바로 가기(오늘 화면의 상점 옆). 뒤로 가면 들어온 화면으로 돌아온다.
       opt.shop
-        ? h('button.pill.closet-go', { type: 'button', id: 'closet-go', 'aria-label': opt.closetNew ? '옷장, 받을 옷이 있어요' : '옷장', onclick: () => (delete this.scratch.closet, this.go('closet')) }, h('span', { 'aria-hidden': 'true' }, '👕'), opt.closetNew ? h('i.dot', { 'aria-hidden': 'true' }) : null)
+        ? h('button.pill.closet-go', { type: 'button', id: 'closet-go', 'aria-label': opt.closetNew ? '옷장, 받을 옷이 있어요' : '옷장', onclick: () => (delete this.scratch.closet, this.go('closet')) }, SHOP?.ui?.closet ? h('img', { src: SHOP.ui.closet, alt: '', 'aria-hidden': 'true', draggable: 'false' }) : h('span', { 'aria-hidden': 'true' }, '👕'), opt.closetNew ? h('i.dot', { 'aria-hidden': 'true' }) : null)
         : null,
       opt.shop
         ? h(

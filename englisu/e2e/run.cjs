@@ -1228,7 +1228,7 @@ async function chooseDevice(page) {
     await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; return a.go('settings', { menu: 'all' }); });
     await p.waitForSelector('#lex-card');
     expect((await p.locator('#lex-info').innerText()).includes('내가 적은 뜻 2개') && (await p.locator('#lex-info').innerText()).includes('표현 1개'), '설정에 개수 표시');
-    await p.locator('#lex-card .btn').click();
+    await p.locator('#lex-unmute').click();
     await p.waitForTimeout(200);
     expect((await dev(p, () => window.__dev.app.store.data.lexUser.muted.length)) === 0, '다시 묻지 않기를 되돌림');
     // 다른 방에서는 이 방의 개인 뜻이 보이지 않는다
@@ -3761,6 +3761,61 @@ async function chooseDevice(page) {
       expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
       await p.context().close();
     }
+  });
+
+  await test('내 사전(L6): 방마다 남긴 뜻을 고치면 같은 방의 카드도 고쳐지며, 지워도 카드는 남는다', async () => {
+    const p = await open('date=2026-12-23&chat=empty');
+    await skipOnboarding(p);
+    await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+    // 두 방에 같은 표현의 뜻을 따로 남겨 둔다(지어낸 문장)
+    await dev(p, () => {
+      const a = window.__dev.app; const d = a.store.data;
+      const mk = (scope, chat, exprId, senseId, ko, at, room) => {
+        d.lexUser = d.lexUser || { schemaVersion: 1, senses: [], muted: [] };
+        d.lexUser.senses.push({ exprId, senseId, ko, scope: 'c:' + chat, updatedAt: at });
+        const sid = 's_' + chat + '_' + exprId; const en = 'She will pick up the trade in a week.';
+        d.sentences.push({ id: sid, en, ko: '그녀는 일주일이면 일을 익힐 거야.', koSource: 'existing', link: 'confirmed', work: '가상 작품', savedAt: at, src: 'chat', srcChat: chat, srcRoom: room });
+        d.cards.push({ id: 'c_' + chat, sentenceId: sid, start: en.indexOf('pick up'), end: en.indexOf('pick up') + 7, answer: 'pick up', meaningKo: ko, source: 'dict', exprId, senseId, active: true, known: false, createdAt: at, srs: { stage: -1 } });
+      };
+      mk('', 'roomA', 'en.pick_up', 'u.abc123', '요령을 익히다', '2026-12-20T01:00:00.000Z', '가상 채팅 가');
+      mk('', 'roomB', 'en.pick_up', 'u.def456', '태우러 가다', '2026-12-21T01:00:00.000Z', '가상 채팅 나');
+      d.lexUser.muted.push({ exprId: 'en.at_last', scope: 'c:roomA', at: '2026-12-20T02:00:00.000Z' });
+      return a.store.commit('core').then(() => a.go('settings', { menu: 'learn' }));
+    });
+    await p.waitForSelector('#mydict-open');
+    expect((await p.locator('#mydict-open').innerText()) === '내 사전 열기 · 뜻 2개', '설정의 입구');
+    await p.locator('#mydict-open').click();
+    await p.waitForSelector('.md-group');
+    const list = await dev(p, () => ({ rooms: [...document.querySelectorAll('.md-room')].map((e) => e.textContent), rows: [...document.querySelectorAll('.md-row')].map((e) => [e.querySelector('.md-term').textContent, e.querySelector('.md-ko').textContent, e.querySelector('.tiny').textContent, (e.querySelector('.md-ex') || {}).textContent].join('|')), muted: document.querySelectorAll('.md-mute').length, small: [...document.querySelectorAll('.md-acts .btn, .md-mute .btn')].filter((e) => e.getBoundingClientRect().height < 44).length }));
+    expect(list.rooms.join('/') === '가상 채팅 나 · 뜻 1개/가상 채팅 가 · 뜻 1개' && list.rows[0].startsWith('pick up|태우러 가다|내가 적은 뜻 · 카드 1장|She will pick up') && list.muted === 1 && list.small === 0, '방별로 묶고 그 뜻으로 만든 문장을 다시 보여 줌: ' + JSON.stringify(list));
+    await shot(p, '109-mydict');
+    // 고치기: 같은 방의 카드만 함께
+    await p.locator('[data-scope="c:roomA"] [data-edit]').click();
+    await p.waitForSelector('#md-input');
+    await p.locator('#md-input').fill('(일을) 금방 배우다');
+    await p.locator('#md-save').click();
+    await p.waitForTimeout(500);
+    let st = await dev(p, () => { const d = window.__dev.app.store.data; return { senses: d.lexUser.senses.map((s) => s.scope + '=' + s.ko).join(' / '), cards: d.cards.map((c) => c.id + '=' + c.meaningKo).join(' / '), shown: document.querySelector('[data-scope="c:roomA"] .md-ko').textContent }; });
+    expect(st.senses === 'c:roomA=(일을) 금방 배우다 / c:roomB=태우러 가다' && st.cards === 'c_roomA=(일을) 금방 배우다 / c_roomB=태우러 가다' && st.shown === '(일을) 금방 배우다', '고친 방의 뜻과 카드만 바뀜: ' + JSON.stringify(st));
+    // 빈 뜻으로는 저장하지 않는다
+    await p.locator('[data-scope="c:roomA"] [data-edit]').click();
+    await p.locator('#md-input').fill('   ');
+    await p.locator('#md-save').click();
+    await p.waitForTimeout(200);
+    expect((await dev(p, () => !!document.querySelector('#md-input'))), '빈 뜻은 저장하지 않고 창이 그대로');
+    await p.locator('#md-cancel').click();
+    // 다시 묻기
+    await p.locator('[data-unmute="en.at_last"]').click();
+    await p.waitForTimeout(400);
+    expect((await dev(p, () => window.__dev.app.store.data.lexUser.muted.length)) === 0, '다시 묻지 않기를 하나씩 되돌림');
+    // 지우기: 카드와 문장은 남는다
+    await p.locator('[data-scope="c:roomB"] [data-del]').click();
+    await p.locator('.overlay button', { hasText: '지우기' }).last().click();
+    await p.waitForTimeout(500);
+    st = await dev(p, () => { const d = window.__dev.app.store.data; return { senses: d.lexUser.senses.length, cards: d.cards.length, sentences: d.sentences.length, groups: document.querySelectorAll('.md-group').length }; });
+    expect(st.senses === 1 && st.cards === 2 && st.sentences === 2 && st.groups === 1, '뜻만 지워지고 카드와 문장은 그대로: ' + JSON.stringify(st));
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
   });
 
   await test('1.33.1 다듬기: 딸기 색의 두 버튼 줄은 한 줄에 들어가고, 상점의 보유 필터는 44px 높이로 눌리며, 사건 목록의 그림은 여섯 편이 서로 다르다', async () => {

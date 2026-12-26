@@ -17,6 +17,7 @@ import { shop } from './screens/shop';
 import { today } from './screens/today';
 import { book } from './screens/book';
 import { card } from './screens/card';
+import { mydict } from './screens/mydict';
 import { closet } from './screens/closet';
 import { detective } from './screens/detective';
 import { usage } from './screens/usage';
@@ -49,6 +50,8 @@ export function createApp(host: Host, opts: { rng?: Rng; clock?: () => Date; ban
     detective: { render: detective },
     // 잉수의 옷장: 잉수의 방과 상점에서 들어간다
     closet: { render: closet },
+    // 내 사전(L6): 설정 → 표현 찾기에서 들어간다
+    mydict: { render: mydict },
     book: { render: book },
     card: { render: card },
   };

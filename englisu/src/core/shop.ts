@@ -86,7 +86,7 @@ export interface ShopCatalog {
   defaults: Record<ShopCategory, string>;
   layout: ShopLayout;
   /** 화면 곳곳에서 쓰는 작은 그림 */
-  ui?: { acorn?: string; shop?: string; careBath?: string; carePlay?: string; careSleep?: string };
+  ui?: { acorn?: string; shop?: string; careBath?: string; carePlay?: string; careSleep?: string; closet?: string };
   items: ShopItem[];
 }
 

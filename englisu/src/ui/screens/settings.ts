@@ -353,8 +353,10 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
         'div.card',
         { id: 'lex-card' },
         h('div.tiny', { id: 'lex-info' }, `표현 ${RP_LEXICON.entries}개와 낱말 ${WORD_LEXICON.entries}개로 기기에서 찾아요. 찾을 때 외부로 보내는 것은 없어요. 내가 적은 뜻 ${data.lexUser?.senses.length || 0}개 · 다시 묻지 않기로 한 표현 ${data.lexUser?.muted.length || 0}개(방마다 따로 둬요).`),
+        // 내 사전: 방마다 남긴 뜻을 보고 고치고 지운다.
+        btn(`내 사전 열기 · 뜻 ${data.lexUser?.senses.length || 0}개`, () => app.go('mydict'), 'block', { id: 'mydict-open', style: 'margin-top:10px' }),
         data.lexUser?.muted.length
-          ? h('div.row', { style: 'margin-top:8px' }, btn('다시 묻지 않기 모두 되돌리기', () => set(() => void unmute(data)), 'sm'))
+          ? h('div.row', { style: 'margin-top:8px' }, btn('다시 묻지 않기 모두 되돌리기', () => set(() => void unmute(data)), 'sm', { id: 'lex-unmute' }))
           : null,
       ),
       h('div.sec', '출처 이름'),

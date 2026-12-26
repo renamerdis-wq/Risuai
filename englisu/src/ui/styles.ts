@@ -706,7 +706,7 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .set-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(23,19,41,.72),rgba(21,16,43,.3) 48%,rgba(30,24,41,0) 86%)}
 .set-hero h1{position:absolute;left:18px;bottom:44px;margin:0;color:#fff;font-size:28px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.4)}
 /* 세 캐릭터는 검색창 위에 발까지 보이게 앉는다(검색창이 삽화 아래 22px 를 덮는다) */
-.set-cast{position:absolute;right:10px;bottom:20px;display:flex;align-items:flex-end}
+.set-cast{position:absolute;right:10px;bottom:24px;display:flex;align-items:flex-end}
 .set-cast i{display:block;background-size:900% 100%;background-position:0 0;background-repeat:no-repeat;filter:drop-shadow(0 2px 2px rgba(40,18,30,.35))}
 .set-cast .pal{width:56px;height:56px}
 .set-cast .su{width:92px;height:92px;margin:0 -12px -4px}
@@ -727,7 +727,8 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 
 /* 오늘 화면 위쪽의 옷장 바로가기(둥근 단추, 44px) */
 .pill.closet-go{position:relative;flex:none;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;font-size:19px}
-.pill.closet-go .dot{position:absolute;right:7px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--bad);border:2px solid var(--card)}
+.pill.closet-go img{width:28px;height:28px;object-fit:contain}
+.pill.closet-go .dot{position:absolute;right:4px;top:4px;width:9px;height:9px;border-radius:50%;background:var(--bad);border:2px solid var(--card)}
 @media (max-width:430px){header.top:has(.closet-go){gap:5px}header.top:has(.closet-go) h1 span:not(.logo){display:none}}
 
 /* 목욕 3단계: 단계 표시와 도구 · 무지개 거품(잉수 그림과 같은 자리의 상자 안에 놓는다) */
@@ -761,4 +762,16 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
   @keyframes bathrinse{0%,100%{top:8%}50%{top:24%}}
   @keyframes bathdrop{0%{opacity:0;transform:translate(0,0) scale(.7)}20%{opacity:.95}80%{opacity:.8}100%{opacity:0;transform:translate(-90%,330%) scale(1)}}
 }
+
+/* 내 사전(L6) */
+.md-group{margin-bottom:12px}
+.md-room{font-weight:800;margin-bottom:4px}
+.md-row{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.md-term{font-weight:800;font-size:16px}
+.md-ko{margin:2px 0}
+.md-ex{margin-top:4px;font-size:13px;color:var(--ink2);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.md-acts{display:flex;flex-direction:column;gap:6px;flex:none}
+.md-acts .btn{min-height:44px;min-width:64px}
+.md-muted{border-top:1px solid var(--line);padding-top:10px}
+.md-mute{display:flex;align-items:center;gap:8px;min-height:48px}
 `;

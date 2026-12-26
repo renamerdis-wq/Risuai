@@ -128,8 +128,15 @@ export async function find(app: App): Promise<HTMLElement> {
     const dictSenses: { id: string; ko: string }[] = (entry?.senses || []).filter((x) => !/unsure$/.test(x.id));
     const mine = userSenses(data, m.exprId, scope).filter((u) => !dictSenses.some((d) => d.id === u.senseId));
     const options = [...dictSenses.map((d) => ({ id: d.id, ko: d.ko, from: m.word ? WORD_LEXICON.name : RP_LEXICON.name })), ...mine.map((u) => ({ id: u.senseId, ko: u.ko, from: '내가 적은 뜻' }))].sort((x, y) => (x.id === m.senseId ? -1 : y.id === m.senseId ? 1 : 0));
+    // 이 방에서 이 표현에 지난번 고르거나 적은 뜻이 있으면 그것을 맨 앞에 두고 먼저 권한다(개인 사전, L6). 다른 방의 뜻은 쓰지 않는다.
+    const pref = userSenses(data, m.exprId, scope)[0];
+    const prefAt = pref ? options.findIndex((o) => o.id === pref.senseId) : -1;
+    if (prefAt >= 0) {
+      const [o] = options.splice(prefAt, 1);
+      options.unshift({ ...o, ko: pref!.ko, from: o.from === '내가 적은 뜻' ? '내가 적은 뜻 · 지난번' : `${o.from} · 지난번에 고름` });
+    }
     // 미리 고르는 것은 엔진이 고른 뜻 하나뿐이다. 같은 세기의 뜻이 겹쳤거나 임시 안내면 아무것도 고르지 않는다.
-    if (cf.pick === undefined) cf.pick = m.why === 'tie' || unsure ? '' : m.senseId;
+    if (cf.pick === undefined) cf.pick = prefAt >= 0 ? pref!.senseId : m.why === 'tie' || unsure ? '' : m.senseId;
     // 지금 고른 뜻. 적는 동안에는 화면을 다시 그리지 않으므로 누르는 순간의 값으로 읽는다.
     const pickNow = (): { id: string | undefined; ko: string } | null => {
       const custom = cleanMeaning(cf.text);

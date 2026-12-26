@@ -90,3 +90,61 @@ export function mergeLexUser(current: AppData, incoming: unknown): void {
   }
   for (const m of inc.muted) if (!lu.muted.some((x) => x.exprId === m.exprId && x.scope === m.scope)) lu.muted.push(m);
 }
+
+/* ---------- 개인 사전(L6): 내가 남긴 뜻을 보고, 고치고, 지운다 ---------- */
+
+/** 이 뜻으로 만든 카드: 같은 방(채팅)에서 담은 문장의 카드만 센다(방마다 따로 둔다). */
+export function cardsOfSense(data: AppData, s: UserSense): AppData['cards'] {
+  const chat = s.scope.startsWith('c:') ? s.scope.slice(2) : '';
+  const inRoom = new Set(data.sentences.filter((x) => x.srcChat === chat).map((x) => x.id));
+  return data.cards.filter((c) => c.exprId === s.exprId && c.senseId === s.senseId && inRoom.has(c.sentenceId));
+}
+
+/**
+ * 뜻을 고친다. 그 뜻으로 만든 같은 방의 카드도 함께 고친다(카드의 뜻을 따로 손보지 않았을 때만).
+ * 사전은 바뀌지 않고, 다른 방의 뜻과 카드도 그대로다. 고친 카드 수를 준다. 빈 뜻이면 아무것도 하지 않는다(-1).
+ */
+export function editSense(data: AppData, s: UserSense, ko: string, now: string): number {
+  const next = cleanMeaning(ko);
+  const mine = data.lexUser?.senses.find((x) => x.exprId === s.exprId && x.senseId === s.senseId && x.scope === s.scope);
+  if (!next || !mine) return -1;
+  const old = mine.ko;
+  let n = 0;
+  for (const c of cardsOfSense(data, mine))
+    if (c.meaningKo === old) {
+      c.meaningKo = next;
+      n++;
+    }
+  mine.ko = next;
+  mine.updatedAt = now;
+  return n;
+}
+
+/** 뜻을 지운다. 이미 만든 카드와 문장은 그대로 둔다(다음에 같은 표현을 만나도 이 뜻을 먼저 권하지 않을 뿐이다). */
+export function removeSense(data: AppData, s: UserSense): boolean {
+  const lu = data.lexUser;
+  if (!lu) return false;
+  const before = lu.senses.length;
+  lu.senses = lu.senses.filter((x) => !(x.exprId === s.exprId && x.senseId === s.senseId && x.scope === s.scope));
+  return lu.senses.length < before;
+}
+
+/** 방(채팅)별로 묶는다. 가장 최근에 손댄 방부터, 방 안에서는 최근 것부터. */
+export function sensesByScope(data: AppData): { scope: string; senses: UserSense[]; muted: MutedExpr[] }[] {
+  const lu = data.lexUser;
+  if (!lu) return [];
+  const map = new Map<string, { scope: string; senses: UserSense[]; muted: MutedExpr[]; at: string }>();
+  const of = (scope: string) => map.get(scope) || (map.set(scope, { scope, senses: [], muted: [], at: '' }), map.get(scope)!);
+  for (const s of lu.senses) {
+    const g = of(s.scope);
+    g.senses.push(s);
+    if (s.updatedAt > g.at) g.at = s.updatedAt;
+  }
+  for (const m of lu.muted) {
+    const g = of(m.scope);
+    g.muted.push(m);
+    if (m.at > g.at) g.at = m.at;
+  }
+  return [...map.values()].sort((a, b) => (a.at < b.at ? 1 : -1)).map(({ scope, senses, muted }) => ({ scope, senses: senses.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1)), muted }));
+}
+
