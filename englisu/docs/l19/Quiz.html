@@ -1,0 +1,43 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>잉글리수 · 퀴즈 낱말 뜻</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:480px;background:#faf7ee;color:#292a25;font:16px system-ui,"Noto Sans CJK KR",sans-serif;padding:22px 17px;letter-spacing:-.4px}
+header{display:flex;align-items:center;justify-content:space-between;color:#245948;font-weight:700}button,input{font:inherit;color:inherit;background:none;border:0;min-height:44px;cursor:pointer}h1{font-size:23px;margin:21px 0 14px}small{font-size:14px;color:#596559}article{background:white;border-radius:20px;padding:18px;box-shadow:0 4px 18px #48290a0d}#line{font-size:21px;line-height:2.2}#line button{padding:0;line-height:1.4;border-radius:6px;text-decoration:underline dotted #95b0a5;text-underline-offset:5px}#line button[aria-expanded=true]{background:#d9f1e2;color:#174833;text-decoration:none}input{cursor:text;background:#eef6ef;border-bottom:2px solid #245948;border-radius:7px;width:165px;padding:3px 8px}aside{margin-top:12px;padding:0 14px 14px;border-radius:14px;background:#edf5ee;line-height:1.7}aside button{min-width:44px;font-size:14px}#meaning{font-size:17px;white-space:pre-line}#go{width:100%;background:#245948;color:white;border-radius:15px;font-weight:700;height:52px}#status{min-height:23px;font-size:15px}#again{font-size:14px}#help{display:block;margin-top:12px}#line #answer{font-weight:bold;color:#245948}
+</style>
+<header>복습　·　표현 <button id=again>처음부터</button></header>
+<h1>아무 말 없이</h1>
+<article><div id=line></div><small id=help>영어 단어를 누르면 뜻이 보여요.</small>
+<aside hidden id=panel><header><b id=word></b><button id=closeBtn>닫기</button></header><div id=meaning aria-live=polite></div><small id=source></small></aside></article>
+<p id=status role=status></p><button id=go>제출</button>
+<p><small>체험용 문제 한 장 · 조회는 힌트로 세지 않아요.</small></p>
+<script>
+const dict={...{"held":{"lemma":"hold","ko":"잡다 / 유지하다 / 개최하다"},"smiled":{"lemma":"smile","ko":"미소 짓다 / 미소"}},"she":"그녀가","and":"그리고","my":"나의","hand":"손","without":"~ 없이","a":"하나의","word":"낱말 / 말"};
+const $=id=>document.getElementById(id),line=$('line'),panel=$('panel'),input=document.createElement('input'),answer='without a word';
+input.setAttribute('aria-label','빈칸 답');input.autocomplete='off';input.spellcheck=false;
+let selected,finished=false,attempts=0;
+function closePanel(){if(selected)selected.ariaExpanded='false';selected=null;panel.hidden=true}
+function lookup(btn){
+ const same=selected===btn;closePanel();if(same)return;
+ selected=btn;btn.ariaExpanded='true';
+ const key=btn.textContent.toLowerCase(),entry=dict[key];
+ $('word').textContent=btn.textContent+(entry?.lemma?'  ·  '+entry.lemma:'');
+ $('meaning').textContent=entry?.ko||entry||'저장된 뜻이 없어요.';
+ $('source').textContent=entry?.lemma?'내장 사전':entry?'시안용 풀이':'';
+ panel.hidden=false;
+}
+function words(text){for(const part of text.split(/([A-Za-z]+(?:['’-][A-Za-z]+)*)/g)){
+ if(!/^[A-Za-z]/.test(part)){line.append(part);continue}
+ const b=document.createElement('button');b.type='button';b.textContent=part;b.ariaExpanded='false';b.setAttribute('aria-controls','panel');
+ b.onmousedown=e=>e.preventDefault();b.onclick=()=>lookup(b);line.append(b)
+}}
+function render(){closePanel();line.replaceChildren();words('She smiled and held my hand ');
+ if(finished)words(answer);else line.append(input);line.append('.');$('go').textContent=finished?'다시 풀기':'제출'}
+$('closeBtn').onmousedown=e=>e.preventDefault();
+$('closeBtn').onclick=()=>{const back=selected;closePanel();if(document.activeElement!==input)back?.focus()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)$('closeBtn').click()});
+function reset(){finished=false;input.value='';attempts=0;$('status').textContent='';render()}
+$('again').onclick=reset;
+$('go').onclick=()=>{if(finished)return reset();if(!input.value.trim())return input.focus();
+ attempts++;if(input.value.trim().toLowerCase().replace(/\s+/g,' ')!==answer){$('status').textContent='다시 한번 떠올려 볼까요?';return}
+ finished=true;render();$('status').textContent=attempts===1?'한 번에 맞혔어요!':attempts+'번째에 맞혔어요!'};
+input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('go').click()};render()
+</script></html>
