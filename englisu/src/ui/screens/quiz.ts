@@ -20,6 +20,8 @@ import type { Card, FirstResult, Sentence } from '../../core/types';
 import { normalizeAnswer, tokenize } from '../../core/text';
 import { compareAnswers, diffAnswer, type AnswerDiff } from '../../core/answerDiff';
 import { makeTapper } from '../wordTap';
+import { grammarView } from '../grammarView';
+import { cardGrammar } from '../../core/cardBase';
 import { scopeOfChat } from '../../core/lexUser';
 import type { App } from '../app';
 import { cardEntry } from './book';
@@ -545,6 +547,8 @@ export function quiz(app: App): HTMLElement {
                 { id: 'q-explain' },
                 h('div.ex-head', h('div.tiny', '학습 표현'), h('div.en.ex-term', card.answer)),
                 h('div.ex-head', h('div.tiny', '뜻'), h('div.ko.ex-mean', card.meaningKo)),
+                // L20: 기본형 · 동사 변화 · 시제(정답을 본 뒤에만. 풀이 중 · 오답 재시도 · 힌트에서는 그리지 않는다)
+                grammarView(cardGrammar(card, sentence), card.answer),
                 card.usageKo ? h('div.ex-body', h('div.tiny', '쓰임'), h('div.ko', card.usageKo)) : null,
                 card.noteKo ? h('div.ex-body', h('div.tiny', '왜 이 말일까'), h('div.ko', card.noteKo)) : null,
                 ownLineBtn(),

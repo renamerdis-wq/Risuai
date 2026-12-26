@@ -1,4 +1,6 @@
 import { openDict } from '../dictSheet';
+import { grammarView } from '../grammarView';
+import { baseLabel, cardGrammar } from '../../core/cardBase';
 import { scopeOfChat } from '../../core/lexUser';
 import { alternatesFor, buildQuestion, cardKind, gradeTyped } from '../../core/cards';
 import { addDays, shortDate } from '../../core/dates';
@@ -114,13 +116,16 @@ export function vocab(app: App): HTMLElement {
   const dueIds = new Set(due.map((c) => c.id));
   const freshIds = new Set(fresh.map((c) => c.id));
   const q = st.q.trim().toLowerCase();
+  const baseMemo = new Map<string, string | undefined>();
+  const baseOf = (c: Card) => (baseMemo.has(c.id) ? baseMemo.get(c.id) : (baseMemo.set(c.id, baseLabel(c, smap.get(c.sentenceId))), baseMemo.get(c.id)));
   const srcOf = (c: Card) => {
     const s = smap.get(c.sentenceId);
     return s ? sourceLine(s, mode) || s.work : '';
   };
   const list = data.cards
     .filter((c) => (st.f === 'all' ? true : st.f === 'known' ? c.known : st.f === 'due' ? dueIds.has(c.id) : freshIds.has(c.id)))
-    .filter((c) => !q || c.answer.toLowerCase().includes(q) || c.meaningKo.includes(q) || sourceSearchText(smap.get(c.sentenceId), mode).includes(q) || (smap.get(c.sentenceId)?.work || '').toLowerCase().includes(q))
+    // 기본형으로도 찾는다(L20): sit down 으로 sat down · sitting down 을 찾는다. 기록은 합치지 않는다.
+    .filter((c) => !q || c.answer.toLowerCase().includes(q) || (baseOf(c) || '').toLowerCase().includes(q) || c.meaningKo.includes(q) || sourceSearchText(smap.get(c.sentenceId), mode).includes(q) || (smap.get(c.sentenceId)?.work || '').toLowerCase().includes(q))
     .sort((a, b) => (a.known !== b.known ? (a.known ? 1 : -1) : (a.srs.due || '9') < (b.srs.due || '9') ? -1 : 1));
 
   const detail = (c: Card) => {
@@ -134,6 +139,7 @@ export function vocab(app: App): HTMLElement {
     app.sheet((close) => [
       h('div.row', chip(cardKind(c) === 'vocab' ? '어휘' : '표현', 'pri'), chip(label, cls), s ? chip(s.work) : null),
       h('h3.en', { style: 'font-size:22px;margin-top:10px' }, c.answer),
+      grammarView(cardGrammar(c, s), c.answer, 'v-grammar'),
       h('div.ko.lead', c.meaningKo),
       c.usageKo ? h('p.muted', c.usageKo) : null,
       s ? h('div.card.flat', h('div.tiny', '예문'), h('div.en', { style: 'font-size:16px' }, s.en.slice(0, c.start), h('mark', c.answer), s.en.slice(c.end)), s.ko && s.link === 'confirmed' ? h('div.ko', s.ko) : null) : null,
@@ -178,7 +184,7 @@ export function vocab(app: App): HTMLElement {
       const s = smap.get(c.sentenceId);
       const [label, cls] = dueLabel(c, s, today);
       const src = srcOf(c);
-      return h('button.item.vrow', { type: 'button', onclick: () => detail(c) }, h('div.grow', h('div.t.en', { style: 'font-size:17px' }, c.answer), h('div.s', c.meaningKo), src ? h('div.s.vsrc', src) : null), chip(label, cls));
+      return h('button.item.vrow', { type: 'button', onclick: () => detail(c) }, h('div.grow', h('div.t.en', { style: 'font-size:17px' }, c.answer), baseOf(c) ? h('div.s.vbase', { lang: 'en' }, '기본형 ', h('b.en', baseOf(c)!)) : null, h('div.s', c.meaningKo), src ? h('div.s.vsrc', src) : null), chip(label, cls));
     }),
   );
 

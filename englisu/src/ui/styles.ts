@@ -882,4 +882,17 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .touch-sprite{position:absolute;inset:0;background-repeat:no-repeat;background-size:900% 100%;transform-origin:0 0;pointer-events:none}
 .touch-say{position:absolute;left:50%;bottom:96%;transform:translateX(-50%);width:max-content;max-width:170%;padding:7px 12px;border-radius:14px;background:rgba(255,250,243,.96);color:#3a2b4a;font-weight:800;font-size:13.5px;line-height:1.35;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.18);pointer-events:none;z-index:3}
 .touch-say[hidden]{display:none}
+
+/* L20 · 기본형과 문법 해설 */
+.gr{margin:10px 0 2px;padding-top:10px;border-top:1px dashed rgba(127,127,127,.35)}
+.gr-base{font-size:18px;font-weight:800;margin:0}
+.gr-forms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+.gr-cell{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;background:rgba(127,127,127,.12);border:1.5px solid transparent;min-width:0}
+.gr-cell b{font-size:17px;overflow-wrap:anywhere}
+.gr-cell.on{border-color:var(--pri);background:var(--pri-soft)}
+.gr-tense{margin-top:6px;font-size:17px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.gr-tag{font-size:13px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--pri);color:var(--pri-ink)}
+.gr-note{margin:6px 0 0;font-size:15px;line-height:1.5}
+.vbase{font-size:13px}
+@media (max-width:340px){.gr-forms{grid-template-columns:1fr}}
 `;

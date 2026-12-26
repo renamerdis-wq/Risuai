@@ -3723,6 +3723,114 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
+  await test('기본형과 문법 해설(L20): 정답을 본 뒤에만 기본형 · 동사 변화 · 시제를 보여 주고, 원문에서의 자리로 판단하며, 모르면 덜 말한다. 단어장은 기본형으로도 찾는다 (요청 0건)', async () => {
+    const run = async (width, dark) => {
+      const p = await open(`date=2026-12-23&chat=empty${dark ? '&theme=dark' : ''}`, undefined, { viewport: { width, height: width === 320 ? 568 : 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, colorScheme: dark ? 'dark' : 'light' });
+      await skipOnboarding(p);
+      await dev(p, (d) => { const a = window.__dev.app; if (d) a.store.data.settings.theme = 'dark'; return a.store.chooseStorage('device'); }, dark);
+      const tag = `${width}px${dark ? ' 밤' : ''}`;
+      // 지어낸 문장으로 카드를 한 장 만들고 복습을 시작한다. nth: 같은 표현이 두 번 나올 때 몇 번째 자리인지
+      const open1 = async (en, phrase, o = {}) => {
+        await dev(p, ([en, phrase, o]) => { const a = window.__dev.app; const d = a.store.data; let at = -1; for (let k = 0; k <= (o.nth || 0); k++) at = en.indexOf(phrase, at + 1); d.sentences = [{ id: 's_g', en, link: 'none', work: '가상 작품', savedAt: '2026-12-20T01:00:00.000Z' }]; d.cards = [{ id: 'c_g', sentenceId: 's_g', start: at, end: at + phrase.length, answer: phrase, meaningKo: o.ko || '가상의 뜻', source: o.exprId ? 'dict' : 'manual', exprId: o.exprId, senseId: o.exprId ? 'main' : undefined, blank: o.blank ? { start: en.indexOf(o.blank, at), end: en.indexOf(o.blank, at) + o.blank.length } : undefined, blankLevel: 0, active: true, known: false, createdAt: '2026-12-20T01:00:00.000Z', srs: { stage: 0, due: '2020-01-01', firstOn: '2020-01-01' } }]; d.reviews = []; delete d.session; delete a.scratch.quiz; a.stack = [{ name: 'today' }]; return a.store.commit('core').then(() => a.render()); }, [en, phrase, o]);
+        await startReview(p);
+      };
+      const gram = () => dev(p, () => { const g = document.querySelector('#q-grammar'); if (!g) return null; const cells = [...g.querySelectorAll('.gr-cell')]; const f = g.querySelector('#q-grammar-forms'); const ex = document.querySelector('#q-explain'); return { base: (g.querySelector('#q-grammar-base') || {}).textContent || null, forms: cells.map((c) => c.querySelector('b').textContent.replace(' ✓', '')).join('/') || null, on: cells.filter((c) => c.classList.contains('on')).map((c) => c.dataset.col).join() || null, aria: f ? f.getAttribute('aria-label') : null, tense: (g.querySelector('#q-grammar-tense') || {}).textContent || null, note: (g.querySelector('#q-grammar-note') || {}).textContent || null, fits: g.getBoundingClientRect().right <= innerWidth + 0.5 && g.scrollWidth <= g.clientWidth + 1, afterMean: g.previousElementSibling && g.previousElementSibling.textContent.startsWith('뜻'), inExplain: ex.contains(g) }; });
+      const reveal = async () => { for (let k = 0; k < 3 && !(await p.locator('#q-known').count()); k++) { await p.locator('#q-hint').click(); await p.waitForTimeout(150); } };
+      // 1) had sat down(빈칸은 sat 만): 풀이 중 · 오답 · 힌트에서는 보이지 않고, 정답을 본 뒤에 보인다
+      await open1('He had sat down before the bell rang.', 'sat down', { exprId: 'en.sit_down', ko: '자리에 앉다', blank: 'sat' });
+      expect((await gram()) === null, `${tag} 풀이 중에는 해설이 없음`);
+      await p.locator('input.blank').fill('zzz');
+      await p.keyboard.press('Enter');
+      await p.waitForTimeout(150);
+      expect((await gram()) === null && (await p.locator('.gr').count()) === 0, `${tag} 오답 뒤에도 없음`);
+      await p.locator('#q-hint').click();
+      await p.waitForTimeout(150);
+      expect((await p.locator('#q-known').count()) > 0 || (await gram()) === null, `${tag} 힌트에서는 없음`);
+      await reveal();
+      let g = await gram();
+      expect(g && g.base === 'sit down' && g.forms === 'sit/sat/sat' && g.on === 'pp' && g.tense === 'had sat down 과거완료' && g.note.startsWith('이 문장의 sat: sit의 과거분사예요.') && g.note.includes('과거의 어느 시점보다 먼저'), `${tag} had sat down: 기본형 · 과거분사 열 · 과거완료: ` + JSON.stringify(g));
+      expect(g.aria === 'sit의 변화: 원형 sit, 과거형 sat, 과거분사 sat. 이 문장에서는 과거분사' && g.fits && g.afterMean && g.inExplain, `${tag} 색만이 아니라 읽기 이름으로도 열을 알리고, 뜻 바로 아래에, 화면 안에: ` + JSON.stringify(g));
+      await shot(p, `125-grammar-${width}${dark ? '-dark' : ''}`);
+      // 정답을 본 뒤에는 정답 낱말을 눌러 사전 뜻도 볼 수 있다(L19와 함께)
+      const tapped = await dev(p, () => { const t = document.querySelector('.q-line .blank .tw'); if (!t) return null; t.click(); return (document.querySelector('#q-look .look-base') || {}).textContent || ''; });
+      expect(tapped !== null && tapped.includes('기본형 sit'), `${tag} 정답 공개 뒤 낱말을 누르면 같은 기본형: ` + tapped);
+      // 2) 단순과거
+      await open1('He sat down yesterday.', 'sat down', { exprId: 'en.sit_down' });
+      await reveal();
+      g = await gram();
+      expect(g.on === 'past' && g.tense === 'sat down 단순과거', `${tag} sat down yesterday: 과거형 열 · 단순과거: ` + JSON.stringify(g));
+      if (width === 390 && !dark) await shot(p, '125-grammar-past');
+      // 3) 문맥이 없으면 두 가능성만
+      await open1('sat down', 'sat down', { exprId: 'en.sit_down' });
+      await reveal();
+      g = await gram();
+      expect(g.base === 'sit down' && g.on === null && g.tense === null && g.note === 'sat: sit의 과거형과 과거분사에 모두 쓰이는 모양이에요.', `${tag} sat down 단독: 열을 고르지 않고 두 가능성만: ` + JSON.stringify(g));
+      if (width === 390 && !dark) await shot(p, '125-grammar-both');
+      if (width !== 390 || dark) { expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, `${tag} 요청 0건, 오류 없음: ` + p.errors.join(' | ')); return p.context().close(); }
+      // 4) 멀리 있는 had 를 붙이지 않는다 / 두 번째 자리는 앞의 had 를 쓰지 않는다
+      await open1('He had a snack and sat down.', 'sat down', { exprId: 'en.sit_down' });
+      await reveal();
+      g = await gram();
+      expect(g.tense === null && g.on === null, `${tag} had a snack and sat down: had 를 연결하지 않음: ` + JSON.stringify(g));
+      await open1('He had sat down before she sat down.', 'sat down', { exprId: 'en.sit_down', nth: 1 });
+      await reveal();
+      g = await gram();
+      expect(g.tense === 'sat down 단순과거' && g.on === 'past', `${tag} 같은 표현의 둘째 자리: 앞의 had 를 쓰지 않음: ` + JSON.stringify(g));
+      // 5) 규칙 동사: 표 없이 한 줄 / -ing / 현재완료 / 불규칙 과거 / would have
+      await open1('She picked it up yesterday.', 'picked it up', { exprId: 'en.pick_up' });
+      await reveal();
+      g = await gram();
+      expect(g.base === 'pick up' && g.forms === null && g.tense === 'picked it up 단순과거' && g.note.startsWith('이 문장의 picked: pick의 과거형이에요.'), `${tag} picked it up: 기본형 pick up, 목적어 그대로, 표 없음: ` + JSON.stringify(g));
+      // (내장 사전에 look at 은 없어서, 있는 표현인 look up at 으로 본다)
+      await open1('She was looking up at the sky.', 'looking up at', { exprId: 'en.look_up_at' });
+      await reveal();
+      g = await gram();
+      expect(g.base === 'look up at' && g.on === null && g.tense === 'was looking up at 과거진행형' && g.note.startsWith('looking: look의 -ing형이에요.'), `${tag} was looking up at: ` + JSON.stringify(g));
+      await open1('He has gone home.', 'gone', { exprId: 'w.go' });
+      await reveal();
+      g = await gram();
+      expect(g.base === 'go' && g.forms === 'go/went/gone' && g.on === 'pp' && g.tense === 'has gone 현재완료', `${tag} has gone: ` + JSON.stringify(g));
+      await open1('She would have gone.', 'gone', { exprId: 'w.go' });
+      await reveal();
+      g = await gram();
+      expect(g.on === 'pp' && g.tense === null, `${tag} would have gone: 현재완료로 보지 않음: ` + JSON.stringify(g));
+      await open1('He shook his head.', 'shook his head', {});
+      await reveal();
+      g = await gram();
+      expect(g === null || (g.forms === 'shake/shook/shaken' && g.on === 'past'), `${tag} shook his head(사전 연결 없는 카드): 같은 자리에서 사전의 표현이 잡히면 해설, 아니면 생략: ` + JSON.stringify(g));
+      // 6) 사전 연결이 없고 알 수 없는 카드 · 원문과 어긋난 범위: 해설 없이 기존 풀이 그대로
+      await open1('The made-up clerk filed it under the lamp.', 'under the lamp', {});
+      await reveal();
+      expect((await gram()) === null && (await p.locator('#q-explain').count()) === 1, `${tag} 알 수 없는 카드: 해설 생략, 기존 결과는 그대로`);
+      await open1('He had sat down before the bell rang.', 'sat down', { exprId: 'en.sit_down' });
+      await dev(p, () => { const c = window.__dev.app.store.data.cards[0]; c.answer = 'sat dawn'; });
+      await reveal();
+      expect((await gram()) === null, `${tag} 저장된 정답과 원문이 어긋나면 해설 생략`);
+      // 7) 단어장: 기본형 표시와 검색(기록은 합치지 않는다)
+      await dev(p, () => { const a = window.__dev.app; const d = a.store.data; d.sentences = []; d.cards = []; delete d.session; const mk = (id, en, phrase, exprId) => { const at = en.indexOf(phrase); d.sentences.push({ id: 's_' + id, en, link: 'none', work: '가상 작품', savedAt: '2026-12-20T01:00:00.000Z' }); d.cards.push({ id: 'c_' + id, sentenceId: 's_' + id, start: at, end: at + phrase.length, answer: phrase, meaningKo: '가상의 뜻 ' + id, source: exprId ? 'dict' : 'manual', exprId, senseId: exprId ? 'main' : undefined, active: true, known: false, createdAt: '2026-12-20T01:00:00.000Z', srs: { stage: 0, due: '2020-01-01', firstOn: '2020-01-01' } }); }; mk('a', 'He had sat down before the bell rang.', 'sat down', 'en.sit_down'); mk('b', 'She was sitting down by the window.', 'sitting down', 'en.sit_down'); mk('c', 'He sits down at noon.', 'sits down', 'en.sit_down'); mk('d', 'Sit down, please.', 'Sit down', 'en.sit_down'); for (let i = 0; i < 6; i++) mk('x' + i, 'The made-up clerk filed card ' + i + ' under the lamp.', 'under the lamp', undefined); delete a.scratch.quiz; delete a.scratch.vocab; a.stack = [{ name: 'vocab' }]; return a.store.commit('core').then(() => a.render()); });
+      await p.waitForSelector('.vrow');
+      const listed = await dev(p, () => [...document.querySelectorAll('.vrow')].map((r) => r.querySelector('.t').textContent + '|' + ((r.querySelector('.vbase') || {}).textContent || '')));
+      expect(listed.filter((x) => x.endsWith('|기본형 sit down')).length === 3 && listed.includes('Sit down|') && listed.length === 10, `${tag} 목록: 원문형은 그대로, 다를 때만 작은 기본형(같으면 생략), 카드는 합치지 않음: ` + JSON.stringify(listed.slice(0, 5)));
+      await dev(p, () => { const i = document.querySelector('main input[type=search]'); i.value = 'sit down'; i.dispatchEvent(new Event('change', { bubbles: true })); });
+      await p.waitForTimeout(200);
+      const found = await dev(p, () => [...document.querySelectorAll('.vrow .t')].map((r) => r.textContent).sort());
+      expect(JSON.stringify(found) === JSON.stringify(['Sit down', 'sat down', 'sits down', 'sitting down'].sort()), `${tag} 검색: sit down 으로 네 형태를 모두 찾음: ` + found.join());
+      await dev(p, () => { const i = document.querySelector('main input[type=search]'); i.value = 'sat'; i.dispatchEvent(new Event('change', { bubbles: true })); });
+      await p.waitForTimeout(200);
+      expect((await dev(p, () => document.querySelectorAll('.vrow').length)) === 1, `${tag} 원문형으로도 계속 찾음`);
+      await p.locator('.vrow').first().click();
+      await p.waitForSelector('#v-grammar');
+      const vd = await dev(p, () => ({ base: document.querySelector('#v-grammar-base').textContent, tense: (document.querySelector('#v-grammar-tense') || {}).textContent || null }));
+      expect(vd.base === 'sit down' && vd.tense === 'had sat down 과거완료', `${tag} 상세에서도 같은 해설: ` + JSON.stringify(vd));
+      await shot(p, '125-grammar-vocab');
+      expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, `${tag} 요청 0건, 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    };
+    await run(390, false);
+    await run(320, false);
+    await run(390, true);
+  });
+
   await test('풀이 화면(학습 UX 2.0 ①): 뜻과 단어 수를 나눠 보여 주고, 틀리면 입력을 지우지 않고 어디가 다른지 알려 주며, 맞히면 표현·뜻·쓰임이 복습 예고보다 먼저 나온다', async () => {
     const p = await open('date=2026-12-23&chat=empty');
     await skipOnboarding(p);
