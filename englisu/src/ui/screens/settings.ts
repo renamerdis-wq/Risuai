@@ -65,7 +65,9 @@ const MENU_ICON: Record<MenuId, string> = {
 };
 /** 설정 삽화의 배경(이미 들어 있는 서재 그림을 다시 쓴다) */
 const HERO_BG: Record<string, string> = { moon: 'theme.astral', forest: 'theme.spring', berry: 'theme.picnic' };
-const PALETTES = [['moon', '달빛', '#6945DA'], ['forest', '숲', '#245948'], ['berry', '딸기', '#A32C4D']] as const;
+const PALETTES = [['moon', '달빛', '#6945DA', '달빛 서재'], ['forest', '숲', '#245948', '숲의 서가'], ['berry', '딸기', '#A32C4D', '딸기 문구점']] as const;
+/** 테마 카드와 미리보기의 배경(서재 그림을 다시 쓴다. 숲은 설정 전용 삽화) */
+const THEME_BG: Record<string, string> = { moon: 'theme.astral', forest: 'theme.spring', berry: 'theme.picnic' };
 
 export async function settings(app: App, params: Record<string, any> = {}): Promise<HTMLElement> {
   const data = app.store.data;
@@ -78,28 +80,6 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
     fn();
     await app.save('settings');
     rerender();
-  };
-
-  // 화면 색은 먼저 입혀 보여 주고, 정해야 저장한다. 취소하거나 창 밖을 누르면 원래 색으로 돌아간다.
-  const previewPalette = (id: 'moon' | 'forest' | 'berry') => {
-    if ((s.palette || 'moon') === id) return;
-    app.applyPalette(id);
-    let kept = false;
-    const close = app.sheet((done) => [
-      h('h3', { id: 'pal-ask' }, `테마를 ‘${PALETTES.find((x) => x[0] === id)![1]}’${id === 'berry' ? '로' : '으로'} 바꿀까요?`),
-      h('p.muted', '지금 보이는 색이 미리 보기예요. 학습 기록 · 방 · 친구 · 화면 밝기는 바뀌지 않아요.'),
-      h('div.row', { style: 'margin-top:16px' }, btn('취소', () => done(), 'grow', { id: 'pal-cancel' }), btn('이 색으로 정하기', async () => ((kept = true), done(), await set(() => (s.palette = id)), app.applyPalette()), 'grow pri', { id: 'pal-ok' })),
-    ]);
-    // 어떤 길로 닫히든(취소 · 창 밖 · 다른 화면) 정하지 않았으면 되돌린다.
-    const overlay = document.querySelector('.overlay:last-of-type');
-    const watch = new MutationObserver(() => {
-      if (overlay && !overlay.isConnected) {
-        watch.disconnect();
-        if (!kept) app.applyPalette();
-      }
-    });
-    watch.observe(document.body, { childList: true });
-    void close;
   };
 
   const friends = (SHOP?.items || []).filter(i => i.category === 'friend' && i.enabled && i.id !== 'friend.none').map(item => {
@@ -463,13 +443,60 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
       h(
         'div.card',
         { id: 'theme-card' },
-        h('div.ko.lead', { id: 'theme-pal-title' }, '테마'),
-        h('div.muted', '색과 버튼 장식만 바뀌어요. 방 · 친구 · 의상과 화면 밝기는 그대로예요.'),
-        h('div.pal', { id: 'palette', style: 'margin-top:10px' }, PALETTES.map(([id, name, c]) => h('button' + ((s.palette || 'moon') === id ? '.on' : ''), { type: 'button', id: `pal-${id}`, 'aria-pressed': String((s.palette || 'moon') === id), onclick: () => previewPalette(id) }, h('i', { style: `background:${c}` }), name))),
-        h('div.ko.lead', { id: 'theme-mode-title', style: 'margin-top:16px' }, '화면 밝기'),
-        h('div.seg', { id: 'theme-mode', style: 'margin-top:8px' }, (['auto', 'light', 'dark'] as const).map((t) => h('button' + (s.theme === t ? '.on' : ''), { type: 'button', onclick: async () => (await set(() => (s.theme = t)), void app.applyTheme()) }, { auto: '자동', light: '밝게', dark: '어둡게' }[t]))),
-        // 자동일 때만 무엇을 따르는지 알려 준다(판정과 저장값은 그대로다).
-        s.theme === 'auto' ? h('p.tiny', { id: 'theme-auto-note', style: 'margin:8px 0 0' }, '리수의 밝기 설정에 맞춰져요.') : null,
+        // 테마 B: 큰 미리보기 → 삽화 카드 세 장 → 밝기. 고르면 바로 입히고 저장한다(방 · 옷 · 친구 · 학습 기록은 그대로).
+        (() => {
+          const cur = s.palette || 'moon';
+          const bg = (id: string) => (id === 'forest' && SHOP?.ui?.setForest ? SHOP.ui.setForest : SHOP?.items.find((i) => i.id === THEME_BG[id])?.uri || '');
+          const su = SPRITES.idle?.uri || '';
+          const pal = SHOP?.items.find((i) => i.id === 'friend.hedge')?.uri || '';
+          const pick = async (id: 'moon' | 'forest' | 'berry') => {
+            if ((s.palette || 'moon') === id) return;
+            await set(() => (s.palette = id));
+            app.applyPalette();
+          };
+          const ICON_MODE: Record<string, string> = { auto: '◐', light: '☀', dark: '☾' };
+          return [
+            // 큰 미리보기: 설정 전용 예시다. 누를 수 없고, 학습을 시작하거나 기록을 바꾸지 않는다.
+            h(
+              'div.tb-preview',
+              { id: 'theme-preview', role: 'img', 'aria-label': `${PALETTES.find((x) => x[0] === cur)![3]} 테마 미리보기. 예시 화면이에요.` },
+              h('span.tb-tag', { 'aria-hidden': 'true' }, '미리보기'),
+              h('div.tb-art', { 'aria-hidden': 'true', style: `background-image:url("${bg(cur)}")` }, h('i.tb-su', { style: `background-image:url("${su}")` }), h('i.tb-pal', { style: `background-image:url("${pal}")` })),
+              h(
+                'div.tb-body',
+                { 'aria-hidden': 'true' },
+                h('div.row', h('b.grow', '오늘의 학습'), h('b', { style: 'color:var(--pri)' }, '2 / 5장')),
+                h('div.bar', { style: 'margin-top:6px' }, h('i', { style: 'width:40%' })),
+                h('div.btn.pri.big.tb-btn', '이어 풀기 · 3장 남음'),
+              ),
+            ),
+            h('div.ko.lead', { id: 'theme-pal-title', style: 'margin-top:16px' }, '테마 선택'),
+            h(
+              'div.tb-cards',
+              { id: 'palette', role: 'radiogroup', 'aria-label': '테마 선택' },
+              PALETTES.map(([id, , , full]) =>
+                h(
+                  'button.tb-card' + (cur === id ? '.on' : ''),
+                  { type: 'button', id: `pal-${id}`, role: 'radio', 'aria-checked': String(cur === id), 'aria-label': `${full}${cur === id ? ', 선택됨' : ''}`, onclick: () => void pick(id) },
+                  h('span.tb-thumb', { 'aria-hidden': 'true', style: `background-image:url("${bg(id)}")` }, h('i.tb-su', { style: `background-image:url("${su}")` })),
+                  h('span.tb-name', full),
+                  cur === id ? h('span.tb-check', { 'aria-hidden': 'true' }, '✓') : null,
+                ),
+              ),
+            ),
+            h('p.tiny', { id: 'theme-keep', style: 'margin:8px 0 0' }, '잉수의 방과 입고 있는 옷은 그대로예요.'),
+            h('div.ko.lead', { id: 'theme-mode-title', style: 'margin-top:16px' }, '밝기'),
+            h(
+              'div.tb-mode',
+              { id: 'theme-mode', role: 'radiogroup', 'aria-label': '밝기' },
+              (['auto', 'light', 'dark'] as const).map((t) =>
+                h('button' + (s.theme === t ? '.on' : ''), { type: 'button', role: 'radio', 'aria-checked': String(s.theme === t), onclick: async () => (await set(() => (s.theme = t)), void app.applyTheme()) }, h('span', { 'aria-hidden': 'true' }, ICON_MODE[t] + ' '), { auto: '자동', light: '밝게', dark: '어둡게' }[t]),
+              ),
+            ),
+            // 자동일 때만 무엇을 따르는지 알려 준다(판정과 저장값은 그대로다).
+            s.theme === 'auto' ? h('p.tiny', { id: 'theme-auto-note', style: 'margin:8px 0 0' }, '자동을 선택하면 리수의 밝기 설정을 따라가요.') : null,
+          ];
+        })(),
       ),
 
       h('div.sec', '최근 7일'),

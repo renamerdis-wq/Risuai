@@ -4036,7 +4036,7 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
-  await test('화면 색: 숲 · 달빛 · 딸기 — 미리 보고 취소하면 돌아오고, 정하면 색과 버튼만 바뀐다. 밝기 두 벌 모두 대비 4.5:1 이상', async () => {
+  await test('화면 색: 숲 · 달빛 · 딸기 — 테마 B(미리보기 · 삽화 카드 · 밝기): 고르면 바로 입히고 저장하며 색과 버튼만 바뀐다. 밝기 두 벌 모두 대비 4.5:1 이상', async () => {
     const p = await open('date=2026-12-23&chat=empty');
     await skipOnboarding(p);
     await dev(p, () => window.__dev.app.store.chooseStorage('device'));
@@ -4044,23 +4044,25 @@ async function chooseDevice(page) {
     const before = await dev(p, () => { const d = window.__dev.app.store.data; return JSON.stringify([d.shop.equipped, d.cards.length, d.reviews.length, d.settings.theme]); });
     await dev(p, () => window.__dev.app.go('settings', { menu: 'theme' }));
     await p.waitForSelector('#palette');
-    const state = () => dev(p, () => ({ attr: document.documentElement.getAttribute('data-palette'), saved: window.__dev.app.store.data.settings.palette || 'moon', pri: getComputedStyle(document.documentElement).getPropertyValue('--pri').trim(), on: (document.querySelector('.pal button.on') || {}).id }));
-    // 미리 보기 → 취소
+    const state = () => dev(p, () => ({ attr: document.documentElement.getAttribute('data-palette'), saved: window.__dev.app.store.data.settings.palette || 'moon', pri: getComputedStyle(document.documentElement).getPropertyValue('--pri').trim(), on: (document.querySelector('#palette .tb-card.on') || {}).id }));
+    // 테마 B: 큰 미리보기 → 삽화 카드 세 장 → 밝기. 고르면 바로 입히고 저장한다(확인 창 없음)
+    const lay = await dev(p, () => { const y = (q) => document.querySelector(q).getBoundingClientRect().top; const cards = [...document.querySelectorAll('#palette .tb-card')]; return { order: y('#theme-preview') < y('#palette') && y('#palette') < y('#theme-mode'), names: cards.map((c) => c.querySelector('.tb-name').textContent).join('|'), h: Math.min(...cards.map((c) => c.getBoundingClientRect().height)), thumbs: cards.every((c) => getComputedStyle(c.querySelector('.tb-thumb')).backgroundImage.startsWith('url(')), on: cards.filter((c) => c.classList.contains('on')).map((c) => c.id + ':' + c.getAttribute('aria-checked') + ':' + !!c.querySelector('.tb-check') + ':' + c.getAttribute('aria-label')).join(), titles: [...document.querySelectorAll('header.top h1')].map((e) => e.textContent).join('|'), back: !!document.querySelector('header.top .iconbtn'), preview: document.querySelector('#theme-preview').getAttribute('aria-label'), keep: document.querySelector('#theme-keep').textContent, wide: document.documentElement.scrollWidth <= innerWidth }; });
+    expect(lay.order && lay.names === '달빛 서재|숲의 서가|딸기 문구점' && lay.h >= 44 && lay.thumbs && lay.on === 'pal-moon:true:true:달빛 서재, 선택됨' && lay.titles === '화면 테마' && lay.back && lay.wide, '테마 B의 배치: 미리보기 → 카드 세 장(이름 · 테두리와 체크 · 선택 상태 읽기) → 밝기, 제목은 하나: ' + JSON.stringify(lay));
+    expect(lay.preview === '달빛 서재 테마 미리보기. 예시 화면이에요.' && lay.keep === '잉수의 방과 입고 있는 옷은 그대로예요.', '미리보기는 예시라고 알림: ' + JSON.stringify([lay.preview, lay.keep]));
+    // 미리보기의 예시 버튼은 눌러도 아무 일도 일어나지 않는다
+    await dev(p, () => document.querySelector('#theme-preview .tb-btn').click());
+    expect((await dev(p, () => window.__dev.app.route.name + ':' + !!window.__dev.app.store.data.session)) === 'settings:false', '미리보기의 이어 풀기는 예시(학습을 시작하지 않음)');
     await p.locator('#pal-forest').click();
-    await p.waitForSelector('#pal-ask');
+    await p.waitForTimeout(300);
     let s = await state();
-    expect(s.attr === 'forest' && s.saved === 'moon' && s.pri === '#245948', '미리 보기는 저장하지 않고 색만 입힘: ' + JSON.stringify(s));
-    await p.locator('#pal-cancel').click();
-    await p.waitForTimeout(250);
-    s = await state();
-    expect(s.attr === null && s.saved === 'moon' && s.pri === '#6945DA', '취소하면 원래 색: ' + JSON.stringify(s));
-    // 창 밖을 눌러 닫아도 돌아온다
-    await p.locator('#pal-berry').click();
-    await p.waitForSelector('#pal-ask');
-    await p.mouse.click(20, 20);
+    expect(s.attr === 'forest' && s.saved === 'forest' && s.pri === '#245948' && s.on === 'pal-forest' && (await p.locator('#pal-ask').count()) === 0, '고르면 바로 입히고 저장(확인 창 없음): ' + JSON.stringify(s));
+    const shelf = await dev(p, () => ({ shelf: getComputedStyle(document.querySelector('#theme-preview .tb-art'), '::after').height, label: document.querySelector('#theme-preview').getAttribute('aria-label'), bar: getComputedStyle(document.querySelector('#theme-preview .bar i')).backgroundColor }));
+    expect(shelf.shelf === '10px' && shelf.label.startsWith('숲의 서가') && shelf.bar !== 'rgba(0, 0, 0, 0)', '숲: 미리보기의 삽화 · 진도 바 · 발밑 선반이 바로 바뀜: ' + JSON.stringify(shelf));
+    await shot(p, '129-theme-b-forest');
+    await p.locator('#pal-moon').click();
     await p.waitForTimeout(300);
     s = await state();
-    expect(s.attr === null && s.saved === 'moon', '창 밖을 눌러도 원래 색: ' + JSON.stringify(s));
+    expect(s.attr === null && s.saved === 'moon' && s.pri === '#6945DA', '달빛으로 되돌리기: ' + JSON.stringify(s));
     // 대비: 세 색 × 두 밝기
     const contrast = await dev(p, () => {
       const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
@@ -4079,11 +4081,28 @@ async function chooseDevice(page) {
     expect(Object.values(contrast).every((v) => Number(v) >= 4.5), '여섯 벌의 가장 낮은 대비가 4.5 이상: ' + JSON.stringify(contrast));
     // 정하기
     await p.locator('#pal-berry').click();
-    await p.waitForSelector('#pal-ask');
-    await p.locator('#pal-ok').click();
     await p.waitForTimeout(400);
     s = await state();
     expect(s.attr === 'berry' && s.saved === 'berry' && s.on === 'pal-berry', '정하면 저장: ' + JSON.stringify(s));
+    const sticker = await dev(p, () => getComputedStyle(document.querySelector('#theme-preview .tb-btn'), '::before').backgroundImage.startsWith('url("data:image/webp'));
+    expect(sticker, '딸기: 미리보기 버튼에도 딸기 스티커');
+    await shot(p, '129-theme-b-berry');
+    // 다시 들어와도 유지
+    await dev(p, () => { const a = window.__dev.app; a.back(); a.go('settings', { menu: 'theme' }); });
+    await p.waitForSelector('#palette');
+    expect((await state()).on === 'pal-berry', '화면을 나갔다 와도 선택이 유지됨');
+    // 320px · 어둡게: 세 카드의 이름과 체크가 잘리지 않고, 밝기 단추는 44px 이상
+    await p.setViewportSize({ width: 320, height: 568 });
+    for (const mode of ['light', 'dark']) {
+      await p.locator('#theme-mode button', { hasText: mode === 'dark' ? '어둡게' : '밝게' }).click();
+      await p.waitForTimeout(300);
+      const small = await dev(p, () => { const cards = [...document.querySelectorAll('#palette .tb-card')]; const chk = document.querySelector('#palette .tb-check'); const cr = chk.getBoundingClientRect(); const card = chk.closest('.tb-card').getBoundingClientRect(); return { names: cards.every((c) => { const n = c.querySelector('.tb-name'); return n.scrollWidth <= n.clientWidth + 1; }), check: cr.right <= card.right && cr.top >= card.top && cr.width >= 18, modeH: Math.min(...[...document.querySelectorAll('#theme-mode button')].map((b) => b.getBoundingClientRect().height)), wide: document.documentElement.scrollWidth <= innerWidth, theme: document.documentElement.getAttribute('data-theme'), pal: window.__dev.app.store.data.settings.palette }; });
+      expect(small.names && small.check && small.modeH >= 44 && small.wide && small.theme === mode && small.pal === 'berry', `320px ${mode}: 이름 · 체크가 잘리지 않고 밝기 단추 44px 이상, 밝기를 바꿔도 테마는 그대로: ` + JSON.stringify(small));
+      if (mode === 'dark') await shot(p, '129-theme-b-320-dark');
+    }
+    await p.locator('#theme-mode button', { hasText: '자동' }).click();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.waitForTimeout(200);
     await dev(p, () => { const a = window.__dev.app; a.stack.length = 1; a.stack[0] = { name: 'today' }; return a.render(); });
     await p.waitForSelector('.actionbar.home .btn.pri.big');
     const cta = await dev(p, () => { const b = document.querySelector('.actionbar.home .btn.pri.big'); const c = getComputedStyle(b); const st = getComputedStyle(b, '::before'); return { bg: c.backgroundColor, ink: c.color, h: b.getBoundingClientRect().height, sticker: st.backgroundImage.startsWith('url("data:image/webp'), text: b.textContent, wide: document.documentElement.scrollWidth <= innerWidth }; });
@@ -5083,20 +5102,20 @@ async function chooseDevice(page) {
     await p.waitForSelector('#theme-card');
     const th = () => dev(p, () => ({ pal: document.querySelector('#theme-pal-title').textContent, mode: document.querySelector('#theme-mode-title').textContent, opts: [...document.querySelectorAll('#theme-mode button')].map((b) => b.textContent).join('|'), on: (document.querySelector('#theme-mode button.on') || {}).textContent, note: (document.querySelector('#theme-auto-note') || { textContent: '' }).textContent, saved: window.__dev.app.store.data.settings.theme, attr: document.documentElement.dataset.theme || document.body.dataset.theme || '' }));
     let t = await th();
-    expect(t.pal === '테마' && t.mode === '화면 밝기' && t.opts === '자동|밝게|어둡게' && t.on === '자동' && t.note === '리수의 밝기 설정에 맞춰져요.' && t.saved === 'auto', '이름과 선택지, 자동일 때만 안내: ' + JSON.stringify(t));
+    expect(t.pal === '테마 선택' && t.mode === '밝기' && t.opts.replace(/[◐☀☾] /g, '') === '자동|밝게|어둡게' && t.on.endsWith('자동') && t.note === '자동을 선택하면 리수의 밝기 설정을 따라가요.' && t.saved === 'auto', '이름과 선택지, 자동일 때만 안내: ' + JSON.stringify(t));
     await shot(p, '118-theme-labels');
     await p.locator('#theme-mode button', { hasText: '어둡게' }).click();
     await p.waitForTimeout(300);
     t = await th();
-    expect(t.on === '어둡게' && t.note === '' && t.saved === 'dark', '어둡게: 안내 없음, 저장값은 dark 그대로: ' + JSON.stringify(t));
+    expect(t.on.endsWith('어둡게') && t.note === '' && t.saved === 'dark', '어둡게: 안내 없음, 저장값은 dark 그대로: ' + JSON.stringify(t));
     await p.locator('#theme-mode button', { hasText: '밝게' }).click();
     await p.waitForTimeout(300);
     t = await th();
-    expect(t.on === '밝게' && t.note === '' && t.saved === 'light', '밝게: 안내 없음, 저장값은 light: ' + JSON.stringify(t));
+    expect(t.on.endsWith('밝게') && t.note === '' && t.saved === 'light', '밝게: 안내 없음, 저장값은 light: ' + JSON.stringify(t));
     await p.locator('#theme-mode button', { hasText: '자동' }).click();
     await p.waitForTimeout(300);
     t = await th();
-    expect(t.on === '자동' && t.note !== '' && t.saved === 'auto', '자동으로 돌아오면 안내가 다시 보임');
+    expect(t.on.endsWith('자동') && t.note !== '' && t.saved === 'auto', '자동으로 돌아오면 안내가 다시 보임');
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
