@@ -1,0 +1,10 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>L21 · 표현 범위</title><style>
+:root{--bg:#fffbf5;--ink:#302733;--card:white;--t:#ffe6ec;--p:#982442;--s:#e6f6ec}
+@media(prefers-color-scheme:dark){:root{--bg:#191517;--ink:#fff6f7;--card:#2e2527;--t:#512935;--p:#ffadc0;--s:#18382e}}
+body{margin:30px auto;padding:0 15px;max-width:450px;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif;word-break:keep-all}h1{font-size:23px}section,article{margin:18px 0;background:var(--card);border-radius:19px;padding:18px;font-size:20px;line-height:2.1;word-break:normal}article{background:var(--s);font-size:16px;line-height:1.6}mark,button[aria-pressed=true]{background:var(--t);color:var(--p);font-weight:700}mark{border-radius:7px;border-bottom:2px solid;padding:1px 3px}button{font:inherit;font-size:14px;min-height:44px;border:0;border-radius:14px;background:var(--card);color:inherit}nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}strong{font-size:21px}small{font-size:14px}hr{border:0;border-top:1px solid #8885;margin:14px 0}</style>
+<small>L21　/　출제 단계 비교</small><h1>~을 내려놓다</h1>
+<nav><button>첫 빈칸</button><button>다음 빈칸</button><button>두 칸</button><button>해설</button></nav>
+<section aria-live=polite>He <mark></mark> the bag <mark></mark> on the mat.</section>
+<article><strong>set … down</strong><br>~을 내려놓다<hr>이 문장에서는<br><b>set the bag down</b><br>가방을 내려놓다<hr><b>set + 목적어 + down</b><br>여기서는 the bag이 내려놓은 물건이에요.</article>
+<small>시안용 예문 · 빈칸 모양과 해설을 비교해 보세요.</small>
+<script>const bs=[...document.querySelectorAll('button')];bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelectorAll('mark').forEach((m,j)=>m.textContent=(i===2||i===1-j)?'____':['set','down'][j]);document.querySelector('article').hidden=i!==3});bs[3].click()</script></html>
