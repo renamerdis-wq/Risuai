@@ -5,7 +5,7 @@
  */
 export type TouchKind = 'poke' | 'pat' | 'hug' | 'tail';
 
-export type TouchSet = 'base' | 'bee' | 'strawberry';
+export type TouchSet = 'base' | 'bee' | 'strawberry' | 'detective';
 type Seq = Record<TouchKind, [number, number][]>;
 type Lines = Record<TouchKind, Record<number, string>>;
 
@@ -31,7 +31,7 @@ export const TOUCH_LINES: Lines = {
  *   꿀벌은 교감이 약 10px 오른쪽)와 두 시트의 첫 칸을 겹쳐 잰 값(기본 +14, 꿀벌 −14, 딸기 −12)을 함께 보고 정했다.
  *   딸기는 교감 그림이 대기 그림보다 약 3% 작아(키 363 대 375) 발밑을 기준으로 1.03배 키운다.
  */
-export const TOUCH_SETS: Record<TouchSet, { seq: Seq; lines: Lines; followMs: number; followLine: string; fit: { dx: number; dy: number; scale: number } }> = {
+export const TOUCH_SETS: Record<TouchSet, { seq: Seq; lines: Lines; followMs: number; followLine: string; fit: { dx: number; dy: number; scale: number }; still?: Partial<Record<TouchKind, number>> }> = {
   strawberry: { seq: TOUCH_SEQ, lines: TOUCH_LINES, followMs: 68, followLine: '손이 포근해…', fit: { dx: -12, dy: 3, scale: 1.03 } },
   bee: {
     seq: { ...TOUCH_SEQ, hug: [[0, 240], [1, 310], [2, 490], [3, 180], [4, 220], [5, 1200], [6, 420], [7, 240], [8, 260]] },
@@ -39,6 +39,20 @@ export const TOUCH_SETS: Record<TouchSet, { seq: Seq; lines: Lines; followMs: nu
     followMs: 68,
     followLine: '손이 포근해…',
     fit: { dx: -12, dy: 0, scale: 1 },
+  },
+  // 꼬마 탐정 v4(docs/meet/detective/app/motion.js): 볼 콕은 0~8을 한 번씩. 시트가 앱의 탐정 대기와 이미 겹쳐서(첫 칸을 겹쳐 재면 1~4px 차이) 자리 맞춤이 없다.
+  detective: {
+    seq: {
+      poke: [[0, 75], [1, 145], [2, 110], [3, 95], [4, 240], [5, 255], [6, 220], [7, 100], [8, 310]],
+      tail: [[1, 150], [2, 180], [3, 220], [4, 160], [5, 680], [4, 115], [3, 100], [6, 315], [7, 400], [8, 260]],
+      hug: [[0, 240], [1, 310], [2, 490], [3, 180], [4, 220], [5, 1200], [6, 420], [7, 240], [8, 260]],
+      pat: TOUCH_SEQ.pat,
+    },
+    lines: { poke: { 1: '응?', 4: '으읍!', 6: '볼에 지문 남았어!' }, tail: { 2: '응?!', 5: '꼬리를 톡 친 범인은…', 6: '찾았다, 너지!' }, hug: { 0: '수사는 잠깐 쉬고…', 2: '이리 와!', 5: '꼬오옥…', 6: '따뜻해…' }, pat: TOUCH_LINES.pat },
+    followMs: 68,
+    followLine: '손이 포근해…',
+    fit: { dx: 0, dy: 0, scale: 1 },
+    still: { poke: 5 },
   },
   base: {
     seq: {
@@ -89,7 +103,8 @@ export function touchFrame(st: TouchState, now: number): TouchFrame {
   const el = now - st.at;
   const set = TOUCH_SETS[st.set];
   const lineAt = (k: TouchKind, upTo: number) => { let out: string | undefined; for (const [f] of set.seq[k]) { if (set.lines[k][f]) out = set.lines[k][f]; if (f === upTo) break; } return out; };
-  if (st.still) return { frame: TOUCH_STILL[st.kind], done: el >= STILL_MS, line: lineAt(st.kind, TOUCH_STILL[st.kind]) };
+  const stillFrame = set.still?.[st.kind] ?? TOUCH_STILL[st.kind];
+  if (st.still) return { frame: stillFrame, done: el >= STILL_MS, line: lineAt(st.kind, stillFrame) };
   if (st.follow) {
     const f = st.follow;
     if (el < 115) return { frame: 1, done: false, line: set.followLine };

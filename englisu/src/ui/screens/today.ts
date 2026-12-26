@@ -271,8 +271,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     return true;
   };
   /* ----- 교감(기본 · 꿀벌 · 딸기 소풍): 볼 콕 · 꼬옥 안기 · 머리 쓱쓱 · 꼬리 톡. 방에서, 첫 교감 뒤, 깨어 있을 때만 ----- */
-  // 어느 옷의 동작을 쓸지: 기본(옷 없음) · 꿀벌 · 딸기 소풍. 다른 옷(탐정)은 예전 쓰다듬기 그대로다.
-  const touchSet = (): TouchSet | undefined => { const o = wornOutfit(data.shop); return !o ? 'base' : o === 'bee' || o === 'strawberry' ? o : undefined; };
+  // 어느 옷의 동작을 쓸지: 기본(옷 없음) · 꿀벌 · 딸기 소풍 · 꼬마 탐정. 교감 그림이 없는 옷은 예전 쓰다듬기 그대로다.
+  const touchSet = (): TouchSet | undefined => { const o = wornOutfit(data.shop); return !o ? 'base' : o === 'bee' || o === 'strawberry' || o === 'detective' ? o : undefined; };
   const touchArt = (set: TouchSet, k: TouchKind) => CAST_ART[`touch.${set}.${k}`];
   const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   // 목욕 · 먹는 중 · 다른 동작 · 볼주머니 · 선물 미리보기 · 잠이 먼저다. 꼬질꼬질할 때는 예전처럼 꼬질한 채 웃는 그림을 쓴다(교감 그림은 깨끗한 모습뿐이다).
