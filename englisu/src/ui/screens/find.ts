@@ -184,7 +184,15 @@ export async function find(app: App): Promise<HTMLElement> {
     const hinted = hint.hints.length > 0;
     if (hinted && cf.pick === undefined) ((cf.pick = ''), (cf.koOpen = true));
     // 미리 고르는 것은 엔진이 고른 뜻 하나뿐이다. 같은 세기의 뜻이 겹쳤거나 임시 안내면 아무것도 고르지 않는다.
-    if (cf.pick === undefined) cf.pick = prefAt >= 0 ? pref!.senseId : m.why === 'tie' || unsure ? '' : m.senseId;
+    // 패턴이 뜻을 가르는 표현(put on 의 착용 · 켜다 · 틀다 등)에서 지난번에 고른 뜻이 이번 패턴의 뜻과 다르면 미리 고르지 않는다(L17).
+    // 예: 지난번에 '착용하다'를 골랐더라도 put the light on 에서는 그것을 체크해 두지 않는다. 둘 다 위에 보이고 사람이 고른다.
+    const senseSplit = !m.word && new Set(((entry as any)?.patterns || []).map((p: any) => p.sense)).size > 1;
+    const clash = prefAt >= 0 && senseSplit && !unsure && m.why !== 'tie' && pref!.senseId !== m.senseId;
+    if (clash) {
+      const at = options.findIndex((o) => o.id === m.senseId);
+      if (at > 0) options.unshift(...options.splice(at, 1));
+    }
+    if (cf.pick === undefined) cf.pick = clash ? '' : prefAt >= 0 ? pref!.senseId : m.why === 'tie' || unsure ? '' : m.senseId;
     // 지금 고른 뜻. 적는 동안에는 화면을 다시 그리지 않으므로 누르는 순간의 값으로 읽는다.
     const pickNow = (): { id: string | undefined; ko: string } | null => {
       const custom = cleanMeaning(cf.text);

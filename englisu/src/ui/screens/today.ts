@@ -367,13 +367,14 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     if (countOf(pantry, id) < 1) return app.toast(`${josa(f.name, '은', '는')} 아직 없어요. ${f.how || ''}`.trim());
     const plan = planFeed(data, id, nowMs());
     close();
-    // 친구가 있을 때의 딸기: 같이 먹을지 혼자 먹을지 고른다(배가 불러 볼주머니로 가는 경우에는 묻지 않는다).
-    if (plan === 'eat' && canShare(id))
-      return void app.sheet((c2) => [
+    // 친구가 있을 때의 딸기: 친구랑 같이 먹을지 혼자 먹을지 고른다. 취소하면 아무것도 쓰지 않는다.
+    const askShare = () =>
+      void app.sheet((c2) => [
         h('h3', { id: 'share-ask' }, '딸기를 어떻게 먹을까요?'),
         h('p.muted', '같이 먹어도 딸기는 한 알만 쓰고, 채워지는 만큼도 같아요.'),
-        h('div.stack', btn('같이 먹기', () => (c2(), void shareNow()), 'block pri', { id: 'share-yes' }), btn('혼자 먹기', () => (c2(), void feedNow(id)), 'block', { id: 'share-solo' }), btn('취소', c2, 'block ghost', { id: 'share-cancel' })),
+        h('div.stack', btn('친구랑 같이 먹기', () => (c2(), void shareNow()), 'block pri', { id: 'share-yes' }), btn('혼자 먹기', () => (c2(), void feedNow(id)), 'block', { id: 'share-solo' }), btn('취소', c2, 'block ghost', { id: 'share-cancel' })),
       ]);
+    if (plan === 'eat' && canShare(id)) return askShare();
     if (plan === 'eat') return void feedNow(id);
     // 배부를 때: 유한 간식을 바로 쓰지 않고 묻는다. 가득 찼으면 볼에 넣는 것만 권한다.
     app.sheet((c2) => [
@@ -382,7 +383,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       h(
         'div.stack',
         { id: 'pouch-ask' },
-        plan === 'ask' ? btn('지금 먹기', () => (c2(), void feedNow(id)), 'block', { id: 'pa-eat' }) : null,
+        // 배가 좀 부른 때(80~99)에도 '지금 먹기'를 고르면 친구랑 같이 먹을지 물어본다. 가득 찼으면(100) 보관만 된다.
+        plan === 'ask' ? btn('지금 먹기', () => (c2(), canShare(id) ? askShare() : void feedNow(id)), 'block', { id: 'pa-eat' }) : null,
         pantry.pouch ? null : btn('볼에 쏙', () => (c2(), void stashNow(id)), 'block pri', { id: 'pa-stash' }),
         btn('취소', c2, 'block ghost', { id: 'pa-cancel' }),
       ),
@@ -401,7 +403,10 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
         'div.pantry-grid',
         FOODS.map((f) => {
           const n = countOf(pantry, f.id);
-          return h('button.food' + (n < 1 ? '.none' : ''), { type: 'button', 'data-food': f.id, 'data-count': f.free ? 'free' : String(n), onclick: () => pickFood(f.id, close) }, h('img', { src: foodPic(f.id) || '', alt: '' }), h('b', f.name), h('span', `포만감 +${f.full}`), h('em', f.free ? '무료' : n > 0 ? `${n}개` : f.how || '0개'));
+          return h('button.food' + (n < 1 ? '.none' : ''), { type: 'button', 'data-food': f.id, 'data-count': f.free ? 'free' : String(n), onclick: () => pickFood(f.id, close) }, h('img', { src: foodPic(f.id) || '', alt: '' }), h('b', f.name), h('span', `포만감 +${f.full}`), h('em', f.free ? '무료' : n > 0 ? `${n}개` : f.how || '0개'),
+            // 지금 친구랑 같이 먹을 수 있는 딸기에만 알려 준다(가득 찼으면 보관만 되므로 붙이지 않는다).
+            n > 0 && canShare(f.id) && planFeed(data, f.id, nowMs()) !== 'stash-only' ? h('i.food-share', { id: 'food-share' }, '친구랑 같이 먹기') : null,
+          );
         }),
       ),
       btn('닫기', close, 'block ghost', { style: 'margin-top:12px' }),

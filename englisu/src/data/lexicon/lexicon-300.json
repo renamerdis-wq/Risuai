@@ -1847,7 +1847,7 @@
   },
   {
     "id": "en.let_out",
-    "revision": 3,
+    "revision": 4,
     "display": "let out",
     "senses": [
       {
@@ -1859,6 +1859,26 @@
         "id": "exhale",
         "ko": "숨을 내쉬다",
         "levelHint": "B1"
+      },
+      {
+        "id": "release",
+        "ko": "밖으로 내보내다 / 풀어 주다",
+        "levelHint": "B2"
+      },
+      {
+        "id": "widen",
+        "ko": "(옷의) 품을 늘리다",
+        "levelHint": "B2"
+      },
+      {
+        "id": "reveal",
+        "ko": "비밀을 누설하다",
+        "levelHint": "B2"
+      },
+      {
+        "id": "finish",
+        "ko": "(학교·수업이) 끝나다",
+        "levelHint": "B2"
       }
     ],
     "patterns": [
@@ -2014,6 +2034,348 @@
           1
         ],
         "sense": "exhale"
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          "out",
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "cat",
+              "cats",
+              "dog",
+              "dogs",
+              "puppy",
+              "kitten",
+              "bird",
+              "birds",
+              "horse",
+              "prisoner",
+              "prisoners",
+              "son",
+              "daughter",
+              "children",
+              "kids",
+              "boy",
+              "girl"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "release",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "cat",
+              "cats",
+              "dog",
+              "dogs",
+              "puppy",
+              "kitten",
+              "bird",
+              "birds",
+              "horse",
+              "prisoner",
+              "prisoners",
+              "son",
+              "daughter",
+              "children",
+              "kids",
+              "boy",
+              "girl"
+            ]
+          },
+          "out"
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "release",
+        "auto": false,
+        "notNext": [
+          "of",
+          "to"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          "out",
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "dress",
+              "skirt",
+              "trousers",
+              "pants",
+              "seams",
+              "waist"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "widen",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "dress",
+              "skirt",
+              "trousers",
+              "pants",
+              "seams",
+              "waist"
+            ]
+          },
+          "out"
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "widen",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          "it",
+          "out",
+          {
+            "oneOf": [
+              "an",
+              "one"
+            ]
+          },
+          "inch"
+        ],
+        "span": [
+          0,
+          2
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "widen",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          "out",
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "secret",
+              "secrets"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "reveal",
+        "auto": false
+      },
+      {
+        "t": [
+          "school",
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          "out"
+        ],
+        "span": [
+          1,
+          2
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "finish",
+        "auto": false,
+        "notNext": [
+          "@det",
+          "@poss",
+          "@obj"
+        ]
+      },
+      {
+        "t": [
+          "class",
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          "out"
+        ],
+        "span": [
+          1,
+          2
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "finish",
+        "auto": false,
+        "notNext": [
+          "@det",
+          "@poss",
+          "@obj"
+        ]
       }
     ],
     "tags": [
@@ -3807,12 +4169,12 @@
   },
   {
     "id": "en.pull_away",
-    "revision": 2,
+    "revision": 3,
     "display": "pull away",
     "senses": [
       {
         "id": "main",
-        "ko": "몸을 떼다",
+        "ko": "몸을 떼다 / 손을 빼다",
         "levelHint": "A2"
       },
       {
@@ -9755,7 +10117,7 @@
   },
   {
     "id": "en.put_obj_down",
-    "revision": 2,
+    "revision": 3,
     "display": "put (someone/something) down",
     "senses": [
       {
@@ -9766,6 +10128,26 @@
       {
         "id": "register",
         "ko": "~을 명단에 올리다 / ~의 몫으로 적다",
+        "levelHint": "B2"
+      },
+      {
+        "id": "hangup",
+        "ko": "전화기를 내려놓다 / 전화를 끊다",
+        "levelHint": "B2"
+      },
+      {
+        "id": "suppress",
+        "ko": "반란 등을 진압하다",
+        "levelHint": "B2"
+      },
+      {
+        "id": "belittle",
+        "ko": "깎아내리다 / 비하하다",
+        "levelHint": "B2"
+      },
+      {
+        "id": "euthanize",
+        "ko": "(동물을) 안락사시키다",
         "levelHint": "B2"
       }
     ],
@@ -9816,6 +10198,586 @@
           2
         ],
         "sense": "register",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "down",
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "book",
+              "books",
+              "notebook",
+              "letter",
+              "pen",
+              "pencil",
+              "bag",
+              "box",
+              "cup",
+              "mug",
+              "glass",
+              "bottle",
+              "lantern",
+              "keys",
+              "key",
+              "knife",
+              "fork",
+              "spoon",
+              "plate",
+              "tray",
+              "bowl",
+              "suitcase",
+              "basket",
+              "torch",
+              "newspaper",
+              "map",
+              "backpack",
+              "package",
+              "parcel",
+              "umbrella",
+              "camera",
+              "wallet",
+              "sword",
+              "gun",
+              "pistol"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "book",
+              "books",
+              "notebook",
+              "letter",
+              "pen",
+              "pencil",
+              "bag",
+              "box",
+              "cup",
+              "mug",
+              "glass",
+              "bottle",
+              "lantern",
+              "keys",
+              "key",
+              "knife",
+              "fork",
+              "spoon",
+              "plate",
+              "tray",
+              "bowl",
+              "suitcase",
+              "basket",
+              "torch",
+              "newspaper",
+              "map",
+              "backpack",
+              "package",
+              "parcel",
+              "umbrella",
+              "camera",
+              "wallet",
+              "sword",
+              "gun",
+              "pistol"
+            ]
+          },
+          "down"
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "main",
+        "auto": false,
+        "notNext": [
+          "@det",
+          "@poss",
+          "there",
+          "here"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "down",
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "old",
+              "new",
+              "heavy",
+              "thick",
+              "thin",
+              "red",
+              "blue",
+              "black",
+              "white",
+              "green",
+              "brown",
+              "grey",
+              "gray",
+              "dark",
+              "wool",
+              "woollen",
+              "woolen",
+              "leather",
+              "winter",
+              "favourite",
+              "favorite",
+              "reading",
+              "spare",
+              "wet"
+            ]
+          },
+          {
+            "oneOf": [
+              "book",
+              "books",
+              "notebook",
+              "letter",
+              "pen",
+              "pencil",
+              "bag",
+              "box",
+              "cup",
+              "mug",
+              "glass",
+              "bottle",
+              "lantern",
+              "keys",
+              "key",
+              "knife",
+              "fork",
+              "spoon",
+              "plate",
+              "tray",
+              "bowl",
+              "suitcase",
+              "basket",
+              "torch",
+              "newspaper",
+              "map",
+              "backpack",
+              "package",
+              "parcel",
+              "umbrella",
+              "camera",
+              "wallet",
+              "sword",
+              "gun",
+              "pistol"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "old",
+              "new",
+              "heavy",
+              "thick",
+              "thin",
+              "red",
+              "blue",
+              "black",
+              "white",
+              "green",
+              "brown",
+              "grey",
+              "gray",
+              "dark",
+              "wool",
+              "woollen",
+              "woolen",
+              "leather",
+              "winter",
+              "favourite",
+              "favorite",
+              "reading",
+              "spare",
+              "wet"
+            ]
+          },
+          {
+            "oneOf": [
+              "book",
+              "books",
+              "notebook",
+              "letter",
+              "pen",
+              "pencil",
+              "bag",
+              "box",
+              "cup",
+              "mug",
+              "glass",
+              "bottle",
+              "lantern",
+              "keys",
+              "key",
+              "knife",
+              "fork",
+              "spoon",
+              "plate",
+              "tray",
+              "bowl",
+              "suitcase",
+              "basket",
+              "torch",
+              "newspaper",
+              "map",
+              "backpack",
+              "package",
+              "parcel",
+              "umbrella",
+              "camera",
+              "wallet",
+              "sword",
+              "gun",
+              "pistol"
+            ]
+          },
+          "down"
+        ],
+        "mask": [
+          4
+        ],
+        "sense": "main",
+        "auto": false,
+        "notNext": [
+          "@det",
+          "@poss",
+          "there",
+          "here"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "down",
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "phone",
+              "receiver",
+              "handset"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "hangup",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "phone",
+              "receiver",
+              "handset"
+            ]
+          },
+          "down"
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "hangup",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "down",
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "revolt",
+              "rebellion",
+              "uprising",
+              "mutiny",
+              "riot"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "suppress",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "revolt",
+              "rebellion",
+              "uprising",
+              "mutiny",
+              "riot"
+            ]
+          },
+          "down"
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "suppress",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          {
+            "oneOf": [
+              "myself",
+              "yourself",
+              "herself",
+              "himself",
+              "ourselves",
+              "themselves",
+              "yourselves"
+            ]
+          },
+          "down"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "belittle",
         "auto": false
       }
     ],
@@ -9907,7 +10869,7 @@
   },
   {
     "id": "en.put_obj_on",
-    "revision": 2,
+    "revision": 3,
     "display": "put (someone/something) on",
     "senses": [
       {
@@ -9929,6 +10891,31 @@
         "id": "other",
         "ko": "~을 놓다 / 착용하다 / 맡기다 (문맥 확인)",
         "levelHint": "B1"
+      },
+      {
+        "id": "switch",
+        "ko": "(불·기기를) 켜다",
+        "levelHint": "B2"
+      },
+      {
+        "id": "play",
+        "ko": "(음악·음반을) 틀다",
+        "levelHint": "B2"
+      },
+      {
+        "id": "gain",
+        "ko": "체중이 늘다",
+        "levelHint": "B2"
+      },
+      {
+        "id": "pretend",
+        "ko": "표정이나 말투를 꾸며 내다",
+        "levelHint": "B2"
+      },
+      {
+        "id": "stage",
+        "ko": "공연을 올리다",
+        "levelHint": "B2"
       }
     ],
     "patterns": [
@@ -10129,6 +11116,1155 @@
           0,
           2
         ],
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "on",
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "coat",
+              "jacket",
+              "hat",
+              "shoes",
+              "boots",
+              "shirt",
+              "scarf",
+              "sweater",
+              "jumper",
+              "gloves",
+              "glasses",
+              "sunglasses",
+              "spectacles",
+              "mask",
+              "helmet",
+              "dress",
+              "socks",
+              "uniform",
+              "ring",
+              "watch",
+              "necklace",
+              "apron",
+              "trousers",
+              "pants",
+              "cloak",
+              "vest",
+              "cardigan"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "coat",
+              "jacket",
+              "hat",
+              "shoes",
+              "boots",
+              "shirt",
+              "scarf",
+              "sweater",
+              "jumper",
+              "gloves",
+              "glasses",
+              "sunglasses",
+              "spectacles",
+              "mask",
+              "helmet",
+              "dress",
+              "socks",
+              "uniform",
+              "ring",
+              "watch",
+              "necklace",
+              "apron",
+              "trousers",
+              "pants",
+              "cloak",
+              "vest",
+              "cardigan"
+            ]
+          },
+          "on"
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "main",
+        "auto": false,
+        "notNext": [
+          "@det",
+          "@poss",
+          "@obj",
+          "top",
+          "display",
+          "sale",
+          "fire",
+          "hold",
+          "trial",
+          "purpose",
+          "ice",
+          "stage",
+          "loan",
+          "duty",
+          "record",
+          "board",
+          "someone",
+          "another"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "on",
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "old",
+              "new",
+              "heavy",
+              "thick",
+              "thin",
+              "red",
+              "blue",
+              "black",
+              "white",
+              "green",
+              "brown",
+              "grey",
+              "gray",
+              "dark",
+              "wool",
+              "woollen",
+              "woolen",
+              "leather",
+              "winter",
+              "favourite",
+              "favorite",
+              "reading",
+              "spare",
+              "wet"
+            ]
+          },
+          {
+            "oneOf": [
+              "coat",
+              "jacket",
+              "hat",
+              "shoes",
+              "boots",
+              "shirt",
+              "scarf",
+              "sweater",
+              "jumper",
+              "gloves",
+              "glasses",
+              "sunglasses",
+              "spectacles",
+              "mask",
+              "helmet",
+              "dress",
+              "socks",
+              "uniform",
+              "ring",
+              "watch",
+              "necklace",
+              "apron",
+              "trousers",
+              "pants",
+              "cloak",
+              "vest",
+              "cardigan"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "old",
+              "new",
+              "heavy",
+              "thick",
+              "thin",
+              "red",
+              "blue",
+              "black",
+              "white",
+              "green",
+              "brown",
+              "grey",
+              "gray",
+              "dark",
+              "wool",
+              "woollen",
+              "woolen",
+              "leather",
+              "winter",
+              "favourite",
+              "favorite",
+              "reading",
+              "spare",
+              "wet"
+            ]
+          },
+          {
+            "oneOf": [
+              "coat",
+              "jacket",
+              "hat",
+              "shoes",
+              "boots",
+              "shirt",
+              "scarf",
+              "sweater",
+              "jumper",
+              "gloves",
+              "glasses",
+              "sunglasses",
+              "spectacles",
+              "mask",
+              "helmet",
+              "dress",
+              "socks",
+              "uniform",
+              "ring",
+              "watch",
+              "necklace",
+              "apron",
+              "trousers",
+              "pants",
+              "cloak",
+              "vest",
+              "cardigan"
+            ]
+          },
+          "on"
+        ],
+        "mask": [
+          4
+        ],
+        "sense": "main",
+        "auto": false,
+        "notNext": [
+          "@det",
+          "@poss",
+          "@obj",
+          "top",
+          "display",
+          "sale",
+          "fire",
+          "hold",
+          "trial",
+          "purpose",
+          "ice",
+          "stage",
+          "loan",
+          "duty",
+          "record",
+          "board",
+          "someone",
+          "another"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "on",
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "light",
+              "lights",
+              "lamp",
+              "radio",
+              "television",
+              "tv",
+              "heater",
+              "fan"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "switch",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "light",
+              "lights",
+              "lamp",
+              "radio",
+              "television",
+              "tv",
+              "heater",
+              "fan"
+            ]
+          },
+          "on"
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "switch",
+        "auto": false,
+        "notNext": [
+          "@det",
+          "@poss",
+          "@obj",
+          "top",
+          "display",
+          "sale",
+          "fire",
+          "hold",
+          "trial",
+          "purpose",
+          "ice",
+          "stage",
+          "loan",
+          "duty",
+          "record",
+          "board",
+          "someone",
+          "another"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "on",
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "record",
+              "album",
+              "song",
+              "music",
+              "cd"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "play",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "record",
+              "album",
+              "song",
+              "music",
+              "cd"
+            ]
+          },
+          "on"
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "play",
+        "auto": false,
+        "notNext": [
+          "@det",
+          "@poss",
+          "@obj",
+          "top",
+          "display",
+          "sale",
+          "fire",
+          "hold",
+          "trial",
+          "purpose",
+          "ice",
+          "stage",
+          "loan",
+          "duty",
+          "record",
+          "board",
+          "someone",
+          "another"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "on",
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "old",
+              "new",
+              "favourite",
+              "favorite",
+              "jazz",
+              "classical"
+            ]
+          },
+          {
+            "oneOf": [
+              "record",
+              "album",
+              "song",
+              "music",
+              "cd"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "play",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "old",
+              "new",
+              "favourite",
+              "favorite",
+              "jazz",
+              "classical"
+            ]
+          },
+          {
+            "oneOf": [
+              "record",
+              "album",
+              "song",
+              "music",
+              "cd"
+            ]
+          },
+          "on"
+        ],
+        "mask": [
+          4
+        ],
+        "sense": "play",
+        "auto": false,
+        "notNext": [
+          "@det",
+          "@poss",
+          "@obj",
+          "top",
+          "display",
+          "sale",
+          "fire",
+          "hold",
+          "trial",
+          "purpose",
+          "ice",
+          "stage",
+          "loan",
+          "duty",
+          "record",
+          "board",
+          "someone",
+          "another"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "on",
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "old",
+              "new"
+            ]
+          },
+          {
+            "oneOf": [
+              "jazz",
+              "classical"
+            ]
+          },
+          {
+            "oneOf": [
+              "record",
+              "album",
+              "song",
+              "music",
+              "cd"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "play",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "old",
+              "new"
+            ]
+          },
+          {
+            "oneOf": [
+              "jazz",
+              "classical"
+            ]
+          },
+          {
+            "oneOf": [
+              "record",
+              "album",
+              "song",
+              "music",
+              "cd"
+            ]
+          },
+          "on"
+        ],
+        "mask": [
+          5
+        ],
+        "sense": "play",
+        "auto": false,
+        "notNext": [
+          "@det",
+          "@poss",
+          "@obj",
+          "top",
+          "display",
+          "sale",
+          "fire",
+          "hold",
+          "trial",
+          "purpose",
+          "ice",
+          "stage",
+          "loan",
+          "duty",
+          "record",
+          "board",
+          "someone",
+          "another"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "on",
+          "weight"
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "gain",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "on",
+          {
+            "oneOf": [
+              "some",
+              "more",
+              "extra"
+            ]
+          },
+          "weight"
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "gain",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "on",
+          "a",
+          "little",
+          "weight"
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "gain",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "on",
+          "a",
+          "brave",
+          "face"
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "pretend",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "on",
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          "accent"
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "pretend",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "on",
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "thick",
+              "fake",
+              "false",
+              "foreign",
+              "northern",
+              "southern"
+            ]
+          },
+          "accent"
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "pretend",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "on",
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          "thick",
+          {
+            "oneOf": [
+              "northern",
+              "southern"
+            ]
+          },
+          "accent"
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "pretend",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "on",
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "this",
+              "that",
+              "these",
+              "those",
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "play",
+              "show",
+              "performance",
+              "concert"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "stage",
         "auto": false
       }
     ],

@@ -85,6 +85,13 @@ export const FIXTURES: Record<string, ChatSnapshot> = {
       c(`Tom picked up the old map from the table. He could not figure out where the river was.\n<GigaTrans>톰은 탁자에서 낡은 지도를 집어 들었다. 그는 강이 어디 있는지 알아낼 수 없었다.</GigaTrans>`, 'k1'),
     ],
   },
+  /** 명사 목적어 구동사 시험용(가상): put the lamp on(켜다) */
+  l17: {
+    key: 'l17',
+    title: '가상 채팅 · 명사 목적어 구동사',
+    streaming: false,
+    messages: [u('방에 들어선다.'), c(`Hilde put the lamp on. The room was colder than she remembered.`, 'l17a')],
+  },
   /** C2 학습자용(가상): C2 낱말 하나와 C1 낱말들이 함께 든 답변 */
   c2mix: {
     key: 'c2mix',

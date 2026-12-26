@@ -805,4 +805,7 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 /* 뜻 확인: 번역 단서가 있을 때 나머지 뜻은 접어 둔다 */
 #cf-more{margin:6px 0}
 #cf-more>summary{cursor:pointer;padding:10px 4px;font-weight:700;color:var(--pri);font-size:14px;min-height:44px;display:flex;align-items:center}
+
+/* 저장고: 친구랑 같이 먹을 수 있는 딸기 */
+.food .food-share{display:block;margin-top:3px;font-style:normal;font-size:11px;font-weight:800;color:var(--pri);line-height:1.2}
 `;

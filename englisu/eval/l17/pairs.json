@@ -1,0 +1,1160 @@
+[
+ {
+  "id": "p01",
+  "verb": "put on",
+  "meaning": "wear a coat",
+  "at": 2,
+  "en": [
+   "The wind off the harbor rattled the shutters of the Gull House.",
+   "Marta put her grandmother's heavy wool coat on before she opened the door.",
+   "“If I'm not back by supper, don't wait for me,” she said."
+  ],
+  "ko": [
+   "항구에서 불어온 바람이 갈매기 여관의 덧문을 덜컹덜컹 흔들었다.",
+   "마르타는 할머니의 묵직한 모직 외투를 걸친 뒤에야 문을 열었다.",
+   "“저녁때까지 안 돌아오면 기다리지 마.” 그녀가 말했다."
+  ]
+ },
+ {
+  "id": "p02",
+  "verb": "put on",
+  "meaning": "wear glasses",
+  "at": 2,
+  "en": [
+   "The map was older than anyone in Dunmere.",
+   "Professor Ilbrand put on his cracked reading glasses and squinted at the faded ink.",
+   "“This river,” he murmured, “does not exist anymore.”"
+  ],
+  "ko": [
+   "그 지도는 던미어에 사는 누구보다도 나이가 많았다.",
+   "일브란트 교수는 금이 간 돋보기안경을 쓰고 바랜 잉크 자국을 가늘게 뜬 눈으로 들여다보았다.",
+   "“이 강은 말이지, 이제 존재하지 않아.” 그가 중얼거렸다."
+  ]
+ },
+ {
+  "id": "p03",
+  "verb": "put on",
+  "meaning": "place a kettle on the stove to heat",
+  "at": 2,
+  "en": [
+   "Juno came in soaked to the knees.",
+   "“Put the kettle on, will you?” she called toward the kitchen.",
+   "Nobody answered, and the house smelled faintly of smoke."
+  ],
+  "ko": [
+   "주노는 무릎까지 흠뻑 젖은 채 들어왔다.",
+   "“주전자 좀 올려 줄래?” 그녀가 부엌 쪽에 대고 외쳤다.",
+   "대답하는 사람은 없었고, 집 안에서는 희미하게 연기 냄새가 났다."
+  ]
+ },
+ {
+  "id": "p04",
+  "verb": "put on",
+  "meaning": "place things on a surface (lay the table)",
+  "at": 2,
+  "en": [
+   "Guests were coming, and Aunt Perla would not be caught unprepared.",
+   "She had already put on a fresh linen tablecloth and the good candlesticks.",
+   "“Now, where did that boy hide the spoons?” she muttered."
+  ],
+  "ko": [
+   "손님들이 오기로 되어 있었고, 페를라 이모는 준비 없이 허를 찔릴 사람이 아니었다.",
+   "이모는 벌써 새 리넨 식탁보를 깔고 아끼는 촛대까지 올려 둔 참이었다.",
+   "“그나저나 그 녀석이 숟가락을 어디다 숨겼담?” 이모가 투덜거렸다."
+  ]
+ },
+ {
+  "id": "p05",
+  "verb": "put on",
+  "meaning": "gain weight",
+  "at": 2,
+  "en": [
+   "Tobin hardly recognized the ferryman when the ice finally broke.",
+   "Old Brannick had put on a good ten pounds over the winter.",
+   "“My wife's dumplings,” the old man said, patting his belly without shame."
+  ],
+  "ko": [
+   "마침내 얼음이 풀렸을 때, 토빈은 뱃사공을 거의 알아보지 못했다.",
+   "브래닉 영감은 겨울 사이에 족히 십 파운드는 살이 붙어 있었다.",
+   "“우리 마누라 만두 덕이지.” 노인은 부끄러운 기색도 없이 배를 두드리며 말했다."
+  ]
+ },
+ {
+  "id": "p06",
+  "verb": "put on",
+  "meaning": "pretend (a brave face)",
+  "at": 3,
+  "en": [
+   "The letter from the academy lay open on the bed.",
+   "Selwyn read it twice and felt her stomach drop.",
+   "When her mother knocked, she put on a brave face and folded the page away.",
+   "“Good news, mostly,” she lied."
+  ],
+  "ko": [
+   "학원에서 온 편지가 침대 위에 펼쳐져 있었다.",
+   "셀윈은 그것을 두 번 읽었고, 가슴이 철렁 내려앉았다.",
+   "어머니가 문을 두드리자 그녀는 애써 태연한 표정을 짓고 편지를 접어 치웠다.",
+   "“대체로 좋은 소식이에요.” 그녀는 거짓말을 했다."
+  ]
+ },
+ {
+  "id": "p07",
+  "verb": "put on",
+  "meaning": "fake an accent/voice",
+  "at": 2,
+  "en": [
+   "“Good evening, madam,” Corwin drawled, bowing far too low.",
+   "“Don't put that ridiculous accent on with me,” said Hesper.",
+   "“I've known you since you stole apples from my father's orchard.”"
+  ],
+  "ko": [
+   "“안녕하십니까, 부인.” 코윈이 말꼬리를 길게 늘이며 지나치게 깊이 허리를 숙였다.",
+   "“나한테 그 우스꽝스러운 말투 꾸며 대지 마.” 헤스퍼가 말했다.",
+   "“네가 우리 아버지 과수원에서 사과 훔치던 시절부터 널 알았는데.”"
+  ]
+ },
+ {
+  "id": "p08",
+  "verb": "put on",
+  "meaning": "feign an act (passive)",
+  "at": 3,
+  "en": [
+   "The beggar dragged his left leg all the way across the square.",
+   "Yet when the bell rang, he darted up the steps like a boy.",
+   "The limp, Odette realized, was being put on for the benefit of the guards."
+  ],
+  "ko": [
+   "거지는 광장을 가로지르는 내내 왼쪽 다리를 질질 끌었다.",
+   "그런데 종이 울리자 그는 소년처럼 날쌔게 계단을 뛰어올랐다.",
+   "저 절뚝거림은 경비병들 보라고 꾸며 낸 것이구나, 하고 오데트는 깨달았다."
+  ]
+ },
+ {
+  "id": "p09",
+  "verb": "put on",
+  "meaning": "play music",
+  "at": 2,
+  "en": [
+   "Rain had kept them indoors since noon.",
+   "“Put on some of that slow jazz your sister likes,” Niall said from the sofa.",
+   "Ines wiped the dust from the record and lowered the needle."
+  ],
+  "ko": [
+   "비 때문에 그들은 정오부터 집 안에 갇혀 있었다.",
+   "“네 언니가 좋아하는 그 느린 재즈 좀 틀어 봐.” 소파에 누운 나일이 말했다.",
+   "이네스는 음반의 먼지를 닦아 내고 바늘을 내려놓았다."
+  ]
+ },
+ {
+  "id": "p10",
+  "verb": "put on",
+  "meaning": "play a film",
+  "at": 2,
+  "en": [
+   "The twins had been quarrelling for an hour.",
+   "“Shall we put the old pirate film on again?” their father asked hopefully.",
+   "Both of them groaned, but neither left the room."
+  ],
+  "ko": [
+   "쌍둥이는 한 시간째 티격태격하고 있었다.",
+   "“그 옛날 해적 영화 다시 틀까?” 아버지가 기대에 차서 물었다.",
+   "둘 다 앓는 소리를 냈지만, 누구도 방에서 나가지는 않았다."
+  ]
+ },
+ {
+  "id": "p11",
+  "verb": "put on",
+  "meaning": "switch on a light (negative)",
+  "at": 2,
+  "en": [
+   "Something was wrong at the Averill farm.",
+   "Mr. Averill hadn't put the porch light on, though it was long past dusk.",
+   "Kessa slowed her bicycle and listened.",
+   "Only the windmill creaked in the dark."
+  ],
+  "ko": [
+   "애버릴 농장에 뭔가 이상한 일이 있었다.",
+   "해가 진 지 한참인데도 애버릴 씨는 현관 등을 켜 놓지 않았다.",
+   "케사는 자전거 속도를 늦추고 귀를 기울였다.",
+   "어둠 속에서 풍차만 삐걱거릴 뿐이었다."
+  ]
+ },
+ {
+  "id": "p12",
+  "verb": "put on",
+  "meaning": "switch on a heater",
+  "at": 2,
+  "en": [
+   "The lighthouse keeper's room was colder than the stairs.",
+   "Without a word, Dagny put on the little electric heater in the corner.",
+   "“You'll use up my whole month's coal ration,” the keeper grumbled, though he moved closer to it."
+  ],
+  "ko": [
+   "등대지기의 방은 계단보다도 추웠다.",
+   "다그니는 말없이 구석에 있는 작은 전기난로를 켰다.",
+   "“내 한 달 치 석탄 배급을 다 써 버리겠구먼.” 등대지기는 투덜대면서도 난로 쪽으로 다가앉았다."
+  ]
+ },
+ {
+  "id": "p13",
+  "verb": "put on",
+  "meaning": "stage an event (festival)",
+  "at": 2,
+  "en": [
+   "Strangers always arrive in Pellow Vale in October.",
+   "Every autumn the village puts on a lantern festival that lasts three nights.",
+   "“You should see the river,” the baker told her, “when all the lights go floating by.”"
+  ],
+  "ko": [
+   "시월이면 펠로 계곡에는 어김없이 낯선 이들이 찾아온다.",
+   "가을마다 이 마을은 사흘 밤 동안 이어지는 등불 축제를 연다.",
+   "“불빛이 전부 강을 따라 떠내려갈 때, 그 강을 꼭 보셔야 해요.” 빵집 주인이 그녀에게 말했다."
+  ]
+ },
+ {
+  "id": "p14",
+  "verb": "put on",
+  "meaning": "stage a show",
+  "at": 2,
+  "en": [
+   "Laughter drifted up from the cellar.",
+   "The children were putting a puppet show on for the stranded travellers.",
+   "Even the grim coachman had taken a seat in the front row."
+  ],
+  "ko": [
+   "지하 저장고에서 웃음소리가 흘러 올라왔다.",
+   "아이들이 발이 묶인 여행객들을 위해 인형극을 공연하고 있었다.",
+   "무뚝뚝한 마부조차 맨 앞줄에 자리를 잡고 앉아 있었다."
+  ]
+ },
+ {
+  "id": "p15",
+  "verb": "put on",
+  "meaning": "add an amount to a bill",
+  "at": 2,
+  "en": [
+   "Rook ran a finger down the innkeeper's sums.",
+   "“You've put on another two crowns for stabling a horse I don't own,” he said.",
+   "The innkeeper's smile did not waver."
+  ],
+  "ko": [
+   "루크는 여관 주인의 계산서를 손가락으로 죽 훑어 내려갔다.",
+   "“있지도 않은 말을 마구간에 맡긴 값으로 이 크라운을 더 얹어 놓으셨군요.” 그가 말했다.",
+   "여관 주인의 미소는 흔들리지 않았다."
+  ]
+ },
+ {
+  "id": "p16",
+  "verb": "put on",
+  "meaning": "bring someone to the phone",
+  "at": 2,
+  "en": [
+   "The line crackled like burning paper.",
+   "“Put Captain Hale on, please,” said the voice.",
+   "“He's asleep,” Wren answered, “and I'm not waking him for a stranger.”"
+  ],
+  "ko": [
+   "전화선이 종이 타는 소리처럼 지직거렸다.",
+   "“헤일 선장 좀 바꿔 주십시오.” 목소리가 말했다.",
+   "“주무시고 계시고, 낯선 사람 때문에 깨울 생각은 없어요.” 렌이 대답했다."
+  ]
+ },
+ {
+  "id": "p17",
+  "verb": "put on",
+  "meaning": "send a player into the game",
+  "at": 2,
+  "en": [
+   "For three matches Dario had warmed the bench.",
+   "With ten minutes left, the coach finally put the sulking young striker on.",
+   "He scored before the crowd had finished booing."
+  ],
+  "ko": [
+   "세 경기 내내 다리오는 벤치만 데우고 있었다.",
+   "경기 종료 십 분을 남기고, 감독은 마침내 그 뾰로통한 젊은 공격수를 투입했다.",
+   "관중의 야유가 채 끝나기도 전에 그는 골을 넣었다."
+  ]
+ },
+ {
+  "id": "p18",
+  "verb": "put on",
+  "meaning": "assign staff to a shift",
+  "at": 2,
+  "en": [
+   "The fever ward was full by Thursday.",
+   "“I've put two extra nurses on for the night,” Matron Idris told the doctor.",
+   "“It won't be enough,” he said quietly."
+  ],
+  "ko": [
+   "목요일 무렵 열병 병동은 가득 찼다.",
+   "“오늘 밤 근무에 간호사 둘을 더 배치했어요.” 이드리스 수간호사가 의사에게 말했다.",
+   "“그걸로는 모자랄 겁니다.” 그가 나직이 말했다."
+  ]
+ },
+ {
+  "id": "p19",
+  "verb": "put down",
+  "meaning": "set an object down",
+  "at": 2,
+  "en": [
+   "The tunnel forked without warning.",
+   "Elowen put down the lantern and pressed her ear to the damp stone.",
+   "“Water on the left,” she whispered, “so we go right.”"
+  ],
+  "ko": [
+   "터널은 느닷없이 두 갈래로 갈라졌다.",
+   "엘로언은 등불을 내려놓고 축축한 돌벽에 귀를 바짝 댔다.",
+   "“왼쪽에서 물소리가 나니까 우린 오른쪽으로 가.” 그녀가 속삭였다."
+  ]
+ },
+ {
+  "id": "p20",
+  "verb": "put down",
+  "meaning": "set a person down",
+  "at": 2,
+  "en": [
+   "The giant scooped the tailor up in one hand.",
+   "“Put the royal tailor down this instant!” squeaked the little man.",
+   "The giant only laughed, and the trees shook."
+  ],
+  "ko": [
+   "거인은 한 손으로 재단사를 훌쩍 집어 올렸다.",
+   "“왕실 재단사를 당장 내려놓지 못할까!” 작은 남자가 빽 소리를 질렀다.",
+   "거인은 그저 웃기만 했고, 나무들이 흔들렸다."
+  ]
+ },
+ {
+  "id": "p21",
+  "verb": "put down",
+  "meaning": "set a pack down",
+  "at": 2,
+  "en": [
+   "They reached the ridge at sundown.",
+   "Gareth put his heavy canvas pack down slowly, as if it held glass.",
+   "“What's in there?” asked Mirelle.",
+   "“My brother's ashes,” he said."
+  ],
+  "ko": [
+   "그들은 해 질 녘에 능선에 닿았다.",
+   "개러스는 마치 유리라도 든 것처럼 묵직한 캔버스 배낭을 천천히 내려놓았다.",
+   "“그 안에 뭐가 들었어?” 미렐이 물었다.",
+   "“우리 형 유골이야.” 그가 말했다."
+  ]
+ },
+ {
+  "id": "p22",
+  "verb": "put down",
+  "meaning": "write a name on a list",
+  "at": 2,
+  "en": [
+   "The sergeant looked up from his ledger.",
+   "“Put my name down for the dawn patrol,” said Fenna.",
+   "“You've done three in a row,” he replied, but he wrote it anyway."
+  ],
+  "ko": [
+   "하사가 장부에서 눈을 들었다.",
+   "“새벽 순찰에 제 이름 올려 주세요.” 페나가 말했다.",
+   "“자넨 벌써 세 번 연속으로 나갔잖나.” 그는 그렇게 대꾸하면서도 결국 받아 적었다."
+  ]
+ },
+ {
+  "id": "p23",
+  "verb": "put down",
+  "meaning": "write words down",
+  "at": 2,
+  "en": [
+   "The widow spoke for nearly an hour.",
+   "In a cramped, careful hand the clerk put down every word she said.",
+   "Later, the magistrate would read those pages and turn pale."
+  ],
+  "ko": [
+   "과부는 거의 한 시간 동안 이야기했다.",
+   "서기는 촘촘하고 꼼꼼한 글씨로 그녀가 하는 말을 한마디도 빠짐없이 적어 내려갔다.",
+   "훗날 치안판사는 그 기록을 읽고 얼굴이 하얗게 질리게 된다."
+  ]
+ },
+ {
+  "id": "p24",
+  "verb": "put down",
+  "meaning": "belittle someone",
+  "at": 2,
+  "en": [
+   "Dinner at the Thorne house was a quiet sort of battle.",
+   "Lucan was always putting his younger brother down in front of the guests.",
+   "“Pip still thinks the moon follows him home,” he announced, raising his glass."
+  ],
+  "ko": [
+   "손 가문의 저녁 식사는 조용한 전투와도 같았다.",
+   "루칸은 손님들 앞에서 늘 동생을 깎아내렸다.",
+   "“핍은 아직도 달이 자기를 집까지 따라온다고 믿는답니다.” 그가 잔을 들며 떠벌렸다."
+  ]
+ },
+ {
+  "id": "p25",
+  "verb": "put down",
+  "meaning": "belittle (negative)",
+  "at": 2,
+  "en": [
+   "Mistress Calla ran the forge with a hard voice and soot on her cheeks.",
+   "She shouted, she swore, yet she never once put down the new apprentices.",
+   "“A bent nail is a lesson,” she liked to say."
+  ],
+  "ko": [
+   "칼라 아주머니는 뺨에 검댕을 묻힌 채 호통 소리로 대장간을 꾸려 갔다.",
+   "고함도 치고 욕도 했지만, 새로 온 견습생들을 업신여긴 적은 단 한 번도 없었다.",
+   "“굽은 못도 다 공부야.” 그녀가 입버릇처럼 하던 말이었다."
+  ]
+ },
+ {
+  "id": "p26",
+  "verb": "put down",
+  "meaning": "euthanize an animal (passive)",
+  "at": 2,
+  "en": [
+   "Nobody at Hollow Creek spoke at breakfast.",
+   "The old grey mare had been put down during the night.",
+   "Little Anselm left his porridge untouched and went to sit in her empty stall."
+  ],
+  "ko": [
+   "할로 크리크에서는 아침 식사 내내 아무도 입을 열지 않았다.",
+   "늙은 회색 암말이 밤사이 안락사를 당한 것이다.",
+   "어린 안셀름은 죽에 손도 대지 않고 텅 빈 마구간 칸으로 가서 앉았다."
+  ]
+ },
+ {
+  "id": "p27",
+  "verb": "put down",
+  "meaning": "euthanize an animal",
+  "at": 2,
+  "en": [
+   "The vet washed her hands for a long time.",
+   "“I'm afraid we will have to put down your lame hound,” she said at last.",
+   "Orrin nodded, because he could not trust his voice."
+  ],
+  "ko": [
+   "수의사는 오랫동안 손을 씻었다.",
+   "“안타깝지만 다리를 저는 그 사냥개는 안락사시켜야 할 것 같습니다.” 마침내 그녀가 말했다.",
+   "목소리가 떨릴까 봐 오린은 고개만 끄덕였다."
+  ]
+ },
+ {
+  "id": "p28",
+  "verb": "put down",
+  "meaning": "crush a rebellion",
+  "at": 2,
+  "en": [
+   "The mines of Karsk fell silent in the spring.",
+   "Within a week the duke's soldiers had put down the miners' revolt.",
+   "Afterwards, no one in the town would say where the leaders had gone."
+  ],
+  "ko": [
+   "봄이 되자 카르스크의 광산들이 침묵에 잠겼다.",
+   "공작의 병사들은 일주일도 안 되어 광부들의 반란을 진압했다.",
+   "그 뒤로 마을의 누구도 주동자들이 어디로 사라졌는지 말하려 하지 않았다."
+  ]
+ },
+ {
+  "id": "p29",
+  "verb": "put down",
+  "meaning": "crush a rebellion (passive)",
+  "at": 2,
+  "en": [
+   "History books give the Salt Uprising a single paragraph.",
+   "The rebellion was put down so brutally that the harbor ran red.",
+   "My grandmother, who was nine then, never ate fish again."
+  ],
+  "ko": [
+   "역사책은 소금 봉기에 단 한 문단만 할애한다.",
+   "그 반란은 항구가 붉게 물들 만큼 잔혹하게 진압되었다.",
+   "당시 아홉 살이던 우리 할머니는 그 뒤로 다시는 생선을 드시지 않았다."
+  ]
+ },
+ {
+  "id": "p30",
+  "verb": "put down",
+  "meaning": "hang up the phone",
+  "at": 2,
+  "en": [
+   "“Tell me where you are,” Bastian pleaded.",
+   "She put the phone down before he could say another word.",
+   "For a long while he stood listening to the hum of the empty line."
+  ],
+  "ko": [
+   "“어디 있는지만 말해 줘.” 바스티안이 애원했다.",
+   "그가 한마디 더 꺼내기도 전에 그녀는 전화를 끊어 버렸다.",
+   "그는 한참을 선 채로 텅 빈 전화선의 웅웅거림을 듣고 있었다."
+  ]
+ },
+ {
+  "id": "p31",
+  "verb": "put down",
+  "meaning": "hang up the phone (negative imperative)",
+  "at": 2,
+  "en": [
+   "The operator's voice was calm and far away.",
+   "“Whatever happens, don't put down the receiver,” she said.",
+   "Tamsin gripped it with both hands and watched the door handle turn."
+  ],
+  "ko": [
+   "교환원의 목소리는 차분하고 아득했다.",
+   "“무슨 일이 있어도 수화기를 내려놓지 마세요.” 그녀가 말했다.",
+   "탬신은 두 손으로 수화기를 꽉 쥔 채 문손잡이가 돌아가는 것을 지켜보았다."
+  ]
+ },
+ {
+  "id": "p32",
+  "verb": "put down",
+  "meaning": "pay a deposit",
+  "at": 2,
+  "en": [
+   "Neither of them had ever owned anything larger than a bicycle.",
+   "That morning they put down a deposit on the crooked cottage by the weir.",
+   "“It leans,” said Ottoline happily, “but it leans toward the sun.”"
+  ],
+  "ko": [
+   "두 사람 다 자전거보다 큰 것을 가져 본 적이 없었다.",
+   "그날 아침 그들은 둑 옆의 기우뚱한 오두막에 계약금을 걸었다.",
+   "“기울긴 했지만, 해 쪽으로 기울었잖아.” 오톨린이 행복하게 말했다."
+  ]
+ },
+ {
+  "id": "p33",
+  "verb": "put down",
+  "meaning": "pay money as a down payment",
+  "at": 2,
+  "en": [
+   "The boat was called the Patient Heron, and she leaked.",
+   "Still, Jory put two hundred crowns down on her that very afternoon.",
+   "“You'll pay the rest by midsummer,” said the shipwright, “or I'll sell her to the eel men.”"
+  ],
+  "ko": [
+   "배의 이름은 ‘참을성 많은 왜가리’였고, 물이 샜다.",
+   "그런데도 조리는 바로 그날 오후 그 배에 이백 크라운을 선금으로 걸었다.",
+   "“나머지는 하지까지 내게, 안 그러면 뱀장어잡이들한테 팔아 버릴 테니.” 배 목수가 말했다."
+  ]
+ },
+ {
+  "id": "p34",
+  "verb": "put down",
+  "meaning": "land an aircraft",
+  "at": 2,
+  "en": [
+   "The engine coughed twice and died over the pines.",
+   "Somehow Captain Yevane put the little seaplane down on the black water of Lake Orrow.",
+   "When the spray cleared, her passenger was still clutching his hat."
+  ],
+  "ko": [
+   "소나무 숲 상공에서 엔진이 두 번 쿨럭거리더니 꺼져 버렸다.",
+   "예바네 기장은 용케도 그 작은 수상 비행기를 오로 호수의 검은 수면에 내려 앉혔다.",
+   "물보라가 걷혔을 때, 승객은 여전히 모자를 움켜쥐고 있었다."
+  ]
+ },
+ {
+  "id": "p35",
+  "verb": "put down",
+  "meaning": "land an aircraft (question)",
+  "at": 2,
+  "en": [
+   "Smoke poured from the left wing.",
+   "“Can you put down this old crate in that barley field?” shouted the navigator.",
+   "“I can get her into it,” said Lark, “but I can't promise in how many pieces.”"
+  ],
+  "ko": [
+   "왼쪽 날개에서 연기가 쏟아져 나왔다.",
+   "“이 고물 비행기를 저 보리밭에 착륙시킬 수 있겠어?” 항법사가 소리쳤다.",
+   "“밭까지 끌고 갈 순 있지만, 몇 조각이 날지는 장담 못 해.” 라크가 말했다."
+  ]
+ },
+ {
+  "id": "p36",
+  "verb": "put down",
+  "meaning": "attribute something to a cause",
+  "at": 2,
+  "en": [
+   "Edrik did not speak once during the whole betrothal supper.",
+   "Lady Mave put his stubborn silence down to nerves.",
+   "She did not yet know about the letter in his boot."
+  ],
+  "ko": [
+   "에드릭은 약혼 만찬 내내 단 한마디도 하지 않았다.",
+   "메이브 부인은 그의 고집스러운 침묵을 긴장한 탓으로 돌렸다.",
+   "그의 장화 속에 든 편지에 대해서는 아직 알지 못했다."
+  ]
+ },
+ {
+  "id": "p37",
+  "verb": "let out",
+  "meaning": "emit a sigh",
+  "at": 2,
+  "en": [
+   "The last customer finally shuffled out into the snow.",
+   "Bettina let out a long, weary sigh and turned the sign to CLOSED.",
+   "Then she noticed the small wet footprints leading behind the counter."
+  ],
+  "ko": [
+   "마지막 손님이 마침내 눈 속으로 느릿느릿 걸어 나갔다.",
+   "베티나는 길고 지친 한숨을 내쉬고는 팻말을 ‘영업 종료’로 돌려놓았다.",
+   "그때 그녀는 계산대 뒤로 이어진 작고 젖은 발자국을 발견했다."
+  ]
+ },
+ {
+  "id": "p38",
+  "verb": "let out",
+  "meaning": "emit a laugh",
+  "at": 2,
+  "en": [
+   "“I am the terror of the northern seas,” declared the boy in the paper hat.",
+   "The admiral let a great booming laugh out and saluted him.",
+   "“Then I surrender my fleet, sir.”"
+  ],
+  "ko": [
+   "“나는 북쪽 바다의 공포다.” 종이 모자를 쓴 소년이 선언했다.",
+   "제독은 우렁찬 웃음을 터뜨리고는 소년에게 경례를 붙였다.",
+   "“그렇다면 제 함대를 넘겨 드리겠습니다, 각하.”"
+  ]
+ },
+ {
+  "id": "p39",
+  "verb": "let out",
+  "meaning": "emit a yelp",
+  "at": 2,
+  "en": [
+   "Something cold brushed the back of Quill's neck.",
+   "He let out an undignified yelp and dropped the candle.",
+   "“It's only me,” said the ghost, sounding rather hurt."
+  ],
+  "ko": [
+   "차가운 무언가가 퀼의 목덜미를 스쳤다.",
+   "그는 체면도 없이 깩 비명을 지르며 양초를 떨어뜨렸다.",
+   "“나야, 나.” 유령이 꽤 상처받은 목소리로 말했다."
+  ]
+ },
+ {
+  "id": "p40",
+  "verb": "let out",
+  "meaning": "emit a groan",
+  "at": 2,
+  "en": [
+   "The schoolmaster unrolled a map of the nine provinces.",
+   "At the sight of it, every child on the back bench let out a loud groan.",
+   "“Capitals first,” he said cheerfully, tapping the largest one with his cane."
+  ],
+  "ko": [
+   "선생님이 아홉 개 주가 그려진 지도를 펼쳤다.",
+   "그것을 보자마자 뒷줄에 앉은 아이들이 하나같이 크게 앓는 소리를 냈다.",
+   "“주도부터 시작하자.” 그가 회초리로 가장 큰 주를 톡톡 치며 쾌활하게 말했다."
+  ]
+ },
+ {
+  "id": "p41",
+  "verb": "let out",
+  "meaning": "release a held breath",
+  "at": 2,
+  "en": [
+   "The patrol's boots passed inches from the hay cart.",
+   "Only when the lane was quiet did Sabine let out the breath she had been holding.",
+   "Beside her, the smuggled boy was fast asleep."
+  ],
+  "ko": [
+   "순찰대의 군화가 건초 수레 코앞을 지나갔다.",
+   "골목이 조용해지고 나서야 사빈은 참고 있던 숨을 내쉬었다.",
+   "그녀 옆에서, 몰래 데려온 소년은 깊이 잠들어 있었다."
+  ]
+ },
+ {
+  "id": "p42",
+  "verb": "let out",
+  "meaning": "exhale a breath",
+  "at": 2,
+  "en": [
+   "The dice stopped rolling.",
+   "Marek let a slow breath out through his teeth and reached for the coins.",
+   "“Double or nothing?” asked the woman with the silver eye."
+  ],
+  "ko": [
+   "주사위가 구르기를 멈췄다.",
+   "마렉은 잇새로 천천히 숨을 내뱉고는 동전을 향해 손을 뻗었다.",
+   "“두 배 아니면 빈손, 어때요?” 은빛 눈의 여자가 물었다."
+  ]
+ },
+ {
+  "id": "p43",
+  "verb": "let out",
+  "meaning": "release prisoners",
+  "at": 2,
+  "en": [
+   "The new governor arrived with a single trunk and no guards.",
+   "On her first morning she let out all the debtors in the lower cells.",
+   "“A man cannot repay anything from behind a door,” she told the furious warden."
+  ],
+  "ko": [
+   "새 총독은 여행 가방 하나만 들고 호위병도 없이 도착했다.",
+   "부임 첫날 아침, 그녀는 아래층 감방에 갇힌 채무자들을 모조리 풀어 주었다.",
+   "“문 뒤에 갇힌 사람은 아무것도 갚을 수 없어요.” 그녀가 노발대발하는 간수장에게 말했다."
+  ]
+ },
+ {
+  "id": "p44",
+  "verb": "let out",
+  "meaning": "release animals (question)",
+  "at": 2,
+  "en": [
+   "The vegetable garden looked as though an army had marched through it.",
+   "“Who let Mrs. Dunmore's goats out?” roared Uncle Florian.",
+   "Behind the rain barrel, two small cousins tried very hard not to breathe."
+  ],
+  "ko": [
+   "채소밭은 마치 군대가 휩쓸고 지나간 듯한 꼴이었다.",
+   "“던모어 부인네 염소들을 누가 풀어놨어?” 플로리안 삼촌이 버럭 소리쳤다.",
+   "빗물 통 뒤에서, 어린 사촌 둘이 숨소리도 내지 않으려 안간힘을 썼다."
+  ]
+ },
+ {
+  "id": "p45",
+  "verb": "let out",
+  "meaning": "release animals (passive)",
+  "at": 2,
+  "en": [
+   "Ysolde knew the house had been entered before she reached the gate.",
+   "The hunting dogs had been let out, and they could never have opened the kennel themselves.",
+   "She drew the knife from her sleeve and went in by the kitchen."
+  ],
+  "ko": [
+   "이졸데는 대문에 닿기도 전에 누군가 집에 침입했다는 것을 알았다.",
+   "사냥개들이 풀려나 있었는데, 그 녀석들이 제힘으로 우리 문을 열었을 리는 없었다.",
+   "그녀는 소매에서 칼을 뽑아 들고 부엌 쪽으로 들어갔다."
+  ]
+ },
+ {
+  "id": "p46",
+  "verb": "let out",
+  "meaning": "widen a garment",
+  "at": 2,
+  "en": [
+   "The wedding was in nine days.",
+   "“I'll have to let out the waist of your mother's dress,” said the seamstress through a mouthful of pins.",
+   "Rosalind blushed and blamed the harvest pies."
+  ],
+  "ko": [
+   "결혼식은 아흐레 뒤였다.",
+   "“어머님 드레스 허리를 좀 늘려야겠네요.” 재봉사가 핀을 입에 가득 문 채 말했다.",
+   "로절린드는 얼굴을 붉히며 추수철 파이 탓을 했다."
+  ]
+ },
+ {
+  "id": "p47",
+  "verb": "let out",
+  "meaning": "widen a garment",
+  "at": 2,
+  "en": [
+   "Grandfather's uniform still hung in the cedar wardrobe.",
+   "Twice the tailor had let the jacket out, and still the brass buttons strained.",
+   "“The army shrank it,” Grandfather insisted every year."
+  ],
+  "ko": [
+   "할아버지의 군복은 여전히 삼나무 옷장에 걸려 있었다.",
+   "재단사가 두 번이나 윗도리 품을 늘렸는데도 놋쇠 단추는 여전히 터질 듯 팽팽했다.",
+   "“군대에서 줄여 놓은 거야.” 할아버지는 해마다 그렇게 우기셨다."
+  ]
+ },
+ {
+  "id": "p48",
+  "verb": "let out",
+  "meaning": "reveal a secret",
+  "at": 2,
+  "en": [
+   "Everyone in the troupe had sworn to keep quiet.",
+   "It was the juggler who let out the secret of the vanishing elephant.",
+   "He told a barmaid in Vesk, and by morning the whole town knew about the trapdoor."
+  ],
+  "ko": [
+   "극단 사람들은 모두 입을 다물기로 맹세했었다.",
+   "사라지는 코끼리의 비밀을 누설한 것은 저글링 곡예사였다.",
+   "그가 베스크의 술집 여급에게 말해 버렸고, 아침이 되자 온 마을이 뚜껑문에 대해 알게 되었다."
+  ]
+ },
+ {
+  "id": "p49",
+  "verb": "let out",
+  "meaning": "leak news",
+  "at": 2,
+  "en": [
+   "“Not a word until the ships are safely home,” warned the harbormaster.",
+   "But somebody had already let the news out, for the church bells were ringing.",
+   "Women ran down to the quay with their aprons still tied."
+  ],
+  "ko": [
+   "“배들이 무사히 돌아올 때까지는 한마디도 해선 안 되네.” 항만장이 주의를 주었다.",
+   "그러나 교회 종이 울리는 것을 보니 누군가 벌써 소식을 흘린 모양이었다.",
+   "여자들이 앞치마도 벗지 못한 채 부두로 달려 내려갔다."
+  ]
+ },
+ {
+  "id": "p50",
+  "verb": "let out",
+  "meaning": "rent out a room",
+  "at": 2,
+  "en": [
+   "After her husband died, the house on Tanner's Row felt enormous.",
+   "Mrs. Quennell let out the attic room to a pair of medical students.",
+   "They paid on time, though something in their trunk ticked at night."
+  ],
+  "ko": [
+   "남편이 세상을 떠난 뒤로, 태너 거리의 집은 휑하니 넓게 느껴졌다.",
+   "퀘넬 부인은 다락방을 의대생 두 명에게 세놓았다.",
+   "그들은 방세를 제때 냈지만, 밤이면 그들의 트렁크 안에서 무언가 째깍거렸다."
+  ]
+ },
+ {
+  "id": "p51",
+  "verb": "let out",
+  "meaning": "rent out a property (passive)",
+  "at": 2,
+  "en": [
+   "“Is the mill cottage empty?” asked the traveller.",
+   "“It is let out every summer to a painter from the capital,” the miller replied.",
+   "“He never paints the mill, mind you, only the same dead tree.”"
+  ],
+  "ko": [
+   "“방앗간 옆 오두막은 비어 있습니까?” 나그네가 물었다.",
+   "“여름마다 수도에서 오는 화가한테 세를 줍니다.” 방앗간 주인이 대답했다.",
+   "“그런데 글쎄 방앗간은 절대 안 그리고, 죽은 나무 한 그루만 줄창 그린다니까요.”"
+  ]
+ },
+ {
+  "id": "p52",
+  "verb": "let out",
+  "meaning": "school finishes",
+  "at": 2,
+  "en": [
+   "Pim waited by the bakery with a paper bag of warm buns.",
+   "School let out at three, and the lane filled with shouting.",
+   "His sister was the last one through the gate, limping and grinning."
+  ],
+  "ko": [
+   "핌은 따끈한 빵이 든 종이봉투를 들고 빵집 옆에서 기다렸다.",
+   "세 시에 학교가 파하자 골목은 왁자지껄한 소리로 가득 찼다.",
+   "누나는 맨 마지막으로 교문을 나왔는데, 다리를 절뚝이면서도 싱글벙글 웃고 있었다."
+  ]
+ },
+ {
+  "id": "p53",
+  "verb": "let out",
+  "meaning": "a meeting finishes",
+  "at": 2,
+  "en": [
+   "Lamps burned late in the guildhall.",
+   "When the council meeting finally let out, nobody would meet the mayor's eye.",
+   "“So it's decided,” said the ferryman's wife, reading their faces."
+  ],
+  "ko": [
+   "길드 회관의 등불은 밤늦도록 타올랐다.",
+   "마침내 의회 회의가 끝났을 때, 누구도 시장과 눈을 마주치려 하지 않았다.",
+   "“그러니까 결정이 난 거군요.” 뱃사공의 아내가 그들의 표정을 읽으며 말했다."
+  ]
+ },
+ {
+  "id": "p54",
+  "verb": "let out",
+  "meaning": "emit a whistle",
+  "at": 2,
+  "en": [
+   "Hadley pried the lid off the crate with his knife.",
+   "He let out a low whistle and stepped back.",
+   "“Either these are the queen's emeralds,” he said, “or someone has made very expensive marbles.”"
+  ],
+  "ko": [
+   "해들리는 칼로 나무 상자의 뚜껑을 비틀어 열었다.",
+   "그는 나직이 휘파람을 불며 뒤로 물러섰다.",
+   "“이게 여왕의 에메랄드든가, 아니면 누가 아주 비싼 구슬을 만든 거겠지.” 그가 말했다."
+  ]
+ },
+ {
+  "id": "p55",
+  "verb": "none",
+  "meaning": "look-alike: put X on the table (place, 'on' heads a location phrase)",
+  "at": 2,
+  "en": [
+   "The librarian of Ashcombe never raised her voice.",
+   "She put the borrowed book on the table by the north window and waited.",
+   "After a minute, the boy slid the torn page from under his coat."
+  ],
+  "ko": [
+   "애시컴의 사서는 결코 언성을 높이는 법이 없었다.",
+   "그녀는 빌려 갔던 책을 북쪽 창가의 탁자 위에 놓고 기다렸다.",
+   "잠시 뒤, 소년은 외투 밑에서 찢어진 책장을 슬그머니 꺼냈다."
+  ]
+ },
+ {
+  "id": "p56",
+  "verb": "none",
+  "meaning": "look-alike: put on the table a vase (fronted location phrase)",
+  "at": 2,
+  "en": [
+   "The parlor had not been used since the funeral.",
+   "Liesel put on the table a chipped blue vase full of wild fennel.",
+   "“There,” she said, “now it looks as if somebody lives here.”"
+  ],
+  "ko": [
+   "응접실은 장례식 이후로 쓰인 적이 없었다.",
+   "리젤은 이가 빠진 파란 꽃병에 야생 회향을 가득 꽂아 탁자 위에 올려놓았다.",
+   "“자, 이제야 사람 사는 집 같네.” 그녀가 말했다."
+  ]
+ },
+ {
+  "id": "p57",
+  "verb": "none",
+  "meaning": "look-alike: put a hand on his shoulder",
+  "at": 2,
+  "en": [
+   "The verdict was read in a flat, tired voice.",
+   "Brother Aldous put a hand on his shoulder and kept it there.",
+   "“Breathe, lad,” he murmured."
+  ],
+  "ko": [
+   "판결문은 밋밋하고 지친 목소리로 낭독되었다.",
+   "앨더스 수사는 그의 어깨에 한 손을 얹고는 그대로 두었다.",
+   "“숨을 쉬렴, 얘야.” 그가 낮게 말했다."
+  ]
+ },
+ {
+  "id": "p58",
+  "verb": "none",
+  "meaning": "look-alike: put her down the list (lower position on a list)",
+  "at": 2,
+  "en": [
+   "Ravenna had hoped to sing first.",
+   "Instead the choirmaster put her further down the list, just after the bell-ringers.",
+   "“The best voice should come when they're tired of the others,” he explained."
+  ],
+  "ko": [
+   "라벤나는 맨 처음으로 노래하기를 바랐었다.",
+   "그러나 성가대 지휘자는 그녀를 명단의 한참 아래쪽, 종지기들 바로 다음에 넣었다.",
+   "“가장 좋은 목소리는 사람들이 다른 목소리에 싫증 날 때쯤 나와야 하는 법이지.” 그가 설명했다."
+  ]
+ },
+ {
+  "id": "p59",
+  "verb": "none",
+  "meaning": "look-alike: put money down the drain (waste)",
+  "at": 2,
+  "en": [
+   "“A flying machine,” said Aunt Dorcas, as if the words tasted sour.",
+   "“You might as well put your father's money down the drain.”",
+   "Emeric went on tightening the bolts."
+  ],
+  "ko": [
+   "“날틀이라니.” 도커스 고모는 그 말에서 신맛이라도 나는 듯 말했다.",
+   "“네 아버지 돈을 차라리 하수구에 쏟아붓는 편이 낫겠다.”",
+   "에머릭은 묵묵히 볼트를 조여 나갔다."
+  ]
+ },
+ {
+  "id": "p60",
+  "verb": "none",
+  "meaning": "look-alike: let him out of the car",
+  "at": 2,
+  "en": [
+   "The driver stopped where the road ended in reeds.",
+   "He let the old man out of the car and handed him the lantern.",
+   "“The ferry comes if you ring twice,” he said, “but I wouldn't ring three times.”"
+  ],
+  "ko": [
+   "운전사는 길이 갈대밭으로 끊기는 곳에서 차를 세웠다.",
+   "그는 노인을 차에서 내려 주고 등불을 건넸다.",
+   "“종을 두 번 치면 나룻배가 옵니다만, 세 번은 치지 않는 게 좋을 겁니다.” 그가 말했다."
+  ]
+ },
+ {
+  "id": "p61",
+  "verb": "none",
+  "meaning": "look-alike: let the rope out through the ring (pay out rope)",
+  "at": 2,
+  "en": [
+   "The cliff dropped away into fog.",
+   "Hand over hand, Sorrel let the rope out through the iron ring.",
+   "Far below, something tugged back twice, which was the signal."
+  ],
+  "ko": [
+   "절벽은 안개 속으로 뚝 떨어져 내렸다.",
+   "소렐은 두 손을 번갈아 가며 쇠고리 사이로 밧줄을 풀어 내렸다.",
+   "저 아래에서 무언가가 두 번 잡아당겼는데, 그것이 신호였다."
+  ]
+ },
+ {
+  "id": "p62",
+  "verb": "none",
+  "meaning": "look-alike: let out of sight (never allowed out of view)",
+  "at": 2,
+  "en": [
+   "The prince was four years old and very good at hiding.",
+   "For that reason he was never let out of sight, not even in the gardens.",
+   "Today, however, three nursemaids were searching the hedges and weeping."
+  ],
+  "ko": [
+   "왕자는 네 살이었고 숨는 데 아주 선수였다.",
+   "그런 까닭에 정원에서조차 왕자에게서는 한시도 눈을 떼지 않았다.",
+   "그런데 오늘은 유모 셋이 울면서 산울타리를 뒤지고 있었다."
+  ]
+ },
+ {
+  "id": "p63",
+  "verb": "none",
+  "meaning": "look-alike: puts on the kettle's lid a stone (location phrase)",
+  "at": 2,
+  "en": [
+   "My grandmother has a ritual for stubborn tea.",
+   "She puts on the kettle's lid a flat river stone, warm from the hearth.",
+   "“It keeps the steam honest,” she says, and nobody argues."
+  ],
+  "ko": [
+   "우리 할머니에게는 잘 우러나지 않는 차를 위한 의식이 있다.",
+   "할머니는 주전자 뚜껑 위에 난롯가에서 데운 납작한 강돌을 올려놓는다.",
+   "“이래야 김이 딴짓을 못 하지.” 할머니가 그렇게 말씀하시면 아무도 토를 달지 않는다."
+  ]
+ },
+ {
+  "id": "p64",
+  "verb": "none",
+  "meaning": "look-alike: put it down there ('down there' as a place)",
+  "at": 2,
+  "en": [
+   "The movers staggered in with the harpsichord.",
+   "“Put it down there, by the stove,” said Madame Corbeau, without looking up from her cards.",
+   "They exchanged a glance, for the stove was lit."
+  ],
+  "ko": [
+   "짐꾼들이 하프시코드를 들고 비틀거리며 들어왔다.",
+   "“그건 저기, 난로 옆에 내려놔요.” 코르보 부인이 카드에서 눈도 떼지 않고 말했다.",
+   "난로에 불이 지펴져 있었기에 그들은 서로 눈길을 주고받았다."
+  ]
+ },
+ {
+  "id": "p65",
+  "verb": "none",
+  "meaning": "look-alike: put someone on to a doctor (recommend)",
+  "at": 2,
+  "en": [
+   "Jasper's cough had lasted since the thaw.",
+   "“My cousin can put you on to a good doctor in Marrow Street,” offered the landlady.",
+   "“One who doesn't use leeches, I hope,” he rasped."
+  ],
+  "ko": [
+   "재스퍼의 기침은 눈이 녹을 무렵부터 계속되고 있었다.",
+   "“우리 사촌이 매로 거리에 있는 용한 의사를 소개해 줄 수 있어요.” 하숙집 여주인이 말을 꺼냈다.",
+   "“거머리를 안 쓰는 의사면 좋겠군요.” 그가 쉰 목소리로 말했다."
+  ]
+ },
+ {
+  "id": "p66",
+  "verb": "none",
+  "meaning": "look-alike: let her out at the corner (drop off a passenger)",
+  "at": 2,
+  "en": [
+   "The tram rattled past the shuttered market.",
+   "“Just let her out at the corner of Finch Lane,” the conductor told the driver.",
+   "Nell clutched her violin case and counted the streetlamps."
+  ],
+  "ko": [
+   "전차는 셔터 내린 시장을 덜컹거리며 지나갔다.",
+   "“핀치 골목 모퉁이에서 저 아가씨만 내려 주게.” 차장이 운전사에게 말했다.",
+   "넬은 바이올린 케이스를 꼭 끌어안고 가로등을 세었다."
+  ]
+ },
+ {
+  "id": "p67",
+  "verb": "none",
+  "meaning": "look-alike: put the ladder down the shaft (direction)",
+  "at": 2,
+  "en": [
+   "No one had drawn water from the old well in years.",
+   "Ivo put the longest ladder down the shaft and tested the first rung.",
+   "“If I shout,” he said, “pull me up fast.”"
+  ],
+  "ko": [
+   "그 오래된 우물에서 물을 길은 사람은 몇 년째 아무도 없었다.",
+   "이보는 가장 긴 사다리를 우물 통로 아래로 내리고 첫 번째 가로대를 디뎌 보았다.",
+   "“내가 소리 지르면 얼른 끌어 올려.” 그가 말했다."
+  ]
+ },
+ {
+  "id": "p68",
+  "verb": "none",
+  "meaning": "look-alike: put X on top of the cupboard (place)",
+  "at": 2,
+  "en": [
+   "The kitten had learned to open the pantry.",
+   "So Wilhelmina put the butter dish on top of the tallest cupboard.",
+   "By evening there were small greasy paw prints along the ceiling beam."
+  ],
+  "ko": [
+   "새끼 고양이는 식료품 저장실 문 여는 법을 터득했다.",
+   "그래서 빌헬미나는 버터 접시를 가장 높은 찬장 꼭대기에 올려 두었다.",
+   "저녁 무렵 천장 들보에는 기름기 묻은 작은 발자국이 찍혀 있었다."
+  ]
+ },
+ {
+  "id": "p69",
+  "verb": "none",
+  "meaning": "look-alike: put the blame on someone",
+  "at": 2,
+  "en": [
+   "The silver cup was missing from the chapel.",
+   "Without a shred of proof, the steward put the blame on the new stable boy.",
+   "The stable boy said nothing, because he had seen who really took it."
+  ],
+  "ko": [
+   "예배당에서 은잔이 사라졌다.",
+   "집사는 증거 하나 없이 새로 온 마구간지기 소년에게 죄를 뒤집어씌웠다.",
+   "소년은 아무 말도 하지 않았는데, 진짜로 가져간 사람을 보았기 때문이다."
+  ]
+ },
+ {
+  "id": "p70",
+  "verb": "none",
+  "meaning": "look-alike: let water out of the barrel (drain)",
+  "at": 2,
+  "en": [
+   "The rain barrel had begun to smell of frogs.",
+   "Greta let the green water out of the barrel through a hole near the bottom.",
+   "A dozen startled tadpoles went sliding into the cabbages."
+  ],
+  "ko": [
+   "빗물 통에서 개구리 냄새가 나기 시작했다.",
+   "그레타는 바닥 근처의 구멍으로 통에 든 초록빛 물을 빼냈다.",
+   "깜짝 놀란 올챙이 열두어 마리가 양배추밭으로 미끄러져 들어갔다."
+  ]
+ },
+ {
+  "id": "p71",
+  "verb": "none",
+  "meaning": "look-alike: put a coin down the slot (insert)",
+  "at": 2,
+  "en": [
+   "The fortune-telling machine stood alone at the end of the pier.",
+   "Cosimo put his last copper coin down the slot and held his breath.",
+   "A card dropped into the tray, and it was blank."
+  ],
+  "ko": [
+   "점치는 기계는 부두 끝에 홀로 서 있었다.",
+   "코시모는 마지막 남은 동전 한 닢을 투입구에 밀어 넣고 숨을 죽였다.",
+   "카드 한 장이 받침대로 떨어졌는데, 아무것도 적혀 있지 않았다."
+  ]
+ },
+ {
+  "id": "p72",
+  "verb": "none",
+  "meaning": "look-alike: put savings on a horse (bet)",
+  "at": 2,
+  "en": [
+   "Nobody at the Hartwell races had heard of the grey mare.",
+   "Philippa put all her savings on a horse named Thistle anyway.",
+   "“She looked at me,” was the only reason she ever gave."
+  ],
+  "ko": [
+   "하트웰 경마장에서 그 회색 암말에 대해 들어 본 사람은 아무도 없었다.",
+   "그래도 필리파는 저축한 돈 전부를 ‘엉겅퀴’라는 이름의 말에 걸었다.",
+   "“그 애가 날 쳐다봤거든.” 그녀가 댄 이유는 그것뿐이었다."
+  ]
+ }
+]

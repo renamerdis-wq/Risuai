@@ -6,10 +6,10 @@ import lex from '../src/data/lexicon/lexicon-300.json';
 const optionsOf = (exprId: string) => (lex as any[]).find((e) => e.id === exprId).senses.map((s: any) => s.id).filter((id: string) => !id.endsWith('unsure'));
 
 describe('기존 번역으로 뜻 고르기 돕기(L14)', () => {
-  it('단서의 뜻 ID는 모두 사전에 있다(열 표현 스물여섯 뜻)', () => {
+  it('단서의 뜻 ID는 모두 사전에 있다(열 표현 서른아홉 뜻)', () => {
     let n = 0;
     for (const [exprId, cues] of Object.entries(SENSE_CUES)) for (const id of Object.keys(cues)) (expect(optionsOf(exprId), exprId + ' ' + id).toContain(id), n++);
-    expect(n).toBe(26);
+    expect(n).toBe(39);
     expect(Object.keys(SENSE_CUES).length).toBe(10);
   });
   it('찌삐삐의 규칙 시험 26건', () => {
@@ -114,5 +114,35 @@ describe('기존 번역으로 뜻 고르기 돕기(L14)', () => {
     let n = 0;
     for (const [key, list] of Object.entries(traps)) for (const ko of list) (expect(suggestSenses({ exprId: 'en.' + key, ko, paired: true, options: optionsOf('en.' + key) }), ko).toEqual([]), n++);
     expect([rows.length, n]).toEqual([14, 18]);
+  });
+  it('L17-4 대조 49건: 연결 어미와 비슷한 말은 잡고, 차 없는 마중 · 소문 · 배우의 연기 같은 함정은 보류한다', () => {
+    const controls:Record<string,[string,string][]> = {
+  'pick up': [
+    ['전화를 받을 테니까 기다려.','phone'],['동전을 집어 들었으니까 됐어.','lift'],
+    ['빗줄기가 굵어질 테니까 서두르자.','strengthen'],['차로 데리러 갈 테니까 준비해.','ride'],
+    ['신호가 잡혔으니까 출발하자.','detect'],['발걸음이 빨라지더니 멈췄다.',''],
+    ['골목까지 걸어서 데리러 갈 테니까.',''],['소문을 주워 들었더니.',''],['붓글씨가 굵어지더니 번졌다.','']],
+  'break down': [['모터가 고장 나더니 멎었다.','fail'],['해체할 테니까 비켜.','dismantle'],['협상이 깨졌다.','']],
+  'run into': [['항구로 흘러드니까.','flow'],['우연히 만나더니 친구가 됐다.','main'],['어깨를 부딪쳤다.','']],
+  'light up': [['표정이 밝아지니까.','brighten'],['가로등이 일제히 켜졌더니.','glow'],['화면이 켜지니까.','screen'],['성냥으로 담배에 불을 붙였다.',''],['불빛이 사라졌다.','']],
+  'stand up': [['의자에서 일어나니까 아팠다.','main'],['폭풍우를 견뎌 냈다.','support'],['똑바로 서세요.','tall'],['소란이 일어나더니 곧 잠잠해졌다.','']],
+  'put on': [['코트를 입으면서 웃었다.','main'],['라디오를 켰다.','switch'],['음악을 틀었다.','play'],['체중이 늘었다.','gain'],['억양을 꾸며 냈다.','pretend'],['뮤지컬을 올렸어요.','stage'],['안경을 닦았다.','']],
+  'let out': [['숨을 내뱉었더니.','exhale'],['강아지를 내보냈다.','release'],['비밀을 누설했다.','reveal'],['수업이 파했다.','finish'],['치마를 늘렸다.','widen'],['고양이가 울었다.','']],
+  'put down': [['전화를 끊었으니까.','hangup'],['폭동을 진압하더니.','suppress'],['자신을 깎아내렸다.','belittle'],['반려견을 안락사시켰다.','euthanize'],['편히 보내 주었다.','']],
+  'put off': [['면담을 금요일로 연기할 테니까.','postpone'],['공연에서 왕을 연기했다.',''],['연극을 연기하는 중이다.','']],
+  'pull away': [['손을 재빨리 뺐다.','main'],['택시가 출발하니까.','depart'],['경주에서 선두로 나섰다.',''],['기차가 아직 멈춰 있다.','']],
+};
+    const ID: Record<string, string> = { 'put on': 'en.put_obj_on', 'put down': 'en.put_obj_down' };
+    let n = 0;
+    for (const [verb, tests] of Object.entries(controls)) {
+      const exprId = ID[verb] || 'en.' + verb.replace(' ', '_');
+      for (const [ko, expected] of tests) {
+        const a = { exprId, ko, options: optionsOf(exprId), paired: true };
+        expect(suggestSenses(a).map((h) => h.id).join(' '), ko).toBe(expected);
+        expect(suggestSenses({ ...a, paired: false })).toEqual([]);
+        n++;
+      }
+    }
+    expect(n).toBe(49);
   });
 });

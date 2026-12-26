@@ -3682,18 +3682,63 @@ async function chooseDevice(page) {
     await p.waitForTimeout(600);
     const solo = await dev(p, () => ({ full: Math.round(window.__dev.app.store.data.care.m.full), duet: !!document.querySelector('canvas.duet'), left: window.__dev.app.store.data.care.pantry.stock.strawberry || 0 }));
     expect(solo.full === full1 && !solo.duet && solo.left === 0, '혼자 먹어도 채워지는 만큼은 같음: ' + JSON.stringify([full1, solo]));
-    // 포만감 80이면 볼주머니 물음(같이 먹기 없음)
+    // 저장고의 딸기 칸에 '친구랑 같이 먹기' 표시(79)
+    const tag = async () => { await p.locator('#care-feed').click(); await p.waitForSelector('#pantry'); const t = await dev(p, () => { const e = document.querySelector('.food[data-food="strawberry"] .food-share'); return e ? e.textContent : ''; }); await p.locator('.overlay button', { hasText: '닫기' }).last().click(); await p.waitForTimeout(250); return t; };
     await dev(p, () => { const a = window.__dev.app; a.store.data.care.pantry.stock.strawberry = 1; return a.store.commit('core'); });
+    await careSet(p, { full: 79 });
+    await toRoom(p);
+    expect((await tag()) === '친구랑 같이 먹기', '79: 딸기 칸에 표시');
+    await feedIt(p, 'strawberry');
+    await p.waitForSelector('#share-ask');
+    expect((await p.locator('#share-yes').innerText()) === '친구랑 같이 먹기', '선택창 단추도 같은 말');
+    await p.locator('#share-cancel').click();
+    // 포만감 80 · 99: 볼주머니 물음은 그대로이고, '지금 먹기'를 고르면 같은 선택으로 이어진다
+    for (const full of [80, 99]) {
+      await dev(p, () => { const a = window.__dev.app; a.store.data.care.pantry.stock.strawberry = 1; return a.store.commit('core'); });
+      await careSet(p, { full });
+      await toRoom(p);
+      expect((await tag()) === '친구랑 같이 먹기', `${full}: 딸기 칸에 표시`);
+      await feedIt(p, 'strawberry');
+      await p.waitForSelector('#pouch-ask');
+      expect((await dev(p, () => !document.querySelector('#share-ask') && !!document.querySelector('#pa-eat') && !!document.querySelector('#pa-stash'))), `${full}: 볼주머니 물음은 그대로`);
+      await p.locator('#pa-eat').click();
+      await p.waitForSelector('#share-ask');
+      await p.locator('#share-cancel').click();
+      await p.waitForTimeout(200);
+      expect((await dev(p, () => window.__dev.app.store.data.care.pantry.stock.strawberry)) === 1, `${full}: 취소하면 딸기는 그대로`);
+      await feedIt(p, 'strawberry');
+      await p.locator('#pa-eat').click();
+      await p.waitForSelector('#share-ask');
+      await p.locator('#share-yes').dblclick();
+      await p.waitForSelector('canvas.duet');
+      await p.waitForTimeout(400);
+      expect((await dev(p, () => (window.__dev.app.store.data.care.pantry.stock.strawberry || 0))) === 0, `${full}: 친구랑 같이 먹어도 딸기는 한 알만(연타해도)`);
+      await p.locator('#care-play').click();
+      await p.waitForTimeout(600);
+    }
+    // 80에서 혼자 먹기와 볼에 넣기도 그대로 된다
+    await dev(p, () => { const a = window.__dev.app; a.store.data.care.pantry.stock.strawberry = 2; return a.store.commit('core'); });
     await careSet(p, { full: 80 });
     await toRoom(p);
     await feedIt(p, 'strawberry');
+    await p.locator('#pa-eat').click();
+    await p.locator('#share-solo').click();
+    await p.waitForTimeout(500);
+    expect((await dev(p, () => window.__dev.app.store.data.care.pantry.stock.strawberry === 1 && !document.querySelector('canvas.duet'))), '80: 혼자 먹기도 됨');
+    // 가득 찼으면(100) 보관만: 표시도 선택도 없다
+    await careSet(p, { full: 100 });
+    await toRoom(p);
+    expect((await tag()) === '', '100: 딸기 칸에 표시 없음');
+    await feedIt(p, 'strawberry');
     await p.waitForSelector('#pouch-ask');
-    expect(!(await dev(p, () => !!document.querySelector('#share-ask'))), '80 이상이면 기존 볼주머니 처리');
+    expect((await dev(p, () => !document.querySelector('#pa-eat') && !document.querySelector('#share-ask'))), '100: 지금 먹기 없음(보관만)');
     await p.locator('#pa-cancel').click();
+    expect((await dev(p, () => window.__dev.app.store.data.care.pantry.stock.strawberry)) === 1, '100: 취소하면 그대로');
     // 친구가 없으면 묻지 않고 혼자 먹는다
     await dev(p, () => { const a = window.__dev.app; a.store.data.shop.equipped.friend = 'friend.none'; return a.render(); });
     await careSet(p, { full: 50 });
     await toRoom(p);
+    expect((await tag()) === '', '친구가 없으면 표시 없음');
     await feedIt(p, 'strawberry');
     await p.waitForTimeout(500);
     expect((await dev(p, () => !document.querySelector('#share-ask') && (window.__dev.app.store.data.care.pantry.stock.strawberry || 0) === 0)), '친구가 없으면 바로 혼자 먹음');
@@ -3969,6 +4014,50 @@ async function chooseDevice(page) {
       if (width === 390) await shot(p, '115-hint-two');
       await p.context().close();
     }
+  });
+
+  await test('명사 목적어 구동사(L17): put the lamp on 이 뜻 확인 후보로 오고, 지난번에 고른 다른 뜻(착용하다)을 미리 체크하지 않는다', async () => {
+    const start = async () => {
+      const p = await open('date=2026-06-10&chat=l17&lex=on');
+      await skipOnboarding(p);
+      await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+      await dev(p, () => window.__dev.app.go('find'));
+      await p.waitForSelector('#lex-confirm');
+      return p;
+    };
+    const toIt = async (p) => {
+      await p.locator('#lex-confirm button', { hasText: '하나씩 확인하기' }).click();
+      await p.waitForSelector('#cf-head');
+      for (let i = 0; i < 6; i++) {
+        if ((await p.locator('#cf-en mark').innerText()).includes('lamp')) break;
+        await p.waitForTimeout(550);
+        await tap(p, '건너뛰기');
+        await p.waitForTimeout(150);
+      }
+    };
+    const view = (p) => dev(p, () => ({ mark: document.querySelector('#cf-en mark').textContent, blank: document.querySelector('#cf-blank').textContent, opts: [...document.querySelectorAll('.cf-opt')].filter((o) => o.dataset.sense !== '__custom').map((o) => o.dataset.sense + ':' + ((o.querySelector('.tiny') || {}).textContent || '')), picked: (document.querySelector('.cf-opt[aria-checked="true"]') || { dataset: {} }).dataset.sense || '', keepOff: document.querySelector('#cf-keep').disabled }));
+    // 지난 선택이 없을 때: 패턴이 가리킨 뜻(켜다)이 맨 앞에 미리 골라져 있다
+    let p = await start();
+    await toIt(p);
+    let v = await view(p);
+    expect(v.mark === 'put the lamp on' && v.blank.includes('put the lamp ＿＿') && v.opts[0].startsWith('switch:') && v.picked === 'switch' && !v.keepOff, '떨어진 꼴은 목적어까지 강조, 빈칸은 on, 패턴의 뜻이 미리 선택: ' + JSON.stringify(v));
+    await shot(p, '116-l17');
+    await p.context().close();
+    // 이 방에서 지난번에 '착용하다'를 골랐을 때: 미리 체크하지 않고 둘 다 위에 보인다
+    p = await start();
+    await dev(p, () => { const a = window.__dev.app; const f = a.scratch.find; a.store.data.lexUser = { schemaVersion: 1, senses: [{ exprId: 'en.put_obj_on', senseId: 'main', ko: '착용하다', scope: f.scope, updatedAt: '2026-06-09T00:00:00.000Z' }], muted: [] }; delete a.scratch.find; return a.render(); });
+    await p.waitForSelector('#lex-confirm');
+    await toIt(p);
+    v = await view(p);
+    expect(v.picked === '' && v.keepOff && v.opts[0].startsWith('switch:') && v.opts[1].startsWith('main:') && v.opts[1].includes('지난번에 고름'), '지난 선택이 패턴의 뜻과 다르면 미리 체크하지 않음: ' + JSON.stringify(v));
+    await p.locator('.cf-opt[data-sense="switch"]').click();
+    await p.waitForTimeout(550);
+    await p.locator('#cf-keep').click();
+    await p.waitForFunction(() => window.__dev.app.store.data.cards.length === 1);
+    const card = await dev(p, () => { const d = window.__dev.app.store.data; const c = d.cards[0]; const en = d.sentences.find((x) => x.id === c.sentenceId).en; return { sense: c.senseId, answer: c.answer, short: c.short ? en.slice(c.short.start, c.short.end) : '' }; });
+    expect(card.sense === 'switch' && card.answer === 'put the lamp on' && card.short === 'on', '고른 뜻으로 담김(전체 답은 표현 전체, 짧은 빈칸은 on): ' + JSON.stringify(card));
+    expect((await dev(p, () => (window.__dev.requests || []).length)) === 0 && p.errors.length === 0, '외부 요청 · 오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
   });
 
   await test('보충 사전 연결: 기존 후보 뒤에 보충 표현(뜻 확인)이 뜨고, 문맥이 다른 hung on it 은 뜨지 않으며, 초급 낱말은 세 개까지, 담은 표현은 다시 찾을 때 권하지 않는다', async () => {
