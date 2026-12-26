@@ -85,6 +85,13 @@ export const FIXTURES: Record<string, ChatSnapshot> = {
       c(`Tom picked up the old map from the table. He could not figure out where the river was.\n<GigaTrans>톰은 탁자에서 낡은 지도를 집어 들었다. 그는 강이 어디 있는지 알아낼 수 없었다.</GigaTrans>`, 'k1'),
     ],
   },
+  /** C2 학습자용(가상): 사전 표현과 C2 낱말은 없고 C1 낱말만 든 답변 */
+  c1words: {
+    key: 'c1words',
+    title: '가상 채팅 · C1 낱말',
+    streaming: false,
+    messages: [u('복도를 걷는다.'), c(`The candle flames began to flicker in the draught. Somewhere above them a floorboard gave a slow creak. Mina felt her resolve waver for a moment.`, 'c1a')],
+  },
   /** 영어 두 문장이 한글 한 문장으로 합쳐짐 + 대응 불명 */
   /** 문단 전체 해석 시험용(가상): 영어 두 문장을 한국어 한 문장으로 합쳐 옮긴 문단과, 한 문장씩 맞는 문단 */
   para: {

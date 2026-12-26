@@ -788,4 +788,17 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 /* 옷장 단추의 글자: 자리가 넉넉한 폭에서만 보인다(좁은 화면에서는 그림만. 이름은 접근성 이름으로 읽힌다) */
 .pill.closet-go .lbl{display:none;font-size:13.5px;font-weight:800}
 @media (min-width:440px){.pill.closet-go{width:auto;padding:0 12px 0 8px;gap:4px}.pill.closet-go .lbl{display:inline}.pill.closet-go .dot{right:6px;top:5px}}
+
+/* 탐정단 배역: 목록은 꼬마 탐정 혼자, 단서 장면은 초상과 글을 한 줄에(좁으면 글이 내려간다) */
+.det-desk{display:flex;flex-direction:column;align-items:center;margin:8px 0 10px}
+.det-desk .det-say{margin:4px 0 0;text-align:center}
+.det-who{font-size:12.5px;font-weight:800;color:var(--pri);margin-bottom:3px}
+.det-scene{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0 10px}
+.det-por{position:relative;flex:none;width:80px;height:80px}
+.det-env{position:absolute;right:-12px;bottom:6px;line-height:0;filter:drop-shadow(0 1px 1px rgba(60,40,10,.3))}
+.det-scene:has(.det-env) .det-por{margin-right:10px}
+.det-talk{flex:1 1 180px;min-width:0}
+.det-talk .det-say{margin:0}
+.det-invite{display:flex;align-items:center;gap:8px}
+@media (prefers-reduced-motion:no-preference){.det-scene.fly .det-por{animation:detfly .35s ease-out both}@keyframes detfly{from{transform:translate(46px,-10px);opacity:0}to{transform:none;opacity:1}}}
 `;

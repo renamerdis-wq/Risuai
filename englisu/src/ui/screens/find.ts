@@ -3,7 +3,7 @@ import { makeCardFromCandidate } from '../../core/cards';
 import { CONFIG } from '../../core/config';
 import { newId } from '../../core/dates';
 import { countKo } from '../../core/grade';
-import { cardFromMatch, chooseWords, knownKeys, knownWordIds, matchSentence, scanAll, wordAsMatch, type LexPick, type ScanResult } from '../../core/lexicon';
+import { cardFromMatch, chooseLowerWords, chooseWords, knownKeys, knownWordIds, matchSentence, scanAll, wordAsMatch, type LexPick, type ScanResult } from '../../core/lexicon';
 import { RP_LEXICON, rpEntry, rpIndex, WORD_LEXICON, wordEntry, wordIndex } from '../../core/lexiconData';
 import { cleanMeaning, isMuted, MEANING_MAX, mute, rememberSense, scopeOfChat, userSenses } from '../../core/lexUser';
 import { pickCandidates, type Candidate } from '../../core/extract';
@@ -35,6 +35,10 @@ interface FindState {
   scan?: ScanResult;
   /** 낱말 후보(전부 뜻 확인용, 묶음당 최대 3개) */
   words?: LexPick[];
+  /** C2 학습자에게 낱말 후보가 없을 때, 누르면 보여 줄 C1 낱말(이번 결과에만) */
+  lower?: LexPick[];
+  /** [C1 낱말도 보기]를 눌렀는지 */
+  lowerShown?: boolean;
   /** 기기 추천에서 뺀 문장 */
   lexOff: Set<string>;
   /** 기기 추천을 건너뛰고 다른 방법(직접 담기·AI)으로 넘어갔는지 */
@@ -66,8 +70,14 @@ export async function find(app: App): Promise<HTMLElement> {
       st.scope = scopeOfChat((await app.host.chatKey().catch(() => null)) || r.chat.key);
       if (CONFIG.features.localLexicon) st.scan = scanAll(r.recent.answers, rpIndex(), { level: learnerLevel(app), saved: data.sentences.map((s) => s.en), known: knownKeys(data.cards) });
       // 낱말은 표현이 잡히지 않은 문장에서만, 학습자 수준과 같거나 한 단계 위인 것을 최대 세 개 고른다. 전부 뜻 확인을 거친다.
-      if (st.scan && CONFIG.features.localWords)
-        st.words = chooseWords(r.recent.answers, rpIndex(), wordIndex(), { level: learnerLevel(app), saved: data.sentences.map((s) => s.en), known: knownWordIds(data.cards), takenSentences: new Set(st.scan.candidates.map((c) => c.en)), max: 3 }).map((w) => ({ en: w.en, msgId: w.msgId, ko: w.ko, koPara: w.koPara, match: wordAsMatch(w.match) }));
+      if (st.scan && CONFIG.features.localWords) {
+        const wopt = { level: learnerLevel(app), saved: data.sentences.map((s) => s.en), known: knownWordIds(data.cards), takenSentences: new Set(st.scan.candidates.map((c) => c.en)), max: 3 };
+        const asPick = (w: { en: string; msgId?: string; ko?: string; koPara?: string; match: any }): LexPick => ({ en: w.en, msgId: w.msgId, ko: w.ko, koPara: w.koPara, match: wordAsMatch(w.match) }) as LexPick;
+        const own = chooseWords(r.recent.answers, rpIndex(), wordIndex(), wopt);
+        st.words = own.map(asPick);
+        // C2 낱말이 하나도 없고 C1 낱말이 실제로 있을 때만 권한다. 누르기 전에는 섞지 않는다.
+        st.lower = chooseLowerWords(r.recent.answers, rpIndex(), wordIndex(), wopt, own).map(asPick);
+      }
     }
   }
   const rerender = () => void app.render();
@@ -99,6 +109,19 @@ export async function find(app: App): Promise<HTMLElement> {
       seenExpr.add(c.match.exprId);
       return true;
     });
+  };
+  // [C1 낱말도 보기]: C2 낱말이 없고 C1 후보가 있을 때만. 이번 결과에만 보태고 학습 수준은 그대로 둔다.
+  const lowerLeft = () => (st.lowerShown ? [] : (st.lower || []).filter((c) => !isMuted(data, c.match.exprId, scope)));
+  const lowerOffer = () => {
+    const n = lowerLeft().length;
+    if (!n) return null;
+    return h(
+      'div.card',
+      { id: 'c1-offer', style: 'margin-top:12px' },
+      h('p', { style: 'margin:0 0 8px' }, `이번 답변에는 C2 낱말이 없었어요. C1 낱말은 ${n}개 있어요.`),
+      btn('C1 낱말도 보기', () => ((st.words = st.lower), (st.lowerShown = true), (st.lexSkip = false), rerender()), 'block', { id: 'c1-more' }),
+      h('p.tiny', { style: 'margin:8px 0 0' }, '이번 결과에만 보여 드려요. 학습 수준은 C2 그대로예요.'),
+    );
   };
   const startCards = async (cards: Card[]) => {
     const recentLv = data.cards.filter((c) => c.srs.stage >= 0 && c.estLevel).map((c) => c.estLevel as Cefr);
@@ -204,7 +227,7 @@ export async function find(app: App): Promise<HTMLElement> {
     keepBtn.id = 'cf-keep';
     const en = cur.en;
     return frame(
-      h('div.row', { id: 'cf-head' }, chip('뜻 확인', 'pri'), m.word ? chip('낱말') : null, h('b', `${st.cfMade.length + 1}번째 · 남은 후보 ${list.length}개`), h('span.grow'), btn('닫기', () => (delete st.cf, rerender()), 'sm ghost')),
+      h('div.row', { id: 'cf-head' }, chip('뜻 확인', 'pri'), m.word ? chip(st.lowerShown ? 'C1 낱말' : '낱말') : null, h('b', `${st.cfMade.length + 1}번째 · 남은 후보 ${list.length}개`), h('span.grow'), btn('닫기', () => (delete st.cf, rerender()), 'sm ghost')),
       h('div.card', h('div.en', { id: 'cf-en' }, en.slice(0, m.start), h('mark', en.slice(m.start, m.end)), en.slice(m.end)), cur.ko ? h('div', { style: 'margin-top:6px' }, cf.koOpen ? h('div.ko', cur.ko, ' ', h('span.tiny', '· 기존 번역')) : btn('이 대목의 번역 보기', () => ((cf.koOpen = true), rerender()), 'sm ghost')) : null),
       h('p', { id: 'cf-ask', style: 'margin:12px 0 4px' }, h('b', m.display), ' 의 뜻이 이 문장에서 맞는지 봐 주세요.'),
       unsure ? h('p.tiny', { id: 'cf-unsure' }, `가능한 뜻: ${m.ko}. 하나를 고르거나 직접 적어 주세요.`) : h('p.tiny', '사전의 대표 뜻이에요. 문장과 다르면 다른 뜻을 고르거나 직접 고쳐 적을 수 있어요.'),
@@ -286,10 +309,11 @@ export async function find(app: App): Promise<HTMLElement> {
             { id: 'lex-confirm' },
             h('h3', { style: 'margin:16px 0 4px;font-size:15px' }, `뜻을 확인하면 풀 수 있어요 · ${confirms.length}`),
             h('p.tiny', '사전의 대표 뜻이 이 문장에서도 맞는지 봐야 하는 표현과 낱말이에요.'),
-            h('div.card', confirms.slice(0, 6).map((c) => h('div.row', { style: 'padding:5px 0' }, h('b', c.en.slice(c.match.start, c.match.end)), c.match.word ? h('span.tiny', { style: 'margin-left:6px' }, '낱말') : null, h('span.muted.grow', { style: 'margin-left:8px' }, /unsure$/.test(c.match.senseId) ? '뜻을 골라야 해요' : `${c.match.ko}?`))), confirms.length > 6 ? h('div.tiny', `외 ${confirms.length - 6}개`) : null),
+            h('div.card', confirms.slice(0, 6).map((c) => h('div.row', { style: 'padding:5px 0' }, h('b', c.en.slice(c.match.start, c.match.end)), c.match.word ? h('span.tiny', { style: 'margin-left:6px' }, st.lowerShown ? 'C1 낱말' : '낱말') : null, h('span.muted.grow', { style: 'margin-left:8px' }, /unsure$/.test(c.match.senseId) ? '뜻을 골라야 해요' : `${c.match.ko}?`))), confirms.length > 6 ? h('div.tiny', `외 ${confirms.length - 6}개`) : null),
             room > 0 ? btn('하나씩 확인하기', () => ((st.cf = { i: 0, text: '' }), rerender()), 'block') : h('p.tiny', `이번에는 ${MAX}장을 모두 채웠어요.`),
           )
         : null,
+      lowerOffer(),
       scan.again.length ? h('p.tiny', { id: 'lex-again' }, `전에 배운 표현 ${new Set(scan.again.map((a) => a.match.exprId)).size}개를 다시 만났어요.`) : null,
       h('div.actionbar', btn('다른 방법으로 찾기', () => ((st.lexSkip = true), rerender())), btn(n ? `바로 풀기 · ${n}장` : '표현을 골라 주세요', startLocal, 'pri', { disabled: !n })),
     );
@@ -301,6 +325,7 @@ export async function find(app: App): Promise<HTMLElement> {
     return frame(
       streaming,
       h('div.empty', mascot('hungry', 96), h('p', recent.empty ? '아직 완료된 캐릭터 답변이 없어요.' : noEn ? '이 답변에는 한국어만 남아 있어요.' : amb ? '담을 부분을 직접 골라 주세요.' : '새로 추천할 만한 영어 문장을 찾지 못했어요.'), h('p.muted', '수량을 맞추려고 문장을 지어내지 않아요.')),
+      lowerOffer(),
       h('div.stack', btn('한영 같이 보기에서 직접 담기', () => app.replace('bilingual'), 'pri block'), btn('다시 읽기', reset, 'block')),
     );
   }
@@ -424,7 +449,7 @@ export async function find(app: App): Promise<HTMLElement> {
   const draw = () => {
     const n = approved().length;
     const lexNote = !scan ? null : scan.picks.length || confirmList().length ? h('p.tiny', { id: 'lex-back' }, btn(`기기에서 찾은 표현 ${scan.picks.length + confirmList().length}개 보기`, () => ((st.lexSkip = false), rerender()), 'sm')) : h('p.tiny', { id: 'lex-none' }, scan.confirm.length ? `${scan.scanned}문장을 살폈지만 새로 풀 표현은 못 찾았어.` : `${scan.scanned}문장을 살폈지만 이번 장면에선 아직 아는 표현을 못 찾았어.`);
-    head.replaceChildren(lexNote || '', saver
+    head.replaceChildren(lexNote || '', lowerOffer() || '', saver
         ? h('div', { id: 'saver-head' }, h('div.row', chip('필요한 문장만 AI', 'pri'), h('b', `기기에서 못 찾은 문장 ${st.cands.length}개 중 ${n}개 고름`)), h('p.muted', '보낼 문장을 직접 눌러서 골라 주세요. 미리 골라 두지 않았어요. 고른 문장만 보내고, 보내기 전에 내용을 다시 확인해요.'))
         : h('div', h('div.row', chip('기기에서 찾은 후보'), h('b', `후보 ${n}문장 → 오늘의 표현 최대 ${CONFIG.recommend.max}개`)), h('p.muted', '아직 아무것도 보내지 않았어요. 민감한 문장은 눌러서 빼 주세요. 저장하지 않은 후보는 화면을 닫으면 사라져요.')));
     bar.replaceChildren(

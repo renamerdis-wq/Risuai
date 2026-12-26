@@ -3742,10 +3742,10 @@ async function chooseDevice(page) {
       const top = await dev(p, () => { const m = document.querySelector('main.det').getBoundingClientRect(); const e = document.querySelector('#det-solved').getBoundingClientRect(); return { top: Math.round(e.top - m.top), scroll: document.querySelector('main.det').scrollTop, view: Math.round(m.height) }; });
       expect(top.top >= 0 && top.top < top.view - 40 && top.scroll === 0, `${width}px 해결 안내가 화면 안에: ` + JSON.stringify(top));
       // 낱말 담기처럼 같은 단계에서 다시 그릴 때는 보던 자리를 지킨다
-      await dev(p, () => { const m = document.querySelector('main.det'); m.scrollTop = 160; });
-      await p.locator('[data-keep="s2-01-1"]').scrollIntoViewIfNeeded();
-      const y0 = await dev(p, () => document.querySelector('main.det').scrollTop);
-      await p.locator('[data-keep="s2-01-1"]').click();
+      // (부드러운 스크롤과 자동 스크롤이 끼어들지 않게, 바로 옮기고 화면 안에서 직접 누른다)
+      const y0 = await dev(p, () => { const m = document.querySelector('main.det'); m.style.scrollBehavior = 'auto'; m.scrollTop = 160; return m.scrollTop; });
+      await dev(p, () => document.querySelector('[data-keep="s2-01-1"]').click());
+      await p.waitForSelector('.overlay');
       await p.locator('.overlay button', { hasText: '담기' }).last().click();
       await p.waitForSelector('[data-kept="s2-01-1"]');
       // (담기 단추가 짧은 글로 바뀌어 맨 아래에서는 조금 당겨질 수 있다. 맨 위로 튀지만 않으면 된다)
@@ -3798,6 +3798,113 @@ async function chooseDevice(page) {
     }
   });
 
+  await test('탐정단 배역 장면: 목록은 꼬마 탐정 혼자, 새 사건의 첫 단서에만 꿀벌 배달부가 봉투와 함께 날아오고(한 번), 이후는 탐정이 안내하며, 여섯 번째 초대장의 결말에만 꿀벌이 다시 나온다', async () => {
+    for (const width of [320, 390]) {
+      const p = await open('date=2026-12-26&chat=empty', undefined, { viewport: { width, height: width === 320 ? 568 : 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+      await dev(p, () => window.__dev.app.go('detective'));
+      await p.waitForSelector('#det-desk');
+      const desk = await dev(p, () => ({ who: [...document.querySelectorAll('.cast')].map((e) => e.dataset.cast).join(), say: document.querySelector('#det-say').textContent, name: document.querySelector('#det-desk .det-who').textContent, hidden: document.querySelector('.cast').getAttribute('aria-hidden') }));
+      expect(desk.who === 'detective' && desk.say === '어떤 사건부터 같이 풀어 볼까?' && desk.name === '꼬마 탐정' && desk.hidden === 'true', `${width}px 목록: ` + JSON.stringify(desk));
+      // 새 사건 시작: 배달부가 날아온다
+      await p.locator('[data-case="s1-01"]').click();
+      await p.waitForSelector('#det-scene');
+      const sc = () => dev(p, () => { const m = document.querySelector('main.det').getBoundingClientRect(); const r = (q) => document.querySelector(q).getBoundingClientRect(); const say = document.querySelector('#det-say'); return { who: document.querySelector('#det-scene').dataset.who, head: document.querySelector('#det-who').textContent, fly: document.querySelector('#det-scene').classList.contains('fly'), env: !!document.querySelector('.det-env svg'), say: say.textContent, por: Math.round(r('.det-por .cast').width), askTop: Math.round(r('#det-ask').top), wordTop: Math.round(r('[data-word="0"]').top), view: Math.round(m.bottom), clip: say.scrollWidth > say.clientWidth + 1, wide: document.documentElement.scrollWidth <= innerWidth, casts: document.querySelectorAll('.cast').length }; });
+      let s = await sc();
+      expect(s.who === 'bee' && s.head === '꿀벌 배달부 · 새 의뢰' && s.fly && s.env && s.say.startsWith('띵동!') && s.por === 80 && s.casts === 1, `${width}px 첫 단서: ` + JSON.stringify(s));
+      expect(s.wordTop < s.view && !s.clip && s.wide, `${width}px 의뢰서와 첫 문제의 시작이 함께 보임: ` + JSON.stringify(s));
+      if (width === 390) {
+        await p.waitForFunction(() => Number(document.querySelector('.cast canvas').dataset.t) > 0.3);
+        const seen = [];
+        for (let i = 0; i < 6; i++) { seen.push(await dev(p, () => { const hash = (cv, x, y, w, h) => { const d = cv.getContext('2d').getImageData(x, y, w, h).data; let s = 0; for (let i = 0; i < d.length; i++) s = (s * 31 + d[i]) % 1000003; return s; }; const bee = document.querySelector('[data-cast="bee"] canvas'); return { belly: hash(bee, 164, 330, 88, 18), jar: hash(bee, 170, 250, 60, 50) }; })); await p.waitForTimeout(330); }
+        expect(new Set(seen.map((x) => x.belly)).size === 1 && new Set(seen.map((x) => x.jar)).size > 1, '꿀벌: 배는 그대로, 꿀단지만 움직임');
+        await shot(p, '112-detective-brief');
+      }
+      // 힌트 · 오답으로 다시 그려도 배달은 되풀이하지 않는다
+      await p.locator('#det-hint').click();
+      s = await sc();
+      expect(s.who === 'bee' && s.head === '꿀벌 배달부 · 의뢰서' && !s.fly && s.env, `${width}px 힌트 뒤: ` + JSON.stringify(s));
+      await p.locator('[data-word="0"]').click();
+      s = await sc();
+      expect(s.head === '꿀벌 배달부 · 의뢰서' && !s.fly, `${width}px 오답 뒤에도 가만히`);
+      // 나갔다 다시 열어도 날아오지 않는다(이 세션에서 사건마다 한 번)
+      await dev(p, () => window.__dev.app.back());
+      await p.waitForSelector('#det-desk');
+      await p.locator('[data-case="s1-01"]').click();
+      await p.waitForSelector('#det-scene');
+      s = await sc();
+      expect(s.head === '꿀벌 배달부 · 의뢰서' && !s.fly, `${width}px 다시 열기: ` + JSON.stringify(s));
+      // 첫 단서를 맞히면 탐정이 이어 간다
+      const says = [];
+      for (const [i, at] of [2, 3, 3].entries()) {
+        await p.locator(`[data-word="${at}"]`).click();
+        await p.waitForSelector('#det-right');
+        says.push(await dev(p, () => document.querySelector('#det-scene').dataset.who + ':' + document.querySelector('#det-who').textContent));
+        await p.locator('#det-next').click();
+        await p.waitForSelector('#det-ask');
+        says.push(await dev(p, () => document.querySelector('#det-scene').dataset.who + ':' + document.querySelector('#det-say').textContent));
+        if (i === 0 && width === 390) await shot(p, '112-detective-second');
+      }
+      expect(says.every((x) => x.startsWith('detective:')) && says[1].endsWith('두 번째 단서를 같이 읽어 보자.') && says[3].endsWith('이제 마지막 단서야!') && says[5].endsWith('세 단서를 모아 보니 뭐가 떠올라?') && !(await dev(p, () => !!document.querySelector('.det-env'))), `${width}px 이후는 탐정: ` + JSON.stringify(says));
+      await p.locator('[data-prop="1"]').click();
+      await p.waitForSelector('#det-solved');
+      expect((await dev(p, () => [...document.querySelectorAll('.cast')].map((e) => e.dataset.cast).join())) === 'detective', `${width}px 해결: 탐정만`);
+      // 다시 수사하기: 풀었던 사건은 날아오지 않는다
+      await p.locator('#det-replay').click();
+      await p.waitForSelector('#det-scene');
+      s = await sc();
+      expect(s.who === 'bee' && s.head === '꿀벌 배달부 · 의뢰서' && !s.fly, `${width}px 다시 수사: ` + JSON.stringify(s));
+      // 여섯 번째 초대장의 결말에만 꿀벌 초상
+      await dev(p, () => { const a = window.__dev.app; a.store.data.detective.pos['s1-06'] = 4; a.stack = [{ name: 'today' }]; a.go('detective', { case: 's1-06' }); });
+      await p.waitForSelector('#det-sender');
+      const inv = await dev(p, () => { const r = document.querySelector('#det-sender .cast').getBoundingClientRect(); const c = document.querySelector('#det-solved').getBoundingClientRect(); return { who: [...document.querySelectorAll('.cast')].map((e) => e.dataset.cast).join(), size: Math.round(r.width), inside: r.right <= c.right + 1 && r.left >= c.left, wide: document.documentElement.scrollWidth <= innerWidth }; });
+      expect(inv.who === 'detective,bee' && inv.size === 64 && inv.inside && inv.wide, `${width}px 초대장 결말: ` + JSON.stringify(inv));
+      if (width === 390) await shot(p, '112-detective-invite');
+      // 진도 · 학습 기록 · 입은 옷은 그대로
+      const keep = await dev(p, () => { const d = window.__dev.app.store.data; return JSON.stringify([d.shop.outfit || null, d.cards.length, d.acorns.total]); });
+      expect(keep === '[null,0,0]', `${width}px 옷 · 학습 기록 그대로: ` + keep);
+      expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
+  await test('[C1 낱말도 보기]: C2 학습자에게 낱말 후보가 없고 C1 낱말이 있을 때만 권하고, 누르면 이번 결과에만 C1 표시와 함께 보이며 학습 수준은 그대로다', async () => {
+    const setup = async (level) => {
+      const p = await open('date=2026-06-10&chat=c1words&lex=on');
+      await skipOnboarding(p);
+      await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+      await dev(p, (lv) => { const a = window.__dev.app; a.store.data.level.expression.manual = lv; return a.save('core'); }, level);
+      await dev(p, () => window.__dev.app.go('find'));
+      await p.waitForSelector('main');
+      await p.waitForTimeout(600);
+      return p;
+    };
+    let p = await setup('C2');
+    await p.waitForSelector('#c1-offer');
+    let s = await dev(p, () => ({ text: document.querySelector('#c1-offer').textContent, confirm: !!document.querySelector('#lex-confirm'), req: window.__dev.requests ? window.__dev.requests.length : 0 }));
+    expect(s.text.includes('C2 낱말이 없었어요') && s.text.includes('C1 낱말은') && s.text.includes('학습 수준은 C2 그대로') && !s.confirm, '누르기 전에는 섞지 않음: ' + JSON.stringify(s));
+    await shot(p, '113-c1-offer');
+    await p.locator('#c1-more').click();
+    await p.waitForSelector('#lex-confirm');
+    s = await dev(p, () => ({ rows: [...document.querySelectorAll('#lex-confirm .card .row')].map((e) => e.textContent), offer: !!document.querySelector('#c1-offer'), level: window.__dev.app.store.data.level.expression.manual }));
+    expect(s.rows.length >= 1 && s.rows.length <= 3 && s.rows.every((r) => r.includes('C1 낱말')) && !s.offer && s.level === 'C2', '누른 뒤: C1 표시 · 최대 3개 · 수준 그대로: ' + JSON.stringify(s));
+    await shot(p, '113-c1-shown');
+    await p.locator('#lex-confirm button', { hasText: '하나씩 확인하기' }).click();
+    await p.waitForSelector('#cf-head');
+    expect((await p.locator('#cf-head').innerText()).includes('C1 낱말'), '뜻 확인에도 C1 표시');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+    // 다시 찾으면 다시 눌러야 한다(이번 결과에만). C1 학습자에게는 권하지 않고 평소처럼 보인다.
+    p = await setup('C1');
+    s = await dev(p, () => ({ offer: !!document.querySelector('#c1-offer'), rows: [...document.querySelectorAll('#lex-confirm .card .row')].map((e) => e.textContent) }));
+    expect(!s.offer && s.rows.length >= 1 && s.rows.every((r) => !r.includes('C1 낱말')), 'C1 학습자: 권하지 않음, 평소 표시: ' + JSON.stringify(s));
+    await p.context().close();
+    p = await setup('B1');
+    expect(!(await dev(p, () => !!document.querySelector('#c1-offer'))), 'B1 학습자: 권하지 않음');
+    await p.context().close();
+  });
+
   await test('1.37.0 동작 줄이기: 꿀벌 옷은 정지 그림으로 보인다', async () => {
     const p = await open('date=2026-12-23&chat=empty', undefined, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
     await skipOnboarding(p);
@@ -3807,7 +3914,10 @@ async function chooseDevice(page) {
     // 사건 수첩의 배역도 정지 그림(그림판 없음)
     await dev(p, () => window.__dev.app.go('detective'));
     await p.waitForSelector('.cast');
-    expect((await dev(p, () => document.querySelectorAll('.cast').length === 2 && !document.querySelector('.cast canvas') && [...document.querySelectorAll('.cast')].every((e) => getComputedStyle(e).backgroundImage.startsWith('url("data:image') && getComputedStyle(e).animationName === 'none'))), '배역도 첫 칸 정지 그림');
+    expect((await dev(p, () => document.querySelectorAll('.cast').length === 1 && !document.querySelector('.cast canvas') && [...document.querySelectorAll('.cast')].every((e) => getComputedStyle(e).backgroundImage.startsWith('url("data:image') && getComputedStyle(e).animationName === 'none'))), '배역도 첫 칸 정지 그림');
+    await p.locator('[data-case="s1-01"]').click();
+    await p.waitForSelector('#det-scene');
+    expect((await dev(p, () => getComputedStyle(document.querySelector('.det-por')).animationName === 'none' && !document.querySelector('#det-scene canvas') && !!document.querySelector('.det-env'))), '동작 줄이기: 배달부의 등장 이동 없음, 봉투는 보임');
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
@@ -3944,14 +4054,14 @@ async function chooseDevice(page) {
     expect((await p.locator('#det-entry').innerText()).includes('0 / 9 해결'), '서재의 한 줄');
     await p.locator('#det-entry').click();
     await p.waitForSelector('#det-cases');
-    const list = await dev(p, () => ({ n: document.querySelectorAll('#det-cases .item').length, seasons: [...document.querySelectorAll('.det-season')].map((e) => e.textContent).join('|'), count: document.querySelector('#det-count').textContent, state: document.querySelector('[data-case="s1-01"] .det-state').textContent, cast: [...document.querySelectorAll('.cast')].map((e) => !!e.querySelector('canvas.outfit-cv') && e.getAttribute('role') === 'img' && !!e.getAttribute('aria-label') && Math.round(e.getBoundingClientRect().width) === 120), icons: [...document.querySelectorAll('.det-icon')].every((i) => i.naturalWidth > 0), locked: document.querySelector('#det-award .ach-badge').className.includes('locked'), small: [...document.querySelectorAll('#det-cases .item')].filter((e) => e.getBoundingClientRect().height < 44).length }));
-    expect(list.n === 9 && list.count === '0 / 9 해결' && list.seasons === '시즌 1|시즌 2' && list.state === '시작 ›' && list.cast.join() === 'true,true' && list.icons && list.locked && list.small === 0, '사건 수첩: 아홉 편(시즌 둘), 배역 그림, 잠긴 배지: ' + JSON.stringify(list));
-    // 배역은 옷장과 같은 전용 동작으로 움직인다: 탐정은 발이 그대로이고 꼬리만, 꿀벌은 배가 그대로이고 꿀단지만
+    const list = await dev(p, () => ({ n: document.querySelectorAll('#det-cases .item').length, seasons: [...document.querySelectorAll('.det-season')].map((e) => e.textContent).join('|'), count: document.querySelector('#det-count').textContent, state: document.querySelector('[data-case="s1-01"] .det-state').textContent, cast: [...document.querySelectorAll('.cast')].map((e) => e.dataset.cast === 'detective' && !!e.querySelector('canvas.outfit-cv') && Math.round(e.getBoundingClientRect().width) === 136), icons: [...document.querySelectorAll('.det-icon')].every((i) => i.naturalWidth > 0), locked: document.querySelector('#det-award .ach-badge').className.includes('locked'), small: [...document.querySelectorAll('#det-cases .item')].filter((e) => e.getBoundingClientRect().height < 44).length }));
+    expect(list.n === 9 && list.count === '0 / 9 해결' && list.seasons === '시즌 1|시즌 2' && list.state === '시작 ›' && list.cast.join() === 'true' && list.icons && list.locked && list.small === 0, '사건 수첩: 아홉 편(시즌 둘), 배역 그림, 잠긴 배지: ' + JSON.stringify(list));
+    // 배역은 옷장과 같은 전용 동작으로 움직인다: 탐정은 발이 그대로이고 꼬리만
     await p.waitForFunction(() => [...document.querySelectorAll('.cast canvas')].every((c) => Number(c.dataset.t) > 0.3));
     const castSeen = [];
-    for (let i = 0; i < 6; i++) { castSeen.push(await dev(p, () => { const hash = (cv, x, y, w, h) => { const d = cv.getContext('2d').getImageData(x, y, w, h).data; let s = 0; for (let i = 0; i < d.length; i++) s = (s * 31 + d[i]) % 1000003; return s; }; const det = document.querySelector('[data-cast="detective"] canvas'); const bee = document.querySelector('[data-cast="bee"] canvas'); return { feet: hash(det, 130, 350, 150, 50), tail: hash(det, 320, 120, 80, 120), belly: hash(bee, 164, 330, 88, 18), jar: hash(bee, 170, 250, 60, 50) }; })); await p.waitForTimeout(330); }
+    for (let i = 0; i < 6; i++) { castSeen.push(await dev(p, () => { const hash = (cv, x, y, w, h) => { const d = cv.getContext('2d').getImageData(x, y, w, h).data; let s = 0; for (let i = 0; i < d.length; i++) s = (s * 31 + d[i]) % 1000003; return s; }; const det = document.querySelector('[data-cast="detective"] canvas'); return { feet: hash(det, 130, 350, 150, 50), tail: hash(det, 320, 120, 80, 120) }; })); await p.waitForTimeout(330); }
     const kinds = (k) => new Set(castSeen.map((x) => x[k])).size;
-    expect(kinds('feet') === 1 && kinds('tail') > 1 && kinds('belly') === 1 && kinds('jar') > 1, '배역 동작: 탐정 꼬리와 꿀벌 꿀단지만 움직임: ' + JSON.stringify({ feet: kinds('feet'), tail: kinds('tail'), belly: kinds('belly'), jar: kinds('jar') }));
+    expect(kinds('feet') === 1 && kinds('tail') > 1, '배역 동작: 탐정 꼬리만 움직임: ' + JSON.stringify({ feet: kinds('feet'), tail: kinds('tail') }));
     expect((await dev(p, () => JSON.stringify([window.__dev.app.store.data.shop.outfit || null, window.__dev.app.store.data.shop.outfits || null]))) === '[null,null]', '배역 그림은 입은 옷을 바꾸지 않음');
     await shot(p, '102-detective-list');
     await p.locator('[data-case="s1-01"]').click();

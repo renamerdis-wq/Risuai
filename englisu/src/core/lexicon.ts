@@ -717,6 +717,16 @@ export function chooseWords(answers: ExtractedAnswer[], phrases: LexIndex, words
   return out;
 }
 
+/**
+ * C2 학습자에게 낱말 후보가 하나도 없을 때만, 한 단계 아래(C1) 낱말을 따로 고른다(최대 3개).
+ * 자동으로 섞지 않는다: 화면이 사용자가 직접 누르는 '[C1 낱말도 보기]'로만 쓴다. 학습 수준은 바꾸지 않는다.
+ * 다른 수준이거나 자기 수준 후보가 하나라도 있으면 빈 목록이다.
+ */
+export function chooseLowerWords(answers: ExtractedAnswer[], phrases: LexIndex, words: WordIndex, opt: WordPickOptions, own: WordPick[]): WordPick[] {
+  if (opt.level !== 'C2' || own.length) return [];
+  return chooseWords(answers, phrases, words, { ...opt, level: 'C1', max: Infinity }).filter((p) => p.match.level === 'C1').slice(0, opt.max ?? 3);
+}
+
 /** 낱말 일치를 기존 카드 구조로 바꾼다. 낱말 하나가 정답 범위이자 빈칸이다(기존 단어 카드와 같다). */
 export function cardFromWord(sentence: Sentence, m: WordMatch, opt: { id: string; at: string; meaningKo?: string }): Card | null {
   if (!(m.start >= 0 && m.end <= sentence.en.length && m.start < m.end && sentence.en.slice(m.start, m.end) === m.answer)) return null;
