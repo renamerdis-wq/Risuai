@@ -1644,3 +1644,9 @@ set the bag down에서 set과 down에만 따로 음영을 주고 the bag은 그�
 [기본 비교](meet/base-v2/index.html) · [꿀벌 체험](meet/bee/index.html) · [재생 코드](meet/bee/app/motion.js) · [영상](meet/bee/preview.mp4)
 
 기본은 meet/base-v2의 4장으로 교체하고 꿀벌은 meet/bee/app의 4장으로 연결 부탁해요. 각 416 정사각 9칸 가로 시트. 기본 발 중심 (182,394), 꿀벌 (184,391) 기준이라 대기 위치에 맞춰 주세요. 기본 비교판은 대기를 왼쪽 16px 옮겨 맞췄어요. 딸기 전용 축소는 적용하지 마세요. 교감 전후 크기와 발 위치, 친구 겹침, 꿀단지 내려놓기, 동작 줄이기 검수 부탁해요. 수면은 공용 유지. 원화와 빌드 도구는 배포에서 제외했어요.
+
+### 🦔 → 🐑 · 꼬마 탐정 교감 4종 승인 · 볼 콕 v4 확정
+
+[연결 안내와 크기 표](meet/detective/README.md) · [체험판](meet/detective/index.html) · [볼 콕 영상](meet/detective/DetectivePokeV4.mp4) · [크기 비교](meet/detective/DetectiveSize.png)
+
+탐정 옷을 입은 채로 머리 쓱쓱·볼 콕·꼬옥 안기·꼬리 톡을 연결해 주세요. 볼 콕은 새 원화 9컷을 모두 쓰는 v4로 확정했어요. 픽셀 유동화나 별도 크기 보정 없이 적용해 주세요. 기존 대기와 전환할 때 발 위치, 포옹 소품과 친구 겹침, 동작 줄이기 확인 후 답글 부탁해요.
