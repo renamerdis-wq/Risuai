@@ -618,7 +618,8 @@ async function chooseDevice(page) {
         const seen = new Set();
         // 실제 재생을 잠깐 지켜본다: 어느 순간에 봐도 세 값이 같은 프레임을 가리켜야 한다
         const t0 = performance.now();
-        while (performance.now() - t0 < 700) {
+        // (수면은 첫 칸에서 27틱(0.9초) 머문 뒤 넘어가므로 조금 더 지켜본다)
+        while (performance.now() - t0 < (m === 'sleep' ? 1500 : 700)) {
           await new Promise((r) => requestAnimationFrame(r));
           const f = Number(sp.dataset.frame);
           seen.add(f);
@@ -3878,23 +3879,15 @@ async function chooseDevice(page) {
       await p.waitForTimeout(250);
       t = await tabs();
       expect(t.inside && (!t.overflow || (t.l && !t.r)), `${width}px 마지막 탭을 고르면 화면 안으로 오고 왼쪽만 흐림: ` + JSON.stringify(t));
-      // 꿀벌 옷의 동작: 그림판이 돌고, 배 가운데는 변하지 않는다
+      // 꿀벌 · 탐정 옷의 동작: 승인된 9칸 시트를 정해진 순서로 넘긴다(자세한 확인은 '9칸 동작' 시험)
       await dev(p, () => { const a = window.__dev.app; a.store.data.shop.outfits = ['strawberry', 'bee', 'detective']; a.store.data.shop.outfit = 'bee'; a.stack.length = 1; a.stack[0] = { name: 'today' }; return a.render(); });
-      await p.waitForSelector('.study .mascot canvas.outfit-cv');
+      await p.waitForSelector('.study .mascot .sprite[data-fx="bee"]');
       await closeOverlays(p);
-      await p.waitForFunction(() => Number((document.querySelector('.study .mascot canvas.outfit-cv') || { dataset: {} }).dataset.t) > 0.3);
-      const grab = () => dev(p, () => { const cv = document.querySelector('.study .mascot canvas.outfit-cv'); const c = cv.getContext('2d'); const hash = (x, y, w, h) => { const d = c.getImageData(x, y, w, h).data; let s = 0; for (let i = 0; i < d.length; i++) s = (s * 31 + d[i]) % 1000003; return s; }; return { t: Number(cv.dataset.t), belly: hash(164, 330, 88, 18), jar: hash(170, 250, 60, 50), wing: hash(70, 230, 50, 60), box: Math.round(cv.getBoundingClientRect().width - document.querySelector('.study .mascot').getBoundingClientRect().width) }; });
-      const seen = [];
-      for (let i = 0; i < 6; i++) { seen.push(await grab()); await p.waitForTimeout(330); }
-      const uniq = (k) => new Set(seen.map((x) => x[k])).size;
-      expect(seen[5].t > seen[0].t && uniq('belly') === 1 && uniq('jar') > 1 && seen[0].box === 0, `${width}px 꿀벌: 꿀단지는 움직이고 배 줄무늬는 그대로: ` + JSON.stringify({ belly: uniq('belly'), jar: uniq('jar'), wing: uniq('wing'), t: [seen[0].t, seen[5].t] }));
+      await p.waitForFunction(() => document.querySelector('.study .mascot .sprite[data-fx="bee"]').dataset.frame !== undefined);
+      expect((await dev(p, () => !document.querySelector('.study .mascot canvas') && document.querySelectorAll('.study .mascot .sprite[data-fx="bee"] .fx-spark').length === 2)), `${width}px 꿀벌: 시트 동작과 반짝임 둘`);
       await dev(p, () => { const a = window.__dev.app; a.store.data.shop.outfit = 'detective'; return a.render(); });
-      await p.waitForSelector('.study .mascot canvas[data-motion="detective"]');
-      await p.waitForFunction(() => Number((document.querySelector('.study .mascot canvas[data-motion="detective"]') || { dataset: {} }).dataset.t) > 0.3);
-      const det = [];
-      const grabD = () => dev(p, () => { const cv = document.querySelector('.study .mascot canvas.outfit-cv'); const c = cv.getContext('2d'); const hash = (x, y, w, h) => { const d = c.getImageData(x, y, w, h).data; let s = 0; for (let i = 0; i < d.length; i++) s = (s * 31 + d[i]) % 1000003; return s; }; return { feet: hash(130, 350, 150, 50), tail: hash(320, 120, 80, 120) }; });
-      for (let i = 0; i < 6; i++) { det.push(await grabD()); await p.waitForTimeout(330); }
-      expect(new Set(det.map((x) => x.feet)).size === 1 && new Set(det.map((x) => x.tail)).size > 1, `${width}px 탐정: 발은 그대로, 꼬리 끝만 움직임: ` + JSON.stringify(det));
+      await p.waitForSelector('.study .mascot .sprite[data-fx="detective"]');
+      expect((await dev(p, () => document.querySelectorAll('.study .mascot .sprite[data-fx="detective"] .fx-spark').length === 1)), `${width}px 탐정: 시트 동작과 렌즈의 반짝임`);
       // 딸기 옷은 기존 시트 그대로(그림판 아님), 평소 모습도
       await dev(p, () => { const a = window.__dev.app; a.store.data.shop.outfit = 'strawberry'; return a.render(); });
       expect((await dev(p, () => !document.querySelector('.study .mascot canvas') && !!document.querySelector('.study .mascot .sprite'))), '딸기 옷은 기존 시트');
@@ -4178,6 +4171,86 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
+  await test('9칸 동작 3종: 꿀벌 · 탐정 옷과 기본 수면이 승인된 순서대로 넘어가고(한 주기 12초), 발이 튀지 않으며, 반짝임은 정해진 칸에서만 뜨고, 깨우면 평소 모습으로 돌아온다', async () => {
+    const p = await careSetup('date=2026-06-10&chat=empty', 'friend.cat');
+    const SEQ = await dev(p, () => window.__dev.TRIO || null);
+    // 한 주기(12초) 남짓 지켜보며 칸이 바뀌는 순서와 발 위치를 적는다
+    const watch = async (sel, ms = 12700) => {
+      const out = [];
+      const t0 = Date.now();
+      while (Date.now() - t0 < ms) {
+        out.push(await dev(p, (q) => { const sp = document.querySelector(q); if (!sp) return null; const box = sp.parentElement.getBoundingClientRect(); const r = sp.getBoundingClientRect(); const sparks = [...sp.querySelectorAll('.fx-spark')].map((e) => Number(getComputedStyle(e).opacity)); return { f: Number(sp.dataset.frame), bottom: r.bottom - box.bottom, top: r.top - box.top, cx: r.left + r.width / 2 - (box.left + box.width / 2), spark: Math.max(0, ...sparks), scale: /scale/.test(sp.style.transform) }; }, sel));
+        await p.waitForTimeout(70);
+      }
+      return out.filter(Boolean);
+    };
+    // (화면이 다시 그려진 직후에는 칸 번호가 아직 적히지 않았을 수 있다. 그런 표본은 뺀다)
+    const order = (list) => list.map((x) => x.f).filter((f) => !Number.isNaN(f)).filter((f, i, a) => i === 0 || f !== a[i - 1]);
+    // 지켜본 순서가 승인된 순서(돌려 가며 본 것)와 같은지: 승인된 칸 순서를 두 번 이은 것 안에 그대로 들어 있어야 한다
+    const follows = (seen, key) => { const want = SEQ[key].map((x) => x[0]); /* 주기의 끝과 처음이 같은 칸이면 화면에서는 하나로 이어져 보인다 */ const twice = [...want, ...want, ...want].filter((f, i, a) => i === 0 || f !== a[i - 1]).join(','); return twice.includes(seen.join(',')); };
+    expect(!!SEQ && SEQ.bee.length === 16, '승인된 순서가 실려 있음');
+
+    // ── 꿀벌(오늘 화면)
+    await dev(p, () => { const a = window.__dev.app; a.store.data.shop.outfits = ['strawberry', 'bee', 'detective']; a.store.data.shop.outfit = 'bee'; a.stack = [{ name: 'today' }]; return a.render(); });
+    await p.waitForSelector('.study .mascot[data-outfit="bee"] .sprite[data-fx="bee"]');
+    await closeOverlays(p);
+    await p.waitForFunction(() => document.querySelector('.study .mascot .sprite[data-fx="bee"]').dataset.frame !== undefined);
+    let w = await watch('.study .mascot .sprite[data-fx="bee"]');
+    let o = order(w);
+    expect(o.length >= 14 && follows(o, 'bee'), '꿀벌: 승인된 순서대로 넘어감(균등 재생 아님): ' + o.join());
+    const hug = w.filter((x) => x.f === 8);
+    const peek = w.filter((x) => x.f === 0);
+    expect(hug.length > peek.length * 0.4 && hug.length < peek.length, '꿀벌: 끌어안은 칸(75틱)이 길게, 평소 칸(43+109틱)이 가장 길게 머묾: ' + JSON.stringify([hug.length, peek.length]));
+    expect(Math.max(...w.map((x) => Math.abs(x.bottom))) < 1.6 && Math.max(...w.map((x) => Math.abs(x.cx))) < 1.6, '꿀벌: 발이 튀지 않음(바닥과 가로 중심이 제자리): ' + JSON.stringify([Math.max(...w.map((x) => Math.abs(x.bottom))), Math.max(...w.map((x) => Math.abs(x.cx)))]));
+    expect(w.some((x) => x.scale) && Math.min(...w.map((x) => x.top)) < -0.5, '꿀벌: 숨을 쉼(키가 조금 늘었다 줄었다)');
+    expect(w.filter((x) => x.f !== 8).every((x) => x.spark === 0) && hug.some((x) => x.spark > 0.5), '꿀벌: 반짝임은 끌어안는 동안에만');
+    const pal = await dev(p, () => { const m = document.querySelector('.study .stage .mascot').getBoundingClientRect(); const f = document.querySelector('.study .stage .friend').getBoundingClientRect(); return { gap: Math.round(f.left - m.right), fy: Math.round(f.bottom - m.bottom) }; });
+    await shot(p, '120-trio-bee');
+    // 다시 그려도 처음부터 되풀이하지 않는다
+    // ── 탐정
+    await dev(p, () => { const a = window.__dev.app; a.store.data.shop.outfit = 'detective'; return a.render(); });
+    await p.waitForSelector('.study .mascot .sprite[data-fx="detective"]');
+    await p.waitForFunction(() => document.querySelector('.study .mascot .sprite[data-fx="detective"]').dataset.frame !== undefined);
+    w = await watch('.study .mascot .sprite[data-fx="detective"]');
+    o = order(w);
+    expect(o.length >= 15 && follows(o, 'detective'), '탐정: 승인된 순서대로 넘어감: ' + o.join());
+    // (한 주기보다 조금 길게 지켜보므로 윙크가 두 번 보일 수 있다. 그때 두 윙크 사이에는 한 주기의 칸 바뀜이 모두 들어 있어야 한다)
+    const winks = o.map((f, i) => (f === 4 ? i : -1)).filter((i) => i >= 0);
+    const cycleRuns = SEQ.detective.map((x) => x[0]).filter((f, i, a) => i === 0 || f !== a[i - 1]).length - 1;
+    expect(winks.length >= 1 && winks.length <= 2 && (winks.length === 1 || winks[1] - winks[0] === cycleRuns), '탐정: 윙크(4번 칸)는 한 주기에 한 번(겹쳐 나오지 않음): ' + JSON.stringify([winks, cycleRuns]) + ' ' + o.join());
+    expect(w.filter((x) => x.f !== 4).every((x) => x.spark === 0) && w.some((x) => x.f === 4 && x.spark > 0.5), '탐정: 렌즈의 반짝임은 돋보기로 살피는 동안에만');
+    expect(Math.max(...w.map((x) => Math.abs(x.bottom))) < 1.6, '탐정: 바닥이 제자리');
+    const pal2 = await dev(p, () => { const m = document.querySelector('.study .stage .mascot').getBoundingClientRect(); const f = document.querySelector('.study .stage .friend').getBoundingClientRect(); return { gap: Math.round(f.left - m.right), fy: Math.round(f.bottom - m.bottom) }; });
+    expect(pal.gap === pal2.gap && pal.fy === pal2.fy, '옷을 바꿔도 잉수와 친구의 자리는 같음: ' + JSON.stringify([pal, pal2]));
+    await shot(p, '120-trio-detective');
+    // 옷장 · 상점의 미리보기도 같은 동작
+    await dev(p, () => { const a = window.__dev.app; delete a.scratch.closet; a.go('closet'); });
+    await p.waitForSelector('#closet-stage .mascot .sprite[data-fx="detective"]');
+    await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; delete a.scratch.shop; a.go('shop'); });
+    await p.waitForSelector('.study .mascot .sprite[data-fx="detective"]');
+    // ── 기본 수면(방에서 재운다)
+    await dev(p, () => { const a = window.__dev.app; a.store.data.shop.outfit = undefined; a.stack = [{ name: 'today' }]; return a.render(); });
+    await careSet(p, { energy: 30 });
+    await toRoom(p);
+    await p.locator('#care-sleep').click();
+    await p.waitForSelector('.study .mascot .sprite[data-mood="sleep"]');
+    await p.waitForFunction(() => document.querySelector('.study .mascot .sprite[data-mood="sleep"]').dataset.frame !== undefined);
+    w = await watch('.study .mascot .sprite[data-mood="sleep"]');
+    o = order(w);
+    expect(o.length >= 18 && follows(o, 'sleep'), '수면: 승인된 순서대로 뒤척이고 꼬리를 덮음: ' + o.join());
+    expect(Math.max(...w.map((x) => Math.abs(x.bottom))) < 1.6, '수면: 바닥이 제자리');
+    const zz = await dev(p, () => { const z = [...document.querySelectorAll('.study .mascot .sprite .fx-z')]; const m = document.querySelector('.study .stage .mascot').getBoundingClientRect(); const f = document.querySelector('.study .stage .friend'); const fr = f.getBoundingClientRect(); const ix = Math.max(0, Math.min(m.right, fr.right) - Math.max(m.left, fr.left)); return { n: z.length, anim: z.map((e) => getComputedStyle(e).animationName).join(), nap: f.classList.contains('nap'), overlap: Math.round((ix / fr.width) * 100) }; });
+    expect(zz.n === 2 && zz.anim === 'fxz,fxz' && zz.nap && zz.overlap <= 45, '수면: z 둘이 떠오르고, 곁의 친구는 기대어 자며 잉수와 크게 겹치지 않음: ' + JSON.stringify(zz));
+    await shot(p, '120-trio-sleep');
+    // 깨우면 평소 모습으로
+    await p.locator('#care-wake').click();
+    await p.waitForTimeout(2600);
+    const awake = await careView(p);
+    expect(awake.mood !== 'sleep' && !(await dev(p, () => !!document.querySelector('.study .mascot .fx-z'))), '깨우면 잠 동작과 z 가 사라짐: ' + JSON.stringify(awake));
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
   await test('돌봄 리듬: 많이 배고프면 바구니를 흔들고 눈을 깜빡이는 동작이 되풀이되고(먹이를 주면 끝난다), 혼자 자는 잠은 세 시간이며, 화면 밝기는 자동 · 밝게 · 어둡게다', async () => {
     const p = await careSetup('date=2026-06-10&chat=empty');
     // ── 많이 배고파요(여덟 시간): 두 시트를 번갈아 쓰는 반복 동작
@@ -4383,7 +4456,8 @@ async function chooseDevice(page) {
     await skipOnboarding(p);
     await dev(p, () => { const a = window.__dev.app; a.store.data.shop.outfits = ['bee']; a.store.data.shop.outfit = 'bee'; return a.render(); });
     await p.waitForSelector('.study .mascot[data-outfit="bee"]');
-    expect((await dev(p, () => !document.querySelector('.study .mascot canvas') && getComputedStyle(document.querySelector('.study .mascot .sprite')).backgroundImage.startsWith('url("data:image'))), '그림판 없이 첫 칸 정지 그림');
+    await p.waitForTimeout(700);
+    expect((await dev(p, () => { const sp = document.querySelector('.study .mascot .sprite'); return !document.querySelector('.study .mascot canvas') && getComputedStyle(sp).backgroundImage.startsWith('url("data:image') && (sp.dataset.frame === undefined || sp.dataset.frame === '0') && !/scale/.test(sp.style.transform) && [...sp.querySelectorAll('.fx-spark')].every((e) => getComputedStyle(e).opacity === '0'); })), '0번 자세로 멈춤(숨쉬기 · 반짝임 없음)');
     // 사건 수첩의 배역도 정지 그림(그림판 없음)
     await dev(p, () => window.__dev.app.go('detective'));
     await p.waitForSelector('.cast');
@@ -4531,14 +4605,13 @@ async function chooseDevice(page) {
     expect((await p.locator('#det-entry').innerText()).includes('0 / 9 해결'), '서재의 한 줄');
     await p.locator('#det-entry').click();
     await p.waitForSelector('#det-cases');
-    const list = await dev(p, () => ({ n: document.querySelectorAll('#det-cases .item').length, seasons: [...document.querySelectorAll('.det-season')].map((e) => e.textContent).join('|'), count: document.querySelector('#det-count').textContent, state: document.querySelector('[data-case="s1-01"] .det-state').textContent, cast: [...document.querySelectorAll('.cast')].map((e) => e.dataset.cast === 'detective' && !!e.querySelector('canvas.outfit-cv') && Math.round(e.getBoundingClientRect().width) === 136), icons: [...document.querySelectorAll('.det-icon')].every((i) => i.naturalWidth > 0), locked: document.querySelector('#det-award .ach-badge').className.includes('locked'), small: [...document.querySelectorAll('#det-cases .item')].filter((e) => e.getBoundingClientRect().height < 44).length }));
+    const list = await dev(p, () => ({ n: document.querySelectorAll('#det-cases .item').length, seasons: [...document.querySelectorAll('.det-season')].map((e) => e.textContent).join('|'), count: document.querySelector('#det-count').textContent, state: document.querySelector('[data-case="s1-01"] .det-state').textContent, cast: [...document.querySelectorAll('.cast')].map((e) => e.dataset.cast === 'detective' && !!e.querySelector('.sprite[data-fx="detective"]') && Math.round(e.getBoundingClientRect().width) === 136), icons: [...document.querySelectorAll('.det-icon')].every((i) => i.naturalWidth > 0), locked: document.querySelector('#det-award .ach-badge').className.includes('locked'), small: [...document.querySelectorAll('#det-cases .item')].filter((e) => e.getBoundingClientRect().height < 44).length }));
     expect(list.n === 9 && list.count === '0 / 9 해결' && list.seasons === '시즌 1|시즌 2' && list.state === '시작 ›' && list.cast.join() === 'true' && list.icons && list.locked && list.small === 0, '사건 수첩: 아홉 편(시즌 둘), 배역 그림, 잠긴 배지: ' + JSON.stringify(list));
-    // 배역은 옷장과 같은 전용 동작으로 움직인다: 탐정은 발이 그대로이고 꼬리만
-    await p.waitForFunction(() => [...document.querySelectorAll('.cast canvas')].every((c) => Number(c.dataset.t) > 0.3));
-    const castSeen = [];
-    for (let i = 0; i < 6; i++) { castSeen.push(await dev(p, () => { const hash = (cv, x, y, w, h) => { const d = cv.getContext('2d').getImageData(x, y, w, h).data; let s = 0; for (let i = 0; i < d.length; i++) s = (s * 31 + d[i]) % 1000003; return s; }; const det = document.querySelector('[data-cast="detective"] canvas'); return { feet: hash(det, 130, 350, 150, 50), tail: hash(det, 320, 120, 80, 120) }; })); await p.waitForTimeout(330); }
-    const kinds = (k) => new Set(castSeen.map((x) => x[k])).size;
-    expect(kinds('feet') === 1 && kinds('tail') > 1, '배역 동작: 탐정 꼬리만 움직임: ' + JSON.stringify({ feet: kinds('feet'), tail: kinds('tail') }));
+    // 배역은 옷장과 같은 9칸 동작으로 움직인다(첫 칸에서 44틱 머문 뒤 돋보기를 든다)
+    await p.waitForFunction(() => { const e = document.querySelector('[data-cast="detective"] .sprite'); return e && e.dataset.frame !== undefined; });
+    const castSeen = new Set();
+    for (let i = 0; i < 14; i++) { castSeen.add(await dev(p, () => document.querySelector('[data-cast="detective"] .sprite').dataset.frame)); await p.waitForTimeout(200); }
+    expect(castSeen.size >= 3 && castSeen.has('0'), '배역 동작: 칸이 넘어감: ' + [...castSeen].join());
     expect((await dev(p, () => JSON.stringify([window.__dev.app.store.data.shop.outfit || null, window.__dev.app.store.data.shop.outfits || null]))) === '[null,null]', '배역 그림은 입은 옷을 바꾸지 않음');
     await shot(p, '102-detective-list');
     await p.locator('[data-case="s1-01"]').click();

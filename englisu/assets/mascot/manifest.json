@@ -1,215 +1,315 @@
 {
- "idle": {
-  "frames": 9,
-  "fps": 5.6,
-  "loop": true
- },
- "hungry": {
-  "frames": 9,
-  "fps": 6.7,
-  "loop": true
- },
- "reading": {
-  "frames": 9,
-  "fps": 6.2,
-  "loop": true
- },
- "thinking": {
-  "frames": 9,
-  "fps": 6.7,
-  "loop": true,
-  "alternate": true
- },
- "sleep": {
-  "frames": 9,
-  "fps": 4.2,
-  "loop": true
- },
- "complete": {
-  "frames": 9,
-  "fps": 6.7,
-  "loop": true
- },
- "correct": {
-  "frames": 9,
-  "fps": 10.0,
-  "loop": false
- },
- "wrong": {
-  "frames": 9,
-  "fps": 6.7,
-  "loop": false
- },
- "reward": {
-  "frames": 9,
-  "fps": 6.7,
-  "loop": false
- },
- "tired": {
-  "frames": 9,
-  "fps": 4.35,
-  "loop": true,
-  "still": 0,
-  "contact": [
-   208,
-   400
-  ],
-  "dirty": true
- },
- "eat": {
-  "frames": 9,
-  "fps": 6.45,
-  "loop": false,
-  "still": 7,
-  "contact": [
-   198,
-   400
-  ],
-  "plays": 1
- },
- "bite": {
-  "frames": 9,
-  "fps": 6.45,
-  "loop": false,
-  "still": 7,
-  "contact": [
-   198,
-   400
-  ],
-  "plays": 1,
-  "dirty": true
- },
- "bath": {
-  "frames": 9,
-  "fps": 6.9,
-  "loop": true,
-  "still": 4,
-  "contact": [
-   208,
-   400
-  ]
- },
- "offer": {
-  "frames": 9,
-  "fps": 6.45,
-  "loop": false,
-  "still": 8,
-  "contact": [
-   199,
-   398
-  ],
-  "plays": 1,
-  "subject": "hedgehog",
-  "releaseFrame": 6
- },
- "pat": {
-  "frames": 9,
-  "fps": 5.88,
-  "loop": false,
-  "still": 5,
-  "contact": [
-   199,
-   400
-  ],
-  "durations": [
-   150,
-   135,
-   125,
-   150,
-   185,
-   480,
-   165,
-   140,
-   340
-  ],
-  "plays": 1
- },
- "drowsy": {
-  "frames": 9,
-  "fps": 4.0,
-  "loop": true,
-  "still": 3,
-  "contact": [
-   199,
-   400
-  ],
-  "durations": [
-   650,
-   260,
-   230,
-   250,
-   560,
-   370,
-   145,
-   200,
-   650
-  ]
- },
- "starving": {
-  "frames": 9,
-  "fps": 6.06,
-  "loop": false,
-  "still": 8,
-  "contact": [
-   199,
-   400
-  ],
-  "durations": [
-   310,
-   175,
-   150,
-   125,
-   125,
-   110,
-   135,
-   320,
-   700
-  ],
-  "plays": 1
- },
- "deepSleep": {
-  "frames": 9,
-  "fps": 3.33,
-  "loop": true,
-  "still": 0,
-  "contact": [
-   229,
-   400
-  ],
-  "durations": [
-   1200,
-   300,
-   285,
-   280,
-   590,
-   360,
-   310,
-   320,
-   670
-  ],
-  "dirty": true
- },
- "welcome": {
-  "frames": 9,
-  "fps": 5.56,
-  "loop": false,
-  "still": 8,
-  "contact": [
-   229,
-   400
-  ],
-  "durations": [
-   300,
-   210,
-   200,
-   155,
-   155,
-   170,
-   135,
-   165,
-   690
-  ],
-  "plays": 1,
-  "dirty": true
- }
+  "idle": {
+    "frames": 9,
+    "fps": 5.6,
+    "loop": true
+  },
+  "hungry": {
+    "frames": 9,
+    "fps": 6.7,
+    "loop": true
+  },
+  "reading": {
+    "frames": 9,
+    "fps": 6.2,
+    "loop": true
+  },
+  "thinking": {
+    "frames": 9,
+    "fps": 6.7,
+    "loop": true,
+    "alternate": true
+  },
+  "sleep": {
+    "frames": 9,
+    "fps": 4.2,
+    "loop": true,
+    "sequence": [
+      [
+        0,
+        27
+      ],
+      [
+        1,
+        11
+      ],
+      [
+        0,
+        33
+      ],
+      [
+        1,
+        8
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        7
+      ],
+      [
+        6,
+        5
+      ],
+      [
+        7,
+        6
+      ],
+      [
+        8,
+        66
+      ],
+      [
+        7,
+        14
+      ],
+      [
+        8,
+        48
+      ],
+      [
+        7,
+        6
+      ],
+      [
+        6,
+        5
+      ],
+      [
+        5,
+        8
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        0,
+        34
+      ],
+      [
+        1,
+        11
+      ],
+      [
+        0,
+        36
+      ]
+    ],
+    "breathe": [
+      4,
+      0.01939655172413793,
+      0.004310344827586207
+    ],
+    "fx": "sleep"
+  },
+  "complete": {
+    "frames": 9,
+    "fps": 6.7,
+    "loop": true
+  },
+  "correct": {
+    "frames": 9,
+    "fps": 10.0,
+    "loop": false
+  },
+  "wrong": {
+    "frames": 9,
+    "fps": 6.7,
+    "loop": false
+  },
+  "reward": {
+    "frames": 9,
+    "fps": 6.7,
+    "loop": false
+  },
+  "tired": {
+    "frames": 9,
+    "fps": 4.35,
+    "loop": true,
+    "still": 0,
+    "contact": [
+      208,
+      400
+    ],
+    "dirty": true
+  },
+  "eat": {
+    "frames": 9,
+    "fps": 6.45,
+    "loop": false,
+    "still": 7,
+    "contact": [
+      198,
+      400
+    ],
+    "plays": 1
+  },
+  "bite": {
+    "frames": 9,
+    "fps": 6.45,
+    "loop": false,
+    "still": 7,
+    "contact": [
+      198,
+      400
+    ],
+    "plays": 1,
+    "dirty": true
+  },
+  "bath": {
+    "frames": 9,
+    "fps": 6.9,
+    "loop": true,
+    "still": 4,
+    "contact": [
+      208,
+      400
+    ]
+  },
+  "offer": {
+    "frames": 9,
+    "fps": 6.45,
+    "loop": false,
+    "still": 8,
+    "contact": [
+      199,
+      398
+    ],
+    "plays": 1,
+    "subject": "hedgehog",
+    "releaseFrame": 6
+  },
+  "pat": {
+    "frames": 9,
+    "fps": 5.88,
+    "loop": false,
+    "still": 5,
+    "contact": [
+      199,
+      400
+    ],
+    "durations": [
+      150,
+      135,
+      125,
+      150,
+      185,
+      480,
+      165,
+      140,
+      340
+    ],
+    "plays": 1
+  },
+  "drowsy": {
+    "frames": 9,
+    "fps": 4.0,
+    "loop": true,
+    "still": 3,
+    "contact": [
+      199,
+      400
+    ],
+    "durations": [
+      650,
+      260,
+      230,
+      250,
+      560,
+      370,
+      145,
+      200,
+      650
+    ]
+  },
+  "starving": {
+    "frames": 9,
+    "fps": 6.06,
+    "loop": false,
+    "still": 8,
+    "contact": [
+      199,
+      400
+    ],
+    "durations": [
+      310,
+      175,
+      150,
+      125,
+      125,
+      110,
+      135,
+      320,
+      700
+    ],
+    "plays": 1
+  },
+  "deepSleep": {
+    "frames": 9,
+    "fps": 3.33,
+    "loop": true,
+    "still": 0,
+    "contact": [
+      229,
+      400
+    ],
+    "durations": [
+      1200,
+      300,
+      285,
+      280,
+      590,
+      360,
+      310,
+      320,
+      670
+    ],
+    "dirty": true
+  },
+  "welcome": {
+    "frames": 9,
+    "fps": 5.56,
+    "loop": false,
+    "still": 8,
+    "contact": [
+      229,
+      400
+    ],
+    "durations": [
+      300,
+      210,
+      200,
+      155,
+      155,
+      170,
+      135,
+      165,
+      690
+    ],
+    "plays": 1,
+    "dirty": true
+  }
 }

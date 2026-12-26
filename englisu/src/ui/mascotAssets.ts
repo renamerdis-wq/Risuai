@@ -22,6 +22,10 @@ export interface SpriteDef {
   plays?: number;
   /** 동작 줄이기에서 보여줄 프레임(기본 0) */
   still?: number;
+  /** 정해진 재생 순서 [칸 번호, 틱 수](1틱 = 1/30초) · 숨쉬기 [12초 동안의 횟수, 세로, 가로] · 딸린 효과 이름 */
+  sequence?: [number, number][];
+  breathe?: [number, number, number];
+  fx?: string;
   /** 컷마다 보여줄 시간(ms). 있으면 fps 대신 쓴다 */
   durations?: number[];
   /** 얼룩이 그려진 그림(깨끗한 상태에는 쓰지 않는다) */

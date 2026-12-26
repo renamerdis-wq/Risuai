@@ -20,6 +20,7 @@ import { mascot, studyBanner } from '../ui/mascot';
 import { debug as spriteDebug } from '../ui/spritePlayer';
 import { cannedRecommend, FIXTURES } from './fixtures';
 import { attachExternal } from '../core/extTrans';
+import { TRIO_SEQUENCE } from '../ui/trioMotion';
 
 const params = new URLSearchParams(location.search);
 
@@ -38,6 +39,8 @@ class LocalKV implements KV {
 }
 
 const dev = ((window as any).__dev = {
+  /** 시험용: 승인된 9칸 재생 순서 */
+  TRIO: TRIO_SEQUENCE,
   chat: params.get('chat') || 'en',
   date: params.get('date') || '',
   ai: params.get('ai') || 'ok',
