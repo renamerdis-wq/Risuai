@@ -1,7 +1,7 @@
 //@name chat_find_replace
 //@display-name 찾기/바꾸기·정리·대조
 //@api 3.0
-//@version 1.4.1
+//@version 1.4.2
 
 (async () => {
   const api = globalThis.Risuai || globalThis.risuai;
@@ -1320,7 +1320,7 @@
       if (!document.getElementById("tidyIn")) {
         list.innerHTML = `
           <div class="match">
-            <span class="meta">입력</span>
+            <div class="labelRow"><span class="meta" style="margin:0">입력</span><button type="button" class="clearBtn" id="tidyClearBtn" title="입력 내용 지우기" aria-label="입력 내용 지우기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l.9 12a1.5 1.5 0 0 0 1.5 1.4h6.2a1.5 1.5 0 0 0 1.5-1.4l.9-12"/><path d="M10 11v5.5"/><path d="M14 11v5.5"/></svg></button></div>
             <textarea id="tidyIn" class="big" spellcheck="false" placeholder="정리할 글을 붙여넣으세요."></textarea>
           </div>
           <div class="match">
@@ -1336,6 +1336,12 @@
         input.addEventListener("input", () => {
           state.tidyInput = input.value;
           scheduleSearch();
+        });
+        document.getElementById("tidyClearBtn").addEventListener("click", () => {
+          state.tidyInput = "";
+          input.value = "";
+          input.focus();
+          runSearch();
         });
         document.getElementById("tidyCopyBtn").addEventListener("click", async () => {
           const ok = await copyText(output.value, output);
