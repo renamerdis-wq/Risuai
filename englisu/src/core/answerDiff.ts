@@ -113,3 +113,40 @@ export function diffAnswer(input: string, target: string): AnswerDiff | undefine
   if (!said.length) return undefined;
   return { tokens, line: said.join(' ') };
 }
+
+export interface CharMark {
+  ch: string;
+  /** 다른 글자인지: 내가 쓴 답에서는 틀리거나 남는 글자, 정답에서는 빠뜨리거나 바꿔야 할 글자 */
+  off: boolean;
+}
+
+/**
+ * 내가 쓴 답과 정답을 글자 단위로 견준다(정답 보기에서 둘을 나란히 보여 줄 때 쓴다).
+ * 대소문자는 가리지 않는다. 가장 길게 겹치는 글자열을 뺀 나머지를 '다른 글자'로 표시한다.
+ * 같거나 한쪽이 비어 있으면 null. 너무 길면(각 120자 초과) 견주지 않는다.
+ */
+export function compareAnswers(mine: string, target: string): { mine: CharMark[]; target: CharMark[] } | null {
+  const a = mine.trim();
+  const b = target.trim();
+  // 끝의 마침표 · 따옴표와 대소문자만 다른 것은 같은 답으로 본다
+  const core = (v: string) => normalizeAnswer(v).replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+  if (!a || !b || a.length > 120 || b.length > 120 || core(a) === core(b)) return null;
+  const x = [...a];
+  const y = [...b];
+  const eq = (p: string, q: string) => p.toLowerCase() === q.toLowerCase();
+  const lcs = Array.from({ length: x.length + 1 }, () => new Uint16Array(y.length + 1));
+  for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--) lcs[i][j] = eq(x[i], y[j]) ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
+  const m: CharMark[] = [];
+  const t: CharMark[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < x.length && j < y.length) {
+    if (eq(x[i], y[j])) (m.push({ ch: x[i++], off: false }), t.push({ ch: y[j++], off: false }));
+    else if (lcs[i + 1][j] >= lcs[i][j + 1]) m.push({ ch: x[i++], off: true });
+    else t.push({ ch: y[j++], off: true });
+  }
+  while (i < x.length) m.push({ ch: x[i++], off: true });
+  while (j < y.length) t.push({ ch: y[j++], off: true });
+  return { mine: m, target: t };
+}
+

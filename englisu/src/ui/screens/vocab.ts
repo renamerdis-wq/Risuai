@@ -1,3 +1,5 @@
+import { openDict } from '../dictSheet';
+import { scopeOfChat } from '../../core/lexUser';
 import { alternatesFor, buildQuestion, cardKind, gradeTyped } from '../../core/cards';
 import { addDays, shortDate } from '../../core/dates';
 import { renameSource, sameSource, sourceLine, sourceMode, sourceSearchText, SRC_MAX, type SourceMode } from '../../core/source';
@@ -242,6 +244,8 @@ export function vocab(app: App): HTMLElement {
             onchange: (e: Event) => ((st.q = (e.target as HTMLInputElement).value), rerender()),
           })
         : null,
+      // 사전에서 찾기(L19 1단계): 기기 안의 사전만 본다. 검색창에 적은 말이 영어 낱말 · 짧은 표현이면 그 말로 연다.
+      h('div.row', { style: 'margin-top:10px' }, h('span.grow'), btn('🔎 사전에서 찾기', async () => openDict(app, { query: st.q, scope: scopeOfChat((await app.host.chatKey().catch(() => null)) || '') }), 'sm ghost', { id: 'v-dict' })),
       h('div.sec', { id: 'v-list-title' }, listTitle, st.f !== 'all' ? h('button.linkbtn', { type: 'button', id: 'v-all', style: 'margin-left:8px', onclick: () => ((st.f = 'all'), rerender()) }, '전체 보기') : null),
       list.length ? listEl : h('div.empty', mascot('hungry', 96), h('p', q ? '찾는 카드가 없어요.' : emptyText), st.f === 'all' && !q ? btn('오늘의 표현 찾기', () => app.go('find'), 'pri') : null),
     ),

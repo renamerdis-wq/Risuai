@@ -757,10 +757,11 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .bath-tools .bath-tool.t1{left:48.9%;top:61.6%;width:33.2%}
 .bath-tools .bath-tool.t2{left:68.3%;top:14%;width:45.3%}
 .bath-tools .bath-tool img{display:block;width:100%}
-.bath-tools .bath-drop{position:absolute;top:46%;width:6%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,rgba(190,238,255,.95) 60%,rgba(150,215,245,.9));box-shadow:0 0 0 1px rgba(120,190,225,.35);opacity:0}
+/* 샤워기의 물: 방울이 아니라 가는 물줄기 여섯 가닥이 샤워기 아래에서 비스듬히 흘러내린다(쮠 요청). 끝으로 갈수록 옅어진다 */
+.bath-tools .bath-drop{position:absolute;top:44%;width:2.6%;height:58%;border-radius:999px;transform-origin:50% 0;transform:rotate(var(--tilt,16deg));background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(190,238,255,.9) 30%,rgba(150,215,245,.75) 70%,rgba(150,215,245,0));opacity:0;pointer-events:none}
 .bath-tools.still.spraying .bath-drop{opacity:.9}
 .bath-tools.still .bath-squirt{opacity:.9;top:44%;left:50%}
-.bath-tools.still .bath-drop:nth-child(n+5){top:60%}
+.bath-tools.still .bath-drop:nth-child(n+5){top:44%}
 @media (prefers-reduced-motion:no-preference){
   .bath-tools:not(.still) .bath-foam{animation:bathfoam 1.6s ease-in-out infinite}
   .bath-tools:not(.still) .bath-bub{animation:bathbub 3s linear infinite}
@@ -768,7 +769,7 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
   .bath-tools:not(.still) .bath-tool:not(.held):not(.squeeze){animation:bathidle 1.8s ease-in-out infinite}
   .bath-tools:not(.still) .bath-tool.squeeze{animation:bathsqueeze .52s ease-out}
   .bath-tools:not(.still) .bath-squirt{animation:bathsquirt .52s ease-in forwards}
-  .bath-tools.spraying:not(.still) .bath-drop{animation:bathdrop .7s ease-in infinite}
+  .bath-tools.spraying:not(.still) .bath-drop{animation:bathdrop .42s linear infinite;background-size:100% 200%}
   @keyframes bathidle{50%{transform:translate(-50%,-54%)}}
   @keyframes bathsqueeze{0%{transform:translate(-50%,-50%) scale(1,1)}35%{transform:translate(-50%,-46%) scale(1.14,.74)}70%{transform:translate(-50%,-51%) scale(.96,1.06)}100%{transform:translate(-50%,-50%) scale(1,1)}}
   @keyframes bathsquirt{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(.8)}100%{opacity:.9;transform:translate(-95%,170%) scale(1.25)}}
@@ -777,7 +778,8 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
   @keyframes bathtap{0%,55%,100%{transform:translate(-50%,-50%)}25%{transform:translate(-50%,-42%)}80%{transform:translate(-50%,-42%)}}
   @keyframes bathrub{0%,100%{left:22%}50%{left:76%}}
   @keyframes bathrinse{0%,100%{top:8%}50%{top:21%}}
-  @keyframes bathdrop{0%{opacity:0;transform:translate(0,0) scale(.7)}20%{opacity:.95}80%{opacity:.8}100%{opacity:0;transform:translate(-90%,330%) scale(1)}}
+  /* 물줄기는 자리를 지키고, 길이가 살짝 늘었다 줄며 흐르는 느낌을 낸다 */
+  @keyframes bathdrop{0%{opacity:.75;transform:rotate(var(--tilt,16deg)) scaleY(.93)}50%{opacity:.95;transform:rotate(var(--tilt,16deg)) scaleY(1)}100%{opacity:.75;transform:rotate(var(--tilt,16deg)) scaleY(.93)}}
 }
 
 /* 내 사전(L6) */
@@ -844,4 +846,34 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
   @keyframes fxrise{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}50%{opacity:1;transform:translate(-50%,-110%) scale(1)}100%{opacity:0;transform:translate(-50%,-170%) scale(.2)}}
   @keyframes fxz{0%{opacity:0;transform:translate(0,0) rotate(-12deg) scale(.6)}50%{opacity:.8}100%{opacity:0;transform:translate(-110%,-220%) rotate(8deg) scale(1.5)}}
 }
+
+/* 정답 보기: 내가 쓴 답과 정답을 나란히. 다른 글자만 표시한다(색에만 기대지 않도록 밑줄 · 굵기도 함께) */
+.q-compare{margin:8px 0 12px;padding:10px 12px;border-radius:12px;background:rgba(127,127,127,.12);display:grid;gap:6px}
+.cmp-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cmp-label{flex:none;min-width:5.2em;font-size:12.5px;font-weight:700;opacity:.8}
+.cmp-text{font-size:18px;font-weight:700;letter-spacing:.02em;word-break:break-word;margin:0}
+.cmp-text mark{background:none;color:inherit;border:0;box-shadow:none;border-radius:3px;padding:0 1px}
+.cmp-text.mine mark{background:rgba(229,83,83,.28);text-decoration:line-through;text-decoration-thickness:2px}
+.cmp-text.right mark{background:rgba(64,170,110,.3);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+
+/* 낱말을 눌러 뜻 보기: 누를 수 있는 낱말은 글자 모양을 바꾸지 않는다(줄이 밀리지 않게 배경만 칠한다) */
+.tw{cursor:pointer;border-radius:5px;padding:7px 0;margin:-7px 0;-webkit-tap-highlight-color:transparent;transition:background .12s}
+.tw.on{background:var(--pri-soft);box-shadow:0 0 0 3px var(--pri-soft)}
+.tw:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.q-look{margin-top:10px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}
+.q-look[hidden]{display:none}
+.look-head{display:flex;align-items:center;gap:8px}
+.look-word{font-size:17px;margin:0}
+.look-close{min-height:44px;min-width:44px;margin:-10px -8px -10px 0}
+.look-hit+.look-hit{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.look-ko{margin:2px 0 0;font-weight:700}
+.look-none{margin:2px 0 0}
+.look-mine{margin-top:3px}
+.q-taptip{margin:8px 0 0}
+/* 사전에서 찾기(기기 안) */
+.dict-hit{padding:10px 0;border-top:1px solid var(--line)}
+.dict-hit:first-child{border-top:0}
+.dict-term{font-size:18px;font-weight:800;margin:0}
+.dict-senses{margin:4px 0 0;padding-left:1.1em}
+.dict-senses li{margin:2px 0}
 `;

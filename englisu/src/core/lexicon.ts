@@ -416,6 +416,8 @@ export interface ScanOptions {
   known?: Set<string>;
   maxCandidates?: number;
   maxPicks?: number;
+  /** 이 자리에서는 권하지 않을 표현인지(표현 ID, 표현 바로 뒤의 글). 뒤따르는 말 때문에 뜻이 달라지는 경우를 거른다 */
+  block?: (exprId: string, right: string) => boolean;
 }
 
 const keyOf = (m: LexMatch) => `${m.exprId}#${m.senseId}`;
@@ -471,7 +473,7 @@ export function scanAll(answers: ExtractedAnswer[], index: LexIndex, opt: ScanOp
       const key = normalizeAnswer(s);
       if (seen.has(key)) continue;
       seen.add(key);
-      all.push({ en: s, msgId: a.msgId, ko: koOf.get(s)?.ko, approx: koOf.get(s)?.approx || undefined, koPara: koOf.has(s) ? undefined : para.get(s), matches: matchSentence(s, index) });
+      all.push({ en: s, msgId: a.msgId, ko: koOf.get(s)?.ko, approx: koOf.get(s)?.approx || undefined, koPara: koOf.has(s) ? undefined : para.get(s), matches: matchSentence(s, index).filter((m) => !opt.block?.(m.exprId, s.slice(m.end))) });
     }
   }
   const known = opt.known || new Set<string>();
@@ -487,7 +489,7 @@ export function scanAll(answers: ExtractedAnswer[], index: LexIndex, opt: ScanOp
 
 /** 비교용: 기존 방식대로 먼저 고른 문장(최대 10)에서만 찾는다. */
 export function scanPicked(picked: { en: string; msgId: string; ko?: string }[], index: LexIndex, opt: ScanOptions): ScanResult {
-  const found = picked.map((c) => ({ en: c.en, msgId: c.msgId, ko: c.ko, koPara: (c as { koPara?: string }).koPara, matches: matchSentence(c.en, index) }));
+  const found = picked.map((c) => ({ en: c.en, msgId: c.msgId, ko: c.ko, koPara: (c as { koPara?: string }).koPara, matches: matchSentence(c.en, index).filter((m) => !opt.block?.(m.exprId, c.en.slice(m.end))) }));
   const candidates = found.filter((f) => f.matches.length);
   return { scanned: picked.length, candidates, ...choose(candidates, opt) };
 }

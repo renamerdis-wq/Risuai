@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { extractAnswer } from '../src/core/extract';
-import { buildWordIndex, chooseWords, matchSentence, matchWords, validateLexicon, validateWords, type LexEntry, type WordEntry } from '../src/core/lexicon';
+import { buildWordIndex, chooseWords, matchSentence, scanAll, matchWords, validateLexicon, validateWords, type LexEntry, type WordEntry } from '../src/core/lexicon';
 import { blockedPhrase, fillPhrases, planWords, safeBasic } from '../src/core/lexContext';
 import { advIndex, BASIC_VERBS, commonIndex, rpIndex, wordIndex } from '../src/core/lexiconData';
 import { wordCount } from '../src/core/text';
@@ -124,6 +124,18 @@ describe('보충 사전: 표현 먼저, go · come 은 한 번만', () => {
     const text = 'We go to school. They came to the door. She went to the shop. He comes here every day. The week was long.';
     const own = plan(text, 'A1').own;
     expect(own.filter((w) => w.match.lemma === 'go' || w.match.lemma === 'come').length).toBe(1);
+  });
+});
+
+describe('뒤따르는 말 때문에 뜻이 달라지는 표현은 권하지 않는다(1.52.0)', () => {
+  const offered = (line: string, id: string) => scanAll(answers(line), rpIndex(), { level: 'B1', block: blockedPhrase, maxCandidates: Infinity }).confirm.some((c) => c.match.exprId === id);
+  it("take one's hand: 손을 내리거나 떼는 동작에는 권하지 않고, 손을 잡는 장면에는 권한다", () => {
+    for (const line of ['Jun took his hand away from the kettle.', 'The nurse took her hand off the rail.', 'He took his hand down slowly.', 'Dana took her hand back at once.']) expect(offered(line, 'en.take_poss_hand'), line).toBe(false);
+    for (const line of ['Jun took her hand and led her across the bridge.', 'She took his hand.']) expect(offered(line, 'en.take_poss_hand'), line).toBe(true);
+  });
+  it('step out of: 신발 · 옷을 벗는 동작에는 권하지 않고, 걸어 나오는 장면에는 권한다', () => {
+    for (const line of ['Noah stepped out of his shoes by the mat.', 'She stepped out of the wet dress.', 'They stepped out of their muddy boots.']) expect(offered(line, 'en.step_out_of'), line).toBe(false);
+    for (const line of ['Noah stepped out of the elevator.', 'She stepped out of the car and waved.']) expect(offered(line, 'en.step_out_of'), line).toBe(true);
   });
 });
 

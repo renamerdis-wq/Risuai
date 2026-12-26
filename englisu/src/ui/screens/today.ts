@@ -1096,12 +1096,12 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
         { id: 'bath-tools', 'aria-hidden': 'true', 'data-step': String(n), style: `left:${who.style.left};width:${who.style.width};bottom:${who.style.bottom};--soap:${soap}` },
         [0, 1, 2].map((i) => h('img.bath-foam', { src: BATH_ART.foam || '', alt: '', draggable: 'false', style: `left:${22.8 + i * 25.65}%;animation-delay:${-i * 0.5}s` })),
         Array.from({ length: 8 }, (_, i) => h('i.bath-bub', { style: `left:${50 + (i % 2 ? 1 : -1) * (30 + ((i * 7) % 18))}%;width:${4 + (i % 5) * 1.7}%;animation-delay:${-i * 0.37}s;background-image:url(${BATH_ART.foam || ''})` })),
-        // 도구(샤워기에는 짧고 둥근 물방울이 딸려 다닌다: 샤워기 아래에서 떨어져 머리 거품께에서 사라진다. 얼굴을 가로지르는 줄은 쓰지 않는다)
+        // 도구(샤워기에는 가는 물줄기 여섯 가닥이 딸려 다닌다: 샤워기 아래에서 비스듬히 흘러내리며 끝이 옅어진다)
         h(
           'div.bath-tool.t' + n,
           { id: 'bath-tool', 'data-tool': ['shampoo', 'puff', 'shower'][n] },
           h('img', { src: BATH_ART[['shampoo', 'puff', 'shower'][n]] || '', alt: '', draggable: 'false' }),
-          n === 2 ? Array.from({ length: 6 }, (_, i) => h('i.bath-drop', { style: `left:${14 + (i % 3) * 9}%;animation-delay:${-i * 0.15}s` })) : null,
+          n === 2 ? Array.from({ length: 6 }, (_, i) => h('i.bath-drop', { style: `left:${10 + i * 5}%;--tilt:${21 - i * 2.4}deg;animation-delay:${-i * 0.07}s` })) : null,
         ),
       );
       stage.appendChild(layer);

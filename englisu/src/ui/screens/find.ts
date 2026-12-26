@@ -1,4 +1,8 @@
 import type { ExpressionCandidate } from '../../core/analysis';
+import { openDict } from '../dictSheet';
+import { blockedPhrase } from '../../core/lexContext';
+import { senseCheckConsent } from '../flows';
+import type { SenseCheck } from '../../core/senseCheck';
 import { makeCardFromCandidate } from '../../core/cards';
 import { CONFIG } from '../../core/config';
 import { newId } from '../../core/dates';
@@ -50,7 +54,7 @@ interface FindState {
   /** 이 방을 구분하는 값(개인 뜻과 다시 묻지 않기의 범위) */
   scope?: string;
   /** 뜻 확인: 지금 보고 있는 후보의 번호, 고른 뜻, 적은 뜻 */
-  cf?: { i: number; pick?: string; text: string; koOpen?: boolean; at?: number; moreOpen?: boolean };
+  cf?: { i: number; pick?: string; text: string; koOpen?: boolean; at?: number; moreOpen?: boolean; ai?: { res?: SenseCheck; fail?: string; asked: string[] } };
   /** 이번 찾기에서 건너뛴 후보(문장) */
   cfSkip: Set<string>;
   /** 뜻을 확인해 담은 카드 */
@@ -72,7 +76,7 @@ export async function find(app: App): Promise<HTMLElement> {
       st.cands = pickCandidates(r.recent.answers, learnerLevel(app), data.sentences.map((s) => s.en));
       // 기기 사전으로 먼저 찾는다: 허용된 최근 답변의 유효 문장을 모두 본 뒤 선별한다. 외부 요청은 없다.
       st.scope = scopeOfChat((await app.host.chatKey().catch(() => null)) || r.chat.key);
-      if (CONFIG.features.localLexicon) st.scan = scanAll(r.recent.answers, rpIndex(), { level: learnerLevel(app), saved: data.sentences.map((s) => s.en), known: knownKeys(data.cards) });
+      if (CONFIG.features.localLexicon) st.scan = scanAll(r.recent.answers, rpIndex(), { level: learnerLevel(app), saved: data.sentences.map((s) => s.en), known: knownKeys(data.cards), block: blockedPhrase });
       // 낱말은 표현이 잡히지 않은 문장에서만, 학습자 수준과 같거나 한 단계 위인 것을 최대 세 개 고른다. 전부 뜻 확인을 거친다.
       if (st.scan && CONFIG.features.localWords) {
         const wopt = { level: learnerLevel(app), saved: data.sentences.map((s) => s.en), known: knownWordIds(data.cards), takenSentences: new Set(st.scan.candidates.map((c) => c.en)), max: 3 };
@@ -288,11 +292,54 @@ export async function find(app: App): Promise<HTMLElement> {
     return frame(
       h('div.row', { id: 'cf-head' }, chip('뜻 확인', 'pri'), m.word ? chip(isLower(cur) ? 'C1 낱말' : '낱말') : null, h('b', `${st.cfMade.length + 1}번째 · 남은 후보 ${list.length}개`), h('span.grow'), btn('닫기', () => (delete st.cf, rerender()), 'sm ghost')),
       h('div.card', h('div.en', { id: 'cf-en' }, en.slice(0, m.start), h('mark', en.slice(m.start, m.end)), en.slice(m.end)), cur.ko ? h('div', { style: 'margin-top:6px' }, cf.koOpen ? h('div.ko', cur.ko, ' ', h('span.tiny', '· 기존 번역')) : btn('이 대목의 번역 보기', () => ((cf.koOpen = true), rerender()), 'sm ghost')) : null),
+      // 사전에서 찾기: 기기 안의 사전만 연다(이 화면은 모델 요청이 없다는 약속을 지킨다). 적는 칸은 아래의 '직접 적기'가 맡는다.
+      h('div.row', { style: 'margin-top:8px' }, h('span.grow'), btn('🔎 사전에서 찾기', () => openDict(app, { query: m.display, scope: st.scope || '', write: false }), 'sm ghost', { id: 'cf-dict' })),
       hinted
         ? h('p', { id: 'cf-ask', style: 'margin:12px 0 6px' }, h('b', m.display), ' · 이 문장에서는 어떤 뜻일까요?')
         : h('p', { id: 'cf-ask', style: 'margin:12px 0 4px' }, h('b', m.display), ' 의 뜻이 이 문장에서 맞는지 봐 주세요.'),
       hinted ? null : unsure ? h('p.tiny', { id: 'cf-unsure' }, `가능한 뜻: ${m.ko}. 하나를 고르거나 직접 적어 주세요.`) : h('p.tiny', '사전의 대표 뜻이에요. 문장과 다르면 다른 뜻을 고르거나 직접 고쳐 적을 수 있어요.'),
       choices,
+      // 뜻 확인(AI): 사전의 뜻이 이상해 보일 때 누른다. 누르기 전에는 보내지 않고, 보낼 내용을 보여 준 뒤 한 번만 보낸다.
+      // 답은 참고용이다: 뜻을 대신 고르지 않는다. 다음 후보로 넘어갔으면 늦게 온 답은 버린다.
+      (() => {
+        const ai = cf.ai;
+        const ask = () => {
+          const senses = options.map((o) => o.ko);
+          senseCheckConsent(
+            app,
+            { en, term: m.display, senses },
+            (res) => ((cf.ai = { res, asked: senses }), st.cf === cf ? rerender() : undefined),
+            (fail) => ((cf.ai = { fail, asked: senses }), st.cf === cf ? rerender() : undefined),
+          );
+        };
+        const r = ai?.res;
+        const fitKo = r && r.fit > 0 ? ai!.asked[r.fit - 1] : undefined;
+        const fitOpt = fitKo ? options.find((o) => o.ko === fitKo) : undefined;
+        const other = r && r.ko !== fitKo ? r.ko : undefined;
+        return h(
+          'div',
+          { id: 'cf-ai', style: 'margin-top:10px' },
+          r
+            ? h(
+                'div.card.flat',
+                { id: 'cf-ai-result', role: 'status' },
+                h('div.tiny', 'AI의 의견 · 틀릴 수 있어요'),
+                fitKo ? h('p', { id: 'cf-ai-fit', style: 'margin:4px 0' }, '사전의 뜻 ', h('b', `‘${fitKo}’`), `${(fitKo.charCodeAt(fitKo.length - 1) - 0xac00) % 28 > 0 && /[가-힣]$/.test(fitKo) ? '이' : '가'} 이 문장에 맞아 보여요.`) : h('p', { id: 'cf-ai-fit', style: 'margin:4px 0' }, '사전의 뜻과는 달라 보여요.'),
+                other ? h('p', { id: 'cf-ai-ko', style: 'margin:4px 0' }, '이 문장에서는 ', h('b', `‘${other}’`)) : null,
+                r.why ? h('p.muted', { id: 'cf-ai-why', style: 'margin:4px 0' }, r.why) : null,
+                h(
+                  'div.row',
+                  { style: 'gap:8px;flex-wrap:wrap;margin-top:6px' },
+                  fitOpt && cf.pick !== fitOpt.id ? btn('이 뜻 고르기', () => ((cf.pick = fitOpt.id), rerender()), 'sm', { id: 'cf-ai-pick' }) : null,
+                  other ? btn('직접 적기 칸에 넣기', () => ((cf.text = cleanMeaning(other).slice(0, MEANING_MAX)), (cf.pick = '__custom'), rerender()), 'sm', { id: 'cf-ai-use' }) : null,
+                ),
+              )
+            : ai?.fail
+              ? h('div.banner.warn', { id: 'cf-ai-fail', role: 'status' }, ai.fail + ' 뜻을 직접 고르거나 적어서 담을 수 있어요.')
+              : null,
+          r ? null : btn(ai?.fail ? '🤖 AI에게 다시 물어보기' : '🤖 뜻이 이상한가요? AI에게 물어보기', ask, 'sm ghost', { id: 'cf-ai-ask' }),
+        );
+      })(),
       // 낱말 뒤에 부사·전치사가 이어지면 구동사일 수 있다. 빼지 않고 알리기만 한다.
       m.particle ? h('div.banner.warn', { id: 'cf-particle' }, `뒤에 오는 ${m.particle}와 함께 쓰이면 뜻이 달라질 수 있어요. 문장에서의 뜻을 보고 고쳐 적거나 건너뛰어도 돼요.`) : null,
       h('p.tiny', { id: 'cf-blank' }, `담으면 이렇게 나와요: ${en.slice(0, m.mask.start)}＿＿${en.slice(m.mask.end)}`),

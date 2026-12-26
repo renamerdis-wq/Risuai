@@ -47,3 +47,9 @@ export function wordEntry(id: string): WordEntry | undefined {
   return (wordById ??= new Map([...mainWords, ...(rawAdv as WordEntry[])].map((e) => [e.id, e]))).get(id);
 }
 export const WORD_LEXICON = { name: '내장 낱말', entries: mainWords.length + (rawAdv as WordEntry[]).length };
+
+/** 기기 안에서 사전 찾기(L19)가 보는 자료: 낱말 색인 둘(기본 + 고급 보충)과 표현 항목 전체 */
+export function lookupSource(): import('./dictLookup').LookupSource {
+  return { words: [wordIndex(), advIndex()], phrases: [...(raw as LexEntry[]), ...(rawCommon as LexEntry[])] };
+}
+

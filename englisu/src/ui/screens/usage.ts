@@ -18,7 +18,7 @@ const STATUS: Record<UsageEntry['status'], string> = {
   blocked: '예산으로 막음 · 호출 0회',
   cache: '저장된 분석 사용 · 호출 0회',
 };
-const FEATURE = { recommend: '표현 추천', analyze: '문장 분석', translate: '문장 번역' } as const;
+const FEATURE = { recommend: '표현 추천', analyze: '문장 분석', translate: '문장 번역', sense: '뜻 확인' } as const;
 const PERIOD: Record<Period, string> = { today: '오늘', week: '최근 7일', month: '이번 달' };
 const num = (v: string): number | undefined => {
   const n = Number(v);
@@ -188,7 +188,7 @@ export function usage(app: App): HTMLElement {
       'main.fade',
       app.store.usageSessionOnly ? h('div.banner.warn', '이 기기에 기록을 저장하지 못해서 이번 실행 동안만 세고 있어요. 예산도 이번 실행에만 적용돼요.') : null,
       h('div.seg', (Object.keys(PERIOD) as Period[]).map((p) => h('button' + (p === period ? '.on' : ''), { type: 'button', onclick: () => ((app.scratch.usagePeriod = p), rerender()) }, PERIOD[p]))),
-      h('div.seg', { style: 'margin-top:6px' }, (['all', 'recommend', 'analyze', 'translate'] as const).map((f) => h('button' + (f === feature ? '.on' : ''), { type: 'button', onclick: () => ((app.scratch.usageFeature = f), rerender()) }, f === 'all' ? '전체' : FEATURE[f]))),
+      h('div.seg', { style: 'margin-top:6px' }, (['all', 'recommend', 'analyze', 'translate', 'sense'] as const).map((f) => h('button' + (f === feature ? '.on' : ''), { type: 'button', onclick: () => ((app.scratch.usageFeature = f), rerender()) }, f === 'all' ? '전체' : FEATURE[f]))),
       h(
         'div.card',
         { id: 'usage-summary' },

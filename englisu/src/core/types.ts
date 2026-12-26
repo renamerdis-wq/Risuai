@@ -249,6 +249,8 @@ export interface Settings {
   aiMode?: 'saver' | 'deep';
   /** '필요한 문장만 AI'로 바꿔 보라는 제안을 이미 보여 줬는지(한 번만 묻는다) */
   saverAsked?: boolean;
+  /** 퀴즈에서 낱말을 눌러 뜻을 본 적이 있는지(첫 안내를 다시 보여 주지 않는다) */
+  wordTapSeen?: boolean;
   /** 번역 플러그인이 쓰는 태그 이름 */
   transTags: string[];
 }

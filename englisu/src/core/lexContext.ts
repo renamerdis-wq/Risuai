@@ -22,6 +22,10 @@ export function blockedPair(lemma: string, right: string, left = ''): boolean {
 export function blockedPhrase(id: string, right: string): boolean {
   // go back and forth 는 '돌아가다'가 아니다
   if (id === 'en.go_back' && /^\s+and\s+forth\b/i.test(right)) return true;
+  // take one's hand + down/away/off/back/out/from … 은 '상대의 손을 잡다'가 아니라 손을 내리거나 떼는 동작이다
+  if (id === 'en.take_poss_hand' && /^\s+(?:down|away|off|back|out|from)\b/i.test(right)) return true;
+  // step out of + 신발 · 옷은 '걸어 나오다'가 아니라 벗는 동작이다
+  if (id === 'en.step_out_of' && /^\s+(?:(?:his|her|their|my|your|our|its|the|those|these)\s+)?(?:\w+\s+)?(?:boots?|shoes?|slippers?|sandals?|sneakers?|heels|flats|clothes|clothing|dress|skirt|pants|trousers|jeans|shorts|underwear|robe|socks?|gown|suit|uniform)\b/i.test(right)) return true;
   return (
     id === 'en.hang_on' &&
     /^\s+(?:me|you|him|her|it|us|them|the|an?|this|that|these|those|my|your|his|its|our|their|some|any|every|each|another)\b/i.test(right) &&

@@ -1488,7 +1488,7 @@ async function chooseDevice(page) {
       st = await step();
       expect(st.tool === 'shower' && st.soap > 0.9 && st.head.includes('헹궈요'), '샤워기 단계: 거품 가득: ' + JSON.stringify(st));
       // ── 샤워기: 누르고 있는 동안만 물이 나오고, 손을 떼면 멈춘다
-      const water = () => dev(p, () => { const d = [...document.querySelectorAll('.bath-drop')]; const vis = d.filter((e) => getComputedStyle(e).display !== 'none'); const t = document.querySelector('#bath-tool'); return { n: d.length, shown: vis.length, spraying: document.querySelector('#bath-tools').classList.contains('spraying'), round: vis.every((e) => { const r = e.getBoundingClientRect(); return Math.abs(r.width - r.height) < 1.5; }), child: d.filter((e) => e.parentElement === t).length, streak: !!document.querySelector('.bath-stream, .bath-water') }; });
+      const water = () => dev(p, () => { const d = [...document.querySelectorAll('.bath-drop')]; const vis = d.filter((e) => getComputedStyle(e).display !== 'none'); const t = document.querySelector('#bath-tool'); return { n: d.length, shown: vis.length, spraying: document.querySelector('#bath-tools').classList.contains('spraying'), round: vis.every((e) => e.offsetHeight > e.offsetWidth * 8), child: d.filter((e) => e.parentElement === t).length, streak: !!document.querySelector('.bath-stream, .bath-water') }; });
       let w = await water();
       expect(w.n === 6 && w.shown === 0 && !w.spraying, '누르기 전에는 물이 나오지 않음: ' + JSON.stringify(w));
       t = await toolBox();
@@ -1496,7 +1496,7 @@ async function chooseDevice(page) {
       await p.mouse.down();
       await p.waitForTimeout(500);
       w = await water();
-      expect(w.spraying && w.shown === 6 && w.round && w.child === 6 && !w.streak, '누르고 있는 동안 둥근 물방울이 나옴(움직이지 않아도): ' + JSON.stringify(w));
+      expect(w.spraying && w.shown === 6 && w.round && w.child === 6 && !w.streak, '누르고 있는 동안 길쭉한 물줄기가 나옴(움직이지 않아도): ' + JSON.stringify(w));
       const stay = await toolBox();
       expect(Math.abs(stay.x - t.x) < 6 && Math.abs(stay.y - t.y) < 6, '샤워기를 직접 누르면 제자리에서 물이 나옴(튀어 오르지 않음): ' + JSON.stringify([t, stay]));
       await shot(p, '108-bath-rinse');
@@ -2656,6 +2656,193 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
+  await test('정답 보기에서 내가 쓴 답과 견주기: 쓰다 만 답(없으면 마지막 오답)을 정답과 나란히 보여 주고 다른 글자만 표시한다. 아무것도 안 썼거나 맞혔으면 보여 주지 않는다', async () => {
+    const p = await open('date=2026-06-10&chat=lex');
+    await skipOnboarding(p);
+    await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); app.store.data.settings.savedNoticeShown = true; await app.store.commit('core', 'settings'); return app.render(); });
+    await p.locator('.actionbar .btn.pri').click();
+    await p.waitForSelector('#lex-head');
+    await p.locator('.actionbar .btn.pri').click();
+    await p.waitForSelector('.q-line');
+    const target = () => dev(p, () => window.__dev.app.scratch.quiz.q.target);
+    const reveal = async () => { for (let k = 0; k < 3 && !(await p.locator('#q-known').count()); k++) { await p.locator('#q-hint').click(); await p.waitForTimeout(150); } };
+    const cmp = () => dev(p, () => { const c = document.querySelector('#q-compare'); if (!c) return null; const rows = [...c.querySelectorAll('.cmp-row')].map((r) => ({ label: r.querySelector('.cmp-label').textContent, text: r.querySelector('.cmp-text').textContent, marks: [...r.querySelectorAll('mark')].map((m) => m.textContent).join('') })); const ex = document.querySelector('#q-explain'); return { rows, aria: c.getAttribute('aria-label'), above: c.getBoundingClientRect().bottom <= ex.getBoundingClientRect().top + 1, wide: c.scrollWidth <= c.clientWidth + 1 }; });
+    const next = async () => { await p.locator('.actionbar .btn.pri').click(); await p.waitForTimeout(250); };
+    // 1) 오답을 한 번 내고, 고쳐 쓰다가(제출하지 않음) 포기하고 정답 보기 → 지금 칸에 적힌 것과 견준다
+    const t1 = await target();
+    const typo = t1.slice(0, -1) + (t1.endsWith('q') ? 'x' : 'q');
+    await p.locator('input.blank').fill('zzz');
+    await p.keyboard.press('Enter');
+    await p.waitForTimeout(120);
+    await p.locator('input.blank').fill(typo);
+    await reveal();
+    let c = await cmp();
+    expect(c && c.rows.length === 2 && c.rows[0].label === '내가 쓴 답' && c.rows[0].text === typo && c.rows[1].label === '정답' && c.rows[1].text === t1, '쓰다 만 답과 정답이 나란히: ' + JSON.stringify(c));
+    expect(c.rows[0].marks === 'q' || c.rows[0].marks === 'x', '내 답에서는 다른 글자만 표시: ' + JSON.stringify(c.rows[0]));
+    expect(c.rows[1].marks === t1.slice(-1), '정답에서는 내가 놓친 글자만 표시: ' + JSON.stringify(c.rows[1]));
+    expect(c.aria === `내가 쓴 답 ${typo}, 정답 ${t1}` && c.above && c.wide, '화면 읽기에는 한 문장으로, 해설 위에, 넘치지 않게: ' + JSON.stringify(c));
+    await shot(p, '121-compare');
+    await next();
+    // 2) 아무것도 쓰지 않고 정답 보기 → 견줄 것이 없다
+    await reveal();
+    expect((await cmp()) === null, '쓴 것이 없으면 보여 주지 않음');
+    await next();
+    // 3) 오답을 내고 칸을 비운 뒤 정답 보기 → 마지막으로 낸 오답과 견준다
+    const t3 = await target();
+    await p.locator('input.blank').fill('wrongish');
+    await p.keyboard.press('Enter');
+    await p.waitForTimeout(120);
+    await p.locator('input.blank').fill('');
+    await reveal();
+    c = await cmp();
+    expect(c && c.rows[0].text === 'wrongish' && c.rows[1].text === t3, '칸을 비웠으면 마지막 오답과 견줌: ' + JSON.stringify(c));
+    await next();
+    // 4) 맞히면 보여 주지 않는다
+    const live = await p.locator('input.blank').count();
+    if (live) {
+      await p.locator('input.blank').fill(await target());
+      await p.keyboard.press('Enter');
+      await p.waitForTimeout(150);
+      expect((await cmp()) === null, '맞혔으면 보여 주지 않음');
+    }
+    expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, 'AI 요청 0회, 오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('사전에서 찾기 1단계(L19): 퀴즈에서 영어 낱말을 누르면 기기 사전의 뜻이 그 자리에 뜨고(입력 · 채점 · 기록 그대로), 단어장과 뜻 확인에서 기기 안의 사전을 찾는다 (외부 요청 0건)', async () => {
+    for (const width of [320, 390]) {
+      const p = await open('date=2026-06-10&chat=lex', undefined, { viewport: { width, height: width === 320 ? 568 : 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); app.store.data.settings.savedNoticeShown = true; await app.store.commit('core', 'settings'); return app.render(); });
+      await p.locator('.actionbar .btn.pri').click();
+      await p.waitForSelector('#lex-head');
+      await p.locator('.actionbar .btn.pri').click();
+      await p.waitForSelector('.q-line');
+      const target = () => dev(p, () => window.__dev.app.scratch.quiz.q.target);
+      const look = () => dev(p, () => { const pn = document.querySelector('#q-look'); const on = [...document.querySelectorAll('.q-line .tw.on')]; const inp = document.querySelector('input.blank'); return { open: !!pn && !pn.hidden, word: pn && !pn.hidden ? pn.querySelector('.look-word').textContent : null, ko: pn && !pn.hidden ? (pn.querySelector('.look-ko') || {}).textContent || null : null, none: pn && !pn.hidden ? (pn.querySelector('.look-none') || {}).textContent || null : null, base: pn && !pn.hidden ? (pn.querySelector('.look-base') || {}).textContent || null : null, mine: pn && !pn.hidden ? (pn.querySelector('.look-mine') || {}).textContent || null : null, on: on.map((e) => e.textContent), pressed: document.querySelectorAll('.q-line .tw[aria-pressed="true"]').length, value: inp ? inp.value : null, kept: inp ? inp.__mark === 1 : null, fits: !pn || pn.hidden || pn.getBoundingClientRect().right <= innerWidth + 0.5 }; });
+      const clickWord = (i) => dev(p, (k) => { const e = document.querySelectorAll('.q-line .tw')[k]; e.click(); return e.textContent; }, i);
+      // 풀이 중: 빈칸의 낱말은 누를 수 없고, 첫 안내가 보인다
+      const st0 = await dev(p, () => { const q = window.__dev.app.scratch.quiz.q; const tws = [...document.querySelectorAll('.q-line .tw')]; return { n: tws.length, inBlank: tws.filter((e) => Number(e.dataset.at) >= q.range.start && Number(e.dataset.at) < q.range.end).length, tip: (document.querySelector('#q-look-tip') || {}).textContent || '', line: document.querySelector('.q-line').textContent, labels: tws.every((e) => !e.getAttribute('aria-label')) }; });
+      expect(st0.n >= 3 && st0.inBlank === 0 && st0.tip === '영어 단어를 누르면 뜻이 보여요.' && st0.labels, `${width}px 보이는 낱말만 누를 수 있고(빈칸 제외) 첫 안내가 보임: ` + JSON.stringify(st0));
+      // 답을 조금 쓴 뒤 낱말을 눌러 본다: 입력 칸이 그대로다
+      await p.locator('input.blank').fill('ab');
+      await dev(p, () => { document.querySelector('input.blank').__mark = 1; });
+      const words = await dev(p, () => [...document.querySelectorAll('.q-line .tw')].map((e) => e.textContent));
+      const seen = { hit: 0, none: 0 };
+      for (let i = 0; i < words.length; i++) {
+        const w = await clickWord(i);
+        const v = await look();
+        expect(v.open && v.word === w && v.on.length === 1 && v.on[0] === w && v.pressed === 1 && v.value === 'ab' && v.kept && v.fits, `${width}px "${w}": 그 낱말만 강조되고 뜻 칸이 뜨며 입력 칸은 그대로: ` + JSON.stringify(v));
+        expect((v.ko && !v.none) || (!v.ko && v.none === '기기 사전에 등록된 뜻이 없어요.'), `${width}px "${w}": 뜻이 있거나, 없다고만 알림: ` + JSON.stringify(v));
+        if (v.ko) seen.hit++; else seen.none++;
+      }
+      expect(seen.hit >= 2, `${width}px 사전에 있는 낱말의 뜻이 보임: ` + JSON.stringify([seen, words]));
+      const name = words.findIndex((w) => ['Mara', 'Tom'].includes(w));
+      if (name >= 0) { await clickWord(name); await clickWord(name); expect((await look()).open, '이름 다시 열기'); expect((await look()).none === '기기 사전에 등록된 뜻이 없어요.', `${width}px 사전에 없는 말(이름)은 없다고만 알림`); }
+      const tipGone = await dev(p, () => ({ tip: !!document.querySelector('#q-look-tip'), seen: window.__dev.app.store.data.settings.wordTapSeen === true }));
+      expect(!tipGone.tip && tipGone.seen, `${width}px 한 번 눌러 보면 안내가 사라짐: ` + JSON.stringify(tipGone));
+      if (width === 390) await shot(p, '122-wordtap');
+      if (width === 320) await shot(p, '122-wordtap-320');
+      // 접기: 같은 낱말 · 닫기 · Escape(입력 칸에서도)
+      await clickWord(0); await clickWord(0);
+      let v = await look();
+      const openNow = v.open;
+      if (!openNow) await clickWord(0);
+      await clickWord(0);
+      expect(!(await look()).open, `${width}px 같은 낱말을 다시 누르면 접힘`);
+      await clickWord(1);
+      await p.locator('#q-look-close').click();
+      expect(!(await look()).open, `${width}px 닫기로 접힘`);
+      await clickWord(1);
+      await p.locator('input.blank').focus();
+      await p.keyboard.press('Escape');
+      v = await look();
+      expect(!v.open && v.value === 'ab', `${width}px 입력 칸에서 Escape 로 접힘(입력은 그대로): ` + JSON.stringify(v));
+      // 키보드: 낱말에 초점을 두고 Enter
+      await dev(p, () => document.querySelectorAll('.q-line .tw')[1].focus());
+      await p.keyboard.press('Enter');
+      expect((await look()).open, `${width}px 키보드(Enter)로도 열림`);
+      // 오답을 내도 입력과 뜻 칸이 남는다
+      await p.locator('input.blank').fill('zzz');
+      await p.keyboard.press('Enter');
+      await p.waitForTimeout(150);
+      v = await look();
+      expect(v.open && v.value === 'zzz', `${width}px 오답 뒤에도 입력과 뜻 칸이 그대로: ` + JSON.stringify(v));
+      const rec0 = await dev(p, () => { const s = window.__dev.app.scratch.quiz; const d = window.__dev.app.store.data; return { help: [...s.help], hint: s.hintStep, reviews: d.reviews.length, acorns: d.acorns ? d.acorns.balance : 0 }; });
+      expect(rec0.help.length === 0 && rec0.hint === 0, `${width}px 뜻을 봐도 힌트 · 도움으로 치지 않음: ` + JSON.stringify(rec0));
+      // 내 사전: 이 방에서 적은 뜻은 보이고, 다른 방의 뜻은 보이지 않는다
+      const mineCheck = await dev(p, () => { const { app } = window.__dev; const s = app.scratch.quiz; const tw = [...document.querySelectorAll('.q-line .tw')]; const pn = document.querySelector('#q-look'); let idx = -1; for (let i = 0; i < tw.length; i++) { if (!tw[i].classList.contains('on')) tw[i].click(); if (pn.querySelector('.look-ko')) { idx = i; break; } } const lemma = (pn.querySelector('.look-base') || { textContent: '' }).textContent.replace(/^기본형 /, '').split(' · ')[0]; const word = pn.querySelector('.look-word').textContent; const id = 'w.' + (/^[a-z]+$/.test(lemma) ? lemma : word.toLowerCase()); const d = app.store.data; d.lexUser = d.lexUser || { schemaVersion: 1, senses: [], muted: [] }; d.lexUser.senses.push({ exprId: id, senseId: 'u.test01', ko: '내 말로 적은 뜻', scope: s.scope, updatedAt: '2026-06-10T00:00:00.000Z' }, { exprId: id, senseId: 'u.test02', ko: '다른 방의 뜻', scope: 'c:elsewhere', updatedAt: '2026-06-10T00:00:00.000Z' }); tw[idx].click(); tw[idx].click(); return { scope: s.scope, id, mine: (pn.querySelector('.look-mine') || {}).textContent || '' }; });
+      expect(/^c:/.test(mineCheck.scope) && mineCheck.mine === '내가 적은 뜻: 내 말로 적은 뜻', `${width}px 이 방에서 적은 뜻만 함께 보임: ` + JSON.stringify(mineCheck));
+      // 정답 보기 뒤에는 정답 낱말도 누를 수 있다
+      for (let k = 0; k < 3 && !(await p.locator('#q-known').count()); k++) { await p.locator('#q-hint').click(); await p.waitForTimeout(150); }
+      const after = await dev(p, () => { const b = document.querySelector('.q-line .blank'); const t = b.querySelector('.tw'); t.click(); const pn = document.querySelector('#q-look'); return { inBlank: b.querySelectorAll('.tw').length, open: !pn.hidden, word: pn.querySelector('.look-word').textContent, target: window.__dev.app.scratch.quiz.q.target }; });
+      expect(after.inBlank >= 1 && after.open && after.target.startsWith(after.word), `${width}px 정답을 본 뒤에는 정답 낱말도 조회: ` + JSON.stringify(after));
+      // 다음 문제로 가면 접힌다. 조회만 하고 맞히면 한 번에 맞힌 것으로 친다
+      await p.locator('.actionbar .btn.pri').click();
+      await p.waitForTimeout(250);
+      expect(!(await look()).open, `${width}px 다음 문제에서는 접혀 있음`);
+      await clickWord(0);
+      await clickWord(1);
+      await p.locator('input.blank').fill(await target());
+      await p.keyboard.press('Enter');
+      await p.waitForTimeout(150);
+      const head = await dev(p, () => (document.querySelector('#q-fb-head') || {}).textContent || '');
+      expect(head === '한 번에 맞혔어요!', `${width}px 조회만 했으면 첫 시도 정답: ` + head);
+      expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, `${width}px 외부 요청 0건, 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    // ── 단어장의 사전에서 찾기
+    const p = await open('date=2026-06-10&chat=lex');
+    await skipOnboarding(p);
+    await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); app.go('vocab'); });
+    await p.waitForSelector('#v-dict');
+    const before = await dev(p, () => { const d = window.__dev.app.store.data; return JSON.stringify([d.cards.length, d.reviews.length, d.sentences.length]); });
+    await p.locator('#v-dict').click();
+    await p.waitForSelector('#dict-q');
+    const out = () => dev(p, () => ({ terms: [...document.querySelectorAll('.dict-term')].map((e) => e.textContent), senses: document.querySelectorAll('.dict-senses li').length, none: !!document.querySelector('#dict-none'), bad: !!document.querySelector('#dict-bad'), near: [...document.querySelectorAll('#dict-near button')].map((e) => e.textContent), mine: [...document.querySelectorAll('.dict-mine')].map((e) => e.textContent).join('|'), local: document.querySelector('#dict-local').textContent, write: !!document.querySelector('#dict-own') }));
+    await p.locator('#dict-q').fill('held');
+    let o = await out();
+    expect(o.terms.join() === 'hold' && o.senses >= 1 && o.local.includes('어디에도 보내지 않아요') && o.write, '활용형으로 찾아 기본형과 뜻을 보여 줌: ' + JSON.stringify(o));
+    await p.locator('#dict-q').fill('pick up');
+    o = await out();
+    expect(o.terms.join() === 'pick up' && o.senses >= 2, '표현도 찾음(여러 뜻): ' + JSON.stringify(o));
+    await shot(p, '122-dict');
+    await p.locator('#dict-q').fill('monent');
+    o = await out();
+    expect(o.none && o.near.includes('moment'), '없는 말: 한 글자 다른 낱말을 기기 안에서 찾아 권함: ' + JSON.stringify(o));
+    await p.locator('#dict-near button', { hasText: 'moment' }).click();
+    o = await out();
+    expect(o.terms.join() === 'moment', '권한 낱말을 누르면 그 낱말을 찾음: ' + JSON.stringify(o));
+    await p.locator('#dict-q').fill('한참 동안');
+    expect((await out()).bad, '영어가 아니면 찾지 않고 알림');
+    await p.locator('#dict-q').fill('zzzqx');
+    o = await out();
+    expect(o.none && o.near.length === 0, '없는 말: 없다고 알림: ' + JSON.stringify(o));
+    // 직접 뜻 적기: 이 방의 내 사전에만 남고 카드 · 기록은 그대로
+    await p.locator('#dict-own').fill('지어낸 말');
+    await p.locator('#dict-save').click();
+    await p.waitForFunction(() => (document.querySelector('#dict-saved') || {}).textContent === '이 방의 내 사전에 적었어요.');
+    o = await out();
+    const kept = await dev(p, () => { const d = window.__dev.app.store.data; return { same: JSON.stringify([d.cards.length, d.reviews.length, d.sentences.length]), senses: (d.lexUser ? d.lexUser.senses : []).map((s) => s.exprId + '=' + s.ko + '@' + /^c:/.test(s.scope)) }; });
+    expect(o.mine === '내가 적은 뜻: 지어낸 말' && kept.same === before && kept.senses.join() === 'w.zzzqx=지어낸 말@true', '적은 뜻은 내 사전에만 남고 카드 · 복습 기록은 그대로: ' + JSON.stringify([o.mine, kept, before]));
+    await p.locator('#dict-close').click();
+    expect((await dev(p, () => window.__dev.requests.length)) === 0, '단어장의 사전 찾기: 외부 요청 0건');
+    // ── 뜻 확인 화면의 사전에서 찾기(적는 칸 없이, 요청 0건)
+    await dev(p, () => window.__dev.app.go('find'));
+    await p.waitForSelector('#lex-confirm');
+    await p.locator('#lex-confirm button', { hasText: '하나씩 확인하기' }).click();
+    await p.waitForSelector('#cf-dict');
+    const term = await p.locator('#cf-ask b').innerText().catch(() => '');
+    await p.locator('#cf-dict').click();
+    await p.waitForSelector('#dict-q');
+    o = await out();
+    const qv = await p.locator('#dict-q').inputValue();
+    expect(!o.write && (!term || qv === term) && (o.terms.length >= 1 || o.none), '뜻 확인에서는 그 표현으로 열리고 적는 칸은 없음: ' + JSON.stringify([term, qv, o]));
+    await p.locator('#dict-close').click();
+    expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, '뜻 확인의 사전 찾기: 외부 요청 0건, 오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
   await test('풀이 뒤의 한마디와 복습 예고: 어떻게 맞혔는지 말하고, 한 번 더 연습은 한 번만 넣으며, 기록은 카드마다 한 번이다', async () => {
     const p = await open('date=2026-06-10&chat=lex');
     await skipOnboarding(p);
@@ -2860,6 +3047,86 @@ async function chooseDevice(page) {
     expect(!pre.includes('미나') && !pre.includes('비 오는 날의 약속') && !pre.includes('가상 채팅'), 'AI 요청 미리 보기에 출처 이름 없음');
     await p.locator('#tr-cancel').click();
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('뜻 확인(AI): 뜻이 이상해 보일 때만 누르고, 보낼 내용을 보여 준 뒤 동의해야 문장 하나 · 표현 · 뜻 후보만 한 번 보낸다. 답은 참고용이고 뜻을 대신 고르지 않는다', async () => {
+    const start = async (ai, provider = true) => {
+      const p = await open(`date=2026-06-10&chat=hint&lex=on&ai=${ai}`);
+      await skipOnboarding(p);
+      await dev(p, async (on) => { const { app } = window.__dev; await app.store.chooseStorage('device'); const s = app.store.data.settings; s.savedNoticeShown = true; if (on) s.provider = 'risu'; await app.store.commit('core', 'settings'); app.go('find'); }, provider);
+      await p.waitForSelector('#lex-confirm');
+      await p.locator('#lex-confirm button', { hasText: '하나씩 확인하기' }).click();
+      await p.waitForSelector('#cf-head');
+      for (let i = 0; i < 6; i++) {
+        if ((await p.locator('#cf-ask b').innerText()) === 'pick up') break;
+        await p.waitForTimeout(550);
+        await tap(p, '건너뛰기');
+        await p.waitForTimeout(150);
+      }
+      return p;
+    };
+    const reqs = (p) => dev(p, () => window.__dev.requests.length);
+    const state = (p) => dev(p, () => { const d = window.__dev.app.store.data; const cf = window.__dev.app.scratch.find.cf; return { pick: cf.pick || null, text: cf.text, cards: d.cards.length, senses: d.lexUser ? d.lexUser.senses.length : 0, on: [...document.querySelectorAll('.cf-opt.on')].map((e) => e.dataset.sense) }; });
+    // 1) 맞는 후보를 가리키는 답
+    let p = await start('ok');
+    const n0 = await reqs(p);
+    const s0 = await state(p);
+    expect((await p.locator('#cf-ai-ask').innerText()).includes('AI에게 물어보기') && (await p.locator('#cf-ai-result').count()) === 0, '뜻 확인 화면에 물어보기 버튼(누르기 전에는 결과 없음)');
+    await p.locator('#cf-ai-ask').click();
+    await p.waitForSelector('#sc-consent');
+    const pre = await p.locator('#sc-preview').innerText();
+    expect((await reqs(p)) === n0 && pre.includes('Tom picked up the old map from the table.') && pre.includes('"expression":"pick up"') && pre.includes('"candidates"') && !/톰은|GigaTrans/.test(pre), '보낼 내용: 문장 하나 · 표현 · 뜻 후보(번역과 다른 문장은 없음), 아직 보내지 않음: ' + pre.replace(/\n/g, ' ').slice(-220));
+    await shot(p, '123-sensecheck-consent');
+    await p.locator('#sc-cancel').click();
+    expect((await reqs(p)) === n0 && (await p.locator('#cf-ai-result').count()) === 0, '취소: 보내지 않음');
+    await p.locator('#cf-ai-ask').click();
+    await p.locator('#sc-send').click();
+    await p.waitForSelector('#cf-ai-result');
+    let s1 = await state(p);
+    const fit = await p.locator('#cf-ai-fit').innerText();
+    const why = await p.locator('#cf-ai-why').innerText();
+    expect((await reqs(p)) === n0 + 1 && /‘[^’]*집[^’]*’가 이 문장에 맞아 보여요\./.test(fit) && why === '탁자에서 물건을 손으로 드는 장면이에요.', '한 번만 보내고, 맞아 보이는 사전의 뜻과 까닭을 보여 줌: ' + JSON.stringify([fit, why]));
+    expect(s1.pick === s0.pick && s1.cards === s0.cards && s1.senses === s0.senses && (await p.locator('#cf-ai-ask').count()) === 0, '뜻을 대신 고르지 않고 아무것도 저장하지 않음(답을 받은 뒤에는 다시 묻는 버튼 없음): ' + JSON.stringify([s0, s1]));
+    expect((await p.locator('#cf-ai-result .tiny').first().innerText()) === 'AI의 의견 · 틀릴 수 있어요', 'AI의 의견임을 밝힘');
+    await shot(p, '123-sensecheck');
+    if (await p.locator('#cf-ai-pick').count()) {
+      await p.locator('#cf-ai-pick').click();
+      s1 = await state(p);
+      expect(s1.on.length === 1 && s1.pick === s1.on[0] && s1.pick !== '__custom', '[이 뜻 고르기]를 눌러야 그 뜻이 선택됨: ' + JSON.stringify(s1));
+    }
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+    // 2) 맞는 후보가 없다는 답: 새 뜻을 보여 주고, 눌러야 적는 칸에 들어간다
+    p = await start('scnone');
+    await p.locator('#cf-ai-ask').click();
+    await p.locator('#sc-send').click();
+    await p.waitForSelector('#cf-ai-result');
+    const none = { fit: await p.locator('#cf-ai-fit').innerText(), ko: await p.locator('#cf-ai-ko').innerText(), text: await p.locator('#cf-text').inputValue() };
+    expect(none.fit === '사전의 뜻과는 달라 보여요.' && none.ko === '이 문장에서는 ‘손에 쥐다’' && none.text === '', '다르다는 의견과 새 뜻(적는 칸은 아직 비어 있음): ' + JSON.stringify(none));
+    await p.locator('#cf-ai-use').click();
+    const used = await dev(p, () => ({ text: document.querySelector('#cf-text').value, on: [...document.querySelectorAll('.cf-opt.on')].map((e) => e.dataset.sense).join(), keep: !document.querySelector('#cf-keep').disabled, cards: window.__dev.app.store.data.cards.length }));
+    expect(used.text === '손에 쥐다' && used.on === '__custom' && used.keep && used.cards === 0, '[직접 적기 칸에 넣기]를 누르면 적는 칸에 들어가고 고칠 수 있음(아직 담지 않음): ' + JSON.stringify(used));
+    await p.context().close();
+    // 3) 읽을 수 없는 답 · 연결 실패: 알리기만 하고 다시 보내지 않는다
+    for (const [ai, want] of [['scbad', '받은 답을 읽을 수 없어서 쓰지 않았어요.'], ['fail', '']]) {
+      p = await start(ai);
+      const n = await reqs(p);
+      await p.locator('#cf-ai-ask').click();
+      await p.locator('#sc-send').click();
+      await p.waitForSelector('#cf-ai-fail');
+      await p.waitForTimeout(600);
+      const f = { msg: await p.locator('#cf-ai-fail').innerText(), n: (await reqs(p)) - n, again: await p.locator('#cf-ai-ask').innerText(), result: await p.locator('#cf-ai-result').count() };
+      expect(f.n === 1 && f.result === 0 && f.msg.endsWith('뜻을 직접 고르거나 적어서 담을 수 있어요.') && (!want || f.msg.startsWith(want)) && f.again.includes('다시 물어보기'), `${ai}: 실패를 알리고 자동으로 다시 보내지 않음: ` + JSON.stringify(f));
+      await p.context().close();
+    }
+    // 4) AI를 쓰지 않는 설정: 안내만 하고 보내지 않는다
+    p = await start('ok', false);
+    const ready = await dev(p, () => window.__dev.app.store.data.settings.provider || 'none');
+    await p.locator('#cf-ai-ask').click();
+    await p.waitForSelector('#sc-off, #sc-consent');
+    const off = { off: await p.locator('#sc-off').count(), n: await reqs(p) };
+    expect(ready !== 'none' || (off.off === 1 && off.n === 0), 'AI를 켜지 않았으면 안내만 하고 보내지 않음: ' + JSON.stringify([ready, off]));
     await p.context().close();
   });
 

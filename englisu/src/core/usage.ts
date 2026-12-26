@@ -55,7 +55,7 @@ export interface UsageEntry {
   id: string;
   at: string;
   date: LocalDate;
-  feature: 'recommend' | 'analyze' | 'translate';
+  feature: 'recommend' | 'analyze' | 'translate' | 'sense';
   mode: ModelMode;
   status: UsageStatus;
   /** 오류 분류 코드(원문 오류는 저장하지 않는다) */

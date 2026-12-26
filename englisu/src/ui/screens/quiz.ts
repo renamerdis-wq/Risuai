@@ -18,7 +18,9 @@ import { wordIndex } from '../../core/lexiconData';
 import { deleteCard } from '../../core/store';
 import type { Card, FirstResult, Sentence } from '../../core/types';
 import { normalizeAnswer, tokenize } from '../../core/text';
-import { diffAnswer, type AnswerDiff } from '../../core/answerDiff';
+import { compareAnswers, diffAnswer, type AnswerDiff } from '../../core/answerDiff';
+import { makeTapper } from '../wordTap';
+import { scopeOfChat } from '../../core/lexUser';
 import type { App } from '../app';
 import { cardEntry } from './book';
 import { analysisReady, translateConsent } from '../flows';
@@ -43,6 +45,14 @@ interface QState {
   /** '한 번 더 연습'을 눌렀는지 */
   again?: boolean;
   value: string;
+  /** 눌러서 뜻을 보고 있는 낱말(원문에서의 위치). 기록에 남지 않는다 */
+  look?: { at: number; word: string };
+  /** 지금 방의 개인 사전 구분값(내가 적은 뜻을 보여 줄 때만 쓴다) */
+  scope?: string;
+  /** 마지막으로 낸 오답(정답 보기에서 견주어 보여 준다) */
+  lastWrong?: string;
+  /** 정답을 볼 때 견줄 내 답: 쓰다 만 것이 있으면 그것, 없으면 마지막 오답 */
+  mine?: string;
   select?: [number, number];
   showOptions: boolean;
   picked?: string;
@@ -67,7 +77,7 @@ interface QState {
   /** 내 대사로 써보기(연습). 기록에 반영하지 않는다 */
   /** 결과 화면에서 '이미 알아요'를 눌렀는지. '다음 문제'를 누를 때 반영한다(그 전에는 되돌릴 수 있다) */
   known?: boolean;
-  practice?: { v: Variant; value: string; done: boolean; message?: string };
+  practice?: { v: Variant; value: string; done: boolean; message?: string; look?: { at: number; word: string } };
 }
 
 const KO_LABEL = { existing: '기존 번역', ai: 'AI 해석', user: '내 번역' } as const;
@@ -228,6 +238,8 @@ export function quiz(app: App): HTMLElement {
     rerender();
   };
   const reveal = () => {
+    // 쓰다가 포기하고 정답을 볼 때: 지금 칸에 적혀 있는 것(없으면 마지막으로 낸 오답)을 정답과 나란히 보여 준다.
+    st.mine = (st.value || '').trim() || st.lastWrong;
     st.first ??= 'revealed';
     st.help.add('reveal');
     st.finished = true;
@@ -274,6 +286,7 @@ export function quiz(app: App): HTMLElement {
       st.select = v.select;
       const words = wordIndex();
       // 어디가 다른지 기기에서 맞춰 본다(정답 글자는 드러내지 않고, 힌트로 세지 않는다). 말할 것이 없으면 기존 한마디를 쓴다.
+      st.lastWrong = raw.trim();
       st.diff = v.tip ? undefined : diffAnswer(raw, q.target);
       st.message = { kind: v.tip ? 'info' : 'try', text: st.diff ? st.diff.line : wrongLine({ tip: v.tip ? v.messageKo : undefined, matched: v.matched, total: v.total, partial: v.total > 1 && v.matched > 0 ? v.messageKo : undefined, input: raw, target: q.target, wrongs: st.wrongs, isWord: (w) => words.byForm.has(w) }) };
     }
@@ -378,12 +391,22 @@ export function quiz(app: App): HTMLElement {
   const ve = !st.full && q.clause ? q.range.end + q.clause.after.length : en.length;
   const es = Math.max(vs, Math.min(card.start, q.range.start));
   const ee = Math.min(ve, Math.max(card.end, q.range.end));
-  const exprSpan = h('span.expr' + (st.finished ? '.done' : ''), { 'data-expr': card.answer }, en.slice(es, q.range.start), blank, en.slice(q.range.end, ee));
+  // 낱말을 누르면 뜻을 본다(기기 사전만). 풀이 중에는 빈칸의 낱말을 누를 수 없고, 채점이 끝나거나 정답을 본 뒤에는 누를 수 있다.
+  if (st.scope === undefined) {
+    st.scope = '';
+    void app.host.chatKey().then((k) => k && (st.scope = scopeOfChat(k)), () => undefined);
+  }
+  const tap = makeTapper(app, st, () => st.scope || '', 'q-look');
+  if (st.finished && blank instanceof HTMLElement && blank.tagName === 'SPAN') blank.replaceChildren(...tap.words(q.target, q.range.start));
+  const exprSpan = h('span.expr' + (st.finished ? '.done' : ''), { 'data-expr': card.answer }, tap.words(en.slice(es, q.range.start), es), blank, tap.words(en.slice(q.range.end, ee), q.range.end));
   // 번역은 영문 카드 아래에서 펼친다. 기본은 접힘이고, 펼쳐도 힌트나 오답으로 치지 않는다.
   const koMark = hasKo ? locateMeaning(sentence.ko!, card.meaningKo) : undefined;
   const sentenceBox = h(
     'div.card',
-    h('div.en.q-line', (vs > 0 ? '… ' : '') + en.slice(vs, es), exprSpan, en.slice(ee, ve) + (ve < en.length ? ' …' : '')),
+    { onkeydown: tap.onKey },
+    h('div.en.q-line', vs > 0 ? '… ' : '', tap.words(en.slice(vs, es), vs), exprSpan, tap.words(en.slice(ee, ve), ee), ve < en.length ? ' …' : ''),
+    tap.panel,
+    tap.tip,
     q.clause
       ? h(
           'button.tiny',
@@ -426,6 +449,7 @@ export function quiz(app: App): HTMLElement {
             : null,
         ],
   );
+  tap.paint();
 
   /* ----- 단서: 짧은 뜻 하나 ----- */
   // 뜻은 제목으로 크게, 단어 수는 다음 줄에 따로 적는다.
@@ -505,6 +529,14 @@ export function quiz(app: App): HTMLElement {
           : null,
         h('div.fb-head', { id: 'q-fb-head' }, st.message.kind === 'try' ? h('span.fb-ic', { 'aria-hidden': 'true' }, '✎ ') : null, st.message.text),
         st.finished && st.sub ? h('div.fb-sub', { id: 'q-fb-sub' }, st.sub) : null,
+        // 정답을 본 경우: 내가 쓴 답과 정답을 나란히, 다른 글자를 표시해 보여 준다(화면 읽기에는 한 문장으로 읽힌다).
+        (() => {
+          const cmp = st.finished && st.help.has('reveal') && st.mine ? compareAnswers(st.mine, q.target) : null;
+          if (!cmp) return null;
+          const line = (label: string, marks: { ch: string; off: boolean }[], cls: string) =>
+            h('div.cmp-row', h('span.cmp-label', label), h('span.en.cmp-text.' + cls, { lang: 'en' }, marks.map((c) => (c.off ? h('mark', c.ch) : c.ch))));
+          return h('div.q-compare', { id: 'q-compare', role: 'group', 'aria-label': `내가 쓴 답 ${st.mine}, 정답 ${q.target}` }, line('내가 쓴 답', cmp.mine, 'mine'), line('정답', cmp.target, 'right'));
+        })(),
         st.finished
           ? [
               // 완성된 문장은 위의 풀이 카드에 그대로 있다. 여기에는 표현 해설과 응용 예문만 둔다.
@@ -754,6 +786,8 @@ function practiceView(app: App, st: QState, card: Card, next: () => void): HTMLE
     rerender();
   };
   const submit = btn('확인', () => check(input?.value ?? p.value), 'pri', { disabled: !p.value.trim() });
+  // 연습 예문에서도 낱말을 눌러 뜻을 볼 수 있다(빈칸은 다 푼 뒤에만).
+  const ptap = makeTapper(app, p, () => st.scope || '', 'p-look');
   if (!p.done) {
     input = h('input.blank', {
       type: 'text',
@@ -788,7 +822,7 @@ function practiceView(app: App, st: QState, card: Card, next: () => void): HTMLE
       h('div.row', chip('연습용 예문', 'acorn'), chip(`${v.change}을 바꿨어요`), h('span.grow'), mascot(p.done ? 'correct' : 'thinking', 44)),
       h('div.card.flat', h('div.tiny', '저장한 원문'), h('div.en', { style: 'font-size:15.5px' }, card.answer), h('div.ko', card.meaningKo)),
       h('div.ko.lead', { style: 'margin:8px 2px 0' }, v.ko),
-      h('div.card', h('div.en.q-line', v.en.slice(0, at), p.done ? h('span.blank.ok', v.blank) : input, v.en.slice(at + v.blank.length))),
+      h('div.card', { onkeydown: ptap.onKey }, h('div.en.q-line', ptap.words(v.en.slice(0, at), 0), p.done ? h('span.blank.ok', ptap.words(v.blank, at)) : input, ptap.words(v.en.slice(at + v.blank.length), at + v.blank.length)), ptap.panel, ptap.tip),
       h('div', { role: 'status', 'aria-live': 'polite' }, p.message ? h('div.fb.' + (p.done ? 'ok' : 'info'), p.message) : null),
       h('p.tiny', '연습은 기록에 남지 않아요. 원문 복습, 도토리, 연속 학습일은 그대로예요.'),
       p.done ? h('div.actionbar', btn('다음 문제', () => next(), 'pri')) : h('div.actionbar.inline', btn('다음 문제', () => next()), submit),

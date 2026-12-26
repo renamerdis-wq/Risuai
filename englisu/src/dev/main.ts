@@ -123,6 +123,14 @@ const host: Host = {
       if (dev.ai === 'bad') return 'Sure! Here are some ideas: 1) let out a sigh';
       // 한 문장 번역 요청(시험용 답): ai=trbad 이면 번역이 아닌 답을 돌려준다
       if (/translate one English sentence/.test(messages[0].content)) return dev.ai === 'trbad' ? 'Sure, here is the translation you asked for.' : '"가게가 문을 닫은 날, 미나는 잠시 간판을 바라보았다."';
+      // 뜻 확인 요청(시험용 답): ai=scnone 이면 "맞는 후보 없음", ai=scbad 이면 형식이 아닌 답
+      if (/check dictionary meanings/.test(messages[0].content)) {
+        if (dev.ai === 'scbad') return 'I think the first one is fine.';
+        if (dev.ai === 'scnone') return '{"fit":0,"ko":"손에 쥐다","why":"사전 후보와는 조금 다른 동작이에요."}';
+        const cands = (JSON.parse(messages[1].content).candidates || []) as { n: number; ko: string }[];
+        const hit = cands.find((c) => c.ko.includes('집')) || cands[0];
+        return `Here you go.\n{"fit":${hit.n},"ko":${JSON.stringify(hit.ko)},"why":"탁자에서 물건을 손으로 드는 장면이에요."}`;
+      }
       return cannedRecommend(messages[messages.length - 1].content);
     },
   },

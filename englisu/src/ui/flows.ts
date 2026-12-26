@@ -1,3 +1,4 @@
+import { buildSenseCheckRequest, validateSenseCheck, type SenseCheck } from '../core/senseCheck';
 import { buildRequest, buildTranslateRequest, cacheKey, detectNames, maskNames, unmaskText, validateResponse, validateTranslation, type AnalysisKind, type ExpressionCandidate, type RequestSentence } from '../core/analysis';
 import { begin, charsOf, checkBudget, classifyError, diagnosticText, ERROR_GUIDE, estimate, finish, fmtMoney, recordLocal, wasSent, type DebugRecord, type ErrorCode, type Estimate, type ModelMode } from '../core/usage';
 import { CONFIG } from '../core/config';
@@ -568,6 +569,96 @@ export function translateConsent(app: App, sentence: Sentence, onDone: () => voi
     { dismissable: false },
   );
 }
+
+/**
+ * 뜻 확인(AI): 사전이 고른 뜻이 이 문장에서 맞는지 물어본다.
+ * - 누르기 전에는 아무것도 보내지 않는다. 보낼 내용을 그대로 보여 주고 동의를 받은 뒤에만, 한 번만 보낸다(실패해도 다시 보내지 않는다).
+ * - 문장 하나 · 표현 · 사전의 뜻 후보만 보낸다(이름을 고른 것이 있으면 가린다).
+ * - 답은 참고용으로 화면에만 보여 준다. 저장하지 않고, 뜻을 대신 고르지 않으며, 채점 · 복습 일정을 바꾸지 않는다.
+ */
+export function senseCheckConsent(app: App, ask: { en: string; term: string; senses: string[] }, onDone: (r: SenseCheck) => void, onFail: (why: string) => void): void {
+  const data = app.store.data;
+  const usage = app.store.usage;
+  const ready = analysisReady(app);
+  if (!ready.ok) {
+    app.sheet((close) => [h('h3', { id: 'sc-off' }, 'AI 확인을 쓸 수 없어요'), h('p.muted', ready.reason!), h('p.muted', '사전의 뜻을 고르거나 직접 적어서 담을 수 있어요.'), btn('닫기', close, 'block')]);
+    return;
+  }
+  const mode = modeOf(app);
+  const main = mode === 'main';
+  const names = data.settings.maskNames || [];
+  const masked = names.length ? maskNames([{ n: 's1', en: ask.en }], names) : { sentences: [{ n: 's1', en: ask.en }], restore: {} as Record<string, string> };
+  const messages = buildSenseCheckRequest(masked.sentences[0].en, ask.term, ask.senses);
+  const est = estimate(usage, 'sense', mode, messages, 1);
+  const check = checkBudget(usage, mode, est, app.store.today());
+  const b = { id: newId('r', app.store.clock), at: app.store.now(), date: app.store.today(), feature: 'sense' as const, mode };
+  let sent = false;
+  app.sheet(
+    (close) => {
+      const body = h(
+        'div',
+        { id: 'sc-consent' },
+        h('h3', '이 뜻이 맞는지 AI에게 물어볼까요?'),
+        h('p.muted', `이 문장 하나와 표현, 사전의 뜻 후보만 리수의 ${main ? '메인' : '보조'} 모델(${modelLabel(app)})로 보내요. 답은 참고용으로만 보여 주고, 담을 뜻은 직접 골라요.`),
+        h('div.card.flat', h('div.tiny', '보내는 내용'), h('div.pre', { id: 'sc-preview' }, messages.map((m) => `[${m.role}]\n${m.content}`).join('\n\n'))),
+        h('div.card.flat', h('p.muted', { id: 'sc-estimate', style: 'margin:0' }, estimateLine(modelLabel(app), est)), ...check.remaining.map((r) => h('div.tiny', '예산 · ' + r)), ...check.warnings.map((w) => h('div.banner.warn', w)), check.block ? h('div.banner.bad', check.block) : null),
+        h('p.tiny', '문장에 민감한 내용이 있으면 취소해 주세요. 취소해도 뜻을 직접 고르거나 적어서 담을 수 있어요.'),
+        h(
+          'div.row',
+          btn('취소', () => {
+            if (!sent) recordLocal(usage, { ...b, sentences: 1 }, 'cancelled_before');
+            void app.store.commitUsage();
+            close();
+          }, 'grow', { id: 'sc-cancel' }),
+          btn('보내서 물어보기', () => void go(), 'pri grow', { id: 'sc-send', disabled: check.block ? true : undefined }),
+        ),
+      );
+      const go = async () => {
+        if (sent) return;
+        sent = true;
+        const started = Date.now();
+        const inChars = charsOf(messages);
+        body.replaceWith(h('div.center', { id: 'sc-wait' }, mascot('thinking', 88), h('p.muted', '답을 기다리고 있어요…')));
+        const result = await app.flight
+          .run(async () => {
+            app.analysisRequests++;
+            app.scratch.lastRequest = messages;
+            begin(usage, { ...b, sentences: 1, inChars });
+            void app.store.commitUsage();
+            return Promise.race([app.host.provider!.send(messages, { main }), new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), TIMEOUT_MS))]);
+          })
+          .catch((e: Error) => ({ error: e.message || '' }));
+        close();
+        if (result === undefined) return;
+        const ms = Date.now() - started;
+        if (typeof result !== 'string') {
+          const timedOut = result.error === 'timeout';
+          const code = timedOut ? 'TIMEOUT' : classifyError('call', result.error);
+          finish(usage, b.id, { status: timedOut ? 'timeout' : 'fail', ms, code });
+          logDebug(app, { requestId: b.id, feature: 'sense', stage: timedOut ? 'response' : 'call', code, ms, sentences: 1, inChars });
+          void app.store.commitUsage();
+          return onFail(ERROR_GUIDE[code].messageKo);
+        }
+        let got: SenseCheck;
+        try {
+          got = validateSenseCheck(unmaskText(result, masked.restore), ask.senses);
+        } catch {
+          finish(usage, b.id, { status: 'fail', ms, code: 'INVALID_RESULT', outChars: result.length });
+          logDebug(app, { requestId: b.id, feature: 'sense', stage: 'validate', code: 'INVALID_RESULT', ms, sentences: 1, inChars, outChars: result.length });
+          void app.store.commitUsage();
+          return onFail('받은 답을 읽을 수 없어서 쓰지 않았어요.');
+        }
+        finish(usage, b.id, { status: 'ok', ms, outChars: result.length });
+        void app.store.commitUsage();
+        // 답은 화면에만 보여 준다(저장하지 않는다). 담을 뜻은 사람이 고른다.
+        onDone(got);
+      };
+      return body;
+    },
+    { dismissable: false },
+  );
+}
+
 
 export function requestNumber(i: number): string {
   return `s${i + 1}`;
