@@ -30,6 +30,8 @@ export interface CareState {
   bond?: Bond;
   /** 작은 저장고: 간식 수량과 볼주머니(core/pantry.ts) */
   pantry?: import('./pantry').Pantry;
+  /** 잉수를 한 번이라도 직접 쓰다듬었는지(첫 교감). 그 뒤에만 부위별 교감을 켠다 */
+  met?: boolean;
   /** 선물과 추억(core/gifts.ts) */
   gifts?: import('./gifts').Gifts;
 }
@@ -434,6 +436,7 @@ export function act(data: AppData, action: CareAction, now: number, day?: string
     bond('bathe');
   }
   if (action === 'pat') {
+    c.met = true; // 첫 교감(되돌리지 않는다)
     m.fun = clamp100(m.fun + 25);
     m.energy = perk(m.energy, CARE_ENERGY.pat);
     bond('pat');

@@ -21,6 +21,7 @@ import { debug as spriteDebug } from '../ui/spritePlayer';
 import { cannedRecommend, FIXTURES } from './fixtures';
 import { attachExternal } from '../core/extTrans';
 import { TRIO_SEQUENCE } from '../ui/trioMotion';
+import { TOUCH_SETS } from '../ui/touchMotion';
 
 const params = new URLSearchParams(location.search);
 
@@ -41,6 +42,8 @@ class LocalKV implements KV {
 const dev = ((window as any).__dev = {
   /** 시험용: 승인된 9칸 재생 순서 */
   TRIO: TRIO_SEQUENCE,
+  /** 시험용: 옷마다의 교감 순서와 대사 */
+  TOUCH: TOUCH_SETS,
   chat: params.get('chat') || 'en',
   date: params.get('date') || '',
   ai: params.get('ai') || 'ok',

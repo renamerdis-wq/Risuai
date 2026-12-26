@@ -1520,7 +1520,8 @@ async function chooseDevice(page) {
     expect((await state()).mood === 'idle', '깨끗해지면 평소 모습으로');
     await patIt(p);
     await p.waitForTimeout(250);
-    expect((await state()).art === 'pat', '깨끗할 때 쓰다듬기: pat');
+    // (1.53.0) 첫 쓰다듬기 뒤에는 교감 그림의 쓰다듬기 동작을 겹쳐 재생한다(예전 pat 시트 대신).
+    expect((await dev(p, () => { const i = document.querySelector('.study .stage .mascot .touch-sprite'); return i ? i.dataset.set + ':' + i.dataset.kind : null; })) === 'base:pat', '깨끗할 때 쓰다듬기: 교감의 쓰다듬기 동작');
     await p.waitForTimeout(2100);
     // 저장 실패 → 되돌리고 다시 시도
     await careSet(p, { full: 30 });
@@ -4435,6 +4436,164 @@ async function chooseDevice(page) {
     await toBi(p);
     expect((await live(p)) === y0, '유미: 읽기만 함(되돌린 뒤 기록 동일)');
     expect((await dev(p, () => (window.__dev.requests || []).length)) === 0 && p.errors.length === 0, '외부 요청 · 오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('교감 4종(기본 · 꿀벌 · 딸기 소풍): 첫 쓰다듬기 뒤 방에서 볼 콕 · 꼬리 톡 · 쓰다듬기 · 쓱쓱 · 꼬옥 안기가 지금 옷 그대로 재생되고, 쓰다듬기만 한 번 점수를 주며, 한 번 누른 것은 한 동작만 한다', async () => {
+    const SETS = await dev(await (async () => { const q = await open('date=2026-06-10&chat=empty'); globalThis.__q = q; return q; })(), () => window.__dev.TOUCH || null);
+    await globalThis.__q.context().close();
+    expect(!!SETS && !!SETS.base && !!SETS.bee && !!SETS.strawberry, '옷마다의 순서가 실려 있음');
+    const run = async (set, width) => {
+      const p = await open('date=2026-06-10&chat=empty', undefined, { viewport: { width, height: width === 320 ? 568 : 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      await dev(p, async (o) => { const { app } = window.__dev; await app.store.chooseStorage('device'); const d = app.store.data; d.settings.savedNoticeShown = true; d.shop.owned = ['friend.cat']; d.shop.equipped = { ...d.shop.equipped, friend: 'friend.cat' }; d.shop.outfits = ['strawberry', 'bee', 'detective']; d.shop.outfit = o === 'base' ? undefined : o; await app.store.commit('core', 'settings'); return app.render(); }, set);
+      await closeUnlocks(p);
+      await careSet(p, {});
+      await toRoom(p);
+      await closeOverlays(p);
+      const tag = `${set} ${width}px`;
+      const box = () => dev(p, () => { const r = document.querySelector('.study .stage .mascot').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+      const view = () => dev(p, () => { const w = document.querySelector('.study .stage .mascot'); const i = w.querySelector('.touch-sprite'); const c = window.__dev.app.scratch.care; const d = window.__dev.app.store.data; const sp = w.querySelector('.sprite'); return { on: w.dataset.touch || null, outfit: w.dataset.outfit || null, kind: i ? i.dataset.kind : null, set: i ? i.dataset.set : null, frame: i && i.dataset.frame !== undefined ? Number(i.dataset.frame) : null, say: (w.querySelector('.touch-say') || {}).textContent || null, hid: w.classList.contains('touching') && getComputedStyle(sp).visibility === 'hidden', state: c.touch ? c.touch.kind : null, anim: c.anim ? c.anim.mood : null, bond: d.care.bond ? d.care.bond.pts : 0, met: !!d.care.met, pokes: window.__dev.app.scratch.pokes || 0, tf: i ? i.style.transform : null }; });
+      const at = async (x, y) => { const b = await box(); return [b.x + b.w * x, b.y + b.h * y]; };
+      const tapAt = async (x, y) => { const [cx, cy] = await at(x, y); await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.up(); };
+      const watch = async (ms) => { const out = []; const t0 = Date.now(); while (Date.now() - t0 < ms) { const v = await view(); out.push(v); if (out.length > 3 && !v.state) break; await p.waitForTimeout(25); } return out; };
+      const order = (list) => list.map((v) => v.frame).filter((f) => f !== null).filter((f, i, a) => i === 0 || f !== a[i - 1]);
+      const inOrder = (seen, want) => { let k = 0; for (const f of seen) { while (k < want.length && want[k] !== f) k++; if (k === want.length) return false; } return true; };
+      const idle = async () => { for (let i = 0; i < 80 && (await view()).state; i++) await p.waitForTimeout(100); await p.waitForTimeout(250); };
+      // 첫 교감 전: 손짓이 달려 있지 않고, 누르면 예전의 쓰다듬기. 그 뒤에 켜진다
+      let v = await view();
+      expect(v.on === null && !v.met, `${tag} 첫 쓰다듬기 전에는 부위별 교감이 꺼져 있음: ` + JSON.stringify(v));
+      await tapAt(0.3, 0.45);
+      await p.waitForTimeout(300);
+      v = await view();
+      expect(v.met && v.kind === null && v.anim !== null && v.bond >= 1, `${tag} 첫 누름은 예전의 쓰다듬기(어디를 눌러도): ` + JSON.stringify(v));
+      await p.waitForTimeout(2300);
+      v = await view();
+      expect(v.on === 'on' && v.anim === null, `${tag} 첫 쓰다듬기 뒤에 교감이 켜짐: ` + JSON.stringify(v));
+      const bond0 = v.bond;
+      const pokes0 = v.pokes;
+      // 볼 콕(화면 왼쪽 볼): 정해진 순서, 지금 옷 그대로, 점수 없음
+      await tapAt(0.3, 0.45);
+      let w = await watch(2600);
+      let o = order(w);
+      const want = (k) => SETS[set].seq[k].map((x) => x[0]);
+      expect(w.some((x) => x.kind === 'poke' && x.set === set && x.hid) && o.length >= 4 && inOrder(o, want('poke')), `${tag} 볼 콕: 정해진 순서로 재생(대기 그림은 그동안 숨김): ` + o.join());
+      expect(w.every((x) => x.outfit === (set === 'base' ? null : set)) && w.every((x) => x.anim === null), `${tag} 볼 콕: 옷이 바뀌지 않고 기본 옷 동작으로 돌아가지 않음`);
+      const said = [...new Set(w.map((x) => x.say).filter(Boolean))];
+      expect(said.length >= 1 && said.every((t) => Object.values(SETS[set].lines.poke).includes(t)), `${tag} 볼 콕: 그 옷의 대사: ` + said.join(' / '));
+      await idle();
+      v = await view();
+      expect(v.state === null && v.kind === null && !v.hid && v.bond === bond0 && v.pokes === pokes0 + 1, `${tag} 볼 콕: 끝나면 대기 그림으로, 점수 없음, 한 번만 셈: ` + JSON.stringify(v));
+      if (set === 'strawberry') { const tf = w.find((x) => x.kind === 'poke' && x.tf); expect(tf && /scale\(0\.98/.test(tf.tf), `${tag} 볼 콕: 승인본의 축소(0.955)에 대기 그림 맞춤(1.03)을 곱해 그림: ` + (tf && tf.tf)); }
+      else { const tf = w.find((x) => x.kind === 'poke' && x.tf); expect(tf && /scale\(1\)/.test(tf.tf), `${tag} 딸기 전용 축소를 쓰지 않음: ` + (tf && tf.tf)); }
+      // 꼬리 톡(오른쪽)
+      await tapAt(0.85, 0.5);
+      w = await watch(3400);
+      o = order(w);
+      expect(w.some((x) => x.kind === 'tail') && o.includes(5) && inOrder(o, want('tail')), `${tag} 꼬리 톡: ` + o.join());
+      await idle();
+      expect((await view()).bond === bond0, `${tag} 꼬리 톡: 점수 없음`);
+      // 쓰다듬기(톡): 점수는 하루 두 번까지(첫 누름에서 한 번 받았다)
+      await tapAt(0.6, 0.3);
+      w = await watch(3200);
+      expect(w.some((x) => x.kind === 'pat') && w.every((x) => x.anim === null), `${tag} 쓰다듬기: 지금 옷의 동작으로(예전 기본 옷 그림 아님)`);
+      await idle();
+      v = await view();
+      expect(v.bond === bond0 + 1, `${tag} 쓰다듬기: 점수 한 번: ` + JSON.stringify([bond0, v.bond]));
+      // 쓱쓱: 머리에서 옆으로 쓸면 손을 따라가고, 놓으면 돌아온다. 한도(하루 두 번)를 넘겨 점수는 그대로지만 반응은 한다
+      let [sx, sy] = await at(0.3, 0.3);
+      await p.mouse.move(sx, sy);
+      await p.mouse.down();
+      const b = await box();
+      await p.mouse.move(sx + b.w * 0.45, sy, { steps: 6 });
+      await p.waitForTimeout(450);
+      const right = await view();
+      await p.mouse.move(sx - b.w * 0.05, sy, { steps: 6 });
+      await p.waitForTimeout(600);
+      const left = await view();
+      expect(right.kind === 'pat' && [6, 7, 8].includes(right.frame) && [3, 4, 5].includes(left.frame), `${tag} 쓱쓱: 손을 따라 고개가 기욺(오른쪽 → 왼쪽): ` + JSON.stringify([right.frame, left.frame]));
+      await p.mouse.up();
+      await idle();
+      v = await view();
+      expect(v.state === null && v.bond === bond0 + 1, `${tag} 쓱쓱: 놓으면 돌아오고, 한도를 넘으면 점수는 그대로: ` + JSON.stringify(v));
+      // 꼬옥 안기: 0.6초 길게. 누르고 있는 동안 5번 칸에 머물고, 놓으면 마친다
+      [sx, sy] = await at(0.5, 0.75);
+      await p.mouse.move(sx, sy);
+      await p.mouse.down();
+      await p.waitForTimeout(450);
+      expect((await view()).state === null, `${tag} 안기: 0.6초가 되기 전에는 시작하지 않음`);
+      await p.waitForTimeout(2600);
+      const hold = await view();
+      await p.waitForTimeout(700);
+      const hold2 = await view();
+      expect(hold.kind === 'hug' && hold.frame === 5 && hold2.frame === 5 && hold.say === SETS[set].lines.hug[5], `${tag} 안기: 누르고 있는 동안 머묾: ` + JSON.stringify([hold.frame, hold2.frame, hold.say]));
+      if (set === 'bee' && width === 390) await shot(p, '124-touch-bee-hug');
+      if (set === 'strawberry' && width === 390) await shot(p, '124-touch-strawberry-hug');
+      if (set === 'base' && width === 390) await shot(p, '124-touch-base-hug');
+      await p.mouse.up();
+      await idle();
+      v = await view();
+      expect(v.state === null && !v.hid && v.bond === bond0 + 1, `${tag} 안기: 놓으면 마치고 대기 그림으로, 점수 없음: ` + JSON.stringify(v));
+      // 길게 누르기 취소: 세로로 밀면(스크롤) 아무것도 하지 않는다
+      [sx, sy] = await at(0.5, 0.5);
+      await p.mouse.move(sx, sy);
+      await p.mouse.down();
+      await p.mouse.move(sx + 2, sy + 40, { steps: 4 });
+      await p.waitForTimeout(800);
+      const cancelled = await view();
+      await p.mouse.up();
+      await p.waitForTimeout(200);
+      expect(cancelled.state === null && (await view()).state === null, `${tag} 세로로 밀면 아무 동작도 하지 않음`);
+      // 친구를 누른 것은 잉수의 교감이 아니다
+      const fr = await dev(p, () => { const r = document.querySelector('.study .stage .friend').getBoundingClientRect(); const m = document.querySelector('.study .stage .mascot').getBoundingClientRect(); return { x: r.left + r.width * 0.6, y: r.top + r.height * 0.5, inside: r.left + r.width * 0.6 < m.right }; });
+      await p.mouse.move(fr.x, fr.y);
+      await p.mouse.down();
+      await p.mouse.up();
+      await p.waitForTimeout(200);
+      expect((await view()).state === null || fr.inside, `${tag} 친구를 누르면 잉수의 교감이 시작되지 않음`);
+      await idle();
+      // 먼저인 것들: 자는 중 · 목욕 · 꼬질꼬질 · 탐정 옷에서는 켜지지 않는다
+      await careSet(p, { clean: 20 });
+      await toRoom(p);
+      v = await view();
+      expect(v.on === null, `${tag} 꼬질꼬질할 때는 예전 반응(교감 꺼짐): ` + JSON.stringify(v));
+      await careSet(p, { energy: 30 });
+      await toRoom(p);
+      await p.locator('#care-sleep').click();
+      await p.waitForTimeout(400);
+      v = await view();
+      expect(v.on === null, `${tag} 자는 동안에는 꺼짐(잠은 공용 그대로)`);
+      await tapAt(0.5, 0.5);
+      await p.waitForTimeout(250);
+      expect((await view()).state === null && (await careView(p)).say === '쿨쿨…', `${tag} 자는 잉수를 누르면 쿨쿨만`);
+      expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, `${tag} 외부 요청 0건, 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    };
+    await run('strawberry', 390);
+    await run('bee', 390);
+    await run('base', 390);
+    await run('strawberry', 320);
+    // 탐정 옷: 예전 쓰다듬기 그대로 / 동작 줄이기: 대표 칸 하나만
+    const p = await open('date=2026-06-10&chat=empty', undefined, { reducedMotion: 'reduce' });
+    await skipOnboarding(p);
+    await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); const d = app.store.data; d.settings.savedNoticeShown = true; d.shop.outfits = ['bee', 'detective']; d.shop.outfit = 'detective'; await app.store.commit('core', 'settings'); return app.render(); });
+    await careSet(p, {});
+    await dev(p, () => { window.__dev.app.store.data.care.met = true; });
+    await toRoom(p);
+    await closeOverlays(p);
+    expect((await dev(p, () => document.querySelector('.study .stage .mascot').dataset.touch || null)) === null, '탐정 옷에서는 교감이 꺼져 있음(예전 쓰다듬기)');
+    await dev(p, () => { const a = window.__dev.app; a.store.data.shop.outfit = 'bee'; delete a.scratch.care; return a.render(); });
+    await p.waitForTimeout(300);
+    const bx = await dev(p, () => { const r = document.querySelector('.study .stage .mascot').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+    await p.mouse.move(bx.x + bx.w * 0.85, bx.y + bx.h * 0.5);
+    await p.mouse.down();
+    await p.mouse.up();
+    const frames = new Set();
+    let line = '';
+    for (let i = 0; i < 12; i++) { const f = await dev(p, () => { const i = document.querySelector('.touch-sprite'); return i ? [i.dataset.frame, (document.querySelector('.touch-say') || {}).textContent || ''] : null; }); if (f) { frames.add(f[0]); line = f[1] || line; } await p.waitForTimeout(100); }
+    expect(frames.size === 1 && frames.has('5') && line === '꼬리에 뭐가 닿았는데…', '동작 줄이기: 대표 칸 하나와 문구만: ' + JSON.stringify([[...frames], line]));
+    await p.waitForTimeout(900);
+    expect((await dev(p, () => !!window.__dev.app.scratch.care.touch)) === false && p.errors.length === 0, '동작 줄이기: 1.45초 뒤 끝남, 오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
 

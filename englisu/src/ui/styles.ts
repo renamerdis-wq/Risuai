@@ -876,4 +876,10 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .dict-term{font-size:18px;font-weight:800;margin:0}
 .dict-senses{margin:4px 0 0;padding-left:1.1em}
 .dict-senses li{margin:2px 0}
+
+/* 의상 교감: 교감 그림을 잉수 그림 위에 같은 크기로 겹치고, 그동안 대기 그림은 숨긴다 */
+.mascot.touching>.sprite{visibility:hidden}
+.touch-sprite{position:absolute;inset:0;background-repeat:no-repeat;background-size:900% 100%;transform-origin:0 0;pointer-events:none}
+.touch-say{position:absolute;left:50%;bottom:96%;transform:translateX(-50%);width:max-content;max-width:170%;padding:7px 12px;border-radius:14px;background:rgba(255,250,243,.96);color:#3a2b4a;font-weight:800;font-size:13.5px;line-height:1.35;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.18);pointer-events:none;z-index:3}
+.touch-say[hidden]{display:none}
 `;

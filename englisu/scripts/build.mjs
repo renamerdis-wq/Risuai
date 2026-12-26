@@ -105,6 +105,12 @@ function writeMascotAssets() {
     const f = join(root, 'assets/outfits', k, 'idle.webp');
     if (existsSync(f)) castArt[k] = `data:image/webp;base64,${readFileSync(f).toString('base64')}`;
   }
+  // 교감 네 동작(416px 아홉 칸 투명 시트): 기본 · 꿀벌 · 딸기 소풍. 원본(docs/meet)을 화질 82로 다시 눌러 담은 것이다.
+  for (const o of ['base', 'bee', 'strawberry'])
+    for (const k of ['poke', 'pat', 'hug', 'tail']) {
+      const f = join(root, 'assets/touch', o, k + '.webp');
+      if (existsSync(f)) castArt[`touch.${o}.${k}`] = `data:image/webp;base64,${readFileSync(f).toString('base64')}`;
+    }
   // 탐정단 첫 의뢰: 편지를 든 꿀벌 배달부(한 번 재생하는 투명 애니메이션 82칸)와 그 마지막 칸 정지 그림
   for (const [k, f] of [['postbee', 'postbee.webp'], ['postbeeStill', 'postbee-still.webp']]) {
     const file = join(root, 'assets/detective', f);

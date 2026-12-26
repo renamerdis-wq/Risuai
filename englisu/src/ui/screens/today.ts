@@ -1,4 +1,5 @@
-import { BATH_ART } from '../mascotAssets';
+import { canFollow, followStep, followTarget, HUG_PRESS_MS, touchDraw, touchFrame, zoneOf, type TouchKind, type TouchSet, type TouchState } from '../touchMotion';
+import { BATH_ART, CAST_ART } from '../mascotAssets';
 import { DUET_FRIENDS, DUET_MS, DUET_STILL_MS, duetLayer, duetLines, type Box } from '../duet';
 import { claimableOutfits, hasOutfit, wornOutfit } from '../../core/shop';
 import { josa } from '../../core/text';
@@ -106,7 +107,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   if (pv && !previewing) delete app.scratch.carePreview;
   const cs = previewing ? pv!.status : statusOf(care, nowMs());
   const pose = poseOf(cs);
-  const cst: { bath?: { n: number; taps?: number; prog?: number; squeezing?: boolean }; snack?: { steps: SnackStep[]; at: number; until: number; help?: boolean; duet?: number }; peek?: MeterId; delta?: { id: MeterId; from: number; to: number }[]; deltaAt?: number; open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; offerAt?: number; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; greeted?: boolean; wakeAt?: number; poseMood?: Mood; poseAt?: number; offerUntil?: number; rollUntil?: number; giftShown?: boolean } = (app.scratch.care ??= {});
+  const cst: { bath?: { n: number; taps?: number; prog?: number; squeezing?: boolean }; snack?: { steps: SnackStep[]; at: number; until: number; help?: boolean; duet?: number }; peek?: MeterId; delta?: { id: MeterId; from: number; to: number }[]; deltaAt?: number; open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; offerAt?: number; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; greeted?: boolean; wakeAt?: number; poseMood?: Mood; poseAt?: number; offerUntil?: number; rollUntil?: number; giftShown?: boolean; touch?: TouchState; press?: { x0: number; y0: number; rx: number; ry: number; timer?: ReturnType<typeof setTimeout>; drag?: boolean; done?: boolean } } = (app.scratch.care ??= {});
   const rerender = () => void app.render();
   // 오늘 화면이나 잉수의 방이 보이는 동안에만 연출이 끝났을 때 다시 그린다.
   const onHome = () => ['today', 'care'].includes(app.stack[app.stack.length - 1]?.name);
@@ -269,7 +270,119 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     showUnlocks(app, got);
     return true;
   };
+  /* ----- 교감(기본 · 꿀벌 · 딸기 소풍): 볼 콕 · 꼬옥 안기 · 머리 쓱쓱 · 꼬리 톡. 방에서, 첫 교감 뒤, 깨어 있을 때만 ----- */
+  // 어느 옷의 동작을 쓸지: 기본(옷 없음) · 꿀벌 · 딸기 소풍. 다른 옷(탐정)은 예전 쓰다듬기 그대로다.
+  const touchSet = (): TouchSet | undefined => { const o = wornOutfit(data.shop); return !o ? 'base' : o === 'bee' || o === 'strawberry' ? o : undefined; };
+  const touchArt = (set: TouchSet, k: TouchKind) => CAST_ART[`touch.${set}.${k}`];
+  const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 목욕 · 먹는 중 · 다른 동작 · 볼주머니 · 선물 미리보기 · 잠이 먼저다. 꼬질꼬질할 때는 예전처럼 꼬질한 채 웃는 그림을 쓴다(교감 그림은 깨끗한 모습뿐이다).
+  const touchReady = () => { const set = touchSet(); return room && !!care.met && !!set && !!touchArt(set, 'pat') && !cs.asleep && !cs.dirt && !cst.bath && !cst.snack && !cst.anim && !previewing && !pantry.pouch; };
+  const stageWho = () => document.querySelector('.study .stage .mascot') as HTMLElement | null;
+  /** 동작을 시작한다. 쓰다듬기(톡 · 쓱쓱)만 기존 쓰다듬기 효과를 한 번 반영하고, 나머지는 점수가 없다. */
+  const startTouch = (kind: TouchKind, extra: Partial<TouchState> = {}) => {
+    if (cst.touch || cst.busy) return;
+    cst.touch = { set: touchSet()!, kind, at: Date.now(), still: reducedMotion() || undefined, ...extra };
+    if (cst.touch.still) delete cst.touch.follow;
+    delete cst.say;
+    countPoke();
+    const who = stageWho();
+    if (who) playTouch(who);
+    if (kind === 'pat') void doCare('pat');
+  };
+  /** 지금 동작을 잉수 그림 위에 겹쳐 재생한다(시간으로 칸을 구하므로, 화면이 다시 그려져도 이어진다). */
+  const playTouch = (who: HTMLElement) => {
+    const st = cst.touch;
+    if (!st) return;
+    who.querySelector('.touch-sprite')?.remove();
+    who.querySelector('.touch-say')?.remove();
+    document.querySelector('.study .care-say')?.remove();
+    const img = h('i.touch-sprite', { 'aria-hidden': 'true', 'data-kind': st.kind, 'data-set': st.set, style: `background-image:url(${touchArt(st.set, st.kind)})` });
+    const bubble = h('div.touch-say', { role: 'status', hidden: true });
+    who.append(img, bubble);
+    who.classList.add('touching');
+    const end = () => {
+      if (cst.touch === st) delete cst.touch;
+      img.remove();
+      bubble.remove();
+      who.classList.remove('touching');
+    };
+    let waits = 0;
+    const tick = () => {
+      if (cst.touch !== st) return;
+      // 화면에 붙기 전(다시 그리는 중)이면 조금 기다린다. 끝내 붙지 않으면(다시 그려져 버려졌으면) 새 그림이 이어받는다.
+      if (!img.isConnected) return void (++waits < 40 && requestAnimationFrame(tick));
+      const now = Date.now();
+      followStep(st, now);
+      const f = touchFrame(st, now);
+      if (f.done) return end();
+      const d = touchDraw(st.set, st.kind, f.frame);
+      img.dataset.frame = String(f.frame);
+      img.style.backgroundPosition = `${(f.frame / 8) * 100}% 0`;
+      img.style.transform = d.scale === 1 && !d.dx && !d.dy ? 'none' : `translate(${(d.dx / 416) * 100}%,${(d.dy / 416) * 100}%) scale(${d.scale})`;
+      if (f.line && st.said !== f.line) st.said = f.line;
+      bubble.hidden = !st.said;
+      if (st.said && bubble.textContent !== st.said) bubble.textContent = st.said;
+      requestAnimationFrame(tick);
+    };
+    tick();
+  };
+  /** 손짓: 톡(자리에 따라 볼 · 꼬리 · 쓰다듬기), 머리에서 옆으로 쓸기(쓱쓱), 0.6초 길게(안기). 세로로 밀면 스크롤이므로 아무것도 하지 않는다. */
+  const touchHands = (who: HTMLElement) => {
+    who.dataset.touch = 'on';
+    who.style.touchAction = 'pan-y';
+    who.addEventListener('contextmenu', (e) => e.preventDefault());
+    who.addEventListener('pointerdown', (e: PointerEvent) => {
+      if (cst.touch || cst.busy || cst.press || (e.pointerType === 'mouse' && e.button !== 0) || (e.target as HTMLElement).closest('.gift, .friend')) return;
+      const r = who.getBoundingClientRect();
+      const press: { x0: number; y0: number; rx: number; ry: number; timer?: ReturnType<typeof setTimeout>; drag?: boolean } = { x0: e.clientX, y0: e.clientY, rx: (e.clientX - r.left) / r.width, ry: (e.clientY - r.top) / r.height };
+      cst.press = press;
+      const id = e.pointerId;
+      const stop = () => {
+        clearTimeout(press.timer);
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', up);
+        if (cst.press === press) delete cst.press;
+      };
+      press.timer = setTimeout(() => {
+        if (cst.press !== press || press.drag || !touchReady()) return;
+        startTouch('hug', { held: true });
+      }, HUG_PRESS_MS);
+      const move = (ev: PointerEvent) => {
+        if (ev.pointerId !== id) return;
+        const dx = Math.abs(ev.clientX - press.x0);
+        const dy = Math.abs(ev.clientY - press.y0);
+        if (!press.drag && !cst.touch && dy > 16 && dy > dx) return stop(); // 세로 스크롤
+        if (dx > 10 && !cst.touch) clearTimeout(press.timer);
+        if (press.drag) {
+          const box = stageWho()?.getBoundingClientRect();
+          if (box && cst.touch?.follow) cst.touch.follow.target = followTarget((ev.clientX - box.left) / box.width);
+          return;
+        }
+        if (cst.touch || dx < 20 || !canFollow(press.rx, press.ry) || !touchReady()) return;
+        press.drag = true;
+        const box = who.getBoundingClientRect();
+        startTouch('pat', { follow: { pos: 0, target: followTarget((ev.clientX - box.left) / box.width), stepAt: Date.now() + 115, down: true } });
+        if ((cst.touch as TouchState | undefined)?.still) stop();
+      };
+      const up = (ev: PointerEvent) => {
+        if (ev.pointerId !== id) return;
+        const moved = Math.hypot(ev.clientX - press.x0, ev.clientY - press.y0);
+        const t = cst.touch;
+        stop();
+        if (t?.kind === 'hug' && t.held) return void ((t.held = false), (t.releasedAt = Date.now()));
+        if (t?.follow) return void (t.follow.down = false);
+        if (t || ev.type !== 'pointerup' || moved > 19 || !touchReady()) return;
+        startTouch(zoneOf(press.rx, press.ry));
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+    });
+  };
   const pat = () => {
+    // 교감이 켜져 있으면 지금 옷의 쓰다듬기 동작을 쓴다(옷을 입고 있어도 기본 옷 그림으로 돌아가지 않는다).
+    if (touchReady()) return startTouch('pat');
     if (!cst.busy) countPoke();
     // 깨끗하면 쓰다듬기 모션(컷별 시간 합계 약 1.9초), 더러우면 꼬질한 채 웃는 그림
     return doCare('pat', cs.dirt ? 'grin' : 'pat', cs.tired >= 2 ? '헤헤… 기다렸어.' : '헤헤, 좋아.', cs.dirt ? 1700 : 1950);
@@ -996,6 +1109,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       // 오늘 화면에서는 잉수의 방으로 간다. 방에서는 잉수를 누르면 쓰다듬는다(자는 동안에는 깨우지 않고 그대로 둔다).
       if (!room) return void app.go('care');
       if (cst.bath) return;
+      // 의상 교감이 켜져 있으면 손짓 처리(아래 touchHands)가 맡는다: 같은 누름을 두 번 처리하지 않는다.
+      if (who.dataset.touch === 'on' || cst.touch) return;
       if (cs.asleep) {
         countPoke();
         say('쿨쿨…');
@@ -1074,6 +1189,9 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   // 간식 동작과 볼 빵빵: 잉수 그림 위에 같은 크기로 겹친다(방에서만). 씻는 중·자는 중·다른 동작 중에는 볼 빵빵을 그리지 않는다.
   {
     const who = banner.querySelector('.stage .mascot') as HTMLElement | null;
+    // 의상 교감: 켜져 있으면 손짓을 달고, 재생 중이던 동작은 이어서 그린다. 조건이 사라졌으면 남은 동작을 정리한다.
+    if (who && touchReady()) (touchHands(who), cst.touch && playTouch(who));
+    else if (cst.touch && !cst.busy) delete cst.touch;
     const held = room && pantry.pouch && !cst.snack && !cst.anim && !cst.bath && !cs.asleep && !previewing;
     // 기다리는 선물: 방석 옆에 상자를 둔다(자리는 고정, 안의 그림만 움직인다). 잉수는 하던 대로 있고, 자는 중이면 깨우지 않는다.
     const stage = banner.querySelector('.stage') as HTMLElement | null;
