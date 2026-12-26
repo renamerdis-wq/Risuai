@@ -519,6 +519,40 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       ]);
     }, 700);
   }
+  // 작은 잉수(기본값: 켜짐)의 첫 안내. 리수의 권한 창보다 먼저 무엇을 위한 권한인지 알린다. 한 번만 묻는다.
+  if (!room && app.float?.needsAsk && !resume && !cst.bath && !cst.snack) {
+    clearTimeout(app.scratch.floatAskTimer);
+    app.scratch.floatAskTimer = setTimeout(() => {
+      const f = app.float;
+      const top = app.stack[app.stack.length - 1]?.name;
+      if (!f?.needsAsk || top !== 'today' || document.querySelector('.overlay')) return;
+      app.sheet(
+        (close) => [
+          h('h3', { id: 'float-first' }, '채팅 화면에 작은 잉수를 띄울까요?'),
+          h('p', '채팅에 잉수를 띄우려면 리수의 화면 접근 권한이 필요해요. 거절해도 공부할 수 있어요.'),
+          h('p.muted', '리수가 묻는 권한은 채팅 본문까지 볼 수 있는 넓은 권한이에요. 잉수는 자리를 잡는 데 필요한 화면 요소와 상태만 확인하고, 대화 내용과 입력은 읽지 않아요.'),
+          h('p.tiny', '‘띄우기’를 누르면 이 화면이 잠깐 내려가고 리수의 확인 창이 떠요. 나중에 설정 → 잉수와 친구들에서 켜고 끌 수 있어요.'),
+          h(
+            'div.row',
+            { style: 'margin-top:12px' },
+            btn('나중에', async () => (close(), await f.declineDefault(), app.toast('설정 → 잉수와 친구들에서 언제든 켤 수 있어요.', 4200)), 'grow', { id: 'float-first-later' }),
+            btn(
+              '띄우기',
+              async () => {
+                close();
+                const st = await f.enable();
+                if (st !== 'on') app.toast('작은 잉수를 띄우지 못했어요. 설정 → 잉수와 친구들에서 다시 켤 수 있어요.', 4200);
+                rerender();
+              },
+              'grow pri',
+              { id: 'float-first-on' },
+            ),
+          ),
+        ],
+        { dismissable: false },
+      );
+    }, 900);
+  }
   if (waitingId && CONFIG.features.giftPopup && data.settings.giftPopup !== false && !previewing && shouldAnnounce(gifts, waitingId) && !app.scratch.giftJustTaken && !cst.bath && !cst.snack) {
     clearTimeout(app.scratch.arriveTimer);
     app.scratch.arriveTimer = setTimeout(() => {

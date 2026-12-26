@@ -93,19 +93,12 @@ export class FloatManager {
   }
 
   /**
-   * 플러그인이 시작될 때.
-   * - 기본값은 켜짐이다: 아직 한 번도 정하지 않았으면 처음 한 번만 켜기를 시도한다(이때 리수의 권한 창이 뜬다).
-   *   거절하면 꺼 둔 채로 기억하고, 다음 시작부터는 묻지 않는다(설정에서 직접 켤 때만 다시 요청한다).
-   * - 켜 둔 사람은 승인이 유효해 보일 때만 띄운다. 업데이트 뒤의 재승인은 설정에서 다시 켤 때만 요청한다.
+   * 플러그인이 시작될 때. 켜 둔 사람에게만, 승인이 유효해 보일 때만 띄운다. 권한 창은 여기서 띄우지 않는다.
+   * 기본값은 켜짐이지만, 처음에는 잉글리수 화면에서 우리 안내를 먼저 보여 준 뒤에 요청한다(needsAsk · declineDefault).
+   * 업데이트 뒤의 재승인은 설정에서 다시 켤 때만 요청한다.
    */
   async boot(): Promise<void> {
     await this.load();
-    if (!this.saved.on && !this.saved.asked && this.supported && CONFIG.features.floatDefault) {
-      this.saved.asked = true;
-      this.persist();
-      await this.begin();
-      return;
-    }
     if (!this.saved.on) return void (this.status = this.supported ? 'off' : 'unsupported');
     if (!this.supported) return void (this.status = 'unsupported');
     if (this.saved.ver !== this.version) {
@@ -118,7 +111,18 @@ export class FloatManager {
     await this.begin();
   }
 
-  /** 설정에서 사용자가 '계속하기'를 눌렀다. 여기서만 리수의 권한 창이 뜰 수 있다. */
+  /** 아직 켤지 정한 적이 없어 처음 안내를 보여 줄 차례인지(기본값은 켜짐: 안내의 기본 선택이 '띄우기'다) */
+  get needsAsk(): boolean {
+    return this.loaded && CONFIG.features.floatDefault && this.supported && !this.saved.on && !this.saved.asked;
+  }
+  /** 처음 안내에서 '나중에'를 골랐다: 꺼 둔 채로 기억하고 다시 묻지 않는다(설정에서 직접 켤 수 있다) */
+  async declineDefault(): Promise<void> {
+    await this.load();
+    this.saved.asked = true;
+    this.persist();
+  }
+
+  /** 설정이나 처음 안내에서 사용자가 켜기를 눌렀다. 여기서만 리수의 권한 창이 뜰 수 있다. */
   async enable(): Promise<FloatStatus> {
     await this.load();
     if (!this.supported) return (this.status = 'unsupported');

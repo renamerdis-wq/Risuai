@@ -2271,13 +2271,21 @@ async function chooseDevice(page) {
   };
   const toChat = async (p) => { await p.locator('header .pill.chat').click(); await p.waitForTimeout(500); };
 
-  await test('작은 잉수 기본 켜짐: 처음 한 번만 리수에 권한을 묻고 허락하면 바로 뜨며, 거절하면 다시 묻지 않는다. 설정은 잉수와 친구들에 있다', async () => {
+  await test('작은 잉수 기본 켜짐: 시작할 때는 묻지 않고, 잉글리수를 처음 열면 안내를 먼저 보여 준 뒤 띄우기를 눌러야 리수에 권한을 묻는다. 나중에 · 거절은 다시 묻지 않는다', async () => {
     // 허락하는 경우
     let p = await floatSetup('date=2026-06-10&chat=en&float=grant&floatdefault=on');
     let st = await dev(p, () => ({ asked: window.__dev.permissionAsked, status: window.__dev.app.float.status }));
-    let f = await fl(p);
-    expect(st.asked === 1 && st.status === 'on' && f.exists, '처음 시작에 한 번 묻고 켜짐: ' + JSON.stringify([st, f.exists]));
-    // 설정에서의 자리: 잉수와 친구들 메뉴 안, 채팅과 개인정보에는 없음
+    expect(st.asked === 0 && st.status === 'off' && !(await fl(p)).exists, '시작할 때는 권한을 묻지 않음: ' + JSON.stringify(st));
+    await p.waitForSelector('#float-first');
+    const sheet = await p.locator('.sheet').innerText();
+    expect(sheet.includes('리수의 화면 접근 권한이 필요해요') && sheet.includes('거절해도 공부할 수 있어요') && sheet.includes('채팅 본문까지') && sheet.includes('읽지 않아요') && sheet.includes('잉수와 친구들'), '안내: 무엇을 위한 권한인지, 거절해도 되는지, 다시 켜는 곳');
+    expect((await dev(p, () => window.__dev.permissionAsked)) === 0, '안내만으로는 묻지 않음');
+    await shot(p, '111-float-first');
+    await p.locator('#float-first-on').click();
+    await p.waitForTimeout(700);
+    st = await dev(p, () => ({ asked: window.__dev.permissionAsked, status: window.__dev.app.float.status, again: !!document.querySelector('#float-first') }));
+    expect(st.asked === 1 && st.status === 'on' && !st.again && (await fl(p)).exists, '띄우기를 누르면 한 번 묻고 켜짐: ' + JSON.stringify(st));
+    // 설정에서의 자리
     await dev(p, () => window.__dev.app.go('settings', { menu: 'ingsu' }));
     await p.waitForSelector('#float-card');
     const ing = await dev(p, () => ({ secs: [...document.querySelectorAll('main .sec')].map((e) => e.textContent), status: document.querySelector('#float-card').dataset.status, note: document.querySelector('#float-card').textContent.includes('기본은 켜짐') }));
@@ -2285,25 +2293,31 @@ async function chooseDevice(page) {
     await dev(p, () => { const a = window.__dev.app; a.stack[a.stack.length - 1] = { name: 'settings', params: { menu: 'chat' } }; return a.render(); });
     await p.waitForSelector('#src-mode');
     expect(!(await dev(p, () => !!document.querySelector('#float-card'))), '채팅과 개인정보 메뉴에는 없음');
-    // 직접 끄면 다음 시작에 다시 켜려 하지 않는다
-    await dev(p, () => window.__dev.app.float.disable());
+    await p.context().close();
+    // 나중에: 묻지 않고, 다시 열어도 안내하지 않는다
+    p = await floatSetup('date=2026-06-10&chat=en&float=grant&floatdefault=on');
+    await p.waitForSelector('#float-first');
+    await p.locator('#float-first-later').click();
+    await p.waitForTimeout(400);
     const stored = await dev(p, () => Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])));
+    expect((await dev(p, () => window.__dev.permissionAsked)) === 0, '나중에는 권한을 묻지 않음');
     await p.context().close();
     p = await open('date=2026-06-10&chat=en&float=grant&floatdefault=on', stored);
-    await p.waitForTimeout(900);
-    st = await dev(p, () => ({ asked: window.__dev.permissionAsked, status: window.__dev.app.float.status }));
-    expect(st.asked === 0 && st.status === 'off' && !(await fl(p)).exists, '직접 끈 뒤에는 시작할 때 묻지 않음: ' + JSON.stringify(st));
+    await p.waitForSelector('nav.tabs');
+    await p.waitForTimeout(1500);
+    st = await dev(p, () => ({ asked: window.__dev.permissionAsked, sheet: !!document.querySelector('#float-first'), status: window.__dev.app.float.status }));
+    expect(st.asked === 0 && !st.sheet && st.status === 'off', '다시 열어도 안내 · 요청 없음: ' + JSON.stringify(st));
     await p.context().close();
-    // 거절하는 경우
+    // 띄우기를 눌렀지만 리수가 거절한 경우
     p = await floatSetup('date=2026-06-10&chat=en&float=deny&floatdefault=on');
-    st = await dev(p, () => ({ asked: window.__dev.permissionAsked, status: window.__dev.app.float.status }));
-    expect(st.asked === 1 && st.status === 'denied' && !(await fl(p)).exists, '거절하면 꺼진 채: ' + JSON.stringify(st));
-    const stored2 = await dev(p, () => Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])));
-    await p.context().close();
-    p = await open('date=2026-06-10&chat=en&float=deny&floatdefault=on', stored2);
-    await p.waitForTimeout(900);
-    st = await dev(p, () => ({ asked: window.__dev.permissionAsked, status: window.__dev.app.float.status }));
-    expect(st.asked === 0 && st.status === 'off', '다시 열어도 묻지 않음: ' + JSON.stringify(st));
+    await p.waitForSelector('#float-first');
+    await p.locator('#float-first-on').click();
+    await p.waitForTimeout(700);
+    st = await dev(p, () => ({ asked: window.__dev.permissionAsked, status: window.__dev.app.float.status, toast: (document.querySelector('.toast') || { textContent: '' }).textContent }));
+    expect(st.asked === 1 && st.status === 'denied' && st.toast.includes('잉수와 친구들') && !(await fl(p)).exists, '거절하면 꺼진 채, 다시 켜는 곳을 알림: ' + JSON.stringify(st));
+    await dev(p, () => window.__dev.app.render());
+    await p.waitForTimeout(1500);
+    expect(!(await dev(p, () => !!document.querySelector('#float-first'))), '거절 뒤에는 안내를 다시 띄우지 않음');
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
