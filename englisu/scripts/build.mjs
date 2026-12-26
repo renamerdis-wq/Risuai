@@ -155,6 +155,12 @@ if (!dev) {
   mkdirSync(join(root, 'dist'), { recursive: true });
   await build({ ...common, entryPoints: [join(root, 'src/main.ts')], outfile: join(root, 'dist/englisu.js'), minify: true, banner: { js: banner } });
   const size = readFileSync(join(root, 'dist/englisu.js')).length;
+  // 배포 파일에는 HTML 주석 여는 표기가 있으면 안 된다(리수가 플러그인을 HTML 안에 넣는다). 있으면 빌드를 실패시킨다.
+  const opener = '\x3C!--';
+  if (readFileSync(join(root, 'dist/englisu.js'), 'utf8').includes(opener)) {
+    console.error('빌드 실패: dist/englisu.js 에 HTML 주석 여는 표기가 들어 있어요. 정규식이나 문자열에서 \\x3C!-- 로 바꿔 주세요.');
+    process.exit(1);
+  }
   console.log(`dist/englisu.js ${(size / 1024).toFixed(0)} KB · v${pkg.version}`);
 } else {
   mkdirSync(join(root, 'dist-dev'), { recursive: true });

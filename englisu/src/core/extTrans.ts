@@ -19,7 +19,8 @@ export interface ExternalPair {
 
 const CPM_KEY = '$cpm_tr_v1';
 const YUMI_KEY = '$__yumi_tr.';
-const YUMI_MARK = /<!--\s*yumi-tr:v1:([A-Za-z0-9_-]+):(start|end)\s*-->/g;
+// \x3C: 번들이 HTML 안에 들어가므로 주석 여는 표기를 그대로 쓰지 않는다(쓰면 플러그인이 깨질 수 있다)
+const YUMI_MARK = /\x3C!--\s*yumi-tr:v1:([A-Za-z0-9_-]+):(start|end)\s*-->/g;
 /** 보관 기록을 풀 때의 한계(base64 글자 수). 넘으면 지원하지 않는 것으로 본다 */
 export const YUMI_ARCHIVE_MAX = 2_000_000;
 
