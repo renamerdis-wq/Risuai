@@ -743,19 +743,22 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .bath-tools .bath-tool.t0{left:75%;top:6.7%;width:40.5%;rotate:-12deg}
 .bath-tools .bath-tool.t1{left:48.9%;top:61.6%;width:33.2%}
 .bath-tools .bath-tool.t2{left:68.3%;top:14%;width:45.3%}
-.bath-tools .bath-water{position:absolute;left:34%;top:20%;width:30%;height:52%;border-radius:40% 40% 50% 50%;background:repeating-linear-gradient(100deg,rgba(201,245,255,0) 0 7px,rgba(201,245,255,.75) 7px 10px);-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent);opacity:.9}
+.bath-tools .bath-tool img{display:block;width:100%}
+.bath-tools .bath-drop{position:absolute;top:46%;width:6%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,rgba(190,238,255,.95) 60%,rgba(150,215,245,.9));box-shadow:0 0 0 1px rgba(120,190,225,.35);opacity:0}
+.bath-tools.still .bath-drop{opacity:.9}
+.bath-tools.still .bath-drop:nth-child(n+5){top:60%}
 @media (prefers-reduced-motion:no-preference){
   .bath-tools:not(.still) .bath-foam{animation:bathfoam 1.6s ease-in-out infinite}
   .bath-tools:not(.still) .bath-bub{animation:bathbub 3s linear infinite}
   .bath-tools:not(.still) .bath-tool.t0{animation:bathtap 1.35s ease-in-out infinite}
   .bath-tools:not(.still) .bath-tool.t1:not(.held){animation:bathrub 2.2s ease-in-out infinite}
   .bath-tools:not(.still) .bath-tool.t2:not(.held){animation:bathrinse 1.9s ease-in-out infinite}
-  .bath-tools:not(.still) .bath-water{animation:bathwater .5s linear infinite}
+  .bath-tools:not(.still) .bath-drop{animation:bathdrop .9s ease-in infinite}
   @keyframes bathfoam{50%{transform:translateX(-50%) translateY(-5%) rotate(4deg)}}
   @keyframes bathbub{0%{opacity:0;transform:translateX(-50%) translateY(0)}45%{opacity:var(--soap)}100%{opacity:0;transform:translateX(-50%) translateY(-520%)}}
   @keyframes bathtap{0%,55%,100%{transform:translate(-50%,-50%)}25%{transform:translate(-50%,-42%)}80%{transform:translate(-50%,-42%)}}
   @keyframes bathrub{0%,100%{left:22%}50%{left:76%}}
   @keyframes bathrinse{0%,100%{top:8%}50%{top:24%}}
-  @keyframes bathwater{to{background-position:-30px 0}}
+  @keyframes bathdrop{0%{opacity:0;transform:translate(0,0) scale(.7)}20%{opacity:.95}80%{opacity:.8}100%{opacity:0;transform:translate(-90%,330%) scale(1)}}
 }
 `;

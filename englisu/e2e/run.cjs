@@ -1444,6 +1444,8 @@ async function chooseDevice(page) {
       await p.waitForSelector('#bath-tools[data-step="2"]');
       st = await step();
       expect(st.tool === 'shower' && st.soap > 0.9 && st.head.includes('헹궈요'), '샤워기 단계: 거품 가득: ' + JSON.stringify(st));
+      const drops = await dev(p, () => { const t = document.querySelector('#bath-tool').getBoundingClientRect(); const m = document.querySelector('.study .stage .mascot').getBoundingClientRect(); const d = [...document.querySelectorAll('.bath-drop')].map((e) => e.getBoundingClientRect()); return { n: d.length, round: d.every((r) => Math.abs(r.width - r.height) < 1 && r.width <= m.width * 0.05), streak: !!document.querySelector('.bath-water'), child: document.querySelectorAll('#bath-tool .bath-drop').length }; });
+      expect(drops.n === 6 && drops.round && !drops.streak && drops.child === 6, '물줄기 대신 샤워기에 딸린 짧고 둥근 물방울: ' + JSON.stringify(drops));
       await shot(p, '108-bath-rinse');
       expect((await dev(p, () => Math.round(window.__dev.app.store.data.care.m.clean))) === 30, '끝나기 전에는 청결함이 그대로');
       await p.mouse.move(cx, b.y + 8); await p.mouse.down();
