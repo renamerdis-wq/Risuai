@@ -1,0 +1,494 @@
+[
+  {
+    "id": "w.crooked",
+    "revision": 2,
+    "lemma": "crooked",
+    "pos": "adj",
+    "level": "C1",
+    "forms": [
+      "crooked"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "비뚤어진 / (웃음이) 한쪽으로 삐딱한 / 부정직한"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.ragged",
+    "revision": 1,
+    "lemma": "ragged",
+    "pos": "adj",
+    "level": "C1",
+    "forms": [
+      "ragged"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "너덜너덜한 / 고르지 못하고 거친"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.battered",
+    "revision": 1,
+    "lemma": "battered",
+    "pos": "adj",
+    "level": "C1",
+    "forms": [
+      "battered"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "낡고 찌그러진 / 심하게 두들겨 맞은"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.scarred",
+    "revision": 1,
+    "lemma": "scarred",
+    "pos": "adj",
+    "level": "C1",
+    "forms": [
+      "scarred"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "흉터가 있는 / 깊은 상처를 입은"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.waistcoat",
+    "revision": 1,
+    "lemma": "waistcoat",
+    "pos": "noun",
+    "level": "C1",
+    "forms": [
+      "waistcoat",
+      "waistcoats"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "(양복 안에 입는) 조끼"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.solicitor",
+    "revision": 1,
+    "lemma": "solicitor",
+    "pos": "noun",
+    "level": "C1",
+    "forms": [
+      "solicitor",
+      "solicitors"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "영국 등의 사무 변호사"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.constable",
+    "revision": 1,
+    "lemma": "constable",
+    "pos": "noun",
+    "level": "C1",
+    "forms": [
+      "constable",
+      "constables"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "경찰관 / 순경"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.shuffle",
+    "revision": 1,
+    "lemma": "shuffle",
+    "pos": "verb",
+    "level": "C1",
+    "forms": [
+      "shuffle",
+      "shuffles",
+      "shuffled",
+      "shuffling"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "발을 끌며 걷다 / 조금씩 자리를 옮기다 / 뒤섞다 / 끄는 발소리"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft",
+    "verbOnlyForms": [
+      "shuffled",
+      "shuffling"
+    ]
+  },
+  {
+    "id": "w.fumble",
+    "revision": 1,
+    "lemma": "fumble",
+    "pos": "verb",
+    "level": "C1",
+    "forms": [
+      "fumble",
+      "fumbles",
+      "fumbled",
+      "fumbling"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "서툴게 더듬다 / 놓치다 / 실수"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft",
+    "verbOnlyForms": [
+      "fumbled",
+      "fumbling"
+    ]
+  },
+  {
+    "id": "w.stairwell",
+    "revision": 1,
+    "lemma": "stairwell",
+    "pos": "noun",
+    "level": "C1",
+    "forms": [
+      "stairwell",
+      "stairwells"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "계단이 놓인 층 사이 공간"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.harness",
+    "revision": 1,
+    "lemma": "harness",
+    "pos": "noun",
+    "level": "C1",
+    "forms": [
+      "harness",
+      "harnesses"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "몸에 매는 안전띠 / 마구"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.stubble",
+    "revision": 1,
+    "lemma": "stubble",
+    "pos": "noun",
+    "level": "C1",
+    "forms": [
+      "stubble"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "까칠하게 자란 짧은 수염 / 베고 남은 곡식 밑동"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.lopsided",
+    "revision": 1,
+    "lemma": "lopsided",
+    "pos": "adj",
+    "level": "C2",
+    "forms": [
+      "lopsided"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "한쪽으로 기울어진 / 균형이 맞지 않는"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.sheepish",
+    "revision": 1,
+    "lemma": "sheepish",
+    "pos": "adj",
+    "level": "C2",
+    "forms": [
+      "sheepish"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "멋쩍고 쑥스러운"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.gingerly",
+    "revision": 1,
+    "lemma": "gingerly",
+    "pos": "adv",
+    "level": "C2",
+    "forms": [
+      "gingerly"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "다치거나 망가질까 봐 조심조심"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.sheepishly",
+    "revision": 1,
+    "lemma": "sheepishly",
+    "pos": "adv",
+    "level": "C2",
+    "forms": [
+      "sheepishly"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "멋쩍어하며"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.wring",
+    "revision": 1,
+    "lemma": "wring",
+    "pos": "verb",
+    "level": "C2",
+    "forms": [
+      "wring",
+      "wrings",
+      "wrung",
+      "wringing"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "비틀어 짜다 / 손을 비비 꼬다"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.bellow",
+    "revision": 2,
+    "lemma": "bellow",
+    "pos": "verb",
+    "level": "C2",
+    "forms": [
+      "bellow",
+      "bellowed",
+      "bellowing"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "우렁차게 외치다 / 짐승이 울부짖다 / 고함"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft",
+    "verbOnlyForms": [
+      "bellowed",
+      "bellowing"
+    ]
+  },
+  {
+    "id": "w.clink",
+    "revision": 1,
+    "lemma": "clink",
+    "pos": "verb",
+    "level": "C2",
+    "forms": [
+      "clink",
+      "clinks",
+      "clinked",
+      "clinking"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "유리나 금속이 맑게 부딪히다 / 짤랑 소리"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft",
+    "verbOnlyForms": [
+      "clinked",
+      "clinking"
+    ]
+  },
+  {
+    "id": "w.awning",
+    "revision": 1,
+    "lemma": "awning",
+    "pos": "noun",
+    "level": "C2",
+    "forms": [
+      "awning",
+      "awnings"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "창이나 가게 앞에 친 차양"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.heedless",
+    "revision": 1,
+    "lemma": "heedless",
+    "pos": "adj",
+    "level": "C2",
+    "forms": [
+      "heedless"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "위험이나 경고에 개의치 않는"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.hoarsely",
+    "revision": 1,
+    "lemma": "hoarsely",
+    "pos": "adv",
+    "level": "C2",
+    "forms": [
+      "hoarsely"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "목이 쉰 소리로"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.starboard",
+    "revision": 1,
+    "lemma": "starboard",
+    "pos": "noun",
+    "level": "C2",
+    "forms": [
+      "starboard"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "(배·항공기의) 오른쪽인 우현 / 우현 쪽으로"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.spangled",
+    "revision": 1,
+    "lemma": "spangled",
+    "pos": "adj",
+    "level": "C2",
+    "forms": [
+      "spangled"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "반짝이는 것들이 점점이 박힌"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  }
+]
