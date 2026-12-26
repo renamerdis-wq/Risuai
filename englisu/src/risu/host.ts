@@ -2,6 +2,7 @@ import type { AnalysisProvider, ChatMessage } from '../core/analysis';
 import type { ChatSnapshot, RawMessage } from '../core/extract';
 import type { KV, StoreAdapters } from '../core/store';
 import type { RisuApi, RisuKV } from './api';
+import { attachExternal } from '../core/extTrans';
 
 /** 화면과 학습 로직이 바깥 세계를 보는 유일한 창구. 가상 채팅도 같은 모양으로 구현한다. */
 export interface Host {
@@ -109,6 +110,8 @@ export function createRisuHost(api: RisuApi): Host {
       const chat = await api.getChatFromIndex(w.c, w.p);
       if (!chat || !Array.isArray(chat.message)) return null;
       const messages: RawMessage[] = chat.message.map(toRaw);
+      // 다른 번역 플러그인(컵케익 · 유미)이 남긴 기존 번역을 읽어 붙인다(읽기 전용, 필요한 값만). 실패해도 채팅 읽기는 계속한다.
+      await attachExternal(messages, chat.message, chat.scriptstate).catch(() => undefined);
       let streaming = !!chat.isStreaming;
       if (!streaming && messages.length && messages[messages.length - 1].role === 'char') {
         // 생성 완료 표시가 없더라도, 잠깐 뒤 다시 읽어 본문이 자라고 있으면 생성 중으로 본다.

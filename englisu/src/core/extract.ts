@@ -10,6 +10,10 @@ export interface RawMessage {
   id?: string;
   disabled?: boolean;
   comment?: boolean;
+  /** 이 메시지에 확실히 이어진 다른 번역 플러그인의 번역(L18). 호스트가 읽어 붙인다 */
+  ext?: import('./extTrans').ExternalPair;
+  /** 본문이 다른 플러그인의 번역문으로 바뀌어 있는데 원문을 확인하지 못했다(L18). 이 답변은 읽지 않고 건너뛴다 */
+  noSource?: boolean;
 }
 
 export interface ChatSnapshot {
@@ -71,6 +75,13 @@ interface Stripped {
 
 function looksLikeProse(s: string): boolean {
   return s.length > 120 && langOf(s) !== 'none' && /[.!?\u2026]["'\u201D\u2019]?(\s|$)/.test(s) && !/^[^\n:]{1,24}:\s/m.test(s);
+}
+
+/** 숨은 구역(추론 · 상태 · 스크립트 등)과 주석만 걷어낸다. HTML 을 글로 바꾸기 전에 쓴다(태그가 사라지면 내용을 구분할 수 없다). */
+function dropHidden(raw: string): string {
+  let text = raw.replace(/\x3C!--[\s\S]*?-->/g, '\n');
+  for (const tag of HIDDEN_TAGS) text = text.replace(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?(?:</${tag}\\s*>|$)`, 'gi'), '\n');
+  return text;
 }
 
 /** 부가 구역을 걷어내고 번역 태그 안팎을 나눈다. 첨부물 내용은 읽지 않는다. */
@@ -329,8 +340,9 @@ export function alignLoose(enParas: string[], koParas: string[]): PairGroup[] {
   return out;
 }
 
-export function extractAnswer(raw: string, opt: ExtractOptions = DEFAULT_EXTRACT, translation?: string): Omit<ExtractedAnswer, 'recency' | 'msgId'> {
-  const st = stripMessage(raw, opt);
+export function extractAnswer(raw: string, opt: ExtractOptions = DEFAULT_EXTRACT, translation?: string, ext?: import('./extTrans').ExternalPair): Omit<ExtractedAnswer, 'recency' | 'msgId'> {
+  // 유미처럼 본문이 번역문으로 바뀐 경우에는 기록의 원문에서 영어를 읽는다.
+  const st = stripMessage(ext?.en ?? raw, opt);
   let en: string[] = [];
   let ko: string[] = [];
   let ambiguous = st.ambiguous;
@@ -357,6 +369,20 @@ export function extractAnswer(raw: string, opt: ExtractOptions = DEFAULT_EXTRACT
     ko = [];
   }
   let cacheGroups: PairGroup[] | null = null;
+  // 다른 번역 플러그인의 번역(L18): 이 메시지에 확실히 이어진 기록이다. 본문에 이미 번역이 함께 있으면(번역 태그) 본문 것을 쓴다.
+  // 번역 태그의 번역과 같은 방식으로 맞춘다(문단 수가 같으면 차례로, 문장 수가 같으면 문장끼리. 추정으로 맞춘 곳은 느슨한 짝이 되어 뜻 추천에 쓰이지 않는다).
+  if (ext && en.length && (ext.en !== undefined || !ko.length)) {
+    // 숨은 추론 · 명령은 태그가 살아 있을 때 먼저 걸러 낸다(HTML 을 글로 바꾸면 태그가 사라져 내용이 남는다). 그다음 HTML 을 글로 바꾼다.
+    const tr = stripMessage(htmlToText(dropHidden(ext.ko)), opt);
+    const original = new Set(splitParagraphs(st.text));
+    const eko = [...splitParagraphs(tr.text), ...tr.inner.flatMap(splitParagraphs)].filter((p) => p === SECTION || (dominant(p) === 'ko' && !original.has(p)));
+    if (eko.some((p) => p !== SECTION)) {
+      const enP = outer.filter((p) => p === SECTION || en.includes(p));
+      blockGroups = alignBlocks(enP, eko);
+      ko = eko.filter((p) => p !== SECTION);
+      translation = undefined;
+    } else if (ext.en !== undefined) ko = [];
+  }
   if (translation && !ko.length && en.length) {
     // 리수 기본 번역(캐시): 번역문은 화면용 HTML 이고 문단을 다르게 끊을 수 있으므로 길이로 순서를 맞춘다(추정).
     const tr = stripMessage(htmlToText(translation), opt);
@@ -396,14 +422,14 @@ export function recentAnswers(chat: ChatSnapshot, max: number = CONFIG.recent.an
   let seen = 0;
   for (let i = chat.messages.length - 1; i >= 0 && out.length < max; i--) {
     const m = chat.messages[i];
-    if (m.role !== 'char' || m.disabled || m.comment || !m.data || !m.data.trim()) continue;
+    if (m.role !== 'char' || m.disabled || m.comment || m.noSource || !m.data || !m.data.trim()) continue;
     if (chat.streaming && i === chat.messages.length - 1) {
       skippedStreaming = true;
       continue;
     }
     if (seen++ < offset) continue;
     out.push({
-      ...extractAnswer(m.data, opt, chat.translations?.[m.data]),
+      ...extractAnswer(m.data, opt, m.ext ? undefined : chat.translations?.[m.data], m.ext),
       recency: chat.messages.length - 1 - i,
       msgId: m.id || `i${i}`,
     });

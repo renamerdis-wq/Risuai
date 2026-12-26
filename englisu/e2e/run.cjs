@@ -4016,6 +4016,115 @@ async function chooseDevice(page) {
     }
   });
 
+  await test('외부 번역기(L18): 컵케익과 유미가 남긴 번역을 읽기만 해서 한영 보기 · 표현 찾기 · 새 카드 · 뜻 추천에 쓰고, 재번역은 다시 열면 반영되며, 원문이 바뀌면 예전 번역이 따라오지 않는다 (AI 요청 0회)', async () => {
+    const start = async (chat) => {
+      const p = await open(`date=2026-06-10&chat=${chat}&lex=on`);
+      await skipOnboarding(p);
+      await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+      return p;
+    };
+    const pairs = (p) => dev(p, () => [...document.querySelectorAll('button.pair')].map((b) => ((b.querySelector('.ko') || {}).textContent || '') + ' ↔ ' + ((b.querySelector('.en') || {}).textContent || '')));
+    const toBi = async (p) => { await dev(p, () => { const a = window.__dev.app; delete a.scratch.bi; a.stack = [{ name: 'today' }]; a.go('bilingual'); }); await p.waitForSelector('main section'); await p.waitForTimeout(300); /* 접힌 이전 답변도 펼쳐서 본다 */ await dev(p, () => document.querySelectorAll('details.fold').forEach((d) => { d.open = true; })); await p.waitForTimeout(400); };
+    const toFind = async (p) => { await dev(p, () => { const a = window.__dev.app; delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find'); }); await p.waitForSelector('main'); await p.waitForTimeout(600); };
+    const live = (p) => dev(p, () => JSON.stringify(window.__liveChat));
+    const toPickUp = async (p) => {
+      await p.locator('#lex-confirm button', { hasText: '하나씩 확인하기' }).click();
+      await p.waitForSelector('#cf-head');
+      for (let i = 0; i < 6; i++) {
+        if ((await p.locator('#cf-ask b').innerText()) === 'pick up') break;
+        await p.waitForTimeout(550);
+        await tap(p, '건너뛰기');
+        await p.waitForTimeout(150);
+      }
+    };
+    const cf = (p) => dev(p, () => ({ ko: (document.querySelector('.card .ko') || { textContent: '' }).textContent, top: [...document.querySelectorAll('#cf-hinted > .cf-opt')].filter((o) => o.dataset.sense !== '__custom').map((o) => o.dataset.sense), picked: (document.querySelector('.cf-opt[aria-checked="true"]') || { dataset: {} }).dataset.sense || '', keepOff: document.querySelector('#cf-keep').disabled }));
+
+    // ── 컵케익
+    let p = await start('cpm');
+    await toBi(p);
+    const before = await live(p);
+    let bi = await pairs(p);
+    expect(bi.includes('미나는 그것을 집어 들었다. ↔ Mina picked it up.') && bi.includes('미나는 전화를 받았다. ↔ Mina picked it up.') && bi.includes('그녀는 여보세요를 두 번 말했다. ↔ She said hello twice.'), '한영 보기: 같은 영어 문장도 메시지마다 제 번역: ' + JSON.stringify(bi));
+    expect(!bi.some((x) => x.includes('지워진 메시지')), '다른 메시지의 기록은 따라오지 않음');
+    await shot(p, '117-ext-cpm-bilingual');
+    await toFind(p);
+    await p.waitForSelector('#lex-confirm');
+    expect((await dev(p, () => [...document.querySelectorAll('#lex-confirm .card .row b')].filter((b) => /pick/i.test(b.textContent)).length)) === 1, '표현 찾기: pick up 은 한 번만');
+    await toPickUp(p);
+    let v = await cf(p);
+    expect(v.ko.includes('기존 번역') && v.top.length === 1 && ['lift', 'phone'].includes(v.top[0]) && v.picked === '' && v.keepOff, '뜻 확인: 그 메시지의 번역으로 한 뜻을 추천, 자동 선택 없음: ' + JSON.stringify(v));
+    const hinted = v.top[0];
+    await p.locator(`#cf-hinted > .cf-opt[data-sense="${hinted}"]`).click();
+    await p.waitForTimeout(550);
+    await p.locator('#cf-keep').click();
+    await p.waitForFunction(() => window.__dev.app.store.data.cards.length === 1);
+    const card = await dev(p, () => { const d = window.__dev.app.store.data; const c = d.cards[0]; const sn = d.sentences.find((x) => x.id === c.sentenceId); return { sense: c.senseId, en: sn.en, ko: sn.ko, n: d.sentences.length }; });
+    expect(card.sense === hinted && card.en === 'Mina picked it up.' && card.ko === (hinted === 'lift' ? '미나는 그것을 집어 들었다.' : '미나는 전화를 받았다.') && card.n === 1, '새 카드에 같은 한영 짝: ' + JSON.stringify(card));
+    await dev(p, () => window.__dev.app.save('core'));
+    // 재번역: 기록의 번역문이 바뀌면 다시 열 때 새 번역이 보이고, 이미 담은 카드는 그대로
+    await dev(p, () => { const ss = window.__liveChat.scriptstate; const o = JSON.parse(ss.$cpm_tr_v1); o.e['cp1|a'].t = '미나는 그것을 주워 올렸다.'; o.e['cp1|a'].at = 99; ss.$cpm_tr_v1 = JSON.stringify(o); });
+    await toBi(p);
+    bi = await pairs(p);
+    expect(bi.includes('미나는 그것을 주워 올렸다. ↔ Mina picked it up.') && !bi.includes('미나는 그것을 집어 들었다. ↔ Mina picked it up.'), '재번역 뒤 다시 열면 새 번역: ' + JSON.stringify(bi));
+    const kept = await dev(p, () => { const d = window.__dev.app.store.data; return { cards: d.cards.length, ko: d.sentences[0].ko, sense: d.cards[0].senseId }; });
+    expect(kept.cards === 1 && kept.ko === card.ko && kept.sense === hinted, '이전 카드와 뜻은 그대로: ' + JSON.stringify(kept));
+    // 다시 찾아도 같은 표현의 카드가 또 생기지 않는다
+    await toFind(p);
+    expect((await dev(p, () => [...document.querySelectorAll('#lex-confirm .card .row b')].filter((b) => /pick/i.test(b.textContent)).length)) === 0, '담은 표현은 다시 권하지 않음(중복 카드 없음)');
+    // 원문 수정 · 스와이프: 본문이 바뀌면 예전 번역이 따라오지 않는다
+    await dev(p, () => { window.__liveChat.messages[3].data = 'Mina picked it up at last. She said hello twice.'; });
+    await toBi(p);
+    bi = await pairs(p);
+    expect(!bi.some((x) => x.includes('전화를 받았다')) && bi.some((x) => x.endsWith('↔ Mina picked it up at last.') && x.startsWith(' ↔')), '원문이 바뀐 답변은 영어만: ' + JSON.stringify(bi));
+    // 두 문장을 한 문장으로 옮긴 번역: 번역은 보이지만 문장 짝은 없다
+    expect((await dev(p, () => document.querySelector('main').textContent.includes('오늘 밤 항구는 조용했고 아무도 돌아오지 않았다.'))) && !bi.includes('오늘 밤 항구는 조용했고 아무도 돌아오지 않았다. ↔ Nobody came back.'), '합쳐 옮긴 번역은 문단으로만');
+    // 깨진 기록: 영어만으로 계속 쓸 수 있다
+    await dev(p, () => { window.__liveChat.scriptstate.$cpm_tr_v1 = '{oops'; });
+    await toBi(p);
+    bi = await pairs(p);
+    expect(bi.length >= 3 && bi.every((x) => x.startsWith(' ↔')), '깨진 기록이면 영어만, 멈추지 않음: ' + JSON.stringify(bi));
+    expect((await dev(p, () => (window.__dev.requests || []).length)) === 0 && p.errors.length === 0, '외부 요청 · 오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+
+    // 읽기 전용 확인(새 화면에서): 열람 전후 채팅과 번역 기록이 같다
+    p = await start('cpm');
+    await toBi(p);
+    const a0 = await live(p);
+    await toFind(p);
+    await toBi(p);
+    expect((await live(p)) === a0 && a0 === before, '열람 전후 채팅 · 번역 기록 동일');
+    await p.context().close();
+
+    // ── 유미
+    p = await start('yumi');
+    await toBi(p);
+    const y0 = await live(p);
+    bi = await pairs(p);
+    expect(bi.includes('미나는 그것을 집어 들었다. ↔ Mina picked it up.') && bi.includes('시계가 또 고장 났다. ↔ The old clock broke down again.'), '유미: 표식 안의 번역과 기록의 원문을 짝지음(보관 형태 u: 포함): ' + JSON.stringify(bi));
+    expect(!bi.some((x) => /lamp|번역 오류/.test(x)), '유미: 실패한 번역은 짝짓지 않고 건너뜀');
+    await shot(p, '117-ext-yumi-bilingual');
+    await toFind(p);
+    await p.waitForSelector('#lex-confirm');
+    await toPickUp(p);
+    v = await cf(p);
+    expect(v.top.join() === 'lift' && v.picked === '' && v.keepOff && v.ko.includes('미나는 그것을 집어 들었다.'), '유미: 집어 들다 추천, 자동 선택 없음: ' + JSON.stringify(v));
+    // 재번역(표시문이 바뀜)
+    await dev(p, () => { const m = window.__liveChat.messages[1]; m.data = m.data.replace('미나는 그것을 집어 들었다.', '미나는 그것을 들어 올렸다.'); });
+    await toBi(p);
+    bi = await pairs(p);
+    expect(bi.includes('미나는 그것을 들어 올렸다. ↔ Mina picked it up.'), '유미 재번역 뒤 새 번역: ' + JSON.stringify(bi));
+    // 표식이 깨지면 짝짓지 않는다
+    await dev(p, () => { const m = window.__liveChat.messages[1]; m.data = m.data.replace(':end -->', ':end --> <!-- yumi-tr:v1:zz99:start -->'); });
+    await toBi(p);
+    bi = await pairs(p);
+    expect(!bi.some((x) => x.includes('Mina picked it up.')), '표식이 맞지 않으면 그 답변은 건너뜀: ' + JSON.stringify(bi));
+    await dev(p, () => { const m = window.__liveChat.messages[1]; m.data = m.data.replace(' <!-- yumi-tr:v1:zz99:start -->', '').replace('들어 올렸다', '집어 들었다'); });
+    await toBi(p);
+    expect((await live(p)) === y0, '유미: 읽기만 함(되돌린 뒤 기록 동일)');
+    expect((await dev(p, () => (window.__dev.requests || []).length)) === 0 && p.errors.length === 0, '외부 요청 · 오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
   await test('명사 목적어 구동사(L17): put the lamp on 이 뜻 확인 후보로 오고, 지난번에 고른 다른 뜻(착용하다)을 미리 체크하지 않는다', async () => {
     const start = async () => {
       const p = await open('date=2026-06-10&chat=l17&lex=on');

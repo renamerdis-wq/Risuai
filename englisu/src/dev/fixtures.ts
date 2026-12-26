@@ -85,6 +85,47 @@ export const FIXTURES: Record<string, ChatSnapshot> = {
       c(`Tom picked up the old map from the table. He could not figure out where the river was.\n<GigaTrans>톰은 탁자에서 낡은 지도를 집어 들었다. 그는 강이 어디 있는지 알아낼 수 없었다.</GigaTrans>`, 'k1'),
     ],
   },
+  /** 외부 번역기 시험용(가상, L18): 컵케익 내장 번역기의 기록. 같은 영어 문장을 두 메시지에서 서로 다르게 옮겼다 */
+  cpm: {
+    key: 'cpm',
+    title: '가상 채팅 · 컵케익 번역',
+    streaming: false,
+    messages: [u('열쇠를 떨어뜨린다.'), c('Mina picked it up.', 'cp1'), u('전화가 울린다.'), c('Mina picked it up. She said hello twice.', 'cp2'), u('창밖을 본다.'), c('The harbor was quiet tonight. Nobody came back.', 'cp3')],
+    scriptstate: {
+      $cpm_tr_v1: JSON.stringify({
+        v: 1,
+        e: {
+          'cp1|a': { id: 'cp1', source: 'Mina picked it up.', rendered: 'Mina picked it up.', t: '미나는 그것을 집어 들었다.', at: 1, u: 0 },
+          'cp2|b': { id: 'cp2', source: 'Mina picked it up. She said hello twice.', rendered: 'x', t: '미나는 전화를 받았다. 그녀는 여보세요를 두 번 말했다.', at: 2, u: 1 },
+          // 두 문장을 한 문장으로 옮긴 번역: 문장끼리 짝지을 수 없다
+          'cp3|c': { id: 'cp3', source: 'The harbor was quiet tonight. Nobody came back.', rendered: 'x', t: '오늘 밤 항구는 조용했고 아무도 돌아오지 않았다.', at: 3, u: 0 },
+          // 다른 메시지 · 예전 원문의 기록: 따라오면 안 된다
+          'gone|d': { id: 'gone', source: 'Mina picked it up.', rendered: 'x', t: '미나는 그것을 주웠다(지워진 메시지).', at: 0, u: 0 },
+        },
+      }),
+    },
+  } as any,
+  /** 외부 번역기 시험용(가상, L18): 유미 출력 번역. 본문이 표식 안의 번역문으로 바뀌어 있고 원문은 기록에 있다 */
+  yumi: {
+    key: 'yumi',
+    title: '가상 채팅 · 유미 번역',
+    streaming: false,
+    messages: [
+      u('열쇠를 떨어뜨린다.'),
+      { role: 'char', id: 'y1', data: '<!-- yumi-tr:v1:aa11:start -->\n미나는 그것을 집어 들었다.\n<!-- yumi-tr:v1:aa11:end -->', __yumi_tr: 'aa11' },
+      u('불을 켠다.'),
+      // 실패한 번역: 짝짓지 않는다
+      { role: 'char', id: 'y2', data: '<!-- yumi-tr:v1:bb22:start -->\n번역 오류\n<!-- yumi-tr:v1:bb22:end -->', __yumi_tr: 'bb22' },
+      u('기다린다.'),
+      // 보관 형태(u:)
+      { role: 'char', id: 'y3', data: '<!-- yumi-tr:v1:cc33:start -->\n시계가 또 고장 났다.\n<!-- yumi-tr:v1:cc33:end -->', __yumi_tr: 'cc33' },
+    ],
+    scriptstate: {
+      '$__yumi_tr.aa11': JSON.stringify({ v: 1, model: 'Mina picked it up.', status: 'done', translatedAt: 1 }),
+      '$__yumi_tr.bb22': JSON.stringify({ v: 1, model: 'Hilde put the lamp on.', status: 'error', translatedAt: 2 }),
+      '$__yumi_tr.cc33': 'u:' + JSON.stringify({ v: 1, model: 'The old clock broke down again.', status: 'done', translatedAt: 3 }),
+    },
+  } as any,
   /** 명사 목적어 구동사 시험용(가상): put the lamp on(켜다) */
   l17: {
     key: 'l17',

@@ -19,6 +19,7 @@ import { createApp } from '../ui';
 import { mascot, studyBanner } from '../ui/mascot';
 import { debug as spriteDebug } from '../ui/spritePlayer';
 import { cannedRecommend, FIXTURES } from './fixtures';
+import { attachExternal } from '../core/extTrans';
 
 const params = new URLSearchParams(location.search);
 
@@ -64,7 +65,17 @@ const clock = () => {
 const host: Host = {
   async readChat() {
     // 실제 플러그인처럼 번역은 따로 찾는다(findTranslation).
-    return FIXTURES[dev.chat] ? { ...structuredClone(FIXTURES[dev.chat]), translations: undefined } : null;
+    if (!FIXTURES[dev.chat]) return null;
+    // 가상 채팅도 실제처럼 읽는다: 다른 번역 플러그인의 기록(가상 scriptstate)이 있으면 같은 함수로 붙인다.
+    // liveChat 은 시험에서 재번역 · 원문 수정 · 스와이프를 흉내 내려고 바꿀 수 있는 사본이다.
+    const w = window as any;
+    // (시험이 도중에 가상 채팅을 바꾸면 사본도 새로 뜬다)
+    if (!w.__liveChat || w.__liveKey !== dev.chat) ((w.__liveChat = structuredClone(FIXTURES[dev.chat])), (w.__liveKey = dev.chat));
+    const live = w.__liveChat as any;
+    const snap = { ...structuredClone(live), translations: undefined } as any;
+    delete snap.scriptstate;
+    await attachExternal(snap.messages, live.messages.map((m: any) => ({ chatId: m.id, data: m.data, __yumi_tr: m.__yumi_tr })), live.scriptstate).catch(() => undefined);
+    return snap;
   },
   async findTranslation(data) {
     await new Promise((r) => setTimeout(r, Number(params.get('trdelay') || 300)));
