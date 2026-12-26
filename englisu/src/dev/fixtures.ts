@@ -85,6 +85,13 @@ export const FIXTURES: Record<string, ChatSnapshot> = {
       c(`Tom picked up the old map from the table. He could not figure out where the river was.\n<GigaTrans>톰은 탁자에서 낡은 지도를 집어 들었다. 그는 강이 어디 있는지 알아낼 수 없었다.</GigaTrans>`, 'k1'),
     ],
   },
+  /** 보충 사전 시험용(가상): 보충 표현(come back) · 걸러야 할 hung on it · 초급 낱말이 든 답변 */
+  supp: {
+    key: 'supp',
+    title: '가상 채팅 · 보충 사전',
+    streaming: false,
+    messages: [u('귀를 기울인다.'), c(`Did she have brothers? Her pencil was very sharp. The bench was empty. He laid what hung on it beside the bread. After that they did not come back.`, 's1')],
+  },
   /** C2 학습자용(가상): 사전 표현과 C2 낱말은 없고 C1 낱말만 든 답변 */
   c1words: {
     key: 'c1words',

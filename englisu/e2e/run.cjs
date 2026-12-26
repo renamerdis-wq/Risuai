@@ -1205,6 +1205,13 @@ async function chooseDevice(page) {
     await tap(p, '이 표현 다시 묻지 않기');
     // 표현 후보가 끝나면 낱말 후보로 넘어간다(표현이 먼저, 낱말은 그 뒤)
     await p.waitForFunction(() => document.querySelector('#cf-ask b') && document.querySelector('#cf-ask b').textContent !== 'pick up');
+    // (보충 표현이 낱말보다 먼저 온다. 낱말이 나올 때까지 건너뛴다)
+    for (let i = 0; i < 4; i++) {
+      if ((await p.locator('#cf-head').innerText()).includes('낱말')) break;
+      await p.waitForTimeout(550);
+      await tap(p, '건너뛰기');
+      await p.waitForTimeout(150);
+    }
     const w1 = await dev(p, () => ({ head: document.querySelector('#cf-head').innerText, mark: document.querySelector('#cf-en mark').textContent, opts: document.querySelectorAll('.cf-opt').length }));
     expect(w1.head.includes('낱말') && !/\s/.test(w1.mark.trim()) && w1.opts >= 2, '표현 뒤에 낱말 후보(낱말 하나가 강조됨): ' + JSON.stringify(w1));
     await p.locator('#cf-head').getByText('닫기').click();
@@ -3867,6 +3874,44 @@ async function chooseDevice(page) {
       expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
       await p.context().close();
     }
+  });
+
+  await test('보충 사전 연결: 기존 후보 뒤에 보충 표현(뜻 확인)이 뜨고, 문맥이 다른 hung on it 은 뜨지 않으며, 초급 낱말은 세 개까지, 담은 표현은 다시 찾을 때 권하지 않는다', async () => {
+    const p = await open('date=2026-06-10&chat=supp&lex=on');
+    await skipOnboarding(p);
+    await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+    await dev(p, () => window.__dev.app.go('find'));
+    await p.waitForSelector('#lex-confirm');
+    const rows = () => dev(p, () => [...document.querySelectorAll('#lex-confirm .card .row')].map((e) => ({ w: e.querySelector('b').textContent, word: e.textContent.includes('낱말') })));
+    let r = await rows();
+    const phrases = r.filter((x) => !x.word).map((x) => x.w);
+    const words = r.filter((x) => x.word);
+    expect(phrases.includes('come back') && !phrases.some((w) => /hung/.test(w)), '보충 표현 come back 은 뜨고 hung on it 은 안 뜸: ' + JSON.stringify(r));
+    expect(words.length >= 1 && words.length <= 3 && r.findIndex((x) => x.word) > r.findIndex((x) => x.w === 'come back'), '낱말은 세 개까지, 표현 뒤에: ' + JSON.stringify(r));
+    expect((await dev(p, () => (window.__dev.requests || []).length)) === 0, '외부 요청 없음');
+    await shot(p, '114-supplement');
+    // 뜻을 확인해 담는다
+    await p.locator('#lex-confirm button', { hasText: '하나씩 확인하기' }).click();
+    await p.waitForSelector('#cf-head');
+    const ask = await dev(p, () => ({ expr: document.querySelector('#cf-ask b').textContent, mark: document.querySelector('#cf-en mark').textContent, opts: [...document.querySelectorAll('.cf-opt')].length }));
+    expect(ask.expr === 'come back' && ask.mark.includes('come') && ask.opts >= 2, '뜻 확인: 표현과 빈칸 자리: ' + JSON.stringify(ask));
+    await p.locator('#cf-keep').click();
+    await p.waitForFunction(() => window.__dev.app.store.data.cards.length === 1);
+    const card = await dev(p, () => { const c = window.__dev.app.store.data.cards[0]; const en = window.__dev.app.store.data.sentences.find((x) => x.id === c.sentenceId).en; return { expr: c.exprId, src: c.source, answer: c.answer, short: c.short ? en.slice(c.short.start, c.short.end) : '' }; });
+    expect(card.expr === 'en.come_back' && card.src === 'dict' && card.answer === 'come back' && card.short === 'come', '담긴 카드: ' + JSON.stringify(card));
+    await dev(p, () => window.__dev.app.save('core'));
+    // 다시 찾으면 같은 표현과 문장을 권하지 않는다
+    await dev(p, () => { const a = window.__dev.app; delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find'); });
+    await p.waitForSelector('main');
+    await p.waitForTimeout(600);
+    r = (await dev(p, () => !!document.querySelector('#lex-confirm'))) ? await rows() : [];
+    expect(!r.some((x) => x.w === 'come back' && !x.word) && !r.some((x) => !x.word && /hung/.test(x.w)), '담은 뒤에는 다시 권하지 않음: ' + JSON.stringify(r));
+    // 설정의 사전 안내에 합친 개수가 보인다
+    await toSettings(p);
+    const info = await p.locator('#lex-info').innerText();
+    expect(info.includes('표현 359개') && info.includes('낱말 1668개'), '사전 개수: ' + info.slice(0, 60));
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
   });
 
   await test('[C1 낱말도 보기]: C2 학습자에게 낱말 후보가 없고 C1 낱말이 있을 때만 권하고, 누르면 이번 결과에만 C1 표시와 함께 보이며 학습 수준은 그대로다', async () => {

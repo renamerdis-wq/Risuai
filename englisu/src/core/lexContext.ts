@@ -1,0 +1,100 @@
+/**
+ * 보충 사전(자주 쓰는 표현 · 초급 낱말)에만 쓰는 문맥 제외와 고르는 순서.
+ * 기존 추천(표현 306개의 자동 추천 · 뜻 확인, 기존 낱말)에는 적용하지 않는다.
+ * 전부 기기 안에서만 돈다(외부 요청 없음).
+ */
+import { normalizeAnswer, wordCount } from './text';
+import { LEVELS, type Cefr } from './types';
+import type { ExtractedAnswer } from './extract';
+import { chooseLowerWords, chooseWords, scanAll, type LexIndex, type LexPick, type WordIndex, type WordMatch, type WordPick, type WordPickOptions } from './lexicon';
+
+/** 초급 낱말: see to(맡아 돌보다) · give way(무너지다)는 대표 뜻과 다르다 */
+export function blockedPair(lemma: string, right: string): boolean {
+  return (lemma === 'see' && /^\s+to\b/i.test(right)) || (lemma === 'give' && /^\s+way\b/i.test(right));
+}
+
+/** 보충 표현: hang on 뒤에 대명사 · 한정사가 오면 '~에 걸려 있다'일 수 있다. hang on a minute · hang on to …는 남긴다. */
+export function blockedPhrase(id: string, right: string): boolean {
+  return (
+    id === 'en.hang_on' &&
+    /^\s+(?:me|you|him|her|it|us|them|the|an?|this|that|these|those|my|your|his|its|our|their|some|any|every|each|another)\b/i.test(right) &&
+    !/^\s+a\s+(?:minute|moment|second|sec|bit|while)\b/i.test(right)
+  );
+}
+
+/** 새로 넣은 초급 동사가 이 문장에서 대표 뜻으로 쓰였다고 볼 수 있는지. 다른 낱말은 늘 통과한다. */
+export function safeBasic(en: string, m: WordMatch, verbs: ReadonlySet<string>): boolean {
+  if (!verbs.has(m.exprId)) return true;
+  const left = en.slice(0, m.start);
+  const right = en.slice(m.end);
+  // 구동사일 수 있는 자리
+  if (/^\s+(up|off|on|out|down|over)\b/i.test(right)) return false;
+  // 닫는 따옴표 바로 뒤의 화자 표시(“…,” she said)
+  if (/^said$/i.test(m.answer) && /["”’»']\s+(?:[\p{L}'’-]+\s+){0,3}$/u.test(left)) return false;
+  if (m.lemma === 'know' && /\bbefore\s+\w+\s+$/i.test(left) && /^\s+it\b/i.test(right)) return false;
+  if (/^telling$/i.test(m.answer) && /\bI(?:['’]m| am)\s+$/i.test(left) && /^\s+you\b/i.test(right)) return false;
+  return !blockedPair(m.lemma, right);
+}
+
+const beginner = (level: Cefr) => level === 'A1' || level === 'A2';
+/** 초급 학습자에게 권하는 문장의 길이 상한(낱말 수) */
+export const BEGINNER_CAP = 20;
+
+export interface WordPlan {
+  /** 낱말 후보(최대 3개) */
+  own: WordPick[];
+  /** C2 학습자에게 후보가 없을 때, 누르면 보여 줄 C1 낱말 */
+  lower: WordPick[];
+}
+
+/**
+ * 낱말 후보를 고른다.
+ * - A1 · A2: 자기 수준 두 칸을 먼저, 남는 자리는 한 단계 위, 그래도 남으면 자기 수준. 20단어 이내 문장만. 새 초급 동사는 문맥을 본다.
+ * - 그 밖: 기존 순서 그대로 고른 뒤, 빈자리만 고급 낱말 보충에서 채운다(기존 추천을 밀어내지 않는다).
+ */
+export function planWords(answers: ExtractedAnswer[], phrases: LexIndex, main: WordIndex, adv: WordIndex, verbs: ReadonlySet<string>, opt: WordPickOptions): WordPlan {
+  const max = opt.max ?? 3;
+  const own = beginner(opt.level) ? chooseWords(answers, phrases, main, { ...opt, ownFirst: true, cap: BEGINNER_CAP, guard: (en, m) => safeBasic(en, m, verbs) }) : chooseWords(answers, phrases, main, opt);
+  const more = (have: WordPick[], pick: (o: WordPickOptions) => WordPick[]) =>
+    have.length >= max ? [] : pick({ ...opt, max: max - have.length, known: new Set([...(opt.known || []), ...have.map((p) => p.match.exprId)]), saved: [...(opt.saved || []), ...have.map((p) => p.en)] });
+  if (!beginner(opt.level)) own.push(...more(own, (o) => chooseWords(answers, phrases, adv, o)));
+  const lower = chooseLowerWords(answers, phrases, main, opt, own);
+  if (opt.level === 'C2' && !own.length) lower.push(...more(lower, (o) => chooseLowerWords(answers, phrases, adv, o, [])));
+  return { own, lower };
+}
+
+export interface FillOptions {
+  level: Cefr;
+  /** 기존 후보 수(자동 추천 · 뜻 확인을 합친 문장 수). 열 자리에서 남는 만큼, 많아야 두 개를 보탠다 */
+  have: number;
+  /** 이미 다른 후보가 차지한 문장 */
+  taken: Set<string>;
+  saved?: string[];
+  /** 이미 카드가 있는 표현: `${exprId}#${senseId}` */
+  known?: Set<string>;
+}
+
+/**
+ * 보충 표현을 고른다(전부 뜻 확인용). 기존 후보 뒤에 남는 자리에만, 학습자 수준과 같거나 한 단계 위인 것만, 많아야 두 개.
+ * 이미 담은 표현 · 뜻과 문장, 다른 후보가 차지한 문장은 뺀다. 초급 학습자에게는 20단어 이내 문장만 권한다.
+ */
+export function fillPhrases(answers: ExtractedAnswer[], common: LexIndex, opt: FillOptions): LexPick[] {
+  const room = Math.min(10 - opt.have, 2);
+  if (room <= 0) return [];
+  const me = LEVELS.indexOf(opt.level);
+  const saved = new Set((opt.saved || []).map(normalizeAnswer));
+  const found = scanAll(answers, common, { level: 'B1', maxCandidates: Infinity, saved: opt.saved, known: opt.known }).confirm;
+  const out: LexPick[] = [];
+  for (const p of found) {
+    if (out.length >= room) break;
+    const m = p.match;
+    const up = m.levelHint ? LEVELS.indexOf(m.levelHint) - me : -1;
+    if (up < 0 || up > 1) continue;
+    if (beginner(opt.level) && wordCount(p.en) > BEGINNER_CAP) continue;
+    if (opt.known?.has(`${m.exprId}#${m.senseId}`) || opt.taken.has(p.en) || saved.has(normalizeAnswer(p.en))) continue;
+    if (out.some((q) => q.en === p.en || q.match.exprId === m.exprId)) continue;
+    if (blockedPhrase(m.exprId, p.en.slice(m.end))) continue;
+    out.push(p);
+  }
+  return out;
+}

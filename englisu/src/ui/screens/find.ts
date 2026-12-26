@@ -3,8 +3,9 @@ import { makeCardFromCandidate } from '../../core/cards';
 import { CONFIG } from '../../core/config';
 import { newId } from '../../core/dates';
 import { countKo } from '../../core/grade';
-import { cardFromMatch, chooseLowerWords, chooseWords, knownKeys, knownWordIds, matchSentence, scanAll, wordAsMatch, type LexPick, type ScanResult } from '../../core/lexicon';
-import { RP_LEXICON, rpEntry, rpIndex, WORD_LEXICON, wordEntry, wordIndex } from '../../core/lexiconData';
+import { cardFromMatch, knownKeys, knownWordIds, matchSentence, scanAll, wordAsMatch, type LexPick, type ScanResult } from '../../core/lexicon';
+import { advIndex, BASIC_VERBS, commonIndex, RP_LEXICON, rpEntry, rpIndex, WORD_LEXICON, wordEntry, wordIndex } from '../../core/lexiconData';
+import { fillPhrases, planWords } from '../../core/lexContext';
 import { cleanMeaning, isMuted, MEANING_MAX, mute, rememberSense, scopeOfChat, userSenses } from '../../core/lexUser';
 import { pickCandidates, type Candidate } from '../../core/extract';
 import { rankByDistribution } from '../../core/level';
@@ -35,6 +36,8 @@ interface FindState {
   scan?: ScanResult;
   /** 낱말 후보(전부 뜻 확인용, 묶음당 최대 3개) */
   words?: LexPick[];
+  /** 보충 표현(뜻 확인용, 기존 후보 뒤 남는 자리에 많아야 두 개) */
+  fills?: LexPick[];
   /** C2 학습자에게 낱말 후보가 없을 때, 누르면 보여 줄 C1 낱말(이번 결과에만) */
   lower?: LexPick[];
   /** [C1 낱말도 보기]를 눌렀는지 */
@@ -73,10 +76,13 @@ export async function find(app: App): Promise<HTMLElement> {
       if (st.scan && CONFIG.features.localWords) {
         const wopt = { level: learnerLevel(app), saved: data.sentences.map((s) => s.en), known: knownWordIds(data.cards), takenSentences: new Set(st.scan.candidates.map((c) => c.en)), max: 3 };
         const asPick = (w: { en: string; msgId?: string; ko?: string; koPara?: string; match: any }): LexPick => ({ en: w.en, msgId: w.msgId, ko: w.ko, koPara: w.koPara, match: wordAsMatch(w.match) }) as LexPick;
-        const own = chooseWords(r.recent.answers, rpIndex(), wordIndex(), wopt);
-        st.words = own.map(asPick);
+        // 초급은 자기 수준 두 칸 먼저 · 20단어 이내, 그 밖은 기존 순서 뒤 빈자리에 고급 낱말을 보탠다.
+        const plan = planWords(r.recent.answers, rpIndex(), wordIndex(), advIndex(), BASIC_VERBS, wopt);
+        st.words = plan.own.map(asPick);
         // C2 낱말이 하나도 없고 C1 낱말이 실제로 있을 때만 권한다. 누르기 전에는 섞지 않는다.
-        st.lower = chooseLowerWords(r.recent.answers, rpIndex(), wordIndex(), wopt, own).map(asPick);
+        st.lower = plan.lower.map(asPick);
+        // 자주 쓰는 표현 보충: 기존 표현과 낱말이 자리를 잡은 뒤 남는 문장에서만.
+        st.fills = fillPhrases(r.recent.answers, commonIndex(), { level: learnerLevel(app), have: st.scan.candidates.length, taken: new Set([...st.scan.candidates.map((c) => c.en), ...plan.own.map((w) => w.en)]), saved: data.sentences.map((s) => s.en), known: knownKeys(data.cards) });
       }
     }
   }
@@ -103,7 +109,7 @@ export async function find(app: App): Promise<HTMLElement> {
     const seenExpr = new Set<string>();
     const madeExpr = new Set(data.cards.filter((c) => st.cfMade.includes(c.id)).map((c) => c.exprId));
     // 표현이 먼저, 낱말은 그 뒤에 둔다.
-    return [...scan.confirm, ...(st.words || [])].filter((c) => {
+    return [...scan.confirm, ...(st.fills || []), ...(st.words || [])].filter((c) => {
       if (taken.has(c.en) || st.cfSkip.has(c.en) || seenEn.has(c.en) || seenExpr.has(c.match.exprId) || madeExpr.has(c.match.exprId) || isMuted(data, c.match.exprId, scope)) return false;
       seenEn.add(c.en);
       seenExpr.add(c.match.exprId);
@@ -185,7 +191,7 @@ export async function find(app: App): Promise<HTMLElement> {
           return app.toast('저장하지 못했어요. 다시 눌러 주세요.');
         }
         const s = saved[0];
-        const mm = s.en === cur.en ? m : m.word ? undefined : matchSentence(s.en, rpIndex()).find((x) => x.exprId === m.exprId);
+        const mm = s.en === cur.en ? m : m.word ? undefined : [...matchSentence(s.en, rpIndex()), ...matchSentence(s.en, commonIndex())].find((x) => x.exprId === m.exprId);
         const made = mm ? cardFromMatch(s, mm, { id: newId('c', app.store.clock), at: app.store.now(), meaningKo: chosen.ko }) : null;
         if (!made) return app.toast('카드를 만들지 못했어요.');
         // 고른 뜻을 이 방의 개인 뜻으로 남긴다(다음에 같은 표현을 만나면 먼저 제안한다). 사전은 바뀌지 않는다.
@@ -309,7 +315,7 @@ export async function find(app: App): Promise<HTMLElement> {
             { id: 'lex-confirm' },
             h('h3', { style: 'margin:16px 0 4px;font-size:15px' }, `뜻을 확인하면 풀 수 있어요 · ${confirms.length}`),
             h('p.tiny', '사전의 대표 뜻이 이 문장에서도 맞는지 봐야 하는 표현과 낱말이에요.'),
-            h('div.card', confirms.slice(0, 6).map((c) => h('div.row', { style: 'padding:5px 0' }, h('b', c.en.slice(c.match.start, c.match.end)), c.match.word ? h('span.tiny', { style: 'margin-left:6px' }, st.lowerShown ? 'C1 낱말' : '낱말') : null, h('span.muted.grow', { style: 'margin-left:8px' }, /unsure$/.test(c.match.senseId) ? '뜻을 골라야 해요' : `${c.match.ko}?`))), confirms.length > 6 ? h('div.tiny', `외 ${confirms.length - 6}개`) : null),
+            h('div.card', confirms.slice(0, 8).map((c) => h('div.row', { style: 'padding:5px 0' }, h('b', c.en.slice(c.match.start, c.match.end)), c.match.word ? h('span.tiny', { style: 'margin-left:6px' }, st.lowerShown ? 'C1 낱말' : '낱말') : null, h('span.muted.grow', { style: 'margin-left:8px' }, /unsure$/.test(c.match.senseId) ? '뜻을 골라야 해요' : `${c.match.ko}?`))), confirms.length > 6 ? h('div.tiny', `외 ${confirms.length - 6}개`) : null),
             room > 0 ? btn('하나씩 확인하기', () => ((st.cf = { i: 0, text: '' }), rerender()), 'block') : h('p.tiny', `이번에는 ${MAX}장을 모두 채웠어요.`),
           )
         : null,

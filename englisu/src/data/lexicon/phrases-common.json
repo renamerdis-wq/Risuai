@@ -1,0 +1,1785 @@
+[
+  {
+    "id": "en.at_the_end_of",
+    "revision": 2,
+    "display": "at the end of",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~의 끝에 / ~이 끝날 무렵에",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "at",
+          "the",
+          "end",
+          "of"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.at_the_back_of",
+    "revision": 2,
+    "display": "at the back of",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~의 뒤쪽에",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "at",
+          "the",
+          "back",
+          "of"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.on_the_back_of",
+    "revision": 2,
+    "display": "on the back of",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~의 뒷면에 / 등에",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "on",
+          "the",
+          "back",
+          "of"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.in_the_corner_of",
+    "revision": 2,
+    "display": "in the corner of",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~의 구석에",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "the",
+          "corner",
+          "of"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.on_top_of",
+    "revision": 2,
+    "display": "on top of",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~의 위에 / ~에 더해",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "on",
+          "top",
+          "of"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.at_the_top_of",
+    "revision": 2,
+    "display": "at the top of",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~의 맨 위에",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "at",
+          "the",
+          "top",
+          "of"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.from_a_distance",
+    "revision": 2,
+    "display": "from a distance",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "멀리서",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "from",
+          "a",
+          "distance"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.the_two_of_them",
+    "revision": 2,
+    "display": "the two of them",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "그들 둘",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "the",
+          "two",
+          "of",
+          "them"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.one_at_a_time",
+    "revision": 2,
+    "display": "one at a time",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "한 번에 하나씩 / 한 사람씩",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "one",
+          "at",
+          "a",
+          "time"
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.more_or_less",
+    "revision": 2,
+    "display": "more or less",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "대략 / 거의",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "more",
+          "or",
+          "less"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.no_longer",
+    "revision": 2,
+    "display": "no longer",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "더 이상 ~않는",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "no",
+          "longer"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.no_wonder",
+    "revision": 2,
+    "display": "no wonder",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~하는 것도 당연하다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "no",
+          "wonder"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.if_anything",
+    "revision": 2,
+    "display": "if anything",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "오히려 / 굳이 따지자면",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "if",
+          "anything"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.instead_of",
+    "revision": 2,
+    "display": "instead of",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~ 대신에",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "instead",
+          "of"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.in_spite_of",
+    "revision": 2,
+    "display": "in spite of",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~에도 불구하고",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "spite",
+          "of"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.at_once",
+    "revision": 2,
+    "display": "at once",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "즉시 / 동시에",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "at",
+          "once"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.from_now_on",
+    "revision": 2,
+    "display": "from now on",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "이제부터",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "from",
+          "now",
+          "on"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.in_a_minute",
+    "revision": 2,
+    "display": "in a minute",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "잠시 후에 / 일 분 안에",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "a",
+          "minute"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.the_night_before",
+    "revision": 2,
+    "display": "the night before",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "전날 밤",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "the",
+          "night",
+          "before"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.all_the_way",
+    "revision": 2,
+    "display": "all the way",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "줄곧 / 끝까지",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "all",
+          "the",
+          "way"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.the_whole_time",
+    "revision": 2,
+    "display": "the whole time",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "그 시간 내내",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "the",
+          "whole",
+          "time"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.for_the_third_time",
+    "revision": 2,
+    "display": "for the third time",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "세 번째로",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "for",
+          "the",
+          "third",
+          "time"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.every_so_often",
+    "revision": 2,
+    "display": "every so often",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "이따금",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "every",
+          "so",
+          "often"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.so_far",
+    "revision": 2,
+    "display": "so far",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "지금까지 / 그만큼 멀리",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "so",
+          "far"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.in_particular",
+    "revision": 2,
+    "display": "in particular",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "특히",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "particular"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.on_the_phone",
+    "revision": 2,
+    "display": "on the phone",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "통화 중인 / 전화로",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "on",
+          "the",
+          "phone"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.on_the_floor",
+    "revision": 2,
+    "display": "on the floor",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "바닥에 / 바닥 위에",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "on",
+          "the",
+          "floor"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.in_the_morning",
+    "revision": 2,
+    "display": "in the morning",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "아침에 / 시각 뒤에서는 새벽·오전",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "the",
+          "morning"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.out_of_breath",
+    "revision": 2,
+    "display": "out of breath",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "숨이 찬",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "out",
+          "of",
+          "breath"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.out_of_habit",
+    "revision": 2,
+    "display": "out of habit",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "습관적으로",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "out",
+          "of",
+          "habit"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.a_handful_of",
+    "revision": 2,
+    "display": "a handful of",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "한 줌의 / 소수의",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "a",
+          "handful",
+          "of"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.turn_out_to_be",
+    "revision": 2,
+    "display": "turn out to be",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "알고 보니 ~이다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "turn",
+              "turns",
+              "turned",
+              "turning"
+            ]
+          },
+          "out",
+          "to",
+          "be"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.find_out",
+    "revision": 2,
+    "display": "find out",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "알아내다 / 알게 되다",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "find",
+              "finds",
+              "found",
+              "finding"
+            ]
+          },
+          "out"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.come_back",
+    "revision": 2,
+    "display": "come back",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "돌아오다 / 다시 떠오르다",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "come",
+              "comes",
+              "came",
+              "coming"
+            ]
+          },
+          "back"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.go_back",
+    "revision": 2,
+    "display": "go back",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "돌아가다 / 거슬러 올라가다",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "go",
+              "goes",
+              "went",
+              "gone",
+              "going"
+            ]
+          },
+          "back"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.get_back",
+    "revision": 2,
+    "display": "get back",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "돌아오다 / 되찾다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "get",
+              "gets",
+              "got",
+              "gotten",
+              "getting"
+            ]
+          },
+          "back"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.come_up_with",
+    "revision": 2,
+    "display": "come up with",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "생각해 내다 / 마련하다 / 뒤져서 찾아내다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "come",
+              "comes",
+              "came",
+              "coming"
+            ]
+          },
+          "up",
+          "with"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.end_up",
+    "revision": 2,
+    "display": "end up",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "결국 ~하게 되다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "end",
+              "ends",
+              "ended",
+              "ending"
+            ]
+          },
+          "up"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.give_up",
+    "revision": 2,
+    "display": "give up",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "포기하다 / 그만두다 / 기계가 작동을 멈추다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "give",
+              "gives",
+              "gave",
+              "given",
+              "giving"
+            ]
+          },
+          "up"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.hang_up",
+    "revision": 2,
+    "display": "hang up",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "전화를 끊다 / 걸어 두다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "hang",
+              "hangs",
+              "hung",
+              "hanging"
+            ]
+          },
+          "up"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.hang_on",
+    "revision": 2,
+    "display": "hang on",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "잠깐 기다리다 / 매달리다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "hang",
+              "hangs",
+              "hung",
+              "hanging"
+            ]
+          },
+          "on"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.hold_on",
+    "revision": 2,
+    "display": "hold on",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "잠깐 기다리다 / 버티다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "hold",
+              "holds",
+              "held",
+              "holding"
+            ]
+          },
+          "on"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.look_for",
+    "revision": 2,
+    "display": "look for",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 찾다",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "look",
+              "looks",
+              "looked",
+              "looking"
+            ]
+          },
+          "for"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.look_into",
+    "revision": 2,
+    "display": "look into",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 조사하다 / 안을 들여다보다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "look",
+              "looks",
+              "looked",
+              "looking"
+            ]
+          },
+          "into"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.look_around",
+    "revision": 2,
+    "display": "look around",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "주위를 둘러보다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "look",
+              "looks",
+              "looked",
+              "looking"
+            ]
+          },
+          "around"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.look_out_of",
+    "revision": 2,
+    "display": "look out of",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~밖을 내다보다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "look",
+              "looks",
+              "looked",
+              "looking"
+            ]
+          },
+          "out",
+          "of"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.wait_for",
+    "revision": 2,
+    "display": "wait for",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 기다리다",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "wait",
+              "waits",
+              "waited",
+              "waiting"
+            ]
+          },
+          "for"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.listen_to",
+    "revision": 2,
+    "display": "listen to",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~에 귀 기울이다 / 듣다",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "listen",
+              "listens",
+              "listened",
+              "listening"
+            ]
+          },
+          "to"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.think_about",
+    "revision": 2,
+    "display": "think about",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~에 관해 생각하다",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "think",
+              "thinks",
+              "thought",
+              "thinking"
+            ]
+          },
+          "about"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.worry_about",
+    "revision": 2,
+    "display": "worry about",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 걱정하다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "worry",
+              "worries",
+              "worried",
+              "worrying"
+            ]
+          },
+          "about"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.care_about",
+    "revision": 2,
+    "display": "care about",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 소중히 여기다 / 신경 쓰다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "care",
+              "cares",
+              "cared",
+              "caring"
+            ]
+          },
+          "about"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.belong_to",
+    "revision": 2,
+    "display": "belong to",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~의 것이다 / ~에 속하다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "belong",
+              "belongs",
+              "belonged",
+              "belonging"
+            ]
+          },
+          "to"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "en.feel_like",
+    "revision": 2,
+    "display": "feel like",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~하고 싶다 / ~처럼 느껴지다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "feel",
+              "feels",
+              "felt",
+              "feeling"
+            ]
+          },
+          "like"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft"
+  }
+]

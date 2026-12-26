@@ -671,6 +671,12 @@ export interface WordPickOptions {
   takenSentences?: Set<string>;
   /** 한 번에 보여 줄 낱말 수(기본 3) */
   max?: number;
+  /** 자기 수준 두 칸을 먼저 채운다(초급). 기본은 한 단계 위가 먼저다 */
+  ownFirst?: boolean;
+  /** 이 낱말 수를 넘는 문장은 쓰지 않는다 */
+  cap?: number;
+  /** 거짓이면 그 후보를 건너뛴다(문맥 제외) */
+  guard?: (en: string, m: WordMatch) => boolean;
 }
 
 /**
@@ -696,23 +702,36 @@ export function chooseWords(answers: ExtractedAnswer[], phrases: LexIndex, words
       if (seen.has(key)) continue;
       seen.add(key);
       if (opt.takenSentences?.has(en) || matchSentence(en, phrases).length) continue;
+      if (opt.cap && wordCount(en) > opt.cap) continue;
       for (const m of matchWords(en, words)) {
         const up = LEVELS.indexOf(m.level) - me;
         if (up < 0 || up > 1 || opt.known?.has(m.exprId)) continue;
+        if (opt.guard && !opt.guard(en, m)) continue;
         pool.push({ p: { en, msgId: a.msgId, ko: koOf.get(en), koPara: koOf.has(en) ? undefined : para.get(en), match: m }, up, order: order++ });
       }
     }
   }
-  pool.sort((x, y) => y.up - x.up || x.order - y.order);
   const out: WordPick[] = [];
   const usedEn = new Set<string>();
   const usedId = new Set<string>();
-  for (const { p } of pool) {
-    if (out.length >= max) break;
-    if (usedEn.has(p.en) || usedId.has(p.match.exprId)) continue;
-    usedEn.add(p.en);
-    usedId.add(p.match.exprId);
-    out.push(p);
+  const take = (list: typeof pool, limit: number) => {
+    for (const { p } of list) {
+      if (out.length >= limit) break;
+      if (usedEn.has(p.en) || usedId.has(p.match.exprId)) continue;
+      usedEn.add(p.en);
+      usedId.add(p.match.exprId);
+      out.push(p);
+    }
+  };
+  if (opt.ownFirst) {
+    // 자기 수준 두 칸 → 남는 자리는 한 단계 위 → 그래도 남으면 자기 수준
+    pool.sort((x, y) => x.order - y.order);
+    take(pool.filter((x) => x.up === 0), Math.min(2, max));
+    take(pool.filter((x) => x.up === 1), max);
+    take(pool.filter((x) => x.up === 0), max);
+  } else {
+    pool.sort((x, y) => y.up - x.up || x.order - y.order);
+    take(pool, max);
   }
   return out;
 }
