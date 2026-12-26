@@ -795,10 +795,10 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .det-who{font-size:12.5px;font-weight:800;color:var(--pri);margin-bottom:3px}
 .det-scene{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0 10px}
 .det-por{position:relative;flex:none;width:80px;height:80px}
-.det-env{position:absolute;right:-12px;bottom:6px;line-height:0;filter:drop-shadow(0 1px 1px rgba(60,40,10,.3))}
-.det-scene:has(.det-env) .det-por{margin-right:10px}
+.det-mail{display:block;width:80px;height:80px;object-fit:contain;user-select:none;-webkit-user-drag:none}
 .det-talk{flex:1 1 180px;min-width:0}
 .det-talk .det-say{margin:0}
 .det-invite{display:flex;align-items:center;gap:8px}
-@media (prefers-reduced-motion:no-preference){.det-scene.fly .det-por{animation:detfly .35s ease-out both}@keyframes detfly{from{transform:translate(46px,-10px);opacity:0}to{transform:none;opacity:1}}}
+/* 새 의뢰: 오른쪽 위에서 날아와 1.3초쯤에 사뿐히 앉는다(바깥 상자만 움직인다) */
+@media (prefers-reduced-motion:no-preference){.det-scene.fly .det-por{animation:detland 1.3s cubic-bezier(.22,.7,.3,1) both}@keyframes detland{0%{transform:translate(38px,-34px) rotate(6deg);opacity:0}18%{opacity:1}78%{transform:translate(0,3px) rotate(0)}100%{transform:none;opacity:1}}}
 `;

@@ -31,15 +31,35 @@ function portrait(k: Who, size: number): HTMLElement | null {
   cv.className = 'outfit-cv'; // 방의 잉수용 자리 잡기(.sprite)는 쓰지 않는다
   return h('i.cast.moving', { 'aria-hidden': 'true', 'data-cast': k, style: box }, cv);
 }
-const ENVELOPE = '<svg viewBox="0 0 32 24" width="30" height="22" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="21" rx="3.5" fill="#fff8e6" stroke="#b9822f" stroke-width="2"/><path d="M3 4l13 10L29 4" fill="none" stroke="#b9822f" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="15.5" r="3" fill="#d9534f"/></svg>';
+/** 편지를 든 꿀벌 배달부가 한 번 움직이는 시간(ms). 끝나면 마지막 칸 정지 그림으로 바꿔 둔다. */
+const MAIL_MS = 3300;
+let mailPlays = 0;
+/**
+ * 첫 의뢰의 꿀벌 배달부(두 앞발에 하트 봉투). 새 의뢰를 시작한 직후에만 한 번 움직이고(날갯짓 · 눈웃음 · 편지 내밀기),
+ * 이어 보기 · 힌트 · 오답 · 재도전 · 동작 줄이기에서는 마지막 칸 정지 그림이다. 옷장과 평소 꿀벌 그림은 쓰지 않는다.
+ */
+function courier(play: boolean): HTMLElement | null {
+  const still = CAST_ART.postbeeStill;
+  const fly = CAST_ART.postbee;
+  if (!still) return portrait('bee', 80);
+  const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const moving = play && !reduced && !!fly;
+  // 같은 주소의 그림은 한 번 끝나면 다시 처음부터 움직이지 않는다. 재생할 때마다 주소 끝을 달리해 새 그림으로 읽게 한다.
+  const img = h('img.det-mail', { src: moving ? `${fly}#${++mailPlays}` : still, alt: '', draggable: 'false', 'aria-hidden': 'true', 'data-mail': moving ? 'play' : 'still' }) as HTMLImageElement;
+  if (moving)
+    setTimeout(() => {
+      if (!img.isConnected) return;
+      img.src = still;
+      img.dataset.mail = 'still';
+    }, MAIL_MS);
+  return img;
+}
 /** 배역이 말하는 한 줄(초상 + 이름 + 대사). 좁으면 글이 초상 아래로 내려간다. */
-function scene(k: Who, line: string, opt: { tag?: string; fly?: boolean; envelope?: boolean } = {}): HTMLElement {
-  const env = opt.envelope ? h('span.det-env') : null;
-  if (env) env.innerHTML = ENVELOPE;
+function scene(k: Who, line: string, opt: { tag?: string; fly?: boolean; mail?: boolean } = {}): HTMLElement {
   return h(
     'div.det-scene' + (opt.fly ? '.fly' : ''),
     { id: 'det-scene', 'data-who': k },
-    h('div.det-por', portrait(k, 80), env),
+    h('div.det-por', opt.mail ? courier(!!opt.fly) : portrait(k, 80)),
     h('div.det-talk', h('div.det-who', { id: 'det-who' }, opt.tag ? `${WHO[k]} · ${opt.tag}` : WHO[k]), h('p.det-say', { id: 'det-say' }, line)),
   );
 }
@@ -194,7 +214,7 @@ export function detective(app: App, params: Record<string, any> = {}): HTMLEleme
     no(idx),
     h('h2', { style: 'margin:0' }, c.title),
     p === 0
-      ? scene('bee', c.intro, { tag: fresh ? '새 의뢰' : '의뢰서', fly: fresh, envelope: true })
+      ? scene('bee', c.intro, { tag: fresh ? '새 의뢰' : '의뢰서', fly: fresh, mail: true })
       : scene('detective', last ? '세 단서를 모아 보니 뭐가 떠올라?' : p === 1 ? '두 번째 단서를 같이 읽어 보자.' : '이제 마지막 단서야!'),
     h(
       'div.card',

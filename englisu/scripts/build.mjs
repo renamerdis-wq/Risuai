@@ -105,6 +105,11 @@ function writeMascotAssets() {
     const f = join(root, 'assets/outfits', k, 'idle.webp');
     if (existsSync(f)) castArt[k] = `data:image/webp;base64,${readFileSync(f).toString('base64')}`;
   }
+  // 탐정단 첫 의뢰: 편지를 든 꿀벌 배달부(한 번 재생하는 투명 애니메이션 82칸)와 그 마지막 칸 정지 그림
+  for (const [k, f] of [['postbee', 'postbee.webp'], ['postbeeStill', 'postbee-still.webp']]) {
+    const file = join(root, 'assets/detective', f);
+    if (existsSync(file)) castArt[k] = `data:image/webp;base64,${readFileSync(file).toString('base64')}`;
+  }
   // 목욕 도구 세 가지와 무지개 거품(투명 256px 네 장)
   const bathArt = dirArt('assets/bath');
   const src = readFileSync(join(root, 'src/ui/mascotAssets.ts'), 'utf8');

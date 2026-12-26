@@ -3817,21 +3817,24 @@ async function chooseDevice(page) {
       // 새 사건 시작: 배달부가 날아온다
       await p.locator('[data-case="s1-01"]').click();
       await p.waitForSelector('#det-scene');
-      const sc = () => dev(p, () => { const m = document.querySelector('main.det').getBoundingClientRect(); const r = (q) => document.querySelector(q).getBoundingClientRect(); const say = document.querySelector('#det-say'); return { who: document.querySelector('#det-scene').dataset.who, head: document.querySelector('#det-who').textContent, fly: document.querySelector('#det-scene').classList.contains('fly'), env: !!document.querySelector('.det-env svg'), say: say.textContent, por: Math.round(r('.det-por .cast').width), askTop: Math.round(r('#det-ask').top), wordTop: Math.round(r('[data-word="0"]').top), view: Math.round(m.bottom), clip: say.scrollWidth > say.clientWidth + 1, wide: document.documentElement.scrollWidth <= innerWidth, casts: document.querySelectorAll('.cast').length }; });
+      const sc = () => dev(p, () => { const m = document.querySelector('main.det').getBoundingClientRect(); const r = (q) => document.querySelector(q).getBoundingClientRect(); const say = document.querySelector('#det-say'); return { who: document.querySelector('#det-scene').dataset.who, head: document.querySelector('#det-who').textContent, fly: document.querySelector('#det-scene').classList.contains('fly'), env: !!document.querySelector('.det-por img.det-mail'), mail: (document.querySelector('.det-mail') || { dataset: {} }).dataset.mail, anim: getComputedStyle(document.querySelector('.det-por')).animationName, say: say.textContent, por: document.querySelector('.det-por > *').offsetWidth, overlap: (() => { const a = document.querySelector('.det-por'); const b = document.querySelector('.det-talk'); /* 날아오는 동안의 이동은 빼고 자리만 본다 */ return a.offsetLeft + a.offsetWidth > b.offsetLeft + 1 && a.offsetTop + a.offsetHeight > b.offsetTop + 1 && a.offsetTop < b.offsetTop + b.offsetHeight - 1; })(), askTop: Math.round(r('#det-ask').top), wordTop: Math.round(r('[data-word="0"]').top), view: Math.round(m.bottom), clip: say.scrollWidth > say.clientWidth + 1, wide: document.documentElement.scrollWidth <= innerWidth, casts: document.querySelectorAll('.cast').length + document.querySelectorAll('.det-mail').length }; });
       let s = await sc();
-      expect(s.who === 'bee' && s.head === '꿀벌 배달부 · 새 의뢰' && s.fly && s.env && s.say.startsWith('띵동!') && s.por === 80 && s.casts === 1, `${width}px 첫 단서: ` + JSON.stringify(s));
+      expect(s.who === 'bee' && s.head === '꿀벌 배달부 · 새 의뢰' && s.fly && s.env && s.mail === 'play' && s.anim === 'detland' && s.say.startsWith('띵동!') && s.por === 80 && s.casts === 1 && !s.overlap, `${width}px 첫 단서: ` + JSON.stringify(s));
       expect(s.wordTop < s.view && !s.clip && s.wide, `${width}px 의뢰서와 첫 문제의 시작이 함께 보임: ` + JSON.stringify(s));
       if (width === 390) {
-        await p.waitForFunction(() => Number(document.querySelector('.cast canvas').dataset.t) > 0.3);
-        const seen = [];
-        for (let i = 0; i < 6; i++) { seen.push(await dev(p, () => { const hash = (cv, x, y, w, h) => { const d = cv.getContext('2d').getImageData(x, y, w, h).data; let s = 0; for (let i = 0; i < d.length; i++) s = (s * 31 + d[i]) % 1000003; return s; }; const bee = document.querySelector('[data-cast="bee"] canvas'); return { belly: hash(bee, 164, 330, 88, 18), jar: hash(bee, 170, 250, 60, 50) }; })); await p.waitForTimeout(330); }
-        expect(new Set(seen.map((x) => x.belly)).size === 1 && new Set(seen.map((x) => x.jar)).size > 1, '꿀벌: 배는 그대로, 꿀단지만 움직임');
+        // 편지 꿀벌 그림이 실제로 움직인다(칸이 바뀐다)
+        // (착지가 끝난 뒤 두 번 갈무리해 비교한다. 1.4초 눈웃음과 2초쯤 편지 내밀기가 그 사이에 있다)
+        await p.waitForTimeout(1450);
+        const f0 = (await p.locator('.det-mail').screenshot()).toString('base64');
+        await p.waitForTimeout(700);
+        const f1 = (await p.locator('.det-mail').screenshot()).toString('base64');
+        expect(f0 !== f1, '편지 꿀벌이 움직임(칸이 바뀜)');
         await shot(p, '112-detective-brief');
       }
-      // 힌트 · 오답으로 다시 그려도 배달은 되풀이하지 않는다
+      // 힌트 · 오답으로 다시 그려도 배달은 되풀이하지 않는다(정지 그림)
       await p.locator('#det-hint').click();
       s = await sc();
-      expect(s.who === 'bee' && s.head === '꿀벌 배달부 · 의뢰서' && !s.fly && s.env, `${width}px 힌트 뒤: ` + JSON.stringify(s));
+      expect(s.who === 'bee' && s.head === '꿀벌 배달부 · 의뢰서' && !s.fly && s.env && s.mail === 'still' && s.anim === 'none', `${width}px 힌트 뒤: ` + JSON.stringify(s));
       await p.locator('[data-word="0"]').click();
       s = await sc();
       expect(s.head === '꿀벌 배달부 · 의뢰서' && !s.fly, `${width}px 오답 뒤에도 가만히`);
@@ -3841,7 +3844,30 @@ async function chooseDevice(page) {
       await p.locator('[data-case="s1-01"]').click();
       await p.waitForSelector('#det-scene');
       s = await sc();
-      expect(s.head === '꿀벌 배달부 · 의뢰서' && !s.fly, `${width}px 다시 열기: ` + JSON.stringify(s));
+      expect(s.head === '꿀벌 배달부 · 의뢰서' && !s.fly && s.mail === 'still', `${width}px 다시 열기: ` + JSON.stringify(s));
+      // 다른 미해결 사건을 시작하면 다시 한 번 재생한다
+      await dev(p, () => window.__dev.app.back());
+      await p.waitForSelector('#det-desk');
+      await p.locator('[data-case="s1-02"]').click();
+      await p.waitForSelector('#det-scene');
+      s = await sc();
+      expect(s.head === '꿀벌 배달부 · 새 의뢰' && s.fly && s.mail === 'play', `${width}px 다른 사건 시작: ` + JSON.stringify(s));
+      if (width === 390) {
+        await p.waitForTimeout(1450);
+        const g0 = (await p.locator('.det-mail').screenshot()).toString('base64');
+        await p.waitForTimeout(700);
+        const g1 = (await p.locator('.det-mail').screenshot()).toString('base64');
+        expect(g0 !== g1, '다른 사건에서도 그림이 처음부터 다시 움직임');
+        await p.waitForTimeout(1500);
+        expect((await sc()).mail === 'still', '한 번 재생한 뒤 정지 그림으로');
+        const h0 = (await p.locator('.det-mail').screenshot()).toString('base64');
+        await p.waitForTimeout(500);
+        expect(h0 === (await p.locator('.det-mail').screenshot()).toString('base64'), '끝난 뒤에는 멈춰 있음');
+      }
+      await dev(p, () => window.__dev.app.back());
+      await p.waitForSelector('#det-desk');
+      await p.locator('[data-case="s1-01"]').click();
+      await p.waitForSelector('#det-scene');
       // 첫 단서를 맞히면 탐정이 이어 간다
       const says = [];
       for (const [i, at] of [2, 3, 3].entries()) {
@@ -3853,7 +3879,7 @@ async function chooseDevice(page) {
         says.push(await dev(p, () => document.querySelector('#det-scene').dataset.who + ':' + document.querySelector('#det-say').textContent));
         if (i === 0 && width === 390) await shot(p, '112-detective-second');
       }
-      expect(says.every((x) => x.startsWith('detective:')) && says[1].endsWith('두 번째 단서를 같이 읽어 보자.') && says[3].endsWith('이제 마지막 단서야!') && says[5].endsWith('세 단서를 모아 보니 뭐가 떠올라?') && !(await dev(p, () => !!document.querySelector('.det-env'))), `${width}px 이후는 탐정: ` + JSON.stringify(says));
+      expect(says.every((x) => x.startsWith('detective:')) && says[1].endsWith('두 번째 단서를 같이 읽어 보자.') && says[3].endsWith('이제 마지막 단서야!') && says[5].endsWith('세 단서를 모아 보니 뭐가 떠올라?') && !(await dev(p, () => !!document.querySelector('.det-mail'))), `${width}px 이후는 탐정: ` + JSON.stringify(says));
       await p.locator('[data-prop="1"]').click();
       await p.waitForSelector('#det-solved');
       expect((await dev(p, () => [...document.querySelectorAll('.cast')].map((e) => e.dataset.cast).join())) === 'detective', `${width}px 해결: 탐정만`);
@@ -3861,7 +3887,7 @@ async function chooseDevice(page) {
       await p.locator('#det-replay').click();
       await p.waitForSelector('#det-scene');
       s = await sc();
-      expect(s.who === 'bee' && s.head === '꿀벌 배달부 · 의뢰서' && !s.fly, `${width}px 다시 수사: ` + JSON.stringify(s));
+      expect(s.who === 'bee' && s.head === '꿀벌 배달부 · 의뢰서' && !s.fly && s.mail === 'still', `${width}px 다시 수사: ` + JSON.stringify(s));
       // 여섯 번째 초대장의 결말에만 꿀벌 초상
       await dev(p, () => { const a = window.__dev.app; a.store.data.detective.pos['s1-06'] = 4; a.stack = [{ name: 'today' }]; a.go('detective', { case: 's1-06' }); });
       await p.waitForSelector('#det-sender');
@@ -3962,7 +3988,7 @@ async function chooseDevice(page) {
     expect((await dev(p, () => document.querySelectorAll('.cast').length === 1 && !document.querySelector('.cast canvas') && [...document.querySelectorAll('.cast')].every((e) => getComputedStyle(e).backgroundImage.startsWith('url("data:image') && getComputedStyle(e).animationName === 'none'))), '배역도 첫 칸 정지 그림');
     await p.locator('[data-case="s1-01"]').click();
     await p.waitForSelector('#det-scene');
-    expect((await dev(p, () => getComputedStyle(document.querySelector('.det-por')).animationName === 'none' && !document.querySelector('#det-scene canvas') && !!document.querySelector('.det-env'))), '동작 줄이기: 배달부의 등장 이동 없음, 봉투는 보임');
+    expect((await dev(p, () => getComputedStyle(document.querySelector('.det-por')).animationName === 'none' && !document.querySelector('#det-scene canvas') && document.querySelector('.det-mail').dataset.mail === 'still')), '동작 줄이기: 배달부의 등장 이동 없음, 마지막 칸 정지 그림');
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
