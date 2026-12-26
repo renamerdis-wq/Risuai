@@ -635,7 +635,9 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .det-entry-ic{font-size:24px}
 .cast-row{display:flex;justify-content:center;gap:4px;margin:8px 0}
 .cast{display:block;width:120px;height:120px;background-size:900% 100%;background-position:0 0;background-repeat:no-repeat}
-@media (prefers-reduced-motion:no-preference){.cast{animation:castidle 1.607s steps(9) infinite}@keyframes castidle{to{background-position:112.5% 0}}}
+/* 배역은 옷장과 같은 전용 동작(그림판)으로 움직인다. 동작 줄이기에서는 첫 칸 정지 그림이다 */
+.cast.moving{background:none}
+.cast.moving canvas{display:block;width:100%;height:100%}
 .det-season{padding:10px 16px 4px;font-size:12.5px;font-weight:800;color:var(--ink2)}
 .det-season+.item{border-top:0}
 .det-icon{width:44px;height:44px;object-fit:contain;flex:none}

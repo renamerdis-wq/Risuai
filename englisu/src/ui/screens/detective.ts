@@ -2,6 +2,7 @@
  * 잉수 탐정단: 사건 수첩(목록)과 사건 풀이.
  * 학습량 · 도장 · 복습 · 도토리와 무관한 놀이다. 낱말은 수첩에서 직접 고를 때만 단어장에 담는다.
  */
+import { outfitCanvas } from '../outfitMotion';
 import { syncBook } from '../../core/book';
 import { CASES, caseOf, detectiveOf, foundClues, hasWord, keepWord, pickProp, pickWord, posOf, replay, solvedCount, type Case, type Clue } from '../../core/detective';
 import type { App } from '../app';
@@ -14,7 +15,18 @@ const no = (i: number) => `CASE ${String(i + 1).padStart(2, '0')}`;
 
 /** 탐정과 꿀벌 배달부(배역 그림. 방과 옷은 바꾸지 않는다) */
 function cast(): HTMLElement {
-  const one = (k: 'detective' | 'bee', label: string) => (CAST_ART[k] ? h('i.cast', { role: 'img', 'aria-label': label, style: `background-image:url("${CAST_ART[k]}")` }) : null);
+  // 옷장과 같은 전용 동작을 쓴다(탐정: 꼬리 끝과 렌즈의 빛, 꿀벌: 꿀단지와 날개 끝). 동작 줄이기에서는 첫 칸으로 멈춘다.
+  // 배역 그림일 뿐이다: 실제로 입은 옷이나 방은 바꾸지 않는다. 화면에서 빠지면 그림판은 스스로 멈춘다.
+  const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const one = (k: 'detective' | 'bee', label: string) => {
+    const uri = CAST_ART[k];
+    if (!uri) return null;
+    if (reduced) return h('i.cast.still', { role: 'img', 'aria-label': label, 'data-cast': k, style: `background-image:url("${uri}")` });
+    const cv = outfitCanvas(k, uri);
+    cv.className = 'outfit-cv'; // 방의 잉수용 자리 잡기(.sprite)는 쓰지 않는다
+    cv.setAttribute('aria-hidden', 'true');
+    return h('i.cast.moving', { role: 'img', 'aria-label': label, 'data-cast': k }, cv);
+  };
   return h('div.cast-row', one('detective', '꼬마 탐정 잉수'), one('bee', '꿀벌 배달부 잉수'));
 }
 

@@ -3804,6 +3804,10 @@ async function chooseDevice(page) {
     await dev(p, () => { const a = window.__dev.app; a.store.data.shop.outfits = ['bee']; a.store.data.shop.outfit = 'bee'; return a.render(); });
     await p.waitForSelector('.study .mascot[data-outfit="bee"]');
     expect((await dev(p, () => !document.querySelector('.study .mascot canvas') && getComputedStyle(document.querySelector('.study .mascot .sprite')).backgroundImage.startsWith('url("data:image'))), '그림판 없이 첫 칸 정지 그림');
+    // 사건 수첩의 배역도 정지 그림(그림판 없음)
+    await dev(p, () => window.__dev.app.go('detective'));
+    await p.waitForSelector('.cast');
+    expect((await dev(p, () => document.querySelectorAll('.cast').length === 2 && !document.querySelector('.cast canvas') && [...document.querySelectorAll('.cast')].every((e) => getComputedStyle(e).backgroundImage.startsWith('url("data:image') && getComputedStyle(e).animationName === 'none'))), '배역도 첫 칸 정지 그림');
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
@@ -3940,8 +3944,15 @@ async function chooseDevice(page) {
     expect((await p.locator('#det-entry').innerText()).includes('0 / 9 해결'), '서재의 한 줄');
     await p.locator('#det-entry').click();
     await p.waitForSelector('#det-cases');
-    const list = await dev(p, () => ({ n: document.querySelectorAll('#det-cases .item').length, seasons: [...document.querySelectorAll('.det-season')].map((e) => e.textContent).join('|'), count: document.querySelector('#det-count').textContent, state: document.querySelector('[data-case="s1-01"] .det-state').textContent, cast: [...document.querySelectorAll('.cast')].map((e) => getComputedStyle(e).backgroundImage.startsWith('url("data:image/webp')), icons: [...document.querySelectorAll('.det-icon')].every((i) => i.naturalWidth > 0), locked: document.querySelector('#det-award .ach-badge').className.includes('locked'), small: [...document.querySelectorAll('#det-cases .item')].filter((e) => e.getBoundingClientRect().height < 44).length }));
+    const list = await dev(p, () => ({ n: document.querySelectorAll('#det-cases .item').length, seasons: [...document.querySelectorAll('.det-season')].map((e) => e.textContent).join('|'), count: document.querySelector('#det-count').textContent, state: document.querySelector('[data-case="s1-01"] .det-state').textContent, cast: [...document.querySelectorAll('.cast')].map((e) => !!e.querySelector('canvas.outfit-cv') && e.getAttribute('role') === 'img' && !!e.getAttribute('aria-label') && Math.round(e.getBoundingClientRect().width) === 120), icons: [...document.querySelectorAll('.det-icon')].every((i) => i.naturalWidth > 0), locked: document.querySelector('#det-award .ach-badge').className.includes('locked'), small: [...document.querySelectorAll('#det-cases .item')].filter((e) => e.getBoundingClientRect().height < 44).length }));
     expect(list.n === 9 && list.count === '0 / 9 해결' && list.seasons === '시즌 1|시즌 2' && list.state === '시작 ›' && list.cast.join() === 'true,true' && list.icons && list.locked && list.small === 0, '사건 수첩: 아홉 편(시즌 둘), 배역 그림, 잠긴 배지: ' + JSON.stringify(list));
+    // 배역은 옷장과 같은 전용 동작으로 움직인다: 탐정은 발이 그대로이고 꼬리만, 꿀벌은 배가 그대로이고 꿀단지만
+    await p.waitForFunction(() => [...document.querySelectorAll('.cast canvas')].every((c) => Number(c.dataset.t) > 0.3));
+    const castSeen = [];
+    for (let i = 0; i < 6; i++) { castSeen.push(await dev(p, () => { const hash = (cv, x, y, w, h) => { const d = cv.getContext('2d').getImageData(x, y, w, h).data; let s = 0; for (let i = 0; i < d.length; i++) s = (s * 31 + d[i]) % 1000003; return s; }; const det = document.querySelector('[data-cast="detective"] canvas'); const bee = document.querySelector('[data-cast="bee"] canvas'); return { feet: hash(det, 130, 350, 150, 50), tail: hash(det, 320, 120, 80, 120), belly: hash(bee, 164, 330, 88, 18), jar: hash(bee, 170, 250, 60, 50) }; })); await p.waitForTimeout(330); }
+    const kinds = (k) => new Set(castSeen.map((x) => x[k])).size;
+    expect(kinds('feet') === 1 && kinds('tail') > 1 && kinds('belly') === 1 && kinds('jar') > 1, '배역 동작: 탐정 꼬리와 꿀벌 꿀단지만 움직임: ' + JSON.stringify({ feet: kinds('feet'), tail: kinds('tail'), belly: kinds('belly'), jar: kinds('jar') }));
+    expect((await dev(p, () => JSON.stringify([window.__dev.app.store.data.shop.outfit || null, window.__dev.app.store.data.shop.outfits || null]))) === '[null,null]', '배역 그림은 입은 옷을 바꾸지 않음');
     await shot(p, '102-detective-list');
     await p.locator('[data-case="s1-01"]').click();
     await p.waitForSelector('#det-ask');
