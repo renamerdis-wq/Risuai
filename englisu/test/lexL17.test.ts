@@ -31,4 +31,19 @@ describe('명사 목적어가 있는 구동사(L17): put on · put down · let o
     ])
       expect(hit(en), en).toBeUndefined();
   });
+  it('후속 보강: let out 은 소리 낱말이 있을 때만 소리 내기로 보고, 풀어 주다 · 끝나다 · 세놓다 · 수동태 · 긴 목적어를 가른다', () => {
+    for (const [en, want] of [
+      ['The inmates were let out at noon.', 'release'], ['The lecture ended when the meeting let out.', 'finish'], ['A cottage was let out last June.', 'rent'],
+      ['She let out a sharp cry.', 'emit'], ['He lets out a whoop.', 'emit'], ['They put their thick winter coats on the rack.', ''], ['She put the porch light on the shelf.', ''],
+      ['The dog was let out of sight.', ''], ['They let out an apartment.', ''], ['He let out a secret.', 'reveal'], ['Her coat was put on display.', ''],
+      ['The revolt had been put down.', 'suppress'], ['She put her old leather jacket on.', 'main'], ['They put on a talent show.', 'stage'],
+      // 15~16차 검수에서 틀리던 것
+      ['On her first morning she let out all the debtors in the lower cells.', 'release'], ['The hunting dogs had been let out.', 'release'], ['When the council meeting finally let out, nobody spoke.', 'finish'],
+      ['Mrs. Quennell let out the attic room to a pair of medical students.', 'rent'], ['Let out?', ''],
+    ] as const) {
+      const found = matchSentence(en, rpIndex()).filter((m) => IDS.has(m.exprId));
+      expect(found[0]?.senseId ?? '', en).toBe(want);
+      expect(found.every((m) => !m.auto && validMatch(en, m)), en).toBe(true);
+    }
+  });
 });

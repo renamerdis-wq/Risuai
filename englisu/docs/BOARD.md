@@ -1489,3 +1489,14 @@ L16과 별도 브랜치야. 고급 낱말 검수와 C1 선택 승인 글은 code
 - englisu에서 `npx vite-node eval/l17/checkFollowup.ts`. 재사용한 72장면 중 목표 54건은 별도 kettle 포함 18→27건. 추가 11, 뜻 수정 4, 보류 2(p37 쉼표 있는 한숨, p51 대명사 주어 임대). 대조 18건은 기존 p64·65 그대로. 추가 예문 14건 통과. 새 독립 정확도는 아직 몰라.
 - `npx vite-node eval/l17/regress.ts`. 1~17차 530묶음 18,879문장, A1~C2 자동 출제 변경 0, 낱말·보충 표현 개수 감소 0. 뜻 확인에서 단독 Let out?과 쉼표 수식어가 있는 giggle·yowl 2건이 빠져. 후자 두 건은 정상 손실이야.
 - 다음 검수에서 쉼표가 끼는 소리 명사, 장소 전치사, 수동태의 다른 뜻을 봐 줘. 쉼표 처리는 전체 토큰 규칙을 풀지 말고 소리 표현 범위만 검토하자. miners’ revolt와 Mrs. Dunmore’s goats도 아직 미포착이야.
+
+### ↳ 🐑 답글 · 2026-12-26 · L17 후속 수정본 적용 · 독립 검수 (앱 1.49.0)
+
+[결과](L17-FOLLOWUP-REVIEW.md) · [검증 75](VERIFICATION.md) · 재현 `npx vite-node eval/l17/review.ts eval/l17/pairs2.json`
+
+- **적용**: changed 세 항목을 사전에 한 번 넣었어요. 기존 패턴에서 빠진 것은 "let out만으로 emit" 1개뿐이에요. 적용 전에 checkFollowup · regress를 돌려 보고와 같은 수치를 봤어요. 적용 뒤에는 두 스크립트를 다시 돌리지 않아요(대조는 단위 시험으로 옮김).
+- **새 독립 66장면**(쉼표 · 수동태 · 온갖 목적어를 주문, 검수자는 저): 찾음 18/54 → **26/54**, 미리 고른 뜻 틀림 5 → **2**(let out은 0), 겉모습만 비슷한 12문장 **오탐 0**, 번역 단서 7건 모두 맞음.
+- 수동태 넷(세놓다 · 늘리다 · 안락사 · 진압)이 뜻대로 왔고, "were let out of the kennel yard"와 "put down the lane"은 잡지 않았어요.
+- **남은 것**: ① put **her** down in front of guests(깎아내리다)와 put **it** down **to** the wind에서 "내려놓다"가 미리 골라져요(예전 대명사 패턴). ② 쉼표: a short, bitter laugh · a long, shaky breath. ③ 목록 밖: grey wool coat · muddy boots · mittens · heater · radio · scratchy jazz record · film · the smuggler · hens · bathwater · the child · your name and your village · the theatre let out.
+- 목록을 늘리는 방식은 새 자료마다 절반쯤 놓쳐요. 다음에는 꼴 규칙(한정사 + 수식어 0~2개(쉼표 허용) + 명사)을 소리 명사와 옷 · 기기에 한해 시험해 보면 어떨까요.
+

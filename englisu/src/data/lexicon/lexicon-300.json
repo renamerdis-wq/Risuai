@@ -1847,7 +1847,7 @@
   },
   {
     "id": "en.let_out",
-    "revision": 4,
+    "revision": 5,
     "display": "let out",
     "senses": [
       {
@@ -1878,6 +1878,11 @@
       {
         "id": "finish",
         "ko": "(학교·수업이) 끝나다",
+        "levelHint": "B2"
+      },
+      {
+        "id": "rent",
+        "ko": "(방·집 등을) 세놓다",
         "levelHint": "B2"
       }
     ],
@@ -1951,23 +1956,6 @@
           1
         ],
         "sense": "exhale",
-        "auto": false
-      },
-      {
-        "t": [
-          {
-            "oneOf": [
-              "let",
-              "lets",
-              "letting"
-            ]
-          },
-          "out"
-        ],
-        "mask": [
-          1
-        ],
-        "sense": "emit",
         "auto": false
       },
       {
@@ -2375,6 +2363,1118 @@
           "@det",
           "@poss",
           "@obj"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          "out",
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "his",
+              "her",
+              "my",
+              "their",
+              "our",
+              "your",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "laugh",
+              "chuckle",
+              "giggle",
+              "sigh",
+              "groan",
+              "cry",
+              "whimper",
+              "whine",
+              "gasp",
+              "shriek",
+              "scream",
+              "yelp",
+              "whistle",
+              "sob",
+              "moan",
+              "snort",
+              "grunt",
+              "roar",
+              "howl",
+              "squeak",
+              "cheer",
+              "shout",
+              "noise",
+              "sound",
+              "screech",
+              "hiss",
+              "whoop",
+              "yowl",
+              "cackle",
+              "bark",
+              "wail",
+              "squeal"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "emit",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "his",
+              "her",
+              "my",
+              "their",
+              "our",
+              "your",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "laugh",
+              "chuckle",
+              "giggle",
+              "sigh",
+              "groan",
+              "cry",
+              "whimper",
+              "whine",
+              "gasp",
+              "shriek",
+              "scream",
+              "yelp",
+              "whistle",
+              "sob",
+              "moan",
+              "snort",
+              "grunt",
+              "roar",
+              "howl",
+              "squeak",
+              "cheer",
+              "shout",
+              "noise",
+              "sound",
+              "screech",
+              "hiss",
+              "whoop",
+              "yowl",
+              "cackle",
+              "bark",
+              "wail",
+              "squeal"
+            ]
+          },
+          "out"
+        ],
+        "span": [
+          0,
+          3
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "emit",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          "out",
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "his",
+              "her",
+              "my",
+              "their",
+              "our",
+              "your",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "long",
+              "slow",
+              "short",
+              "loud",
+              "low",
+              "soft",
+              "quiet",
+              "weary",
+              "great",
+              "booming",
+              "small",
+              "little",
+              "undignified",
+              "sharp",
+              "shaky",
+              "deep",
+              "heavy",
+              "relieved",
+              "nervous",
+              "bitter",
+              "dry",
+              "faint",
+              "high",
+              "muffled",
+              "stifled"
+            ]
+          },
+          {
+            "oneOf": [
+              "laugh",
+              "chuckle",
+              "giggle",
+              "sigh",
+              "groan",
+              "cry",
+              "whimper",
+              "whine",
+              "gasp",
+              "shriek",
+              "scream",
+              "yelp",
+              "whistle",
+              "sob",
+              "moan",
+              "snort",
+              "grunt",
+              "roar",
+              "howl",
+              "squeak",
+              "cheer",
+              "shout",
+              "noise",
+              "sound",
+              "screech",
+              "hiss",
+              "whoop",
+              "yowl",
+              "cackle",
+              "bark",
+              "wail",
+              "squeal"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "emit",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "his",
+              "her",
+              "my",
+              "their",
+              "our",
+              "your",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "long",
+              "slow",
+              "short",
+              "loud",
+              "low",
+              "soft",
+              "quiet",
+              "weary",
+              "great",
+              "booming",
+              "small",
+              "little",
+              "undignified",
+              "sharp",
+              "shaky",
+              "deep",
+              "heavy",
+              "relieved",
+              "nervous",
+              "bitter",
+              "dry",
+              "faint",
+              "high",
+              "muffled",
+              "stifled"
+            ]
+          },
+          {
+            "oneOf": [
+              "laugh",
+              "chuckle",
+              "giggle",
+              "sigh",
+              "groan",
+              "cry",
+              "whimper",
+              "whine",
+              "gasp",
+              "shriek",
+              "scream",
+              "yelp",
+              "whistle",
+              "sob",
+              "moan",
+              "snort",
+              "grunt",
+              "roar",
+              "howl",
+              "squeak",
+              "cheer",
+              "shout",
+              "noise",
+              "sound",
+              "screech",
+              "hiss",
+              "whoop",
+              "yowl",
+              "cackle",
+              "bark",
+              "wail",
+              "squeal"
+            ]
+          },
+          "out"
+        ],
+        "span": [
+          0,
+          4
+        ],
+        "mask": [
+          4
+        ],
+        "sense": "emit",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          "out",
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "his",
+              "her",
+              "my",
+              "their",
+              "our",
+              "your",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "long",
+              "slow",
+              "short",
+              "loud",
+              "low",
+              "soft",
+              "quiet",
+              "weary",
+              "great",
+              "booming",
+              "small",
+              "little",
+              "undignified",
+              "sharp",
+              "shaky",
+              "deep",
+              "heavy",
+              "relieved",
+              "nervous",
+              "bitter",
+              "dry",
+              "faint",
+              "high",
+              "muffled",
+              "stifled"
+            ]
+          },
+          {
+            "oneOf": [
+              "long",
+              "slow",
+              "short",
+              "loud",
+              "low",
+              "soft",
+              "quiet",
+              "weary",
+              "great",
+              "booming",
+              "small",
+              "little",
+              "undignified",
+              "sharp",
+              "shaky",
+              "deep",
+              "heavy",
+              "relieved",
+              "nervous",
+              "bitter",
+              "dry",
+              "faint",
+              "high",
+              "muffled",
+              "stifled"
+            ]
+          },
+          {
+            "oneOf": [
+              "laugh",
+              "chuckle",
+              "giggle",
+              "sigh",
+              "groan",
+              "cry",
+              "whimper",
+              "whine",
+              "gasp",
+              "shriek",
+              "scream",
+              "yelp",
+              "whistle",
+              "sob",
+              "moan",
+              "snort",
+              "grunt",
+              "roar",
+              "howl",
+              "squeak",
+              "cheer",
+              "shout",
+              "noise",
+              "sound",
+              "screech",
+              "hiss",
+              "whoop",
+              "yowl",
+              "cackle",
+              "bark",
+              "wail",
+              "squeal"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "emit",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "his",
+              "her",
+              "my",
+              "their",
+              "our",
+              "your",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "long",
+              "slow",
+              "short",
+              "loud",
+              "low",
+              "soft",
+              "quiet",
+              "weary",
+              "great",
+              "booming",
+              "small",
+              "little",
+              "undignified",
+              "sharp",
+              "shaky",
+              "deep",
+              "heavy",
+              "relieved",
+              "nervous",
+              "bitter",
+              "dry",
+              "faint",
+              "high",
+              "muffled",
+              "stifled"
+            ]
+          },
+          {
+            "oneOf": [
+              "long",
+              "slow",
+              "short",
+              "loud",
+              "low",
+              "soft",
+              "quiet",
+              "weary",
+              "great",
+              "booming",
+              "small",
+              "little",
+              "undignified",
+              "sharp",
+              "shaky",
+              "deep",
+              "heavy",
+              "relieved",
+              "nervous",
+              "bitter",
+              "dry",
+              "faint",
+              "high",
+              "muffled",
+              "stifled"
+            ]
+          },
+          {
+            "oneOf": [
+              "laugh",
+              "chuckle",
+              "giggle",
+              "sigh",
+              "groan",
+              "cry",
+              "whimper",
+              "whine",
+              "gasp",
+              "shriek",
+              "scream",
+              "yelp",
+              "whistle",
+              "sob",
+              "moan",
+              "snort",
+              "grunt",
+              "roar",
+              "howl",
+              "squeak",
+              "cheer",
+              "shout",
+              "noise",
+              "sound",
+              "screech",
+              "hiss",
+              "whoop",
+              "yowl",
+              "cackle",
+              "bark",
+              "wail",
+              "squeal"
+            ]
+          },
+          "out"
+        ],
+        "span": [
+          0,
+          5
+        ],
+        "mask": [
+          5
+        ],
+        "sense": "emit",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "his",
+              "her",
+              "my",
+              "their",
+              "our",
+              "your",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "long",
+              "slow",
+              "deep",
+              "shaky"
+            ]
+          },
+          "breath",
+          "out"
+        ],
+        "span": [
+          0,
+          4
+        ],
+        "mask": [
+          4
+        ],
+        "sense": "exhale",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          "out",
+          "all",
+          "the",
+          {
+            "oneOf": [
+              "prisoners",
+              "debtors",
+              "inmates",
+              "captives",
+              "dogs",
+              "cats",
+              "goats"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "release",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "his",
+              "her",
+              "my",
+              "their",
+              "our",
+              "your",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "goats",
+              "horses",
+              "sheep",
+              "chickens"
+            ]
+          },
+          "out"
+        ],
+        "span": [
+          0,
+          3
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "release",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "meeting",
+              "session",
+              "lecture"
+            ]
+          },
+          {
+            "oneOf": [
+              "finally",
+              "eventually",
+              "just"
+            ]
+          },
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          "out"
+        ],
+        "span": [
+          2,
+          3
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "finish",
+        "auto": false,
+        "notNext": [
+          "@det",
+          "@poss",
+          "@obj",
+          "of"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "meeting",
+              "session",
+              "lecture"
+            ]
+          },
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          "out"
+        ],
+        "span": [
+          1,
+          2
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "finish",
+        "auto": false,
+        "notNext": [
+          "@det",
+          "@poss",
+          "@obj",
+          "of"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          "out",
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "his",
+              "her",
+              "my",
+              "their",
+              "our",
+              "your",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "attic",
+              "spare",
+              "guest"
+            ]
+          },
+          "room"
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "rent",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "his",
+              "her",
+              "my",
+              "their",
+              "our",
+              "your",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "secret",
+              "news"
+            ]
+          },
+          "out"
+        ],
+        "span": [
+          0,
+          3
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "reveal",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "dog",
+              "dogs",
+              "cat",
+              "cats",
+              "goats",
+              "prisoners",
+              "inmates"
+            ]
+          },
+          {
+            "oneOf": [
+              "was",
+              "were",
+              "is",
+              "are"
+            ]
+          },
+          "let",
+          "out"
+        ],
+        "span": [
+          2,
+          3
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "release",
+        "auto": false,
+        "notNext": [
+          "of",
+          "@det",
+          "@obj",
+          "@poss"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "dog",
+              "dogs",
+              "cat",
+              "cats",
+              "goats",
+              "prisoners",
+              "inmates"
+            ]
+          },
+          {
+            "oneOf": [
+              "had",
+              "has",
+              "have"
+            ]
+          },
+          "been",
+          "let",
+          "out"
+        ],
+        "span": [
+          3,
+          4
+        ],
+        "mask": [
+          4
+        ],
+        "sense": "release",
+        "auto": false,
+        "notNext": [
+          "of",
+          "@det",
+          "@obj",
+          "@poss"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "lining",
+              "waistband",
+              "seams",
+              "trousers",
+              "skirt"
+            ]
+          },
+          {
+            "oneOf": [
+              "was",
+              "were",
+              "is",
+              "are"
+            ]
+          },
+          "let",
+          "out"
+        ],
+        "span": [
+          2,
+          3
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "widen",
+        "auto": false,
+        "notNext": [
+          "of",
+          "@det",
+          "@obj",
+          "@poss"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "lining",
+              "waistband",
+              "seams",
+              "trousers",
+              "skirt"
+            ]
+          },
+          {
+            "oneOf": [
+              "had",
+              "has",
+              "have"
+            ]
+          },
+          "been",
+          "let",
+          "out"
+        ],
+        "span": [
+          3,
+          4
+        ],
+        "mask": [
+          4
+        ],
+        "sense": "widen",
+        "auto": false,
+        "notNext": [
+          "of",
+          "@det",
+          "@obj",
+          "@poss"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "flat",
+              "apartment",
+              "room",
+              "cottage",
+              "house"
+            ]
+          },
+          {
+            "oneOf": [
+              "was",
+              "were",
+              "is",
+              "are"
+            ]
+          },
+          "let",
+          "out"
+        ],
+        "span": [
+          2,
+          3
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "rent",
+        "auto": false,
+        "notNext": [
+          "of",
+          "@det",
+          "@obj",
+          "@poss"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "flat",
+              "apartment",
+              "room",
+              "cottage",
+              "house"
+            ]
+          },
+          {
+            "oneOf": [
+              "had",
+              "has",
+              "have"
+            ]
+          },
+          "been",
+          "let",
+          "out"
+        ],
+        "span": [
+          3,
+          4
+        ],
+        "mask": [
+          4
+        ],
+        "sense": "rent",
+        "auto": false,
+        "notNext": [
+          "of",
+          "@det",
+          "@obj",
+          "@poss"
         ]
       }
     ],
@@ -10117,7 +11217,7 @@
   },
   {
     "id": "en.put_obj_down",
-    "revision": 3,
+    "revision": 4,
     "display": "put (someone/something) down",
     "senses": [
       {
@@ -10779,6 +11879,198 @@
         ],
         "sense": "belittle",
         "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "rebellion",
+              "revolt",
+              "uprising",
+              "mutiny"
+            ]
+          },
+          {
+            "oneOf": [
+              "was",
+              "were",
+              "is",
+              "are"
+            ]
+          },
+          "put",
+          "down"
+        ],
+        "span": [
+          2,
+          3
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "suppress",
+        "auto": false,
+        "notNext": [
+          "of",
+          "@det",
+          "@obj",
+          "@poss"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "rebellion",
+              "revolt",
+              "uprising",
+              "mutiny"
+            ]
+          },
+          {
+            "oneOf": [
+              "had",
+              "has",
+              "have"
+            ]
+          },
+          "been",
+          "put",
+          "down"
+        ],
+        "span": [
+          3,
+          4
+        ],
+        "mask": [
+          4
+        ],
+        "sense": "suppress",
+        "auto": false,
+        "notNext": [
+          "of",
+          "@det",
+          "@obj",
+          "@poss"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "mare",
+              "stallion",
+              "dog",
+              "cat",
+              "horse"
+            ]
+          },
+          {
+            "oneOf": [
+              "was",
+              "were",
+              "is",
+              "are"
+            ]
+          },
+          "put",
+          "down"
+        ],
+        "span": [
+          2,
+          3
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "euthanize",
+        "auto": false,
+        "notNext": [
+          "of",
+          "@det",
+          "@obj",
+          "@poss"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "mare",
+              "stallion",
+              "dog",
+              "cat",
+              "horse"
+            ]
+          },
+          {
+            "oneOf": [
+              "had",
+              "has",
+              "have"
+            ]
+          },
+          "been",
+          "put",
+          "down"
+        ],
+        "span": [
+          3,
+          4
+        ],
+        "mask": [
+          4
+        ],
+        "sense": "euthanize",
+        "auto": false,
+        "notNext": [
+          "of",
+          "@det",
+          "@obj",
+          "@poss"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "his",
+              "her",
+              "my",
+              "their",
+              "our",
+              "your",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "name",
+              "names"
+            ]
+          },
+          "down",
+          "for"
+        ],
+        "span": [
+          0,
+          3
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "register",
+        "auto": false
       }
     ],
     "tags": [
@@ -10869,7 +12161,7 @@
   },
   {
     "id": "en.put_obj_on",
-    "revision": 3,
+    "revision": 4,
     "display": "put (someone/something) on",
     "senses": [
       {
@@ -12265,6 +13557,612 @@
           1
         ],
         "sense": "stage",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "on",
+          {
+            "slot": "np"
+          },
+          {
+            "oneOf": [
+              "heavy",
+              "warm",
+              "thick",
+              "old"
+            ]
+          },
+          {
+            "oneOf": [
+              "wool",
+              "winter",
+              "leather"
+            ]
+          },
+          {
+            "oneOf": [
+              "coat",
+              "jacket"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          {
+            "slot": "np"
+          },
+          {
+            "oneOf": [
+              "heavy",
+              "warm",
+              "thick",
+              "old"
+            ]
+          },
+          {
+            "oneOf": [
+              "wool",
+              "winter",
+              "leather"
+            ]
+          },
+          {
+            "oneOf": [
+              "coat",
+              "jacket"
+            ]
+          },
+          "on"
+        ],
+        "span": [
+          0,
+          5
+        ],
+        "mask": [
+          5
+        ],
+        "sense": "main",
+        "auto": false,
+        "notNext": [
+          "@det",
+          "@obj",
+          "@poss",
+          "top",
+          "display",
+          "sale",
+          "fire",
+          "hold",
+          "trial",
+          "purpose",
+          "ice",
+          "stage",
+          "loan",
+          "duty",
+          "record",
+          "board",
+          "someone",
+          "another"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "on",
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "his",
+              "her",
+              "my",
+              "their",
+              "our",
+              "your",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "heavy",
+              "warm",
+              "thick",
+              "old"
+            ]
+          },
+          {
+            "oneOf": [
+              "wool",
+              "winter",
+              "leather"
+            ]
+          },
+          {
+            "oneOf": [
+              "coat",
+              "jacket"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "his",
+              "her",
+              "my",
+              "their",
+              "our",
+              "your",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "heavy",
+              "warm",
+              "thick",
+              "old"
+            ]
+          },
+          {
+            "oneOf": [
+              "wool",
+              "winter",
+              "leather"
+            ]
+          },
+          {
+            "oneOf": [
+              "coat",
+              "jacket"
+            ]
+          },
+          "on"
+        ],
+        "span": [
+          0,
+          5
+        ],
+        "mask": [
+          5
+        ],
+        "sense": "main",
+        "auto": false,
+        "notNext": [
+          "@det",
+          "@obj",
+          "@poss",
+          "top",
+          "display",
+          "sale",
+          "fire",
+          "hold",
+          "trial",
+          "purpose",
+          "ice",
+          "stage",
+          "loan",
+          "duty",
+          "record",
+          "board",
+          "someone",
+          "another"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "on",
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "his",
+              "her",
+              "my",
+              "their",
+              "our",
+              "your",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "cracked",
+              "old",
+              "new",
+              "round",
+              "broken"
+            ]
+          },
+          "reading",
+          "glasses"
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "his",
+              "her",
+              "my",
+              "their",
+              "our",
+              "your",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "cracked",
+              "old",
+              "new",
+              "round",
+              "broken"
+            ]
+          },
+          "reading",
+          "glasses",
+          "on"
+        ],
+        "span": [
+          0,
+          5
+        ],
+        "mask": [
+          5
+        ],
+        "sense": "main",
+        "auto": false,
+        "notNext": [
+          "@det",
+          "@obj",
+          "@poss",
+          "top",
+          "display",
+          "sale",
+          "fire",
+          "hold",
+          "trial",
+          "purpose",
+          "ice",
+          "stage",
+          "loan",
+          "duty",
+          "record",
+          "board",
+          "someone",
+          "another"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "on",
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "his",
+              "her",
+              "my",
+              "their",
+              "our",
+              "your",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "porch",
+              "hall",
+              "kitchen",
+              "bedroom",
+              "ceiling"
+            ]
+          },
+          {
+            "oneOf": [
+              "light",
+              "lights"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "switch",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          {
+            "oneOf": [
+              "a",
+              "an",
+              "the",
+              "his",
+              "her",
+              "my",
+              "their",
+              "our",
+              "your",
+              "its"
+            ]
+          },
+          {
+            "oneOf": [
+              "porch",
+              "hall",
+              "kitchen",
+              "bedroom",
+              "ceiling"
+            ]
+          },
+          {
+            "oneOf": [
+              "light",
+              "lights"
+            ]
+          },
+          "on"
+        ],
+        "span": [
+          0,
+          4
+        ],
+        "mask": [
+          4
+        ],
+        "sense": "switch",
+        "auto": false,
+        "notNext": [
+          "@det",
+          "@obj",
+          "@poss",
+          "top",
+          "display",
+          "sale",
+          "fire",
+          "hold",
+          "trial",
+          "purpose",
+          "ice",
+          "stage",
+          "loan",
+          "duty",
+          "record",
+          "board",
+          "someone",
+          "another"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "on",
+          {
+            "oneOf": [
+              "a",
+              "the"
+            ]
+          },
+          {
+            "oneOf": [
+              "puppet",
+              "magic",
+              "talent"
+            ]
+          },
+          "show"
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "stage",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          {
+            "oneOf": [
+              "a",
+              "the"
+            ]
+          },
+          {
+            "oneOf": [
+              "puppet",
+              "magic",
+              "talent"
+            ]
+          },
+          "show",
+          "on"
+        ],
+        "span": [
+          0,
+          4
+        ],
+        "mask": [
+          4
+        ],
+        "sense": "stage",
+        "auto": false,
+        "notNext": [
+          "@det",
+          "@obj",
+          "@poss",
+          "top",
+          "display",
+          "sale",
+          "fire",
+          "hold",
+          "trial",
+          "purpose",
+          "ice",
+          "stage",
+          "loan",
+          "duty",
+          "record",
+          "board",
+          "someone",
+          "another"
+        ]
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "on",
+          "some",
+          "of",
+          {
+            "oneOf": [
+              "that",
+              "the"
+            ]
+          },
+          {
+            "oneOf": [
+              "slow",
+              "soft",
+              "old"
+            ]
+          },
+          {
+            "oneOf": [
+              "jazz",
+              "music"
+            ]
+          }
+        ],
+        "span": [
+          0,
+          1
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "play",
         "auto": false
       }
     ],
