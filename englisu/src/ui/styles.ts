@@ -637,7 +637,8 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .cast{display:block;width:120px;height:120px;background-size:900% 100%;background-position:0 0;background-repeat:no-repeat}
 /* 배역은 옷장과 같은 전용 동작(그림판)으로 움직인다. 동작 줄이기에서는 첫 칸 정지 그림이다 */
 .cast.moving{background:none}
-.cast.moving canvas{display:block;width:100%;height:100%}
+.cast.moving{position:relative;overflow:visible}
+.cast.moving .sprite{position:relative;width:100%;height:100%;background-repeat:no-repeat;will-change:transform}
 .det-season{padding:10px 16px 4px;font-size:12.5px;font-weight:800;color:var(--ink2)}
 .det-season+.item{border-top:0}
 .det-icon{width:44px;height:44px;object-fit:contain;flex:none}
@@ -824,4 +825,23 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 /* 많이 배고픈 잉수: 두 시트를 겹쳐 놓고 한 번에 하나만 보인다 */
 .mascot .sprite.alt{position:absolute;left:0;top:0}
 .mascot .sprite.off{visibility:hidden}
+
+/* 9칸 동작에 딸린 효과: 꿀단지를 끌어안는 동안(8번 칸) 반짝임 둘, 돋보기로 살피는 동안(4번 칸) 렌즈의 반짝임, 잠든 동안 떠오르는 z.
+   자리는 승인 영상의 좌표를 잉수 상자에 대한 비율로 옮긴 것이다. 동작 줄이기에서는 보이지 않는다. */
+.sprite .fx-spark,.sprite .fx-z{position:absolute;pointer-events:none;opacity:0}
+.sprite .fx-spark{width:9%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,#fffec7 0,rgba(255,204,74,.55) 38%,rgba(255,204,74,0) 70%)}
+.sprite .fx-spark::after{content:'';position:absolute;inset:18%;background:#fffce3;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.sprite[data-fx=detective] .fx-spark{left:26.4%;top:32.7%;width:10%}
+.sprite[data-fx=bee] .fx-spark.a{left:84.3%;top:38.9%}
+.sprite[data-fx=bee] .fx-spark.b{left:4.8%;top:46.5%;width:6.5%}
+.sprite .fx-z{left:18%;top:29%;font-style:normal;font-weight:800;font-size:clamp(10px,3vw,16px);color:#fff4d4;text-shadow:0 1px 2px rgba(60,40,20,.45)}
+@media (prefers-reduced-motion:no-preference){
+  .sprite[data-fx=detective][data-frame="4"] .fx-spark{animation:fxpulse 2.07s ease-in-out}
+  .sprite[data-fx=bee][data-frame="8"] .fx-spark{animation:fxrise 2.5s ease-in-out}
+  .sprite .fx-z{animation:fxz 4s linear infinite}
+  .sprite .fx-z.b{animation-delay:-1.92s}
+  @keyframes fxpulse{0%,100%{opacity:0;transform:translate(-50%,-50%) scale(.2)}50%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+  @keyframes fxrise{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}50%{opacity:1;transform:translate(-50%,-110%) scale(1)}100%{opacity:0;transform:translate(-50%,-170%) scale(.2)}}
+  @keyframes fxz{0%{opacity:0;transform:translate(0,0) rotate(-12deg) scale(.6)}50%{opacity:.8}100%{opacity:0;transform:translate(-110%,-220%) rotate(8deg) scale(1.5)}}
+}
 `;

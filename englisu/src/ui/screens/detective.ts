@@ -2,7 +2,7 @@
  * 잉수 탐정단: 사건 수첩(목록)과 사건 풀이.
  * 학습량 · 도장 · 복습 · 도토리와 무관한 놀이다. 낱말은 수첩에서 직접 고를 때만 단어장에 담는다.
  */
-import { outfitCanvas } from '../outfitMotion';
+import { trioSprite } from '../mascot';
 import { syncBook } from '../../core/book';
 import { CASES, caseOf, detectiveOf, foundClues, hasWord, keepWord, pickProp, pickWord, posOf, replay, solvedCount, type Case, type Clue } from '../../core/detective';
 import type { App } from '../app';
@@ -17,7 +17,7 @@ const no = (i: number) => `CASE ${String(i + 1).padStart(2, '0')}`;
 type Who = 'detective' | 'bee';
 const WHO: Record<Who, string> = { detective: '꼬마 탐정', bee: '꿀벌 배달부' };
 /**
- * 배역 그림. 옷장과 같은 전용 동작을 쓴다(탐정: 꼬리 끝과 렌즈의 빛, 꿀벌: 꿀단지와 날개 끝). 동작 줄이기에서는 첫 칸으로 멈춘다.
+ * 배역 그림. 옷장과 같은 승인된 9칸 동작을 쓴다(탐정: 돋보기로 살피기와 수첩 읽기, 꿀벌: 꿀단지 들여다보기와 끌어안기). 동작 줄이기에서는 첫 칸으로 멈춘다.
  * 배역 그림일 뿐이다: 실제로 입은 옷이나 방은 바꾸지 않는다. 화면에서 빠지면 그림판은 스스로 멈춘다.
  * 이름은 옆에 글로 적으므로 그림은 장식이다.
  */
@@ -27,9 +27,8 @@ function portrait(k: Who, size: number): HTMLElement | null {
   const box = `width:${size}px;height:${size}px`;
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced) return h('i.cast.still', { 'aria-hidden': 'true', 'data-cast': k, style: `${box};background-image:url("${uri}")` });
-  const cv = outfitCanvas(k, uri);
-  cv.className = 'outfit-cv'; // 방의 잉수용 자리 잡기(.sprite)는 쓰지 않는다
-  return h('i.cast.moving', { 'aria-hidden': 'true', 'data-cast': k, style: box }, cv);
+  // 옷장과 같은 승인된 9칸 동작(정해진 순서 + 숨쉬기 + 반짝임)
+  return h('i.cast.moving', { 'aria-hidden': 'true', 'data-cast': k, style: box }, trioSprite(k));
 }
 /** 편지를 든 꿀벌 배달부가 한 번 움직이는 시간(ms). 끝나면 마지막 칸 정지 그림으로 바꿔 둔다. */
 const MAIL_MS = 3300;

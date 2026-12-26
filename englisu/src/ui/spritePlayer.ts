@@ -29,6 +29,10 @@ export interface StripDef {
   still?: number;
   /** 컷마다 보여줄 시간(ms). 있으면 fps 대신 쓴다 */
   durations?: number[];
+  /** 정해진 순서로 넘긴다: [칸 번호, 유지할 틱 수]의 목록(1틱 = 1/30초). 있으면 fps · durations 대신 쓰고 끝없이 되풀이한다 */
+  sequence?: [number, number][];
+  /** 숨쉬기: [12초 동안의 횟수, 키가 늘어나는 비율, 폭이 줄어드는 비율]. 발치를 중심으로 움직인다 */
+  breathe?: [number, number, number];
 }
 
 /** 반복하지 않는 동작을 몇 번 보여주고 멈출지 */
@@ -40,9 +44,19 @@ const PLAYS = 2;
  * - 왕복: 0,1,…,N-1,N-2,…,1,0,1,… (양 끝 프레임을 두 번 보여주지 않는다)
  * - 반복 안 함: 두 번 보여준 뒤 마지막 프레임에서 멈춘다
  */
-export function frameAt(def: Pick<StripDef, 'frames' | 'fps' | 'loop' | 'alternate' | 'plays' | 'durations'>, elapsedMs: number): number {
+export function frameAt(def: Pick<StripDef, 'frames' | 'fps' | 'loop' | 'alternate' | 'plays' | 'durations' | 'sequence'>, elapsedMs: number): number {
   const n = def.frames;
   if (n <= 1) return 0;
+  // 정해진 순서(칸 번호와 틱 수): 한 주기를 되풀이한다.
+  if (def.sequence && def.sequence.length) {
+    const total = def.sequence.reduce((a, [, k]) => a + k, 0);
+    let rest = Math.floor((Math.max(0, elapsedMs) / 1000) * 30) % total;
+    for (const [frame, ticks] of def.sequence) {
+      if (rest < ticks) return Math.min(n - 1, frame);
+      rest -= ticks;
+    }
+    return Math.min(n - 1, def.sequence[0][0]);
+  }
   // 컷마다 시간이 다른 동작: 누적 시간으로 찾는다(반복하지 않으면 정해진 횟수 뒤 마지막 컷에서 멈춘다).
   if (def.durations && def.durations.length === n) {
     const total = def.durations.reduce((a, b) => a + b, 0);
@@ -80,6 +94,14 @@ export interface FrameStyle {
 }
 
 /** 프레임 번호 하나로 그림·보정·머리 장식의 값을 함께 계산한다(순수 함수). */
+/** 숨쉬기의 지금 크기 [가로 배율, 세로 배율](순수 함수). 숨쉬기가 없으면 [1, 1] */
+export function breathAt(def: Pick<StripDef, 'breathe'>, elapsedMs: number): [number, number] {
+  if (!def.breathe) return [1, 1];
+  const [times, up, narrow] = def.breathe;
+  const k = (1 - Math.cos((Math.PI * 2 * times * Math.max(0, elapsedMs)) / 12000)) / 2;
+  return [1 - narrow * k, 1 + up * k];
+}
+
 export function frameStyle(def: StripDef, frame: number, boxWidth: number, dpr: number): FrameStyle {
   const cell = Math.max(1 / dpr, snap(boxWidth, dpr));
   const size = def.size || 416;
@@ -112,7 +134,7 @@ const playing = new Set<Playing>();
 let raf = 0;
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function apply(p: Playing, frame: number): void {
+function apply(p: Playing, frame: number, elapsed = 0): void {
   const box = p.el.parentElement;
   const width = box ? box.getBoundingClientRect().width : 0;
   if (!width) return; // 아직 화면에 놓이지 않았다
@@ -122,7 +144,10 @@ function apply(p: Playing, frame: number): void {
   s.width = s.height = `${st.cell}px`;
   s.backgroundSize = st.backgroundSize;
   s.backgroundPosition = st.backgroundPosition;
-  s.transform = st.transform;
+  // 숨쉬기는 자리 보정 뒤에 발치(392/416)를 중심으로 늘린다.
+  const [bx, by] = still() ? [1, 1] : breathAt(p.def, elapsed);
+  s.transformOrigin = p.def.breathe ? '50% 94.2%' : '';
+  s.transform = bx === 1 && by === 1 ? st.transform : `${st.transform === 'none' ? '' : st.transform + ' '}scale(${bx.toFixed(4)},${by.toFixed(4)})`;
   if (p.crown && st.crown) {
     // 머리 기준점을 따라가는 요소들(왕관, 볼 얼룩 등)을 같은 프레임 번호로 함께 옮긴다.
     for (const f of Array.isArray(p.crown) ? p.crown : [p.crown]) {
@@ -153,7 +178,8 @@ function tick(now: number): void {
     }
     const frame = still() ? Math.min(p.def.frames - 1, p.def.still || 0) : frameAt(p.def, now - p.start);
     // 프레임이 바뀌었을 때만 손댄다. 크기가 달라졌으면(화면 회전 등) 같은 프레임이라도 다시 맞춘다.
-    if (frame !== p.frame || (p.el.parentElement && Math.abs(p.el.parentElement.getBoundingClientRect().width - p.width) > 0.01)) apply(p, frame);
+    // 숨쉬는 동작은 칸이 그대로여도 크기가 조금씩 바뀌므로 매번 다시 맞춘다(동작 줄이기에서는 하지 않는다).
+    if (frame !== p.frame || (p.def.breathe && !still()) || (p.el.parentElement && Math.abs(p.el.parentElement.getBoundingClientRect().width - p.width) > 0.01)) apply(p, frame, now - p.start);
   }
   if (playing.size) raf = requestAnimationFrame(tick);
 }

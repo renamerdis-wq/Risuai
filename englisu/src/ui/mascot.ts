@@ -1,9 +1,9 @@
-import { MOVING_OUTFITS, outfitCanvas } from './outfitMotion';
+import { TRIO_BREATHE, TRIO_SEQUENCE, type TrioKey } from './trioMotion';
 import { namedFriend } from '../core/shop';
 import { h } from './dom';
 import { DEFAULT_LOOK, itemOf, type Look, type ShopCatalog, type ShopItem } from '../core/shop';
 import { BADGES, CAST_ART, POSES, SHOP, SPRITES, type SpriteDef } from './mascotAssets';
-import { play } from './spritePlayer';
+import { frameAt, play } from './spritePlayer';
 import { playBasket } from './basketLoop';
 
 export type Mood =
@@ -35,14 +35,12 @@ export function mascot(mood: Mood, size = 72, opt: { crown?: boolean; crownWidth
   // 옷 시트는 대기 그림과 같은 416px 아홉 칸이다. 모자가 옷에 들어 있어 왕관은 얹지 않는다.
   if (key === 'idle' && opt.outfit && CAST_ART[opt.outfit]) {
     const box = h('div.mascot.' + mood, { style: size ? `width:${size}px;height:${size}px` : undefined, role: 'img', 'aria-label': '잉수', 'data-outfit': opt.outfit });
-    const def: SpriteDef = { ...SPRITES.idle, uri: CAST_ART[opt.outfit], frames: 9, fps: 5.6, loop: true, alternate: false, offset: Array.from({ length: 9 }, () => [0, 0]), anchors: undefined };
-    // 꿀벌과 탐정은 첫 칸 위에서 일부만 움직이는 전용 동작을 쓴다(동작 줄이기에서는 정지 그림).
-    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (MOVING_OUTFITS.includes(opt.outfit)) {
-      if (reduced) box.appendChild(h('div.sprite', { 'data-mood': 'idle', style: `background-image:url(${def.uri});background-size:900% 100%;background-position:0 0` }));
-      else box.appendChild(outfitCanvas(opt.outfit, def.uri, opt.since));
+    // 꿀벌과 탐정은 승인된 9칸 동작을 정해진 순서로 넘긴다(꿀단지 들여다보기와 끌어안기 / 돋보기로 살피기와 수첩 읽기).
+    if (opt.outfit === 'bee' || opt.outfit === 'detective') {
+      box.appendChild(trioSprite(opt.outfit, opt.since));
       return box;
     }
+    const def: SpriteDef = { ...SPRITES.idle, uri: CAST_ART[opt.outfit], frames: 9, fps: 5.6, loop: true, alternate: false, offset: Array.from({ length: 9 }, () => [0, 0]), anchors: undefined };
     const sprite = h('div.sprite', { 'data-mood': 'idle', style: `background-image:url(${def.uri});background-size:900% 100%;background-position:0 0` });
     box.appendChild(sprite);
     play(sprite, def, null, opt.since);
@@ -79,7 +77,8 @@ export function mascot(mood: Mood, size = 72, opt: { crown?: boolean; crownWidth
   if (key) {
     const s = SPRITES[key];
     // 첫 프레임은 바로 보이게 %로 깔아 두고, 재생기가 기기 픽셀에 맞춘 값으로 바꿔 가며 넘긴다.
-    const sprite = h('div.sprite', { 'data-mood': key, style: `background-image:url(${s.uri});background-size:${s.frames * 100}% 100%;background-position:0 0` });
+    // (이미 진행 중인 동작을 다시 그릴 때는 그 순간의 칸부터 깐다: 한 프레임 동안 첫 칸이 비치지 않게)
+    const sprite = h('div.sprite', { 'data-mood': key, style: `background-image:url(${s.uri});background-size:${s.frames * 100}% 100%;background-position:${firstPos(s, opt.since)} 0` });
     // 머리 장식은 스프라이트의 자식이라 자리 보정과 함께 움직인다(이동량을 두 번 더하지 않는다).
     let crown: HTMLElement | null = null;
     if (opt.crown && s.anchors) {
@@ -87,6 +86,8 @@ export function mascot(mood: Mood, size = 72, opt: { crown?: boolean; crownWidth
       crown = h('i.crown', { html: CROWN_SVG, style: `width:${opt.crownWidth || 26}%;left:${x}%;top:${y}%;transform:translate(-50%,-90%) rotate(${r}deg)` });
       sprite.appendChild(crown);
     }
+    // 기본 수면: 뒤척이고 꼬리를 덮는 동안 z 가 떠오른다(동작 줄이기에서는 멈춘 그림).
+    if (s.fx === 'sleep') sprite.append(h('i.fx-z', { 'aria-hidden': 'true' }, 'z'), h('i.fx-z.b', { 'aria-hidden': 'true' }, 'z'));
     box.appendChild(sprite);
     play(sprite, s, crown, opt.since);
   } else {
@@ -94,6 +95,30 @@ export function mascot(mood: Mood, size = 72, opt: { crown?: boolean; crownWidth
     if (PROP[mood]) box.appendChild(h('span.prop', { style: `font-size:${Math.round((size || 110) * 0.3)}px` }, PROP[mood]));
   }
   return box;
+}
+
+/** 처음 깔아 둘 칸의 가로 위치(%). 진행 중인 동작이면 지금 칸, 아니면 첫 칸. 동작 줄이기에서는 정지 칸 */
+function firstPos(def: SpriteDef, since?: number): string {
+  if (def.frames <= 1) return '0';
+  const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const k = reduced ? Math.min(def.frames - 1, def.still || 0) : since ? frameAt(def, Math.max(0, Date.now() - since)) : 0;
+  return k ? `${((k / (def.frames - 1)) * 100).toFixed(4)}%` : '0';
+}
+
+/**
+ * 꿀벌 · 탐정 옷의 대기 동작(오늘 · 방 · 옷장 · 상점 미리보기 · 사건 수첩이 함께 쓴다).
+ * 정해진 순서로 칸을 넘기고 숨을 쉰다. 꿀단지를 끌어안는 동안과 돋보기로 살피는 동안 반짝임이 뜬다(동작 줄이기에서는 0번 자세로 멈춘다).
+ */
+export function trioSprite(k: Exclude<TrioKey, 'sleep'>, since?: number): HTMLElement {
+  const uri = CAST_ART[k];
+  const def: SpriteDef = { uri, frames: 9, fps: 5.6, loop: true, size: 416, sequence: TRIO_SEQUENCE[k], breathe: TRIO_BREATHE[k], still: 0 };
+  const sprite = h(
+    'div.sprite',
+    { 'data-mood': 'idle', 'data-fx': k, style: `background-image:url(${uri});background-size:900% 100%;background-position:${firstPos(def, since)} 0` },
+    k === 'bee' ? [h('i.fx-spark.a', { 'aria-hidden': 'true' }), h('i.fx-spark.b', { 'aria-hidden': 'true' })] : h('i.fx-spark', { 'aria-hidden': 'true' }),
+  );
+  play(sprite, def, null, since);
+  return sprite;
 }
 
 /** 스프라이트 시트 한 장을 프레임 단위로 재생하는 조각(친구 등) */
