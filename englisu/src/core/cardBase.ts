@@ -59,11 +59,42 @@ export function cardBase(card: Pick<Card, 'start' | 'end' | 'answer' | 'exprId'>
   return m ? phrase(m.display, lexEntry(m.exprId)) : {};
 }
 
+/** L22 · 검수한 "표현 속 동사": 표현 전체를 원형으로 바꾸지 않고, 그 안의 동사 하나의 형태만 알려 준다 */
+const INNER_VERB: { re: RegExp; verb: string }[] = [{ re: /^who\s+(knew|knows)\s+how\s+long$/i, verb: 'know' }];
+const PERFECT_HEAD = /^(had|has|have|hadn['’]t|hasn['’]t|haven['’]t)\s+(?:(?:not|never|already|just|ever|recently|finally|still)\s+)?/i;
+
 /** 카드와 그 문장으로 해설을 만든다. 보여 줄 것이 없으면 undefined */
 export function cardGrammar(card: Pick<Card, 'start' | 'end' | 'answer' | 'exprId'>, sentence: Pick<Sentence, 'en'> | undefined): Grammar | undefined {
   if (!sentence?.en) return undefined;
-  const b = cardBase(card, sentence.en);
-  return analyzeGrammar({ en: sentence.en, start: card.start, end: card.end, base: b.base, verb: b.verb });
+  const en = sentence.en;
+  const b = cardBase(card, en);
+  const g = analyzeGrammar({ en, start: card.start, end: card.end, base: b.base, verb: b.verb });
+  // 기존 결과에 동사 정보가 있으면 그대로 둔다. 없을 때만 검수한 두 구조를 보충한다(읽기 전용: 카드 · 검색 · 채점은 그대로).
+  if (g?.verb) return g;
+  const text = en.slice(card.start, card.end);
+  if (text.toLowerCase() !== card.answer.toLowerCase()) return g;
+  // ① 카드가 had · have · has 로 시작하고(검수한 끼움말 하나까지), 그 뒤가 사전의 표현과 같은 자리일 때: 뒤쪽을 표현으로 보고 문장 전체로 판정한다.
+  const head = text.match(PERFECT_HEAD);
+  if (head) {
+    const start = card.start + head[0].length;
+    const inner = cardBase({ start, end: card.end, answer: en.slice(start, card.end), exprId: undefined }, en);
+    if (inner.base && inner.verb) {
+      const r = analyzeGrammar({ en, start, end: card.end, base: inner.base, verb: inner.verb });
+      if (r?.verb) return r;
+    }
+  }
+  // ② who knew how long: knew 만 know 의 과거형으로 알린다(표현을 who know how long 으로 바꾸지 않고, 뜻 · 시제는 단정하지 않는다).
+  for (const iv of INNER_VERB) {
+    const m = text.match(iv.re);
+    if (!m) continue;
+    const at = card.start + text.toLowerCase().indexOf(m[1].toLowerCase());
+    const kind = formKind(m[1], iv.verb);
+    if (!kind) continue;
+    const forms = IRREGULAR[iv.verb];
+    const past = kind === 'past';
+    return { inner: true, verb: { lemma: iv.verb, surface: en.slice(at, at + m[1].length), kind, forms, tick: past ? 'past' : undefined, note: past ? `${m[1]}: ${iv.verb}의 과거형이에요.` : kind === 's' ? `${m[1]}: ${iv.verb}의 3인칭 단수 현재형이에요.` : undefined } };
+  }
+  return g;
 }
 /** 원문에 쓰인 모양과 다른 기본형(목록 · 검색용). 같거나 모르면 undefined */
 export function baseLabel(card: Pick<Card, 'start' | 'end' | 'answer' | 'exprId'>, sentence: Pick<Sentence, 'en'> | undefined): string | undefined {

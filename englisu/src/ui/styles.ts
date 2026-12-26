@@ -886,6 +886,16 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 /* L20 · 기본형과 문법 해설 */
 .gr{margin:10px 0 2px;padding-top:10px;border-top:1px dashed rgba(127,127,127,.35)}
 .gr-base{font-size:18px;font-weight:800;margin:0}
+.gr-head{display:flex;align-items:baseline;gap:8px}
+.gr-src{flex:none;font-weight:800;color:var(--pri)}
+.gr-cell.on .tiny{color:var(--pri);font-weight:800}
+.ex-src{float:right;font-weight:800}
+.ex-more{margin-top:6px}
+.ex-more summary{font-size:13px;font-weight:800;color:var(--pri);cursor:pointer;min-height:32px;display:flex;align-items:center}
+details.ex>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;min-height:32px}
+details.ex>summary::-webkit-details-marker{display:none}
+details.ex>summary::after{content:'＋';margin-left:auto;color:var(--pri);font-weight:800}
+details.ex[open]>summary::after{content:'－'}
 .gr-forms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
 .gr-cell{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;background:rgba(127,127,127,.12);border:1.5px solid transparent;min-width:0}
 .gr-cell b{font-size:17px;overflow-wrap:anywhere}

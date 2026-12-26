@@ -575,11 +575,25 @@ export function quiz(app: App): HTMLElement {
                   : null,
                 // L20: 기본형 · 동사 변화 · 시제(정답을 본 뒤에만. 풀이 중 · 오답 재시도 · 힌트에서는 그리지 않는다)
                 grammarView(cardGrammar(card, sentence), card.answer),
-                card.usageKo ? h('div.ex-body', h('div.tiny', '쓰임'), h('div.ko', card.usageKo)) : null,
-                card.noteKo ? h('div.ex-body', h('div.tiny', '왜 이 말일까'), h('div.ko', card.noteKo)) : null,
+                // L22: 쓰임과 이유. 출처(AI · 사전 · 직접 입력)를 밝힌다. 둘 다 있으면 이유는 접어 두고, 같은 문장이면 한 번만 보여 준다.
+                (() => {
+                  const src = card.source === 'ai' ? 'AI 해설' : card.source === 'dict' ? '사전' : card.source === 'manual' ? '직접 입력' : '';
+                  const usage = card.usageKo?.trim();
+                  const note = card.noteKo?.trim();
+                  const same = !!usage && !!note && usage.replace(/\s+/g, ' ') === note.replace(/\s+/g, ' ');
+                  if (!usage && !note) return null;
+                  return h(
+                    'div.ex-body',
+                    { id: 'q-usage' },
+                    h('div.tiny', '이럴 때 써요', src ? h('span.ex-src', { id: 'q-usage-src' }, src) : null),
+                    h('div.ko', usage || note!),
+                    usage && note && !same ? h('details.ex-more', { id: 'q-note' }, h('summary', '왜 이 말일까'), h('div.ko', note)) : null,
+                  );
+                })(),
                 ownLineBtn(),
               ),
-              card.example ? h('div.ex', h('div.tiny', '다른 상황에서는'), h('div.en', { style: 'font-size:15.5px' }, card.example.en), h('div.ko', card.example.ko), card.source === 'ai' ? h('span.tiny', 'AI가 만든 예문') : null) : null,
+              // 예문은 접을 수 있다(기본은 펼침). AI가 지은 예문이면 그렇게 밝힌다.
+              card.example ? h('details.ex', { id: 'q-example', open: true }, h('summary', h('span.tiny', '다른 상황에서는'), card.source === 'ai' ? h('span.tiny', { style: 'font-weight:800' }, '· AI 예문') : null), h('div.en', { style: 'font-size:15.5px' }, card.example.en), h('div.ko', card.example.ko)) : null,
               voice
                 ? btn(
                     '🔈 다시 듣기',

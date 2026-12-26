@@ -2140,7 +2140,10 @@ async function chooseDevice(page) {
     const done = await dev(p, () => { const main = document.querySelector('main').innerText; const e = document.querySelector('.q-line .expr'); return { times: main.split('backed it into').length - 1, expr: e.textContent.trim(), cls: e.className, heads: [...document.querySelectorAll('#q-explain .tiny')].map((x) => x.textContent), term: document.querySelector('#q-explain .ex-term').textContent, mean: document.querySelector('#q-explain .ex-mean').textContent, ex: document.querySelector('.fb .ex').innerText }; });
     expect(done.times === 1, '같은 영문 문장을 두 번 보여주지 않음: ' + done.times);
     expect(done.expr === 'in one go' && done.cls.includes('done'), '정답 뒤에도 표현 전체를 한 덩어리로: ' + done.expr);
-    expect(done.heads.join() === '학습 표현,뜻,쓰임,왜 이 말일까' && done.term === 'in one go' && done.mean === '한 번에, 단번에', '해설 제목 분리: ' + JSON.stringify(done.heads));
+    // (L22) 쓰임은 '이럴 때 써요'(출처 표시), 이유는 그 아래에 접어 둔다
+    expect(done.heads[0] === '학습 표현' && done.heads[1] === '뜻' && done.heads.some((x) => x.startsWith('이럴 때 써요')) && done.term === 'in one go' && done.mean === '한 번에, 단번에', '해설 제목 분리: ' + JSON.stringify(done.heads));
+    const l22 = await dev(p, () => ({ src: (document.querySelector('#q-usage-src') || {}).textContent || '', note: document.querySelector('#q-note') ? [document.querySelector('#q-note summary').textContent, document.querySelector('#q-note').open] : null, ex: document.querySelector('#q-example') ? document.querySelector('#q-example').open : null }));
+    expect(['AI 해설', '사전', '직접 입력'].includes(l22.src) && (!l22.note || (l22.note[0] === '왜 이 말일까' && l22.note[1] === false)) && l22.ex === true, '쓰임의 출처를 밝히고, 이유는 접어 두며, 예문은 접을 수 있게(기본 펼침): ' + JSON.stringify(l22));
     expect(done.ex.includes('다른 상황에서는') && done.ex.includes('finished the book'), '응용 예문');
     await shot(p, '67-explain');
     await p.locator('.actionbar .btn.pri').click();
@@ -3829,6 +3832,64 @@ async function chooseDevice(page) {
     await run(390, false);
     await run(320, false);
     await run(390, true);
+  });
+
+  await test('표현 속 동사와 AI 해설(L22): who knew how long 은 knew 만 과거형으로, had sat down 카드는 sat down 과 같은 판정으로 보여 주고, 기기 판정과 AI 해설의 출처를 나눠 밝힌다 (요청 · 저장 변경 0건)', async () => {
+    for (const width of [390, 320]) {
+      const p = await open('date=2026-12-23&chat=empty', undefined, { viewport: { width, height: width === 320 ? 568 : 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      await dev(p, () => { const a = window.__dev.app; a.store.data.settings.wordTapSeen = true; return a.store.chooseStorage('device'); });
+      const tag = `${width}px`;
+      const open1 = async (en, phrase, o = {}) => {
+        await dev(p, ([en, phrase, o]) => { const a = window.__dev.app; const d = a.store.data; const at = en.indexOf(phrase); d.sentences = [{ id: 's_g', en, link: 'none', work: '가상 작품', savedAt: '2026-12-20T01:00:00.000Z' }]; d.cards = [{ id: 'c_g', sentenceId: 's_g', start: at, end: at + phrase.length, answer: phrase, meaningKo: o.ko || '가상의 뜻', usageKo: o.usage, noteKo: o.note, example: o.example, source: o.source || 'manual', blankLevel: 9, active: true, known: false, createdAt: '2026-12-20T01:00:00.000Z', srs: { stage: 0, due: '2020-01-01', firstOn: '2020-01-01' } }]; d.reviews = []; delete d.session; delete a.scratch.quiz; a.stack = [{ name: 'today' }]; return a.store.commit('core').then(() => a.render()); }, [en, phrase, o]);
+        await startReview(p);
+      };
+      const view = () => dev(p, () => { const g = document.querySelector('#q-grammar'); const cells = g ? [...g.querySelectorAll('.gr-cell')] : []; const q = (s) => (document.querySelector(s) || {}).textContent || null; const ex = document.querySelector('#q-example'); const note = document.querySelector('#q-note'); return { gram: !!g, kind: q('#q-grammar-kind'), base: q('#q-grammar-base'), src: q('#q-grammar-src'), forms: cells.map((c) => c.querySelector('b').textContent).join('/') || null, on: cells.filter((c) => c.classList.contains('on')).map((c) => c.dataset.col + ':' + c.querySelector('.tiny').textContent + ':' + getComputedStyle(c.querySelector('b')).fontWeight).join() || null, tense: q('#q-grammar-tense'), gnote: q('#q-grammar-note'), usage: document.querySelector('#q-usage') ? document.querySelector('#q-usage .ko').textContent : null, usageSrc: q('#q-usage-src'), note: note ? [note.querySelector('summary').textContent, note.open] : null, ex: ex ? [ex.querySelector('summary').textContent.replace(/\s+/g, ' '), ex.open, ex.querySelector('.en').textContent] : null, fits: !g || (g.scrollWidth <= g.clientWidth + 1 && g.getBoundingClientRect().right <= innerWidth + 0.5) }; });
+      const reveal = async () => { for (let k = 0; k < 3 && !(await p.locator('#q-known').count()); k++) { await p.locator('#q-hint').click(); await p.waitForTimeout(150); } };
+      // 1) who knew how long(AI가 만든 카드: 쓰임 · 이유 · 예문이 있다)
+      const EN = 'The printer had been jammed for who knew how long before anyone noticed.';
+      await open1(EN, 'who knew how long', { source: 'ai', ko: '얼마나 오랫동안인지 모르게', usage: '얼마나 오래였는지 아무도 모른다고 말할 때 써요.', note: '시간이 꽤 흘렀다는 느낌도 줄 수 있어요.', example: { en: 'The box had sat there for who knew how long.', ko: '그 상자는 얼마나 오래였는지 모르게 거기 놓여 있었어요.' } });
+      let v = await view();
+      expect(!v.gram && v.usage === null && v.ex === null, `${tag} 정답을 보기 전에는 변화표 · 해설 · 예문이 없음: ` + JSON.stringify(v));
+      const snap = () => dev(p, () => { const d = window.__dev.app.store.data; const c = d.cards[0]; return JSON.stringify([c.answer, c.meaningKo, c.usageKo, c.noteKo, c.example, c.start, c.end, d.sentences[0].en, window.__dev.requests.length]); });
+      const before = await snap();
+      await reveal();
+      v = await view();
+      expect(v.gram && v.kind === '표현 속 동사' && v.base === null && v.src === '기기 사전' && v.forms === 'know/knew/known' && v.tense === null && v.gnote === 'knew: know의 과거형이에요.', `${tag} who knew how long: knew 만 과거형(표현 전체의 기본형 · 시제는 말하지 않음), 기기 판정임을 밝힘: ` + JSON.stringify(v));
+      expect(v.on && v.on.startsWith('past:과거형 ✓:') && Number(v.on.split(':')[2]) >= 700 && v.fits, `${tag} 쓰인 형태는 ✓와 굵은 글자로 함께: ` + v.on);
+      expect(v.usage === '얼마나 오래였는지 아무도 모른다고 말할 때 써요.' && v.usageSrc === 'AI 해설' && v.note && v.note[0] === '왜 이 말일까' && v.note[1] === false, `${tag} 쓰임은 AI 해설이라고 밝히고 이유는 접어 둠: ` + JSON.stringify([v.usage, v.usageSrc, v.note]));
+      expect(v.ex && v.ex[0].includes('다른 상황에서는') && v.ex[0].includes('AI 예문') && v.ex[1] === true && v.ex[2].startsWith('The box had sat'), `${tag} 예문은 AI 예문이라고 밝히고 접을 수 있음: ` + JSON.stringify(v.ex));
+      await p.locator('#q-example summary').click();
+      expect((await dev(p, () => document.querySelector('#q-example').open)) === false, `${tag} 예문 접기`);
+      expect((await snap()) === before, `${tag} 해설을 봐도 저장된 뜻 · 쓰임 · 예문 · 범위가 그대로이고 요청 0건`);
+      await shot(p, `128-l22-${width}`);
+      // 2) had sat down: 카드가 had 부터여도 sat down 카드와 같은 판정
+      await open1('She had sat down before the lights went out.', 'had sat down', { ko: '자리에 앉다' });
+      await reveal();
+      v = await view();
+      expect(v.base === 'sit down' && v.forms === 'sit/sat/sat' && v.on && v.on.startsWith('pp:과거분사 ✓') && v.tense === 'had sat down 과거완료' && v.usage === null && v.ex === null, `${tag} had sat down: 기본형 · 과거분사 · 과거완료(쓰임 · 예문이 없으면 빈 자리 없이 생략): ` + JSON.stringify(v));
+      if (width === 390) await shot(p, '128-l22-sat');
+      if (width === 320) { expect(p.errors.length === 0, `${tag} 오류 없음: ` + p.errors.join(' | ')); await p.context().close(); continue; }
+      // 3) 직접 만든 카드: 쓰임과 이유가 같은 문장이면 한 번만, 출처는 직접 입력
+      await open1('Who knew how long it would take?', 'Who knew how long', { ko: '얼마나 걸릴지 누가 알았겠어', usage: '아무도 몰랐다는 말이에요.', note: '아무도 몰랐다는 말이에요.' });
+      await reveal();
+      v = await view();
+      expect(v.kind === '표현 속 동사' && v.usageSrc === '직접 입력' && v.note === null, `${tag} 같은 문장은 한 번만, 출처는 직접 입력: ` + JSON.stringify([v.kind, v.usageSrc, v.note]));
+      // 4) 보류: would never have gone 을 have 부터 잡은 카드는 현재완료라고 하지 않는다
+      await open1('He would never have gone.', 'have gone', { ko: '갔다' });
+      await reveal();
+      v = await view();
+      expect(v.tense === null && v.on && v.on.startsWith('pp:'), `${tag} would never have gone: 과거분사만, 시제 없음: ` + JSON.stringify(v));
+      // 5) 단어장 상세의 판정이 결과 화면과 같다
+      await open1(EN, 'who knew how long', { source: 'ai', ko: '얼마나 오랫동안인지 모르게' });
+      await dev(p, () => { const a = window.__dev.app; delete a.store.data.session; delete a.scratch.quiz; a.stack = [{ name: 'vocab' }]; return a.render(); });
+      await p.locator('.vrow').first().click();
+      await p.waitForSelector('#v-grammar');
+      const vd = await dev(p, () => ({ kind: document.querySelector('#v-grammar-kind').textContent, note: document.querySelector('#v-grammar-note').textContent, base: !!document.querySelector('#v-grammar-base'), row: (document.querySelector('.vrow .vbase') || {}).textContent || '' }));
+      expect(vd.kind === '표현 속 동사' && vd.note === 'knew: know의 과거형이에요.' && !vd.base && vd.row === '', `${tag} 단어장 상세도 같은 판정(목록에 기본형을 지어 붙이지 않음): ` + JSON.stringify(vd));
+      expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, `${tag} 요청 0건, 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
   });
 
   await test('갈라진 표현(L21 · set … down): 핵심 둘에만 음영을 주고 사이의 목적어는 일반 본문으로 두며, 빈칸은 한 칸씩(down → set) 내고 목적어는 빈칸에 들어가지 않는다 (요청 0건)', async () => {

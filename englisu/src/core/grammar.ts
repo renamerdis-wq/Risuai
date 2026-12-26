@@ -36,6 +36,8 @@ const TENSE_NOTE: Record<Tense, string> = {
 };
 
 export interface Grammar {
+  /** 표현 전체의 기본형이 아니라 표현 속의 동사 하나만 알려 주는 경우(who knew how long 의 knew) */
+  inner?: boolean;
   /** 사전에서 찾을 기본형(표현 또는 낱말). 원문에 쓰인 모양과 같으면 화면에서 생략한다 */
   base?: string;
   verb?: {

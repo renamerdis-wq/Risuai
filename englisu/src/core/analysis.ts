@@ -69,7 +69,9 @@ export function buildRequest(kind: AnalysisKind, sentences: RequestSentence[], l
     '"quote" must be copied character-for-character from that sentence. Do not rewrite, correct or invent sentences.',
     // 인용은 다른 장면에서도 다시 쓸 수 있는 덩어리 하나여야 한다(절 전체를 뽑으면 무엇을 외울지 흐려진다).
     '"quote" is ONE reusable expression of 1-5 words (phrasal verb, collocation or set phrase), never a whole clause. Leave out words that belong only to this scene: from "just to make it known that she could have" quote "make it known".',
-    '"meaningKo" is the dictionary-style meaning of the quote itself (e.g. "~을 알리다"), not a translation of the surrounding clause.',
+    // (L22) 뜻은 이 문장에서의 뜻 하나만. 여러 뜻을 늘어놓거나 둘레의 절을 통째로 옮기지 않는다.
+    '"meaningKo" is ONE Korean meaning of the quote as it is used in THIS sentence, written in dictionary style (e.g. "~을 알리다"). Do not list several senses and do not translate the surrounding clause.',
+    '"usageKo" is one Korean sentence about ONE situation or nuance in which a speaker would use this expression. Do not merely restate the meaning, and do not stop at saying that it is a verb or an idiom.',
     'Skip character names and invented world terms. If nothing is worth learning, return fewer items or an empty list.',
     '"meaningKo", "usageKo", "hintKo", "reasonKo" are in Korean. "hintKo" must not contain the answer.',
     '"choiceTarget" is the part of "quote" to blank out (1-3 words, inside quote). "distractors" are 2 wrong options of the same form that clearly do not fit; omit both if unsure.',
@@ -81,8 +83,9 @@ export function buildRequest(kind: AnalysisKind, sentences: RequestSentence[], l
     common.push(
       '"shortTarget" (optional) is the 1-2 word core of "quote" to blank out first; it must appear exactly once inside "quote" on word boundaries.',
       '"feedback" (optional) lists up to 2 likely wrong answers: [{"target": the blanked words (shortTarget or quote), "answer": the wrong answer, "tipKo": one short Korean hint that does not reveal the answer}].',
-      '"example" (optional) is one short new sentence using the expression in a DIFFERENT everyday situation from the original (different subject, place and topic; do not just swap one noun): {"en","ko"}.',
-      '"noteKo" (optional): 1-2 short Korean sentences on why this wording is used here: the part of speech of the key word and what it means in this context (e.g. for "in one go": go는 여기서 명사로 "한 번의 시도"라는 뜻).',
+      '"example" (optional) is one short new sentence using the expression in the SAME sense but in a DIFFERENT everyday situation from the original (different subject, place and topic; do not just swap one noun): {"en","ko"}. Write "ko" in natural Korean word order, not word by word.',
+      // (L22) 이유는 앞의 설명에 없는 것이 있을 때만 한 문장. 품사는 뜻을 가르는 데 필요할 때만 적는다.
+      '"noteKo" (optional): ONE short Korean sentence giving a reason this wording is used here that "meaningKo" and "usageKo" do not already say; omit it otherwise. Mention the part of speech only when it is needed to tell meanings apart (e.g. for "in one go": go는 여기서 명사로 "한 번의 시도"라는 뜻). Do not guess tense or grammar from the form alone.',
     );
   }
   const extra = lean ? '' : ',"shortTarget","feedback","example","noteKo"';

@@ -42,3 +42,48 @@ describe('L20 · 카드의 기본형과 동사(내장 사전에서)', () => {
     expect(baseLabel(card(en, 'Sit down', 'en.sit_down'), { en })).toBeUndefined();
   });
 });
+
+describe('L22 · 표현 속 동사와 완료형으로 시작하는 카드(사전 연결 없는 카드, 가상 문장)', () => {
+  const gram = (en: string, phrase: string) => cardGrammar(card(en, phrase), { en });
+  it('who knew how long: knew 만 know 의 과거형으로 알린다(표현 전체의 기본형 · 시제는 말하지 않는다)', () => {
+    for (const [en, phrase] of [['The printer had been jammed for who knew how long before anyone noticed.', 'who knew how long'], ['Who knew how long it would take?', 'Who knew how long']] as const) {
+      const g = gram(en, phrase)!;
+      expect(g.inner, en).toBe(true);
+      expect(g.base, en).toBeUndefined();
+      expect(g.tense, en).toBeUndefined();
+      expect(g.verb, en).toMatchObject({ lemma: 'know', surface: 'knew', forms: ['know', 'knew', 'known'], tick: 'past', note: 'knew: know의 과거형이에요.' });
+    }
+    const s = gram('Who knows how long it will take?', 'Who knows how long')!;
+    expect(s.verb).toMatchObject({ surface: 'knows', kind: 's', note: 'knows: know의 3인칭 단수 현재형이에요.' });
+    expect(s.verb!.tick).toBeUndefined();
+    // 앞의 had been jammed 을 이 표현에 붙이지 않는다
+    expect(gram('The printer had been jammed for who knew how long before anyone noticed.', 'had been jammed')).toBeUndefined();
+  });
+  it('같은 질문에서 knew 한 낱말 카드는 예전 그대로(know, 과거형)', () => {
+    const g = gram('Who knew how long it would take?', 'knew')!;
+    expect(g.base).toBe('know');
+    expect(g.verb).toMatchObject({ tick: 'past' });
+    expect(g.inner).toBeUndefined();
+  });
+  it('had sat down: 카드가 had 부터 잡혀 있어도 sat down 카드와 같은 결과', () => {
+    const en = 'She had sat down.';
+    const a = gram(en, 'sat down')!;
+    const b = gram(en, 'had sat down')!;
+    const c = gram(en, 'sat')!;
+    for (const g of [a, b]) {
+      expect(g.base).toBe('sit down');
+      expect([g.verb!.tick, g.tense!.id, g.tense!.span]).toEqual(['pp', 'pastPerfect', 'had sat down']);
+    }
+    expect([c.base, c.verb!.tick, c.tense!.id]).toEqual(['sit', 'pp', 'pastPerfect']);
+    // 끼움말 하나까지
+    expect(gram('She had already sat down.', 'had already sat down')!.tense).toMatchObject({ id: 'pastPerfect', span: 'had already sat down' });
+  });
+  it('보류: 조동사 뒤의 have 로 시작하는 카드는 현재완료라고 하지 않고, 사전이 모르는 뒤쪽은 보충하지 않는다', () => {
+    const g = gram('He would never have gone.', 'have gone')!;
+    expect([g.verb!.tick, g.tense]).toEqual(['pp', undefined]);
+    expect(gram('She had quietly folded the map.', 'had quietly folded')).toBeUndefined();
+    // 단독 sat down 은 여전히 한 열로 확정하지 않는다
+    expect(gram('sat down', 'sat down')!.verb!.tick).toBeUndefined();
+  });
+});
+
