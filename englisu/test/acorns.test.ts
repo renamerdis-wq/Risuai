@@ -139,3 +139,23 @@ describe('도토리 도장(일일 목표 달성일)', () => {
     expect(a.acorns.goalDays).toEqual(['2026-12-23', '2026-12-24']);
   });
 });
+
+describe('복원: 호칭과 친구 이름(1.57.1)', () => {
+  it('지금 기기에 비어 있을 때만 백업의 이름으로 채우고, 이미 정한 이름과 다른 설정은 바꾸지 않는다', () => {
+    const src = emptyData();
+    src.settings.nickname = '가상이';
+    src.settings.friendNames = { 'friend.cat': '가상냥', 'friend.hedge': '가상도치' };
+    src.settings.palette = 'berry';
+    const file = inspectBackup(exportBackup(src, '2026-12-20T00:00:00.000Z'), emptyData()).file!;
+    const blank = emptyData();
+    mergeBackup(blank, file);
+    expect([blank.settings.nickname, blank.settings.friendNames]).toEqual(['가상이', { 'friend.cat': '가상냥', 'friend.hedge': '가상도치' }]);
+    expect(blank.settings.palette).toBeUndefined();
+    const named = emptyData();
+    named.settings.nickname = '내 이름';
+    named.settings.friendNames = { 'friend.cat': '내 고양이' };
+    mergeBackup(named, file);
+    expect([named.settings.nickname, named.settings.friendNames]).toEqual(['내 이름', { 'friend.cat': '내 고양이', 'friend.hedge': '가상도치' }]);
+  });
+});
+

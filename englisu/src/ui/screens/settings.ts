@@ -248,7 +248,8 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
             async () => {
               await app.ensureStorage();
               const n = mergeBackup(data, r.file!);
-              await app.save('core', 'reviews', 'level');
+              // 설정도 저장한다(비어 있던 호칭 · 친구 이름을 백업에서 채웠을 수 있다).
+              await app.save('core', 'reviews', 'level', 'settings');
               close();
               app.toast(`문장 ${n.sentences}개 · 카드 ${n.cards}장을 더했어요.`);
               rerender();

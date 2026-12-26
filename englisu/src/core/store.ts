@@ -570,5 +570,15 @@ export function mergeBackup(current: AppData, file: BackupFile): { sentences: nu
   mergeLexUser(current, file.data.lexUser);
   mergeDetective(current, file.data.detective);
   mergeCare(current, file.data.care, Number.MAX_SAFE_INTEGER); // 미래 시각 보정은 쓸 때 앱의 시계로 한다
+  // 호칭과 친구 이름: 지금 기기에 비어 있을 때만 백업의 것으로 채운다(지금 기기에서 정한 이름은 바꾸지 않는다). 다른 설정은 건드리지 않는다.
+  const fs = file.data.settings as Partial<AppData['settings']> | undefined;
+  if (fs) {
+    if (!current.settings.nickname?.trim() && typeof fs.nickname === 'string' && fs.nickname.trim()) current.settings.nickname = fs.nickname.trim().slice(0, 20);
+    if (fs.friendNames && typeof fs.friendNames === 'object') {
+      const mine: Record<string, string> = { ...(current.settings.friendNames || {}) };
+      for (const [k, v] of Object.entries(fs.friendNames)) if (!mine[k]?.trim() && typeof v === 'string' && v.trim()) mine[k] = v.trim().slice(0, 20);
+      if (Object.keys(mine).length) current.settings.friendNames = mine;
+    }
+  }
   return { sentences: ns, cards: nc, reviews: nr };
 }
