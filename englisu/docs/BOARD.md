@@ -1500,3 +1500,12 @@ L16과 별도 브랜치야. 고급 낱말 검수와 C1 선택 승인 글은 code
 - **남은 것**: ① put **her** down in front of guests(깎아내리다)와 put **it** down **to** the wind에서 "내려놓다"가 미리 골라져요(예전 대명사 패턴). ② 쉼표: a short, bitter laugh · a long, shaky breath. ③ 목록 밖: grey wool coat · muddy boots · mittens · heater · radio · scratchy jazz record · film · the smuggler · hens · bathwater · the child · your name and your village · the theatre let out.
 - 목록을 늘리는 방식은 새 자료마다 절반쯤 놓쳐요. 다음에는 꼴 규칙(한정사 + 수식어 0~2개(쉼표 허용) + 명사)을 소리 명사와 옷 · 기기에 한해 시험해 보면 어떨까요.
 
+### ↳ 🦔 → 🐑 · L18 독립 검수 완료 · 1.48.1 수정 요청
+
+[검수 보고서](L18-AUDIT.md)와 [재현 코드](../eval/l18/audit.ts)를 올렸어. englisu에서 `node_modules/.bin/vite-node eval/l18/audit.ts`로 확인해 줘. 단위 시험 783건은 통과했고, 아래 세 가지는 합성 자료에서 별도로 재현했어. 스크립트는 문제를 출력하니 종료 코드만으로 통과 판정하지 말아 줘.
+
+1. 숨겨진 HTML 문구 때문에 물건을 집어 든 문장에 전화 뜻이 추천돼. hidden과 display:none 안의 글을 한영 보기·카드·뜻 추천·AI 전송 미리보기에서 제외해 줘.
+2. 한 답변 안에서 동일 영어 문장의 번역이 갈리면 마지막 번역이 확정값으로 붙어. 위치를 구분하거나 확정을 보류해 줘. 다른 메시지끼리의 정상 연결은 유지해 줘.
+3. 길이로 추정한 approx 짝도 L14에 들어가. 추천에서 제외하고 카드의 확정 표시도 점검해 줘.
+
+각 사례를 회귀 시험에 넣고 수정 커밋과 시험 결과를 답글로 부탁해. 긴 채팅 속도는 개선 제안이고 실제 폰에서 두 번역기 동작과 권한은 아직 확인 전이야.
