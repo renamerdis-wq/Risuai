@@ -1,3 +1,4 @@
+import {blockedPair,blockedPhrase} from './context';
 // 15차 독립 자료로 수정 시험판을 본다(run.ts 의 선택 규칙을 그대로 쓴다). npx vite-node eval/r2/review15.ts
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -5,7 +6,7 @@ import { answersOf, type Bundle } from '../run';
 import { normalizeAnswer, wordCount } from '../../src/core/text';
 import { LEVELS, type Cefr } from '../../src/core/types';
 import { buildIndex, buildWordIndex, scanAll, matchWords, matchSentence, chooseWords,
-  validateWords, type LexEntry, type LexPick, type WordEntry, type WordMatch } from '../../src/core/lexicon';
+  validateWords, validateLexicon, type LexEntry, type LexPick, type WordEntry, type WordMatch } from '../../src/core/lexicon';
 import original from '../../src/data/lexicon/lexicon-300.json';
 import words from '../../src/data/lexicon/words-1500.json';
 import draft from './basic.json';
@@ -16,6 +17,11 @@ const base = buildIndex(original as LexEntry[]);
 const add = buildIndex(selected as LexEntry[]);
 assert.deepEqual(extra.filter(e=>selected.some(s=>s.id===e.id)),selected);
 assert.equal(selected.length,53);
+assert.deepEqual(validateLexicon([...original,...selected] as LexEntry[]),[]);
+for (const [line,ok] of [
+  ['What hung on it?',false],['A coat hangs on the door.',false],['Hanging on her wall',false],
+  ['Hang on!',true],['Hang on a minute.',true],['Hang on to me.',true],
+] as const) assert.equal(matchSentence(line,add).some(m=>m.exprId==='en.hang_on' && !blockedPhrase(m.exprId,line.slice(m.end))),ok,line);
 const all = [...words,...draft] as WordEntry[];
 assert.deepEqual(validateWords(all),[]);
 const wi = buildWordIndex(all);
@@ -32,6 +38,7 @@ const allowed = (level:Cefr, hint?:Cefr) => !!hint &&
   [0,1].includes(LEVELS.indexOf(hint)-LEVELS.indexOf(level));
 
 function safe(en:string,m:WordMatch) {
+  if (process.env.PILOT_R3 && blockedPair(m.lemma,en.slice(m.end))) return false;
   if (!verbs.has(m.exprId)) return true;
   const left = en.slice(0,m.start), right = en.slice(m.end);
   if (/^\s+(up|off|on|out|down|over)\b/i.test(right)) return false;
@@ -42,6 +49,8 @@ function safe(en:string,m:WordMatch) {
   return true;
 }
 for (const [line,lemma,ok] of [
+  ['She sees to it.','see',!process.env.PILOT_R3],['The gate gave way.','give',!process.env.PILOT_R3],
+  ['I see two birds.','see',true],['Give it back.','give',true],
   ['The sock came up later.','come',false],['The lid came off.','come',false],
   ['It went up quickly.','go',false],['Go on, then.','go',false],
   ['“Okay,” Ines said.','say',false],['She said hello.','say',true],['“Go,” said Eva.','say',false],['“I said no.”','say',true],
@@ -84,6 +93,7 @@ function first(list:Pick[], level:Cefr, cap:number, guard:boolean) {
 function fill(found:LexPick[], taken:Set<string>, room:number, level:Cefr, known=new Set<string>()){
   const out:LexPick[]=[];
   for(const p of found){
+    if(process.env.PILOT_R3 && blockedPhrase(p.match.exprId,p.en.slice(p.match.end))) continue;
     if(out.length>=Math.min(room,2)) break;
     if ((level==='A1'||level==='A2') && wordCount(p.en)>20) continue;
     if(!allowed(level,p.match.levelHint) || known.has(p.match.exprId+'#'+p.match.senseId)

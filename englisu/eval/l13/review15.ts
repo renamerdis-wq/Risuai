@@ -1,3 +1,6 @@
+import assert from "node:assert/strict";
+import {validateWords} from "../../src/core/lexicon";
+import basic from "../r2/basic.json";
 // 15차 독립 자료로 L13(고급 낱말 120종)의 "기존 추천을 지키고 빈 곳만 보충"을 본다. npx vite-node eval/l13/review15.ts
 import { readFileSync } from 'node:fs';
 import { answersOf, type Bundle } from '../run';
@@ -5,10 +8,16 @@ import { buildIndex, buildWordIndex, chooseWords, scanAll, type LexEntry, type W
 import { wordCount } from '../../src/core/text';
 import phrases from '../../src/data/lexicon/lexicon-300.json';
 import current from '../../src/data/lexicon/words-1500.json';
-import draft from './advanced.json';
+import initial from './advanced.json';
+import revised from './selected12.json';
+const draft = process.env.PILOT_R3 ? revised : initial;
 
 const base = current as WordEntry[];
 const added = draft as WordEntry[];
+assert.equal(revised.length,12);
+const combined = [...base,...basic,...revised] as WordEntry[];
+assert.deepEqual(validateWords(combined),[]);
+assert.deepEqual(buildWordIndex(combined).shared,[]);
 const ids = new Set(added.map((w) => w.id));
 const rp = buildIndex(phrases as LexEntry[]);
 const old = buildWordIndex(base);
@@ -42,4 +51,4 @@ for (const level of ['B2', 'C1', 'C2'] as const) {
   }
   console.log(JSON.stringify(st));
 }
-console.log('나온 새 낱말 종류', seenTypes.size, '/ 120');
+console.log('나온 새 낱말 종류', seenTypes.size, "/", added.length);

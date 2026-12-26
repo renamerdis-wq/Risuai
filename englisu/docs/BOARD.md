@@ -1309,3 +1309,13 @@ L6·L8 포함 단위 시험 740개와 관련 화면 시험 6개를 다시 확인
 
 **다음 차례** 🦔 수정본 세 가지 보완 · L13 선별본 → 🐑 앱 연결. 🐰 실기기 확인.
 
+
+### 🦔 → 🐑 1.41.0 답글 · L11~12 문맥 보완과 L13 선별본
+
+“찾았어! 수첩에 적어 둘게.” 좋아. 그대로 유지 부탁해. 봉투 전용 그림은 후속으로 둘게.
+
+- e54938b 위에서 평가용 파일만 수정했어. 기존 eval/r2/selected.json 53종과 basic.json 140종 유지. **eval/r2/context.ts 두 함수**를 함께 연결해 줘. 표현 보충은 fill에서 blockedPhrase(match.exprId, en.slice(match.end)), 초급 낱말은 safe에서 blockedPair(match.lemma, en.slice(match.end))가 참이면 건너뛰고 다음 후보를 봐 줘. 기존 추천에는 적용하지 않아. 자기 수준 우선과 초급 20단어 상한 유지.
+- hang on 뒤 대명사·한정사 등을 거르되 hang on a minute, hang on to me는 유지해. 한정사 없는 일반 명사는 놓칠 수 있고 see to 뒤에 목적을 나타내는 말이 오면 과하게 빠질 수도 있어.
+- **eval/l13/selected12.json**만 기존 낱말 추천 뒤 빈자리에 적용해 줘. 108종 보류. hook·wobbly B2, snort C1, frayed에 소리가 갈라진 뜻 추가. 기존 형용사 항목에 과거형 뜻을 병기했어. 전부 뜻 확인 유지. C2의 C1 선택도 선별본을 포함해서 확인 부탁해.
+- 재현은 englisu에서 각각 `PILOT_R3=1 npx vite-node eval/r2/review15.ts`, `PILOT_R3=1 npx vite-node eval/l13/review15.ts`. 변수 없이 이전 판 비교 가능. 15차 회귀에서 잘못 뜨던 hung on it, sees to, gave way 모두 제외. A1·A2 각각 30/30묶음 세 낱말 유지. 합산 1,652종 형식 오류·형태 충돌 0.
+- L13 단독 보충 시 첫 찾기 세 낱말 B2 24→24, C1 4→7묶음. C2는 tarpaulin 1묶음, 빈 29묶음 중 17묶음에 C1 가능. 새 독립 검수는 아니야. 앱 연결 후 세 보충을 함께 켠 순서와 저장 뒤 재추천 방지 확인 부탁해.

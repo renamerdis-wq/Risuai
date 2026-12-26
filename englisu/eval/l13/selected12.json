@@ -1,0 +1,271 @@
+[
+  {
+    "id": "w.gravely",
+    "revision": 1,
+    "lemma": "gravely",
+    "pos": "adv",
+    "level": "C1",
+    "forms": [
+      "gravely"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "심각하게 / 엄숙하게"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.mildly",
+    "revision": 1,
+    "lemma": "mildly",
+    "pos": "adv",
+    "level": "C1",
+    "forms": [
+      "mildly"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "가볍게 / 온화하게"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.frayed",
+    "revision": 2,
+    "lemma": "frayed",
+    "pos": "adj",
+    "level": "C1",
+    "forms": [
+      "frayed"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "끝이 닳아 해진 / 신경이 날카로워진 / (소리가) 갈라졌다"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.wobbly",
+    "revision": 2,
+    "lemma": "wobbly",
+    "pos": "adj",
+    "level": "B2",
+    "forms": [
+      "wobbly"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "흔들리는 / 목소리가 떨리는 / 다리가 후들거리는"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.cuff",
+    "revision": 1,
+    "lemma": "cuff",
+    "pos": "noun",
+    "level": "C1",
+    "forms": [
+      "cuff",
+      "cuffs"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "소매 끝 / 수갑"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.hiss",
+    "revision": 1,
+    "lemma": "hiss",
+    "pos": "verb",
+    "level": "C1",
+    "forms": [
+      "hiss",
+      "hisses",
+      "hissed",
+      "hissing"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "쉭 소리를 내다 / 이를 악물고 낮게 말하다 / 쉭 하는 소리"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft",
+    "verbOnlyForms": [
+      "hissed",
+      "hissing"
+    ]
+  },
+  {
+    "id": "w.sniff",
+    "revision": 1,
+    "lemma": "sniff",
+    "pos": "verb",
+    "level": "C1",
+    "forms": [
+      "sniff",
+      "sniffs",
+      "sniffed",
+      "sniffing"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "코를 훌쩍이다 / 냄새를 맡다 / 킁킁거림"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft",
+    "verbOnlyForms": [
+      "sniffed",
+      "sniffing"
+    ]
+  },
+  {
+    "id": "w.shove",
+    "revision": 1,
+    "lemma": "shove",
+    "pos": "verb",
+    "level": "C1",
+    "forms": [
+      "shove",
+      "shoves",
+      "shoved",
+      "shoving"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "거칠게 밀다 / 쑤셔 넣다 / 밀침"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft",
+    "verbOnlyForms": [
+      "shoved",
+      "shoving"
+    ]
+  },
+  {
+    "id": "w.hook",
+    "revision": 2,
+    "lemma": "hook",
+    "pos": "verb",
+    "level": "B2",
+    "forms": [
+      "hook",
+      "hooks",
+      "hooked",
+      "hooking"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "갈고리에 걸다 / 구부려 걸다 / 갈고리"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft",
+    "verbOnlyForms": [
+      "hooked",
+      "hooking"
+    ]
+  },
+  {
+    "id": "w.tread",
+    "revision": 1,
+    "lemma": "tread",
+    "pos": "verb",
+    "level": "C1",
+    "forms": [
+      "tread",
+      "treads",
+      "trod",
+      "trodden",
+      "treading"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "밟다 / 걸음을 내딛다 / 발걸음"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.snort",
+    "revision": 2,
+    "lemma": "snort",
+    "pos": "verb",
+    "level": "C1",
+    "forms": [
+      "snort",
+      "snorts",
+      "snorted",
+      "snorting"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "코웃음을 치다 / 콧김을 내뿜다 / 콧소리"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft",
+    "verbOnlyForms": [
+      "snorted",
+      "snorting"
+    ]
+  },
+  {
+    "id": "w.tarpaulin",
+    "revision": 1,
+    "lemma": "tarpaulin",
+    "pos": "noun",
+    "level": "C2",
+    "forms": [
+      "tarpaulin",
+      "tarpaulins"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "방수포"
+      }
+    ],
+    "auto": false,
+    "source": "original",
+    "review": "draft"
+  }
+]
