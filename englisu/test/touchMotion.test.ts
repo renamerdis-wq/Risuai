@@ -98,6 +98,13 @@ describe('딸기 소풍 교감: 순서와 판정', () => {
     expect(touchFrame({ set: 'base', kind: 'tail', at: 0 }, 95 + 70 + 90 + 165 + 200 + 140 + 10).line).toBe('…누가 톡 했지?');
     expect(touchFrame({ set: 'bee', kind: 'poke', at: 0, still: true }, 10)).toMatchObject({ frame: 4, line: '앗, 간지러워!' });
   });
+  it('꼬마 탐정 v4: 볼 콕은 0~8을 한 번씩, 크기 · 자리 보정 없음, 동작 줄이기의 볼 콕 대표 칸은 5번', () => {
+    expect(TOUCH_SETS.detective.seq.poke.map((x) => x[0])).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(run({ set: 'detective', kind: 'poke', at: 0 }, 3000)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    for (const k of ['poke', 'hug', 'pat', 'tail'] as const) for (let i = 0; i < 9; i++) expect(touchDraw('detective', k, i)).toEqual({ dx: 0, dy: 0, scale: 1 });
+    expect(touchFrame({ set: 'detective', kind: 'poke', at: 0, still: true }, 10)).toMatchObject({ frame: 5, line: '으읍!' });
+    expect(touchFrame({ set: 'detective', kind: 'tail', at: 0 }, 150 + 180 + 220 + 160 + 10).line).toBe('꼬리를 톡 친 범인은…');
+  });
   it('동작 줄이기: 대표 칸 하나만 1.45초', () => {
     const st: TouchState = { set: 'strawberry', kind: 'hug', at: 0, still: true };
     expect(touchFrame(st, 10)).toMatchObject({ frame: 5, done: false });

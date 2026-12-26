@@ -4614,7 +4614,7 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
-  await test('교감 4종(기본 · 꿀벌 · 딸기 소풍): 첫 쓰다듬기 뒤 방에서 볼 콕 · 꼬리 톡 · 쓰다듬기 · 쓱쓱 · 꼬옥 안기가 지금 옷 그대로 재생되고, 쓰다듬기만 한 번 점수를 주며, 한 번 누른 것은 한 동작만 한다', async () => {
+  await test('교감 4종(기본 · 꿀벌 · 딸기 소풍 · 꼬마 탐정): 첫 쓰다듬기 뒤 방에서 볼 콕 · 꼬리 톡 · 쓰다듬기 · 쓱쓱 · 꼬옥 안기가 지금 옷 그대로 재생되고, 쓰다듬기만 한 번 점수를 주며, 한 번 누른 것은 한 동작만 한다', async () => {
     const SETS = await dev(await (async () => { const q = await open('date=2026-06-10&chat=empty'); globalThis.__q = q; return q; })(), () => window.__dev.TOUCH || null);
     await globalThis.__q.context().close();
     expect(!!SETS && !!SETS.base && !!SETS.bee && !!SETS.strawberry, '옷마다의 순서가 실려 있음');
@@ -4660,12 +4660,13 @@ async function chooseDevice(page) {
       v = await view();
       expect(v.state === null && v.kind === null && !v.hid && v.bond === bond0 && v.pokes === pokes0 + 1, `${tag} 볼 콕: 끝나면 대기 그림으로, 점수 없음, 한 번만 셈: ` + JSON.stringify(v));
       if (set === 'strawberry') { const tf = w.find((x) => x.kind === 'poke' && x.tf); expect(tf && /scale\(0\.98/.test(tf.tf), `${tag} 볼 콕: 승인본의 축소(0.955)에 대기 그림 맞춤(1.03)을 곱해 그림: ` + (tf && tf.tf)); }
-      else { const tf = w.find((x) => x.kind === 'poke' && x.tf); expect(tf && /scale\(1\)/.test(tf.tf), `${tag} 딸기 전용 축소를 쓰지 않음: ` + (tf && tf.tf)); }
+      else { const tf = w.find((x) => x.kind === 'poke' && x.tf); const any = w.find((x) => x.kind === 'poke'); expect(any && (set === 'detective' ? any.tf === 'none' : !!tf && /scale\(1\)/.test(tf.tf)), `${tag} 딸기 전용 축소를 쓰지 않음(탐정은 자리 맞춤도 없음): ` + (any && any.tf)); }
       // 꼬리 톡(오른쪽)
       await tapAt(0.85, 0.5);
       w = await watch(3400);
       o = order(w);
       expect(w.some((x) => x.kind === 'tail') && o.includes(5) && inOrder(o, want('tail')), `${tag} 꼬리 톡: ` + o.join());
+      if (set === 'detective') expect(inOrder(order(w), want('tail')), `${tag} 탐정 꼬리 톡`);
       await idle();
       expect((await view()).bond === bond0, `${tag} 꼬리 톡: 점수 없음`);
       // 쓰다듬기(톡): 점수는 하루 두 번까지(첫 누름에서 한 번 받았다)
@@ -4705,6 +4706,7 @@ async function chooseDevice(page) {
       if (set === 'bee' && width === 390) await shot(p, '124-touch-bee-hug');
       if (set === 'strawberry' && width === 390) await shot(p, '124-touch-strawberry-hug');
       if (set === 'base' && width === 390) await shot(p, '124-touch-base-hug');
+      if (set === 'detective' && width === 390) await shot(p, '124-touch-detective-hug');
       await p.mouse.up();
       await idle();
       v = await view();
@@ -4747,8 +4749,9 @@ async function chooseDevice(page) {
     await run('strawberry', 390);
     await run('bee', 390);
     await run('base', 390);
+    await run('detective', 390);
     await run('strawberry', 320);
-    // 탐정 옷: 예전 쓰다듬기 그대로 / 동작 줄이기: 대표 칸 하나만
+    // 동작 줄이기: 대표 칸 하나만(탐정의 볼 콕은 5번, 꿀벌의 꼬리 톡은 5번)
     const p = await open('date=2026-06-10&chat=empty', undefined, { reducedMotion: 'reduce' });
     await skipOnboarding(p);
     await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); const d = app.store.data; d.settings.savedNoticeShown = true; d.shop.outfits = ['bee', 'detective']; d.shop.outfit = 'detective'; await app.store.commit('core', 'settings'); return app.render(); });
@@ -4756,7 +4759,16 @@ async function chooseDevice(page) {
     await dev(p, () => { window.__dev.app.store.data.care.met = true; });
     await toRoom(p);
     await closeOverlays(p);
-    expect((await dev(p, () => document.querySelector('.study .stage .mascot').dataset.touch || null)) === null, '탐정 옷에서는 교감이 꺼져 있음(예전 쓰다듬기)');
+    // 탐정 옷(동작 줄이기): 볼 콕의 대표 칸은 5번
+    const dbx = await dev(p, () => { const r = document.querySelector('.study .stage .mascot').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, on: document.querySelector('.study .stage .mascot').dataset.touch || null }; });
+    await p.mouse.move(dbx.x + dbx.w * 0.3, dbx.y + dbx.h * 0.45);
+    await p.mouse.down();
+    await p.mouse.up();
+    await p.waitForTimeout(300);
+    const dst = await dev(p, () => { const i = document.querySelector('.touch-sprite'); return i ? i.dataset.set + ':' + i.dataset.kind + ':' + i.dataset.frame : null; });
+    expect(dbx.on === 'on' && dst === 'detective:poke:5', '탐정 옷 · 동작 줄이기: 볼 콕의 대표 칸(5번) 하나: ' + JSON.stringify([dbx.on, dst]));
+    await p.waitForTimeout(1500);
+
     await dev(p, () => { const a = window.__dev.app; a.store.data.shop.outfit = 'bee'; delete a.scratch.care; return a.render(); });
     await p.waitForTimeout(300);
     const bx = await dev(p, () => { const r = document.querySelector('.study .stage .mascot').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });

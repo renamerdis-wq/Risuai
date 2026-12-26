@@ -105,8 +105,8 @@ function writeMascotAssets() {
     const f = join(root, 'assets/outfits', k, 'idle.webp');
     if (existsSync(f)) castArt[k] = `data:image/webp;base64,${readFileSync(f).toString('base64')}`;
   }
-  // 교감 네 동작(416px 아홉 칸 투명 시트): 기본 · 꿀벌 · 딸기 소풍. 원본(docs/meet)을 화질 82로 다시 눌러 담은 것이다.
-  for (const o of ['base', 'bee', 'strawberry'])
+  // 교감 네 동작(416px 아홉 칸 투명 시트): 기본 · 꿀벌 · 딸기 소풍 · 꼬마 탐정. 원본(docs/meet)을 화질 82로 다시 눌러 담은 것이다.
+  for (const o of ['base', 'bee', 'strawberry', 'detective'])
     for (const k of ['poke', 'pat', 'hug', 'tail']) {
       const f = join(root, 'assets/touch', o, k + '.webp');
       if (existsSync(f)) castArt[`touch.${o}.${k}`] = `data:image/webp;base64,${readFileSync(f).toString('base64')}`;
