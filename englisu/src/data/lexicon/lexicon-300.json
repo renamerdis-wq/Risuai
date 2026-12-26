@@ -1176,17 +1176,17 @@
   },
   {
     "id": "en.light_up",
-    "revision": 5,
+    "revision": 6,
     "display": "light up",
     "senses": [
       {
         "id": "brighten",
-        "ko": "눈빛이 환해지다",
+        "ko": "얼굴이나 눈빛이 환해지다",
         "levelHint": "B1"
       },
       {
         "id": "screen",
-        "ko": "화면을 밝히다",
+        "ko": "화면이 밝아지다 / 화면을 밝히다",
         "levelHint": "B1"
       },
       {
