@@ -59,3 +59,5 @@ export const WALK_ART: Record<string, string> = {};
 export const BED_ART: Record<string, string> = {};
 /** 잉수 탐정단의 배역 그림(탐정 · 꿀벌 대기 시트). 빌드할 때 채운다 */
 export const CAST_ART: Record<string, string> = {};
+/** 목욕 도구(샴푸 · 샤워볼 · 샤워기)와 무지개 거품. 빌드할 때 채운다 */
+export const BATH_ART: Record<string, string> = {};
