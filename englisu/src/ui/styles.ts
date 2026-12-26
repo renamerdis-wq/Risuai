@@ -730,7 +730,8 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .pill.closet-go{position:relative;flex:none;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;font-size:19px}
 .pill.closet-go img{width:28px;height:28px;object-fit:contain}
 .pill.closet-go .dot{position:absolute;right:4px;top:4px;width:9px;height:9px;border-radius:50%;background:var(--bad);border:2px solid var(--card)}
-@media (max-width:430px){header.top:has(.closet-go){gap:5px}header.top:has(.closet-go) h1 span:not(.logo){display:none}}
+@media (max-width:560px){header.top:has(.closet-go) h1 span:not(.logo){display:none}}
+@media (max-width:430px){header.top:has(.closet-go){gap:5px}}
 
 /* 목욕 3단계: 단계 표시와 도구 · 무지개 거품(잉수 그림과 같은 자리의 상자 안에 놓는다) */
 .bath-steps{display:flex;gap:6px;margin-bottom:10px}
@@ -781,4 +782,8 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 [data-theme=dark] .set-index[data-set-palette=forest] header.top{background:#1d2b25}
 .set-index[data-set-palette=forest] .set-hero{background-position:left center}
 .set-index[data-set-palette=forest] .set-hero::before{background:linear-gradient(90deg,rgba(22,52,39,.8),rgba(22,52,39,.42) 30%,rgba(22,52,39,0) 55%)}
+
+/* 옷장 단추의 글자: 자리가 넉넉한 폭에서만 보인다(좁은 화면에서는 그림만. 이름은 접근성 이름으로 읽힌다) */
+.pill.closet-go .lbl{display:none;font-size:13.5px;font-weight:800}
+@media (min-width:440px){.pill.closet-go{width:auto;padding:0 12px 0 8px;gap:4px}.pill.closet-go .lbl{display:inline}.pill.closet-go .dot{right:6px;top:5px}}
 `;
