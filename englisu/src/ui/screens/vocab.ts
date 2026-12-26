@@ -1,4 +1,5 @@
 import { openDict } from '../dictSheet';
+import { markExpr } from '../markExpr';
 import { grammarView } from '../grammarView';
 import { baseLabel, cardGrammar } from '../../core/cardBase';
 import { scopeOfChat } from '../../core/lexUser';
@@ -142,7 +143,7 @@ export function vocab(app: App): HTMLElement {
       grammarView(cardGrammar(c, s), c.answer, 'v-grammar'),
       h('div.ko.lead', c.meaningKo),
       c.usageKo ? h('p.muted', c.usageKo) : null,
-      s ? h('div.card.flat', h('div.tiny', '예문'), h('div.en', { style: 'font-size:16px' }, s.en.slice(0, c.start), h('mark', c.answer), s.en.slice(c.end)), s.ko && s.link === 'confirmed' ? h('div.ko', s.ko) : null) : null,
+      s ? h('div.card.flat', h('div.tiny', '예문'), h('div.en', { id: 'v-example', style: 'font-size:16px' }, markExpr(s.en, c.start, c.end, c.exprId)), s.ko && s.link === 'confirmed' ? h('div.ko', s.ko) : null) : null,
       s?.link === 'unconfirmed' ? h('div.banner.warn', '번역 연결을 확인하기 전이라 출제를 보류했어요.') : null,
       h(
         'div.card.flat',

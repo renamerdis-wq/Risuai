@@ -20,6 +20,7 @@ import type { Card, FirstResult, Sentence } from '../../core/types';
 import { normalizeAnswer, tokenize } from '../../core/text';
 import { compareAnswers, diffAnswer, type AnswerDiff } from '../../core/answerDiff';
 import { makeTapper } from '../wordTap';
+import { splitOf } from '../../core/splitExpr';
 import { grammarView } from '../grammarView';
 import { cardGrammar } from '../../core/cardBase';
 import { scopeOfChat } from '../../core/lexUser';
@@ -400,7 +401,22 @@ export function quiz(app: App): HTMLElement {
   }
   const tap = makeTapper(app, st, () => st.scope || '', 'q-look');
   if (st.finished && blank instanceof HTMLElement && blank.tagName === 'SPAN') blank.replaceChildren(...tap.words(q.target, q.range.start));
-  const exprSpan = h('span.expr' + (st.finished ? '.done' : ''), { 'data-expr': card.answer }, tap.words(en.slice(es, q.range.start), es), blank, tap.words(en.slice(q.range.end, ee), q.range.end));
+  // L21: 갈라진 표현(set the bag down)은 핵심(set · down)에만 따로 음영을 주고, 사이의 목적어는 일반 본문으로 둔다.
+  // 빈칸이 핵심 하나와 정확히 겹치고 화면에 보이는 범위 안일 때만 나눈다. 아니면 예전처럼 한 덩어리로 그린다.
+  const split = splitOf(card.exprId, en, card.start, card.end);
+  const splitOk = !!split && es === card.start && ee === card.end && split.cores.some((c) => c.start === q.range.start && c.end === q.range.end);
+  const exprCls = 'span.expr' + (st.finished ? '.done' : '');
+  const exprSpan: (HTMLElement | string)[] = splitOk
+    ? [
+        ...split!.cores.flatMap((c, i) => {
+          const isBlank = c.start === q.range.start && c.end === q.range.end;
+          const core = h(exprCls + '.core', { 'data-expr': card.answer, 'data-core': String(i) }, isBlank ? blank : tap.words(en.slice(c.start, c.end), c.start));
+          // 핵심 사이(목적어와 양옆 공백)는 일반 본문이다. 풀이 중에도 눌러서 뜻을 볼 수 있다.
+          const next = split!.cores[i + 1];
+          return next ? [core, h('span.expr-gap', tap.words(en.slice(c.end, next.start), c.end))] : [core];
+        }),
+      ]
+    : [h(exprCls, { 'data-expr': card.answer }, tap.words(en.slice(es, q.range.start), es), blank, tap.words(en.slice(q.range.end, ee), q.range.end))];
   // 번역은 영문 카드 아래에서 펼친다. 기본은 접힘이고, 펼쳐도 힌트나 오답으로 치지 않는다.
   const koMark = hasKo ? locateMeaning(sentence.ko!, card.meaningKo) : undefined;
   const sentenceBox = h(
@@ -545,8 +561,18 @@ export function quiz(app: App): HTMLElement {
               h(
                 'div.explain',
                 { id: 'q-explain' },
-                h('div.ex-head', h('div.tiny', '학습 표현'), h('div.en.ex-term', card.answer)),
+                // L21: 갈라진 표현은 "set … down / ~을 내려놓다"(표현 자체)와 이 문장에서의 쓰임을 나눠 보여 준다.
+                h('div.ex-head', h('div.tiny', '학습 표현'), h('div.en.ex-term', { id: 'q-term' }, split ? split.label : card.answer)),
                 h('div.ex-head', h('div.tiny', '뜻'), h('div.ko.ex-mean', card.meaningKo)),
+                split
+                  ? h(
+                      'div.ex-body',
+                      { id: 'q-split' },
+                      h('div.tiny', '이 문장에서는'),
+                      h('div.en', { lang: 'en', style: 'font-size:16px;margin:0' }, card.answer),
+                      h('p.ko.gr-note', h('b.en', { lang: 'en' }, split.shape), ' · 목적어: ', h('b.en', { lang: 'en' }, split.objectText)),
+                    )
+                  : null,
                 // L20: 기본형 · 동사 변화 · 시제(정답을 본 뒤에만. 풀이 중 · 오답 재시도 · 힌트에서는 그리지 않는다)
                 grammarView(cardGrammar(card, sentence), card.answer),
                 card.usageKo ? h('div.ex-body', h('div.tiny', '쓰임'), h('div.ko', card.usageKo)) : null,

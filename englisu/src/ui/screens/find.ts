@@ -1,5 +1,6 @@
 import type { ExpressionCandidate } from '../../core/analysis';
 import { openDict } from '../dictSheet';
+import { markExpr } from '../markExpr';
 import { blockedPhrase } from '../../core/lexContext';
 import { senseCheckConsent } from '../flows';
 import type { SenseCheck } from '../../core/senseCheck';
@@ -291,7 +292,7 @@ export async function find(app: App): Promise<HTMLElement> {
       : h('div', { role: 'radiogroup', 'aria-label': '뜻 고르기' }, options.map((o) => radio(o.id, h('div.ko.lead', { style: 'margin:0' }, o.ko), o.from)), radio('__custom', input, `내가 적은 뜻 · ${MEANING_MAX}자까지`));
     return frame(
       h('div.row', { id: 'cf-head' }, chip('뜻 확인', 'pri'), m.word ? chip(isLower(cur) ? 'C1 낱말' : '낱말') : null, h('b', `${st.cfMade.length + 1}번째 · 남은 후보 ${list.length}개`), h('span.grow'), btn('닫기', () => (delete st.cf, rerender()), 'sm ghost')),
-      h('div.card', h('div.en', { id: 'cf-en' }, en.slice(0, m.start), h('mark', en.slice(m.start, m.end)), en.slice(m.end)), cur.ko ? h('div', { style: 'margin-top:6px' }, cf.koOpen ? h('div.ko', cur.ko, ' ', h('span.tiny', '· 기존 번역')) : btn('이 대목의 번역 보기', () => ((cf.koOpen = true), rerender()), 'sm ghost')) : null),
+      h('div.card', h('div.en', { id: 'cf-en' }, markExpr(en, m.start, m.end, m.word ? undefined : m.exprId)), cur.ko ? h('div', { style: 'margin-top:6px' }, cf.koOpen ? h('div.ko', cur.ko, ' ', h('span.tiny', '· 기존 번역')) : btn('이 대목의 번역 보기', () => ((cf.koOpen = true), rerender()), 'sm ghost')) : null),
       // 사전에서 찾기: 기기 안의 사전만 연다(이 화면은 모델 요청이 없다는 약속을 지킨다). 적는 칸은 아래의 '직접 적기'가 맡는다.
       h('div.row', { style: 'margin-top:8px' }, h('span.grow'), btn('🔎 사전에서 찾기', () => openDict(app, { query: m.display, scope: st.scope || '', write: false }), 'sm ghost', { id: 'cf-dict' })),
       hinted
@@ -394,7 +395,7 @@ export async function find(app: App): Promise<HTMLElement> {
         h('span.check', { html: ICON.check }),
         h(
           'div.grow',
-          h('div.en', { style: 'margin-top:0' }, p.en.slice(0, m.start), h('mark', p.en.slice(m.start, m.end)), p.en.slice(m.end)),
+          h('div.en', { style: 'margin-top:0' }, markExpr(p.en, m.start, m.end, m.word ? undefined : m.exprId)),
           p.ko ? h('div.ko', p.ko, ' ', h('span.tiny', '· 기존 번역')) : null,
           h('div.ko.lead', { style: 'margin-top:8px' }, h('b', m.display), ' ', m.ko),
           h('div.row.wrap', { style: 'margin-top:6px' }, chip(RP_LEXICON.name), m.levelHint ? chip(`추정 ${m.levelHint}`) : null, chip(`${countKo(m.answer.trim().split(/\s+/).length)} 입력`)),

@@ -3831,6 +3831,73 @@ async function chooseDevice(page) {
     await run(390, true);
   });
 
+  await test('갈라진 표현(L21 · set … down): 핵심 둘에만 음영을 주고 사이의 목적어는 일반 본문으로 두며, 빈칸은 한 칸씩(down → set) 내고 목적어는 빈칸에 들어가지 않는다 (요청 0건)', async () => {
+    for (const [width, dark] of [[390, false], [320, false], [390, true]]) {
+      const p = await open('date=2026-12-23&chat=empty', undefined, { viewport: { width, height: width === 320 ? 568 : 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, colorScheme: dark ? 'dark' : 'light' });
+      await skipOnboarding(p);
+      await dev(p, (d) => { const a = window.__dev.app; if (d) a.store.data.settings.theme = 'dark'; a.store.data.settings.wordTapSeen = true; return a.store.chooseStorage('device'); }, dark);
+      const tag = `${width}px${dark ? ' 밤' : ''}`;
+      const open1 = async (en, phrase, o = {}) => {
+        await dev(p, ([en, phrase, o]) => { const a = window.__dev.app; const d = a.store.data; const at = en.indexOf(phrase); const sh = o.short ? { start: en.indexOf(o.short, at), end: en.indexOf(o.short, at) + o.short.length } : undefined; d.sentences = [{ id: 's_g', en, link: 'none', work: '가상 작품', savedAt: '2026-12-20T01:00:00.000Z' }]; d.cards = [{ id: 'c_g', sentenceId: 's_g', start: at, end: at + phrase.length, answer: phrase, meaningKo: '~을 내려놓다', source: o.exprId ? 'dict' : 'manual', exprId: o.exprId, senseId: o.exprId ? 'place' : undefined, short: sh, blankLevel: o.level || 0, active: true, known: false, createdAt: '2026-12-20T01:00:00.000Z', srs: { stage: 0, due: '2020-01-01', firstOn: '2020-01-01' } }]; d.reviews = []; delete d.session; delete a.scratch.quiz; a.stack = [{ name: 'today' }]; return a.store.commit('core').then(() => a.render()); }, [en, phrase, o]);
+        await startReview(p);
+      };
+      const line = () => dev(p, () => { const l = document.querySelector('.q-line'); const cores = [...l.querySelectorAll('.expr.core')]; const gap = l.querySelector('.expr-gap'); const inp = l.querySelector('input.blank'); const bg = (e) => getComputedStyle(e).backgroundColor; return { cores: cores.map((c) => (c.querySelector('input.blank') ? '[ ]' : c.textContent)), exprs: l.querySelectorAll('.expr').length, gap: gap ? gap.textContent : null, gapPlain: gap ? bg(gap) === 'rgba(0, 0, 0, 0)' && !gap.closest('.expr') : null, coreShaded: cores.length ? cores.every((c) => bg(c) !== 'rgba(0, 0, 0, 0)') : null, text: l.textContent, blankIn: inp ? inp.closest('.expr.core') && inp.closest('.expr.core').dataset.core : null, fits: l.scrollWidth <= l.clientWidth + 1, done: cores.every((c) => c.classList.contains('done')) }; });
+      const EN = 'He set the bag down on the mat.';
+      // 1) 풀이 중: set 과 빈칸(down)에만 음영, the bag 은 일반 본문. 목적어의 낱말은 눌러서 뜻을 볼 수 있다
+      await open1(EN, 'set the bag down', { exprId: 'en.set_down', short: 'down' });
+      let v = await line();
+      expect(v.cores.join('|') === 'set|[ ]' && v.gap === ' the bag ' && v.gapPlain && v.coreShaded && v.blankIn === '1' && v.fits, `${tag} 풀이 중: 핵심 둘에만 음영, 사이는 본문, 빈칸은 down: ` + JSON.stringify(v));
+      const bag = await dev(p, () => { const t = [...document.querySelectorAll('.q-line .expr-gap .tw')].find((e) => e.textContent === 'bag'); t.click(); const pn = document.querySelector('#q-look'); return { word: pn.querySelector('.look-word').textContent, leak: pn.textContent.includes('down') || pn.textContent.includes('내려놓') }; });
+      expect(bag.word === 'bag' && !bag.leak, `${tag} 풀이 중 목적어(bag)를 눌러 뜻을 봄(빈칸의 답 · 해설은 새지 않음): ` + JSON.stringify(bag));
+      await shot(p, `126-split-${width}${dark ? '-dark' : ''}`);
+      // 2) 맞힌 뒤: 두 음영 사이에 본문이 남고, 원문은 한 글자도 바뀌지 않는다. 해설은 표현 자체와 이 문장의 쓰임을 나눈다
+      await p.locator('input.blank').fill('down');
+      await p.keyboard.press('Enter');
+      await p.waitForTimeout(200);
+      v = await line();
+      const ex = await dev(p, () => ({ term: document.querySelector('#q-term').textContent, split: document.querySelector('#q-split').innerText.replace(/\s+/g, ' '), base: (document.querySelector('#q-grammar-base') || {}).textContent || null, note: (document.querySelector('#q-grammar-note') || {}).textContent || null, tense: !!document.querySelector('#q-grammar-tense'), en: window.__dev.app.store.data.sentences[0].en, answer: window.__dev.app.store.data.cards[0].answer, level: window.__dev.app.store.data.cards[0].blankLevel }));
+      expect(v.cores.join('|') === 'set|down' && v.gap === ' the bag ' && v.gapPlain && v.done && v.text.replace(/\s+/g, ' ').trim() === EN, `${tag} 채점 뒤: 두 음영 사이에 본문, 문장은 그대로: ` + JSON.stringify(v));
+      expect(ex.term === 'set … down' && ex.split.includes('set the bag down') && ex.split.includes('set + 목적어 + down · 목적어: the bag') && ex.en === EN && ex.answer === 'set the bag down', `${tag} 해설: set … down / 이 문장에서는 set the bag down · 목적어 the bag(원문 · 정답 그대로): ` + JSON.stringify(ex));
+      expect(ex.base === 'set down' && !ex.tense && ex.note === 'set: 원형 · 과거형 · 과거분사의 모양이 같아요.', `${tag} L20: 기본형 set down, 과거형으로 확정하지 않음: ` + JSON.stringify([ex.base, ex.note]));
+      if (width === 390 && !dark) await shot(p, '126-split-done');
+      if (width !== 390 || dark) { expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, `${tag} 요청 0건, 오류 없음: ` + p.errors.join(' | ')); await p.context().close(); continue; }
+      // 3) 다음 단계: 빈칸이 set 으로. 목적어는 여전히 보인다(빈칸에 들어가지 않는다)
+      await open1(EN, 'set the bag down', { exprId: 'en.set_down', short: 'down', level: 1 });
+      v = await line();
+      expect(v.cores.join('|') === '[ ]|down' && v.gap === ' the bag ' && v.blankIn === '0', `${tag} 다음 단계: ___ the bag down: ` + JSON.stringify(v));
+      await open1(EN, 'set the bag down', { exprId: 'en.set_down', short: 'down', level: 7 });
+      v = await line();
+      expect(v.gap === ' the bag ' && ['[ ]|down', 'set|[ ]'].includes(v.cores.join('|')), `${tag} 단계가 더 올라가도 한 칸씩만(목적어 · 표현 전체는 내지 않음): ` + JSON.stringify(v));
+      // 4) 긴 목적어 · 대명사
+      await open1('She set the heavy box down by the door.', 'set the heavy box down', { exprId: 'en.set_down', short: 'down' });
+      v = await line();
+      expect(v.cores.join('|') === 'set|[ ]' && v.gap === ' the heavy box ', `${tag} 긴 목적어: ` + JSON.stringify(v));
+      await open1('Mina set it down gently.', 'set it down', { exprId: 'en.set_down', short: 'down' });
+      v = await line();
+      expect(v.cores.join('|') === 'set|[ ]' && v.gap === ' it ', `${tag} set it down: ` + JSON.stringify(v));
+      // 5) 붙어 있는 경우 · 검수하지 않은 표현 · 사전 연결 없는 옛 카드
+      await open1('He set down the bag.', 'set down', { exprId: 'en.set_down', short: 'down' });
+      v = await line();
+      expect(v.cores.length === 0 && v.exprs === 1 && v.gap === null, `${tag} set down the bag: 붙어 있으면 한 덩어리(예전 그대로): ` + JSON.stringify(v));
+      await open1('She picked it up yesterday.', 'picked it up', { exprId: 'en.pick_up', short: 'up' });
+      v = await line();
+      expect(v.cores.length === 0 && v.exprs === 1, `${tag} 검수하지 않은 표현(pick it up)은 나누지 않고 예전 그대로: ` + JSON.stringify(v));
+      await open1(EN, 'set the bag down', {});
+      v = await line();
+      expect(v.gap === ' the bag ' && v.cores.length === 2, `${tag} 사전 연결이 없는 옛 카드: 같은 자리에서 그 표현이 잡히면 복원: ` + JSON.stringify(v));
+      // 6) 단어장 상세: 예문에서도 핵심만 칠하고, 기본형으로 찾는다
+      await dev(p, () => { const a = window.__dev.app; const d = a.store.data; delete d.session; delete a.scratch.quiz; delete a.scratch.vocab; d.cards[0].exprId = 'en.set_down'; a.stack = [{ name: 'vocab' }]; return a.render(); });
+      await p.waitForSelector('.vrow');
+      const row = await dev(p, () => { const r = document.querySelector('.vrow'); return r.querySelector('.t').textContent + '|' + ((r.querySelector('.vbase') || {}).textContent || ''); });
+      await p.locator('.vrow').first().click();
+      await p.waitForSelector('#v-example');
+      const marks = await dev(p, () => ({ marks: [...document.querySelectorAll('#v-example mark')].map((m) => m.textContent), text: document.querySelector('#v-example').textContent }));
+      expect(row === 'set the bag down|기본형 set down' && marks.marks.join('|') === 'set|down' && marks.text === EN, `${tag} 단어장: 원문형 + 기본형, 예문은 핵심만 칠함: ` + JSON.stringify([row, marks]));
+      expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, `${tag} 요청 0건, 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
   await test('풀이 화면(학습 UX 2.0 ①): 뜻과 단어 수를 나눠 보여 주고, 틀리면 입력을 지우지 않고 어디가 다른지 알려 주며, 맞히면 표현·뜻·쓰임이 복습 예고보다 먼저 나온다', async () => {
     const p = await open('date=2026-12-23&chat=empty');
     await skipOnboarding(p);

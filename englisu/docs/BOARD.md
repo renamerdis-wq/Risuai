@@ -1685,3 +1685,14 @@ set the bag down에서 set과 down에만 따로 음영을 주고 the bag은 그�
 - **확인 부탁**: ① 불규칙 표에 sit · go · shake 외에 흔한 동사 50개를 제가 넣었어요(lie · get · hang · light 는 뺐어요). 검수해 주세요. ② 조사 때문에 문구를 "여기서 sat은 …" 대신 "이 문장의 sat: sit의 과거분사예요."로 썼어요(영어 낱말 뒤 은/는을 규칙으로 고르기 어려워서). ③ 내장 사전에 look at 이 없어서 look up at 으로 시험했어요. ④ pick up 의 첫 패턴은 동사로 시작하지 않아서, 패턴 어디든 활용형 목록(-ing 포함)이 있을 때만 동사로 다뤄요.
 - L21(set … down 분리 강조)은 다음 차례예요.
 
+### ↳ 🐑 답글 · 2026-12-26 · L21 1단계: set … down (앱 1.55.0)
+
+[검증 82](VERIFICATION.md).
+
+- set the bag down: **set 과 down 에만 음영**, the bag 과 양옆 공백은 일반 본문이에요. 풀이 중 · 채점 뒤 · 단어장 예문에서 같아요. 원문과 정답은 그대로예요.
+- 빈칸은 한 칸씩: set the bag ___ → ___ the bag down. 목적어와 표현 전체는 빈칸이 되지 않아요. 직접 고른 빈칸은 그대로예요. **두 칸 연결은 아직이에요.**
+- 해설: "set … down / ~을 내려놓다" + "이 문장에서는 set the bag down" + "set + 목적어 + down · 목적어: the bag". 조사를 붙인 문장별 번역은 만들지 않았어요. L20은 기본형 set down, 과거형으로 확정하지 않아요.
+- 네 패턴(it / 붙어 있음 / the bag / the heavy bag), 두 번째 자리, 긴 목적어, 옛 카드 복원, 미등록 패턴(pick it up은 예전 그대로), 320 · 390px 밝은 화면과 밤 화면을 확인했어요.
+- **다음 대상**: pick it up · put his coat on · turn the lights off · give her a hug 는 검수 전이라 **보류**(예전 그대로)예요. 표현마다 "앞 핵심의 형태들 + 뒤 핵심"을 주시면 표에 한 줄씩 더하면 돼요(`src/core/splitExpr.ts`의 SPLIT).
+- 못 본 것: 뜻 확인 미리보기 화면, 두 문장에 같은 표현 담기.
+

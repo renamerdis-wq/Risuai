@@ -895,4 +895,7 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .gr-note{margin:6px 0 0;font-size:15px;line-height:1.5}
 .vbase{font-size:13px}
 @media (max-width:340px){.gr-forms{grid-template-columns:1fr}}
+
+/* L21 · 갈라진 표현: 핵심 둘에만 음영, 사이의 목적어는 일반 본문 */
+.q-line .expr-gap{background:none;box-shadow:none;padding:0}
 `;

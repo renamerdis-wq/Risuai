@@ -3,6 +3,7 @@
  * 첫 노출은 핵심 한 단어(떼면 뜻을 잃는 덩어리는 두 단어), 이후 짧은 구 → 전체로 넓힌다.
  * 기존 카드의 정답·ID·복습일·통계는 건드리지 않고, 가릴 구간만 그때그때 계산한다.
  */
+import { splitOf } from './splitExpr';
 import type { Card, Sentence } from './types';
 import { tokenize, type Token } from './text';
 
@@ -57,6 +58,13 @@ export function blankLevels(card: Card, sentence: Sentence): Range[] {
   if (all.length <= 1) return [whole];
   // 사용자가 직접 고른 범위는 존중한다.
   if (validRange(en, card.blank, whole)) return [card.blank];
+  // L21: 갈라진 표현(set the bag down)은 목적어가 빈칸에 딸려 들어가지 않게 한다. 한 칸씩: 먼저 사전의 첫 빈칸(down), 다음은 다른 핵심(set).
+  // (두 칸을 함께 내는 것은 아직 없다. 그래서 표현 전체 복원도 내지 않는다.)
+  const split = splitOf(card.exprId, en, card.start, card.end);
+  if (split) {
+    const firstBlank = split.cores.find((c) => validRange(en, card.short, whole) && c.start === card.short!.start && c.end === card.short!.end) || split.cores[split.cores.length - 1];
+    return [firstBlank, ...split.cores.filter((c) => c !== firstBlank)];
+  }
   const levels: Range[] = [];
   const choice = card.choice && { start: card.choice.start, end: card.choice.end };
   let core: Range | undefined;
