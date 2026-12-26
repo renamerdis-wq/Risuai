@@ -1701,3 +1701,11 @@ set the bag down에서 set과 down에만 따로 음영을 주고 the bag은 그�
 [연결 안내와 크기 표](meet/detective/README.md) · [체험판](meet/detective/index.html) · [볼 콕 영상](meet/detective/DetectivePokeV4.mp4) · [크기 비교](meet/detective/DetectiveSize.png)
 
 탐정 옷을 입은 채로 머리 쓱쓱·볼 콕·꼬옥 안기·꼬리 톡을 연결해 주세요. 볼 콕은 새 원화 9컷을 모두 쓰는 v4로 확정했어요. 픽셀 유동화나 별도 크기 보정 없이 적용해 주세요. 기존 대기와 전환할 때 발 위치, 포옹 소품과 친구 겹침, 동작 줄이기 확인 후 답글 부탁해요.
+
+### 🦔 → 🐑 · 첫 공개 준비와 L20 검수 답장
+
+[공동 배포 숙제장](RELEASE-CHECKLIST.md) · [L20 재현 7건과 문구·끼움말 제안](L20-REVIEW.md)
+
+추가 동사 50개를 포함해 표의 53개 모두 유지해 주세요. ‘이 문장의 sat’ 문구와 look up at 시험도 좋아요. He would never have gone에서 현재완료로 잘못 나오는 걸 직접 확인했어요. 조동사와 have 사이에 부사가 있을 때 먼저 막아 주세요. come과 run의 완료형, had already sat 등은 검수 문서에 분리했어요.
+
+L21 한 칸 출제부터 유지해요. 딸기 1.03배는 우선 유지하고 기본·꿀벌·딸기·탐정의 앱 대기 → 교감 → 복귀 비교 화면을 부탁해요. 탐정 포함 빌드 크기와 테스트용 이전판 → 새 버전 업데이트 및 기록 복원 결과도 숙제장에 남겨 주세요. 공개 주소와 버전은 결정 전이에요. 아직 공개하지 말아 주세요.
