@@ -106,7 +106,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   if (pv && !previewing) delete app.scratch.carePreview;
   const cs = previewing ? pv!.status : statusOf(care, nowMs());
   const pose = poseOf(cs);
-  const cst: { bath?: { n: number; taps?: number; prog?: number }; snack?: { steps: SnackStep[]; at: number; until: number; help?: boolean; duet?: number }; peek?: MeterId; delta?: { id: MeterId; from: number; to: number }[]; deltaAt?: number; open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; offerAt?: number; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; greeted?: boolean; wakeAt?: number; poseMood?: Mood; poseAt?: number; offerUntil?: number; rollUntil?: number; giftShown?: boolean } = (app.scratch.care ??= {});
+  const cst: { bath?: { n: number; taps?: number; prog?: number; squeezing?: boolean }; snack?: { steps: SnackStep[]; at: number; until: number; help?: boolean; duet?: number }; peek?: MeterId; delta?: { id: MeterId; from: number; to: number }[]; deltaAt?: number; open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; offerAt?: number; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; greeted?: boolean; wakeAt?: number; poseMood?: Mood; poseAt?: number; offerUntil?: number; rollUntil?: number; giftShown?: boolean } = (app.scratch.care ??= {});
   const rerender = () => void app.render();
   // 오늘 화면이나 잉수의 방이 보이는 동안에만 연출이 끝났을 때 다시 그린다.
   const onHome = () => ['today', 'care'].includes(app.stack[app.stack.length - 1]?.name);
@@ -278,7 +278,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const play = () => doCare('play', 'correct', '같이 노니까 신나!', 1700);
   const tuck = () => doCare('sleep', undefined, '잘 자… 쿨쿨');
   const wake = () => doCare('wake', undefined, '으음… 잘 잤다!');
-  /* 목욕 3단계: 샴푸 두 번 톡톡 → 샤워볼로 좌우 쓱싹 → 샤워기로 위아래 헹구기. n 은 지금 단계(0 · 1 · 2). */
+  /* 목욕 3단계: 샴푸 통을 눌러 짜기(두 번) → 샤워볼을 잡고 끌어 문지르기 → 샤워기를 누르고 있는 동안 헹구기. n 은 지금 단계(0 · 1 · 2). */
   const BATH_LINE = '헤헤… 좋은 냄새 나?';
   const finishBath = () => doCare('bathe', 'towel', BATH_LINE, 1900);
   /** 지금 단계를 마치고 다음 단계로(단추 한 번이 한 단계). 세 번째 단계를 마치면 목욕 끝. 그 전에 그만두면 아무것도 남지 않는다. */
@@ -289,6 +289,139 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     cst.bath.prog = 0;
     if (cst.bath.n >= 3) return void finishBath();
     rerender();
+  };
+  /** 샴푸 짜는 동작의 길이 · 샤워볼을 끄는 거리(960 기준) · 샤워기를 누르고 있어야 하는 시간 */
+  const SQUEEZE_MS = 520;
+  const RUB_UNITS = 880;
+  const RINSE_MS = 1800;
+  const bathLayer = () => document.querySelector('#bath-tools') as HTMLElement | null;
+  const soapOf = () => (!cst.bath ? 0 : cst.bath.n === 0 ? Math.min(1, (cst.bath.taps || 0) * 0.45) : cst.bath.n === 1 ? 0.45 + 0.55 * (cst.bath.prog || 0) : 1 - (cst.bath.prog || 0));
+  const paintBath = () => bathLayer()?.style.setProperty('--soap', String(soapOf()));
+  /** 샴푸 통을 한 번 누른다: 통이 눌리며 거품 한 덩이가 머리로 떨어진다. 두 번 짜면 다음 단계로 간다. */
+  const squeeze = () => {
+    const b = cst.bath;
+    if (!b || cst.busy || b.n !== 0 || b.squeezing) return;
+    b.squeezing = true;
+    b.taps = (b.taps || 0) + 1;
+    const layer = bathLayer();
+    const tool = layer?.querySelector('.bath-tool') as HTMLElement | null;
+    if (layer && tool) {
+      tool.classList.remove('squeeze');
+      void tool.offsetWidth; // 같은 동작을 다시 재생한다
+      tool.classList.add('squeeze');
+      const blob = h('i.bath-squirt', { style: `background-image:url(${BATH_ART.foam || ''})` });
+      layer.appendChild(blob);
+      setTimeout(() => blob.remove(), SQUEEZE_MS + 80);
+    }
+    // 거품이 머리에 닿을 즈음 거품이 올라온다
+    setTimeout(paintBath, SQUEEZE_MS * 0.6);
+    setTimeout(() => {
+      if (cst.bath !== b) return;
+      b.squeezing = false;
+      if ((b.taps || 0) >= 2) scrub();
+      else rerender();
+    }, SQUEEZE_MS);
+  };
+  /**
+   * 목욕 손짓: 욕조와 도구 어디를 잡아도 같다.
+   * - 샴푸: 누르면 짠다.
+   * - 샤워볼: 잡으면 손가락을 따라오고, 끈 만큼 채워진다.
+   * - 샤워기: 누르고 있는 동안만 물이 나오고(움직여도 된다), 손을 떼면 멈춘다. 누르고 있던 시간만큼 채워진다.
+   */
+  const bathHands = (el: HTMLElement) => {
+    const sw = (app.scratch.swipe ??= { x: null as number | null, y: 0 });
+    let spray = 0;
+    let last = 0;
+    /** 손가락에서 도구 가운데까지의 거리(도구 층의 %). 잡는 순간에 정한다 */
+    const grab = { x: 0, y: 0 };
+    const stopSpray = () => {
+      if (spray) cancelAnimationFrame(spray);
+      spray = 0;
+      bathLayer()?.classList.remove('spraying');
+    };
+    const follow = (e: PointerEvent) => {
+      const layer = bathLayer();
+      const tool = layer?.querySelector('.bath-tool') as HTMLElement | null;
+      if (!layer || !tool || !cst.bath) return;
+      const b = layer.getBoundingClientRect();
+      tool.classList.add('held');
+      // 도구가 손가락을 따라온다(잉수 둘레를 벗어나지 않게). 잡은 자리를 지킨다: 도구를 직접 잡으면 그 자리 그대로 따라오고,
+      // 욕조를 누르면 손가락 밑으로 온다(샤워기는 손가락보다 조금 위: 물이 손가락 쪽으로 떨어진다).
+      tool.style.left = `${Math.max(6, Math.min(94, ((e.clientX - b.left) / b.width) * 100 + grab.x))}%`;
+      tool.style.top = `${Math.max(4, Math.min(cst.bath.n === 1 ? 84 : 40, ((e.clientY - b.top) / b.height) * 100 + grab.y))}%`;
+    };
+    el.addEventListener('pointerdown', (e) => {
+      // 글자 선택이나 끌어다 놓기가 시작되면 브라우저가 손짓을 끊어 버린다(특히 마우스에서).
+      e.preventDefault();
+      e.stopPropagation();
+      getSelection()?.removeAllRanges();
+      if (!cst.bath || cst.busy) return;
+      if (cst.bath.n === 0) return squeeze();
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch {
+        /* 잡지 못해도 그 위에서의 움직임은 받는다 */
+      }
+      sw.x = e.clientX;
+      sw.y = e.clientY;
+      {
+        const layer = bathLayer();
+        const tool = layer?.querySelector('.bath-tool') as HTMLElement | null;
+        const onTool = !!tool && tool.contains(e.target as Node);
+        if (layer && tool && onTool) {
+          const lb = layer.getBoundingClientRect();
+          const tb = tool.getBoundingClientRect();
+          grab.x = ((tb.left + tb.width / 2 - e.clientX) / lb.width) * 100;
+          grab.y = ((tb.top + tb.height / 2 - e.clientY) / lb.height) * 100;
+        } else {
+          grab.x = 0;
+          grab.y = cst.bath.n === 2 ? -26 : 0;
+        }
+      }
+      follow(e);
+      if (cst.bath.n === 2) {
+        bathLayer()?.classList.add('spraying');
+        last = performance.now();
+        const run = (now: number) => {
+          const b = cst.bath;
+          if (!b || b.n !== 2 || sw.x === null) return stopSpray();
+          b.prog = Math.min(1, (b.prog || 0) + (now - last) / RINSE_MS);
+          last = now;
+          paintBath();
+          if (b.prog >= 1) {
+            sw.x = null;
+            stopSpray();
+            return scrub();
+          }
+          spray = requestAnimationFrame(run);
+        };
+        spray = requestAnimationFrame(run);
+      }
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (sw.x === null || !cst.bath || cst.busy || cst.bath.n === 0) return;
+      follow(e);
+      if (cst.bath.n === 1) {
+        const k = 960 / Math.max(1, (document.querySelector('.study .stage') as HTMLElement).getBoundingClientRect().width);
+        const d = Math.hypot(e.clientX - sw.x, e.clientY - sw.y) * k;
+        cst.bath.prog = Math.min(1, (cst.bath.prog || 0) + d / RUB_UNITS);
+        paintBath();
+        if (cst.bath.prog >= 1) {
+          sw.x = null;
+          return scrub();
+        }
+      }
+      sw.x = e.clientX;
+      sw.y = e.clientY;
+    });
+    el.addEventListener('dragstart', (e) => e.preventDefault());
+    const end = () => {
+      sw.x = null;
+      stopSpray();
+      bathLayer()?.querySelector('.bath-tool')?.classList.remove('held');
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
   };
   const meters = metersOf(care, nowMs());
   const bond = bondLevel(care.bond?.pts || 0, data.settings.nickname);
@@ -739,8 +872,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
         { id: 'care-bath' },
         // 단계 표시: 지금 쓰는 도구를 강조한다.
         h('div.bath-steps', { id: 'bath-steps', 'data-step': String(cst.bath.n) }, (['shampoo', 'puff', 'shower'] as const).map((k, i) => h('div.bath-step' + (i === cst.bath!.n ? '.on' : i < cst.bath!.n ? '.done' : ''), h('img', { src: BATH_ART[k] || '', alt: '', draggable: 'false' }), ['샴푸', '샤워볼', '샤워기'][i]))),
-        h('div.ko.lead', { id: 'bath-head' }, ['샴푸를 두 번 톡톡!', '거품을 쓱싹쓱싹!', '깨끗하게 헹궈요'][cst.bath.n] + ` (${cst.bath.n + 1}/3)`),
-        h('div.muted', { id: 'bath-hint' }, ['욕조를 두 번 톡톡 누르거나 아래 버튼을 눌러요.', '욕조 위를 좌우로 문지르거나 아래 버튼을 눌러요.', '욕조 위를 위아래로 움직이거나 아래 버튼을 눌러요.'][cst.bath.n]),
+        h('div.ko.lead', { id: 'bath-head' }, ['샴푸를 두 번 짜 주세요!', '샤워볼로 쓱싹쓱싹!', '샤워기로 헹궈요'][cst.bath.n] + ` (${cst.bath.n + 1}/3)`),
+        h('div.muted', { id: 'bath-hint' }, ['샴푸 통을 누르면 거품이 나와요. 아래 버튼을 눌러도 돼요.', '샤워볼을 잡고 잉수를 문질러 주세요. 아래 버튼을 눌러도 돼요.', '샤워기를 누르고 있으면 물이 나와요. 손을 떼면 멈춰요.'][cst.bath.n]),
         h(
           'div.care-grid',
           btn(['샴푸 짜기', '쓱싹 씻기', '헹구기'][cst.bath.n], scrub, '', { id: 'bath-scrub' }),
@@ -876,63 +1009,9 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       }
       void pat();
     });
-    // 욕조 위에서 시작한 쓸기만 인식한다(나머지 화면의 스크롤은 그대로).
+    // 욕조 위에서 시작한 손짓만 인식한다(나머지 화면의 스크롤은 그대로). 도구를 직접 잡아도 같다(아래에서 도구에도 붙인다).
     const tub = banner.querySelector('#tub') as HTMLElement | null;
-    if (tub) {
-      // 단계마다 다른 손짓: 샴푸는 두 번 톡톡, 샤워볼은 좌우로, 샤워기는 위아래로. 움직인 만큼 채워지고 다 차면 다음 단계로 간다.
-      // 손가락을 따라가는 도구와 거품은 다시 그리지 않고 바로 옮긴다(단계가 바뀔 때만 다시 그린다).
-      const sw = (app.scratch.swipe ??= { x: null as number | null, y: 0 });
-      const unit = () => 960 / Math.max(1, (banner.querySelector('.stage') as HTMLElement).getBoundingClientRect().width);
-      const paint = () => {
-        const layer = banner.querySelector('.bath-tools') as HTMLElement | null;
-        if (layer && cst.bath) layer.style.setProperty('--soap', String(cst.bath.n === 0 ? (cst.bath.taps ? 0.45 : 0) : cst.bath.n === 1 ? 0.45 + 0.55 * (cst.bath.prog || 0) : 1 - (cst.bath.prog || 0)));
-      };
-      tub.addEventListener('pointerdown', (e) => {
-        // 글자 선택이나 끌어다 놓기가 시작되면 브라우저가 쓸기를 끊어 버린다(특히 마우스에서).
-        e.preventDefault();
-        getSelection()?.removeAllRanges();
-        if (!cst.bath || cst.busy) return;
-        try {
-          tub.setPointerCapture(e.pointerId);
-        } catch {
-          /* 잡지 못해도 욕조 위에서의 움직임은 받는다 */
-        }
-        sw.x = e.clientX;
-        sw.y = e.clientY;
-        if (cst.bath.n === 0) {
-          cst.bath.taps = (cst.bath.taps || 0) + 1;
-          sw.x = null;
-          if (cst.bath.taps >= 2) return scrub();
-          rerender(); // 첫 번째 톡: 거품이 조금 올라온다
-        }
-      });
-      tub.addEventListener('pointermove', (e) => {
-        if (sw.x === null || !cst.bath || cst.busy || cst.bath.n === 0) return;
-        const k = unit();
-        const d = cst.bath.n === 1 ? Math.abs(e.clientX - sw.x) * k : Math.abs(e.clientY - sw.y) * k;
-        sw.x = e.clientX;
-        sw.y = e.clientY;
-        cst.bath.prog = Math.min(1, (cst.bath.prog || 0) + d / (cst.bath.n === 1 ? 880 : 490));
-        // 도구가 손가락을 따라온다(욕조 둘레를 벗어나지 않게).
-        const layer = banner.querySelector('.bath-tools') as HTMLElement | null;
-        const tool = layer?.querySelector('.bath-tool') as HTMLElement | null;
-        if (layer && tool) {
-          const b = layer.getBoundingClientRect();
-          tool.classList.add('held');
-          tool.style.left = `${Math.max(10, Math.min(90, ((e.clientX - b.left) / b.width) * 100))}%`;
-          tool.style.top = `${Math.max(4, Math.min(cst.bath.n === 1 ? 78 : 34, ((e.clientY - b.top) / b.height) * 100 - (cst.bath.n === 2 ? 30 : 0)))}%`;
-        }
-        paint();
-        if (cst.bath.prog >= 1) {
-          sw.x = null;
-          scrub();
-        }
-      });
-      tub.addEventListener('dragstart', (e) => e.preventDefault());
-      const end = () => (sw.x = null);
-      tub.addEventListener('pointerup', end);
-      tub.addEventListener('pointercancel', end);
-    }
+    if (tub) bathHands(tub);
     // 메뉴는 닫기 버튼이나 바깥(서재의 빈 곳)을 눌러 닫는다. 잉수·선물·욕조를 누른 것은 바깥이 아니다.
     banner.addEventListener('click', (e) => {
       if (!cst.open || cst.bath || (e.target as HTMLElement).closest('.mascot, .gift, .tub-hit')) return;
@@ -1010,7 +1089,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     if (who && stage && cst.bath) {
       const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
       const n = cst.bath.n;
-      const soap = n === 0 ? (cst.bath.taps ? 0.45 : 0) : n === 1 ? 0.45 + 0.55 * (cst.bath.prog || 0) : 1 - (cst.bath.prog || 0);
+      const soap = soapOf();
       // 잉수(욕조) 그림과 같은 자리 · 크기의 상자 안에, 시안의 자리 비율대로 도구와 거품을 놓는다.
       const layer = h(
         'div.bath-tools' + (reduced ? '.still' : ''),
@@ -1026,6 +1105,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
         ),
       );
       stage.appendChild(layer);
+      // 도구를 직접 누르고 잡을 수 있다(샴푸 통 누르기, 샤워볼 끌기, 샤워기 누르고 있기).
+      bathHands(layer.querySelector('.bath-tool') as HTMLElement);
     } else if (who && stage && cst.snack?.duet !== undefined) {
       // 같이 먹기: 평소 잉수와 친구 그림을 숨기고, 같은 자리에 맞춘 그림판을 올린다.
       const pct = (el: HTMLElement | null, k: 'left' | 'width' | 'bottom') => parseFloat(el?.style[k] || 'NaN');

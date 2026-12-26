@@ -50,7 +50,7 @@ const SECTION: Record<string, [MenuId, string]> = {
   '채팅에 잉수 띄우기': ['ingsu', '작은 잉수 플로팅 권한 채팅 화면'],
   가져오기: ['chat', '현재 채팅 읽기 전송 범위'],
   '저장 위치': ['data', '기기 리수 저장 동기화'],
-  화면: ['theme', '다크모드 다크 모드 어둡게 밝게 색 테마 숲 달빛 딸기'],
+  화면: ['theme', '다크모드 다크 모드 어둡게 밝게 자동 밝기 색 테마 숲 달빛 딸기'],
   '최근 7일': ['learn', '기록 통계'],
   자료: ['data', '백업 복원 삭제 초기화 내보내기'],
 };
@@ -86,8 +86,8 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
     app.applyPalette(id);
     let kept = false;
     const close = app.sheet((done) => [
-      h('h3', { id: 'pal-ask' }, `화면 색을 ‘${PALETTES.find((x) => x[0] === id)![1]}’${id === 'berry' ? '로' : '으로'} 바꿀까요?`),
-      h('p.muted', '지금 보이는 색이 미리 보기예요. 학습 기록 · 방 · 친구 · 밝기는 바뀌지 않아요.'),
+      h('h3', { id: 'pal-ask' }, `테마를 ‘${PALETTES.find((x) => x[0] === id)![1]}’${id === 'berry' ? '로' : '으로'} 바꿀까요?`),
+      h('p.muted', '지금 보이는 색이 미리 보기예요. 학습 기록 · 방 · 친구 · 화면 밝기는 바뀌지 않아요.'),
       h('div.row', { style: 'margin-top:16px' }, btn('취소', () => done(), 'grow', { id: 'pal-cancel' }), btn('이 색으로 정하기', async () => ((kept = true), done(), await set(() => (s.palette = id)), app.applyPalette()), 'grow pri', { id: 'pal-ok' })),
     ]);
     // 어떤 길로 닫히든(취소 · 창 밖 · 다른 화면) 정하지 않았으면 되돌린다.
@@ -460,11 +460,13 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
       h(
         'div.card',
         { id: 'theme-card' },
-        h('div.ko.lead', '화면 색'),
-        h('div.muted', '색과 버튼 장식만 바뀌어요. 방 · 친구 · 의상과 밝기는 그대로예요.'),
+        h('div.ko.lead', { id: 'theme-pal-title' }, '테마'),
+        h('div.muted', '색과 버튼 장식만 바뀌어요. 방 · 친구 · 의상과 화면 밝기는 그대로예요.'),
         h('div.pal', { id: 'palette', style: 'margin-top:10px' }, PALETTES.map(([id, name, c]) => h('button' + ((s.palette || 'moon') === id ? '.on' : ''), { type: 'button', id: `pal-${id}`, 'aria-pressed': String((s.palette || 'moon') === id), onclick: () => previewPalette(id) }, h('i', { style: `background:${c}` }), name))),
-        h('div.ko.lead', { style: 'margin-top:16px' }, '밝기'),
-        h('div.seg', { id: 'theme-mode', style: 'margin-top:8px' }, (['auto', 'light', 'dark'] as const).map((t) => h('button' + (s.theme === t ? '.on' : ''), { type: 'button', onclick: async () => (await set(() => (s.theme = t)), void app.applyTheme()) }, { auto: '리수 테마 따르기', light: '밝게', dark: '어둡게' }[t]))),
+        h('div.ko.lead', { id: 'theme-mode-title', style: 'margin-top:16px' }, '화면 밝기'),
+        h('div.seg', { id: 'theme-mode', style: 'margin-top:8px' }, (['auto', 'light', 'dark'] as const).map((t) => h('button' + (s.theme === t ? '.on' : ''), { type: 'button', onclick: async () => (await set(() => (s.theme = t)), void app.applyTheme()) }, { auto: '자동', light: '밝게', dark: '어둡게' }[t]))),
+        // 자동일 때만 무엇을 따르는지 알려 준다(판정과 저장값은 그대로다).
+        s.theme === 'auto' ? h('p.tiny', { id: 'theme-auto-note', style: 'margin:8px 0 0' }, '리수의 밝기 설정에 맞춰져요.') : null,
       ),
 
       h('div.sec', '최근 7일'),
@@ -510,7 +512,7 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
     main.replaceChildren(...show(groups.filter((g) => g.menu === menu)));
     return page;
   }
-  const themeNow = `${PALETTES.find((x) => x[0] === (s.palette || 'moon'))![1]} · ${{ auto: '리수 따르기', light: '밝게', dark: '어둡게' }[s.theme]}`;
+  const themeNow = `${PALETTES.find((x) => x[0] === (s.palette || 'moon'))![1]} · ${{ auto: '자동', light: '밝게', dark: '어둡게' }[s.theme]}`;
   const index = h(
     'div.set-list',
     { id: 'set-menus' },

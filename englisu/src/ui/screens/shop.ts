@@ -1,4 +1,4 @@
-import { wornOutfit } from '../../core/shop';
+import { claimableOutfits, wornOutfit } from '../../core/shop';
 import { CONFIG } from '../../core/config';
 import { CATEGORIES, CATEGORY_LABEL, namedFriend, itemOf, normalizeShop, owns, priceOf, purchaseAndEquip, quote, usable, visibleItems, type Look, type ShopCategory } from '../../core/shop';
 import { dayShort, freeToday } from '../../core/season';
@@ -30,7 +30,7 @@ export function syncShop(app: App): void {
 export function shop(app: App): HTMLElement {
   const data = app.store.data;
   const catalog = SHOP && { ...SHOP, items: SHOP.items.map(item => namedFriend(item, data.settings.friendNames)) };
-  const frame = (...kids: any[]) => h('div', { style: 'display:flex;flex-direction:column;height:100%;min-height:0' }, app.header('도토리 상점', { back: true, acorns: true, right: null }), h('main.fade', kids));
+  const frame = (...kids: any[]) => h('div', { style: 'display:flex;flex-direction:column;height:100%;min-height:0' }, app.header('도토리 상점', { back: true, acorns: true, right: null, closet: true, closetNew: claimableOutfits(data).length > 0 }), h('main.fade', kids));
   if (!catalog) return frame(h('div.empty', h('p', '이 빌드에는 꾸미기 자료가 들어 있지 않아요.')));
   syncShop(app);
   const flags = CONFIG.shopFlags;
@@ -147,7 +147,6 @@ export function shop(app: App): HTMLElement {
     h(
       'div.row.shop-tools',
       // 옷장 바로가기(고르던 꾸미기는 그대로 두고 다녀온다)
-      h('button.chip', { type: 'button', id: 'shop-closet', onclick: () => (delete app.scratch.closet, app.go('closet')) }, '👕 옷장'),
       h(
         'button.chip' + (st.ownedOnly ? '.pri' : ''),
         { type: 'button', id: 'shop-owned', 'aria-pressed': String(!!st.ownedOnly), onclick: () => ((st.ownedOnly = !st.ownedOnly), rerender()) },

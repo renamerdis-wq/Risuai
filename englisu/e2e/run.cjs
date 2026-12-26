@@ -689,8 +689,9 @@ async function chooseDevice(page) {
       expect(r.whole, `${name}: 서재 그림이 잘리지 않고 통째로 보임`);
       expect(r.inside && !r.overlapWeek, `${name}: 잉수가 서재 안에 있고 출석 기록과 겹치지 않음`);
       expect(r.ctaVisible, `${name}: 학습 시작 버튼이 스크롤 없이 보임`);
-      // v0.6.1: 학습 전이라고 배고파하지 않는다. 이 저장은 하루 전에 만든 것이라 돌봄 상태(꼬질하고 배고픔)가 보인다.
-      expect(r.mood.includes('dirty'), `${name}: 하루가 지나면 돌봄 상태가 보임(${r.mood})`);
+      // v0.6.1: 학습 전이라고 배고파하지 않는다. 이 저장은 하루 전에 만든 것이라 돌봄 상태가 보인다.
+      // (1.50.0: 혼자 자는 잠이 3시간이라 일어난 뒤 깨어 있는 시간이 길다. 하루 뒤에는 꼬질함보다 기운 없음이 먼저 보인다)
+      expect(r.mood.includes('tired'), `${name}: 하루가 지나면 돌봄 상태가 보임(${r.mood})`);
       expect(r.order.every((v, i) => i === 0 || v > r.order[i - 1]), `${name}: 배치 순서 ${r.order}`);
       expect(r.small.length === 0, `${name}: 작은 터치 영역 ${r.small.join(',')}`);
       expect(!r.overflow, `${name}: 가로 넘침 없음`);
@@ -962,6 +963,22 @@ async function chooseDevice(page) {
     await toList();
     const sv = await dev(p, () => { const sc = window.__dev.app.scratch.find; const found = new Set(sc.scan.candidates.map((c) => c.en)); return { head: document.querySelector('#saver-head').innerText, on: document.querySelectorAll('.pair.on').length, all: [...document.querySelectorAll('.pair .en')].map((e) => e.textContent), overlap: sc.cands.filter((c) => found.has(c.en)).length, btnOff: [...document.querySelectorAll('.actionbar .btn')].pop().disabled }; });
     expect(sv.on === 0 && sv.all.length >= 1 && sv.overlap === 0 && sv.btnOff && sv.head.includes('0개 고름'), '미리 고르지 않음, 기기에서 찾은 문장은 목록에 없음: ' + JSON.stringify(sv));
+    // 전체 선택 · 전체 해제: 직접 눌러야 바뀐다. 누른 것만으로는 아무것도 보내지 않는다
+    const pick = () => dev(p, () => ({ label: document.querySelector('#pick-all').textContent, pressed: document.querySelector('#pick-all').getAttribute('aria-pressed'), on: document.querySelectorAll('.pair.on').length, n: document.querySelectorAll('.pair').length, head: document.querySelector('#saver-head').innerText, bar: document.querySelector('.actionbar .btn.pri').innerText, reqs: window.__dev.requests.length, h: Math.round(document.querySelector('#pick-all').getBoundingClientRect().height) }));
+    let pk = await pick();
+    expect(pk.label === '전체 선택' && pk.pressed === 'false' && pk.on === 0 && pk.h >= 36, '전체 선택 단추(처음에는 아무것도 고르지 않음): ' + JSON.stringify(pk));
+    await p.locator('#pick-all').click();
+    pk = await pick();
+    expect(pk.label === '전체 해제' && pk.pressed === 'true' && pk.on === pk.n && pk.n >= 2 && pk.head.includes(`${pk.n}개 고름`) && pk.bar.includes(`고른 ${pk.n}문장만`) && pk.reqs === 0, '전체 선택: 모두 고르고 수가 맞음, 요청 없음: ' + JSON.stringify(pk));
+    await shot(p, '119-pick-all');
+    // 하나를 빼면 다시 '전체 선택'으로 바뀐다
+    await p.locator('.pair').first().click();
+    pk = await pick();
+    expect(pk.label === '전체 선택' && pk.on === pk.n - 1, '하나를 빼면 다시 전체 선택: ' + JSON.stringify(pk));
+    await p.locator('#pick-all').click();
+    await p.locator('#pick-all').click();
+    pk = await pick();
+    expect(pk.label === '전체 선택' && pk.on === 0 && pk.bar.includes('문장을 골라 주세요') && pk.reqs === 0, '전체 해제: 아무것도 고르지 않은 상태로: ' + JSON.stringify(pk));
     // 한 문장만 고르면 그 문장만 요청에 들어간다. 승인 전에는 보내지 않는다
     await p.locator('.pair').first().click();
     expect((await p.locator('.actionbar .btn.pri').innerText()).includes('고른 1문장만'), '고른 수 표시');
@@ -1427,36 +1444,71 @@ async function chooseDevice(page) {
     expect((await p.locator('.study .suds').count()) === 0 && (await rows(p)).clean.score === 30, '그만두면 거품이 남지 않고 그대로');
     await p.locator('#care-bathe').click();
     {
-      // 3단계 손짓: 샴푸 두 번 톡톡 → 좌우로 쓱싹 → 위아래로 헹구기
+      // 3단계 손짓: 샴푸 통을 눌러 짜기(두 번) → 샤워볼을 잡고 끌기 → 샤워기를 누르고 있는 동안 헹구기
       await p.waitForSelector('#bath-tools[data-step="0"]');
       const b = await p.locator('#tub').boundingBox();
-      expect(b.height >= 44 && b.width >= 44, '쓸기 영역 44px 이상');
+      expect(b.height >= 44 && b.width >= 44, '욕조 손짓 영역 44px 이상');
       const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
       const step = () => dev(p, () => ({ n: document.querySelector('#bath-tools').dataset.step, tool: document.querySelector('#bath-tool').dataset.tool, soap: Number(getComputedStyle(document.querySelector('#bath-tools')).getPropertyValue('--soap')), head: document.querySelector('#bath-head').textContent, on: document.querySelector('.bath-step.on').textContent, suds: document.querySelectorAll('.study .suds').length }));
+      const toolBox = async () => { const r = await p.locator('#bath-tool').boundingBox(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, h: r.height }; };
       let st = await step();
-      expect(st.n === '0' && st.tool === 'shampoo' && st.soap === 0 && st.on === '샴푸' && st.suds === 0, '처음: 샴푸, 거품 없음(예전 흰 원 거품도 없음): ' + JSON.stringify(st));
-      await p.mouse.click(cx, cy);
-      await p.waitForTimeout(200);
+      expect(st.n === '0' && st.tool === 'shampoo' && st.soap === 0 && st.on === '샴푸' && st.suds === 0, '처음: 샴푸, 거품 없음: ' + JSON.stringify(st));
+      // ── 샴푸: 통을 누르면 통이 눌리고 거품 한 덩이가 나온다
+      let t = await toolBox();
+      expect(t.w >= 44 && t.h >= 44, '샴푸 통을 직접 누를 수 있음(44px 이상)');
+      await p.mouse.click(t.x, t.y);
+      await p.waitForTimeout(120);
+      const sq = await dev(p, () => ({ squeeze: document.querySelector('#bath-tool').classList.contains('squeeze'), blob: document.querySelectorAll('.bath-squirt').length, anim: getComputedStyle(document.querySelector('#bath-tool')).animationName }));
+      expect(sq.squeeze && sq.blob === 1 && sq.anim === 'bathsqueeze', '샴푸를 누르면 짜지는 동작과 거품 덩이: ' + JSON.stringify(sq));
+      // 짜는 도중의 연타는 한 번으로 친다(갈무리보다 먼저 누른다: 갈무리가 짜는 시간보다 오래 걸린다)
+      await p.mouse.click(t.x, t.y);
+      await shot(p, '108-bath-squeeze');
+      await p.waitForTimeout(700);
       st = await step();
-      expect(st.n === '0' && st.soap > 0, '한 번 톡: 아직 샴푸 단계, 거품이 조금: ' + JSON.stringify(st));
+      expect(st.n === '0' && st.soap > 0.4 && st.soap < 0.5, '한 번 짬: 아직 샴푸 단계, 거품이 조금: ' + JSON.stringify(st));
+      // 두 번째는 욕조를 눌러도 된다
       await p.mouse.click(cx, cy);
       await p.waitForSelector('#bath-tools[data-step="1"]');
-      // 위아래로만 움직이면 샤워볼 단계는 넘어가지 않는다
-      await p.mouse.move(cx, b.y + 10); await p.mouse.down(); for (let k = 0; k < 6; k++) await p.mouse.move(cx, k % 2 ? b.y + 10 : b.y + b.height - 10, { steps: 3 }); await p.mouse.up();
-      await p.waitForTimeout(150);
-      expect((await step()).n === '1', '샤워볼은 좌우로 문질러야 함');
-      await p.mouse.move(b.x + 6, cy); await p.mouse.down();
-      for (let k = 0; k < 12 && (await dev(p, () => document.querySelector('#bath-tools').dataset.step)) === '1'; k++) await p.mouse.move(k % 2 ? b.x + 6 : b.x + b.width - 6, cy, { steps: 4 });
+      // ── 샤워볼: 잡으면 손가락을 따라온다. 끈 만큼 채워지고, 놓았다가 다시 잡아 이어서 할 수 있다
+      t = await toolBox();
+      await p.mouse.move(t.x, t.y);
+      await p.mouse.down();
+      await p.mouse.move(t.x + 60, t.y - 40, { steps: 6 });
+      const held = await dev(p, () => { const r = document.querySelector('#bath-tool').getBoundingClientRect(); return { held: document.querySelector('#bath-tool').classList.contains('held'), x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      expect(held.held && Math.abs(held.x - (t.x + 60)) < 6 && Math.abs(held.y - (t.y - 40)) < 6, '샤워볼이 손가락을 따라옴(대각선으로도): ' + JSON.stringify([held, t]));
+      await p.mouse.up();
+      st = await step();
+      expect(st.n === '1' && st.soap > 0.45 && st.soap < 1, '조금 끌고 놓으면 그만큼만 채워진 채 샤워볼 단계: ' + JSON.stringify(st));
+      await p.mouse.move(held.x, held.y);
+      await p.mouse.down();
+      for (let k = 0; k < 16 && (await dev(p, () => document.querySelector('#bath-tools').dataset.step)) === '1'; k++) await p.mouse.move(k % 2 ? b.x + 6 : b.x + b.width - 6, cy + (k % 3) * 8, { steps: 4 });
       await p.mouse.up();
       await p.waitForSelector('#bath-tools[data-step="2"]');
       st = await step();
       expect(st.tool === 'shower' && st.soap > 0.9 && st.head.includes('헹궈요'), '샤워기 단계: 거품 가득: ' + JSON.stringify(st));
-      const drops = await dev(p, () => { const t = document.querySelector('#bath-tool').getBoundingClientRect(); const m = document.querySelector('.study .stage .mascot').getBoundingClientRect(); const d = [...document.querySelectorAll('.bath-drop')].map((e) => e.getBoundingClientRect()); return { n: d.length, round: d.every((r) => Math.abs(r.width - r.height) < 1 && r.width <= m.width * 0.05), streak: !!document.querySelector('.bath-water'), child: document.querySelectorAll('#bath-tool .bath-drop').length }; });
-      expect(drops.n === 6 && drops.round && !drops.streak && drops.child === 6, '물줄기 대신 샤워기에 딸린 짧고 둥근 물방울: ' + JSON.stringify(drops));
+      // ── 샤워기: 누르고 있는 동안만 물이 나오고, 손을 떼면 멈춘다
+      const water = () => dev(p, () => { const d = [...document.querySelectorAll('.bath-drop')]; const vis = d.filter((e) => getComputedStyle(e).display !== 'none'); const t = document.querySelector('#bath-tool'); return { n: d.length, shown: vis.length, spraying: document.querySelector('#bath-tools').classList.contains('spraying'), round: vis.every((e) => { const r = e.getBoundingClientRect(); return Math.abs(r.width - r.height) < 1.5; }), child: d.filter((e) => e.parentElement === t).length, streak: !!document.querySelector('.bath-stream, .bath-water') }; });
+      let w = await water();
+      expect(w.n === 6 && w.shown === 0 && !w.spraying, '누르기 전에는 물이 나오지 않음: ' + JSON.stringify(w));
+      t = await toolBox();
+      await p.mouse.move(t.x, t.y);
+      await p.mouse.down();
+      await p.waitForTimeout(500);
+      w = await water();
+      expect(w.spraying && w.shown === 6 && w.round && w.child === 6 && !w.streak, '누르고 있는 동안 둥근 물방울이 나옴(움직이지 않아도): ' + JSON.stringify(w));
+      const stay = await toolBox();
+      expect(Math.abs(stay.x - t.x) < 6 && Math.abs(stay.y - t.y) < 6, '샤워기를 직접 누르면 제자리에서 물이 나옴(튀어 오르지 않음): ' + JSON.stringify([t, stay]));
       await shot(p, '108-bath-rinse');
+      await p.mouse.up();
+      await p.waitForTimeout(150);
+      w = await water();
+      st = await step();
+      expect(!w.spraying && w.shown === 0 && st.n === '2' && st.soap < 0.9 && st.soap > 0.4, '손을 떼면 물이 멈추고, 누른 시간만큼만 헹궈짐: ' + JSON.stringify([w, st]));
       expect((await dev(p, () => Math.round(window.__dev.app.store.data.care.m.clean))) === 30, '끝나기 전에는 청결함이 그대로');
-      await p.mouse.move(cx, b.y + 8); await p.mouse.down();
-      for (let k = 0; k < 12 && (await dev(p, () => !!document.querySelector('#bath-tools'))); k++) await p.mouse.move(cx, k % 2 ? b.y + 8 : b.y + b.height - 8, { steps: 4 });
+      // 다시 누르고 끝까지(욕조를 눌러도 된다)
+      await p.mouse.move(cx, cy);
+      await p.mouse.down();
+      await p.waitForFunction(() => !document.querySelector('#bath-tools'), null, { timeout: 5000 });
       await p.mouse.up();
     }
     await p.waitForTimeout(300);
@@ -1496,7 +1548,7 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
-  await test('돌봄 2.0 · 잠: 재우면 잔 만큼 회복하고, 여섯 시간 비우면 혼자 잠들어 그 사이에 오면 자는 잉수를 만난다', async () => {
+  await test('돌봄 2.0 · 잠: 재우면 잔 만큼 회복하고, 여섯 시간 비우면 혼자 잠들어(세 시간) 그 사이에 오면 자는 잉수를 만난다', async () => {
     const p = await careSetup('date=2026-06-10&chat=empty');
     await careAt(p, 0);
     await careSet(p, { energy: 30 });
@@ -1557,10 +1609,11 @@ async function chooseDevice(page) {
     await careSet(p, {});
     v = await careAt(p, 48.5 + 13);
     const st2 = await dev(p, () => window.__dev.app.store.data.care.m.sleepAt !== undefined);
-    expect(!st2 && v.mood !== 'sleep' && (await p.locator('#care-hint').getAttribute('data-need')) === 'full', '열세 시간 뒤: 스스로 일어나 있고 배가 고픔 ' + v.mood);
+    expect(!st2 && v.mood !== 'sleep' && (await p.locator('#care-hint').getAttribute('data-need')) === 'full', '열세 시간 뒤: (9시간째에) 스스로 일어나 있고 배가 고픔 ' + v.mood);
     await toRoom(p);
     r = await rows(p);
-    expect(r.energy.score >= 90 && r.full.score <= 20, '기운은 찼고 포만감은 낮음: ' + JSON.stringify(r));
+    // (6시간째에 잠들어 9시간째에 가득 차서 일어난 뒤 4시간 깨어 있었다: 100 → 73)
+    expect(r.energy.score === 73 && r.full.score <= 20, '세 시간 자고 일어나 네 시간이 지남: 활력 73, 포만감은 낮음: ' + JSON.stringify(r));
     expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, 'AI 요청 없음, 오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
@@ -3446,7 +3499,7 @@ async function chooseDevice(page) {
     await tap(p, '설정');
     await p.waitForSelector('#set-menus');
     const idx = await dev(p, () => ({ menus: [...document.querySelectorAll('.set-menu .t')].map((e) => e.textContent), theme: document.querySelector('#menu-theme .s').textContent, plan: document.querySelector('#set-plan').textContent, hero: getComputedStyle(document.querySelector('#set-hero')).backgroundImage.startsWith('url("data:image') && document.querySelectorAll('#set-hero .set-cast i').length === 3, icons: document.querySelectorAll('.set-menu svg').length, small: [...document.querySelectorAll('.set-menu, #set-search, #set-plan')].filter((e) => e.getBoundingClientRect().height < 44).length, cards: !!document.querySelector('#plan-set, #palette') }));
-    expect(idx.menus.join('|') === '학습과 난도|AI 분석과 번역|채팅과 개인정보|잉수와 친구들|화면 테마|저장과 백업' && idx.theme === '달빛 · 리수 따르기' && idx.plan.includes('하루 학습량') && idx.plan.includes('새 표현 3장 · 복습 7장') && idx.plan.includes('총 10장') && idx.hero && idx.icons === 6 && idx.small === 0 && !idx.cards, '여섯 메뉴의 이름과 순서, 현재 화면 테마 표시: ' + JSON.stringify(idx));
+    expect(idx.menus.join('|') === '학습과 난도|AI 분석과 번역|채팅과 개인정보|잉수와 친구들|화면 테마|저장과 백업' && idx.theme === '달빛 · 자동' && idx.plan.includes('하루 학습량') && idx.plan.includes('새 표현 3장 · 복습 7장') && idx.plan.includes('총 10장') && idx.hero && idx.icons === 6 && idx.small === 0 && !idx.cards, '여섯 메뉴의 이름과 순서, 현재 화면 테마 표시: ' + JSON.stringify(idx));
     await shot(p, '100-settings-index');
     await p.locator('#menu-learn').click();
     await p.waitForSelector('#plan-set');
@@ -3602,7 +3655,7 @@ async function chooseDevice(page) {
     const picnic = await dev(p, () => { const { app } = window.__dev; const it = (window.__dev.SHOP || { items: [] }).items; return { owned: app.store.data.shop.owned.includes('theme.picnic') }; });
     expect(!picnic.owned, '옷을 받아도 피크닉 서재는 따로');
     await dev(p, () => { const a = window.__dev.app; a.store.data.acorns.total = 150; a.stack.length = 1; delete a.scratch.shop; return a.store.commit('core').then(() => a.go('shop')); });
-    await p.waitForSelector('#shop-closet');
+    await p.waitForSelector('header.top #closet-go');
     await p.getByRole('tab', { name: '서재' }).click();
     await p.locator('[data-item="theme.picnic"]').scrollIntoViewIfNeeded();
     await p.locator('[data-item="theme.picnic"]').click();
@@ -4125,6 +4178,75 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
+  await test('돌봄 리듬: 많이 배고프면 바구니를 흔들고 눈을 깜빡이는 동작이 되풀이되고(먹이를 주면 끝난다), 혼자 자는 잠은 세 시간이며, 화면 밝기는 자동 · 밝게 · 어둡게다', async () => {
+    const p = await careSetup('date=2026-06-10&chat=empty');
+    // ── 많이 배고파요(여덟 시간): 두 시트를 번갈아 쓰는 반복 동작
+    // (중간에 한 번 들러야 한다: 여섯 시간을 내리 비우면 혼자 잠든다)
+    await careAt(p, 4);
+    let v = await careAt(p, 8);
+    expect(v.mood === 'starving', '여덟 시간: 많이 배고픔 ' + JSON.stringify(v));
+    const loop = () => dev(p, () => { const box = document.querySelector('.study .mascot[data-loop="basket"]'); if (!box) return null; const a = box.querySelector('.sprite:not(.alt)'); const b = box.querySelector('.sprite.alt'); const vis = (e) => getComputedStyle(e).visibility === 'visible'; return { sheet: a.dataset.sheet, frame: Number(a.dataset.frame), a: vis(a), b: vis(b), ay: a.getBoundingClientRect().top, by: b.getBoundingClientRect().top, w: Math.round(box.getBoundingClientRect().width), stacked: Math.abs(a.getBoundingClientRect().left - b.getBoundingClientRect().left) < 12 && Math.abs(a.getBoundingClientRect().top - b.getBoundingClientRect().top) < 12 }; });
+    await p.waitForFunction(() => { const a = document.querySelector('.study .mascot[data-loop="basket"] .sprite:not(.alt)'); return a && a.dataset.sheet; });
+    const seen = [];
+    for (let i = 0; i < 16; i++) { seen.push(await loop()); await p.waitForTimeout(260); }
+    const sheets = new Set(seen.map((x) => x.sheet));
+    expect(sheets.has('starving') && sheets.has('hungry'), '두 시트가 번갈아 나옴(바구니 흔들기 → 눈 깜빡임 · 고갯짓): ' + [...sheets].join());
+    expect(seen.every((x) => x.a !== x.b && x.stacked && (x.sheet === 'starving') === x.a), '한 번에 한 그림만, 같은 자리에 겹쳐서: ' + JSON.stringify(seen.filter((x) => !(x.a !== x.b && x.stacked && (x.sheet === 'starving') === x.a)).slice(0, 3)));
+    expect(new Set(seen.filter((x) => x.sheet === 'starving').map((x) => x.frame)).size >= 3 && new Set(seen.filter((x) => x.sheet === 'hungry').map((x) => x.frame)).size >= 2, '칸이 넘어감(멈춰 있지 않음)');
+    await shot(p, '118-basket-loop');
+    // 화면을 다시 그려도 처음부터 되풀이하지 않는다
+    const t0 = await dev(p, () => Number(document.querySelector('.study .mascot[data-loop="basket"] .sprite:not(.alt)').dataset.t));
+    await dev(p, () => window.__dev.app.render());
+    await p.waitForFunction(() => { const a = document.querySelector('.study .mascot[data-loop="basket"] .sprite:not(.alt)'); return a && a.dataset.t; });
+    expect((await dev(p, () => Number(document.querySelector('.study .mascot[data-loop="basket"] .sprite:not(.alt)').dataset.t))) >= t0, '다시 그려도 이어서 재생');
+    // 먹이를 주면 먹는 동작으로 바뀌고 반복 동작은 끝난다
+    await toRoom(p);
+    await feedIt(p, 'acorn');
+    await p.waitForTimeout(500);
+    expect(!(await dev(p, () => !!document.querySelector('.study .mascot[data-loop="basket"]'))), '먹이를 주면 반복 동작이 끝남');
+    await p.waitForTimeout(2400);
+    v = await careView(p);
+    expect(v.mood !== 'starving', '먹고 나면 많이 배고픈 모습이 아님: ' + JSON.stringify(v));
+    // 일반 배고픔(네 시간)은 그대로
+    await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; return a.render(); });
+    await careSet(p, { full: 40 });
+    v = await careView(p);
+    expect(v.mood === 'hungry' && !(await dev(p, () => !!document.querySelector('.mascot[data-loop="basket"]'))), '일반 배고픔은 기존 동작 그대로: ' + JSON.stringify(v));
+    // ── 혼자 자는 잠: 6시간째에 잠들고 9시간째에 일어난다. 자는 동안 들어와도 잠든 시각은 그대로
+    await careSet(p, { full: 100 });
+    const base = await dev(p, () => window.__dev.shiftH);
+    const at = async (h) => { await careAt(p, base + h); return dev(p, () => { const c = window.__dev.app.store.data.care; return { asleep: c.m.sleepAt !== undefined, alone: !!c.m.alone, sleepAt: c.m.sleepAt }; }); };
+    // (들를 때마다 '마지막 방문'이 새로 잡히므로 여섯 시간 전에는 들르지 않는다. 경계는 단위 시험이 본다)
+    const s1 = await at(6.5);
+    const s2 = await at(7.5);
+    const s3 = await at(8.9);
+    expect(s1.asleep && s1.alone && s2.asleep && s3.asleep && s1.sleepAt === s2.sleepAt && s2.sleepAt === s3.sleepAt, '6시간째에 잠들고, 중간에 들어와도 잠든 시각 그대로: ' + JSON.stringify([s1, s2, s3]));
+    const s4 = await at(9.1);
+    const energy = await dev(p, () => Math.round(window.__dev.app.store.data.care.m.energy));
+    expect(!s4.asleep && energy >= 95, '9시간째에 스스로 일어남, 활력은 가득: ' + JSON.stringify([s4, energy]));
+    // ── 화면 밝기 이름
+    await dev(p, () => window.__dev.app.go('settings', { menu: 'theme' }));
+    await p.waitForSelector('#theme-card');
+    const th = () => dev(p, () => ({ pal: document.querySelector('#theme-pal-title').textContent, mode: document.querySelector('#theme-mode-title').textContent, opts: [...document.querySelectorAll('#theme-mode button')].map((b) => b.textContent).join('|'), on: (document.querySelector('#theme-mode button.on') || {}).textContent, note: (document.querySelector('#theme-auto-note') || { textContent: '' }).textContent, saved: window.__dev.app.store.data.settings.theme, attr: document.documentElement.dataset.theme || document.body.dataset.theme || '' }));
+    let t = await th();
+    expect(t.pal === '테마' && t.mode === '화면 밝기' && t.opts === '자동|밝게|어둡게' && t.on === '자동' && t.note === '리수의 밝기 설정에 맞춰져요.' && t.saved === 'auto', '이름과 선택지, 자동일 때만 안내: ' + JSON.stringify(t));
+    await shot(p, '118-theme-labels');
+    await p.locator('#theme-mode button', { hasText: '어둡게' }).click();
+    await p.waitForTimeout(300);
+    t = await th();
+    expect(t.on === '어둡게' && t.note === '' && t.saved === 'dark', '어둡게: 안내 없음, 저장값은 dark 그대로: ' + JSON.stringify(t));
+    await p.locator('#theme-mode button', { hasText: '밝게' }).click();
+    await p.waitForTimeout(300);
+    t = await th();
+    expect(t.on === '밝게' && t.note === '' && t.saved === 'light', '밝게: 안내 없음, 저장값은 light: ' + JSON.stringify(t));
+    await p.locator('#theme-mode button', { hasText: '자동' }).click();
+    await p.waitForTimeout(300);
+    t = await th();
+    expect(t.on === '자동' && t.note !== '' && t.saved === 'auto', '자동으로 돌아오면 안내가 다시 보임');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
   await test('명사 목적어 구동사(L17): put the lamp on 이 뜻 확인 후보로 오고, 지난번에 고른 다른 뜻(착용하다)을 미리 체크하지 않는다', async () => {
     const start = async () => {
       const p = await open('date=2026-06-10&chat=l17&lex=on');
@@ -4293,18 +4415,22 @@ async function chooseDevice(page) {
       expect(back.route === 'today' && back.worn === 'strawberry' && !back.dot, '뒤로 가면 오늘 화면, 옷을 입고 표시는 사라짐: ' + JSON.stringify(back));
       // 상점 미리보기도 입은 옷으로
       await dev(p, () => { const a = window.__dev.app; delete a.scratch.shop; a.go('shop'); });
-      await p.waitForSelector('#shop-closet');
+      await p.waitForSelector('header.top #closet-go');
       expect((await dev(p, () => document.querySelector('.study .mascot').getAttribute('data-outfit'))) === 'strawberry', '상점 미리보기도 딸기 옷');
+      // 상점 위쪽에 오늘 화면과 같은 옷장 단추가 있고(예전 칩은 없음), 제목 · 도토리와 겹치지 않는다
+      const shopTop = await dev(p, () => { const els = [...document.querySelectorAll('header.top > *')].filter((e) => e.getBoundingClientRect().width > 0); const r = els.map((e) => e.getBoundingClientRect()); let overlap = 0; for (let i = 1; i < r.length; i++) if (r[i].left < r[i - 1].right - 0.5) overlap++; const h1 = document.querySelector('header.top h1'); const b = document.querySelector('header.top #closet-go').getBoundingClientRect(); return { overlap, title: h1.textContent, shown: getComputedStyle(h1.querySelector('span')).display !== 'none', clip: h1.scrollWidth > h1.clientWidth + 1, chip: !!document.querySelector('#shop-closet') || [...document.querySelectorAll('.shop-tools .chip')].some((c) => c.textContent.includes('옷장')), w: Math.round(b.width), hgt: Math.round(b.height), name: document.querySelector('header.top #closet-go').getAttribute('aria-label'), right: Math.round(r[r.length - 1].right), vw: innerWidth }; });
+      expect(shopTop.overlap === 0 && shopTop.title === '도토리 상점' && shopTop.shown && !shopTop.clip && !shopTop.chip && shopTop.w >= 44 && shopTop.hgt >= 44 && shopTop.name.startsWith('옷장') && shopTop.right <= shopTop.vw, `${width}px 상점 위쪽의 옷장 단추: ` + JSON.stringify(shopTop));
+      if (width === 390) await shot(p, '119-shop-closet');
       // 고르던 꾸미기는 그대로 두고 옷장에 다녀오면 새 옷으로 보인다
       await p.getByRole('tab', { name: '서재' }).click();
       await p.locator('[data-item="theme.spring"]').click();
-      await p.locator('#shop-closet').click();
+      await p.locator('header.top #closet-go').click();
       await p.waitForSelector('#closet-cards');
       await p.locator('[data-outfit="none"].closet-card').click();
       await p.locator('#closet-act').click();
       await p.waitForTimeout(500);
       await p.locator('header.top .iconbtn').click();
-      await p.waitForSelector('#shop-closet');
+      await p.waitForSelector('header.top #closet-go');
       const shop = await dev(p, () => ({ worn: document.querySelector('.study .mascot').getAttribute('data-outfit'), theme: document.querySelector('.study').getAttribute('data-theme-id'), saved: window.__dev.app.store.data.shop.equipped.theme, outfits: window.__dev.app.store.data.shop.outfits.join() }));
       expect(shop.worn === null && shop.theme === 'theme.spring' && shop.saved === 'theme.moon' && shop.outfits === 'strawberry', '옷장에서 돌아오면 지금 옷(평소 모습), 고르던 서재 미리보기는 그대로, 보유 유지: ' + JSON.stringify(shop));
       expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));

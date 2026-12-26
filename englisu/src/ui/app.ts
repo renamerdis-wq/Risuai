@@ -204,14 +204,14 @@ export class App {
   }
 
   /** 화면 머리: 제목 + (뒤로) + 채팅으로 돌아가기 */
-  header(title: string, opt: { back?: boolean; sub?: string; right?: HTMLElement | null; acorns?: boolean; shop?: boolean; shopBadge?: string; closetNew?: boolean } = {}): HTMLElement {
+  header(title: string, opt: { back?: boolean; sub?: string; right?: HTMLElement | null; acorns?: boolean; shop?: boolean; shopBadge?: string; closet?: boolean; closetNew?: boolean } = {}): HTMLElement {
     return h(
       'header.top',
       opt.back ? h('button.iconbtn', { type: 'button', onclick: () => this.back(), 'aria-label': '뒤로' }, icon('back')) : null,
       h('h1', opt.back ? null : h('span.logo', { html: LOGO }), h('span', title), opt.sub ? h('small', opt.sub) : null),
       opt.acorns ? h('span.acorn-count', { role: 'img', 'aria-label': `모은 도토리 ${this.store.data.acorns.total}알`, title: '모은 도토리' }, acornIcon(), String(this.store.data.acorns.total)) : null,
-      // 옷장으로 바로 가기(오늘 화면의 상점 옆). 뒤로 가면 들어온 화면으로 돌아온다.
-      opt.shop
+      // 옷장으로 바로 가기(오늘 화면의 상점 옆, 상점 화면의 위쪽). 뒤로 가면 들어온 화면으로 돌아온다.
+      opt.shop || opt.closet
         ? h('button.pill.closet-go', { type: 'button', id: 'closet-go', 'aria-label': opt.closetNew ? '옷장, 받을 옷이 있어요' : '옷장', onclick: () => (delete this.scratch.closet, this.go('closet')) }, SHOP?.ui?.closet ? h('img', { src: SHOP.ui.closet, alt: '', 'aria-hidden': 'true', draggable: 'false' }) : h('span', { 'aria-hidden': 'true' }, '👕'), h('span.lbl', '옷장'), opt.closetNew ? h('i.dot', { 'aria-hidden': 'true' }) : null)
         : null,
       opt.shop

@@ -732,7 +732,8 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .pill.closet-go{position:relative;flex:none;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;font-size:19px}
 .pill.closet-go img{width:28px;height:28px;object-fit:contain}
 .pill.closet-go .dot{position:absolute;right:4px;top:4px;width:9px;height:9px;border-radius:50%;background:var(--bad);border:2px solid var(--card)}
-@media (max-width:560px){header.top:has(.closet-go) h1 span:not(.logo){display:none}}
+/* (오늘 화면처럼 상점 단추까지 함께 있을 때만 앱 이름을 접는다. 상점 화면의 위쪽은 제목 · 도토리 · 옷장뿐이라 접지 않는다) */
+@media (max-width:560px){header.top:has(.closet-go):has(.shop-btn) h1 span:not(.logo){display:none}}
 @media (max-width:430px){header.top:has(.closet-go){gap:5px}}
 
 /* 목욕 3단계: 단계 표시와 도구 · 무지개 거품(잉수 그림과 같은 자리의 상자 안에 놓는다) */
@@ -744,21 +745,32 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .study .stage .bath-tools{position:absolute;aspect-ratio:1;pointer-events:none;--soap:0}
 .bath-tools .bath-foam{position:absolute;top:59%;width:25.6%;aspect-ratio:1;transform:translateX(-50%);opacity:var(--soap)}
 .bath-tools .bath-bub{position:absolute;top:74%;aspect-ratio:1;background-size:298% 304%;background-position:62% 5%;background-repeat:no-repeat;transform:translateX(-50%);opacity:0}
-.bath-tools .bath-tool{position:absolute;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 3px rgba(60,30,40,.3))}
+.bath-tools .bath-tool{position:absolute;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 3px rgba(60,30,40,.3));pointer-events:auto;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent;user-select:none}
+.bath-tools .bath-tool.held{cursor:grabbing}
+.bath-tools .bath-tool.t0{cursor:pointer;transform-origin:50% 90%}
+/* 샴푸에서 짜낸 거품 한 덩이: 통 아래에서 머리로 떨어진다 */
+.bath-tools .bath-squirt{position:absolute;left:62%;top:22%;width:13%;aspect-ratio:1;background-size:298% 304%;background-position:62% 5%;background-repeat:no-repeat;pointer-events:none;opacity:0}
+/* 물방울은 샤워기를 누르고 있는 동안에만 보인다 */
+.bath-tools:not(.spraying) .bath-drop{display:none}
 .bath-tools .bath-tool.t0{left:75%;top:6.7%;width:40.5%;rotate:-12deg}
 .bath-tools .bath-tool.t1{left:48.9%;top:61.6%;width:33.2%}
 .bath-tools .bath-tool.t2{left:68.3%;top:14%;width:45.3%}
 .bath-tools .bath-tool img{display:block;width:100%}
 .bath-tools .bath-drop{position:absolute;top:46%;width:6%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,rgba(190,238,255,.95) 60%,rgba(150,215,245,.9));box-shadow:0 0 0 1px rgba(120,190,225,.35);opacity:0}
-.bath-tools.still .bath-drop{opacity:.9}
+.bath-tools.still.spraying .bath-drop{opacity:.9}
+.bath-tools.still .bath-squirt{opacity:.9;top:44%;left:50%}
 .bath-tools.still .bath-drop:nth-child(n+5){top:60%}
 @media (prefers-reduced-motion:no-preference){
   .bath-tools:not(.still) .bath-foam{animation:bathfoam 1.6s ease-in-out infinite}
   .bath-tools:not(.still) .bath-bub{animation:bathbub 3s linear infinite}
-  .bath-tools:not(.still) .bath-tool.t0{animation:bathtap 1.35s ease-in-out infinite}
-  .bath-tools:not(.still) .bath-tool.t1:not(.held){animation:bathrub 2.2s ease-in-out infinite}
-  .bath-tools:not(.still) .bath-tool.t2:not(.held){animation:bathrinse 1.9s ease-in-out infinite}
-  .bath-tools:not(.still) .bath-drop{animation:bathdrop .9s ease-in infinite}
+  /* 기다리는 동안에는 도구가 제자리에서 살짝만 흔들린다(잡기 쉽게). 누르거나 잡으면 그 동작으로 바뀐다 */
+  .bath-tools:not(.still) .bath-tool:not(.held):not(.squeeze){animation:bathidle 1.8s ease-in-out infinite}
+  .bath-tools:not(.still) .bath-tool.squeeze{animation:bathsqueeze .52s ease-out}
+  .bath-tools:not(.still) .bath-squirt{animation:bathsquirt .52s ease-in forwards}
+  .bath-tools.spraying:not(.still) .bath-drop{animation:bathdrop .7s ease-in infinite}
+  @keyframes bathidle{50%{transform:translate(-50%,-54%)}}
+  @keyframes bathsqueeze{0%{transform:translate(-50%,-50%) scale(1,1)}35%{transform:translate(-50%,-46%) scale(1.14,.74)}70%{transform:translate(-50%,-51%) scale(.96,1.06)}100%{transform:translate(-50%,-50%) scale(1,1)}}
+  @keyframes bathsquirt{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(.8)}100%{opacity:.9;transform:translate(-95%,170%) scale(1.25)}}
   @keyframes bathfoam{50%{transform:translateX(-50%) translateY(-5%) rotate(4deg)}}
   @keyframes bathbub{0%{opacity:0;transform:translateX(-50%) translateY(0)}45%{opacity:var(--soap)}100%{opacity:0;transform:translateX(-50%) translateY(-520%)}}
   @keyframes bathtap{0%,55%,100%{transform:translate(-50%,-50%)}25%{transform:translate(-50%,-42%)}80%{transform:translate(-50%,-42%)}}
@@ -808,4 +820,8 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 
 /* 저장고: 친구랑 같이 먹을 수 있는 딸기 */
 .food .food-share{display:block;margin-top:3px;font-style:normal;font-size:11px;font-weight:800;color:var(--pri);line-height:1.2}
+
+/* 많이 배고픈 잉수: 두 시트를 겹쳐 놓고 한 번에 하나만 보인다 */
+.mascot .sprite.alt{position:absolute;left:0;top:0}
+.mascot .sprite.off{visibility:hidden}
 `;

@@ -2,7 +2,7 @@
  * 돌봄 2.0(docs/CARE-2.md 3장·9장): 네 점수, 수면, 혼자 잠들기, 옛 기록 옮기기, 친밀도.
  */
 import { describe, expect, it } from 'vitest';
-import { act, ALONE_AFTER_H, CARE_ENERGY, CARE_ENERGY_CAP, perk, band, bondLevel, cells, decay, ensureCare, gainBond, lineOf, mergeCare, meterWord, metersNow, metersOf, neediest, needsOf, poseOf, shown, sleepEnergy, statusOf, wantsOf, type Meters } from '../src/core/care';
+import { act, ALONE_AFTER_H, ALONE_SLEEP_H, CARE_ENERGY, CARE_ENERGY_CAP, perk, band, bondLevel, cells, decay, ensureCare, gainBond, lineOf, mergeCare, meterWord, metersNow, metersOf, neediest, needsOf, poseOf, shown, sleepEnergy, statusOf, wantsOf, type Meters } from '../src/core/care';
 import { emptyData, exportBackup, inspectBackup, mergeBackup } from '../src/core/store';
 
 const H = 3600000;
@@ -193,15 +193,54 @@ describe('돌봄 2.0: 오래 비우면 혼자 잔다', () => {
     expect(statusOf(d.care!, T0 + 8.5 * H).asleep).toBe(false);
     expect(d.care!.m!.alone).toBeUndefined();
   });
-  it('여섯 시간을 다 자면 스스로 일어나 있다: 기운은 찼고 배는 고프다', () => {
+  it('세 시간을 다 자면 스스로 일어나 있다: 기운은 찼고 배는 고프다', () => {
     const d = fresh();
-    ensureCare(d, T0 + 13 * H); // 6시간 뒤 잠들어 12시간째에 일어나고 1시간이 더 지났다
-    const s = statusOf(d.care!, T0 + 13 * H);
+    expect(ALONE_SLEEP_H).toBe(3);
+    ensureCare(d, T0 + 10 * H); // 6시간 뒤 잠들어 9시간째에 일어나고 1시간이 더 지났다
+    const s = statusOf(d.care!, T0 + 10 * H);
     expect(s.asleep).toBe(false);
-    const [full, , , energy] = pts(d, T0 + 13 * H);
+    const [full, , , energy] = pts(d, T0 + 10 * H);
+    // 활력: 잠들 때 60, 세 시간 자면 +67.5 라 100까지 찬다. 일어난 뒤 1시간 깨어 있었다.
+    expect(sleepEnergy(60, 3)).toBe(100);
+    expect(sleepEnergy(0, 3)).toBe(67.5);
     expect(energy).toBe(shown(decay('energy', 100, 1)));
-    expect(full).toBeLessThanOrEqual(20);
-    expect(s.hunger).toBe(2);
+    // 포만감: 6시간 + 자는 3시간은 ¼ 속도(0.75시간분) + 1시간
+    expect(full).toBe(shown(decay('full', 100, 7.75)));
+  });
+  it('경계: 6시간째에 잠들고 9시간째에 일어난다. 밤 11시에 다녀가면 새벽 5시에 잠들어 아침 8시에 일어난다', () => {
+    for (const [h, asleep] of [[5.99, false], [6, true], [8.99, true], [9, false], [9.01, false]] as const) {
+      const d = fresh();
+      ensureCare(d, T0 + h * H);
+      expect(statusOf(d.care!, T0 + h * H).asleep, String(h)).toBe(asleep);
+    }
+    const at = (hh: number) => new Date(2026, 5, 10, hh, 0, 0).getTime();
+    const night = at(23);
+    const d = fresh();
+    d.care!.seenAt = night;
+    d.care!.m = { ...d.care!.m!, at: night };
+    ensureCare(d, at(24 + 6)); // 다음 날 아침 6시에 들어옴
+    expect([statusOf(d.care!, at(30)).asleep, new Date(d.care!.m!.sleepAt!).getHours()]).toEqual([true, 5]);
+    ensureCare(d, at(24 + 8)); // 아침 8시
+    expect(statusOf(d.care!, at(32)).asleep).toBe(false);
+  });
+  it('자는 동안 들어와도 잠든 시각은 그대로다(잠이 다시 시작되지 않는다)', () => {
+    const d = fresh();
+    ensureCare(d, T0 + 7 * H);
+    const sleepAt = d.care!.m!.sleepAt;
+    expect(sleepAt).toBe(T0 + 6 * H);
+    ensureCare(d, T0 + 7.5 * H);
+    ensureCare(d, T0 + 8.5 * H);
+    expect([d.care!.m!.sleepAt, statusOf(d.care!, T0 + 8.5 * H).asleep]).toEqual([sleepAt, true]);
+    ensureCare(d, T0 + 9 * H); // 처음 잠든 때부터 3시간
+    expect(statusOf(d.care!, T0 + 9 * H).asleep).toBe(false);
+  });
+  it('직접 재운 잠은 세 시간이 지나도 깨울 때까지 잔다', () => {
+    const d = fresh();
+    act(d, 'sleep', T0 + 1 * H);
+    ensureCare(d, T0 + 12 * H);
+    expect([statusOf(d.care!, T0 + 12 * H).asleep, statusOf(d.care!, T0 + 12 * H).alone]).toEqual([true, false]);
+    act(d, 'wake', T0 + 12 * H);
+    expect(statusOf(d.care!, T0 + 12 * H).asleep).toBe(false);
   });
   it('아주 오래 비우면 혼자 자고 일어난 뒤 다시 지쳐 웅크려 있다(돌아오면 반긴다)', () => {
     const d = fresh();

@@ -4,6 +4,7 @@ import { h } from './dom';
 import { DEFAULT_LOOK, itemOf, type Look, type ShopCatalog, type ShopItem } from '../core/shop';
 import { BADGES, CAST_ART, POSES, SHOP, SPRITES, type SpriteDef } from './mascotAssets';
 import { play } from './spritePlayer';
+import { playBasket } from './basketLoop';
 
 export type Mood =
   | 'idle' | 'hungry' | 'reading' | 'thinking' | 'correct' | 'wrong' | 'reward' | 'complete' | 'sleep'
@@ -53,6 +54,26 @@ export function mascot(mood: Mood, size = 72, opt: { crown?: boolean; crownWidth
     // 방석에 닿는 점이 기존 그림과 같은 자리에 오도록 옮긴다. 머리 기준점이 없으므로 왕관·얼룩은 붙이지 않는다.
     const p = POSES[key];
     box.appendChild(h('div.sprite.still', { 'data-mood': key, style: `background-image:url(${p.uri});background-size:100% 100%;transform:translate(${p.shift[0]}%,${p.shift[1]}%)` }));
+    return box;
+  }
+  // 많이 배고픈 잉수: 두 시트를 번갈아 쓰는 반복 동작(가끔 바구니를 흔들고 눈을 깜빡인다). 동작 줄이기에서는 기존 정지 그림을 쓴다.
+  if (key === 'starving' && SPRITES.starving && SPRITES.hungry && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    const mk = (k: 'starving' | 'hungry') => {
+      const d = SPRITES[k];
+      const el = h('div.sprite' + (k === 'hungry' ? '.alt.off' : ''), { 'data-mood': k === 'starving' ? 'starving' : 'starving-alt', style: `background-image:url(${d.uri});background-size:${d.frames * 100}% 100%;background-position:0 0` });
+      let crown: HTMLElement | null = null;
+      if (opt.crown && d.anchors) {
+        const [x, y, r = 0] = d.anchors[0];
+        crown = h('i.crown', { html: CROWN_SVG, style: `width:${opt.crownWidth || 26}%;left:${x}%;top:${y}%;transform:translate(-50%,-90%) rotate(${r}deg)` });
+        el.appendChild(crown);
+      }
+      return { el, crown };
+    };
+    const a = mk('starving');
+    const b = mk('hungry');
+    box.dataset.loop = 'basket';
+    box.append(a.el, b.el);
+    playBasket({ starving: a.el, hungry: b.el }, { starving: SPRITES.starving, hungry: SPRITES.hungry }, { starving: a.crown, hungry: b.crown }, opt.since);
     return box;
   }
   if (key) {

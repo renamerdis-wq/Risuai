@@ -47,7 +47,7 @@ export interface Meters {
   /** 자는 중이면 잠든 시각과 그때의 활력 */
   sleepAt?: number;
   sleepEnergy?: number;
-  /** 혼자 잠든 것인지(오래 비웠을 때). 여섯 시간 자고 스스로 일어난다. 직접 재운 잠은 깨울 때까지 잔다 */
+  /** 혼자 잠든 것인지(오래 비웠을 때). 세 시간 자고 스스로 일어난다. 직접 재운 잠은 깨울 때까지 잔다 */
   alone?: boolean;
 }
 export type MeterId = 'full' | 'clean' | 'fun' | 'energy';
@@ -88,7 +88,7 @@ export const DECAY: Record<MeterId, [number, number][]> = {
 export const SLEEP_GAIN: [number, number][] = [[0, 0], [0.5, 20], [1, 35], [2, 55], [4, 80], [6, 100]];
 /** 이만큼 서재를 비우면 잉수가 혼자 잠든다 · 혼자 자는 시간 */
 export const ALONE_AFTER_H = 6;
-export const ALONE_SLEEP_H = 6;
+export const ALONE_SLEEP_H = 3;
 /** 자는 동안 포만감이 줄어드는 속도(깨어 있을 때의 ¼) */
 const SLEEP_HUNGER = 0.25;
 export const METERS: MeterId[] = ['full', 'clean', 'fun', 'energy'];
@@ -135,7 +135,7 @@ const asleepTo = (m: Meters, to: number): Meters => {
 
 /**
  * 지금의 점수를 계산한다(저장값은 바꾸지 않는다).
- * 혼자 잠든 잉수는 여섯 시간 뒤 스스로 일어나고, 그 뒤로는 다시 깨어 있는 시간이 흐른다. 직접 재운 잠은 깨울 때까지 잔다.
+ * 혼자 잠든 잉수는 세 시간 뒤 스스로 일어나고, 그 뒤로는 다시 깨어 있는 시간이 흐른다. 직접 재운 잠은 깨울 때까지 잔다.
  * 시계가 뒤로 가면 경과 0 으로 본다.
  */
 export function metersNow(m: Meters, now: number): Meters {

@@ -515,9 +515,22 @@ export async function find(app: App): Promise<HTMLElement> {
   const draw = () => {
     const n = approved().length;
     const lexNote = !scan ? null : scan.picks.length || confirmList().length ? h('p.tiny', { id: 'lex-back' }, btn(`기기에서 찾은 표현 ${scan.picks.length + confirmList().length}개 보기`, () => ((st.lexSkip = false), rerender()), 'sm')) : h('p.tiny', { id: 'lex-none' }, scan.confirm.length ? `${scan.scanned}문장을 살폈지만 새로 풀 표현은 못 찾았어.` : `${scan.scanned}문장을 살폈지만 이번 장면에선 아직 아는 표현을 못 찾았어.`);
+    // 전체 선택 · 전체 해제: 직접 누를 때만 바뀐다(미리 골라 두지 않는 것은 그대로다). 보내기 전의 확인도 그대로 거친다.
+    const all = n === st.cands.length;
+    const pickAll = btn(
+      all ? '전체 해제' : '전체 선택',
+      () => {
+        st.off = all ? new Set(st.cands.map((c) => c.n)) : new Set();
+        list.querySelectorAll('button.pair').forEach((el, i) => el.classList.toggle('on', !st.off.has(st.cands[i].n)));
+        draw();
+      },
+      'sm',
+      { id: 'pick-all', 'aria-pressed': String(all) },
+    );
+    const pickRow = st.cands.length > 1 ? h('div.row', { style: 'margin:6px 0 2px' }, h('span.tiny.grow', `${st.cands.length}문장 중 ${n}개 고름`), pickAll) : null;
     head.replaceChildren(lexNote || '', lowerOffer() || '', saver
-        ? h('div', { id: 'saver-head' }, h('div.row', chip('필요한 문장만 AI', 'pri'), h('b', `기기에서 못 찾은 문장 ${st.cands.length}개 중 ${n}개 고름`)), h('p.muted', '보낼 문장을 직접 눌러서 골라 주세요. 미리 골라 두지 않았어요. 고른 문장만 보내고, 보내기 전에 내용을 다시 확인해요.'))
-        : h('div', h('div.row', chip('기기에서 찾은 후보'), h('b', `후보 ${n}문장 → 오늘의 표현 최대 ${CONFIG.recommend.max}개`)), h('p.muted', '아직 아무것도 보내지 않았어요. 민감한 문장은 눌러서 빼 주세요. 저장하지 않은 후보는 화면을 닫으면 사라져요.')));
+        ? h('div', { id: 'saver-head' }, h('div.row', chip('필요한 문장만 AI', 'pri'), h('b', `기기에서 못 찾은 문장 ${st.cands.length}개 중 ${n}개 고름`)), h('p.muted', '보낼 문장을 직접 눌러서 골라 주세요. 미리 골라 두지 않았어요. 고른 문장만 보내고, 보내기 전에 내용을 다시 확인해요.'), pickRow)
+        : h('div', h('div.row', chip('기기에서 찾은 후보'), h('b', `후보 ${n}문장 → 오늘의 표현 최대 ${CONFIG.recommend.max}개`)), h('p.muted', '아직 아무것도 보내지 않았어요. 민감한 문장은 눌러서 빼 주세요. 저장하지 않은 후보는 화면을 닫으면 사라져요.'), pickRow));
     bar.replaceChildren(
       btn(
         '서재에만 담기',
