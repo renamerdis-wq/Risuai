@@ -24,11 +24,16 @@ describe('[C1 낱말도 보기]: C2 학습자에게 낱말 후보가 없을 때�
     const a = answers(C1_ONLY);
     for (const level of ['A1', 'A2', 'B1', 'B2', 'C1'] as const) expect(chooseLowerWords(a, rp, wi, { level }, [])).toEqual([]);
   });
-  it('C2 낱말이 하나라도 있으면 권하지 않는다', () => {
+  it('C2 낱말이 1개면 C1 최대 2개, 2개면 최대 1개만 빈자리에 권한다. C2 낱말과 그 문장은 다시 쓰지 않는다', () => {
     const a = answers(C1_ONLY + ' He rented an allotment behind the station.');
     const own = chooseWords(a, rp, wi, { level: 'C2' });
     expect(own.map((p) => p.match.lemma)).toEqual(['allotment']);
-    expect(chooseLowerWords(a, rp, wi, { level: 'C2' }, own)).toEqual([]);
+    const lower = chooseLowerWords(a, rp, wi, { level: 'C2' }, own);
+    expect(lower.length).toBe(2);
+    expect(lower.every((p) => p.match.level === 'C1' && p.en !== own[0].en && p.match.exprId !== own[0].match.exprId)).toBe(true);
+    // 두 개가 이미 있으면 하나만, 세 개면 없음
+    expect(chooseLowerWords(a, rp, wi, { level: 'C2' }, [own[0], lower[0]]).length).toBe(1);
+    expect(chooseLowerWords(a, rp, wi, { level: 'C2' }, [own[0], ...lower])).toEqual([]);
   });
   it('이미 카드가 있는 낱말과 담은 문장은 뺀다. 남는 것이 없으면 빈 목록이다', () => {
     const a = answers(C1_ONLY);

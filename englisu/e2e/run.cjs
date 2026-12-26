@@ -4004,14 +4004,14 @@ async function chooseDevice(page) {
     // 설정의 사전 안내에 합친 개수가 보인다
     await toSettings(p);
     const info = await p.locator('#lex-info').innerText();
-    expect(info.includes('표현 359개') && info.includes('낱말 1668개'), '사전 개수: ' + info.slice(0, 60));
+    expect(info.includes('표현 359개') && info.includes('낱말 1677개'), '사전 개수: ' + info.slice(0, 60));
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
 
   await test('[C1 낱말도 보기]: C2 학습자에게 낱말 후보가 없고 C1 낱말이 있을 때만 권하고, 누르면 이번 결과에만 C1 표시와 함께 보이며 학습 수준은 그대로다', async () => {
-    const setup = async (level) => {
-      const p = await open('date=2026-06-10&chat=c1words&lex=on');
+    const setup = async (level, chat = 'c1words') => {
+      const p = await open(`date=2026-06-10&chat=${chat}&lex=on`);
       await skipOnboarding(p);
       await dev(p, () => window.__dev.app.store.chooseStorage('device'));
       await dev(p, (lv) => { const a = window.__dev.app; a.store.data.level.expression.manual = lv; return a.save('core'); }, level);
@@ -4042,6 +4042,19 @@ async function chooseDevice(page) {
     await p.context().close();
     p = await setup('B1');
     expect(!(await dev(p, () => !!document.querySelector('#c1-offer'))), 'B1 학습자: 권하지 않음');
+    await p.context().close();
+    // C2 낱말이 하나 있을 때(L16): C2는 그 자리 그대로, 빈자리 두 칸만 C1로 채운다
+    p = await setup('C2', 'c2mix');
+    await p.waitForSelector('#c1-offer');
+    const wrows = () => dev(p, () => [...document.querySelectorAll('#lex-confirm .card .row')].filter((e) => e.textContent.includes('낱말')).map((e) => e.querySelector('b').textContent + ':' + (e.textContent.includes('C1 낱말') ? 'C1' : 'own')));
+    let m = { text: await p.locator('#c1-offer').innerText(), rows: await wrows() };
+    expect(m.text.includes('C2 낱말 1개를 찾았어요. C1 낱말 2개도 볼까요?') && m.rows.join() === 'allotment:own', 'C2 하나일 때: 안내 숫자는 실제로 보탤 개수, 누르기 전에는 C2만: ' + JSON.stringify(m));
+    await shot(p, '113-c1-topup');
+    await p.locator('#c1-more').click();
+    await p.waitForFunction(() => !document.querySelector('#c1-offer'));
+    m = { rows: await wrows(), level: await dev(p, () => window.__dev.app.store.data.level.expression.manual) };
+    expect(m.rows.length === 3 && m.rows[0] === 'allotment:own' && m.rows.slice(1).every((r) => r.endsWith(':C1')) && m.level === 'C2', '누른 뒤: C2가 맨 앞 그대로, C1 둘에만 표시, 합쳐 셋, 수준 그대로: ' + JSON.stringify(m));
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
 

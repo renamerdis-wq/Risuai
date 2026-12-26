@@ -36,7 +36,7 @@ export function wordIndex(): WordIndex {
   return (cachedWords ??= buildWordIndex(mainWords));
 }
 let cachedAdv: WordIndex | undefined;
-/** 고급 낱말 보충(12개). 기존 낱말 추천 뒤 빈자리에만 쓴다. */
+/** 고급 낱말 보충(21개: L13 12 + L16 9). 기존 낱말 추천 뒤 빈자리에만 쓴다. */
 export function advIndex(): WordIndex {
   return (cachedAdv ??= buildWordIndex(rawAdv as WordEntry[]));
 }

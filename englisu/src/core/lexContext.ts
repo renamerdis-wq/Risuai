@@ -54,7 +54,7 @@ export const BEGINNER_CAP = 20;
 export interface WordPlan {
   /** 낱말 후보(최대 3개) */
   own: WordPick[];
-  /** C2 학습자에게 후보가 없을 때, 누르면 보여 줄 C1 낱말 */
+  /** C2 학습자에게 후보가 세 개에 못 미칠 때, 누르면 빈자리에 보여 줄 C1 낱말 */
   lower: WordPick[];
 }
 
@@ -69,8 +69,9 @@ export function planWords(answers: ExtractedAnswer[], phrases: LexIndex, main: W
   const more = (have: WordPick[], pick: (o: WordPickOptions) => WordPick[]) =>
     have.length >= max ? [] : pick({ ...opt, max: max - have.length, known: new Set([...(opt.known || []), ...have.map((p) => p.match.exprId)]), saved: [...(opt.saved || []), ...have.map((p) => p.en)] });
   if (!beginner(opt.level)) own.push(...more(own, (o) => chooseWords(answers, phrases, adv, o)));
+  // C2 학습자: 빈자리(3 - C2 낱말 수)만큼 C1 낱말을 따로 준비한다. 먼저 기존 낱말에서, 모자라면 고급 보충에서.
   const lower = chooseLowerWords(answers, phrases, main, opt, own);
-  if (opt.level === 'C2' && !own.length) lower.push(...more(lower, (o) => chooseLowerWords(answers, phrases, adv, o, [])));
+  if (opt.level === 'C2' && own.length + lower.length < max) lower.push(...chooseLowerWords(answers, phrases, adv, opt, [...own, ...lower]));
   return { own, lower };
 }
 

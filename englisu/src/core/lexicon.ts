@@ -742,13 +742,16 @@ export function chooseWords(answers: ExtractedAnswer[], phrases: LexIndex, words
 }
 
 /**
- * C2 학습자에게 낱말 후보가 하나도 없을 때만, 한 단계 아래(C1) 낱말을 따로 고른다(최대 3개).
+ * C2 학습자에게 낱말 후보가 세 개에 못 미칠 때, 한 단계 아래(C1) 낱말을 빈자리만큼 따로 고른다(합쳐 최대 3개).
+ * C2가 0개면 최대 3개, 1개면 최대 2개, 2개면 최대 1개. 이미 고른 C2 낱말과 그 문장은 쓰지 않는다.
  * 자동으로 섞지 않는다: 화면이 사용자가 직접 누르는 '[C1 낱말도 보기]'로만 쓴다. 학습 수준은 바꾸지 않는다.
- * 다른 수준이거나 자기 수준 후보가 하나라도 있으면 빈 목록이다.
+ * 다른 수준이거나 빈자리가 없으면 빈 목록이다.
  */
 export function chooseLowerWords(answers: ExtractedAnswer[], phrases: LexIndex, words: WordIndex, opt: WordPickOptions, own: WordPick[]): WordPick[] {
-  if (opt.level !== 'C2' || own.length) return [];
-  return chooseWords(answers, phrases, words, { ...opt, level: 'C1', max: Infinity }).filter((p) => p.match.level === 'C1').slice(0, opt.max ?? 3);
+  const room = (opt.max ?? 3) - own.length;
+  if (opt.level !== 'C2' || room <= 0) return [];
+  const o: WordPickOptions = { ...opt, level: 'C1', max: Infinity, known: new Set([...(opt.known || []), ...own.map((p) => p.match.exprId)]), saved: [...(opt.saved || []), ...own.map((p) => p.en)] };
+  return chooseWords(answers, phrases, words, o).filter((p) => p.match.level === 'C1').slice(0, room);
 }
 
 /** 낱말 일치를 기존 카드 구조로 바꾼다. 낱말 하나가 정답 범위이자 빈칸이다(기존 단어 카드와 같다). */

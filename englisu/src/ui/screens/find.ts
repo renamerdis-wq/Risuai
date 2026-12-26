@@ -122,14 +122,18 @@ export async function find(app: App): Promise<HTMLElement> {
   const lowerOffer = () => {
     const n = lowerLeft().length;
     if (!n) return null;
+    const have = (st.words || []).length;
     return h(
       'div.card',
       { id: 'c1-offer', style: 'margin-top:12px' },
-      h('p', { style: 'margin:0 0 8px' }, `이번 답변에는 C2 낱말이 없었어요. C1 낱말은 ${n}개 있어요.`),
-      btn('C1 낱말도 보기', () => ((st.words = st.lower), (st.lowerShown = true), (st.lexSkip = false), rerender()), 'block', { id: 'c1-more' }),
+      h('p', { style: 'margin:0 0 8px' }, have ? `C2 낱말 ${have}개를 찾았어요. C1 낱말 ${n}개도 볼까요?` : `이번 답변에는 C2 낱말이 없었어요. C1 낱말은 ${n}개 있어요.`),
+      // C2 낱말은 그 자리 그대로 두고 빈자리에만 보탠다(합쳐 최대 세 개). 이번 결과에만.
+      btn('C1 낱말도 보기', () => ((st.words = [...(st.words || []), ...lowerLeft()]), (st.lowerShown = true), (st.lexSkip = false), rerender()), 'block', { id: 'c1-more' }),
       h('p.tiny', { style: 'margin:8px 0 0' }, '이번 결과에만 보여 드려요. 학습 수준은 C2 그대로예요.'),
     );
   };
+  // 누른 뒤 보탠 C1 낱말에만 'C1 낱말' 표시를 붙인다.
+  const isLower = (c: LexPick) => !!st.lowerShown && !!c.match.word && (st.lower || []).some((x) => x.match.exprId === c.match.exprId && x.en === c.en);
   const startCards = async (cards: Card[]) => {
     const recentLv = data.cards.filter((c) => c.srs.stage >= 0 && c.estLevel).map((c) => c.estLevel as Cefr);
     const ordered = rankByDistribution(cards, recentLv, learnerLevel(app));
@@ -273,7 +277,7 @@ export async function find(app: App): Promise<HTMLElement> {
         )
       : h('div', { role: 'radiogroup', 'aria-label': '뜻 고르기' }, options.map((o) => radio(o.id, h('div.ko.lead', { style: 'margin:0' }, o.ko), o.from)), radio('__custom', input, `내가 적은 뜻 · ${MEANING_MAX}자까지`));
     return frame(
-      h('div.row', { id: 'cf-head' }, chip('뜻 확인', 'pri'), m.word ? chip(st.lowerShown ? 'C1 낱말' : '낱말') : null, h('b', `${st.cfMade.length + 1}번째 · 남은 후보 ${list.length}개`), h('span.grow'), btn('닫기', () => (delete st.cf, rerender()), 'sm ghost')),
+      h('div.row', { id: 'cf-head' }, chip('뜻 확인', 'pri'), m.word ? chip(isLower(cur) ? 'C1 낱말' : '낱말') : null, h('b', `${st.cfMade.length + 1}번째 · 남은 후보 ${list.length}개`), h('span.grow'), btn('닫기', () => (delete st.cf, rerender()), 'sm ghost')),
       h('div.card', h('div.en', { id: 'cf-en' }, en.slice(0, m.start), h('mark', en.slice(m.start, m.end)), en.slice(m.end)), cur.ko ? h('div', { style: 'margin-top:6px' }, cf.koOpen ? h('div.ko', cur.ko, ' ', h('span.tiny', '· 기존 번역')) : btn('이 대목의 번역 보기', () => ((cf.koOpen = true), rerender()), 'sm ghost')) : null),
       hinted
         ? h('p', { id: 'cf-ask', style: 'margin:12px 0 6px' }, h('b', m.display), ' · 이 문장에서는 어떤 뜻일까요?')
@@ -357,7 +361,7 @@ export async function find(app: App): Promise<HTMLElement> {
             { id: 'lex-confirm' },
             h('h3', { style: 'margin:16px 0 4px;font-size:15px' }, `뜻을 확인하면 풀 수 있어요 · ${confirms.length}`),
             h('p.tiny', '사전의 대표 뜻이 이 문장에서도 맞는지 봐야 하는 표현과 낱말이에요.'),
-            h('div.card', confirms.slice(0, 8).map((c) => h('div.row', { style: 'padding:5px 0' }, h('b', c.en.slice(c.match.start, c.match.end)), c.match.word ? h('span.tiny', { style: 'margin-left:6px' }, st.lowerShown ? 'C1 낱말' : '낱말') : null, (() => {
+            h('div.card', confirms.slice(0, 8).map((c) => h('div.row', { style: 'padding:5px 0' }, h('b', c.en.slice(c.match.start, c.match.end)), c.match.word ? h('span.tiny', { style: 'margin-left:6px' }, isLower(c) ? 'C1 낱말' : '낱말') : null, (() => {
               // 번역이 한 뜻만 가리키고 지난 선택과 부딪치지 않을 때만 그 뜻을 '번역 참고'로 보여 준다(고른 것은 아니다).
               const hs = hintsOf(c).hints;
               const one = hs.length === 1 && hs[0].translation ? rpEntry(c.match.exprId)?.senses.find((x) => x.id === hs[0].id) || userSenses(data, c.match.exprId, scope).find((u) => u.senseId === hs[0].id) : undefined;

@@ -1,0 +1,196 @@
+[
+ {
+  "id": "w.battered",
+  "revision": 1,
+  "lemma": "battered",
+  "pos": "adj",
+  "level": "C1",
+  "forms": [
+   "battered"
+  ],
+  "senses": [
+   {
+    "id": "main",
+    "ko": "낡고 찌그러진 / 심하게 두들겨 맞은"
+   }
+  ],
+  "auto": false,
+  "source": "original",
+  "review": "draft"
+ },
+ {
+  "id": "w.waistcoat",
+  "revision": 1,
+  "lemma": "waistcoat",
+  "pos": "noun",
+  "level": "C1",
+  "forms": [
+   "waistcoat",
+   "waistcoats"
+  ],
+  "senses": [
+   {
+    "id": "main",
+    "ko": "(양복 안에 입는) 조끼"
+   }
+  ],
+  "auto": false,
+  "source": "original",
+  "review": "draft"
+ },
+ {
+  "id": "w.solicitor",
+  "revision": 1,
+  "lemma": "solicitor",
+  "pos": "noun",
+  "level": "C1",
+  "forms": [
+   "solicitor",
+   "solicitors"
+  ],
+  "senses": [
+   {
+    "id": "main",
+    "ko": "영국 등의 사무 변호사"
+   }
+  ],
+  "auto": false,
+  "source": "original",
+  "review": "draft"
+ },
+ {
+  "id": "w.shuffle",
+  "revision": 1,
+  "lemma": "shuffle",
+  "pos": "verb",
+  "level": "C1",
+  "forms": [
+   "shuffle",
+   "shuffles",
+   "shuffled",
+   "shuffling"
+  ],
+  "senses": [
+   {
+    "id": "main",
+    "ko": "발을 끌며 걷다 / 조금씩 자리를 옮기다 / 뒤섞다 / 끄는 발소리"
+   }
+  ],
+  "auto": false,
+  "source": "original",
+  "review": "draft",
+  "verbOnlyForms": [
+   "shuffled",
+   "shuffling"
+  ]
+ },
+ {
+  "id": "w.lopsided",
+  "revision": 1,
+  "lemma": "lopsided",
+  "pos": "adj",
+  "level": "C2",
+  "forms": [
+   "lopsided"
+  ],
+  "senses": [
+   {
+    "id": "main",
+    "ko": "한쪽으로 기울어진 / 균형이 맞지 않는"
+   }
+  ],
+  "auto": false,
+  "source": "original",
+  "review": "draft"
+ },
+ {
+  "id": "w.bellow",
+  "revision": 2,
+  "lemma": "bellow",
+  "pos": "verb",
+  "level": "C2",
+  "forms": [
+   "bellow",
+   "bellowed",
+   "bellowing"
+  ],
+  "senses": [
+   {
+    "id": "main",
+    "ko": "우렁차게 외치다 / 짐승이 울부짖다 / 고함"
+   }
+  ],
+  "auto": false,
+  "source": "original",
+  "review": "draft",
+  "verbOnlyForms": [
+   "bellowed",
+   "bellowing"
+  ]
+ },
+ {
+  "id": "w.clink",
+  "revision": 1,
+  "lemma": "clink",
+  "pos": "verb",
+  "level": "C2",
+  "forms": [
+   "clink",
+   "clinks",
+   "clinked",
+   "clinking"
+  ],
+  "senses": [
+   {
+    "id": "main",
+    "ko": "유리나 금속이 맑게 부딪히다 / 짤랑 소리"
+   }
+  ],
+  "auto": false,
+  "source": "original",
+  "review": "draft",
+  "verbOnlyForms": [
+   "clinked",
+   "clinking"
+  ]
+ },
+ {
+  "id": "w.awning",
+  "revision": 1,
+  "lemma": "awning",
+  "pos": "noun",
+  "level": "C2",
+  "forms": [
+   "awning",
+   "awnings"
+  ],
+  "senses": [
+   {
+    "id": "main",
+    "ko": "창이나 가게 앞에 친 차양"
+   }
+  ],
+  "auto": false,
+  "source": "original",
+  "review": "draft"
+ },
+ {
+  "id": "w.spangled",
+  "revision": 1,
+  "lemma": "spangled",
+  "pos": "adj",
+  "level": "C2",
+  "forms": [
+   "spangled"
+  ],
+  "senses": [
+   {
+    "id": "main",
+    "ko": "반짝이는 것들이 점점이 박힌"
+   }
+  ],
+  "auto": false,
+  "source": "original",
+  "review": "draft"
+ }
+]
