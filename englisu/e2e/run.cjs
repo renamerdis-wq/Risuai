@@ -3701,6 +3701,45 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
+  await test('1.37.1 옷장 직행과 상점의 옷: 오늘 화면 위쪽에서 옷장으로 바로 가고(좁은 화면에서도 겹치지 않음), 상점 미리보기도 입은 옷으로 보인다', async () => {
+    for (const width of [320, 390]) {
+      const p = await open('date=2026-12-23&chat=empty', undefined, { viewport: { width, height: 700 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+      await dev(p, () => { const a = window.__dev.app; a.store.data.acorns.total = 12345; return a.render(); });
+      await p.waitForSelector('#closet-go');
+      const top = await dev(p, () => { const els = [...document.querySelectorAll('header.top > *')].filter((e) => e.getBoundingClientRect().width > 0); const r = els.map((e) => e.getBoundingClientRect()); let overlap = 0; for (let i = 1; i < r.length; i++) if (r[i].left < r[i - 1].right - 0.5) overlap++; const c = document.querySelector('#closet-go').getBoundingClientRect(); return { overlap, w: Math.round(c.width), h: Math.round(c.height), right: Math.round(r[r.length - 1].right), view: innerWidth, dot: !!document.querySelector('#closet-go .dot'), wide: document.documentElement.scrollWidth <= innerWidth, n: els.length }; });
+      expect(top.overlap === 0 && top.w >= 44 && top.h >= 44 && top.right <= top.view && top.wide && top.dot, `${width}px 위쪽 단추들이 겹치지 않고 옷장은 44px, 받을 옷 표시: ` + JSON.stringify(top));
+      if (width === 320) await shot(p, '107-header-closet-320');
+      await p.locator('#closet-go').click();
+      await p.waitForSelector('#closet-cards');
+      await p.locator('#closet-act').click();
+      await p.waitForTimeout(500);
+      await p.locator('header.top .iconbtn').click();
+      await p.waitForSelector('#closet-go');
+      const back = await dev(p, () => ({ route: window.__dev.app.route.name, worn: document.querySelector('.study .mascot').getAttribute('data-outfit'), dot: !!document.querySelector('#closet-go .dot') }));
+      expect(back.route === 'today' && back.worn === 'strawberry' && !back.dot, '뒤로 가면 오늘 화면, 옷을 입고 표시는 사라짐: ' + JSON.stringify(back));
+      // 상점 미리보기도 입은 옷으로
+      await dev(p, () => { const a = window.__dev.app; delete a.scratch.shop; a.go('shop'); });
+      await p.waitForSelector('#shop-closet');
+      expect((await dev(p, () => document.querySelector('.study .mascot').getAttribute('data-outfit'))) === 'strawberry', '상점 미리보기도 딸기 옷');
+      // 고르던 꾸미기는 그대로 두고 옷장에 다녀오면 새 옷으로 보인다
+      await p.getByRole('tab', { name: '서재' }).click();
+      await p.locator('[data-item="theme.spring"]').click();
+      await p.locator('#shop-closet').click();
+      await p.waitForSelector('#closet-cards');
+      await p.locator('[data-outfit="none"].closet-card').click();
+      await p.locator('#closet-act').click();
+      await p.waitForTimeout(500);
+      await p.locator('header.top .iconbtn').click();
+      await p.waitForSelector('#shop-closet');
+      const shop = await dev(p, () => ({ worn: document.querySelector('.study .mascot').getAttribute('data-outfit'), theme: document.querySelector('.study').getAttribute('data-theme-id'), saved: window.__dev.app.store.data.shop.equipped.theme, outfits: window.__dev.app.store.data.shop.outfits.join() }));
+      expect(shop.worn === null && shop.theme === 'theme.spring' && shop.saved === 'theme.moon' && shop.outfits === 'strawberry', '옷장에서 돌아오면 지금 옷(평소 모습), 고르던 서재 미리보기는 그대로, 보유 유지: ' + JSON.stringify(shop));
+      expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
   await test('1.33.1 다듬기: 딸기 색의 두 버튼 줄은 한 줄에 들어가고, 상점의 보유 필터는 44px 높이로 눌리며, 사건 목록의 그림은 여섯 편이 서로 다르다', async () => {
     for (const width of [320, 390]) {
       const p = await open('date=2026-12-23&chat=empty', undefined, { viewport: { width, height: 760 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });

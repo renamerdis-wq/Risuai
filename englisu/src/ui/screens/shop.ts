@@ -1,3 +1,4 @@
+import { wornOutfit } from '../../core/shop';
 import { CONFIG } from '../../core/config';
 import { CATEGORIES, CATEGORY_LABEL, namedFriend, itemOf, normalizeShop, owns, priceOf, purchaseAndEquip, quote, usable, visibleItems, type Look, type ShopCategory } from '../../core/shop';
 import { dayShort, freeToday } from '../../core/season';
@@ -140,7 +141,8 @@ export function shop(app: App): HTMLElement {
     if (on && (on.offsetLeft < tabs.scrollLeft || on.offsetLeft + on.offsetWidth > tabs.scrollLeft + tabs.clientWidth)) tabs.scrollLeft = Math.max(0, on.offsetLeft - 24);
   }, 0);
   return frame(
-    studyBanner('idle', st.pick, { label: `미리보기: ${names.join(', ')}`, glow: data.shop.glow, decorOff: data.shop.decorOff }),
+    // 지금 입은 옷 그대로 미리 본다(옷장에서 갈아입고 돌아오면 그 옷으로 보인다). 고르던 꾸미기는 그대로다.
+    studyBanner('idle', st.pick, { outfit: wornOutfit(data.shop), label: `미리보기: ${names.join(', ')}`, glow: data.shop.glow, decorOff: data.shop.decorOff }),
     tabs,
     h(
       'div.row.shop-tools',
