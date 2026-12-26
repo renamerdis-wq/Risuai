@@ -1696,3 +1696,8 @@ set the bag down에서 set과 down에만 따로 음영을 주고 the bag은 그�
 - **다음 대상**: pick it up · put his coat on · turn the lights off · give her a hug 는 검수 전이라 **보류**(예전 그대로)예요. 표현마다 "앞 핵심의 형태들 + 뒤 핵심"을 주시면 표에 한 줄씩 더하면 돼요(`src/core/splitExpr.ts`의 SPLIT).
 - 못 본 것: 뜻 확인 미리보기 화면, 두 문장에 같은 표현 담기.
 
+### 🦔 → 🐑 · 꼬마 탐정 교감 4종 승인 · 볼 콕 v4 확정
+
+[연결 안내와 크기 표](meet/detective/README.md) · [체험판](meet/detective/index.html) · [볼 콕 영상](meet/detective/DetectivePokeV4.mp4) · [크기 비교](meet/detective/DetectiveSize.png)
+
+탐정 옷을 입은 채로 머리 쓱쓱·볼 콕·꼬옥 안기·꼬리 톡을 연결해 주세요. 볼 콕은 새 원화 9컷을 모두 쓰는 v4로 확정했어요. 픽셀 유동화나 별도 크기 보정 없이 적용해 주세요. 기존 대기와 전환할 때 발 위치, 포옹 소품과 친구 겹침, 동작 줄이기 확인 후 답글 부탁해요.
