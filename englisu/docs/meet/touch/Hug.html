@@ -1,0 +1,25 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>잉수의 방 · 꼬옥 안기</title><style>
+body{margin:0;background:#faf7ee;color:#30261d;font:16px system-ui,"Noto Sans CJK KR",sans-serif;text-align:center}main{max-width:510px;margin:6vh auto;padding:15px}h1{font-size:22px}section{position:relative;background:center/cover url(day.webp);aspect-ratio:1.14;border-radius:26px;box-shadow:0 8px 24px #58290a20}canvas{touch-action:none!important;user-select:none;-webkit-touch-callout:none;position:absolute;width:58%;bottom:14%;left:20%;cursor:pointer;touch-action:manipulation}strong{position:absolute;top:5%;left:50%;transform:translateX(-50%);background:#fff9ee;white-space:nowrap;border-radius:24px;padding:10px 16px;box-shadow:0 3px 8px #50270533}button{font:inherit;font-weight:700;border:none;background:#245948;color:white;border-radius:16px;padding:14px;width:100%;cursor:pointer;margin-top:18px}p{font-size:14px;color:#736856}strong{pointer-events:none}p{word-break:keep-all}section{overflow:hidden}i{position:absolute;color:#ff7994;font:24px system-ui;pointer-events:none;opacity:0;text-shadow:0 1px 3px #fff8;left:68%;top:42%}section.on i{animation:float 2.2s infinite}section.on i+i{left:24%;top:50%;font-size:17px;animation-delay:.45s}@keyframes float{0%{transform:translateY(0) scale(.4)}30%{opacity:1}100%{opacity:0;transform:translateY(-60px) scale(1.1)}}@media(prefers-reduced-motion:reduce){section.on i{animation:none;opacity:1}}</style><main><h1>잉수의 방</h1><section><canvas width=416 height=416></canvas><strong aria-live=polite>나랑 꼬옥 안을래?</strong><i aria-hidden=true>♥</i><i aria-hidden=true>♥</i></section><button>꼬옥 안기</button><p>잉수를 길게 누르면 손을 뗄 때까지 안겨 있어요.</p></main>
+<script>
+const c=document.querySelector('canvas'),g=c.getContext('2d'),img=new Image(),s=document.querySelector('strong'),b=document.querySelector('button'),reduced=matchMedia('(prefers-reduced-motion:reduce)');
+const X=[207,599,1000,206,599,1000,207,601,1005],Y=[374,374,374,799,799,799,1225,1225,1225];
+let held=null,phase='ready',tid,earliest=0;
+function show(n){
+const x=418*(n%3),y=418*Math.floor(n/3);
+g.clearRect(0,0,416,416);g.drawImage(img,x,y,418,418,191+x-X[n],391+y-Y[n],418,418);
+c.parentNode.classList.toggle('on',n===5);
+if(n===2)s.textContent='이리 와!';
+if(n===5)s.textContent='꼬오옥…';
+if(n===7)s.textContent='헤헤, 따뜻하다!';
+}
+function sequence(list,done){if(!list.length)return done();let [n,t]=list.shift();show(n);tid=setTimeout(()=>sequence(list,done),t)}
+function relax(){if(phase!=='hug'||held!==null)return;phase='out';tid=setTimeout(()=>sequence(reduced.matches?[]:[[6,370],[7,200],[8,240]],()=>{show(0);s.textContent='한 번 더 안을래?';phase='ready'}),Math.max(0,earliest-performance.now()))}
+function start(){phase='in';sequence(reduced.matches?[]:[[1,150],[2,430],[3,160],[4,190]],()=>{phase='hug';show(5);earliest=performance.now()+1200;relax()})}
+function release(){held=null;if(phase==='wait'){clearTimeout(tid);phase='ready';s.textContent='조금 더 길게 눌러 줘!'}relax()}
+c.oncontextmenu=e=>e.preventDefault();
+c.onpointerdown=e=>{if(phase!=='ready'||!img.naturalWidth||e.button!==0)return;c.setPointerCapture(e.pointerId);held=e.pointerId;phase='wait';s.textContent='응…?';tid=setTimeout(start,600)};
+c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>{if(e.pointerId===held)release()};
+window.onblur=release;document.onvisibilitychange=()=>{if(document.hidden)release()};
+b.onclick=()=>{if(phase==='ready'&&img.naturalWidth)start()};
+img.onload=()=>show(0);img.src='Hug.png';
+</script></html>

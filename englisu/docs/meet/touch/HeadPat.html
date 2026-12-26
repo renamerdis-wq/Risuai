@@ -1,0 +1,37 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>잉수의 방 · 머리 쓱쓱</title><style>
+body{margin:0;background:#faf7ee;color:#30261d;font:16px system-ui,"Noto Sans CJK KR",sans-serif;text-align:center}main{max-width:510px;margin:6vh auto;padding:15px}h1{font-size:22px}section{position:relative;background:center/cover url(day.webp);aspect-ratio:1.14;border-radius:26px;box-shadow:0 8px 24px #58290a20}canvas{touch-action:pan-y!important;user-select:none;-webkit-touch-callout:none;position:absolute;width:58%;bottom:14%;left:20%;cursor:pointer;touch-action:manipulation}strong{position:absolute;top:5%;left:50%;transform:translateX(-50%);background:#fff9ee;white-space:nowrap;border-radius:24px;padding:10px 16px;box-shadow:0 3px 8px #50270533}button{font:inherit;font-weight:700;border:none;background:#245948;color:white;border-radius:16px;padding:14px;width:100%;cursor:pointer;margin-top:18px}p{font-size:14px;color:#736856}strong{pointer-events:none}p{word-break:keep-all}section{overflow:hidden}i{position:absolute;color:#ff7994;font:24px system-ui;pointer-events:none;opacity:0;text-shadow:0 1px 3px #fff8;left:68%;top:42%}section.on i{animation:float 2.2s infinite}section.on i+i{left:24%;top:50%;font-size:17px;animation-delay:.45s}@keyframes float{0%{transform:translateY(0) scale(.4)}30%{opacity:1}100%{opacity:0;transform:translateY(-60px) scale(1.1)}}@media(prefers-reduced-motion:reduce){section.on i{animation:none;opacity:1}}i{pointer-events:none}button:disabled{opacity:.75}</style><main><h1>잉수의 방</h1><section><canvas width=416 height=416></canvas><strong aria-live=polite>머리 좀 쓰다듬어 줄래?</strong><i aria-hidden=true>♥</i><i aria-hidden=true>♥</i></section><button>쓱쓱 해보기</button><p>잉수 머리에 손을 대고 좌우로 쓱쓱 움직여 봐요.</p></main>
+<script>
+const c=document.querySelector('canvas'),g=c.getContext('2d'),img=new Image(),s=document.querySelector('strong'),b=document.querySelector('button'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
+let X=[207,600,1001,207,600,1003,207,601,1000],Y=[375,375,375,800,800,800,1225,1225,1225];
+function draw(n){
+let x=n%3*418,y=Math.floor(n/3)*418;
+g.clearRect(0,0,416,416);g.drawImage(img,x,y,418,418,190+x-X[n],392+y-Y[n],418,418)}
+let id=null,pos=0,target=0,state=0,timer,auto=false,stopAt=0,start=0,travel=0,prev=0;
+function step(){
+let t=performance.now();
+if(auto){let a=t-start;target=Math.round(3*Math.sin(Math.max(0,a-180)*Math.PI/670));if(a>=2860){auto=false;target=0;stopAt=t+250}}
+let active=auto||id!==null||t<stopAt;
+if(active&&state<2)state++;
+else if(state===2&&pos!==(active?target:0))pos+=Math.sign((active?target:0)-pos);
+else if(!active&&state>0&&pos===0)state--;
+draw(reduce.matches?(state?2:0):state<2?state:[5,4,3,2,6,7,8][pos+3]);
+let happy=state===2&&(travel>0.65||auto&&t-start>800);
+c.parentNode.classList.toggle('on',happy);
+let line=happy?'헤헤… 손이 따뜻해!':state?'으응… 좋아…':'한 번 더 쓱쓱 해 줄래?';
+if(s.textContent!==line)s.textContent=line;
+if(active||state)timer=setTimeout(step,state===1?90:52);
+else b.disabled=false;
+}
+function begin(){clearTimeout(timer);b.disabled=true;travel=0;target=0;start=performance.now();step()}
+function move(e){let r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;travel+=Math.abs(x-prev);prev=x;target=Math.round(Math.max(-3,Math.min(3,(x-.46)*10)))}
+c.oncontextmenu=e=>e.preventDefault();
+c.onpointerdown=e=>{if(auto||id!==null||!img.naturalWidth||e.button!==0)return;
+let r=c.getBoundingClientRect();if(e.clientY>r.top+r.height*.65)return;
+id=e.pointerId;c.setPointerCapture(id);prev=(e.clientX-r.left)/r.width;begin();move(e)};
+c.onpointermove=e=>{if(e.pointerId===id)move(e)};
+function end(){if(id===null)return;id=null;stopAt=performance.now()+300}
+c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>{if(e.pointerId===id)end()};
+window.onblur=end;document.onvisibilitychange=()=>{if(document.hidden)end()};
+b.onclick=()=>{if(img.naturalWidth&&!auto&&id===null){auto=true;begin()}};
+img.onload=()=>draw(0);img.src='HeadPat.png';
+</script></html>

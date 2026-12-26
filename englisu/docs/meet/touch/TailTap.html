@@ -1,0 +1,18 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>잉수의 방 · 꼬리 톡</title><style>
+body{margin:0;background:#faf7ee;color:#30261d;font:16px system-ui,"Noto Sans CJK KR",sans-serif;text-align:center}main{max-width:510px;margin:6vh auto;padding:15px}h1{font-size:22px}section{position:relative;background:center/cover url(day.webp);aspect-ratio:1.14;border-radius:26px;box-shadow:0 8px 24px #58290a20}canvas{touch-action:manipulation!important;user-select:none;-webkit-touch-callout:none;position:absolute;width:58%;bottom:14%;left:20%;cursor:pointer;touch-action:manipulation}strong{position:absolute;top:5%;left:50%;transform:translateX(-50%);background:#fff9ee;white-space:nowrap;border-radius:24px;padding:10px 16px;box-shadow:0 3px 8px #50270533}button{font:inherit;font-weight:700;border:none;background:#245948;color:white;border-radius:16px;padding:14px;width:100%;cursor:pointer;margin-top:18px}p{font-size:14px;color:#736856}strong{pointer-events:none}p{word-break:keep-all}section{overflow:hidden}i{position:absolute;color:#ff7994;font:24px system-ui;pointer-events:none;opacity:0;text-shadow:0 1px 3px #fff8;left:68%;top:42%}section.on i{animation:float 2.2s infinite}section.on i+i{left:24%;top:50%;font-size:17px;animation-delay:.45s}@keyframes float{0%{transform:translateY(0) scale(.4)}30%{opacity:1}100%{opacity:0;transform:translateY(-60px) scale(1.1)}}@media(prefers-reduced-motion:reduce){section.on i{animation:none;opacity:1}}canvas{cursor:default}button:disabled{opacity:.8}section .tip{position:absolute;left:68%;top:44%;width:14%;height:19%;min-width:44px;min-height:44px;transform:translate(-50%,-50%);background:transparent;margin:0;padding:0;cursor:pointer}.tip:focus-visible{outline:3px solid white}.tip:after{content:"";display:block;margin:auto;width:19px;height:19px;border:2px solid white;border-radius:50%;background:#fff3;box-shadow:0 0 0 5px #fff4;animation:ping 1.4s ease-in-out 3}.tip:disabled:after{display:none}@keyframes ping{50%{transform:scale(.68)}}@media(prefers-reduced-motion:reduce){.tip:after{animation:none}}</style><main><h1>잉수의 방</h1><section><canvas width=416 height=416></canvas><strong aria-live=polite>내 꼬리, 폭신해 보여?</strong><i aria-hidden=true>♥</i><i aria-hidden=true>♥</i><button class=tip aria-label="잉수 꼬리 톡"></button></section><button>꼬리 톡</button><p>화면 오른쪽의 줄무늬 꼬리를 톡 눌러 봐요.</p></main>
+<script>
+const c=document.querySelector('canvas'),g=c.getContext('2d'),img=new Image(),s=document.querySelector('strong'),tip=document.querySelector('.tip'),b=document.querySelector('main>button');
+const X=[208,600,1003,208,600,1005,207,599,1004],Y=[378,378,378,802,802,802,1227,1227,1227];
+const seq=[[1,95],[0,70],[1,90],[2,165,'응?!'],[3,200],[4,140],[5,690,'…누가 톡 했지?'],[4,145],[6,215,'너였구나!'],[7,485],[8,340]];
+function draw(n,line){
+let x=n%3*418,y=Math.floor(n/3)*418;
+g.clearRect(0,0,416,416);g.drawImage(img,x,y,418,418,185+x-X[n],391+y-Y[n],418,418);
+if(line)s.textContent=line;c.parentNode.classList.toggle('on',n===6||n===7||n===8)}
+function tap(){if(b.disabled||!img.naturalWidth)return;b.disabled=tip.disabled=true;
+let q=matchMedia('(prefers-reduced-motion: reduce)').matches?[[6,1300,'너였구나!']]:seq;
+function step(i){if(i===q.length){draw(0,'한 번 더 해 볼래?');tip.disabled=b.disabled=false;return}
+let [n,t,line]=q[i];draw(n,line);setTimeout(()=>step(i+1),t)}step(0)}
+tip.onclick=b.onclick=tap;
+c.onclick=e=>{let r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(y>.23&&y<.83&&x>.82-.25*(y-.3)&&x<1.1-.25*y)tap()};
+img.onload=()=>draw(0);img.src='TailTap.png';
+</script></html>
