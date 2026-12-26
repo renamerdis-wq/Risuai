@@ -4387,7 +4387,7 @@ async function chooseDevice(page) {
       await p.waitForSelector('#det-entry');
       await closeOverlays(p);
       const ban = await dev(p, () => { const e = document.querySelector('#det-entry'); return { text: e.textContent, art: getComputedStyle(e.querySelector('.det-banner-art')).backgroundImage.startsWith('url("data:image'), h: Math.round(e.getBoundingClientRect().height), wide: document.documentElement.scrollWidth <= innerWidth, search: !!document.querySelector('main input[type=search]') }; });
-      expect(ban.text.includes('잉수 탐정단') && ban.text.includes('1 / 9 해결') && ban.text.includes('사건 수첩 열기') && !/옷|선물/.test(ban.text) && ban.art && ban.h >= 44 && ban.wide && ban.search, `${width}px 배너: ` + JSON.stringify(ban));
+      expect(ban.text.includes('잉수 탐정단') && ban.text.includes('1 / 12 해결') && ban.text.includes('사건 수첩 열기') && !/옷|선물/.test(ban.text) && ban.art && ban.h >= 44 && ban.wide && ban.search, `${width}px 배너: ` + JSON.stringify(ban));
       // 탭 줄: 더 있는 쪽만 흐림, 고른 탭은 화면 안으로
       await dev(p, () => { const a = window.__dev.app; a.go('shop'); });
       await p.waitForSelector('.seg.shop-tabs');
@@ -5384,12 +5384,88 @@ async function chooseDevice(page) {
         await dev(p, () => { const a = window.__dev.app; a.stack.length = 1; a.go('detective'); });
         await p.waitForSelector('#det-cases');
         const icons = await dev(p, () => [...document.querySelectorAll('.det-icon')].map((i) => i.src.slice(-40)));
-        expect(icons.length === 9 && new Set(icons).size === 9, '사건 아홉 편의 그림이 서로 다름');
+        expect(icons.length === 12 && new Set(icons).size === 12, '사건 열두 편의 그림이 서로 다름');
         await dev(p, () => { const a = window.__dev.app; a.store.data.detective = { solved: { 's1-06': '2026-12-20' }, pos: { 's1-06': 4 } }; a.go('detective', { case: 's1-06' }); });
         await p.waitForSelector('#det-notes');
         expect((await p.locator('[data-clue="s1-06-2"]').innerText()).includes('tied · 동사(과거분사) · 묶인'), 'tied 는 동사(과거분사)');
       }
       expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
+  await test('탐정단 시즌 2 후반부(사건 10~12): 아홉 편을 푼 기록이 9 / 12로 이어지고(첫 해결일 · 배지 · 도토리 그대로), 새 의뢰는 한 번 배달되며, 오답 뒤 다시 고를 수 있고 결말이 가려지지 않는다', async () => {
+    const CASES = require('../src/data/detective.json');
+    const NEW = CASES.slice(9);
+    expect(CASES.length === 12 && NEW.map((c) => c.id).join() === 's2-04,s2-05,s2-06', '사건 열두 편(새 세 편은 끝에)');
+    for (const width of [390, 320]) {
+      const p = await open('date=2026-12-26&chat=empty', undefined, { viewport: { width, height: width === 320 ? 568 : 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      // 1.56 때의 저장 모양: 아홉 편을 12월 20일에 풀었고 배지를 받았다
+      await dev(p, async (ids) => { const a = window.__dev.app; await a.store.chooseStorage('device'); const d = a.store.data; d.detective = { solved: Object.fromEntries(ids.map((id) => [id, '2026-12-20'])), pos: Object.fromEntries(ids.map((id) => [id, 4])), awarded: true }; d.book = d.book || { got: {} }; d.book.got = { ...(d.book.got || {}), T01: '2026-12-20' }; d.acorns.total = 30; await a.store.commit('core'); }, CASES.slice(0, 9).map((c) => c.id));
+      await p.reload();
+      await p.waitForSelector('nav.tabs');
+      const before = await dev(p, () => { const d = window.__dev.app.store.data; return JSON.stringify([d.detective.solved, d.book.got.T01, d.acorns.total, d.cards.length, d.reviews.length]); });
+      await dev(p, () => window.__dev.app.go('detective'));
+      await p.waitForSelector('#det-cases');
+      await closeOverlays(p);
+      const list = await dev(p, () => ({ n: document.querySelectorAll('#det-cases .item').length, count: (document.querySelector('#det-count') || document.querySelector('.det-count') || { textContent: document.querySelector('main').innerText.match(/\d+ \/ \d+ 해결/)[0] }).textContent, states: [...document.querySelectorAll('#det-cases .item .det-state')].map((e) => e.textContent), seasons: [...document.querySelectorAll('.det-season')].map((e) => e.textContent).join('|'), titles: [...document.querySelectorAll('#det-cases .item')].slice(9).map((e) => e.innerText.replace(/\s+/g, ' ')), wide: document.documentElement.scrollWidth <= innerWidth }));
+      expect(list.n === 12 && list.count.includes('9 / 12 해결') && list.seasons === '시즌 1|시즌 2' && list.states.slice(0, 9).every((x) => !x.startsWith('시작')) && list.states.slice(9).every((x) => x.startsWith('시작')) && list.wide, `${width}px 9 / 12로 이어짐(앞의 아홉 편은 푼 상태, 새 세 편은 시작): ` + JSON.stringify([list.count, list.states]));
+      expect(NEW.every((c, i) => list.titles[i].includes(c.title)), `${width}px 새 사건의 제목: ` + JSON.stringify(list.titles));
+      if (width === 390) await shot(p, '130-detective-s2-list');
+      for (const [ci, c] of NEW.entries()) {
+        await dev(p, (id) => { const a = window.__dev.app; a.go('detective', { case: id }); }, c.id);
+        await p.waitForSelector('#det-scene');
+        // 첫 의뢰: 꿀벌 배달부가 한 번 날아온다
+        const mail = await dev(p, () => ({ mail: !!document.querySelector('.det-mail'), who: document.querySelector('#det-scene').dataset.who, intro: document.querySelector('#det-say').textContent }));
+        expect(mail.mail && mail.intro.includes(c.intro.slice(0, 12)), `${width}px ${c.id} 첫 의뢰: 배달부와 의뢰 내용: ` + JSON.stringify(mail));
+        if (ci === 0 && width === 390) await shot(p, '130-detective-s2-request');
+        for (const [ki, k] of c.clues.entries()) {
+          await p.waitForSelector('#det-ask');
+          const words = await dev(p, () => [...document.querySelectorAll('[data-word]')].map((e) => e.textContent.trim()));
+          const right = words.findIndex((w) => w.toLowerCase().replace(/[^a-z'’-]/g, '') === k.word.toLowerCase());
+          expect(right >= 0 && right === k.at, `${width}px ${k.id}: 정답 낱말이 그 자리에 있음: ` + JSON.stringify([k.word, k.at, words]));
+          if (ki === 0) {
+            // 오답 → 뜻 힌트, 넘어가지 않고 다시 고를 수 있다
+            const wrong = words.findIndex((_, i) => i !== right);
+            await p.locator(`[data-word="${wrong}"]`).click();
+            await p.waitForTimeout(200);
+            const w = await dev(p, () => ({ msg: document.querySelector('#det-msg').textContent, step: document.querySelector('.det-step').textContent, right: !!document.querySelector('#det-right') }));
+            expect(w.msg === k.hint && w.step === '단서 01 / 03' && !w.right, `${width}px ${c.id} 오답: 힌트만 보여 주고 그대로: ` + JSON.stringify(w));
+          }
+          await p.locator(`[data-word="${right}"]`).click();
+          await p.waitForSelector('#det-right');
+          expect((await dev(p, () => document.querySelector('#det-right .ko').textContent)) === k.ko, `${width}px ${k.id}: 해석`);
+          await p.locator('#det-next').click();
+        }
+        await p.waitForSelector('#det-ask');
+        expect((await dev(p, () => document.querySelector('.det-step').textContent)) === '마지막 수색', `${width}px ${c.id} 마지막 수색`);
+        const fit = await dev(p, () => { const m = document.querySelector('main.det').getBoundingClientRect(); const ps = [...document.querySelectorAll('[data-prop]')]; return { n: ps.length, h: Math.min(...ps.map((e) => e.getBoundingClientRect().height)), wide: document.documentElement.scrollWidth <= innerWidth, q: document.querySelector('#det-say').textContent }; });
+        expect(fit.n === 3 && fit.h >= 44 && fit.wide, `${width}px ${c.id} 마지막 수색: 물건 셋(44px 이상), 넘치지 않음: ` + JSON.stringify(fit));
+        if (ci === 2) await shot(p, `130-detective-s2-search-${width}`);
+        const wrongProp = [0, 1, 2].find((i) => i !== c.answer);
+        await p.locator(`[data-prop="${wrongProp}"]`).click();
+        await p.waitForTimeout(200);
+        expect((await p.locator('#det-solved').count()) === 0 && (await p.locator('#det-ask').count()) === 1, `${width}px ${c.id} 틀린 물건이면 그대로`);
+        await p.locator(`[data-prop="${c.answer}"]`).click();
+        await p.waitForSelector('#det-solved');
+        const end = await dev(p, () => { const m = document.querySelector('main.det').getBoundingClientRect(); const e = document.querySelector('#det-solved').getBoundingClientRect(); const bar = document.querySelector('.actionbar'); return { text: document.querySelector('#det-solved').innerText.replace(/\s+/g, ' '), visible: e.top >= m.top - 1 && e.top < innerHeight, award: !!document.querySelector('#det-award'), wide: document.documentElement.scrollWidth <= innerWidth }; });
+        const t01 = await dev(p, () => window.__dev.app.store.data.book.got.T01 + '|' + window.__dev.app.store.data.acorns.total + '|' + !!document.querySelector('.overlay'));
+        expect(end.text.includes(c.ending.slice(0, 14)) && end.visible && end.wide && t01 === '2026-12-20|30|false', `${width}px ${c.id} 결말이 보이고(가려지지 않음) 배지 날짜 · 도토리가 그대로(새 알림 창 없음): ` + JSON.stringify([end, t01]));
+        if (ci === 2) await shot(p, `130-detective-s2-ending-${width}`);
+        // 해결 뒤 다시 들어가면 배달부가 날아오지 않는다
+        await dev(p, () => window.__dev.app.back());
+        await p.waitForSelector('#det-cases');
+        await dev(p, (id) => window.__dev.app.go('detective', { case: id }), c.id);
+        await p.waitForSelector('#det-solved, #det-scene');
+        expect((await dev(p, () => !!document.querySelector('.det-mail'))) === false, `${width}px ${c.id} 해결 뒤 재입장: 배달 연출 없음`);
+        await dev(p, () => window.__dev.app.back());
+        await p.waitForSelector('#det-cases');
+      }
+      const after = await dev(p, () => { const d = window.__dev.app.store.data; return { old: JSON.stringify(Object.fromEntries(Object.entries(d.detective.solved).slice(0, 9))), solved: Object.keys(d.detective.solved).length, newDates: Object.entries(d.detective.solved).slice(9).map((x) => x[1]).join(), t01: d.book.got.T01, acorns: d.acorns.total, cards: d.cards.length, reviews: d.reviews.length, count: document.querySelector('main').innerText.match(/\d+ \/ \d+ 해결/)[0], reqs: window.__dev.requests.length }; });
+      const b0 = JSON.parse(before);
+      expect(after.solved === 12 && after.old === JSON.stringify(b0[0]) && after.newDates === '2026-12-26,2026-12-26,2026-12-26' && after.t01 === '2026-12-20' && after.acorns === b0[2] && after.cards === b0[3] && after.reviews === b0[4] && after.count === '12 / 12 해결' && after.reqs === 0, `${width}px 12 / 12: 앞의 아홉 편의 첫 해결일 · 배지 날짜 · 도토리 · 카드 · 기록이 그대로, 요청 0건: ` + JSON.stringify(after));
+      expect(p.errors.length === 0, `${width}px 오류 없음: ` + p.errors.join(' | '));
       await p.context().close();
     }
   });
@@ -5402,11 +5478,11 @@ async function chooseDevice(page) {
     const before = await snap();
     await p.locator('nav.tabs button', { hasText: '리수서재' }).click();
     await p.waitForSelector('#det-entry');
-    expect((await p.locator('#det-entry').innerText()).includes('0 / 9 해결'), '서재의 한 줄');
+    expect((await p.locator('#det-entry').innerText()).includes('0 / 12 해결'), '서재의 한 줄');
     await p.locator('#det-entry').click();
     await p.waitForSelector('#det-cases');
     const list = await dev(p, () => ({ n: document.querySelectorAll('#det-cases .item').length, seasons: [...document.querySelectorAll('.det-season')].map((e) => e.textContent).join('|'), count: document.querySelector('#det-count').textContent, state: document.querySelector('[data-case="s1-01"] .det-state').textContent, cast: [...document.querySelectorAll('.cast')].map((e) => e.dataset.cast === 'detective' && !!e.querySelector('.sprite[data-fx="detective"]') && Math.round(e.getBoundingClientRect().width) === 136), icons: [...document.querySelectorAll('.det-icon')].every((i) => i.naturalWidth > 0), locked: document.querySelector('#det-award .ach-badge').className.includes('locked'), small: [...document.querySelectorAll('#det-cases .item')].filter((e) => e.getBoundingClientRect().height < 44).length }));
-    expect(list.n === 9 && list.count === '0 / 9 해결' && list.seasons === '시즌 1|시즌 2' && list.state === '시작 ›' && list.cast.join() === 'true' && list.icons && list.locked && list.small === 0, '사건 수첩: 아홉 편(시즌 둘), 배역 그림, 잠긴 배지: ' + JSON.stringify(list));
+    expect(list.n === 12 && list.count === '0 / 12 해결' && list.seasons === '시즌 1|시즌 2' && list.state === '시작 ›' && list.cast.join() === 'true' && list.icons && list.locked && list.small === 0, '사건 수첩: 아홉 편(시즌 둘), 배역 그림, 잠긴 배지: ' + JSON.stringify(list));
     // 배역은 옷장과 같은 9칸 동작으로 움직인다(첫 칸에서 44틱 머문 뒤 돋보기를 든다)
     await p.waitForFunction(() => { const e = document.querySelector('[data-cast="detective"] .sprite'); return e && e.dataset.frame !== undefined; });
     const castSeen = new Set();

@@ -12,11 +12,11 @@ const solve = (d: any, c: any, day = T) => {
 };
 
 describe('잉수 탐정단', () => {
-  it('시즌 1 여섯 편 + 시즌 2 세 편, 단서는 세 개씩이고 정답 낱말이 그 자리에 있다', () => {
-    expect(CASES.length).toBe(9);
-    expect(CASES.map((c) => c.id)).toEqual(['s1-01', 's1-02', 's1-03', 's1-04', 's1-05', 's1-06', 's2-01', 's2-02', 's2-03']);
+  it('시즌 1 여섯 편 + 시즌 2 여섯 편, 단서는 세 개씩이고 정답 낱말이 그 자리에 있다', () => {
+    expect(CASES.length).toBe(12);
+    expect(CASES.map((c) => c.id)).toEqual(['s1-01', 's1-02', 's1-03', 's1-04', 's1-05', 's1-06', 's2-01', 's2-02', 's2-03', 's2-04', 's2-05', 's2-06']);
     // 목록 그림은 사건마다 다르고, 그 사건의 보기와 겹치지 않는다
-    expect(new Set(CASES.map((c) => c.icon)).size).toBe(9);
+    expect(new Set(CASES.map((c) => c.icon)).size).toBe(12);
     for (const c of CASES) expect(c.options.map((o) => o.prop)).not.toContain(c.icon);
     for (const c of CASES) {
       expect(c.clues.length).toBe(3);
@@ -29,7 +29,7 @@ describe('잉수 탐정단', () => {
         expect(k.pos && k.meaning && k.hint && k.ko && k.usage).toBeTruthy();
       }
     }
-    expect(new Set(CASES.flatMap((c) => c.clues.map((k) => k.id))).size).toBe(27);
+    expect(new Set(CASES.flatMap((c) => c.clues.map((k) => k.id))).size).toBe(36);
   });
   it('틀린 낱말은 넘어가지 않고, 맞히면 한 칸씩만 나아간다(같은 답을 두 번 눌러도 한 번)', () => {
     const d = emptyDetective();
@@ -63,7 +63,7 @@ describe('잉수 탐정단', () => {
     const before = JSON.stringify([data.cards, data.sentences, data.reviews, data.acorns, dayPlan(data, T)]);
     for (const c of CASES) solve(detectiveOf(data), c);
     expect(JSON.stringify([data.cards, data.sentences, data.reviews, data.acorns, dayPlan(data, T)])).toBe(before);
-    expect(solvedCount(data.detective)).toBe(9);
+    expect(solvedCount(data.detective)).toBe(12);
   });
   it('직접 고른 낱말만 단어장에 담고, 같은 낱말 · 같은 뜻은 다시 담지 않는다. 담은 카드는 새 표현이고 RP 업적에 세지 않는다', () => {
     const data = emptyData();
@@ -84,7 +84,7 @@ describe('잉수 탐정단', () => {
     expect(keepWord(other, k, T)).toBe('dup');
     expect(evaluate(data, null).find((p) => p.a.id === 'R03')!.n).toBe(0);
   });
-  it('시즌 1을 다 푼 기록은 그대로 6 / 9로 이어지고, 시즌 2를 풀어도 배지는 다시 주지 않는다', () => {
+  it('시즌 1을 다 푼 기록은 그대로 6 / 12로 이어지고, 시즌 2를 풀어도 배지는 다시 주지 않는다', () => {
     const data = emptyData();
     // 1.33 때의 저장 모양(여섯 편 해결, 배지 받음)
     data.detective = readDetective({ solved: Object.fromEntries(CASES.slice(0, 6).map((c) => [c.id, '2026-12-20'])), pos: Object.fromEntries(CASES.slice(0, 6).map((c) => [c.id, 4])) });
@@ -109,4 +109,14 @@ describe('잉수 탐정단', () => {
     expect(a.detective!.solved).toEqual({ 's1-01': '2026-12-20', 's1-04': '2026-12-24' });
     expect(a.detective!.pos).toEqual({ 's1-01': 4, 's1-02': 2, 's1-04': 4 });
   });
+});
+
+it('9편을 푼 기록을 복원해 새 3편을 마쳐도 기존 해결일이 유지된다', () => {
+  const old = emptyDetective();
+  for (const c of CASES.slice(0,9)) solve(old,c);
+  const d = readDetective(JSON.parse(JSON.stringify(old)))!;
+  expect(solvedCount(d)).toBe(9);
+  for (const c of CASES.slice(9)) expect(solve(d,c,'2026-12-26').first).toBe(true);
+  expect(solvedCount(d)).toBe(12);
+  for (const c of CASES.slice(0,9)) expect(d.solved[c.id]).toBe(T);
 });
