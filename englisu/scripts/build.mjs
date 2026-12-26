@@ -105,12 +105,14 @@ function writeMascotAssets() {
     const f = join(root, 'assets/outfits', k, 'idle.webp');
     if (existsSync(f)) castArt[k] = `data:image/webp;base64,${readFileSync(f).toString('base64')}`;
   }
-  // 교감 네 동작(416px 아홉 칸 투명 시트): 기본 · 꿀벌 · 딸기 소풍 · 꼬마 탐정. 원본(docs/meet)을 화질 82로 다시 눌러 담은 것이다.
+  // 교감 네 동작(416px 아홉 칸 투명 시트): 기본 · 꿀벌 · 딸기 소풍 · 꼬마 탐정. 원본(docs/meet의 각 app · base-v2)은 그대로 두고, 거기서 직접 WebP 화질 65로 인코딩해 담는다(칸 416×416 · 아홉 칸 유지, 🐰 결정 C).
   for (const o of ['base', 'bee', 'strawberry', 'detective'])
     for (const k of ['poke', 'pat', 'hug', 'tail']) {
       const f = join(root, 'assets/touch', o, k + '.webp');
       if (existsSync(f)) castArt[`touch.${o}.${k}`] = `data:image/webp;base64,${readFileSync(f).toString('base64')}`;
     }
+  // 첫인사 v2: 왼쪽에서 책상 위로 뛰어오는 아홉 칸(416px). 신규 사용자에게 한 번 재생한다.
+  if (existsSync(join(root, 'assets/mascot/hello-v2.webp'))) castArt.hello = `data:image/webp;base64,${readFileSync(join(root, 'assets/mascot/hello-v2.webp')).toString('base64')}`;
   // 탐정단 첫 의뢰: 편지를 든 꿀벌 배달부(한 번 재생하는 투명 애니메이션 82칸)와 그 마지막 칸 정지 그림
   for (const [k, f] of [['postbee', 'postbee.webp'], ['postbeeStill', 'postbee-still.webp']]) {
     const file = join(root, 'assets/detective', f);

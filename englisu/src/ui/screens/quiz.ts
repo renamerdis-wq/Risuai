@@ -927,7 +927,8 @@ function finish(app: App): HTMLElement {
         : null,
       got.length ? [h('div.sec', { style: 'text-align:left' }, '오늘 익힌 표현'), h('div.list.finish-list', { style: 'text-align:left' }, got.map(row))] : null,
       again.length ? [h('div.sec', { style: 'text-align:left' }, '다시 볼 표현'), h('div.list.finish-list', { style: 'text-align:left' }, again.map(row))] : null,
-      h('div.stack', { style: 'margin-top:22px' }, btn('채팅으로 돌아가기', () => leave(true), 'pri big'), btn('오늘 화면으로', () => leave(false), 'block ghost')),
+      // 아직 잉수를 쓰다듬은 적이 없으면 방으로 가는 길을 하나 더 둔다(묶음의 기록과 보상은 이미 반영됐다. 따로 보상은 없다).
+      h('div.stack', { style: 'margin-top:22px' }, btn('채팅으로 돌아가기', () => leave(true), 'pri big'), !data.care?.met ? btn('잉수 머리 쓰다듬으러 가기', async () => (await leave(false), app.go('care')), 'block', { id: 'finish-meet' }) : null, btn('오늘 화면으로', () => leave(false), 'block ghost')),
     ),
   );
 }

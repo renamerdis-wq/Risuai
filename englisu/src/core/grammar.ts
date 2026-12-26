@@ -30,7 +30,7 @@ export type Tense = 'pastPerfect' | 'presentPerfect' | 'pastProgressive' | 'simp
 export const TENSE_KO: Record<Tense, string> = { pastPerfect: '과거완료', presentPerfect: '현재완료', pastProgressive: '과거진행형', simplePast: '단순과거' };
 const TENSE_NOTE: Record<Tense, string> = {
   pastPerfect: '과거의 어느 시점보다 먼저 일어난 일이라는 뜻이에요.',
-  presentPerfect: '지금까지 이어지거나 방금 끝난 일이라는 뜻이에요.',
+  presentPerfect: '과거의 경험이나 일이 지금과 이어져 있어요.',
   pastProgressive: '과거의 어느 때에 하고 있던 일이라는 뜻이에요.',
   simplePast: '과거에 일어난 일이에요.',
 };
@@ -88,6 +88,10 @@ export function formKind(surface: string, lemma: string): FormKind | undefined {
 }
 
 const MODAL = new Set(['would', 'could', 'should', 'might', 'must', 'may', 'will', 'shall', 'can', "would've", "could've", "should've", "might've", "must've", 'to']);
+/** had · have · has 와 동사 사이, 조동사와 have 사이에 하나까지 건너뛰는 말(검수한 것만) */
+const MID = new Set(['not', 'never', 'already', 'just', 'ever', 'recently', 'finally', 'still']);
+const MODAL_NT = new Set(["wouldn't", "couldn't", "shouldn't", "mightn't", "mustn't", "won't", "can't", 'cannot']);
+const PERFECT: Record<string, 'had' | 'have'> = { had: 'had', "hadn't": 'had', have: 'have', has: 'have', "haven't": 'have', "hasn't": 'have' };
 const BE = new Set(['am', 'is', 'are', 'was', 'were', 'be', 'been', 'being', "isn't", "aren't", "wasn't", "weren't"]);
 const SUBJECT = new Set(['i', 'you', 'he', 'she', 'it', 'we', 'they']);
 
@@ -117,7 +121,6 @@ export function analyzeGrammar(input: GrammarInput): Grammar | undefined {
   // 바로 앞의 낱말(같은 절 안에서: 사이에 공백만 있을 때)
   const near = (i: number): Tok | undefined => (i >= 1 && /^\s+$/.test(en.slice(all[i - 1].end, all[i].start)) ? all[i - 1] : undefined);
   const prev = near(vi);
-  const prev2 = prev ? near(vi - 1) : undefined;
   const tail = en.slice(v.start, Math.max(v.end, end)).trim();
   const withAux = (aux: Tok) => en.slice(aux.start, Math.max(v.end, end)).trim();
   const verbOut: NonNullable<Grammar['verb']> = (out.verb = { lemma: verb, surface: v.text, kind, forms });
@@ -126,6 +129,24 @@ export function analyzeGrammar(input: GrammarInput): Grammar | undefined {
   const both = `${v.text}: ${verb}의 과거형과 과거분사에 모두 쓰이는 모양이에요.`;
   const setTense = (id: Tense, span: string) => (out.tense = { id, label: TENSE_KO[id], span, note: TENSE_NOTE[id] });
 
+  // 완료형: had · have · has 가 바로 앞에 있거나, 검수한 끼움말 하나(not · never · already …)를 사이에 두고 있을 때.
+  // 그 앞(끼움말 하나까지 건너뛰어)에 조동사나 to 가 있으면(would never have gone · to have gone) 현재완료 · 과거완료라고 하지 않는다.
+  const idx = (i: number) => (i >= 1 && /^\s+$/.test(en.slice(all[i - 1].end, all[i].start)) ? i - 1 : -1);
+  let ai = idx(vi);
+  if (ai >= 0 && MID.has(all[ai].low)) ai = idx(ai);
+  const aux = ai >= 0 && PERFECT[all[ai].low] ? all[ai] : undefined;
+  let bi = aux ? idx(ai) : -1;
+  if (bi >= 0 && MID.has(all[bi].low)) bi = idx(bi);
+  const before = bi >= 0 ? all[bi].low : '';
+  const modalBefore = MODAL.has(before) || MODAL_NT.has(before) || /['’](?:d|ll)$/.test(before) || before === 'have' || before === 'has' || before === 'had';
+  // 원형과 과거분사의 모양이 같은 동사(come · run)는 완료 조동사가 확인될 때만 과거분사로 본다
+  const ppLike = canPp || (kind === 'base' && !!forms && forms[2] === v.low);
+  if (aux && ppLike) {
+    verbOut.tick = 'pp';
+    verbOut.note = `이 문장의 ${v.text}: ${verb}의 과거분사예요.`;
+    if (!modalBefore) setTense(PERFECT[aux.low] === 'had' ? 'pastPerfect' : 'presentPerfect', withAux(aux));
+    return out;
+  }
   if (kind === 'ing') {
     verbOut.note = `${v.text}: ${verb}의 -ing형이에요.`;
     if (prev && (prev.low === 'was' || prev.low === 'were')) setTense('pastProgressive', withAux(prev));
@@ -133,20 +154,6 @@ export function analyzeGrammar(input: GrammarInput): Grammar | undefined {
   }
   if (kind === 's') return void (verbOut.note = `${v.text}: ${verb}의 3인칭 단수 현재형이에요.`), out;
   if (kind === 'base') return out;
-  // 과거형 · 과거분사
-  if (prev && canPp && prev.low === 'had' && !(prev2 && (MODAL.has(prev2.low) || prev2.low === 'have' || prev2.low === 'has'))) {
-    verbOut.tick = 'pp';
-    verbOut.note = `이 문장의 ${v.text}: ${verb}의 과거분사예요.`;
-    setTense('pastPerfect', withAux(prev));
-    return out;
-  }
-  if (prev && canPp && (prev.low === 'have' || prev.low === 'has')) {
-    verbOut.tick = 'pp';
-    verbOut.note = `이 문장의 ${v.text}: ${verb}의 과거분사예요.`;
-    // would have · could have … 는 현재완료가 아니다: 시제를 말하지 않는다
-    if (!(prev2 && MODAL.has(prev2.low))) setTense('presentPerfect', withAux(prev));
-    return out;
-  }
   // 수동태 · 축약형('d) · 그 밖의 조동사 뒤: 단정하지 않는다
   if (prev && (BE.has(prev.low) || MODAL.has(prev.low) || /['’](?:d|ve|s)$/.test(prev.low) || prev.low === 'having' || prev.low === 'got' || prev.low === 'get')) {
     if (kind === 'pp') verbOut.tick = 'pp';

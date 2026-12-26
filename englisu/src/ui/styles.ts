@@ -898,4 +898,24 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 
 /* L21 · 갈라진 표현: 핵심 둘에만 음영, 사이의 목적어는 일반 본문 */
 .q-line .expr-gap{background:none;box-shadow:none;padding:0}
+
+/* 첫인사 v2: 무대(3:2) 위에 장면 폭의 53%로 겹친다. 그동안 평소 그림은 숨긴다 */
+.mascot.greeting>.sprite{visibility:hidden}
+.hello-sprite{position:absolute;width:53%;aspect-ratio:1;background-repeat:no-repeat;background-size:900% 100%;pointer-events:none;z-index:2;left:-60%;top:74%}
+.hello-say{position:absolute;left:6%;top:8%;padding:7px 12px;border-radius:14px;background:rgba(255,250,243,.96);color:#3a2b4a;font-weight:800;font-size:13.5px;box-shadow:0 3px 10px rgba(0,0,0,.18);pointer-events:none;opacity:0;transition:opacity .15s;z-index:3}
+.hello-card{margin-bottom:10px}
+.study-wrap.greeting .bond-chip{visibility:hidden}
+/* 오늘 화면의 '잉수의 방 〉' */
+.room-link{position:absolute;right:8px;bottom:8px;min-height:44px;padding:0 14px;border-radius:999px;background:rgba(255,250,243,.94);color:#4a3558;font-weight:800;font-size:13.5px;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:4}
+/* 방의 첫 만남 안내: 말풍선과 작아지는 동그라미(누름을 통과시킨다) */
+.meet-say{position:absolute;left:50%;bottom:98%;transform:translateX(-50%);width:max-content;max-width:170%;padding:7px 12px;border-radius:14px;background:rgba(255,250,243,.96);color:#3a2b4a;font-weight:800;font-size:13.5px;box-shadow:0 3px 10px rgba(0,0,0,.18);pointer-events:none;z-index:3}
+.meet-ring{position:absolute;left:50%;top:16%;width:34%;aspect-ratio:1;margin-left:-17%;border-radius:50%;border:3px solid rgba(255,255,255,.9);box-shadow:0 0 0 2px rgba(105,69,218,.35);pointer-events:none;opacity:0;z-index:3}
+.meet-heart{position:absolute;left:50%;top:6%;font-style:normal;font-size:26px;color:#e5486a;transform:translateX(-50%);pointer-events:none;z-index:3;text-shadow:0 1px 2px rgba(0,0,0,.2)}
+@media (prefers-reduced-motion:no-preference){
+  .meet-ring{animation:meetring 1.1s ease-out 3}
+  .meet-heart{animation:meetheart 2s ease-out forwards}
+  @keyframes meetring{0%{opacity:.95;transform:scale(1.5)}80%{opacity:.8;transform:scale(.7)}100%{opacity:0;transform:scale(.6)}}
+  @keyframes meetheart{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-46px) scale(1.15)}}
+}
+@media (prefers-reduced-motion:reduce){.meet-ring{opacity:.8}}
 `;

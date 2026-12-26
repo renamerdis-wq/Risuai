@@ -249,6 +249,10 @@ export interface Settings {
   aiMode?: 'saver' | 'deep';
   /** '필요한 문장만 AI'로 바꿔 보라는 제안을 이미 보여 줬는지(한 번만 묻는다) */
   saverAsked?: boolean;
+  /** 첫인사를 본 적이 있는지(신규 사용자에게 한 번). 첫 학습을 마쳤는지와는 따로다 */
+  helloSeen?: boolean;
+  /** 방의 첫 만남 안내("머리를 톡 눌러 줄래?")를 닫았는지 */
+  meetGuideOff?: boolean;
   /** 퀴즈에서 낱말을 눌러 뜻을 본 적이 있는지(첫 안내를 다시 보여 주지 않는다) */
   wordTapSeen?: boolean;
   /** 번역 플러그인이 쓰는 태그 이름 */

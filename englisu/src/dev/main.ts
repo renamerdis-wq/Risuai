@@ -161,6 +161,8 @@ if (params.get('gifts') === 'off') (CONFIG.features as { ingsuGifts: boolean }).
 if (params.get('floatdefault') !== 'on') (CONFIG.features as { floatDefault: boolean }).floatDefault = false;
 // planask=on 일 때만 하루 학습량 확인 창을 띄운다(다른 시험이 창에 가리지 않게 기본은 끔)
 if (params.get('planask') !== 'on') (CONFIG.features as { planAsk: boolean }).planAsk = false;
+// hello=on 일 때만 신규 사용자의 첫인사를 재생한다(다른 시험은 평소 대기 모습에서 시작한다)
+if (params.get('hello') !== 'on') (CONFIG.features as { hello: boolean }).hello = false;
 if (params.get('giftpop') === 'off') (CONFIG.features as { giftPopup: boolean }).giftPopup = false;
 const app = createApp(host, { clock, rng: seededRng(Number(params.get('seed') || 7)) });
 dev.app = app;

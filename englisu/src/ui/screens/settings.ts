@@ -397,6 +397,8 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
       h(
         'div.card',
         { id: 'care-card' },
+        // 방의 첫 만남 안내를 다시 본다(안내만 다시 보여 준다. 기록 · 친밀도는 바뀌지 않는다).
+        h('div.row', { style: 'margin-bottom:12px' }, h('div.grow', h('div.ko.lead', { style: 'margin:0' }, '잉수 사용법 다시 보기'), h('div.tiny', '방에서 "머리를 톡 눌러 줄래?" 안내를 다시 보여 줘요.')), btn('보기', async () => ((app.scratch.meetReplay = true), s.meetGuideOff && (await set(() => (s.meetGuideOff = false))), app.go('care')), 'sm', { id: 'meet-replay' })),
         h('label.lab', { style: 'margin-top:0' }, '잉수가 부를 이름 (선택)'),
         nick,
         h('div.tiny', '직접 적은 이름만 써요. 비워 두면 호칭 없이 말해요.'),

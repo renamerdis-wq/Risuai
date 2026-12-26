@@ -67,6 +67,36 @@ describe('L20 · 기본형과 문법 해설(가상 문장)', () => {
     expect(r.tense).toBeUndefined();
     expect(r.verb!.tick).toBe('pp');
   });
+  it('조동사와 have 사이에 부사가 있어도 현재완료로 보지 않는다(1.55.0의 오판)', () => {
+    for (const en of ['He would never have gone.', 'She could not have gone.', 'They should already have gone.', 'He would never have already gone.', 'She seems to have gone.', "He wouldn't have gone.", "She'd have gone."]) {
+      const r = g(en, 'gone', 'go', 'go')!;
+      expect(r.tense, en).toBeUndefined();
+      expect(r.verb!.tick, en).toBe('pp');
+    }
+    expect(g('She has gone.', 'gone', 'go', 'go')!.tense).toMatchObject({ id: 'presentPerfect', note: '과거의 경험이나 일이 지금과 이어져 있어요.' });
+  });
+  it('검수한 끼움말 하나는 건너뛴다: had already sat · had not sat (표시하는 구간에 그 말도 남긴다)', () => {
+    const a = g('She had already sat down.', 'sat down', 'sit down', 'sit')!;
+    expect([a.verb!.tick, a.tense!.id, a.tense!.span]).toEqual(['pp', 'pastPerfect', 'had already sat down']);
+    const n = g('She had not sat down.', 'sat down', 'sit down', 'sit')!;
+    expect([n.verb!.tick, n.tense!.id, n.tense!.span]).toEqual(['pp', 'pastPerfect', 'had not sat down']);
+    expect(g("She hasn't gone yet.", 'gone', 'go', 'go')!.tense!.id).toBe('presentPerfect');
+    // 끼움말이 둘이거나 목록에 없는 말이면 보류한다
+    expect(g('She had quite suddenly sat down.', 'sat down', 'sit down', 'sit')!.tense).toBeUndefined();
+    expect(g('She had, in the end, sat down.', 'sat down', 'sit down', 'sit')!.tense).toBeUndefined();
+  });
+  it('원형과 과거분사가 같은 동사(come · run): 완료 조동사가 있을 때만 과거분사', () => {
+    const c = g('She has come home.', 'come', 'come', 'come')!;
+    expect([c.verb!.tick, c.tense!.id]).toEqual(['pp', 'presentPerfect']);
+    const r = g('They had run away.', 'run away', 'run away', 'run')!;
+    expect([r.verb!.tick, r.tense!.id, r.tense!.span]).toEqual(['pp', 'pastPerfect', 'had run away']);
+    for (const en of ['They run away.', 'They can run away.']) {
+      const x = g(en, 'run away', 'run away', 'run')!;
+      expect([x.verb!.tick, x.tense], en).toEqual([undefined, undefined]);
+    }
+    const st = g('She has set it down.', 'set it down', 'set down', 'set')!;
+    expect([st.verb!.tick, st.tense!.id]).toEqual(['pp', 'presentPerfect']);
+  });
   it('단정하지 않는 경우: 수동태 · 축약형 · had been', () => {
     expect(g('The rug was shaken out.', 'shaken', 'shake', 'shake')!.tense).toBeUndefined();
     const d = g("He'd sat down already.", 'sat down', 'sit down', 'sit')!;

@@ -1,3 +1,4 @@
+import { helloPose, HELLO_END, HELLO_HOLD, HELLO_LINE } from '../helloMotion';
 import { canFollow, followStep, followTarget, HUG_PRESS_MS, touchDraw, touchFrame, zoneOf, type TouchKind, type TouchSet, type TouchState } from '../touchMotion';
 import { BATH_ART, CAST_ART } from '../mascotAssets';
 import { DUET_FRIENDS, DUET_MS, DUET_STILL_MS, duetLayer, duetLines, type Box } from '../duet';
@@ -380,12 +381,50 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       window.addEventListener('pointercancel', up);
     });
   };
+  /** 첫인사를 무대 위에 겹쳐 재생한다(시간으로 자리와 칸을 구한다). 동작 줄이기에서는 마지막 자세와 인사말을 바로 보여 준다. */
+  const playHello = (stage: HTMLElement | null, who: HTMLElement, hs: { at: number; beat: number; done?: boolean }) => {
+    if (!stage) return;
+    const still = reducedMotion();
+    const img = h('i.hello-sprite', { id: 'hello-sprite', 'aria-hidden': 'true', style: `background-image:url(${CAST_ART.hello})` });
+    const say = h('b.hello-say', { id: 'hello-say', role: 'status' }, HELLO_LINE);
+    stage.append(img, say);
+    who.classList.add('greeting');
+    let waits = 0;
+    const tick = () => {
+      if (hs.done) return;
+      if (!img.isConnected) return void (++waits < 40 && requestAnimationFrame(tick));
+      const now = Date.now();
+      hs.beat = now;
+      // 인사하는 동안에는 삽화 위의 친밀도 표시를 잠깐 숨긴다(말풍선과 겹치지 않게).
+      stage.closest('.study-wrap')?.classList.add('greeting');
+      const t = now - hs.at;
+      const p = helloPose(still ? HELLO_END + 200 : t);
+      img.dataset.frame = String(p.frame);
+      img.style.left = p.left + '%';
+      img.style.top = p.top + '%';
+      img.style.backgroundPosition = `${p.frame * 12.5}% 0`;
+      say.style.opacity = p.say ? '1' : '0';
+      if (t > HELLO_END + HELLO_HOLD) {
+        hs.done = true;
+        img.remove();
+        say.remove();
+        who.classList.remove('greeting');
+        stage.closest('.study-wrap')?.classList.remove('greeting');
+        return;
+      }
+      requestAnimationFrame(tick);
+    };
+    tick();
+  };
   const pat = () => {
     // 교감이 켜져 있으면 지금 옷의 쓰다듬기 동작을 쓴다(옷을 입고 있어도 기본 옷 그림으로 돌아가지 않는다).
     if (touchReady()) return startTouch('pat');
     if (!cst.busy) countPoke();
+    // 첫 쓰다듬기(첫 만남): 하트 하나가 떠오른다(점수와는 별개의 연출이다. 실제 점수는 기존 규칙대로다).
+    const first = !care.met && !cst.busy;
+    if (first) app.scratch.meetHeart = Date.now();
     // 깨끗하면 쓰다듬기 모션(컷별 시간 합계 약 1.9초), 더러우면 꼬질한 채 웃는 그림
-    return doCare('pat', cs.dirt ? 'grin' : 'pat', cs.tired >= 2 ? '헤헤… 기다렸어.' : '헤헤, 좋아.', cs.dirt ? 1700 : 1950);
+    return doCare('pat', cs.dirt ? 'grin' : 'pat', first ? '헤헤… 기분 좋아!' : cs.tired >= 2 ? '헤헤… 기다렸어.' : '헤헤, 좋아.', cs.dirt ? 1700 : 1950);
   };
   // 놀아주기: 아직 놀이가 없어서 바로 놀아 준다(성공·실패가 없다).
   const play = () => doCare('play', 'correct', '같이 노니까 신나!', 1700);
@@ -1189,9 +1228,41 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   // 간식 동작과 볼 빵빵: 잉수 그림 위에 같은 크기로 겹친다(방에서만). 씻는 중·자는 중·다른 동작 중에는 볼 빵빵을 그리지 않는다.
   {
     const who = banner.querySelector('.stage .mascot') as HTMLElement | null;
+    // 첫인사 v2(신규 사용자에게 한 번, 오늘 화면에서): 왼쪽에서 책상 위로 뛰어올라 인사한다. 그동안 평소 그림은 숨긴다.
+    // 기존 기록(문장 · 카드 · 풀이 · 진단 · 이어 풀기)이 있으면 하지 않는다. 화면을 떠나면 멈추고, 돌아와도 다시 하지 않는다.
+    if (!room && who && CONFIG.features.hello && CAST_ART.hello && !cs.asleep && !previewing && !cst.bath) {
+      const newcomer = !data.cards.length && !data.sentences.length && !data.reviews.length && !data.session && !data.diag;
+      if (newcomer && !data.settings.helloSeen) {
+        data.settings.helloSeen = true;
+        app.scratch.hello = { at: Date.now(), beat: Date.now() };
+        // 저장 위치를 정한 뒤에만 저장에 남긴다(임시로 쓰는 동안에는 이번에 연 동안만 기억한다).
+        if (app.store.choice !== 'temp') void app.store.commit('settings');
+      }
+      const hs = app.scratch.hello as { at: number; beat: number; done?: boolean } | undefined;
+      if (hs && !hs.done) {
+        if (Date.now() - hs.beat > 400) hs.done = true; // 다른 화면에 다녀왔다
+        else playHello(banner.querySelector('.stage') as HTMLElement, who, hs);
+      }
+    }
     // 의상 교감: 켜져 있으면 손짓을 달고, 재생 중이던 동작은 이어서 그린다. 조건이 사라졌으면 남은 동작을 정리한다.
     if (who && touchReady()) (touchHands(who), cst.touch && playTouch(who));
     else if (cst.touch && !cst.busy) delete cst.touch;
+    // 오늘 화면: 삽화 오른쪽 아래에 '잉수의 방 〉'을 늘 둔다(그림을 눌러도, 이 버튼을 눌러도 한 번만 이동한다).
+    if (!room) banner.appendChild(h('button.room-link', { type: 'button', id: 'room-link', onclick: (e: Event) => (e.stopPropagation(), app.go('care')) }, '잉수의 방 〉'));
+    // 방의 첫 만남 안내: 아직 쓰다듬은 적이 없으면(또는 설정에서 다시 보기를 눌렀으면) "머리를 톡 눌러 줄래?"와 작아지는 동그라미 세 번.
+    // 말풍선과 동그라미는 누름을 통과시킨다. 자는 중 · 목욕 · 먹는 중 · 선물 미리보기 · 다른 말을 하는 중에는 미룬다. 자는 잉수를 깨우지 않는다.
+    const stageEl = banner.querySelector('.stage') as HTMLElement | null;
+    const guideOn = room && (!care.met || app.scratch.meetReplay) && !data.settings.meetGuideOff && !cs.asleep && !cst.bath && !cst.snack && !cst.anim && !cst.touch && !previewing && !(cst.say && cst.say.until > Date.now());
+    if (who && stageEl && guideOn) {
+      who.append(h('div.meet-say', { id: 'meet-say', role: 'status' }, '머리를 톡 눌러 줄래?'), h('i.meet-ring', { 'aria-hidden': 'true' }));
+    }
+    // 첫 쓰다듬기에 성공하면 하트 하나가 떠오른다(약 2초).
+    if (who && room && app.scratch.meetHeart && Date.now() - app.scratch.meetHeart < 2200 && care.met) {
+      const heart = h('i.meet-heart', { id: 'meet-heart', 'aria-hidden': 'true' }, '♥');
+      who.append(heart);
+      setTimeout(() => heart.remove(), Math.max(0, 2200 - (Date.now() - app.scratch.meetHeart)));
+    }
+    if (care.met && app.scratch.meetReplay && cst.anim) delete app.scratch.meetReplay;
     const held = room && pantry.pouch && !cst.snack && !cst.anim && !cst.bath && !cs.asleep && !previewing;
     // 기다리는 선물: 방석 옆에 상자를 둔다(자리는 고정, 안의 그림만 움직인다). 잉수는 하던 대로 있고, 자는 중이면 깨우지 않는다.
     const stage = banner.querySelector('.stage') as HTMLElement | null;
@@ -1282,6 +1353,16 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       previewing ? h('div.banner', { id: 'care-preview' }, h('div.row', h('span.grow', `모습 미리 보기: ${pv!.label}. 실제 돌봄 기록은 그대로예요.`), btn('끝내기', () => (delete app.scratch.carePreview, rerender()), 'sm'))) : null,
       h('div.study-wrap' + (room ? '.room' : ''), room ? {} : { onclick: (e: Event) => { if (!(e.target as HTMLElement).closest('.gift, .tub-hit, #tub')) app.go('care'); } }, banner, cst.say && cst.say.until > Date.now() ? null : bondChip),
       hint,
+      // 첫 표현 한 장(아직 담은 것이 없을 때): 실제 찾기는 아래의 [오늘의 표현 찾기]를 눌러야 시작한다. 예문 체험은 채팅을 읽지 않는 연습이다.
+      !room && !data.cards.length && !data.sentences.length && !data.reviews.length && !data.session
+        ? h(
+            'div.card.hello-card',
+            { id: 'hello-card' },
+            h('div.ko.lead', { style: 'margin:0' }, '첫 표현, 같이 찾아볼까?'),
+            h('p.muted', { style: 'margin:4px 0 10px' }, '최근 영어 답변에서 표현을 찾아줄게. 버튼을 누르면 이 기기에서만 살펴봐.'),
+            btn('채팅 없이 예문으로 체험하기', () => (delete app.scratch.tryout, app.go('tryout')), 'block', { id: 'hello-try' }),
+          )
+        : null,
       inviteCard,
       // 겨울 서재를 쓰는 동안: '포근한 눈' 기념장까지 남은 장수
       snow && !snow.got && data.shop.equipped.theme === 'theme.xmas' ? h('div.tiny.center', { id: 'snow-progress', style: 'margin:-4px 0 8px' }, `❄ 화이트 크리스마스 · 겨울 서재에서 ${snow.done}/${snow.goal}장`) : null,

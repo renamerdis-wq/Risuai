@@ -4614,6 +4614,113 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
+  await test('첫인사 v2와 첫 카드: 신규 사용자에게 한 번 책상 위로 뛰어올라 인사하고, 예문 체험은 아무것도 저장하지 않으며, 방에서는 "머리를 톡 눌러 줄래?"로 첫 쓰다듬기를 안내한다', async () => {
+    const fresh = async (q, opt) => { const p = await open(`date=2026-06-10&chat=empty${q}`, undefined, opt); await skipOnboarding(p); return p; };
+    const hello = (p) => dev(p, () => { const i = document.querySelector('#hello-sprite'); const s = document.querySelector('#hello-say'); const m = document.querySelector('.study .stage .mascot'); const chip = document.querySelector('#care-bond'); return i ? { frame: Number(i.dataset.frame), left: parseFloat(i.style.left), top: parseFloat(i.style.top), say: s && Number(s.style.opacity) === 1 ? s.textContent : '', hid: getComputedStyle(m.querySelector('.sprite')).visibility === 'hidden', chipHid: chip ? getComputedStyle(chip).visibility === 'hidden' : null, w: Math.round((i.getBoundingClientRect().width / document.querySelector('.study .stage').getBoundingClientRect().width) * 100) } : null; });
+    for (const width of [390, 320]) {
+      // 1) 신규 사용자: 한 번 재생. 왼쪽 밖에서 들어와 방석에 앉고, 8번째 칸부터 인사말
+      let p = await fresh('&hello=on', { viewport: { width, height: width === 320 ? 568 : 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await p.waitForSelector('#hello-sprite');
+      const seen = [];
+      for (let i = 0; i < 60; i++) { const v = await hello(p); if (!v) break; seen.push(v); if (i === 6) await dev(p, () => window.__dev.app.render()); await p.waitForTimeout(70); }
+      const frames = seen.map((v) => v.frame).filter((f, i, a) => i === 0 || f !== a[i - 1]);
+      const sorted = frames.every((f, i) => i === 0 || f > frames[i - 1]);
+      expect(frames.length >= 5 && sorted && frames[frames.length - 1] === 8 && seen[0].left < 0 && Math.abs(seen[seen.length - 1].left - 23.5) < 0.1 && Math.abs(seen[seen.length - 1].top - 15) < 0.1, `${width}px 첫인사: 칸이 앞으로만 넘어가고(다시 그려도 처음부터 되풀이하지 않음) 왼쪽 밖에서 방석 자리로: ` + JSON.stringify([frames, seen[0].left, seen[seen.length - 1].left]));
+      expect(seen.every((v) => v.hid && v.w === 53) && seen.filter((v) => v.frame < 7).every((v) => !v.say) && seen[seen.length - 1].say === '안녕! 난 잉수야.' && seen[seen.length - 1].chipHid, `${width}px 첫인사: 장면 폭의 53%, 그동안 평소 그림은 숨기고, 8번째 칸부터 인사말(친밀도 표시와 겹치지 않음)`);
+      if (width === 390) await shot(p, '127-hello');
+      await p.waitForTimeout(600);
+      const after = await dev(p, () => ({ sprite: !!document.querySelector('#hello-sprite'), shown: getComputedStyle(document.querySelector('.study .stage .mascot .sprite')).visibility, seen: window.__dev.app.store.data.settings.helloSeen, card: (document.querySelector('#hello-card .lead') || {}).textContent, find: [...document.querySelectorAll('.actionbar .btn')].map((b) => b.textContent).join('|'), reqs: window.__dev.requests.length }));
+      expect(!after.sprite && after.shown === 'visible' && after.seen === true && after.card === '첫 표현, 같이 찾아볼까?' && after.find.includes('오늘의 표현 찾기') && after.reqs === 0, `${width}px 끝나면 평소 모습으로, 첫 표현 안내와 두 시작 경로가 보임(요청 0건): ` + JSON.stringify(after));
+      const link = await dev(p, () => { const b = document.querySelector('#room-link').getBoundingClientRect(); const s = document.querySelector('.study').getBoundingClientRect(); return { h: Math.round(b.height), inside: b.right <= s.right && b.bottom <= s.bottom && b.left >= s.left, text: document.querySelector('#room-link').textContent }; });
+      expect(link.h >= 44 && link.inside && link.text === '잉수의 방 〉', `${width}px 삽화 오른쪽 아래에 잉수의 방 버튼(44px 이상): ` + JSON.stringify(link));
+      await dev(p, () => window.__dev.app.render());
+      await p.waitForTimeout(300);
+      expect((await hello(p)) === null, `${width}px 한 번 본 뒤에는 다시 재생하지 않음`);
+      await p.context().close();
+    }
+    // 2) 인사 도중에 다른 화면으로 가면 멈추고, 돌아와도 다시 시작하지 않는다
+    let p = await fresh('&hello=on');
+    await p.waitForSelector('#hello-sprite');
+    await p.waitForTimeout(400);
+    await dev(p, () => window.__dev.app.go('vocab'));
+    await p.waitForTimeout(700);
+    await dev(p, () => window.__dev.app.back());
+    await p.waitForTimeout(400);
+    expect((await hello(p)) === null && (await dev(p, () => getComputedStyle(document.querySelector('.study .stage .mascot .sprite')).visibility)) === 'visible', '인사 도중 화면을 떠났다 오면 다시 시작하지 않고 평소 모습');
+    await p.context().close();
+    // 3) 동작 줄이기: 마지막 자세와 인사말을 바로
+    p = await fresh('&hello=on', { reducedMotion: 'reduce' });
+    await p.waitForSelector('#hello-sprite');
+    await p.waitForTimeout(150);
+    const still = await hello(p);
+    expect(still && still.frame === 8 && Math.abs(still.left - 23.5) < 0.1 && still.say === '안녕! 난 잉수야.', '동작 줄이기: 9번째 칸과 인사말을 바로: ' + JSON.stringify(still));
+    await p.context().close();
+    // 4) 기존 사용자(담은 카드가 있다): 첫인사도 첫 표현 안내도 없다. 진도는 그대로
+    p = await open('date=2026-06-10&chat=empty&hello=on');
+    await skipOnboarding(p);
+    const old = await dev(p, async () => { const a = window.__dev.app; const d = a.store.data; delete a.scratch.hello; d.settings.helloSeen = undefined; const en = 'The made-up clerk filed it under the lamp.'; d.sentences.push({ id: 's_o', en, link: 'none', work: '가상 작품', savedAt: '2026-06-01T01:00:00.000Z' }); d.cards.push({ id: 'c_o', sentenceId: 's_o', start: 30, end: 44, answer: 'under the lamp', meaningKo: '등불 아래에', source: 'manual', active: true, known: false, createdAt: '2026-06-01T01:00:00.000Z', srs: { stage: 0, due: '2020-01-01', firstOn: '2020-01-01' } }); await a.render(); await new Promise((r) => setTimeout(r, 300)); return { sprite: !!document.querySelector('#hello-sprite'), card: !!document.querySelector('#hello-card'), seen: d.settings.helloSeen || false, review: [...document.querySelectorAll('.actionbar .btn')].map((b) => b.textContent).join('|') }; });
+    expect(!old.sprite && !old.card && old.seen === false && old.review.includes('복습'), '기존 사용자: 첫인사 · 첫 표현 안내 없이 진도 그대로: ' + JSON.stringify(old));
+    await p.context().close();
+    // 5) 채팅 없이 예문으로 체험하기: 연습이라고 밝히고, 아무것도 바꾸지 않는다(두 번 해도)
+    p = await fresh('');
+    const snap = () => dev(p, () => { const a = window.__dev.app; const d = a.store.data; return JSON.stringify({ cards: d.cards.length, sentences: d.sentences.length, reviews: d.reviews.length, acorns: d.acorns, bond: d.care && d.care.bond, session: !!d.session, choice: a.store.choice, reqs: window.__dev.requests.length, overlay: !!document.querySelector('.overlay') }); });
+    const before = await snap();
+    for (let round = 0; round < 2; round++) {
+      await p.locator('#hello-try').click();
+      await p.waitForSelector('#try-input');
+      const t0 = await dev(p, () => ({ line: document.querySelector('#try-line').textContent.replace(/\s+/g, ' '), mean: document.querySelector('#try-mean').textContent, chips: [...document.querySelectorAll('main .chip')].map((c) => c.textContent).join('|'), note: document.querySelector('#try-note').textContent }));
+      expect(t0.line === 'Come sit by the window.' && t0.mean === '자리에 앉다' && t0.chips.startsWith('연습') && t0.note.includes('아무것도 저장하지 않아요'), `체험 ${round + 1}회: 연습임을 처음부터 밝히고 Come sit ___ by the window: ` + JSON.stringify(t0));
+      await p.locator('#try-input').fill('up');
+      await p.keyboard.press('Enter');
+      await p.waitForSelector('#try-wrong');
+      expect((await p.locator('#try-input').inputValue()) === 'up', '오답: 입력을 지우지 않고 다시 쓸 수 있음');
+      await p.locator('#try-hint-btn').click();
+      expect((await p.locator('#try-hint').innerText()).includes('d___'), '힌트');
+      await p.locator('#try-input').fill('Down');
+      await p.locator('#try-submit').click();
+      await p.waitForSelector('#try-done');
+      if (round === 0) await shot(p, '127-tryout');
+      expect((await p.locator('#try-done .ex-term').innerText()) === 'sit down', '결과: 표현과 뜻');
+      await p.locator('#try-start').click();
+      await p.waitForSelector('#hello-card');
+      expect((await snap()) === before, `체험 ${round + 1}회 뒤: 카드 · 문장 · 복습 · 도토리 · 친밀도 · 저장 위치 그대로, 요청 0건, 저장 위치를 묻지 않음: ` + (await snap()));
+    }
+    // 6) 방의 첫 만남: 버튼으로 들어가 안내를 보고, 어디를 눌러도 첫 쓰다듬기
+    await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+    await p.locator('#room-link').click();
+    await p.waitForSelector('#care-panel');
+    await closeOverlays(p);
+    await p.waitForSelector('#meet-say');
+    const guide = await dev(p, () => ({ say: document.querySelector('#meet-say').textContent, ring: !!document.querySelector('.meet-ring'), pass: getComputedStyle(document.querySelector('#meet-say')).pointerEvents + '/' + getComputedStyle(document.querySelector('.meet-ring')).pointerEvents, met: !!window.__dev.app.store.data.care.met, route: window.__dev.app.route.name }));
+    expect(guide.say === '머리를 톡 눌러 줄래?' && guide.ring && guide.pass === 'none/none' && !guide.met && guide.route === 'care', '방: 첫 만남 안내(말풍선과 동그라미는 누름을 통과): ' + JSON.stringify(guide));
+    await shot(p, '127-meet');
+    const bondBefore = await dev(p, () => (window.__dev.app.store.data.care.bond || { pts: 0 }).pts);
+    await dev(p, () => { const m = document.querySelector('.study .stage .mascot').getBoundingClientRect(); const e = document.elementFromPoint(m.left + m.width * 0.5, m.top + m.height * 0.8); e.click(); });
+    await p.waitForTimeout(350);
+    const first = await dev(p, () => ({ say: (document.querySelector('.care-say') || {}).textContent || '', heart: !!document.querySelector('#meet-heart'), met: !!window.__dev.app.store.data.care.met, guide: !!document.querySelector('#meet-say'), bond: (window.__dev.app.store.data.care.bond || { pts: 0 }).pts }));
+    expect(first.say === '헤헤… 기분 좋아!' && first.heart && first.met && !first.guide && first.bond === bondBefore + 1, '몸 어디를 눌러도 첫 쓰다듬기: 대사 · 하트 · 안내 끝 · 실제 점수는 +1만: ' + JSON.stringify([first, bondBefore]));
+    await p.waitForTimeout(2600);
+    expect((await dev(p, () => !!document.querySelector('#meet-say') || !!document.querySelector('#meet-heart'))) === false, '한 번 쓰다듬은 뒤에는 안내가 다시 나오지 않음(다시 들어와도)');
+    await dev(p, () => { const a = window.__dev.app; a.back(); });
+    await p.locator('#room-link').click();
+    await p.waitForSelector('#care-panel');
+    await p.waitForTimeout(300);
+    expect((await p.locator('#meet-say').count()) === 0, '방에 다시 들어와도 안내를 되풀이하지 않음');
+    // 7) 설정에서 다시 보기: 안내만 다시 보여 주고 기록은 그대로
+    const bondNow = await dev(p, () => window.__dev.app.store.data.care.bond.pts);
+    await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; a.go('settings', { menu: 'ingsu' }); });
+    await p.waitForSelector('#meet-replay');
+    await p.locator('#meet-replay').click();
+    await p.waitForSelector('#meet-say');
+    expect((await dev(p, () => window.__dev.app.store.data.care.bond.pts)) === bondNow && (await dev(p, () => window.__dev.app.route.name)) === 'care', '설정의 다시 보기: 방에서 안내만 다시(친밀도 그대로)');
+    // 8) 자는 동안에는 안내하지 않는다
+    await dev(p, () => { const a = window.__dev.app; a.store.data.care.met = false; a.store.data.care.manualSleep = true; delete a.scratch.care; return a.render(); });
+    await p.waitForTimeout(300);
+    expect((await p.locator('#meet-say').count()) === 0, '자는 동안에는 안내하지 않음(깨우지 않음)');
+    expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, '외부 요청 0건, 오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
   await test('교감 4종(기본 · 꿀벌 · 딸기 소풍 · 꼬마 탐정): 첫 쓰다듬기 뒤 방에서 볼 콕 · 꼬리 톡 · 쓰다듬기 · 쓱쓱 · 꼬옥 안기가 지금 옷 그대로 재생되고, 쓰다듬기만 한 번 점수를 주며, 한 번 누른 것은 한 동작만 한다', async () => {
     const SETS = await dev(await (async () => { const q = await open('date=2026-06-10&chat=empty'); globalThis.__q = q; return q; })(), () => window.__dev.TOUCH || null);
     await globalThis.__q.context().close();

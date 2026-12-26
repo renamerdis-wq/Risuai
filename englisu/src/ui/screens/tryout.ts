@@ -1,0 +1,85 @@
+/**
+ * 채팅 없이 예문으로 체험하기: 지어낸 예문 한 문제로 풀이가 어떤 것인지 해 본다.
+ * 처음부터 '연습'이라고 밝힌다. 채팅을 읽지 않고, 외부 요청이 없고, 저장 위치를 묻지 않으며,
+ * 카드 · 복습 · 하루 목표 · 도토리 · 친밀도를 바꾸지 않는다(화면의 상태는 메모리에만 있다).
+ */
+import type { App } from '../app';
+import { btn, chip, h } from '../dom';
+import { mascot } from '../mascot';
+import { normalizeAnswer } from '../../core/text';
+
+const EN = 'Come sit down by the window.';
+const ANSWER = 'down';
+const PHRASE = 'sit down';
+const MEANING = '자리에 앉다';
+const KO = '창가에 와서 앉아.';
+
+export function tryout(app: App): HTMLElement {
+  const st: { value: string; wrongs: number; hint: boolean; done: boolean } = (app.scratch.tryout ??= { value: '', wrongs: 0, hint: false, done: false });
+  const rerender = () => void app.render();
+  const at = EN.indexOf(ANSWER);
+  const back = () => {
+    delete app.scratch.tryout;
+    app.back();
+  };
+  const submit = () => {
+    const v = normalizeAnswer(st.value);
+    if (!v) return;
+    if (v === ANSWER) st.done = true;
+    else st.wrongs++;
+    rerender();
+  };
+  const input = h('input.blank', {
+    id: 'try-input',
+    type: 'text',
+    value: st.value,
+    lang: 'en',
+    autocomplete: 'off',
+    autocapitalize: 'off',
+    autocorrect: 'off',
+    spellcheck: false,
+    enterkeyhint: 'done',
+    'aria-label': '연습 빈칸, 영어 한 단어',
+    style: 'width:8ch',
+    oninput: (e: Event) => {
+      st.value = (e.target as HTMLInputElement).value;
+      send.disabled = !st.value.trim();
+    },
+    onkeydown: (e: KeyboardEvent) => e.key === 'Enter' && submit(),
+  }) as HTMLInputElement;
+  const send = btn(st.wrongs ? '다시 제출' : '제출', submit, 'pri grow', { id: 'try-submit', disabled: !st.value.trim() }) as HTMLButtonElement;
+  return h(
+    'div',
+    { style: 'display:flex;flex-direction:column;height:100%;min-height:0' },
+    app.header('예문으로 체험하기', { back: true }),
+    h(
+      'main.fade',
+      h('div.row', chip('연습', 'acorn'), chip('지어낸 예문'), h('span.grow'), mascot(st.done ? 'correct' : 'thinking', 44)),
+      h('h2', { id: 'try-mean', style: 'font-size:22px;margin:10px 0 2px' }, MEANING),
+      h('div.tiny', '영어 1단어로 완성해 주세요.'),
+      h(
+        'div.card',
+        h('div.en.q-line', { id: 'try-line' }, EN.slice(0, EN.indexOf(PHRASE)), h('span.expr' + (st.done ? '.done' : ''), EN.slice(EN.indexOf(PHRASE), at), st.done ? h('span.blank.ok', ANSWER) : input), EN.slice(at + ANSWER.length)),
+        h('div.ko.q-context', { id: 'try-ko' }, KO, ' ', h('span.tiny', '· 예문의 번역')),
+      ),
+      st.hint && !st.done ? h('div.hint', { id: 'try-hint' }, '힌트: ', h('span.sel-user', { style: 'letter-spacing:.08em' }, 'd___')) : null,
+      h(
+        'div',
+        { role: 'status', 'aria-live': 'polite' },
+        st.done
+          ? h(
+              'div.fb.ok',
+              { id: 'try-done' },
+              h('div.fb-head', st.wrongs || st.hint ? '맞혔어요!' : '한 번에 맞혔어요!'),
+              h('div.explain', h('div.ex-head', h('div.tiny', '학습 표현'), h('div.en.ex-term', PHRASE)), h('div.ex-head', h('div.tiny', '뜻'), h('div.ko.ex-mean', MEANING))),
+              h('p.ko', { style: 'margin:8px 0 0' }, '실제로는 내 채팅의 문장에서 이런 표현을 찾아 한 장씩 담고, 며칠에 걸쳐 다시 풀어요.'),
+            )
+          : st.wrongs
+            ? h('div.fb.try', { id: 'try-wrong' }, h('span.fb-ic', { 'aria-hidden': 'true' }, '✎ '), '아쉬워요! 한 번 더 생각해 볼까요?')
+            : null,
+      ),
+      h('p.tiny', { id: 'try-note', style: 'margin-top:10px' }, '연습이에요. 채팅을 읽지 않고, 아무것도 저장하지 않아요. 카드 · 복습 · 도토리 · 연속 학습일은 그대로예요.'),
+      st.done ? h('div.actionbar.inline', btn('한 번 더 해 보기', () => ((app.scratch.tryout = undefined), rerender()), '', { id: 'try-again' }), btn('내 채팅에서 시작하기', back, 'pri grow', { id: 'try-start' })) : h('div.actionbar.inline', btn(st.hint ? '힌트 봤어요' : '힌트', () => ((st.hint = true), rerender()), '', { id: 'try-hint-btn', disabled: st.hint ? true : undefined }), send),
+    ),
+  );
+}
