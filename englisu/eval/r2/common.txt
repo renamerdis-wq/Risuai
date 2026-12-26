@@ -1,0 +1,194 @@
+B1 at the *end of|~의 끝에 / ~이 끝날 무렵에
+B1 at the *back of|~의 뒤쪽에
+B1 on the *back of|~의 뒷면에 / 등에
+B1 in the *corner of|~의 구석에
+B1 at the *foot of|~의 발치에 / 기슭에
+B1 on *top of|~의 위에 / ~에 더해
+B1 at the *bottom of|~의 맨 아래에
+B1 at the *top of|~의 맨 위에
+B1 at the *far end of|~의 저쪽 끝에
+B1 on the *way to|~로 가는 길에
+B1 on the *way home|집에 가는 길에
+B1 on the *other side|반대편에 / 건너편에
+B1 out of *nowhere|난데없이
+B2 out of *earshot|말소리가 들리지 않는 곳에
+B2 within *earshot|말소리가 들리는 거리에
+B1 in *plain sight|훤히 보이는 곳에
+B2 in the *background|배경에 / 뒤쪽에서
+B1 from a *distance|멀리서
+A2 the *rest of|~의 나머지
+A2 the *two of them|그들 둘
+A2 the *two of you|너희 둘 / 두 분
+A2 the *two of us|우리 둘
+B1 one at a *time|한 번에 하나씩 / 한 사람씩
+B1 one after *another|잇따라 / 하나씩 차례로
+B1 one by *one|하나씩 차례로
+B1 little by *little|조금씩
+B1 bit by *bit|조금씩 차츰
+B1 more or *less|대략 / 거의
+B1 no *more than|고작 / 많아야
+B2 no *less than|무려 / 적어도
+B1 no *longer|더 이상 ~않는
+B1 no *wonder|~하는 것도 당연하다
+B1 no *doubt|틀림없이 / 아마도
+B1 no *matter how|아무리 ~해도
+B1 no *matter where|어디에서든 / 어디로 가든
+B1 no *matter who|누가 ~하든
+B2 if *anything|오히려 / 굳이 따지자면
+B1 if *necessary|필요하다면
+A2 if *possible|가능하다면
+B1 as *far as|~까지 / ~하는 한
+B1 as *much as|~만큼 / 아무리 ~하더라도
+B2 as *well as|~뿐 아니라 / ~만큼 잘
+B1 as *soon as possible|가능한 한 빨리
+B1 instead *of|~ 대신에
+A2 because *of|~ 때문에
+B1 thanks *to|~ 덕분에 / ~ 때문에
+B2 in *spite of|~에도 불구하고
+B2 in *addition to|~에 더하여
+B1 according *to|~에 따르면 / ~에 따라
+B1 at *once|즉시 / 동시에
+B1 at *first|처음에는
+B1 at *times|때때로
+B1 at the *moment|지금 / 그 순간에
+B1 for the *moment|당분간은
+B1 for *now|일단은 / 지금으로서는
+B1 from *now on|이제부터
+B1 from *time to time|가끔씩
+B1 in *time for|~에 늦지 않게
+B1 just in *time|아슬아슬하게 제때에
+B1 in no *time|금세
+A2 *in a minute|잠시 후에 / 일 분 안에
+B1 in a *moment|잠시 후에 / 순식간에
+B1 a *second later|잠시 후 / 일 초 뒤
+B1 a few *seconds later|몇 초 뒤
+B1 a few *days later|며칠 뒤
+B1 an *hour later|한 시간 뒤
+B1 the *next morning|다음 날 아침
+A2 the *night before|전날 밤
+B1 the *other day|며칠 전
+B1 day after *day|날이면 날마다
+B1 all day *long|온종일
+B1 all *night long|밤새도록
+B1 all the *way|줄곧 / 끝까지
+B1 all the *time|항상 / 내내
+B1 the *whole time|그 시간 내내
+B1 for the *last time|마지막으로
+B1 for the *second time|두 번째로
+B1 for the *third time|세 번째로
+B1 once *more|한 번 더
+B1 once and for *all|이번에 완전히 / 단번에
+B2 every so *often|이따금
+B1 every *single day|하루도 빠짐없이
+B1 right *away|곧바로
+B1 so *far|지금까지 / 그만큼 멀리
+B2 so *far so good|아직까지는 순조롭다
+B1 by *now|지금쯤이면
+B1 by the *end of|~이 끝날 때까지는
+B1 before *then|그때가 되기 전에
+B2 in the *long run|장기적으로 보면
+B1 in the *first place|애초에
+B1 in *fact|사실은
+B1 in *particular|특히
+B1 in *general|일반적으로
+B2 in *theory|이론상으로는
+B2 in *practice|실제로는 / 실전에서는
+B1 in *person|직접 만나서 / 몸소
+B1 in *private|남들이 없는 곳에서 / 은밀히
+B1 in *public|사람들 앞에서
+B1 by *accident|우연히 / 실수로
+B1 by *mistake|실수로
+B1 by *chance|우연히
+B1 for *sure|확실히
+B2 for *good|영영 / 영구히
+B1 for *example|예를 들면
+B1 for *instance|예를 들면
+B2 to some *extent|어느 정도는
+B1 on the *other hand|한편 / 반면에
+B2 on the *contrary|오히려 그 반대로
+B1 either *way|어느 쪽이든
+B1 one *way or another|어떻게든
+B2 at any *rate|어쨌든
+B2 at *best|잘해야 / 기껏해야
+B2 at *worst|최악의 경우에는
+B2 at *most|많아야 / 기껏해야
+B2 in *return|보답으로 / 그 대가로
+B1 in *common|공통으로
+B2 in *advance|미리
+B2 on *behalf of|~을 대신하여 / 대표하여
+A2 *on the phone|통화 중인 / 전화로
+A2 *on the floor|바닥에 / 바닥 위에
+A2 *in the morning|아침에 / 시각 뒤에서는 새벽·오전
+A2 in the *afternoon|오후에
+A2 in the *evening|저녁에
+A2 *at night|밤에
+B1 in the *dark|어둠 속에 / 사정을 모른 채
+B2 in the *nick of time|아슬아슬하게 늦지 않게
+B2 in *response to|~에 대한 반응으로
+B2 on the *verge of|막 ~하려는 참에
+B2 on the *brink of|~의 직전에
+B2 in *charge of|~을 맡고 있는
+B2 in *need of|~이 필요한
+B2 in *search of|~을 찾아서
+B2 in *favour of|~에 찬성하여 / ~을 택하여
+B2 in *place of|~을 대신하여
+B2 on the *spot|그 자리에서 / 즉석에서
+B2 out of *breath|숨이 찬
+B2 out of *place|어울리지 않는 / 제자리에 없는
+B2 out of *control|통제할 수 없는
+B2 out of *order|고장 난 / 순서가 뒤바뀐
+B2 out of *habit|습관적으로
+B2 out of *curiosity|호기심에서
+B2 under the *impression|~라고 생각하고 있는
+B1 under *control|통제되고 있는
+B2 on the *surface|겉으로는 / 표면에
+B2 on the *inside|안쪽에 / 속으로는
+B2 in the *process of|~하는 과정에
+B2 in the *middle of nowhere|외딴 곳에
+B1 a *couple of|두어 개의 / 두어 명의
+B1 a *handful of|한 줌의 / 소수의
+B2 a *great deal of|많은 양의
+B2 a *series of|일련의 / 잇따른
+B1 a *pair of|한 쌍의 / 한 벌의
+B1 a *piece of|한 조각의 / 하나의
+B2 a *hint of|약간의 기미 / 희미한 흔적
+B2 a *trace of|조금의 흔적 / 기미
+B2 a *sigh of relief|안도의 한숨
+B2 a *matter of time|시간문제
+B2 a *waste of time|시간 낭비
+B1 *let/lets/letting go of|~을 놓다 / 미련을 버리다
+B1 turn/turns/turned/turning *out to be|알고 보니 ~이다
+A2 *find/finds/found/finding out|알아내다 / 알게 되다
+B1 *figure/figures/figured/figuring out|알아내다 / 이해하다
+A2 *come/comes/came/coming back|돌아오다 / 다시 떠오르다
+A2 *go/goes/went/gone/going back|돌아가다 / 거슬러 올라가다
+B1 *get/gets/got/gotten/getting back|돌아오다 / 되찾다
+B1 *come/comes/came/coming up with|생각해 내다 / 마련하다 / 뒤져서 찾아내다
+B1 *end/ends/ended/ending up|결국 ~하게 되다
+B2 *make/makes/made/making sense|말이 되다 / 이해가 되다
+B1 *take/takes/took/taken/taking care of|돌보다 / 처리하다
+B1 *pay/pays/paid/paying attention to|~에 주의를 기울이다
+B2 *take/takes/took/taken/taking advantage of|~을 활용하다 / 이용해 먹다
+B1 *get/gets/got/gotten/getting rid of|~을 없애다 / 처분하다
+B1 *give/gives/gave/given/giving up|포기하다 / 그만두다 / 기계가 작동을 멈추다
+B1 *hang/hangs/hung/hanging up|전화를 끊다 / 걸어 두다
+B1 *hang/hangs/hung/hanging on|잠깐 기다리다 / 매달리다
+B1 *hold/holds/held/holding on|잠깐 기다리다 / 버티다
+A2 *look/looks/looked/looking for|~을 찾다
+B2 *look/looks/looked/looking into|~을 조사하다 / 안을 들여다보다
+B1 *look/looks/looked/looking around|주위를 둘러보다
+B1 *look/looks/looked/looking out of|~밖을 내다보다
+A2 *wait/waits/waited/waiting for|~을 기다리다
+A2 *listen/listens/listened/listening to|~에 귀 기울이다 / 듣다
+A2 *think/thinks/thought/thinking about|~에 관해 생각하다
+B1 *worry/worries/worried/worrying about|~을 걱정하다
+B1 *care/cares/cared/caring about|~을 소중히 여기다 / 신경 쓰다
+B1 *depend/depends/depended/depending on|~에 달려 있다 / 의존하다
+B1 *belong/belongs/belonged/belonging to|~의 것이다 / ~에 속하다
+B1 *deal/deals/dealt/dealing with|~을 다루다 / 상대하다
+B2 *keep/keeps/kept/keeping track of|~을 계속 파악하다 / 기록하다
+B2 *get/gets/got/gotten/getting in touch with|~에게 연락하다
+B2 *keep/keeps/kept/keeping in touch|계속 연락하다
+B2 *take/takes/took/taken/taking part in|~에 참여하다
+B1 *make/makes/made/making sure|확인하다 / 확실히 해 두다
+B1 *feel/feels/felt/feeling like|~하고 싶다 / ~처럼 느껴지다
