@@ -1,0 +1,179 @@
+[
+  {
+    "id": "s2-04",
+    "title": "바구니 속 작은 구름",
+    "topic": "온도와 감각",
+    "intro": "소풍 바구니에서 구름이 새고 있어! 내 날개가 축축해지기 전에 안을 좀 봐 줘.",
+    "icon": "banana-milk",
+    "clues": [
+      {
+        "id": "s2-04-1",
+        "en": "Some steam rose from the basket.",
+        "at": 1,
+        "word": "steam",
+        "pos": "명사",
+        "meaning": "수증기, 김",
+        "hint": "뜨거운 음식을 후 불면 흩어져.",
+        "ko": "바구니에서 김이 피어올랐어.",
+        "usage": "steam은 뜨거운 물이나 음식에서 나는 김이야. 여기서 rose는 rise의 과거형이야."
+      },
+      {
+        "id": "s2-04-2",
+        "en": "The broth smelled spicy.",
+        "at": 1,
+        "word": "broth",
+        "pos": "명사",
+        "meaning": "국물",
+        "hint": "숟가락으로 떠먹는 부분이야.",
+        "ko": "국물에서 매콤한 냄새가 났어.",
+        "usage": "broth는 고기나 채소 등을 끓여 낸 국물이야."
+      },
+      {
+        "id": "s2-04-3",
+        "en": "Long noodles slipped off my chopsticks.",
+        "at": 2,
+        "word": "slipped",
+        "pos": "동사",
+        "meaning": "미끄러져 빠졌다",
+        "hint": "잡고 있던 게 미끄덩하고 빠졌어.",
+        "ko": "긴 면발이 내 젓가락에서 미끄러져 떨어졌어.",
+        "usage": "slip off는 미끄러져 떨어진다는 뜻이야. slip의 과거형은 p를 하나 더 써서 slipped가 돼."
+      }
+    ],
+    "question": "바구니 안에서 김이 모락모락 난 음식은?",
+    "options": [
+      {
+        "prop": "ramyeon",
+        "name": "한강 라면"
+      },
+      {
+        "prop": "tea",
+        "name": "보랏빛 홍차"
+      },
+      {
+        "prop": "dango",
+        "name": "삼색 경단"
+      }
+    ],
+    "answer": 0,
+    "ending": "한강 라면이었어! 잉수가 한 젓가락을 후후 불었어. 배달부가 날개로 부쳐 주자 작은 구름이 둘로 갈라졌어."
+  },
+  {
+    "id": "s2-05",
+    "title": "물을 주면 안 되는 꽃",
+    "topic": "빛과 위치",
+    "intro": "서재에 꽃이 한 송이 피었어. 물을 주려는데 쪽지에 물뿌리개 금지라고 적혀 있어!",
+    "icon": "diary",
+    "clues": [
+      {
+        "id": "s2-05-1",
+        "en": "Its petals felt hard.",
+        "at": 1,
+        "word": "petals",
+        "pos": "명사",
+        "meaning": "꽃잎들",
+        "hint": "꽃의 중심을 여러 겹으로 둘러싸고 있어.",
+        "ko": "꽃잎을 만져 보니 단단했어.",
+        "usage": "꽃잎 한 장은 a petal, 여러 장은 petals라고 해."
+      },
+      {
+        "id": "s2-05-2",
+        "en": "A tiny switch was hidden underneath.",
+        "at": 5,
+        "word": "underneath",
+        "pos": "부사",
+        "meaning": "아래쪽에",
+        "hint": "물건을 뒤집어야 보이는 곳이야.",
+        "ko": "밑에 작은 스위치가 숨어 있었어.",
+        "usage": "여기서 underneath는 뒤에 명사 없이 쓰여서 스위치가 어디 있는지 알려 줘."
+      },
+      {
+        "id": "s2-05-3",
+        "en": "The flower glowed when I pressed it.",
+        "at": 2,
+        "word": "glowed",
+        "pos": "동사",
+        "meaning": "은은하게 빛났다",
+        "hint": "어둠 속에서 부드러운 빛이 났어.",
+        "ko": "스위치를 누르자 꽃이 은은하게 빛났어.",
+        "usage": "glow는 빛이 은은하게 나는 모습을 나타내. glowed는 그 과거형이야."
+      }
+    ],
+    "question": "꽃잎 사이로 빛이 새어 나온 물건은?",
+    "options": [
+      {
+        "prop": "daisy",
+        "name": "데이지 화분"
+      },
+      {
+        "prop": "lotus-light",
+        "name": "연꽃등"
+      },
+      {
+        "prop": "plum-vase",
+        "name": "매화 백자"
+      }
+    ],
+    "answer": 1,
+    "ending": "연꽃등이었어! 불을 켜자 책상에 꽃잎 모양 그림자가 생겼어. 그 한가운데 도토리 한 알과 아주 작은 발자국이 있었지."
+  },
+  {
+    "id": "s2-06",
+    "title": "달에서 온 손님",
+    "topic": "모양과 쓰임",
+    "intro": "어제 그 발자국을 따라갔더니 동그란 창 너머로 누가 손을 흔들었어. 혹시 달에서 왔을까?",
+    "icon": "clock",
+    "clues": [
+      {
+        "id": "s2-06-1",
+        "en": "A round window faced me.",
+        "at": 3,
+        "word": "faced",
+        "pos": "동사",
+        "meaning": "~을 향해 있었다",
+        "hint": "창이 어느 쪽을 보고 있는지 알려 줘.",
+        "ko": "둥근 창이 나를 향해 있었어.",
+        "usage": "face는 얼굴이라는 명사로도 쓰이지만 여기선 어느 쪽을 향한다는 동사야."
+      },
+      {
+        "id": "s2-06-2",
+        "en": "The metal shell covered the whole head.",
+        "at": 3,
+        "word": "covered",
+        "pos": "동사",
+        "meaning": "덮었다",
+        "hint": "머리 전체가 안에 쏙 들어갔어.",
+        "ko": "금속 껍데기가 머리 전체를 덮었어.",
+        "usage": "cover는 무언가의 위나 겉을 덮는다는 뜻이야."
+      },
+      {
+        "id": "s2-06-3",
+        "en": "Divers wore it underwater.",
+        "at": 1,
+        "word": "wore",
+        "pos": "동사",
+        "meaning": "착용했다",
+        "hint": "옷을 입거나 모자를 쓴 상태를 떠올려 봐.",
+        "ko": "잠수부들이 물속에서 그걸 썼어.",
+        "usage": "wear의 과거형은 wore야. 모자나 안경을 쓰는 것도 wear로 표현해."
+      }
+    ],
+    "question": "손님이 머리에 쓴 물건은?",
+    "options": [
+      {
+        "prop": "globe",
+        "name": "스노우볼"
+      },
+      {
+        "prop": "galaxy",
+        "name": "은하 수정구"
+      },
+      {
+        "prop": "helmet",
+        "name": "황동 잠수모"
+      }
+    ],
+    "answer": 2,
+    "ending": "황동 잠수모를 벗자 꼬마 생쥐가 빼꼼! “시계 뒤에서 도토리 찾아 줬잖아. 이번엔 내가 선물을 가져왔어.” 잉수는 연꽃등 옆 도토리를 반으로 쪼개 생쥐와 나눠 먹었어."
+  }
+]
