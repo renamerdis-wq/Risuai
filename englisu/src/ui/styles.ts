@@ -801,4 +801,8 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .det-invite{display:flex;align-items:center;gap:8px}
 /* 새 의뢰: 오른쪽 위에서 날아와 1.3초쯤에 사뿐히 앉는다(바깥 상자만 움직인다) */
 @media (prefers-reduced-motion:no-preference){.det-scene.fly .det-por{animation:detland 1.3s cubic-bezier(.22,.7,.3,1) both}@keyframes detland{0%{transform:translate(38px,-34px) rotate(6deg);opacity:0}18%{opacity:1}78%{transform:translate(0,3px) rotate(0)}100%{transform:none;opacity:1}}}
+
+/* 뜻 확인: 번역 단서가 있을 때 나머지 뜻은 접어 둔다 */
+#cf-more{margin:6px 0}
+#cf-more>summary{cursor:pointer;padding:10px 4px;font-weight:700;color:var(--pri);font-size:14px;min-height:44px;display:flex;align-items:center}
 `;

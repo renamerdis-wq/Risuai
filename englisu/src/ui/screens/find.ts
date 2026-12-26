@@ -6,6 +6,7 @@ import { countKo } from '../../core/grade';
 import { cardFromMatch, knownKeys, knownWordIds, matchSentence, scanAll, wordAsMatch, type LexPick, type ScanResult } from '../../core/lexicon';
 import { advIndex, BASIC_VERBS, commonIndex, RP_LEXICON, rpEntry, rpIndex, WORD_LEXICON, wordEntry, wordIndex } from '../../core/lexiconData';
 import { fillPhrases, planWords } from '../../core/lexContext';
+import { pairedKo, suggestSenses, type SenseHint } from '../../core/senseHint';
 import { cleanMeaning, isMuted, MEANING_MAX, mute, rememberSense, scopeOfChat, userSenses } from '../../core/lexUser';
 import { pickCandidates, type Candidate } from '../../core/extract';
 import { rankByDistribution } from '../../core/level';
@@ -49,7 +50,7 @@ interface FindState {
   /** 이 방을 구분하는 값(개인 뜻과 다시 묻지 않기의 범위) */
   scope?: string;
   /** 뜻 확인: 지금 보고 있는 후보의 번호, 고른 뜻, 적은 뜻 */
-  cf?: { i: number; pick?: string; text: string; koOpen?: boolean; at?: number };
+  cf?: { i: number; pick?: string; text: string; koOpen?: boolean; at?: number; moreOpen?: boolean };
   /** 이번 찾기에서 건너뛴 후보(문장) */
   cfSkip: Set<string>;
   /** 뜻을 확인해 담은 카드 */
@@ -140,6 +141,16 @@ export async function find(app: App): Promise<HTMLElement> {
   };
   const sentenceItem = (p: LexPick) => ({ en: p.en, ko: p.ko, koPara: p.koPara, koSource: 'existing' as const, link: p.ko ? ('confirmed' as const) : ('none' as const) });
 
+  // 기존 번역으로 뜻 고르기 돕기(L14): 짝이 확실한 한 문장 번역에서만 단서를 찾는다. 기기 안에서만 보고, 자동으로 고르거나 담지 않는다.
+  const hintsOf = (c: LexPick): { hints: SenseHint[]; ko?: string } => {
+    if (c.match.word) return { hints: [] };
+    const ko = pairedKo(st.loaded!.recent.answers.find((a) => a.msgId === c.msgId) as any, c.en);
+    if (!ko) return { hints: [] };
+    const e = rpEntry(c.match.exprId);
+    const ids = [...(e?.senses || []).filter((x) => !/unsure$/.test(x.id)).map((x) => x.id), ...userSenses(data, c.match.exprId, scope).map((u) => u.senseId)];
+    return { hints: suggestSenses({ exprId: c.match.exprId, paired: true, ko, options: [...new Set(ids)], previous: userSenses(data, c.match.exprId, scope)[0]?.senseId }), ko };
+  };
+
   /* ----- 뜻 확인 한 건 ----- */
   if (scan && st.cf && !st.recs) {
     const list = confirmList();
@@ -164,6 +175,10 @@ export async function find(app: App): Promise<HTMLElement> {
       const [o] = options.splice(prefAt, 1);
       options.unshift({ ...o, ko: pref!.ko, from: o.from === '내가 적은 뜻' ? '내가 적은 뜻 · 지난번' : `${o.from} · 지난번에 고름` });
     }
+    // 번역에서 단서를 찾았으면 그 뜻들을 위에 올리되 미리 고르지 않는다(사람이 눌러야 담긴다). 번역은 펼쳐 둔다.
+    const hint = hintsOf(cur);
+    const hinted = hint.hints.length > 0;
+    if (hinted && cf.pick === undefined) ((cf.pick = ''), (cf.koOpen = true));
     // 미리 고르는 것은 엔진이 고른 뜻 하나뿐이다. 같은 세기의 뜻이 겹쳤거나 임시 안내면 아무것도 고르지 않는다.
     if (cf.pick === undefined) cf.pick = prefAt >= 0 ? pref!.senseId : m.why === 'tie' || unsure ? '' : m.senseId;
     // 지금 고른 뜻. 적는 동안에는 화면을 다시 그리지 않으므로 누르는 순간의 값으로 읽는다.
@@ -232,12 +247,39 @@ export async function find(app: App): Promise<HTMLElement> {
     const keepBtn = btn('이 뜻으로 담기', keep, 'pri', { disabled: !chosen }) as HTMLButtonElement;
     keepBtn.id = 'cf-keep';
     const en = cur.en;
+    // 번역 단서가 있을 때의 선택지: 단서가 가리키는 뜻(과 지난번에 고른 뜻)을 위에, 나머지는 접어 둔다. 직접 적기는 늘 보인다.
+    const noteOf = (x: SenseHint) => [x.translation ? '번역에 비슷한 말이 있어요' : '', x.previous ? '지난번에 고름' : ''].filter(Boolean).join(' · ');
+    const topIds = new Set(hint.hints.map((x) => x.id));
+    const rest = options.filter((o) => !topIds.has(o.id));
+    const more = h(
+      'details',
+      { id: 'cf-more', 'data-noscroll': '' },
+      h('summary', `다른 뜻 ${rest.length}개 보기`),
+      rest.map((o) => radio(o.id, h('div.ko.lead', { style: 'margin:0' }, o.ko))),
+    ) as HTMLDetailsElement;
+    more.open = !!cf.moreOpen || rest.some((o) => o.id === cf.pick);
+    more.addEventListener('toggle', () => (cf.moreOpen = more.open));
+    const choices = hinted
+      ? h(
+          'div',
+          { role: 'radiogroup', 'aria-label': '뜻 고르기', id: 'cf-hinted' },
+          hint.hints.filter((x) => x.translation).length > 1 ? h('p.tiny', { id: 'cf-many', style: 'margin:0 0 4px' }, '번역에서 찾은 후보') : null,
+          hint.hints.map((x) => {
+            const o = options.find((y) => y.id === x.id)!;
+            return radio(o.id, h('div.ko.lead', { style: 'margin:0' }, o.ko), noteOf(x));
+          }),
+          rest.length ? more : null,
+          radio('__custom', input, `직접 적기 · ${MEANING_MAX}자까지`),
+        )
+      : h('div', { role: 'radiogroup', 'aria-label': '뜻 고르기' }, options.map((o) => radio(o.id, h('div.ko.lead', { style: 'margin:0' }, o.ko), o.from)), radio('__custom', input, `내가 적은 뜻 · ${MEANING_MAX}자까지`));
     return frame(
       h('div.row', { id: 'cf-head' }, chip('뜻 확인', 'pri'), m.word ? chip(st.lowerShown ? 'C1 낱말' : '낱말') : null, h('b', `${st.cfMade.length + 1}번째 · 남은 후보 ${list.length}개`), h('span.grow'), btn('닫기', () => (delete st.cf, rerender()), 'sm ghost')),
       h('div.card', h('div.en', { id: 'cf-en' }, en.slice(0, m.start), h('mark', en.slice(m.start, m.end)), en.slice(m.end)), cur.ko ? h('div', { style: 'margin-top:6px' }, cf.koOpen ? h('div.ko', cur.ko, ' ', h('span.tiny', '· 기존 번역')) : btn('이 대목의 번역 보기', () => ((cf.koOpen = true), rerender()), 'sm ghost')) : null),
-      h('p', { id: 'cf-ask', style: 'margin:12px 0 4px' }, h('b', m.display), ' 의 뜻이 이 문장에서 맞는지 봐 주세요.'),
-      unsure ? h('p.tiny', { id: 'cf-unsure' }, `가능한 뜻: ${m.ko}. 하나를 고르거나 직접 적어 주세요.`) : h('p.tiny', '사전의 대표 뜻이에요. 문장과 다르면 다른 뜻을 고르거나 직접 고쳐 적을 수 있어요.'),
-      h('div', { role: 'radiogroup', 'aria-label': '뜻 고르기' }, options.map((o) => radio(o.id, h('div.ko.lead', { style: 'margin:0' }, o.ko), o.from)), radio('__custom', input, `내가 적은 뜻 · ${MEANING_MAX}자까지`)),
+      hinted
+        ? h('p', { id: 'cf-ask', style: 'margin:12px 0 6px' }, h('b', m.display), ' · 이 문장에서는 어떤 뜻일까요?')
+        : h('p', { id: 'cf-ask', style: 'margin:12px 0 4px' }, h('b', m.display), ' 의 뜻이 이 문장에서 맞는지 봐 주세요.'),
+      hinted ? null : unsure ? h('p.tiny', { id: 'cf-unsure' }, `가능한 뜻: ${m.ko}. 하나를 고르거나 직접 적어 주세요.`) : h('p.tiny', '사전의 대표 뜻이에요. 문장과 다르면 다른 뜻을 고르거나 직접 고쳐 적을 수 있어요.'),
+      choices,
       // 낱말 뒤에 부사·전치사가 이어지면 구동사일 수 있다. 빼지 않고 알리기만 한다.
       m.particle ? h('div.banner.warn', { id: 'cf-particle' }, `뒤에 오는 ${m.particle}와 함께 쓰이면 뜻이 달라질 수 있어요. 문장에서의 뜻을 보고 고쳐 적거나 건너뛰어도 돼요.`) : null,
       h('p.tiny', { id: 'cf-blank' }, `담으면 이렇게 나와요: ${en.slice(0, m.mask.start)}＿＿${en.slice(m.mask.end)}`),
@@ -315,7 +357,12 @@ export async function find(app: App): Promise<HTMLElement> {
             { id: 'lex-confirm' },
             h('h3', { style: 'margin:16px 0 4px;font-size:15px' }, `뜻을 확인하면 풀 수 있어요 · ${confirms.length}`),
             h('p.tiny', '사전의 대표 뜻이 이 문장에서도 맞는지 봐야 하는 표현과 낱말이에요.'),
-            h('div.card', confirms.slice(0, 8).map((c) => h('div.row', { style: 'padding:5px 0' }, h('b', c.en.slice(c.match.start, c.match.end)), c.match.word ? h('span.tiny', { style: 'margin-left:6px' }, st.lowerShown ? 'C1 낱말' : '낱말') : null, h('span.muted.grow', { style: 'margin-left:8px' }, /unsure$/.test(c.match.senseId) ? '뜻을 골라야 해요' : `${c.match.ko}?`))), confirms.length > 6 ? h('div.tiny', `외 ${confirms.length - 6}개`) : null),
+            h('div.card', confirms.slice(0, 8).map((c) => h('div.row', { style: 'padding:5px 0' }, h('b', c.en.slice(c.match.start, c.match.end)), c.match.word ? h('span.tiny', { style: 'margin-left:6px' }, st.lowerShown ? 'C1 낱말' : '낱말') : null, (() => {
+              // 번역이 한 뜻만 가리키고 지난 선택과 부딪치지 않을 때만 그 뜻을 '번역 참고'로 보여 준다(고른 것은 아니다).
+              const hs = hintsOf(c).hints;
+              const one = hs.length === 1 && hs[0].translation ? rpEntry(c.match.exprId)?.senses.find((x) => x.id === hs[0].id) || userSenses(data, c.match.exprId, scope).find((u) => u.senseId === hs[0].id) : undefined;
+              return one ? h('span.muted.grow', { style: 'margin-left:8px', 'data-hint': hs[0].id }, `${one.ko} · 번역 참고`) : h('span.muted.grow', { style: 'margin-left:8px' }, /unsure$/.test(c.match.senseId) ? '뜻을 골라야 해요' : `${c.match.ko}?`);
+            })())), confirms.length > 6 ? h('div.tiny', `외 ${confirms.length - 6}개`) : null),
             room > 0 ? btn('하나씩 확인하기', () => ((st.cf = { i: 0, text: '' }), rerender()), 'block') : h('p.tiny', `이번에는 ${MAX}장을 모두 채웠어요.`),
           )
         : null,

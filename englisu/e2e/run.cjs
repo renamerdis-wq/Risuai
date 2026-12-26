@@ -3902,6 +3902,75 @@ async function chooseDevice(page) {
     }
   });
 
+  await test('기존 번역으로 뜻 고르기 돕기(L14): 번역이 가리키는 뜻을 위에 올리되 미리 고르지 않고, 나머지는 접어 두며, 지난 선택과 다르면 둘 다 보여 준다 (AI 요청 0회)', async () => {
+    const start = async (chat, width) => {
+      const p = await open(`date=2026-06-10&chat=${chat}&lex=on`, undefined, { viewport: { width, height: width === 320 ? 568 : 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+      await dev(p, () => window.__dev.app.go('find'));
+      await p.waitForSelector('#lex-confirm');
+      return p;
+    };
+    const toPickUp = async (p) => {
+      await p.locator('#lex-confirm button', { hasText: '하나씩 확인하기' }).click();
+      await p.waitForSelector('#cf-head');
+      for (let i = 0; i < 6; i++) {
+        if ((await p.locator('#cf-ask b').innerText()) === 'pick up') break;
+        await p.waitForTimeout(550);
+        await tap(p, '건너뛰기');
+        await p.waitForTimeout(150);
+      }
+    };
+    const view = (p) => dev(p, () => { const more = document.querySelector('#cf-more'); return { hinted: !!document.querySelector('#cf-hinted'), ask: document.querySelector('#cf-ask').textContent, ko: (document.querySelector('.card .ko') || { textContent: '' }).textContent, top: [...document.querySelectorAll('#cf-hinted > .cf-opt')].filter((o) => o.dataset.sense !== '__custom').map((o) => o.dataset.sense + ':' + ((o.querySelector('.tiny') || {}).textContent || '')), many: !!document.querySelector('#cf-many'), more: more ? more.querySelector('summary').textContent : '', moreOpen: more ? more.open : null, rest: more ? more.querySelectorAll('.cf-opt').length : 0, custom: !!document.querySelector('.cf-opt[data-sense="__custom"] #cf-text'), picked: (document.querySelector('.cf-opt[aria-checked="true"]') || { dataset: {} }).dataset.sense || '', keepOff: document.querySelector('#cf-keep').disabled, wide: document.documentElement.scrollWidth <= innerWidth }; });
+    for (const width of [320, 390]) {
+      // 1) 번역이 한 뜻만 가리킨다
+      let p = await start('hint', width);
+      const row = await dev(p, () => { const e = document.querySelector('#lex-confirm [data-hint]'); return e ? e.dataset.hint + '|' + e.textContent : ''; });
+      expect(row.startsWith('lift|') && row.endsWith('번역 참고'), `${width}px 목록: 한 뜻만 맞으면 그 뜻과 번역 참고: ` + row);
+      await toPickUp(p);
+      let v = await view(p);
+      expect(v.hinted && v.ask.includes('어떤 뜻일까요') && v.ko.includes('집어 들었다') && v.ko.includes('기존 번역'), `${width}px 번역을 펼쳐 보여 줌: ` + JSON.stringify(v));
+      expect(v.top.length === 1 && v.top[0] === 'lift:번역에 비슷한 말이 있어요' && !v.many && /^다른 뜻 \d+개 보기$/.test(v.more) && Number(v.more.match(/\d+/)[0]) === v.rest && v.rest >= 3 && v.moreOpen === false && v.custom, `${width}px 단서가 가리킨 뜻이 위에, 나머지는 접힘(개수는 실제 선택지 수), 직접 적기는 보임: ` + JSON.stringify(v));
+      expect(v.picked === '' && v.keepOff && v.wide, `${width}px 미리 고르지 않고 담기는 꺼져 있음: ` + JSON.stringify(v));
+      if (width === 390) await shot(p, '115-hint-one');
+      // 다른 뜻을 펼쳐 고르면 펼친 채로 남고, 다시 위의 뜻을 골라 담는다
+      await p.locator('#cf-more summary').click();
+      await p.locator('#cf-more .cf-opt').first().click();
+      v = await view(p);
+      expect(v.moreOpen === true && v.picked && v.picked !== 'lift' && !v.keepOff, `${width}px 펼쳐서 고른 뒤에도 펼친 채, 선택 유지: ` + JSON.stringify(v));
+      await p.locator('#cf-hinted > .cf-opt[data-sense="lift"]').click();
+      await p.waitForTimeout(550);
+      await p.locator('#cf-keep').click();
+      await p.waitForFunction(() => window.__dev.app.store.data.cards.length === 1);
+      const saved = await dev(p, () => { const d = window.__dev.app.store.data; return { sense: d.cards[0].senseId, ko: d.cards[0].meaningKo, lu: d.lexUser.senses.map((x) => x.senseId).join(), keys: Object.keys(d.lexUser.senses[0]).sort().join() }; });
+      expect(saved.sense === 'lift' && saved.lu === 'lift' && saved.keys === 'exprId,ko,scope,senseId,updatedAt', `${width}px 사람이 고른 뜻만 담김, 추천 자체는 저장하지 않음: ` + JSON.stringify(saved));
+      expect((await dev(p, () => (window.__dev.requests || []).length)) === 0, '외부 요청 없음');
+      expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+      await p.context().close();
+      // 2) 지난번에 고른 뜻이 번역 단서와 다르다: 둘 다 위에 보인다
+      p = await start('hint', width);
+      await dev(p, () => { const a = window.__dev.app; const f = a.scratch.find; a.store.data.lexUser = { schemaVersion: 1, senses: [{ exprId: 'en.pick_up', senseId: 'phone', ko: '전화를 받다', scope: f.scope, updatedAt: '2026-06-09T00:00:00.000Z' }], muted: [] }; delete a.scratch.find; return a.render(); });
+      await p.waitForSelector('#lex-confirm');
+      expect(!(await dev(p, () => !!document.querySelector('#lex-confirm [data-hint]'))), `${width}px 지난 선택과 부딪치면 목록에 번역 참고를 붙이지 않음`);
+      await toPickUp(p);
+      v = await view(p);
+      expect(v.top.length === 2 && v.top.includes('lift:번역에 비슷한 말이 있어요') && v.top.includes('phone:지난번에 고름') && !v.many && v.picked === '' && v.keepOff && v.wide, `${width}px 번역 단서와 지난 선택을 나란히, 미리 고르지 않음: ` + JSON.stringify(v));
+      if (width === 390) await shot(p, '115-hint-conflict');
+      await p.context().close();
+      // 3) 번역이 두 뜻을 함께 가리킨다
+      p = await start('hint2', width);
+      expect(!(await dev(p, () => !!document.querySelector('#lex-confirm [data-hint]'))), `${width}px 두 뜻이면 목록에 번역 참고를 붙이지 않음`);
+      await toPickUp(p);
+      v = await view(p);
+      expect(v.top.length === 2 && v.top.every((t) => t.endsWith('번역에 비슷한 말이 있어요')) && v.top.map((t) => t.split(':')[0]).sort().join() === 'detect,lift' && v.many && v.picked === '' && v.keepOff && v.wide, `${width}px 두 후보를 묶어 보여 주고 직접 고르게 함: ` + JSON.stringify(v));
+      // 직접 적기도 그대로 된다
+      await p.locator('#cf-text').fill('들어 올리다');
+      expect(!(await view(p)).keepOff, `${width}px 직접 적으면 담을 수 있음`);
+      if (width === 390) await shot(p, '115-hint-two');
+      await p.context().close();
+    }
+  });
+
   await test('보충 사전 연결: 기존 후보 뒤에 보충 표현(뜻 확인)이 뜨고, 문맥이 다른 hung on it 은 뜨지 않으며, 초급 낱말은 세 개까지, 담은 표현은 다시 찾을 때 권하지 않는다', async () => {
     const p = await open('date=2026-06-10&chat=supp&lex=on');
     await skipOnboarding(p);

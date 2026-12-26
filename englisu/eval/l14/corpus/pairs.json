@@ -1,0 +1,866 @@
+[
+ {
+  "id": "p01",
+  "verb": "pick up",
+  "meaning": "lift something from the floor",
+  "at": 1,
+  "en": [
+   "Maren knelt on the workshop floor and picked up the brass key that had rolled under the bench.",
+   "It was heavier than it looked.",
+   "“Whose is this?” she asked, turning it over in her palm.",
+   "Old Tobin only shrugged and went back to his sanding."
+  ],
+  "ko": [
+   "마렌은 작업장 바닥에 무릎을 꿇고 작업대 밑으로 굴러 들어간 놋쇠 열쇠를 주워 들었다.",
+   "보기보다 묵직했다.",
+   "“이거 누구 거예요?” 그녀가 열쇠를 손바닥 위에서 뒤집어 보며 물었다.",
+   "토빈 노인은 어깨만 으쓱하고는 다시 사포질로 돌아갔다."
+  ]
+ },
+ {
+  "id": "p02",
+  "verb": "pick up",
+  "meaning": "answer the phone",
+  "at": 1,
+  "en": [
+   "The phone rang six times before Ilsa finally picked up.",
+   "“Do you have any idea what time it is?” she mumbled.",
+   "On the other end, Corwin was breathing hard, as if he had been running.",
+   "“I found the letter,” he said."
+  ],
+  "ko": [
+   "전화벨이 여섯 번이나 울리고 나서야 일사가 겨우 전화를 받았다.",
+   "“지금이 몇 시인 줄은 알아?” 그녀가 웅얼거렸다.",
+   "수화기 너머의 코윈은 달리기라도 한 것처럼 숨을 몰아쉬고 있었다.",
+   "“편지를 찾았어.” 그가 말했다."
+  ]
+ },
+ {
+  "id": "p03",
+  "verb": "pick up",
+  "meaning": "collect someone by car",
+  "at": 1,
+  "en": [
+   "“I’ll pick you up at the station around seven,” Dessa said, already hunting for her car keys.",
+   "Joren laughed down the line.",
+   "“In that rusty thing of yours?”",
+   "“It runs fine, so be grateful.”"
+  ],
+  "ko": [
+   "“일곱 시쯤 역으로 데리러 갈게.” 데사는 벌써 차 열쇠를 찾으며 말했다.",
+   "조렌이 수화기 너머에서 웃음을 터뜨렸다.",
+   "“네 그 녹슨 고물차로?”",
+   "“멀쩡히 굴러가니까 고마운 줄이나 알아.”"
+  ]
+ },
+ {
+  "id": "p04",
+  "verb": "pick up",
+  "meaning": "detect a radio signal",
+  "at": 2,
+  "en": [
+   "The receiver crackled for nearly an hour with nothing but static.",
+   "Then, just after midnight, it picked up a faint signal from somewhere beyond the Halvern Ridge.",
+   "Pell leaned closer and held his breath.",
+   "Someone out there was tapping the same three notes, over and over."
+  ],
+  "ko": [
+   "수신기는 한 시간 가까이 잡음만 지직거렸다.",
+   "그러다 자정이 막 지났을 무렵, 할번 능선 너머 어딘가에서 오는 희미한 신호가 잡혔다.",
+   "펠은 몸을 바짝 기울이고 숨을 죽였다.",
+   "저 바깥의 누군가가 똑같은 세 음을 몇 번이고 되풀이해 두드리고 있었다."
+  ]
+ },
+ {
+  "id": "p05",
+  "verb": "pick up",
+  "meaning": "wind getting stronger",
+  "at": 1,
+  "en": [
+   "By late afternoon the wind had picked up, and the tents along the shore strained at their ropes.",
+   "Sorrel pulled her scarf over her mouth.",
+   "“We should move the horses before dark,” she shouted.",
+   "Nobody argued with her."
+  ],
+  "ko": [
+   "늦은 오후가 되자 바람이 거세졌고, 물가에 늘어선 천막들이 밧줄을 팽팽하게 잡아당겼다.",
+   "소렐은 목도리를 끌어 올려 입을 가렸다.",
+   "“어두워지기 전에 말들을 옮겨야 해요!” 그녀가 소리쳤다.",
+   "아무도 토를 달지 않았다."
+  ]
+ },
+ {
+  "id": "p06",
+  "verb": "pick up",
+  "meaning": "learn casually without being taught",
+  "at": 2,
+  "en": [
+   "Nobody ever taught Fenwick to play cards.",
+   "He had picked it up from the dockhands during the long winters in Orsk.",
+   "“That explains the cheating,” Lune said, laying down her hand.",
+   "He grinned and swept the coins toward himself anyway."
+  ],
+  "ko": [
+   "펜윅에게 카드놀이를 가르쳐 준 사람은 아무도 없었다.",
+   "오르스크에서 긴 겨울을 나는 동안 부두 일꾼들 어깨너머로 배운 것이었다.",
+   "“그래서 속임수를 쓰는 거였구나.” 룬이 손에 든 패를 내려놓으며 말했다.",
+   "그는 히죽 웃더니 아랑곳없이 동전을 자기 쪽으로 쓸어 갔다."
+  ]
+ },
+ {
+  "id": "p07",
+  "verb": "pick up",
+  "meaning": "resume a discussion later",
+  "at": 2,
+  "en": [
+   "The innkeeper rapped on the table and told them the kitchen was closing.",
+   "“Let’s pick this up tomorrow,” Vessa said, folding the map.",
+   "Aldric wanted to protest, but his eyelids were already heavy.",
+   "The argument about the northern road would have to wait."
+  ],
+  "ko": [
+   "여관 주인이 탁자를 톡톡 두드리며 주방 문을 닫는다고 알렸다.",
+   "“이 얘기는 내일 이어서 하자.” 베사가 지도를 접으며 말했다.",
+   "알드릭은 반박하고 싶었지만 눈꺼풀이 이미 무거웠다.",
+   "북쪽 길을 둘러싼 언쟁은 미뤄 둘 수밖에 없었다."
+  ]
+ },
+ {
+  "id": "p08",
+  "verb": "pick up",
+  "meaning": "pace increasing",
+  "at": 2,
+  "en": [
+   "For the first mile they walked side by side without a word.",
+   "Then Tavi heard the hounds behind them, and her pace picked up.",
+   "“Don’t look back,” she whispered.",
+   "Brann looked back anyway and wished he hadn’t."
+  ],
+  "ko": [
+   "처음 일 마일 동안 두 사람은 말 한마디 없이 나란히 걸었다.",
+   "그러다 뒤쪽에서 사냥개 소리가 들려오자 타비의 걸음이 빨라졌다.",
+   "“뒤돌아보지 마.” 그녀가 속삭였다.",
+   "브란은 기어이 돌아보았고, 곧 후회했다."
+  ]
+ },
+ {
+  "id": "p09",
+  "verb": "pick up",
+  "meaning": "buy something on the way",
+  "at": 1,
+  "en": [
+   "“Can you pick up some bread on your way home?” Nell called from the kitchen.",
+   "Orin was already halfway out the door.",
+   "“And lamp oil, if the shop is still open!”",
+   "He waved a hand without turning around, which she took as a yes."
+  ],
+  "ko": [
+   "“집에 오는 길에 빵 좀 사다 줄래?” 넬이 부엌에서 외쳤다.",
+   "오린은 벌써 문밖으로 반쯤 나가 있었다.",
+   "“가게가 아직 열려 있으면 등잔 기름도!”",
+   "그는 돌아보지도 않고 손만 흔들었고, 그녀는 그걸 알겠다는 뜻으로 받아들였다."
+  ]
+ },
+ {
+  "id": "p10",
+  "verb": "pick up",
+  "meaning": "tidy a room",
+  "at": 2,
+  "en": [
+   "Their mother stood in the doorway with her arms crossed.",
+   "“Nobody eats until you pick up this room,” she said.",
+   "Wooden soldiers and paper boats covered every inch of the floor.",
+   "Pim sighed and reached for the nearest one."
+  ],
+  "ko": [
+   "어머니는 팔짱을 낀 채 문간에 서 있었다.",
+   "“이 방을 다 치우기 전에는 아무도 밥 못 먹는다.” 어머니가 말했다.",
+   "나무 병정과 종이배가 바닥을 빈틈없이 뒤덮고 있었다.",
+   "핌은 한숨을 쉬며 제일 가까이 있는 것에 손을 뻗었다."
+  ]
+ },
+ {
+  "id": "p11",
+  "verb": "pick up",
+  "meaning": "detect a scent",
+  "at": 2,
+  "en": [
+   "The old hound stopped at the edge of the stream and lifted her nose.",
+   "She had picked up the scent again.",
+   "“Good girl,” Hesper murmured, tightening his grip on the lantern.",
+   "Whatever had taken the lambs had crossed here not long ago."
+  ],
+  "ko": [
+   "늙은 사냥개가 개울가에서 멈춰 서더니 코를 치켜들었다.",
+   "다시 냄새를 맡은 것이다.",
+   "“옳지, 잘한다.” 헤스퍼가 등불을 고쳐 쥐며 중얼거렸다.",
+   "새끼 양들을 물어 간 놈이 누구든, 얼마 전에 이곳을 건넌 게 분명했다."
+  ]
+ },
+ {
+  "id": "p12",
+  "verb": "pick up",
+  "meaning": "business improving",
+  "at": 2,
+  "en": [
+   "All summer the little bookshop on Quill Lane stood nearly empty.",
+   "Business picked up only after the first frost, when people wanted stories to read by the fire.",
+   "“See?” Marisol said, stacking coins on the counter.",
+   "“I told you we wouldn’t have to sell the place.”"
+  ],
+  "ko": [
+   "여름 내내 퀼 골목의 작은 책방은 텅 비다시피 했다.",
+   "첫서리가 내려 사람들이 난롯가에서 읽을 이야기를 찾기 시작하고서야 장사가 살아났다.",
+   "“거봐.” 마리솔이 계산대 위에 동전을 쌓으며 말했다.",
+   "“가게를 팔 필요는 없을 거라고 했잖아.”"
+  ]
+ },
+ {
+  "id": "p13",
+  "verb": "break down",
+  "meaning": "vehicle stops working",
+  "at": 1,
+  "en": [
+   "Halfway across the Verrin Flats, the truck broke down.",
+   "Steam hissed from under the hood.",
+   "“Please tell me you know engines,” Odile said.",
+   "Kasimir stared at the smoking metal and said nothing at all."
+  ],
+  "ko": [
+   "베린 평원을 반쯤 건넜을 때 트럭이 고장 나 멈춰 섰다.",
+   "보닛 밑에서 김이 쉭쉭 새어 나왔다.",
+   "“엔진 좀 볼 줄 안다고 말해 줘, 제발.” 오딜이 말했다.",
+   "카시미르는 연기가 피어오르는 쇳덩이를 바라볼 뿐 아무 말도 하지 않았다."
+  ]
+ },
+ {
+  "id": "p14",
+  "verb": "break down",
+  "meaning": "burst into tears",
+  "at": 1,
+  "en": [
+   "When the last guest had gone, Liesel sat on the stairs and broke down.",
+   "She had held herself together through the whole funeral.",
+   "Rook sat beside her without speaking.",
+   "After a while he offered his sleeve, and she laughed through her tears."
+  ],
+  "ko": [
+   "마지막 조문객이 떠나자 리젤은 계단에 주저앉아 울음을 터뜨렸다.",
+   "장례식 내내 꾹 참고 버텨 온 그녀였다.",
+   "룩은 아무 말 없이 곁에 앉았다.",
+   "얼마 뒤 그가 소매를 내밀자, 그녀는 눈물 젖은 얼굴로 웃고 말았다."
+  ]
+ },
+ {
+  "id": "p15",
+  "verb": "break down",
+  "meaning": "negotiations fail",
+  "at": 1,
+  "en": [
+   "Talks between the two guilds broke down on the third night.",
+   "The weavers wanted the river tolls halved, and the bargemen would not hear of it.",
+   "“Then we are finished here,” said Master Quenby, pushing back his chair.",
+   "By morning both sides had barred their gates."
+  ],
+  "ko": [
+   "두 길드의 협상은 사흘째 밤에 결렬되었다.",
+   "직조공들은 강 통행세를 절반으로 깎자고 했고, 뱃사공들은 들은 척도 하지 않았다.",
+   "“그렇다면 더 볼일은 없겠군요.” 퀜비 장인이 의자를 뒤로 밀며 말했다.",
+   "아침이 되자 양쪽 모두 대문에 빗장을 질러 버렸다."
+  ]
+ },
+ {
+  "id": "p16",
+  "verb": "break down",
+  "meaning": "explain step by step / analyse into parts",
+  "at": 1,
+  "en": [
+   "“Let me break it down for you,” Ysolde said, drawing three circles in the dust.",
+   "“This is the vault, this is the guard room, and this is us.”",
+   "Dax squinted at the drawing.",
+   "“Why is our circle the smallest?”"
+  ],
+  "ko": [
+   "“내가 하나씩 짚어 가며 설명해 줄게.” 이졸데가 흙바닥에 동그라미 세 개를 그리며 말했다.",
+   "“여기가 금고, 여기가 경비실, 그리고 여기가 우리야.”",
+   "닥스는 눈을 가늘게 뜨고 그림을 들여다보았다.",
+   "“왜 우리 동그라미가 제일 작아?”"
+  ]
+ },
+ {
+  "id": "p17",
+  "verb": "break down",
+  "meaning": "force a door open",
+  "at": 1,
+  "en": [
+   "“Open up, or we’ll break the door down!” the captain roared.",
+   "Inside, Wren shoved the ledger under a loose floorboard.",
+   "Her hands were shaking so badly that she dropped the nail twice.",
+   "The first blow of the ram shook dust from the rafters."
+  ],
+  "ko": [
+   "“문 열어, 안 그러면 부수고 들어간다!” 대장이 고함쳤다.",
+   "안에서는 렌이 헐거운 마룻장 밑으로 장부를 밀어 넣고 있었다.",
+   "손이 어찌나 떨리는지 못을 두 번이나 떨어뜨렸다.",
+   "공성추가 처음 문을 들이받자 서까래에서 먼지가 우수수 떨어졌다."
+  ]
+ },
+ {
+  "id": "p18",
+  "verb": "break down",
+  "meaning": "dismantle / take apart",
+  "at": 1,
+  "en": [
+   "At dawn the players began to break down the stage.",
+   "Planks came apart, curtains were folded, and painted trees were laid flat in the wagon.",
+   "Little Emrys watched from the fence with a sinking heart.",
+   "“Will you come back next year?” he asked."
+  ],
+  "ko": [
+   "동틀 무렵 배우들이 무대를 해체하기 시작했다.",
+   "널빤지를 뜯어내고 막을 개고, 색칠한 나무들을 수레에 눕혀 실었다.",
+   "꼬마 엠리스는 울타리에 기대어 풀 죽은 마음으로 그 모습을 지켜보았다.",
+   "“내년에도 다시 오실 거예요?” 그가 물었다."
+  ]
+ },
+ {
+  "id": "p19",
+  "verb": "break down",
+  "meaning": "lift stops working",
+  "at": 1,
+  "en": [
+   "The lift in Corvane House broke down between the fourth and fifth floors.",
+   "Thessaly pressed the alarm button, but nothing happened.",
+   "“I suppose we should introduce ourselves,” said the stranger beside her, loosening his tie.",
+   "She laughed in spite of herself."
+  ],
+  "ko": [
+   "코베인 하우스의 승강기가 4층과 5층 사이에서 멈춰 버렸다.",
+   "테살리가 비상벨을 눌렀지만 아무 반응이 없었다.",
+   "“아무래도 통성명부터 해야겠네요.” 옆에 선 낯선 남자가 넥타이를 느슨하게 풀며 말했다.",
+   "그녀는 저도 모르게 웃음이 나왔다."
+  ]
+ },
+ {
+  "id": "p20",
+  "verb": "break down",
+  "meaning": "burst into tears",
+  "at": 1,
+  "en": [
+   "“I didn’t mean to lose it,” the boy said, and then he broke down completely.",
+   "Garrick crouched until their eyes were level.",
+   "“It was only a kite, Tam.”",
+   "“It was Papa’s kite,” Tam sobbed."
+  ],
+  "ko": [
+   "“잃어버리려던 게 아니었어요.” 소년은 그렇게 말하더니 그만 엉엉 울기 시작했다.",
+   "개릭은 눈높이가 맞을 때까지 몸을 낮추었다.",
+   "“그냥 연일 뿐이잖니, 탐.”",
+   "“아빠 연이었단 말이에요.” 탐이 흐느꼈다."
+  ]
+ },
+ {
+  "id": "p21",
+  "verb": "break down",
+  "meaning": "analyse figures into categories",
+  "at": 1,
+  "en": [
+   "Ottoline spread the receipts across the desk and broke the costs down by month.",
+   "Flour, rent and coal ate nearly everything.",
+   "“We make four silver a week,” she said slowly.",
+   "“That is not a bakery, Ben, that is a hobby.”"
+  ],
+  "ko": [
+   "오톨린은 영수증을 책상 위에 펼쳐 놓고 비용을 달별로 나누어 따져 보았다.",
+   "밀가루와 집세, 석탄 값이 거의 전부를 잡아먹고 있었다.",
+   "“우리가 일주일에 버는 게 은화 네 닢이야.” 그녀가 천천히 말했다.",
+   "“벤, 이건 빵집이 아니라 취미 생활이라고.”"
+  ]
+ },
+ {
+  "id": "p22",
+  "verb": "break down",
+  "meaning": "overcome someone's resistance or distrust",
+  "at": 1,
+  "en": [
+   "It took Corisande most of the winter to break down the old man’s distrust.",
+   "She brought him soup, mended his nets, and never once asked about the lighthouse.",
+   "One evening he left the door open for her.",
+   "“You may as well come in,” he grumbled."
+  ],
+  "ko": [
+   "코리산드가 노인의 불신을 허무는 데는 겨울이 거의 다 갔다.",
+   "그녀는 수프를 가져다주고 그물을 손질해 주면서도 등대 이야기는 한 번도 꺼내지 않았다.",
+   "어느 날 저녁, 노인은 그녀를 위해 문을 열어 두었다.",
+   "“들어올 테면 들어오든가.” 그가 투덜거렸다."
+  ]
+ },
+ {
+  "id": "p23",
+  "verb": "break down",
+  "meaning": "decompose / rot",
+  "at": 1,
+  "en": [
+   "“The leaves break down over the winter and feed the soil,” Gran explained.",
+   "Milo poked the heap with a stick.",
+   "“So the garden eats its own rubbish?”",
+   "“More or less, and it never complains about the taste.”"
+  ],
+  "ko": [
+   "“낙엽은 겨울 동안 썩어서 흙의 양분이 된단다.” 할머니가 설명했다.",
+   "마일로는 막대기로 낙엽 더미를 쿡쿡 찔렀다.",
+   "“그럼 정원이 자기 쓰레기를 먹는 거예요?”",
+   "“그런 셈이지, 게다가 맛없다고 투정하는 법도 없고.”"
+  ]
+ },
+ {
+  "id": "p24",
+  "verb": "break down",
+  "meaning": "machine stops working",
+  "at": 1,
+  "en": [
+   "“Don’t tell me the generator has broken down again,” Idris groaned.",
+   "The whole station had gone dark, and frost was already creeping across the windows.",
+   "Sunniva pulled on her gloves.",
+   "“Hold the torch, and try not to breathe on anything.”"
+  ],
+  "ko": [
+   "“설마 발전기가 또 나간 건 아니겠지.” 이드리스가 신음하듯 말했다.",
+   "기지 전체가 캄캄해졌고, 창문에는 벌써 성에가 번지고 있었다.",
+   "수니바가 장갑을 꼈다.",
+   "“손전등이나 들고 있어, 그리고 아무 데나 입김 불지 말고.”"
+  ]
+ },
+ {
+  "id": "p25",
+  "verb": "run into",
+  "meaning": "meet by chance",
+  "at": 1,
+  "en": [
+   "I ran into Petra at the fish market this morning.",
+   "She has cut her hair short and laughs louder than she used to.",
+   "“You never wrote,” she said, though she was smiling.",
+   "I had no excuse, so I bought her a coffee instead."
+  ],
+  "ko": [
+   "오늘 아침 어시장에서 페트라와 우연히 마주쳤다.",
+   "머리를 짧게 잘랐고, 예전보다 웃음소리가 커져 있었다.",
+   "“편지 한 통 없더라.” 그녀는 그렇게 말하면서도 웃고 있었다.",
+   "변명할 말이 없어서 대신 커피를 한 잔 샀다."
+  ]
+ },
+ {
+  "id": "p26",
+  "verb": "run into",
+  "meaning": "collide with a person",
+  "at": 1,
+  "en": [
+   "Rushing around the corner with her arms full of scrolls, Nim ran straight into the archivist.",
+   "Parchment flew everywhere.",
+   "“Third time this week,” he said, rubbing his chin.",
+   "“I’m so sorry, Master Hollis!”"
+  ],
+  "ko": [
+   "두루마리를 한 아름 안고 모퉁이를 급히 돌던 님은 기록관과 정면으로 부딪치고 말았다.",
+   "양피지가 사방으로 흩날렸다.",
+   "“이번 주에만 세 번째구나.” 그가 턱을 문지르며 말했다.",
+   "“정말 죄송해요, 홀리스 선생님!”"
+  ]
+ },
+ {
+  "id": "p27",
+  "verb": "run into",
+  "meaning": "encounter trouble",
+  "at": 1,
+  "en": [
+   "The expedition ran into trouble on the second day.",
+   "The bridge at Kell’s Crossing had washed away, and the river was too swift to ford.",
+   "“We go around,” Captain Ysabeau decided.",
+   "That meant three more days and not nearly enough food."
+  ],
+  "ko": [
+   "원정대는 이틀째 되던 날 난관에 부딪혔다.",
+   "켈 나루의 다리가 떠내려가 버렸고, 강물은 걸어서 건너기엔 너무 빨랐다.",
+   "“돌아서 간다.” 이자보 대장이 결정을 내렸다.",
+   "그건 사흘이 더 걸린다는 뜻이었고, 식량은 턱없이 모자랐다."
+  ]
+ },
+ {
+  "id": "p28",
+  "verb": "run into",
+  "meaning": "water flowing into a lake",
+  "at": 1,
+  "en": [
+   "Follow the stream until it runs into the lake, the old woman had told them.",
+   "So they walked beside the water all morning.",
+   "Near noon the trees thinned out, and Kestrel saw silver through the branches.",
+   "“There,” she breathed."
+  ],
+  "ko": [
+   "개울이 호수로 흘러드는 곳까지 물줄기를 따라가라고, 노파는 그렇게 일러 주었다.",
+   "그래서 그들은 오전 내내 물가를 따라 걸었다.",
+   "한낮이 가까워질 무렵 나무가 성기어지더니, 케스트럴의 눈에 가지 사이로 은빛이 들어왔다.",
+   "“저기야.” 그녀가 숨죽여 말했다."
+  ]
+ },
+ {
+  "id": "p29",
+  "verb": "run into",
+  "meaning": "amount reaching a large figure",
+  "at": 1,
+  "en": [
+   "“The repairs will run into thousands of crowns,” the steward warned.",
+   "Lady Evanthe did not look up from her embroidery.",
+   "“Then sell the summer house.”",
+   "He opened his mouth, thought better of it, and bowed."
+  ],
+  "ko": [
+   "“수리비가 수천 크라운에 이를 겁니다.” 집사가 경고했다.",
+   "에반테 부인은 수틀에서 눈도 들지 않았다.",
+   "“그럼 여름 별장을 파세요.”",
+   "그는 입을 열었다가 생각을 고쳐먹고 고개를 숙였다."
+  ]
+ },
+ {
+  "id": "p30",
+  "verb": "run into",
+  "meaning": "meet by chance",
+  "at": 1,
+  "en": [
+   "“You’ll never guess who I ran into on the ferry,” Calla said, dropping her bag by the door.",
+   "Her brother kept peeling potatoes.",
+   "“Our old music teacher, and she still remembers your terrible singing!”",
+   "The potato peel hit her squarely on the forehead."
+  ],
+  "ko": [
+   "“내가 배에서 누굴 만났는지 넌 짐작도 못 할걸.” 칼라가 문가에 가방을 내려놓으며 말했다.",
+   "오빠는 묵묵히 감자 껍질만 벗겼다.",
+   "“옛날 우리 음악 선생님인데, 오빠 노래 끔찍했던 걸 아직도 기억하시더라!”",
+   "감자 껍질이 날아와 그녀의 이마 한복판에 명중했다."
+  ]
+ },
+ {
+  "id": "p31",
+  "verb": "run into",
+  "meaning": "vehicle collides with a wall",
+  "at": 1,
+  "en": [
+   "The cart rolled down the hill by itself and ran into the baker’s wall.",
+   "Loaves tumbled off the shelves inside.",
+   "Nobody was hurt, but the donkey looked deeply embarrassed.",
+   "“Whose cart is this?” the baker demanded, flour up to his elbows."
+  ],
+  "ko": [
+   "수레가 저 혼자 언덕을 굴러 내려가 빵집 담벼락을 들이받았다.",
+   "안에서는 빵 덩어리들이 선반에서 와르르 쏟아졌다.",
+   "다친 사람은 없었지만 당나귀는 몹시 민망한 얼굴이었다.",
+   "“이거 누구네 수레요?” 팔꿈치까지 밀가루를 묻힌 빵집 주인이 따져 물었다."
+  ]
+ },
+ {
+  "id": "p32",
+  "verb": "run into",
+  "meaning": "come across something unexpected (a difficulty)",
+  "at": 1,
+  "en": [
+   "Halfway through the translation, Brisa ran into a word she had never seen before.",
+   "It appeared nowhere in her dictionaries.",
+   "She copied it onto a scrap of paper and pinned it above her desk.",
+   "Three weeks later, a sailor from Vaun told her it meant homesickness."
+  ],
+  "ko": [
+   "번역을 절반쯤 했을 때 브리사는 난생처음 보는 단어와 맞닥뜨렸다.",
+   "가지고 있는 사전 어디에도 나오지 않는 말이었다.",
+   "그녀는 그 단어를 종이쪽지에 옮겨 적어 책상 위에 핀으로 꽂아 두었다.",
+   "삼 주 뒤, 바운에서 온 선원이 그게 향수병이라는 뜻이라고 알려 주었다."
+  ]
+ },
+ {
+  "id": "p33",
+  "verb": "run into",
+  "meaning": "literal: enter a place running",
+  "at": 1,
+  "en": [
+   "Thunder cracked, and the children ran into the barn, shrieking with laughter.",
+   "Hay dust swirled in the lantern light.",
+   "“Count heads,” Aunt Lovisa ordered from the doorway.",
+   "There were seven, which was one more than she had sent out."
+  ],
+  "ko": [
+   "천둥이 우르릉 울리자 아이들은 깔깔대며 헛간 안으로 뛰어 들어갔다.",
+   "등불 빛 속에서 건초 먼지가 소용돌이쳤다.",
+   "“머릿수 세어 봐라.” 로비사 고모가 문간에서 일렀다.",
+   "모두 일곱이었는데, 내보낸 것보다 하나가 많았다."
+  ]
+ },
+ {
+  "id": "p34",
+  "verb": "run into",
+  "meaning": "encounter a problem",
+  "at": 1,
+  "en": [
+   "“We’ve run into a small problem,” the engineer said over the radio.",
+   "Commander Achterberg closed her eyes.",
+   "“How small?”",
+   "“The kind where the airlock won’t close, ma’am.”"
+  ],
+  "ko": [
+   "“작은 문제가 하나 생겼습니다.” 기관사가 무전으로 말했다.",
+   "아흐터베르크 사령관은 눈을 감았다.",
+   "“얼마나 작은데?”",
+   "“에어록이 안 닫히는 정도의 문제입니다, 사령관님.”"
+  ]
+ },
+ {
+  "id": "p35",
+  "verb": "run into",
+  "meaning": "time periods merging (days into weeks)",
+  "at": 1,
+  "en": [
+   "Days ran into weeks, and still no ship came.",
+   "Thorne scratched another mark on the cave wall each morning.",
+   "He talked to the gulls, and sometimes they seemed to answer.",
+   "On the forty-first day he saw a sail."
+  ],
+  "ko": [
+   "하루하루가 어느새 몇 주가 되었지만 배는 여전히 오지 않았다.",
+   "손은 아침마다 동굴 벽에 금을 하나씩 더 그었다.",
+   "그는 갈매기들에게 말을 걸었고, 가끔은 갈매기들이 대답하는 것만 같았다.",
+   "마흔하루째 되던 날, 돛이 보였다."
+  ]
+ },
+ {
+  "id": "p36",
+  "verb": "run into",
+  "meaning": "meet by chance",
+  "at": 1,
+  "en": [
+   "If you run into my sister in the capital, tell her the apple trees are blooming.",
+   "Tell her Mother asks after her every evening.",
+   "The traveler nodded and tucked the letter inside his coat.",
+   "He did not say how large the capital was."
+  ],
+  "ko": [
+   "수도에서 혹시 제 누이를 만나거든 사과나무에 꽃이 피었다고 전해 주세요.",
+   "어머니가 저녁마다 안부를 물으신다는 말도요.",
+   "나그네는 고개를 끄덕이고 편지를 외투 안쪽에 넣었다.",
+   "수도가 얼마나 넓은 곳인지는 굳이 말하지 않았다."
+  ]
+ },
+ {
+  "id": "p37",
+  "verb": "light up",
+  "meaning": "face brightens with joy",
+  "at": 1,
+  "en": [
+   "Lirien’s whole face lit up when she saw the puppy in the basket.",
+   "“Is he really mine?”",
+   "Dorrin nodded, trying to look stern and failing.",
+   "“You feed him, you walk him, and he does not sleep in your bed.”"
+  ],
+  "ko": [
+   "바구니 속 강아지를 본 순간 리리엔의 얼굴이 온통 환해졌다.",
+   "“정말 제 거예요?”",
+   "도린은 엄한 표정을 지어 보려 했지만 뜻대로 되지 않은 채 고개를 끄덕였다.",
+   "“밥도 네가 주고 산책도 네가 시키는 거다, 그리고 침대에서 재우면 안 돼.”"
+  ]
+ },
+ {
+  "id": "p38",
+  "verb": "light up",
+  "meaning": "windows become lit",
+  "at": 1,
+  "en": [
+   "One by one, the windows of the village lit up as dusk settled over the valley.",
+   "From the hillside, Anselm counted them like stars.",
+   "The seventh from the mill was his own.",
+   "Someone had kept a lamp burning for him after all."
+  ],
+  "ko": [
+   "골짜기에 땅거미가 내려앉자 마을의 창문들에 하나둘 불이 켜졌다.",
+   "안셀름은 산비탈에서 그 불빛들을 별처럼 세어 보았다.",
+   "방앗간에서 일곱 번째가 그의 집이었다.",
+   "결국 누군가 그를 위해 등불을 밝혀 두고 있었던 것이다."
+  ]
+ },
+ {
+  "id": "p39",
+  "verb": "light up",
+  "meaning": "phone screen glows",
+  "at": 1,
+  "en": [
+   "Her phone lit up on the nightstand at three in the morning.",
+   "It was a number she did not know.",
+   "Zinnia let it buzz twice before she reached for it.",
+   "“You said you’d never call again,” she whispered."
+  ],
+  "ko": [
+   "새벽 세 시, 협탁 위에서 그녀의 휴대폰 화면이 밝아졌다.",
+   "모르는 번호였다.",
+   "지니아는 진동이 두 번 울리도록 내버려 둔 뒤에야 손을 뻗었다.",
+   "“다시는 전화 안 한다고 했잖아.” 그녀가 속삭였다."
+  ]
+ },
+ {
+  "id": "p40",
+  "verb": "light up",
+  "meaning": "light a cigarette",
+  "at": 1,
+  "en": [
+   "The detective leaned against the lamppost and lit up a cigarette.",
+   "Rain dripped steadily from the brim of his hat.",
+   "“You’re late, Marlo,” he said without turning his head.",
+   "“And you’re being followed.”"
+  ],
+  "ko": [
+   "탐정은 가로등에 기대서서 담배에 불을 붙였다.",
+   "모자챙에서 빗물이 쉬지 않고 뚝뚝 떨어졌다.",
+   "“늦었군, 말로.” 그가 고개도 돌리지 않고 말했다.",
+   "“게다가 미행까지 달고 왔어.”"
+  ]
+ },
+ {
+  "id": "p41",
+  "verb": "light up",
+  "meaning": "fireworks illuminate the sky",
+  "at": 1,
+  "en": [
+   "At midnight, fireworks lit up the sky above the harbor.",
+   "Gold and green spilled across the water.",
+   "Saoirse squeezed his hand so hard it hurt.",
+   "“Make a wish before the last one fades,” she said."
+  ],
+  "ko": [
+   "자정이 되자 불꽃놀이가 항구 위의 하늘을 환히 수놓았다.",
+   "금빛과 초록빛이 물 위로 쏟아져 내렸다.",
+   "서샤는 아플 만큼 그의 손을 꽉 쥐었다.",
+   "“마지막 불꽃이 사라지기 전에 소원 빌어.” 그녀가 말했다."
+  ]
+ },
+ {
+  "id": "p42",
+  "verb": "light up",
+  "meaning": "eyes brighten with excitement",
+  "at": 1,
+  "en": [
+   "“Did you say dragons?” Pip asked, and his eyes lit up.",
+   "The old storyteller chuckled.",
+   "“Three of them, each bigger than this inn.”",
+   "Pip pulled his stool so close that he nearly sat in the fire."
+  ],
+  "ko": [
+   "“방금 용이라고 하셨어요?” 핍이 눈을 반짝이며 물었다.",
+   "늙은 이야기꾼이 껄껄 웃었다.",
+   "“세 마리나 되지, 한 마리 한 마리가 이 여관보다도 크고.”",
+   "핍은 걸상을 바짝 당겨 앉다가 하마터면 불 속에 들어앉을 뻔했다."
+  ]
+ },
+ {
+  "id": "p43",
+  "verb": "light up",
+  "meaning": "lightning illuminates a place",
+  "at": 1,
+  "en": [
+   "A flash of lightning lit up the ruined chapel for a single heartbeat.",
+   "In that instant Oswin saw a figure standing at the altar.",
+   "Then the dark came back.",
+   "“Tell me you saw that too,” he said hoarsely."
+  ],
+  "ko": [
+   "번갯불이 번쩍하며 폐허가 된 예배당을 찰나 동안 환하게 비추었다.",
+   "그 순간 오스윈은 제단 앞에 서 있는 형체를 보았다.",
+   "그러고는 다시 어둠이 내려앉았다.",
+   "“너도 봤다고 말해 줘.” 그가 쉰 목소리로 말했다."
+  ]
+ },
+ {
+  "id": "p44",
+  "verb": "light up",
+  "meaning": "lantern illuminates a wall",
+  "at": 1,
+  "en": [
+   "Mirelle raised the lantern, and its glow lit up the far wall of the cellar.",
+   "Someone had covered the stones with chalk drawings.",
+   "There were ships, hundreds of them, all sailing toward the same small door.",
+   "“Well, that’s not unsettling at all,” Bram muttered."
+  ],
+  "ko": [
+   "미렐이 등불을 들어 올리자 그 빛에 지하실 안쪽 벽이 드러났다.",
+   "누군가 돌벽을 분필 그림으로 뒤덮어 놓았다.",
+   "배였는데, 수백 척이나 되는 배가 하나같이 똑같은 작은 문을 향해 가고 있었다.",
+   "“거참, 하나도 안 섬뜩하네.” 브램이 중얼거렸다."
+  ]
+ },
+ {
+  "id": "p45",
+  "verb": "light up",
+  "meaning": "control panel lights come on",
+  "at": 1,
+  "en": [
+   "Juno flipped the last switch, and the control panel lit up like a festival.",
+   "Every needle swung to green.",
+   "“She’s alive!” Okonjo shouted from the engine room.",
+   "After nine years in the dust, the old ship was humming."
+  ],
+  "ko": [
+   "주노가 마지막 스위치를 올리자 제어반에 축제라도 열린 듯 불이 들어왔다.",
+   "바늘이란 바늘이 모두 초록 눈금으로 넘어갔다.",
+   "“살아났어!” 오콘조가 기관실에서 소리쳤다.",
+   "먼지 속에서 구 년을 보낸 낡은 배가 웅웅거리고 있었다."
+  ]
+ },
+ {
+  "id": "p46",
+  "verb": "light up",
+  "meaning": "person becomes animated and happy",
+  "at": 1,
+  "en": [
+   "Grandfather rarely smiled, but he lit up whenever someone mentioned the sea.",
+   "He would set down his pipe and lean forward.",
+   "“Did I ever tell you about the storm off Cape Vey?”",
+   "He had, a hundred times, and we always said no."
+  ],
+  "ko": [
+   "할아버지는 좀처럼 웃지 않으셨지만 누가 바다 이야기만 꺼내면 금세 생기가 도셨다.",
+   "물고 있던 파이프를 내려놓고 몸을 앞으로 내미시곤 했다.",
+   "“내가 베이 곶 앞바다에서 만난 폭풍 얘기를 해 준 적이 있던가?”",
+   "백 번은 들은 이야기였지만 우리는 늘 없다고 대답했다."
+  ]
+ },
+ {
+  "id": "p47",
+  "verb": "light up",
+  "meaning": "figurative: make a place cheerful",
+  "at": 1,
+  "en": [
+   "Her laugh lit up the whole dreary waiting room.",
+   "Even the clerk behind the glass glanced up.",
+   "“Sorry,” Fenna said, covering her mouth.",
+   "Across the aisle, a tired man found himself smiling for the first time that day."
+  ],
+  "ko": [
+   "그녀의 웃음소리에 우중충하던 대기실 전체가 환해졌다.",
+   "유리창 너머의 직원마저 고개를 들었다.",
+   "“죄송해요.” 페나가 입을 가리며 말했다.",
+   "통로 건너편에 앉은 지친 남자는 그날 처음으로 자기도 모르게 미소를 짓고 있었다."
+  ]
+ },
+ {
+  "id": "p48",
+  "verb": "light up",
+  "meaning": "start smoking (a pipe)",
+  "at": 1,
+  "en": [
+   "“Mind if I light up?” the sailor asked, patting his pockets for a pipe.",
+   "“Not in my kitchen,” said Brigid.",
+   "He sighed and put the pipe away.",
+   "Outside, the rain kept falling, and neither of them was in any hurry."
+  ],
+  "ko": [
+   "“한 대 피워도 되겠소?” 선원이 파이프를 찾아 주머니를 더듬으며 물었다.",
+   "“내 부엌에서는 안 돼요.” 브리지드가 말했다.",
+   "그는 한숨을 쉬고 파이프를 도로 집어넣었다.",
+   "밖에서는 비가 계속 내렸고, 두 사람 다 서두를 이유가 없었다."
+  ]
+ }
+]

@@ -85,6 +85,20 @@ export const FIXTURES: Record<string, ChatSnapshot> = {
       c(`Tom picked up the old map from the table. He could not figure out where the river was.\n<GigaTrans>톰은 탁자에서 낡은 지도를 집어 들었다. 그는 강이 어디 있는지 알아낼 수 없었다.</GigaTrans>`, 'k1'),
     ],
   },
+  /** 번역 단서 시험용(가상): 한 문장씩 짝지어진 번역이 한 뜻을 가리킨다 */
+  hint: {
+    key: 'hint',
+    title: '가상 채팅 · 번역 단서',
+    streaming: false,
+    messages: [u('지도를 본다'), c(`Tom picked up the old map from the table.\n<GigaTrans>톰은 탁자에서 낡은 지도를 집어 들었다.</GigaTrans>`, 'h1')],
+  },
+  /** 번역 단서 시험용(가상): 번역이 두 뜻을 함께 가리킨다 */
+  hint2: {
+    key: 'hint2',
+    title: '가상 채팅 · 번역 단서 둘',
+    streaming: false,
+    messages: [u('장비를 챙긴다'), c(`She picked up the heavy case and checked the dial.\n<GigaTrans>그녀는 장비를 집어 들고 신호를 감지했다.</GigaTrans>`, 'h2')],
+  },
   /** 보충 사전 시험용(가상): 보충 표현(come back) · 걸러야 할 hung on it · 초급 낱말이 든 답변 */
   supp: {
     key: 'supp',
