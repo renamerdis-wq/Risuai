@@ -8,13 +8,20 @@ import { LEVELS, type Cefr } from './types';
 import type { ExtractedAnswer } from './extract';
 import { chooseLowerWords, chooseWords, scanAll, type LexIndex, type LexPick, type WordIndex, type WordMatch, type WordPick, type WordPickOptions } from './lexicon';
 
-/** 초급 낱말: see to(맡아 돌보다) · give way(무너지다)는 대표 뜻과 다르다 */
-export function blockedPair(lemma: string, right: string): boolean {
-  return (lemma === 'see' && /^\s+to\b/i.test(right)) || (lemma === 'give' && /^\s+way\b/i.test(right));
+/** 초급 낱말: see to(맡아 돌보다) · give way(무너지다) · turn out(드러나다) · go by(지나가다) · let go(놓다)는 대표 뜻과 다르다 */
+export function blockedPair(lemma: string, right: string, left = ''): boolean {
+  return (
+    (lemma === 'see' && /^\s+to\b/i.test(right)) ||
+    (lemma === 'give' && /^\s+way\b/i.test(right)) ||
+    (lemma === 'turn' && /^\s+out\b/i.test(right)) ||
+    (lemma === 'go' && (/^\s+by\b/i.test(right) || /\b(?:let|lets|letting)\s+$/i.test(left)))
+  );
 }
 
 /** 보충 표현: hang on 뒤에 대명사 · 한정사가 오면 '~에 걸려 있다'일 수 있다. hang on a minute · hang on to …는 남긴다. */
 export function blockedPhrase(id: string, right: string): boolean {
+  // go back and forth 는 '돌아가다'가 아니다
+  if (id === 'en.go_back' && /^\s+and\s+forth\b/i.test(right)) return true;
   return (
     id === 'en.hang_on' &&
     /^\s+(?:me|you|him|her|it|us|them|the|an?|this|that|these|those|my|your|his|its|our|their|some|any|every|each|another)\b/i.test(right) &&
@@ -24,19 +31,23 @@ export function blockedPhrase(id: string, right: string): boolean {
 
 /** 새로 넣은 초급 동사가 이 문장에서 대표 뜻으로 쓰였다고 볼 수 있는지. 다른 낱말은 늘 통과한다. */
 export function safeBasic(en: string, m: WordMatch, verbs: ReadonlySet<string>): boolean {
-  if (!verbs.has(m.exprId)) return true;
   const left = en.slice(0, m.start);
   const right = en.slice(m.end);
+  // 낱말 짝 제외는 기존 낱말(turn 등)에도 적용한다. 초급 학습자의 낱말 고르기에서만 쓰인다.
+  if (blockedPair(m.lemma, right, left)) return false;
+  if (!verbs.has(m.exprId)) return true;
   // 구동사일 수 있는 자리
   if (/^\s+(up|off|on|out|down|over)\b/i.test(right)) return false;
   // 닫는 따옴표 바로 뒤의 화자 표시(“…,” she said)
   if (/^said$/i.test(m.answer) && /["”’»']\s+(?:[\p{L}'’-]+\s+){0,3}$/u.test(left)) return false;
   if (m.lemma === 'know' && /\bbefore\s+\w+\s+$/i.test(left) && /^\s+it\b/i.test(right)) return false;
   if (/^telling$/i.test(m.answer) && /\bI(?:['’]m| am)\s+$/i.test(left) && /^\s+you\b/i.test(right)) return false;
-  return !blockedPair(m.lemma, right);
+  return true;
 }
 
 const beginner = (level: Cefr) => level === 'A1' || level === 'A2';
+/** go · come 은 뜻이 넓어 자주 잡힌다. 초급 학습자에게는 한 번의 찾기에서 둘을 합쳐 하나만 권한다. */
+const MOVE_GROUP = (m: WordMatch): string | undefined => (m.lemma === 'go' || m.lemma === 'come' ? 'move' : undefined);
 /** 초급 학습자에게 권하는 문장의 길이 상한(낱말 수) */
 export const BEGINNER_CAP = 20;
 
@@ -54,7 +65,7 @@ export interface WordPlan {
  */
 export function planWords(answers: ExtractedAnswer[], phrases: LexIndex, main: WordIndex, adv: WordIndex, verbs: ReadonlySet<string>, opt: WordPickOptions): WordPlan {
   const max = opt.max ?? 3;
-  const own = beginner(opt.level) ? chooseWords(answers, phrases, main, { ...opt, ownFirst: true, cap: BEGINNER_CAP, guard: (en, m) => safeBasic(en, m, verbs) }) : chooseWords(answers, phrases, main, opt);
+  const own = beginner(opt.level) ? chooseWords(answers, phrases, main, { ...opt, ownFirst: true, cap: BEGINNER_CAP, guard: (en, m) => safeBasic(en, m, verbs), group: MOVE_GROUP }) : chooseWords(answers, phrases, main, opt);
   const more = (have: WordPick[], pick: (o: WordPickOptions) => WordPick[]) =>
     have.length >= max ? [] : pick({ ...opt, max: max - have.length, known: new Set([...(opt.known || []), ...have.map((p) => p.match.exprId)]), saved: [...(opt.saved || []), ...have.map((p) => p.en)] });
   if (!beginner(opt.level)) own.push(...more(own, (o) => chooseWords(answers, phrases, adv, o)));
@@ -75,7 +86,7 @@ export interface FillOptions {
 }
 
 /**
- * 보충 표현을 고른다(전부 뜻 확인용). 기존 후보 뒤에 남는 자리에만, 학습자 수준과 같거나 한 단계 위인 것만, 많아야 두 개.
+ * 보충 표현을 고른다(전부 뜻 확인용). 낱말보다 먼저 고른다(표현이 잡힌 문장은 낱말에 주지 않는다). 기존 후보 뒤에 남는 자리에만, 학습자 수준과 같거나 한 단계 위인 것만, 많아야 두 개.
  * 이미 담은 표현 · 뜻과 문장, 다른 후보가 차지한 문장은 뺀다. 초급 학습자에게는 20단어 이내 문장만 권한다.
  */
 export function fillPhrases(answers: ExtractedAnswer[], common: LexIndex, opt: FillOptions): LexPick[] {

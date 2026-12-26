@@ -36,6 +36,8 @@ describe('보충 사전: 문맥 제외', () => {
       ['“Okay,” Ines said.', 'say', false], ['“Go,” said Eva.', 'say', false], ['She said hello.', 'say', true], ['“I said no.”', 'say', true],
       ['Before she knew it, the door opened.', 'know', false], ['He knew it.', 'know', true], ['I’m telling you, it works.', 'tell', false],
       ['She sees to it.', 'see', false], ['The gate gave way.', 'give', false], ['I see two birds.', 'see', true], ['Give it back.', 'give', true],
+      ['Voss let go of the handle.', 'go', false], ['She was letting go.', 'go', false], ['He let a few seconds go by.', 'go', false], ['Let him go home.', 'go', true], ['We go to school.', 'go', true],
+      ['It turned out fine.', 'turn', false], ['She turned the key.', 'turn', true],
     ] as const) {
       const m = matchWords(line, wordIndex()).find((w) => w.lemma === lemma);
       expect(m, line).toBeTruthy();
@@ -84,6 +86,11 @@ describe('보충 사전: 표현 보충', () => {
     for (const level of ['B2', 'C1', 'C2'] as const) expect(fill(level)).toEqual([]);
     expect(fill('A2').every((p) => p.match.auto === false)).toBe(true);
   });
+  it('go back and forth 는 보태지 않는다(돌아가다가 아니다)', () => {
+    const f = (t: string) => fillPhrases(answers(t), commonIndex(), { level: 'A2', have: 0, taken: new Set() }).map((p) => p.match.display);
+    expect(f('The wipers went back and forth all night.')).toEqual([]);
+    expect(f('She went back to the desk.')).toEqual(['go back']);
+  });
   it('hung on it 은 보태지 않는다', () => {
     expect(fill('B1').some((p) => p.match.exprId === 'en.hang_on')).toBe(false);
     expect(fill('A2').some((p) => p.match.exprId === 'en.hang_on')).toBe(false);
@@ -102,3 +109,21 @@ describe('보충 사전: 표현 보충', () => {
     expect(fillPhrases(answers(long), commonIndex(), { level: 'A2', have: 0, taken: new Set() })).toEqual([]);
   });
 });
+
+describe('보충 사전: 표현 먼저, go · come 은 한 번만', () => {
+  it('보충 표현이 잡힌 문장은 낱말에 주지 않는다(화면이 쓰는 순서)', () => {
+    const text = 'They lay there listening to the rain. The bench was empty. Her pencil was very sharp. Did she have brothers?';
+    const a = answers(text);
+    const fills = fillPhrases(a, commonIndex(), { level: 'A2', have: 0, taken: new Set() });
+    expect(fills.map((p) => p.match.display)).toEqual(['listen to']);
+    const own = planWords(a, rpIndex(), wordIndex(), advIndex(), BASIC_VERBS, { level: 'A2', max: 3, takenSentences: new Set(fills.map((f) => f.en)) }).own;
+    expect(own.some((w) => w.en === fills[0].en)).toBe(false);
+    expect(own.length).toBeGreaterThan(0);
+  });
+  it('초급 학습자에게 go 와 come 은 한 번의 찾기에서 합쳐 하나만 권한다', () => {
+    const text = 'We go to school. They came to the door. She went to the shop. He comes here every day. The week was long.';
+    const own = plan(text, 'A1').own;
+    expect(own.filter((w) => w.match.lemma === 'go' || w.match.lemma === 'come').length).toBe(1);
+  });
+});
+

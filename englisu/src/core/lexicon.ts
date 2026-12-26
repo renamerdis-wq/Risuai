@@ -677,6 +677,8 @@ export interface WordPickOptions {
   cap?: number;
   /** 거짓이면 그 후보를 건너뛴다(문맥 제외) */
   guard?: (en: string, m: WordMatch) => boolean;
+  /** 같은 이름을 돌려주는 낱말들은 한 번에 하나만 권한다(예: go · come) */
+  group?: (m: WordMatch) => string | undefined;
 }
 
 /**
@@ -714,12 +716,15 @@ export function chooseWords(answers: ExtractedAnswer[], phrases: LexIndex, words
   const out: WordPick[] = [];
   const usedEn = new Set<string>();
   const usedId = new Set<string>();
+  const usedGroup = new Set<string>();
   const take = (list: typeof pool, limit: number) => {
     for (const { p } of list) {
       if (out.length >= limit) break;
-      if (usedEn.has(p.en) || usedId.has(p.match.exprId)) continue;
+      const g = opt.group?.(p.match);
+      if (usedEn.has(p.en) || usedId.has(p.match.exprId) || (g && usedGroup.has(g))) continue;
       usedEn.add(p.en);
       usedId.add(p.match.exprId);
+      if (g) usedGroup.add(g);
       out.push(p);
     }
   };

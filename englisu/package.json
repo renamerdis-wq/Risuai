@@ -1,6 +1,6 @@
 {
   "name": "englisu",
-  "version": "1.43.0",
+  "version": "1.44.0",
   "description": "잉글리수(EngliSu) — RisuAI에서 읽은 장면으로 영어 표현을 익히는 API v3 플러그인",
   "license": "MIT",
   "private": true,
