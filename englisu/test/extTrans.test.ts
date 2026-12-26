@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { extractAnswer, recentAnswers, type ChatSnapshot, type RawMessage } from '../src/core/extract';
+import { extractAnswer, koBySentence, pickCandidates, recentAnswers, type ChatSnapshot, type RawMessage } from '../src/core/extract';
+import { scanAll } from '../src/core/lexicon';
+import { rpIndex } from '../src/core/lexiconData';
 import { attachExternal, cpmFor, parseCpmStore, yumiMark, yumiSource, YUMI_ARCHIVE_MAX } from '../src/core/extTrans';
 import { pairedKo, suggestSenses } from '../src/core/senseHint';
 import lex from '../src/data/lexicon/lexicon-300.json';
@@ -157,5 +159,73 @@ describe('외부 번역기(L18): 기존 동작', () => {
     const before = JSON.stringify([ss, raws]);
     await attachExternal(raws.map((r) => char(r.data, r.chatId)), raws, ss);
     expect(JSON.stringify([ss, raws])).toBe(before);
+  });
+});
+
+describe('외부 번역기(L18): 독립 검수에서 나온 세 가지(찌삐삐, 1.48.1)', () => {
+  const EN = 'Mina picked it up from the desk.';
+  const A = '미나는 책상에서 그것을 집어 들었다.';
+  const B = '미나는 책상에서 물건을 들어 올렸다.';
+  it('① 숨긴 HTML(hidden · display:none · visibility:hidden · aria-hidden)의 글은 번역 · 뜻 추천에 들어가지 않는다. 겹친 태그와 속성 순서가 달라도', async () => {
+    for (const t of [
+      '<span hidden>전화를 받았다 </span>미나는 물건을 들었다.',
+      '<div hidden="">전화를 받았다</div>미나는 물건을 들었다.',
+      '<span style="color:red; display : none">전화를 받았다 </span>미나는 물건을 들었다.',
+      "<span class='x' style='visibility:hidden'>전화를 받았다 </span>미나는 물건을 들었다.",
+      '<span aria-hidden="true">전화를 받았다 </span>미나는 물건을 들었다.',
+      '<div hidden><div>전화를 <b>받았다</b></div><div>또 받았다</div></div>미나는 물건을 들었다.',
+      '<p>미나는 물건을 들었다.</p><span hidden>전화를 받았다',
+    ]) {
+      const msgs = [char(EN, 'm1')];
+      const [a] = await read(msgs, { $cpm_tr_v1: store({ a: entry('m1', EN, t) }) });
+      expect(a.koSentences, t).toEqual(['미나는 물건을 들었다.']);
+      const ko = pairedKo(a as any, EN);
+      expect(suggestSenses({ exprId: 'en.pick_up', paired: !!ko, ko, options: pickUp }).map((h) => h.id), t).toEqual([]);
+    }
+    // 본문에 숨긴 글이 있어도 영어 문장으로 읽지 않는다
+    const body = extractAnswer('<span hidden>She picked up the phone.</span>Mina looked at the desk.');
+    expect(body.enSentences).toEqual(['Mina looked at the desk.']);
+    // 숨기지 않은 글은 그대로다
+    expect(extractAnswer('Tom sat down.', undefined, '<p class="hidden-ish">톰은 앉았다.</p>').koSentences).toEqual(['톰은 앉았다.']);
+  });
+  it('② 한 답변 안에서 같은 영어 문장의 번역이 갈리면 어느 번역도 확정값으로 붙이지 않는다. 다른 메시지끼리는 제 번역을 쓴다', async () => {
+    const same = EN + ' ' + EN;
+    const one = await read([char(same, 'c')], { $cpm_tr_v1: store({ a: entry('c', same, A + ' ' + B) }) });
+    expect(one[0].groups.map((g) => g.ko[0])).toEqual([A, B]); // 한영 보기에는 자리마다 제 번역이 그대로 보인다
+    expect(koBySentence(one[0]).has(EN)).toBe(false);
+    expect(pairedKo(one[0] as any, EN)).toBeUndefined();
+    expect(scanAll(one, rpIndex(), { level: 'B1' }).confirm.map((m) => m.ko)).toEqual([undefined]);
+    expect(pickCandidates(one, 'B1').map((m) => m.ko)).toEqual([undefined]);
+    // 번역이 같으면 그대로 쓴다
+    const agree = await read([char(same, 'c')], { $cpm_tr_v1: store({ a: entry('c', same, A + ' ' + A) }) });
+    expect(koBySentence(agree[0]).get(EN)?.ko).toBe(A);
+    // 다른 메시지끼리
+    const two = await read([char(EN, 'a'), char(EN, 'b')], { $cpm_tr_v1: store({ a: entry('a', EN, A), b: entry('b', EN, B) }) });
+    expect(Object.fromEntries(two.map((x) => [x.msgId, scanAll([x], rpIndex(), { level: 'B1' }).confirm[0]?.ko]))).toEqual({ a: A, b: B });
+  });
+  it('③ 길이로 추정해 맞춘 짝(approx)은 뜻 추천에 쓰지 않고, 후보에는 추정 표시가 붙는다', async () => {
+    const src = EN + ' She walked away.';
+    const [a] = await read([char(src, 'd')], { $cpm_tr_v1: store({ a: entry('d', src, A + '\n\n그녀는 걸어갔다.') }) });
+    expect(a.groups.every((g) => g.kind === 'paired' && g.approx)).toBe(true);
+    expect(pairedKo(a as any, EN)).toBeUndefined();
+    expect(koBySentence(a).get(EN)).toEqual({ ko: A, approx: true });
+    const found = scanAll([a], rpIndex(), { level: 'B1' });
+    expect([...found.picks, ...found.confirm].find((m) => m.match.exprId === 'en.pick_up')).toMatchObject({ ko: A, approx: true });
+    expect([...found.picks, ...found.confirm].every((m) => m.approx === true)).toBe(true);
+    expect(pickCandidates([a], 'B1').every((c) => c.approx === true)).toBe(true);
+    // 문장 수가 같아 차례로 맞춘 짝은 확정이다
+    const [b] = await read([char(src, 'e')], { $cpm_tr_v1: store({ a: entry('e', src, A + ' 그녀는 걸어갔다.') }) });
+    expect(pairedKo(b as any, EN)).toBe(A);
+    const sure = scanAll([b], rpIndex(), { level: 'B1' });
+    expect([...sure.picks, ...sure.confirm].every((m) => m.approx === undefined && !!m.ko)).toBe(true);
+  });
+  it('긴 채팅: 기록을 id 로 묶어 찾는다(5,000개도 한 번에 읽는다)', async () => {
+    const n = 5000;
+    const msgs = Array.from({ length: n }, (_, i) => char(EN, String(i)));
+    const ss = { $cpm_tr_v1: store(Object.fromEntries(msgs.map((m, i) => [String(i), entry(m.id!, EN, A)]))) };
+    const t0 = performance.now();
+    await attachExternal(msgs, msgs.map((m) => ({ chatId: m.id, data: m.data })), ss);
+    expect(msgs.every((m) => m.ext?.ko === A)).toBe(true);
+    expect(performance.now() - t0).toBeLessThan(1500);
   });
 });

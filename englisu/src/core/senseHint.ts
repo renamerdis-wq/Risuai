@@ -187,9 +187,10 @@ export function suggestSenses(a: { exprId: string; paired: boolean; ko?: string;
  * 이 영어 문장의 확실한 한 문장 번역. 같은 메시지 안에서 영어 · 한글이 한 문장씩 짝지어졌고(느슨한 짝 제외),
  * 그 영어 문장이 메시지에 한 번만 나올 때만 돌려준다. 문단 번역과 다른 메시지의 문장은 쓰지 않는다.
  */
-export function pairedKo(answer: { enSentences: string[]; groups: { kind: string; loose?: boolean; en: string[]; ko: string[] }[] } | undefined, en: string): string | undefined {
+export function pairedKo(answer: { enSentences: string[]; groups: { kind: string; loose?: boolean; approx?: boolean; en: string[]; ko: string[] }[] } | undefined, en: string): string | undefined {
   if (!answer) return undefined;
   if (answer.enSentences.filter((s) => s === en).length !== 1) return undefined;
-  const hits = answer.groups.filter((g) => g.kind === 'paired' && !g.loose && g.en.length === 1 && g.ko.length === 1 && g.en[0] === en);
+  // 길이로 추정해 맞춘 짝(approx)과 느슨한 짝(loose)은 확실한 짝이 아니다: 뜻 추천에 쓰지 않는다.
+  const hits = answer.groups.filter((g) => g.kind === 'paired' && !g.loose && !g.approx && g.en.length === 1 && g.ko.length === 1 && g.en[0] === en);
   return hits.length === 1 ? hits[0].ko[0] : undefined;
 }

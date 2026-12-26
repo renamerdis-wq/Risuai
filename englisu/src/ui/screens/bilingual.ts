@@ -20,7 +20,7 @@ interface BiState {
 const CHECK = ICON.check;
 
 function toItem(g: PairGroup, i: number): SaveItem {
-  if (g.kind === 'paired') return { en: g.en[0], ko: g.ko[0], koSource: 'existing', link: 'confirmed' };
+  if (g.kind === 'paired') return { en: g.en[0], ko: g.ko[0], koSource: 'existing', link: g.approx ? 'unconfirmed' : 'confirmed' };
   if (g.kind === 'merged') {
     // 의역 번역의 문단은 문장 하나의 뜻이 아니므로, 문단이 길면 붙이지 않는다.
     const ko = g.ko.join(' ');

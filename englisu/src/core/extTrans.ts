@@ -40,11 +40,19 @@ export function parseCpmStore(raw: unknown): CpmEntry[] | null {
   }
 }
 
+const INDEX = new WeakMap<CpmEntry[], Map<string, CpmEntry[]>>();
 /** 이 메시지의 컵케익 번역. id 와 본문이 모두 같은 기록이 하나로 정해질 때만 돌려준다. */
 export function cpmFor(store: CpmEntry[] | null, msg: { chatId?: unknown; data?: unknown }, index: number): string | undefined {
   if (!store || typeof msg.data !== 'string' || !msg.data) return undefined;
   const id = typeof msg.chatId === 'string' && msg.chatId ? msg.chatId : `index:${index}`;
-  const hits = store.filter((e) => e.id === id && e.source === msg.data);
+  // 긴 채팅에서도 메시지마다 전체 기록을 훑지 않도록 id 로 한 번 묶어 둔다.
+  let byId = INDEX.get(store);
+  if (!byId) {
+    byId = new Map();
+    for (const e of store) (byId.get(e.id) || byId.set(e.id, []).get(e.id)!).push(e);
+    INDEX.set(store, byId);
+  }
+  const hits = (byId.get(id) || []).filter((e) => e.source === msg.data);
   if (!hits.length) return undefined;
   // 같은 메시지 · 같은 원문에 서로 다른 번역이 남아 있으면 어느 것이 지금 것인지 확정할 수 없다.
   return new Set(hits.map((e) => e.t)).size === 1 ? hits[0].t : undefined;

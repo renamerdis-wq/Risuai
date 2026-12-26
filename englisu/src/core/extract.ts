@@ -86,7 +86,8 @@ function dropHidden(raw: string): string {
 
 /** 부가 구역을 걷어내고 번역 태그 안팎을 나눈다. 첨부물 내용은 읽지 않는다. */
 export function stripMessage(raw: string, opt: ExtractOptions = DEFAULT_EXTRACT): Stripped {
-  let text = raw.replace(/\r/g, '');
+  // 숨긴 요소의 글은 본문도 번역도 아니다(한영 보기 · 카드 · 뜻 추천 · AI 전송 후보에 넣지 않는다).
+  let text = dropHiddenElements(raw.replace(/\r/g, ''));
   let ambiguous = false;
   let excluded = 0;
   const inner: string[] = [];
@@ -240,8 +241,51 @@ export function alignParagraphs(enParas: string[], koParas: string[]): PairGroup
   return groups;
 }
 
-/** 화면용 HTML(리수 번역 캐시의 값)에서 글자만 꺼낸다. */
+const HIDDEN_ATTR = /^<[A-Za-z][\w-]*\b[^>]*?(?:\s(?:hidden|aria-hidden\s*=\s*["']?true)(?=[\s>/="'])|style\s*=\s*(?:"[^"]*|'[^']*)(?:display\s*:\s*none|visibility\s*:\s*hidden))/i;
+/**
+ * 화면에 보이지 않게 숨긴 요소(hidden 속성, display:none, visibility:hidden, aria-hidden)를 내용째 걷어낸다.
+ * 숨긴 글이 번역이나 뜻 추천에 섞이지 않게 한다. 닫는 태그를 찾지 못하면 그 뒤를 모두 버린다(확신할 수 없으면 쓰지 않는다).
+ */
+export function dropHiddenElements(html: string): string {
+  if (!/hidden|display\s*:\s*none/i.test(html)) return html;
+  let out = '';
+  let i = 0;
+  const open = /<([A-Za-z][\w-]*)\b[^>]*>/g;
+  for (;;) {
+    open.lastIndex = i;
+    const m = open.exec(html);
+    if (!m) return out + html.slice(i);
+    if (!HIDDEN_ATTR.test(m[0])) {
+      out += html.slice(i, m.index + m[0].length);
+      i = m.index + m[0].length;
+      continue;
+    }
+    out += html.slice(i, m.index) + '\n';
+    if (/\/>$/.test(m[0]) || /^(br|hr|img|input|meta|link)$/i.test(m[1])) {
+      i = m.index + m[0].length;
+      continue;
+    }
+    // 같은 이름의 태그가 겹쳐 있을 수 있으므로 깊이를 세어 짝이 맞는 닫는 태그를 찾는다.
+    const tag = new RegExp(`<(/?)${m[1]}\\b[^>]*>`, 'gi');
+    tag.lastIndex = m.index + m[0].length;
+    let depth = 1;
+    let end = -1;
+    for (let t = tag.exec(html); t; t = tag.exec(html)) {
+      if (t[1]) depth--;
+      else if (!/\/>$/.test(t[0])) depth++;
+      if (!depth) {
+        end = t.index + t[0].length;
+        break;
+      }
+    }
+    if (end < 0) return out;
+    i = end;
+  }
+}
+
+/** 화면용 HTML(리수 번역 캐시의 값)에서 글자만 꺼낸다. 숨긴 요소의 글은 꺼내지 않는다. */
 export function htmlToText(html: string): string {
+  html = dropHiddenElements(html);
   const ENT: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
   return html
     .replace(/<(style|script)\b[\s\S]*?<\/\1\s*>/gi, '\n')
@@ -437,11 +481,32 @@ export function recentAnswers(chat: ChatSnapshot, max: number = CONFIG.recent.an
   return { answers: out, skippedStreaming, empty: out.length === 0 };
 }
 
+/**
+ * 한 답변에서 영어 문장 → 그 문장의 번역. 문장끼리 짝지어진 것만 넣는다(느슨한 짝 제외).
+ * 같은 영어 문장이 한 답변에 여러 번 나오고 번역이 서로 다르면 어느 것인지 정할 수 없으므로 넣지 않는다(마지막 것으로 덮어쓰지 않는다).
+ * approx 는 길이로 추정해 맞춘 짝이다: 보여 줄 수는 있지만 확정된 짝으로 저장하거나 뜻 추천에 쓰지 않는다.
+ */
+export function koBySentence(a: { groups: PairGroup[] }): Map<string, { ko: string; approx: boolean }> {
+  const out = new Map<string, { ko: string; approx: boolean }>();
+  const clash = new Set<string>();
+  for (const g of a.groups) {
+    if (g.kind !== 'paired' || g.loose) continue;
+    const en = g.en[0];
+    const had = out.get(en);
+    if (had && had.ko !== g.ko[0]) clash.add(en);
+    else out.set(en, { ko: g.ko[0], approx: !!g.approx || !!had?.approx });
+  }
+  for (const en of clash) out.delete(en);
+  return out;
+}
+
 export interface Candidate {
   /** 요청용 임시 번호 */
   n: string;
   en: string;
   ko?: string;
+  /** 번역이 길이로 추정해 맞춘 짝이다(확정된 짝이 아니다) */
+  approx?: boolean;
   msgId: string;
 }
 
@@ -469,9 +534,9 @@ export function pickCandidates(answers: ExtractedAnswer[], level: Cefr, alreadyS
   const out: Candidate[] = [];
   for (const a of answers) {
     if (a.ambiguous) continue;
-    const koOf = new Map<string, string>();
+    const koOf = koBySentence(a);
     // 의역 번역과 문단 단위로만 맞춘 결과는 후보 문장의 뜻으로 붙이지 않는다(한두 문장씩 밀릴 수 있다).
-    for (const g of a.groups) if (g.kind === 'paired' && !g.loose) koOf.set(g.en[0], g.ko[0]);
+
     const ranked = a.enSentences
       .filter((s) => {
         const n = wordCount(s);
@@ -485,7 +550,7 @@ export function pickCandidates(answers: ExtractedAnswer[], level: Cefr, alreadyS
       const key = normalizeAnswer(r.s);
       if (seen.has(key)) continue;
       seen.add(key);
-      out.push({ n: `c${out.length + 1}`, en: r.s, ko: koOf.get(r.s), msgId: a.msgId });
+      out.push({ n: `c${out.length + 1}`, en: r.s, ko: koOf.get(r.s)?.ko, approx: koOf.get(r.s)?.approx || undefined, msgId: a.msgId });
       taken++;
     }
   }

@@ -12,7 +12,7 @@
  *   길이가 같고 뜻이 다르면 뜻 확인으로 보낸다.
  */
 import { CONFIG } from './config';
-import type { ExtractedAnswer } from './extract';
+import { koBySentence, type ExtractedAnswer } from './extract';
 import { normalizeAnswer, tokenize, wordCount } from './text';
 import type { Card, Cefr, Sentence } from './types';
 import { LEVELS } from './types';
@@ -381,6 +381,7 @@ export interface Found {
   en: string;
   msgId: string;
   ko?: string;
+  approx?: boolean;
   /** 정확한 문장 번역이 없을 때의 문단 전체 해석 */
   koPara?: string;
   matches: LexMatch[];
@@ -389,6 +390,8 @@ export interface LexPick {
   en: string;
   msgId: string;
   ko?: string;
+  /** 번역이 길이로 추정해 맞춘 짝이다(확정된 짝이 아니다) */
+  approx?: boolean;
   /** 정확한 문장 번역이 없을 때의 문단 전체 해석 */
   koPara?: string;
   match: LexMatch;
@@ -427,7 +430,7 @@ function choose(found: Found[], opt: ScanOptions): Pick<ScanResult, 'picks' | 'c
   const again: LexPick[] = [];
   for (const f of found) {
     for (const m of f.matches) {
-      const p = { en: f.en, msgId: f.msgId, ko: f.ko, koPara: f.koPara, match: m };
+      const p = { en: f.en, msgId: f.msgId, ko: f.ko, approx: f.approx, koPara: f.koPara, match: m };
       if (known.has(keyOf(m))) again.push(p);
       else if (m.auto) autos.push(p);
       else confirm.push(p);
@@ -461,15 +464,14 @@ export function scanAll(answers: ExtractedAnswer[], index: LexIndex, opt: ScanOp
   const all: Found[] = [];
   for (const a of answers) {
     if (a.ambiguous) continue;
-    const koOf = new Map<string, string>();
-    for (const g of a.groups) if (g.kind === 'paired' && !g.loose) koOf.set(g.en[0], g.ko[0]);
+    const koOf = koBySentence(a);
     const para = paraMap(a.groups);
     for (const s of a.enSentences) {
       if (!usable(s)) continue;
       const key = normalizeAnswer(s);
       if (seen.has(key)) continue;
       seen.add(key);
-      all.push({ en: s, msgId: a.msgId, ko: koOf.get(s), koPara: koOf.has(s) ? undefined : para.get(s), matches: matchSentence(s, index) });
+      all.push({ en: s, msgId: a.msgId, ko: koOf.get(s)?.ko, approx: koOf.get(s)?.approx || undefined, koPara: koOf.has(s) ? undefined : para.get(s), matches: matchSentence(s, index) });
     }
   }
   const known = opt.known || new Set<string>();
@@ -658,6 +660,7 @@ export interface WordPick {
   en: string;
   msgId: string;
   ko?: string;
+  approx?: boolean;
   koPara?: string;
   match: WordMatch;
 }
@@ -695,8 +698,7 @@ export function chooseWords(answers: ExtractedAnswer[], phrases: LexIndex, words
   let order = 0;
   for (const a of answers) {
     if (a.ambiguous) continue;
-    const koOf = new Map<string, string>();
-    for (const g of a.groups) if (g.kind === 'paired' && !g.loose) koOf.set(g.en[0], g.ko[0]);
+    const koOf = koBySentence(a);
     const para = paraMap(a.groups);
     for (const en of a.enSentences) {
       if (!usable(en)) continue;
@@ -709,7 +711,7 @@ export function chooseWords(answers: ExtractedAnswer[], phrases: LexIndex, words
         const up = LEVELS.indexOf(m.level) - me;
         if (up < 0 || up > 1 || opt.known?.has(m.exprId)) continue;
         if (opt.guard && !opt.guard(en, m)) continue;
-        pool.push({ p: { en, msgId: a.msgId, ko: koOf.get(en), koPara: koOf.has(en) ? undefined : para.get(en), match: m }, up, order: order++ });
+        pool.push({ p: { en, msgId: a.msgId, ko: koOf.get(en)?.ko, approx: koOf.get(en)?.approx || undefined, koPara: koOf.has(en) ? undefined : para.get(en), match: m }, up, order: order++ });
       }
     }
   }

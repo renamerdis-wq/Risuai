@@ -76,7 +76,7 @@ export async function find(app: App): Promise<HTMLElement> {
       // 낱말은 표현이 잡히지 않은 문장에서만, 학습자 수준과 같거나 한 단계 위인 것을 최대 세 개 고른다. 전부 뜻 확인을 거친다.
       if (st.scan && CONFIG.features.localWords) {
         const wopt = { level: learnerLevel(app), saved: data.sentences.map((s) => s.en), known: knownWordIds(data.cards), takenSentences: new Set(st.scan.candidates.map((c) => c.en)), max: 3 };
-        const asPick = (w: { en: string; msgId?: string; ko?: string; koPara?: string; match: any }): LexPick => ({ en: w.en, msgId: w.msgId, ko: w.ko, koPara: w.koPara, match: wordAsMatch(w.match) }) as LexPick;
+        const asPick = (w: { en: string; msgId?: string; ko?: string; approx?: boolean; koPara?: string; match: any }): LexPick => ({ en: w.en, msgId: w.msgId, ko: w.ko, approx: w.approx, koPara: w.koPara, match: wordAsMatch(w.match) }) as LexPick;
         // 자주 쓰는 표현 보충을 낱말보다 먼저 고른다: 표현이 잡힌 문장은 표현으로 배우는 편이 낫다(16차 검수).
         st.fills = fillPhrases(r.recent.answers, commonIndex(), { level: learnerLevel(app), have: st.scan.candidates.length, taken: wopt.takenSentences, saved: data.sentences.map((s) => s.en), known: knownKeys(data.cards) });
         // 낱말: 초급은 자기 수준 두 칸 먼저 · 20단어 이내, 그 밖은 기존 순서 뒤 빈자리에 고급 낱말을 보탠다. 보충 표현이 차지한 문장은 쓰지 않는다.
@@ -143,7 +143,8 @@ export async function find(app: App): Promise<HTMLElement> {
     app.stack = [{ name: 'today' }];
     app.go('quiz');
   };
-  const sentenceItem = (p: LexPick) => ({ en: p.en, ko: p.ko, koPara: p.koPara, koSource: 'existing' as const, link: p.ko ? ('confirmed' as const) : ('none' as const) });
+  // 길이로 추정해 맞춘 번역은 '확인 필요'로 담는다(확정된 짝으로 저장하지 않는다).
+  const sentenceItem = (p: LexPick) => ({ en: p.en, ko: p.ko, koPara: p.koPara, koSource: 'existing' as const, link: p.ko ? (p.approx ? ('unconfirmed' as const) : ('confirmed' as const)) : ('none' as const) });
 
   // 기존 번역으로 뜻 고르기 돕기(L14): 짝이 확실한 한 문장 번역에서만 단서를 찾는다. 기기 안에서만 보고, 자동으로 고르거나 담지 않는다.
   const hintsOf = (c: LexPick): { hints: SenseHint[]; ko?: string } => {
@@ -396,7 +397,7 @@ export async function find(app: App): Promise<HTMLElement> {
   }
 
   const approved = () => st.cands.filter((c) => !st.off.has(c.n));
-  const saveItem = (c: Candidate) => ({ en: c.en, ko: c.ko, koSource: 'existing' as const, link: c.ko ? ('confirmed' as const) : ('none' as const) });
+  const saveItem = (c: Candidate) => ({ en: c.en, ko: c.ko, koSource: 'existing' as const, link: c.ko ? (c.approx ? ('unconfirmed' as const) : ('confirmed' as const)) : ('none' as const) });
 
   /* ----- AI 추천 결과 ----- */
   if (st.recs) {
