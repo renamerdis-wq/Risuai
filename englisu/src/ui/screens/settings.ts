@@ -64,7 +64,7 @@ const MENU_ICON: Record<MenuId, string> = {
   data: '<path d="M3.500 5h17v4h-17zM5 9v10.500h14V9M10 13h4"/>',
 };
 /** 설정 삽화의 배경(이미 들어 있는 서재 그림을 다시 쓴다) */
-const HERO_BG: Record<string, string> = { moon: 'theme.astral', forest: 'theme.moon', berry: 'theme.picnic' };
+const HERO_BG: Record<string, string> = { moon: 'theme.astral', forest: 'theme.spring', berry: 'theme.picnic' };
 const PALETTES = [['moon', '달빛', '#6945DA'], ['forest', '숲', '#245948'], ['berry', '딸기', '#A32C4D']] as const;
 
 export async function settings(app: App, params: Record<string, any> = {}): Promise<HTMLElement> {
@@ -527,7 +527,7 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
   const hero = h(
     'div.set-hero',
     { id: 'set-hero', 'data-palette': pal, style: `background-image:url("${art(HERO_BG[pal])}")` },
-    h('h2', '설정'),
+    h('h1', '설정'),
     h('div.set-cast', { 'aria-hidden': 'true' }, h('i.pal', { style: `background-image:url("${art('friend.hedge')}")` }), h('i.su', { 'data-su': pal === 'berry' ? 'strawberry' : 'reading', style: `background-image:url("${pal === 'berry' ? CAST_ART.strawberry || '' : SPRITES.reading?.uri || SPRITES.idle?.uri || ''}")` }), h('i.pal', { style: `background-image:url("${art('friend.lamb')}")` })),
   );
   const results = h('div', { id: 'set-results' });
@@ -545,8 +545,16 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
   // 입력란은 다시 만들지 않는다(입력 중인 글자와 커서를 지킨다). 아래 결과만 바꾼다.
   const filter = () => {
     const q = search.value.trim().toLowerCase().replace(/\s+/g, '');
-    // 검색하는 동안에는 삽화를 접는다.
+    // 검색하는 동안에는 삽화를 접는다. 삽화가 보일 때는 삽화의 큰 '설정'이 제목이고 위쪽 줄에는 앱 이름을 적는다.
     hero.style.display = q ? 'none' : '';
+    const top = page.querySelector('header.top h1') as HTMLElement | null;
+    const label = top?.querySelector('span:not(.logo)');
+    if (top && label) {
+      label.textContent = q ? '설정' : '잉글리수';
+      // 화면의 제목(h1)은 하나만: 삽화가 보이는 동안 위쪽 줄은 제목 구실을 하지 않는다.
+      if (q) top.removeAttribute('role');
+      else top.setAttribute('role', 'presentation');
+    }
     if (!q) return results.replaceChildren(shortcut, index);
     const hit = groups.filter((g) => (g.title + g.words + g.nodes.map((n) => n.textContent).join('')).toLowerCase().replace(/\s+/g, '').includes(q));
     results.replaceChildren(...(hit.length ? show(hit) : [h('p.muted', { id: 'set-none', style: 'margin-top:14px' }, '찾는 설정이 없어요. 다른 말로 찾아 보세요.')]));

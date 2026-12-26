@@ -702,15 +702,16 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .det-banner-s{font-size:13px;color:var(--ink2);margin-top:2px;font-weight:600}
 .det-banner-go{display:inline-block;margin-top:6px;font-size:13px;font-weight:800;color:var(--pri)}
 /* 설정 첫 화면: 서재 그림 위에 세 캐릭터가 검색창 위에 앉는다(삽화일 뿐, 보유 · 착용 · 친구 선택과 무관) */
-.set-hero{position:relative;height:118px;margin:-16px -16px 0;background-size:cover;background-position:center 58%;overflow:hidden}
+.set-hero{position:relative;height:136px;margin:-16px -16px 0;background-size:cover;background-position:center 58%;overflow:hidden}
 .set-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(23,19,41,.72),rgba(21,16,43,.3) 48%,rgba(30,24,41,0) 86%)}
-.set-hero h2{position:absolute;left:18px;bottom:30px;margin:0;color:#fff;font-size:28px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.4)}
-.set-cast{position:absolute;right:10px;bottom:6px;display:flex;align-items:flex-end}
+.set-hero h1{position:absolute;left:18px;bottom:44px;margin:0;color:#fff;font-size:28px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+/* 세 캐릭터는 검색창 위에 발까지 보이게 앉는다(검색창이 삽화 아래 22px 를 덮는다) */
+.set-cast{position:absolute;right:10px;bottom:20px;display:flex;align-items:flex-end}
 .set-cast i{display:block;background-size:900% 100%;background-position:0 0;background-repeat:no-repeat;filter:drop-shadow(0 2px 2px rgba(40,18,30,.35))}
 .set-cast .pal{width:56px;height:56px}
 .set-cast .su{width:92px;height:92px;margin:0 -12px -4px}
 .set-hero + .set-search{position:relative;margin-top:-22px;background:var(--card);box-shadow:0 2px 9px rgba(24,20,43,.14)}
-@media (max-width:350px){.set-hero{height:106px}.set-cast .pal{width:48px;height:48px}.set-cast .su{width:80px;height:80px}.set-hero h2{font-size:25px}}
+@media (max-width:350px){.set-hero{height:124px}.set-cast .pal{width:48px;height:48px}.set-cast .su{width:80px;height:80px}.set-hero h1{font-size:25px}}
 .set-sec{display:flex;align-items:center;gap:12px;margin:18px 2px 8px;font-size:12.5px;font-weight:800;color:var(--pri)}
 .set-sec::after{content:"";flex:1;height:1px;background:var(--line)}
 .set-plan{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:10px 14px;border-radius:var(--r);background:var(--card);border:0;color:var(--ink);text-align:left;box-shadow:var(--shadow)}
@@ -728,4 +729,33 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .pill.closet-go{position:relative;flex:none;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;font-size:19px}
 .pill.closet-go .dot{position:absolute;right:7px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--bad);border:2px solid var(--card)}
 @media (max-width:430px){header.top:has(.closet-go){gap:5px}header.top:has(.closet-go) h1 span:not(.logo){display:none}}
+
+/* 목욕 3단계: 단계 표시와 도구 · 무지개 거품(잉수 그림과 같은 자리의 상자 안에 놓는다) */
+.bath-steps{display:flex;gap:6px;margin-bottom:10px}
+.bath-step{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;border:1.5px solid var(--line);font-size:12.5px;font-weight:800;color:var(--ink2)}
+.bath-step img{width:34px;height:34px;object-fit:contain}
+.bath-step.on{border-color:var(--pri);background:var(--pri-soft);color:var(--ink)}
+.bath-step.done{opacity:.55}
+.study .stage .bath-tools{position:absolute;aspect-ratio:1;pointer-events:none;--soap:0}
+.bath-tools .bath-foam{position:absolute;top:59%;width:25.6%;aspect-ratio:1;transform:translateX(-50%);opacity:var(--soap)}
+.bath-tools .bath-bub{position:absolute;top:74%;aspect-ratio:1;background-size:298% 304%;background-position:62% 5%;background-repeat:no-repeat;transform:translateX(-50%);opacity:0}
+.bath-tools .bath-tool{position:absolute;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 3px rgba(60,30,40,.3))}
+.bath-tools .bath-tool.t0{left:75%;top:6.7%;width:40.5%;rotate:-12deg}
+.bath-tools .bath-tool.t1{left:48.9%;top:61.6%;width:33.2%}
+.bath-tools .bath-tool.t2{left:68.3%;top:14%;width:45.3%}
+.bath-tools .bath-water{position:absolute;left:34%;top:20%;width:30%;height:52%;border-radius:40% 40% 50% 50%;background:repeating-linear-gradient(100deg,rgba(201,245,255,0) 0 7px,rgba(201,245,255,.75) 7px 10px);-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent);opacity:.9}
+@media (prefers-reduced-motion:no-preference){
+  .bath-tools:not(.still) .bath-foam{animation:bathfoam 1.6s ease-in-out infinite}
+  .bath-tools:not(.still) .bath-bub{animation:bathbub 3s linear infinite}
+  .bath-tools:not(.still) .bath-tool.t0{animation:bathtap 1.35s ease-in-out infinite}
+  .bath-tools:not(.still) .bath-tool.t1:not(.held){animation:bathrub 2.2s ease-in-out infinite}
+  .bath-tools:not(.still) .bath-tool.t2:not(.held){animation:bathrinse 1.9s ease-in-out infinite}
+  .bath-tools:not(.still) .bath-water{animation:bathwater .5s linear infinite}
+  @keyframes bathfoam{50%{transform:translateX(-50%) translateY(-5%) rotate(4deg)}}
+  @keyframes bathbub{0%{opacity:0;transform:translateX(-50%) translateY(0)}45%{opacity:var(--soap)}100%{opacity:0;transform:translateX(-50%) translateY(-520%)}}
+  @keyframes bathtap{0%,55%,100%{transform:translate(-50%,-50%)}25%{transform:translate(-50%,-42%)}80%{transform:translate(-50%,-42%)}}
+  @keyframes bathrub{0%,100%{left:22%}50%{left:76%}}
+  @keyframes bathrinse{0%,100%{top:8%}50%{top:24%}}
+  @keyframes bathwater{to{background-position:-30px 0}}
+}
 `;

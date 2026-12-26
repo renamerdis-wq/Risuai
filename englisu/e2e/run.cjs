@@ -1419,15 +1419,36 @@ async function chooseDevice(page) {
     await p.waitForSelector('#care-panel');
     expect((await p.locator('.study .suds').count()) === 0 && (await rows(p)).clean.score === 30, '그만두면 거품이 남지 않고 그대로');
     await p.locator('#care-bathe').click();
-    for (let i = 0; i < 3; i++) {
-      await p.waitForTimeout(350);
+    {
+      // 3단계 손짓: 샴푸 두 번 톡톡 → 좌우로 쓱싹 → 위아래로 헹구기
+      await p.waitForSelector('#bath-tools[data-step="0"]');
       const b = await p.locator('#tub').boundingBox();
-      if (i === 0) expect(b.height >= 44 && b.width >= 44, '쓸기 영역 44px 이상');
-      await p.mouse.move(b.x + 20, b.y + b.height / 2);
-      await p.mouse.down();
-      await p.mouse.move(b.x + 80, b.y + b.height / 2, { steps: 4 });
-      await p.mouse.up();
+      expect(b.height >= 44 && b.width >= 44, '쓸기 영역 44px 이상');
+      const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+      const step = () => dev(p, () => ({ n: document.querySelector('#bath-tools').dataset.step, tool: document.querySelector('#bath-tool').dataset.tool, soap: Number(getComputedStyle(document.querySelector('#bath-tools')).getPropertyValue('--soap')), head: document.querySelector('#bath-head').textContent, on: document.querySelector('.bath-step.on').textContent, suds: document.querySelectorAll('.study .suds').length }));
+      let st = await step();
+      expect(st.n === '0' && st.tool === 'shampoo' && st.soap === 0 && st.on === '샴푸' && st.suds === 0, '처음: 샴푸, 거품 없음(예전 흰 원 거품도 없음): ' + JSON.stringify(st));
+      await p.mouse.click(cx, cy);
+      await p.waitForTimeout(200);
+      st = await step();
+      expect(st.n === '0' && st.soap > 0, '한 번 톡: 아직 샴푸 단계, 거품이 조금: ' + JSON.stringify(st));
+      await p.mouse.click(cx, cy);
+      await p.waitForSelector('#bath-tools[data-step="1"]');
+      // 위아래로만 움직이면 샤워볼 단계는 넘어가지 않는다
+      await p.mouse.move(cx, b.y + 10); await p.mouse.down(); for (let k = 0; k < 6; k++) await p.mouse.move(cx, k % 2 ? b.y + 10 : b.y + b.height - 10, { steps: 3 }); await p.mouse.up();
       await p.waitForTimeout(150);
+      expect((await step()).n === '1', '샤워볼은 좌우로 문질러야 함');
+      await p.mouse.move(b.x + 6, cy); await p.mouse.down();
+      for (let k = 0; k < 12 && (await dev(p, () => document.querySelector('#bath-tools').dataset.step)) === '1'; k++) await p.mouse.move(k % 2 ? b.x + 6 : b.x + b.width - 6, cy, { steps: 4 });
+      await p.mouse.up();
+      await p.waitForSelector('#bath-tools[data-step="2"]');
+      st = await step();
+      expect(st.tool === 'shower' && st.soap > 0.9 && st.head.includes('헹궈요'), '샤워기 단계: 거품 가득: ' + JSON.stringify(st));
+      await shot(p, '108-bath-rinse');
+      expect((await dev(p, () => Math.round(window.__dev.app.store.data.care.m.clean))) === 30, '끝나기 전에는 청결함이 그대로');
+      await p.mouse.move(cx, b.y + 8); await p.mouse.down();
+      for (let k = 0; k < 12 && (await dev(p, () => !!document.querySelector('#bath-tools'))); k++) await p.mouse.move(cx, k % 2 ? b.y + 8 : b.y + b.height - 8, { steps: 4 });
+      await p.mouse.up();
     }
     await p.waitForTimeout(300);
     s = await state();

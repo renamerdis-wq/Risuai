@@ -1,3 +1,4 @@
+import { BATH_ART } from '../mascotAssets';
 import { DUET_FRIENDS, DUET_MS, DUET_STILL_MS, duetLayer, duetLines, type Box } from '../duet';
 import { claimableOutfits, hasOutfit, wornOutfit } from '../../core/shop';
 import { josa } from '../../core/text';
@@ -105,7 +106,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   if (pv && !previewing) delete app.scratch.carePreview;
   const cs = previewing ? pv!.status : statusOf(care, nowMs());
   const pose = poseOf(cs);
-  const cst: { snack?: { steps: SnackStep[]; at: number; until: number; help?: boolean; duet?: number }; peek?: MeterId; delta?: { id: MeterId; from: number; to: number }[]; deltaAt?: number; open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; offerAt?: number; bath?: { n: number }; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; greeted?: boolean; wakeAt?: number; poseMood?: Mood; poseAt?: number; offerUntil?: number; rollUntil?: number; giftShown?: boolean } = (app.scratch.care ??= {});
+  const cst: { bath?: { n: number; taps?: number; prog?: number }; snack?: { steps: SnackStep[]; at: number; until: number; help?: boolean; duet?: number }; peek?: MeterId; delta?: { id: MeterId; from: number; to: number }[]; deltaAt?: number; open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; offerAt?: number; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; greeted?: boolean; wakeAt?: number; poseMood?: Mood; poseAt?: number; offerUntil?: number; rollUntil?: number; giftShown?: boolean } = (app.scratch.care ??= {});
   const rerender = () => void app.render();
   // 오늘 화면이나 잉수의 방이 보이는 동안에만 연출이 끝났을 때 다시 그린다.
   const onHome = () => ['today', 'care'].includes(app.stack[app.stack.length - 1]?.name);
@@ -277,11 +278,16 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const play = () => doCare('play', 'correct', '같이 노니까 신나!', 1700);
   const tuck = () => doCare('sleep', undefined, '잘 자… 쿨쿨');
   const wake = () => doCare('wake', undefined, '으음… 잘 잤다!');
+  /* 목욕 3단계: 샴푸 두 번 톡톡 → 샤워볼로 좌우 쓱싹 → 샤워기로 위아래 헹구기. n 은 지금 단계(0 · 1 · 2). */
+  const BATH_LINE = '헤헤… 좋은 냄새 나?';
+  const finishBath = () => doCare('bathe', 'towel', BATH_LINE, 1900);
+  /** 지금 단계를 마치고 다음 단계로(단추 한 번이 한 단계). 세 번째 단계를 마치면 목욕 끝. 그 전에 그만두면 아무것도 남지 않는다. */
   const scrub = () => {
     if (!cst.bath || cst.busy) return;
     cst.bath.n++;
-    // 세 번째 쓸기에서 목욕을 마친다. 그 전에 닫으면 취소되고 거품은 남지 않는다.
-    if (cst.bath.n >= 3) return void doCare('bathe', 'towel', '뽀송뽀송해졌어!', 1900);
+    cst.bath.taps = 0;
+    cst.bath.prog = 0;
+    if (cst.bath.n >= 3) return void finishBath();
     rerender();
   };
   const meters = metersOf(care, nowMs());
@@ -692,12 +698,14 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     ? h(
         'div.card.care-panel',
         { id: 'care-bath' },
-        h('div.ko.lead', `거품을 쓱쓱 문질러 주세요 (${cst.bath.n}/3)`),
-        h('div.muted', '욕조를 쓸거나 아래 버튼을 눌러요.'),
+        // 단계 표시: 지금 쓰는 도구를 강조한다.
+        h('div.bath-steps', { id: 'bath-steps', 'data-step': String(cst.bath.n) }, (['shampoo', 'puff', 'shower'] as const).map((k, i) => h('div.bath-step' + (i === cst.bath!.n ? '.on' : i < cst.bath!.n ? '.done' : ''), h('img', { src: BATH_ART[k] || '', alt: '', draggable: 'false' }), ['샴푸', '샤워볼', '샤워기'][i]))),
+        h('div.ko.lead', { id: 'bath-head' }, ['샴푸를 두 번 톡톡!', '거품을 쓱싹쓱싹!', '깨끗하게 헹궈요'][cst.bath.n] + ` (${cst.bath.n + 1}/3)`),
+        h('div.muted', { id: 'bath-hint' }, ['욕조를 두 번 톡톡 누르거나 아래 버튼을 눌러요.', '욕조 위를 좌우로 문지르거나 아래 버튼을 눌러요.', '욕조 위를 위아래로 움직이거나 아래 버튼을 눌러요.'][cst.bath.n]),
         h(
           'div.care-grid',
-          btn('쓱쓱', scrub, '', { id: 'bath-scrub' }),
-          btn('한 번에 씻기', () => doCare('bathe', 'towel', '뽀송뽀송해졌어!', 1900), 'pri', { id: 'bath-all' }),
+          btn(['샴푸 짜기', '쓱싹 씻기', '헹구기'][cst.bath.n], scrub, '', { id: 'bath-scrub' }),
+          btn('한 번에 씻기', () => finishBath(), 'pri', { id: 'bath-all' }),
         ),
         btn('그만하기', () => (delete cst.bath, rerender()), 'block ghost', { id: 'bath-cancel', style: 'margin-top:8px' }),
       )
@@ -832,23 +840,57 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     // 욕조 위에서 시작한 쓸기만 인식한다(나머지 화면의 스크롤은 그대로).
     const tub = banner.querySelector('#tub') as HTMLElement | null;
     if (tub) {
-      // 쓸기 한 번마다 화면을 다시 그리므로, 누른 자리는 요소가 아니라 화면 상태에 둔다.
-      // 한 번 누른 채로는 한 번만 센다(문지르는 동작 세 번으로 마친다).
-      const sw = (app.scratch.swipe ??= { from: null as number | null, counted: false });
+      // 단계마다 다른 손짓: 샴푸는 두 번 톡톡, 샤워볼은 좌우로, 샤워기는 위아래로. 움직인 만큼 채워지고 다 차면 다음 단계로 간다.
+      // 손가락을 따라가는 도구와 거품은 다시 그리지 않고 바로 옮긴다(단계가 바뀔 때만 다시 그린다).
+      const sw = (app.scratch.swipe ??= { x: null as number | null, y: 0 });
+      const unit = () => 960 / Math.max(1, (banner.querySelector('.stage') as HTMLElement).getBoundingClientRect().width);
+      const paint = () => {
+        const layer = banner.querySelector('.bath-tools') as HTMLElement | null;
+        if (layer && cst.bath) layer.style.setProperty('--soap', String(cst.bath.n === 0 ? (cst.bath.taps ? 0.45 : 0) : cst.bath.n === 1 ? 0.45 + 0.55 * (cst.bath.prog || 0) : 1 - (cst.bath.prog || 0)));
+      };
       tub.addEventListener('pointerdown', (e) => {
         // 글자 선택이나 끌어다 놓기가 시작되면 브라우저가 쓸기를 끊어 버린다(특히 마우스에서).
         e.preventDefault();
         getSelection()?.removeAllRanges();
-        sw.from = e.clientX;
-        sw.counted = false;
+        if (!cst.bath || cst.busy) return;
+        try {
+          tub.setPointerCapture(e.pointerId);
+        } catch {
+          /* 잡지 못해도 욕조 위에서의 움직임은 받는다 */
+        }
+        sw.x = e.clientX;
+        sw.y = e.clientY;
+        if (cst.bath.n === 0) {
+          cst.bath.taps = (cst.bath.taps || 0) + 1;
+          sw.x = null;
+          if (cst.bath.taps >= 2) return scrub();
+          rerender(); // 첫 번째 톡: 거품이 조금 올라온다
+        }
       });
       tub.addEventListener('pointermove', (e) => {
-        if (sw.from === null || sw.counted || Math.abs(e.clientX - sw.from) < 34) return;
-        sw.counted = true;
-        scrub();
+        if (sw.x === null || !cst.bath || cst.busy || cst.bath.n === 0) return;
+        const k = unit();
+        const d = cst.bath.n === 1 ? Math.abs(e.clientX - sw.x) * k : Math.abs(e.clientY - sw.y) * k;
+        sw.x = e.clientX;
+        sw.y = e.clientY;
+        cst.bath.prog = Math.min(1, (cst.bath.prog || 0) + d / (cst.bath.n === 1 ? 880 : 490));
+        // 도구가 손가락을 따라온다(욕조 둘레를 벗어나지 않게).
+        const layer = banner.querySelector('.bath-tools') as HTMLElement | null;
+        const tool = layer?.querySelector('.bath-tool') as HTMLElement | null;
+        if (layer && tool) {
+          const b = layer.getBoundingClientRect();
+          tool.classList.add('held');
+          tool.style.left = `${Math.max(10, Math.min(90, ((e.clientX - b.left) / b.width) * 100))}%`;
+          tool.style.top = `${Math.max(4, Math.min(cst.bath.n === 1 ? 78 : 34, ((e.clientY - b.top) / b.height) * 100 - (cst.bath.n === 2 ? 30 : 0)))}%`;
+        }
+        paint();
+        if (cst.bath.prog >= 1) {
+          sw.x = null;
+          scrub();
+        }
       });
       tub.addEventListener('dragstart', (e) => e.preventDefault());
-      const end = () => (sw.from = null);
+      const end = () => (sw.x = null);
       tub.addEventListener('pointerup', end);
       tub.addEventListener('pointercancel', end);
     }
@@ -900,7 +942,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     ]);
 
   /* ----- 서재 그림, 친밀도, (필요할 때만) 한마디 ----- */
-  const banner = pokeable(studyBanner(mood, data.shop.equipped, { nap: cs.asleep && !cst.bath && !cst.snack && !previewing ? (giftsOf(care).bed && ownsPresent(giftsOf(care), giftsOf(care).bed!) ? 'bed' : 'plain') : undefined, outfit: wornOutfit(data.shop), label: `잉수의 서재 · ${saidFull || said}`, glow: data.shop.glow, decorOff: data.shop.decorOff, dirt: cs.dirt, bath: cst.bath?.n, say: cst.bath ? undefined : cst.say?.text,
+  const banner = pokeable(studyBanner(mood, data.shop.equipped, { nap: cs.asleep && !cst.bath && !cst.snack && !previewing ? (giftsOf(care).bed && ownsPresent(giftsOf(care), giftsOf(care).bed!) ? 'bed' : 'plain') : undefined, outfit: wornOutfit(data.shop), label: `잉수의 서재 · ${saidFull || said}`, glow: data.shop.glow, decorOff: data.shop.decorOff, dirt: cs.dirt, bath: cst.bath ? 0 : undefined, say: cst.bath ? undefined : cst.say?.text,
         sayFrom: cst.say?.text === GIFT_LINE ? 'friend' : undefined,
         // 고슴도치 친구의 도토리: 고슴도치가 장착돼 있을 때만 그림을 보여준다(친구를 빼면 그림만 숨기고 선물은 남는다).
         friendPose: hedge && cst.offerUntil && cst.offerUntil > Date.now() && !cst.bath ? 'offer' : undefined,
@@ -925,6 +967,21 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     if (who && bedtime) {
       who.classList.add('snacking');
       who.appendChild(snackLayer(bedSteps(gifts.bed!), (app.scratch.bedAt ??= Date.now()), true));
+    }
+    if (who && stage && cst.bath) {
+      const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const n = cst.bath.n;
+      const soap = n === 0 ? (cst.bath.taps ? 0.45 : 0) : n === 1 ? 0.45 + 0.55 * (cst.bath.prog || 0) : 1 - (cst.bath.prog || 0);
+      // 잉수(욕조) 그림과 같은 자리 · 크기의 상자 안에, 시안의 자리 비율대로 도구와 거품을 놓는다.
+      const layer = h(
+        'div.bath-tools' + (reduced ? '.still' : ''),
+        { id: 'bath-tools', 'aria-hidden': 'true', 'data-step': String(n), style: `left:${who.style.left};width:${who.style.width};bottom:${who.style.bottom};--soap:${soap}` },
+        [0, 1, 2].map((i) => h('img.bath-foam', { src: BATH_ART.foam || '', alt: '', draggable: 'false', style: `left:${22.8 + i * 25.65}%;animation-delay:${-i * 0.5}s` })),
+        Array.from({ length: 8 }, (_, i) => h('i.bath-bub', { style: `left:${50 + (i % 2 ? 1 : -1) * (30 + ((i * 7) % 18))}%;width:${4 + (i % 5) * 1.7}%;animation-delay:${-i * 0.37}s;background-image:url(${BATH_ART.foam || ''})` })),
+        n === 2 ? h('i.bath-water') : null,
+        h('img.bath-tool.t' + n, { id: 'bath-tool', src: BATH_ART[['shampoo', 'puff', 'shower'][n]] || '', alt: '', draggable: 'false', 'data-tool': ['shampoo', 'puff', 'shower'][n] }),
+      );
+      stage.appendChild(layer);
     } else if (who && stage && cst.snack?.duet !== undefined) {
       // 같이 먹기: 평소 잉수와 친구 그림을 숨기고, 같은 자리에 맞춘 그림판을 올린다.
       const pct = (el: HTMLElement | null, k: 'left' | 'width' | 'bottom') => parseFloat(el?.style[k] || 'NaN');
