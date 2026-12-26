@@ -5,6 +5,7 @@
  *   승인받은 버전과 지금 버전이 다르면 배너를 멈추고 '다시 켜 주세요' 상태로 둔다(시작할 때 권한 창을 띄우지 않는다).
  * - 설정은 이 기기에만 둔다(백업으로 옮기지 않는다). 전체 삭제는 이 설정도 지운다.
  */
+import { CONFIG } from '../core/config';
 import { hasStamp } from '../core/acorns';
 import { lineOf, poseOf, statusOf } from '../core/care';
 import { notePoke, syncBook } from '../core/book';
@@ -25,6 +26,8 @@ interface Saved extends FloatPrefs {
   /** 승인받았을 때의 플러그인 버전 */
   ver?: string;
   playful?: boolean;
+  /** 켤지 한 번이라도 정해졌는지(처음 한 번의 자동 요청, 또는 설정에서 켜고 끈 것). 정해진 뒤에는 시작할 때 다시 묻지 않는다 */
+  asked?: boolean;
 }
 
 export interface FloatHost {
@@ -89,9 +92,20 @@ export class FloatManager {
     void this.kv.set(FLOAT_KEY, JSON.stringify(this.saved)).catch(() => undefined);
   }
 
-  /** 플러그인이 시작될 때. 켜 둔 사람에게만, 승인이 유효해 보일 때만 띄운다. 권한 창은 여기서 띄우지 않는다. */
+  /**
+   * 플러그인이 시작될 때.
+   * - 기본값은 켜짐이다: 아직 한 번도 정하지 않았으면 처음 한 번만 켜기를 시도한다(이때 리수의 권한 창이 뜬다).
+   *   거절하면 꺼 둔 채로 기억하고, 다음 시작부터는 묻지 않는다(설정에서 직접 켤 때만 다시 요청한다).
+   * - 켜 둔 사람은 승인이 유효해 보일 때만 띄운다. 업데이트 뒤의 재승인은 설정에서 다시 켤 때만 요청한다.
+   */
   async boot(): Promise<void> {
     await this.load();
+    if (!this.saved.on && !this.saved.asked && this.supported && CONFIG.features.floatDefault) {
+      this.saved.asked = true;
+      this.persist();
+      await this.begin();
+      return;
+    }
     if (!this.saved.on) return void (this.status = this.supported ? 'off' : 'unsupported');
     if (!this.supported) return void (this.status = 'unsupported');
     if (this.saved.ver !== this.version) {
@@ -108,6 +122,7 @@ export class FloatManager {
   async enable(): Promise<FloatStatus> {
     await this.load();
     if (!this.supported) return (this.status = 'unsupported');
+    this.saved.asked = true;
     // 리수의 권한 창은 본화면에 뜨는데, 잉글리수 화면(전체 화면 iframe)이 그 위를 덮는다.
     // 그래서 묻는 동안 잉글리수 화면을 내리고, 답을 받은 뒤 다시 연다.
     const wasOpen = this.host.isOpen();
@@ -125,6 +140,7 @@ export class FloatManager {
     await this.floating?.stop();
     this.floating = undefined;
     this.saved.on = false;
+    this.saved.asked = true; // 직접 껐다: 다음 시작에 다시 켜려 하지 않는다
     this.persist();
     this.status = this.supported ? 'off' : 'unsupported';
   }

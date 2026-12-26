@@ -2271,6 +2271,70 @@ async function chooseDevice(page) {
   };
   const toChat = async (p) => { await p.locator('header .pill.chat').click(); await p.waitForTimeout(500); };
 
+  await test('작은 잉수 기본 켜짐: 처음 한 번만 리수에 권한을 묻고 허락하면 바로 뜨며, 거절하면 다시 묻지 않는다. 설정은 잉수와 친구들에 있다', async () => {
+    // 허락하는 경우
+    let p = await floatSetup('date=2026-06-10&chat=en&float=grant&floatdefault=on');
+    let st = await dev(p, () => ({ asked: window.__dev.permissionAsked, status: window.__dev.app.float.status }));
+    let f = await fl(p);
+    expect(st.asked === 1 && st.status === 'on' && f.exists, '처음 시작에 한 번 묻고 켜짐: ' + JSON.stringify([st, f.exists]));
+    // 설정에서의 자리: 잉수와 친구들 메뉴 안, 채팅과 개인정보에는 없음
+    await dev(p, () => window.__dev.app.go('settings', { menu: 'ingsu' }));
+    await p.waitForSelector('#float-card');
+    const ing = await dev(p, () => ({ secs: [...document.querySelectorAll('main .sec')].map((e) => e.textContent), status: document.querySelector('#float-card').dataset.status, note: document.querySelector('#float-card').textContent.includes('기본은 켜짐') }));
+    expect(ing.secs.includes('채팅에 잉수 띄우기') && ing.secs.includes('잉수') && ing.status === 'on' && ing.note, '잉수와 친구들 메뉴에 있음: ' + JSON.stringify(ing));
+    await dev(p, () => { const a = window.__dev.app; a.stack[a.stack.length - 1] = { name: 'settings', params: { menu: 'chat' } }; return a.render(); });
+    await p.waitForSelector('#src-mode');
+    expect(!(await dev(p, () => !!document.querySelector('#float-card'))), '채팅과 개인정보 메뉴에는 없음');
+    // 직접 끄면 다음 시작에 다시 켜려 하지 않는다
+    await dev(p, () => window.__dev.app.float.disable());
+    const stored = await dev(p, () => Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])));
+    await p.context().close();
+    p = await open('date=2026-06-10&chat=en&float=grant&floatdefault=on', stored);
+    await p.waitForTimeout(900);
+    st = await dev(p, () => ({ asked: window.__dev.permissionAsked, status: window.__dev.app.float.status }));
+    expect(st.asked === 0 && st.status === 'off' && !(await fl(p)).exists, '직접 끈 뒤에는 시작할 때 묻지 않음: ' + JSON.stringify(st));
+    await p.context().close();
+    // 거절하는 경우
+    p = await floatSetup('date=2026-06-10&chat=en&float=deny&floatdefault=on');
+    st = await dev(p, () => ({ asked: window.__dev.permissionAsked, status: window.__dev.app.float.status }));
+    expect(st.asked === 1 && st.status === 'denied' && !(await fl(p)).exists, '거절하면 꺼진 채: ' + JSON.stringify(st));
+    const stored2 = await dev(p, () => Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])));
+    await p.context().close();
+    p = await open('date=2026-06-10&chat=en&float=deny&floatdefault=on', stored2);
+    await p.waitForTimeout(900);
+    st = await dev(p, () => ({ asked: window.__dev.permissionAsked, status: window.__dev.app.float.status }));
+    expect(st.asked === 0 && st.status === 'off', '다시 열어도 묻지 않음: ' + JSON.stringify(st));
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('AI 사용량(L8): AI 없이 한 일을 건수로 보여 주고, 금액의 근거를 나눠 적으며, 원화는 정수로 적는다', async () => {
+    const p = await open('date=2026-12-23&chat=empty');
+    await skipOnboarding(p);
+    await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+    await dev(p, () => {
+      const a = window.__dev.app; const d = a.store.data; const u = a.store.usage;
+      const mk = (id, source, at, exprId, senseId) => { d.sentences.push({ id: 's' + id, en: 'A made-up line ' + id + '.', link: 'confirmed', work: '가상', savedAt: at, src: 'chat', srcChat: 'roomA' }); d.cards.push({ id: 'c' + id, sentenceId: 's' + id, start: 0, end: 1, answer: 'A', meaningKo: '뜻', source, exprId, senseId, active: true, known: false, createdAt: at, srs: { stage: -1 } }); };
+      mk('1', 'dict', '2026-12-20T03:00:00.000Z', 'en.pick_up', 'u.aaa');
+      mk('2', 'dict', '2026-12-23T03:00:00.000Z', 'en.pick_up', 'u.aaa');
+      mk('3', 'ai', '2026-12-23T04:00:00.000Z');
+      mk('4', 'manual', '2026-12-23T05:00:00.000Z');
+      d.lexUser = { schemaVersion: 1, senses: [{ exprId: 'en.pick_up', senseId: 'u.aaa', ko: '요령을 익히다', scope: 'c:roomA', updatedAt: '2026-12-20T03:00:00.000Z' }], muted: [] };
+      const e = (id, over) => ({ id, at: '2026-12-23T03:00:00.000Z', date: '2026-12-23', feature: 'analyze', mode: 'sub', status: 'ok', sentences: 1, inChars: 100, outChars: 50, inTokens: 30, outTokens: 10, tokenBasis: 'estimated', costKind: 'estimated', cost: 1234.4, currency: 'KRW', resolved: true, ...over });
+      u.entries.push(e('u1', {}), e('u2', { costKind: 'unknown', cost: undefined, currency: undefined }), e('u3', { cost: 0.5, currency: 'USD' }));
+      return a.store.commit('core').then(() => a.go('usage'));
+    });
+    await p.waitForSelector('#usage-local');
+    const v = await dev(p, () => ({ dict: document.querySelector('#local-dict').textContent, reuse: document.querySelector('#local-reuse').textContent, manual: document.querySelector('#local-manual').textContent, ai: document.querySelector('#local-ai').textContent, cost: document.querySelector('#usage-cost').textContent, kinds: document.querySelector('#usage-kinds').textContent, multi: !!document.querySelector('#usage-multi'), note: document.querySelector('#usage-local').textContent }));
+    expect(v.dict === '2장' && v.reuse === '1회' && v.manual === '1장' && v.ai === '1장', '이번 달: 기기 추천 2 · 다시 씀 1 · 직접 1 · AI 1: ' + JSON.stringify(v));
+    expect(v.cost.includes('₩1,234') && v.cost.includes('$0.50') && !v.cost.includes('1234.40') && v.multi, '원화는 정수, 통화는 따로: ' + v.cost);
+    expect(v.kinds.includes('추정 2건') && v.kinds.includes('확인 불가 1건(합계에 없음)'), '금액의 근거: ' + v.kinds);
+    expect(v.note.includes('건수만') && !/[₩$]\s?\d/.test(v.note), '아낀 금액은 지어내지 않음');
+    await shot(p, '110-usage-local');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
   await test('플로팅 잉수: 기본 꺼짐 → 안내 뒤 계속하기에서만 권한 요청 → 입력창 위에 표시, 탭·말풍선·드래그·길게 누르기', async () => {
     const p = await floatSetup('date=2026-06-10&chat=en&float=grant');
     let f = await fl(p);

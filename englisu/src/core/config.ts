@@ -50,7 +50,7 @@ export const CONFIG = {
     snowItem: 'effect.snow',
   },
   /** 아직 열지 않은 학습 유형. 구현되면 true 로 바꾼다. */
-  features: { /** 기기 사전으로 표현 찾기(v0.7). 끄면 예전 후보 목록부터 보여 준다 */ localLexicon: true, /** 잉수가 먼저 준비하는 선물(계절 선물, 친밀도 편지). 첫 답례는 이것과 무관하게 동작한다 */ ingsuGifts: true, /** 선물 도착 알림 창을 자동으로 띄운다(사용자가 설정에서 끌 수 있다) */ giftPopup: true, /** 표현이 모자랄 때 낱말 후보를 뜻 확인 목록에 더한다(묶음당 최대 3개) */ localWords: true, /** 기존 사용자에게 하루 학습량을 한 번 묻는다 */ planAsk: true, grammar: false, listening: false },
+  features: { /** 기기 사전으로 표현 찾기(v0.7). 끄면 예전 후보 목록부터 보여 준다 */ localLexicon: true, /** 잉수가 먼저 준비하는 선물(계절 선물, 친밀도 편지). 첫 답례는 이것과 무관하게 동작한다 */ ingsuGifts: true, /** 선물 도착 알림 창을 자동으로 띄운다(사용자가 설정에서 끌 수 있다) */ giftPopup: true, /** 표현이 모자랄 때 낱말 후보를 뜻 확인 목록에 더한다(묶음당 최대 3개) */ localWords: true, /** 기존 사용자에게 하루 학습량을 한 번 묻는다 */ planAsk: true, /** 채팅 화면의 작은 잉수를 기본으로 켠다(처음 한 번 리수의 권한 창이 뜬다) */ floatDefault: true, grammar: false, listening: false },
   /** 상점 아이템을 manifest 의 enabled 와 다르게 켜거나 끌 때 쓴다(예: { 'effect.crown': true }) */
   shopFlags: {} as Record<string, boolean>,
 } as const;

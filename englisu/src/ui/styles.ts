@@ -760,7 +760,7 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
   @keyframes bathbub{0%{opacity:0;transform:translateX(-50%) translateY(0)}45%{opacity:var(--soap)}100%{opacity:0;transform:translateX(-50%) translateY(-520%)}}
   @keyframes bathtap{0%,55%,100%{transform:translate(-50%,-50%)}25%{transform:translate(-50%,-42%)}80%{transform:translate(-50%,-42%)}}
   @keyframes bathrub{0%,100%{left:22%}50%{left:76%}}
-  @keyframes bathrinse{0%,100%{top:8%}50%{top:24%}}
+  @keyframes bathrinse{0%,100%{top:8%}50%{top:21%}}
   @keyframes bathdrop{0%{opacity:0;transform:translate(0,0) scale(.7)}20%{opacity:.95}80%{opacity:.8}100%{opacity:0;transform:translate(-90%,330%) scale(1)}}
 }
 

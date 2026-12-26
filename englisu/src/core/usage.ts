@@ -264,11 +264,14 @@ export interface Summary {
   cost: Record<string, number>;
   /** 금액을 계산하지 못한 전송 건수 */
   unknownCost: number;
+  /** 금액이 있는 전송 가운데 직접 넣은 단가로 추정한 건수 · 제공자가 알려 준 건수 */
+  estCost: number;
+  repCost: number;
   unresolved: number;
 }
 
 export function summarize(entries: UsageEntry[]): Summary {
-  const s: Summary = { ok: 0, fail: 0, cancelled: 0, cache: 0, calls: 0, inTokens: 0, outTokens: 0, inChars: 0, outChars: 0, estimated: false, noTokens: 0, cost: {}, unknownCost: 0, unresolved: 0 };
+  const s: Summary = { ok: 0, fail: 0, cancelled: 0, cache: 0, calls: 0, inTokens: 0, outTokens: 0, inChars: 0, outChars: 0, estimated: false, noTokens: 0, cost: {}, unknownCost: 0, estCost: 0, repCost: 0, unresolved: 0 };
   for (const e of entries) {
     if (e.status === 'cache') {
       s.cache++;
@@ -291,7 +294,11 @@ export function summarize(entries: UsageEntry[]): Summary {
       if (e.tokenBasis === 'estimated') s.estimated = true;
     }
     if (e.costKind === 'unknown' || e.cost === undefined) s.unknownCost++;
-    else s.cost[e.currency || 'USD'] = (s.cost[e.currency || 'USD'] || 0) + e.cost;
+    else {
+      s.cost[e.currency || 'USD'] = (s.cost[e.currency || 'USD'] || 0) + e.cost;
+      if (e.costKind === 'reported') s.repCost++;
+      else s.estCost++;
+    }
     if (unresolved(e)) s.unresolved++;
   }
   return s;
@@ -357,9 +364,22 @@ export function checkBudget(state: UsageState, mode: ModelMode, est: Estimate, t
   return out;
 }
 
+/** 소수 자리를 쓰지 않는 통화 */
+const WHOLE = new Set(['KRW', 'JPY', 'VND', 'IDR', 'CLP', 'HUF']);
+const SIGN: Record<string, string> = { USD: '$', KRW: '₩', JPY: '¥', EUR: '€', GBP: '£' };
+
+/**
+ * 금액 표기. 통화는 서로 바꾸거나 더하지 않는다(환율을 알 수 없다).
+ * 원 · 엔처럼 소수를 쓰지 않는 통화는 정수로, 그 밖에는 소수 둘째 자리까지. 아주 작은 금액은 0으로 보이지 않게 자릿수를 늘린다.
+ */
 export function fmtMoney(v: number, currency = 'USD'): string {
-  const digits = v !== 0 && Math.abs(v) < 0.01 ? 4 : 2;
-  return `${currency === 'USD' ? '$' : currency + ' '}${v.toFixed(digits)}`;
+  const c = (currency || 'USD').toUpperCase();
+  const whole = WHOLE.has(c);
+  const digits = whole ? (v !== 0 && Math.abs(v) < 1 ? 2 : 0) : v !== 0 && Math.abs(v) < 0.01 ? 4 : 2;
+  // 자릿점은 정수 부분에만 찍는다.
+  const [whole0, frac] = Math.abs(v).toFixed(digits).split('.');
+  const n = whole0.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (frac ? '.' + frac : '');
+  return `${v < 0 ? '-' : ''}${SIGN[c] ?? c + ' '}${n}`;
 }
 
 /* ---------- 보관 기한 ---------- */

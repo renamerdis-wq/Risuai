@@ -2,6 +2,7 @@
  * 설정 → AI 사용량. 잉글리수가 시작한 요청만 보여준다.
  * 원문이나 채팅 이름은 기록하지도 보여주지도 않는다.
  */
+import { localUse } from '../../core/localUse';
 import { emptyUsage, fmtMoney, inPeriod, summarize, unresolved, wasSent, type Period, type PriceProfile, type UsageEntry, type ModelMode } from '../../core/usage';
 import type { App } from '../app';
 import { btn, chip, h } from '../dom';
@@ -45,6 +46,7 @@ export function usage(app: App): HTMLElement {
       : s.noTokens === s.calls
         ? `토큰 확인 불가 ${s.noTokens}건 · 입력 ${s.inChars.toLocaleString()}자 / 출력 ${s.outChars.toLocaleString()}자`
         : `입력 ${s.inTokens.toLocaleString()} / 출력 ${s.outTokens.toLocaleString()}토큰${s.estimated ? ' (추정 포함)' : ''}${s.noTokens ? ` · 토큰 확인 불가 ${s.noTokens}건 별도` : ''}`;
+  const lu = localUse(app.store.data, period, app.store.today());
   const costLine = costs.length
     ? costs.map(([c, v]) => fmtMoney(v, c)).join(' + ') + (period === 'month' && monthLimit ? ` / 알림 기준 ${fmtMoney(monthLimit, u.prices.sub?.currency || u.prices.main?.currency)}` : '')
     : s.calls
@@ -190,12 +192,26 @@ export function usage(app: App): HTMLElement {
       h(
         'div.card',
         { id: 'usage-summary' },
-        h('div.kv', h('span', `${PERIOD[period]} 예상 비용 합계`), h('b', costLine)),
-        s.unknownCost ? h('div.kv', h('span', '금액 확인 불가'), h('b', `${s.unknownCost}건 별도`)) : null,
+        h('div.kv', h('span', `${PERIOD[period]} 예상 비용 합계`), h('b', { id: 'usage-cost' }, costLine)),
+        // 합계가 어떤 값으로 이루어졌는지 나눠 적는다: 직접 넣은 단가로 추정한 것, 제공자가 알려 준 것, 금액을 알 수 없는 것(합계에 넣지 않는다).
+        s.calls ? h('div.kv', { id: 'usage-kinds' }, h('span', '금액의 근거'), h('b', { style: 'text-align:right' }, [s.estCost ? `추정 ${s.estCost}건` : '', s.repCost ? `보고 ${s.repCost}건` : '', s.unknownCost ? `확인 불가 ${s.unknownCost}건(합계에 없음)` : ''].filter(Boolean).join(' · ') || '-')) : null,
+        costs.length > 1 ? h('div.tiny', { id: 'usage-multi' }, '통화가 다른 금액은 서로 더하지 않고 따로 적어요(환율을 알 수 없어요).') : null,
         h('div.kv', h('span', '사용량'), h('b', { style: 'text-align:right' }, tokenLine)),
         h('div.kv', h('span', '요청'), h('b', `성공 ${s.ok} · 실패 ${s.fail} · 취소 ${s.cancelled} · 저장된 분석 사용 ${s.cache}`)),
         s.unresolved ? h('div.banner.warn', { style: 'margin-top:8px' }, `결과를 확인하지 못한 전송이 ${s.unresolved}건 있어요. 요금이 나갔을 수 있어요.`) : null,
         h('div.tiny', { style: 'margin-top:8px' }, '잉글리수가 보낸 요청만 세요. 일반 대화, 다른 플러그인, 계정 전체 요금은 들어 있지 않아요. 리수가 실제 토큰 수와 청구액을 알려주지 않아서 “보고된” 값은 없고, 토큰과 금액은 직접 넣은 기준으로 계산한 추정이에요. 리수 안에서 몇 번 호출됐는지는 알 수 없어 플러그인 요청 수로 세요.'),
+      ),
+
+      // AI 없이 한 일(L8): 저장된 카드와 내 사전에서 세는 건수. 금액으로 바꾸지 않는다.
+      h('div.sec', 'AI 없이 한 일'),
+      h(
+        'div.card',
+        { id: 'usage-local' },
+        h('div.kv', h('span', '기기 추천으로 만든 카드'), h('b', { id: 'local-dict' }, `${lu.dict}장`)),
+        h('div.kv', h('span', '내 사전의 뜻을 다시 쓴 횟수'), h('b', { id: 'local-reuse' }, `${lu.reuse}회`)),
+        h('div.kv', h('span', '직접 만든 카드'), h('b', { id: 'local-manual' }, `${lu.manual}장`)),
+        h('div.kv', h('span', 'AI 분석으로 만든 카드'), h('b', { id: 'local-ai' }, `${lu.ai}장`)),
+        h('div.tiny', { style: 'margin-top:8px' }, `${PERIOD[period]} 만든 카드 기준이에요. 기기 추천과 내 사전은 외부로 보내는 것이 없어 요금이 들지 않아요. 얼마를 아꼈는지는 알 수 없어서 건수만 적어요.`),
       ),
 
       h('div.sec', '단가와 예산'),
