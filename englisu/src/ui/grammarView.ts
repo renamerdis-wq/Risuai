@@ -26,7 +26,7 @@ export function grammarView(g: Grammar | undefined, answer: string, id = 'q-gram
     h(
       'div.gr-head',
       showBase ? h('div.grow', h('span.tiny', '기본형 '), h('b.en.gr-base', { id: id + '-base', lang: 'en' }, g.base!)) : h('div.grow.tiny', { id: id + '-kind' }, g.inner ? '표현 속 동사' : '동사의 형태'),
-      h('span.tiny.gr-src', { id: id + '-src' }, '기기 사전'),
+      h('span.tiny.gr-src', { id: id + '-src' }, '내장 사전'),
     ),
     table,
     g.tense ? h('div.gr-tense', { id: id + '-tense' }, h('b.en', { lang: 'en' }, g.tense.span), ' ', h('span.gr-tag', g.tense.label)) : null,

@@ -1022,4 +1022,27 @@ details.ex[open]>summary::after{content:'－'}
 
 /* L24 · 내장 사전 안내: 13px, 본문 보조색(밝게 · 어둡게 모두 대비 4.5 이상) */
 .dict-note{font-size:13px;line-height:1.55;color:var(--ink2);margin:10px 2px 0;word-break:keep-all}
+
+/* 잠자리 꾸미기 */
+.bed-row{min-height:56px;gap:12px}
+.bed-row img{width:40px;height:40px;object-fit:contain;flex:none}
+.bed-none{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--ink3)}
+.bed-row.on{box-shadow:inset 0 0 0 2px var(--pri)}
+.bed-row[disabled]{opacity:.55}
+.bed-check{width:22px;height:22px;border-radius:50%;background:var(--pri);color:var(--pri-ink);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+
+/* L23 · 표현 찾기 방식 카드(첫 설정과 설정이 같이 쓴다) */
+.mcards{display:flex;flex-direction:column;gap:8px}
+.mcard{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:56px;padding:12px;text-align:left;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.mcard.on{border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
+.mcard[disabled]{opacity:.6}
+.mcard b{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:15px}
+.mcard em{font-style:normal;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--pri-soft,rgba(120,90,220,.14));color:var(--pri)}
+.mcard-note{display:block;font-size:13px;line-height:1.5;color:var(--ink2);margin-top:3px;word-break:keep-all}
+.mcard-dot{flex:none;width:18px;height:18px;margin-top:2px;border-radius:50%;border:2px solid var(--ink3)}
+.mcard.on .mcard-dot{border-color:var(--pri);background:radial-gradient(circle,var(--pri) 0 45%,transparent 50%)}
+.setup-card{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.setup-card b{font-size:14px}
+.welcome-ex{margin-top:14px;text-align:center}
+.welcome-ex .en{font-size:18px;margin:4px 0}
 `;

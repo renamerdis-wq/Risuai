@@ -15,6 +15,8 @@ import { btn, h } from '../dom';
 import { loadRecent, setSourceMode } from '../flows';
 import { clearSourceNames, sourceMode } from '../../core/source';
 
+import { DICT_NOTE } from '../dictNote';
+import { methodCards } from '../methodCards';
 declare const __VERSION__: string;
 
 const WHERE: Record<StorageChoice, string> = { temp: '임시 (화면을 새로 열면 사라져요)', device: '이 기기에만', save: '리수 세이브와 함께' };
@@ -65,8 +67,6 @@ const MENU_ICON: Record<MenuId, string> = {
 };
 /** 설정 삽화의 배경(이미 들어 있는 서재 그림을 다시 쓴다) */
 const HERO_BG: Record<string, string> = { moon: 'theme.astral', forest: 'theme.spring', berry: 'theme.picnic' };
-/** L24 · 내장 사전의 제작 안내(설정과 소개글에 같은 문구를 쓴다) */
-export const DICT_NOTE = '잉글리수 내장 사전은 AI를 활용해 미리 만들었어요. 뜻과 설명에 오류가 있을 수 있어요. 내장 사전만 사용할 때는 잉글리수가 학습을 위해 채팅을 AI에 보내지 않아요.';
 const PALETTES = [['moon', '달빛', '#6945DA', '달빛 서재'], ['forest', '숲', '#245948', '숲의 서가'], ['berry', '딸기', '#A32C4D', '딸기 문구점']] as const;
 /** 테마 카드와 미리보기의 배경(서재 그림을 다시 쓴다. 숲은 설정 전용 삽화) */
 const THEME_BG: Record<string, string> = { moon: 'theme.astral', forest: 'theme.spring', berry: 'theme.picnic' };
@@ -283,22 +283,8 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
       h(
         'div.card',
         // 분석 방식 세 가지(v0.7.1). 내부 값(provider, modelMode)은 그대로 두고 aiMode 만 더했다.
-        h(
-          'div.seg',
-          { id: 'ai-mode' },
-          h('button' + (mode === 'local' ? '.on' : ''), { type: 'button', 'data-mode': 'local', onclick: () => set(() => (s.provider = 'off')) }, '기기에서만'),
-          h('button' + (mode === 'saver' ? '.on' : ''), { type: 'button', 'data-mode': 'saver', disabled: !app.host.provider, onclick: () => set(() => ((s.provider = 'risu'), (s.aiMode = 'saver'), (s.saverAsked = true))) }, '필요한 문장만 AI'),
-          h('button' + (mode === 'deep' ? '.on' : ''), { type: 'button', 'data-mode': 'deep', disabled: !app.host.provider, onclick: () => set(() => ((s.provider = 'risu'), (s.aiMode = 'deep'), (s.saverAsked = true))) }, 'AI 심화'),
-        ),
-        h(
-          'p.muted',
-          { id: 'ai-mode-note', style: 'margin:10px 0 0' },
-          mode === 'local'
-            ? '기기 사전으로만 찾아요. 학습용 AI 요청은 모두 막혀요. 한영 보기, 직접 담기, 뜻 확인, 복습은 그대로 쓸 수 있어요.'
-            : mode === 'saver'
-              ? '기기에서 먼저 찾고, 못 찾은 문장 가운데 직접 고른 것만 보내요. 미리 골라 두지 않아요. 보내기 전에 항상 내용을 확인해요.'
-              : '고른 장면의 문장을 AI에게 보내 표현과 해설을 받아요. 보내기 전에 항상 내용을 확인해요. 켜 둔 것만으로는 아무것도 보내지 않아요.',
-        ),
+        methodCards(mode, !!app.host.provider, (m) => set(() => (m === 'local' ? (s.provider = 'off') : ((s.provider = 'risu'), (s.aiMode = m), (s.saverAsked = true))))),
+        h('p.tiny', { id: 'ai-mode-note', style: 'margin:8px 0 0' }, mode === 'local' ? '한영 보기, 직접 담기, 뜻 확인, 복습은 그대로 쓸 수 있어요. 바꾸면 바로 저장돼요.' : '보내기 전에 항상 내용을 확인해요. 켜 둔 것만으로는 아무것도 보내지 않아요. 바꾸면 바로 저장돼요.'),
         mode === 'local'
           ? null
           : [

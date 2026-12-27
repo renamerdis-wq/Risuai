@@ -6,6 +6,7 @@
 import type { App } from '../app';
 import { btn, chip, h } from '../dom';
 import { mascot } from '../mascot';
+import { levelDone } from '../setup';
 import { normalizeAnswer } from '../../core/text';
 
 const EN = 'Come sit down by the window.';
@@ -25,7 +26,11 @@ export function tryout(app: App): HTMLElement {
   const submit = () => {
     const v = normalizeAnswer(st.value);
     if (!v) return;
-    if (v === ANSWER) st.done = true;
+    if (v === ANSWER) {
+      st.done = true;
+      // 체험을 해 봤다는 표시만 남긴다(문제 · 정오답 · 학습 기록은 저장하지 않는다).
+      if (!app.store.data.settings.triedSample) ((app.store.data.settings.triedSample = true), void app.save('settings'));
+    }
     else st.wrongs++;
     rerender();
   };
@@ -79,7 +84,21 @@ export function tryout(app: App): HTMLElement {
             : null,
       ),
       h('p.tiny', { id: 'try-note', style: 'margin-top:10px' }, '연습이에요. 채팅을 읽지 않고, 아무것도 저장하지 않아요. 카드 · 복습 · 도토리 · 연속 학습일은 그대로예요.'),
-      st.done ? h('div.actionbar.inline', btn('한 번 더 해 보기', () => ((app.scratch.tryout = undefined), rerender()), '', { id: 'try-again' }), btn('내 채팅에서 시작하기', back, 'pri grow', { id: 'try-start' })) : h('div.actionbar.inline', btn(st.hint ? '힌트 봤어요' : '힌트', () => ((st.hint = true), rerender()), '', { id: 'try-hint-btn', disabled: st.hint ? true : undefined }), send),
+      st.done && !levelDone(app.store.data.settings)
+        ? h(
+            'div.card',
+            { id: 'try-next', style: 'margin-top:12px' },
+            h('b', '첫 문제를 풀었어요!'),
+            h('p.muted', { style: 'margin:4px 0 10px' }, '이제 내 영어 수준에 맞는 표현을 찾아볼까요?'),
+            h(
+              'div.stack',
+              btn('영어 수준 진단하기', () => (delete app.scratch.tryout, (app.stack = [{ name: 'today' }]), app.go('diag')), 'pri big', { id: 'try-diag' }),
+              btn('내 수준 직접 선택하기', () => (delete app.scratch.tryout, (app.stack = [{ name: 'today' }]), app.go('welcome', { step: 'level' })), 'big', { id: 'try-pick' }),
+              btn('나중에 할게요', () => (delete app.scratch.tryout, app.tab('today')), 'big ghost', { id: 'try-later' }),
+            ),
+          )
+        : null,
+      st.done && !levelDone(app.store.data.settings) ? null : st.done ? h('div.actionbar.inline', btn('한 번 더 해 보기', () => ((app.scratch.tryout = undefined), rerender()), '', { id: 'try-again' }), btn('내 채팅에서 시작하기', back, 'pri grow', { id: 'try-start' })) : h('div.actionbar.inline', btn(st.hint ? '힌트 봤어요' : '힌트', () => ((st.hint = true), rerender()), '', { id: 'try-hint-btn', disabled: st.hint ? true : undefined }), send),
     ),
   );
 }

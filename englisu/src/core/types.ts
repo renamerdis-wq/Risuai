@@ -251,6 +251,11 @@ export interface Settings {
   saverAsked?: boolean;
   /** 첫인사를 본 적이 있는지(신규 사용자에게 한 번). 첫 학습을 마쳤는지와는 따로다 */
   helloSeen?: boolean;
+  /** L23 · 첫 설정의 세 가지를 따로 관리한다. 값이 없으면(이전 판의 자료) 끝낸 것으로 본다. 새 사용자가 첫 화면을 떠날 때 false 로 적는다 */
+  levelSet?: boolean;
+  methodSet?: boolean;
+  /** 예문 체험을 해 봤다는 표시만(문제 · 정오답 · 학습 기록은 남기지 않는다) */
+  triedSample?: boolean;
   /** 방의 첫 만남 안내("머리를 톡 눌러 줄래?")를 닫았는지 */
   meetGuideOff?: boolean;
   /** 첫 쓰다듬기 뒤의 교감 체험(볼 콕 → 꼬리 톡 → 머리 쓱쓱 → 꼬옥 안기)에서 마친 단계 수. 4면 끝. 없으면 시작하지 않은 것 */

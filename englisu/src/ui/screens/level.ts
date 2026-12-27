@@ -1,12 +1,13 @@
 import { awardDiagFirst } from '../../core/acorns';
 import { CONFIG } from '../../core/config';
 import { answerDiag, applyDiagnostic, currentDomain, effectiveLevel, newDiagSession, pinLevel, planCheckup, prepareNext, recordCheck, type CheckKind } from '../../core/level';
-import { startSession } from '../../core/store';
 import { DOMAINS, DOMAIN_LABEL, LEVELS, type BankItem, type Cefr, type Domain } from '../../core/types';
 import type { App } from '../app';
 import { btn, chip, h, icon } from '../dom';
 import { acornIcon, mascot } from '../mascot';
-import { ensureSample } from '../sample';
+import { afterLevel, leaveWelcome, levelDone, methodDone } from '../setup';
+import { methodCards, type FindMode } from '../methodCards';
+import { DICT_NOTE } from '../dictNote';
 
 const LEVEL_DESC: Record<Cefr, string> = {
   A1: '아주 기초 · 짧은 인사와 쉬운 단어',
@@ -49,57 +50,138 @@ export function levelPicker(app: App, title: string, current: Cefr | undefined, 
   ]);
 }
 
-export function welcome(app: App): HTMLElement {
+export function welcome(app: App, params: Record<string, any> = {}): HTMLElement {
   const data = app.store.data;
-  const finish = async () => {
-    data.settings.onboarded = true;
-    await app.save('settings', 'level');
+  const s = data.settings;
+  const leave = async () => {
+    leaveWelcome(s);
+    await app.save('settings');
   };
+  const col = (...kids: any[]) => h('div', { style: 'display:flex;flex-direction:column;height:100%' }, ...kids);
+  // 수준 고르기 단계: 20문제 진단 또는 직접 선택(직접 골라도 완료로 본다).
+  if (params.step === 'level' || (s.onboarded && !levelDone(s)))
+    return col(
+      app.header('영어 수준 설정', { back: s.onboarded }),
+      h(
+        'main.fade',
+        { id: 'setup-level' },
+        h('div.center', { style: 'margin-top:14px' }, mascot('idle', 132)),
+        h('div.center', h('h2', { style: 'font-size:23px;margin:10px 0 6px;letter-spacing:-.02em' }, '어느 정도부터 시작할까요?'), h('p.muted.bal', { style: 'margin:0 12px' }, '익숙한 단어가 많은 문장부터 볼 수도 있고, 짧은 문제로 지금 수준을 확인할 수도 있어요. 나중에 언제든 바꿀 수 있어요.')),
+        h(
+          'div.stack',
+          { style: 'margin-top:22px' },
+          btn(
+            data.diag ? '진단 이어서 하기' : '20문제로 확인하기',
+            async () => {
+              await leave();
+              app.stack = [{ name: 'today' }];
+              app.go('diag');
+            },
+            'pri big',
+            { id: 'setup-diag' },
+          ),
+          btn(
+            '직접 고르기',
+            () =>
+              levelPicker(app, '어느 난도부터 볼까요?', undefined, async (l) => {
+                const at = app.store.now();
+                for (const d of DOMAINS) data.level = pinLevel(data.level, d, l, at);
+                await leave();
+                const moved = afterLevel(app);
+                await app.save('settings', 'level');
+                if (!moved) app.tab('today');
+                app.toast(`${l}부터 시작할게요. 설정에서 언제든 바꿀 수 있어요.`, 2600, { nav: true });
+              }),
+            'big',
+            { id: 'setup-pick' },
+          ),
+          s.onboarded ? null : btn('처음으로', () => app.replace('welcome'), 'big ghost', { id: 'setup-home' }),
+        ),
+        h('p.tiny.center.bal', { style: 'margin-top:18px' }, '진단은 3~5분쯤 걸려요. 시간제한은 없고, 중간에 나가도 이어서 할 수 있어요.'),
+      ),
+    );
+  // 첫 화면: 인사와 실제 학습 예시 한 줄, 두 갈래(수준 설정 / 예문 체험). 닫기는 언제든 된다.
+  return col(
+    h('header.top', h('h1', h('span', '잉글리수')), h('span.grow'), h('button.iconbtn', { type: 'button', id: 'welcome-close', 'aria-label': '닫기', onclick: async () => (await leave(), app.tab('today')) }, icon('close'))),
+    h(
+      'main.fade',
+      { id: 'welcome' },
+      h('div.center', { style: 'margin-top:8px' }, mascot('idle', 132)),
+      h('div.center', h('h2', { style: 'font-size:23px;margin:8px 0 6px;letter-spacing:-.02em' }, '안녕! 난 잉수야.'), h('p.muted.bal', { style: 'margin:0 12px' }, '내가 읽은 롤플레이의 문장에서 영어 표현을 찾아, 한 문장씩 빈칸을 채우며 익혀요.')),
+      h('div.card.welcome-ex', { id: 'welcome-ex', 'aria-label': '학습 예시' }, h('div.tiny', '이렇게 풀어요'), h('div.en', { lang: 'en' }, 'Come sit ', h('span.blank.ok', 'down'), ' by the window.'), h('div.ko', '창가에 와서 앉아.')),
+      h(
+        'div.stack',
+        { style: 'margin-top:18px' },
+        btn('내 영어 수준 설정하기', () => app.replace('welcome', { step: 'level' }), 'pri big', { id: 'welcome-level' }),
+        btn(
+          '예문 1문제 먼저 체험하기',
+          async () => {
+            await leave();
+            app.stack = [{ name: 'today' }];
+            delete app.scratch.tryout;
+            app.go('tryout');
+          },
+          'big',
+          { id: 'welcome-try' },
+        ),
+      ),
+      h('p.tiny.center.bal', { style: 'margin-top:16px' }, '체험은 채팅을 읽지 않고, 아무것도 저장하지 않아요. 수준은 체험 뒤에 정해도 돼요.'),
+    ),
+  );
+}
+
+/** 표현 찾기 방식 고르기(첫 설정의 마지막 단계): 고른 것은 '이 설정으로 시작하기'를 눌러야 저장된다 */
+export function setupMethod(app: App): HTMLElement {
+  const s = app.store.data.settings;
+  const aiReady = !!app.host.provider;
+  const st: { mode: FindMode; model: 'sub' | 'main' } = (app.scratch.setupMethod ??= { mode: s.provider === 'off' || !aiReady ? 'local' : s.aiMode === 'deep' ? 'deep' : 'saver', model: s.modelMode });
+  const rerender = () => void app.render();
   return h(
     'div',
     { style: 'display:flex;flex-direction:column;height:100%' },
-    app.header('잉글리수'),
+    app.header('표현 찾기 방식', { back: true }),
     h(
       'main.fade',
-      h('div.center', { style: 'margin-top:14px' }, mascot('idle', 148)),
-      h('div.center', h('h2', { style: 'font-size:23px;margin:10px 0 6px;letter-spacing:-.02em' }, '어느 정도부터 시작할까요?'), h('p.muted.bal', { style: 'margin:0 12px' }, '익숙한 단어가 많은 문장부터 볼 수도 있고, 짧은 문제로 출발점을 찾을 수도 있어요.')),
+      { id: 'setup-method' },
+      h('h2', { style: 'font-size:21px;margin:6px 0 4px;letter-spacing:-.02em' }, '표현은 어떻게 찾을까요?'),
+      h('p.muted', { style: 'margin:0 0 12px' }, '고르는 것만으로는 아무것도 보내지 않아요. 채팅은 ‘채팅에서 표현 찾기’를 누른 뒤에만 읽어요.'),
+      methodCards(st.mode, aiReady, (m) => ((st.mode = m), rerender()), 'setup-modes'),
+      st.mode === 'local'
+        ? null
+        : h(
+            'div.card',
+            { id: 'setup-model', style: 'margin-top:10px' },
+            h('div.tiny', 'AI 모델'),
+            h('div.seg', { style: 'margin-top:6px' }, h('button' + (st.model === 'sub' ? '.on' : ''), { type: 'button', 'data-model': 'sub', onclick: () => ((st.model = 'sub'), rerender()) }, '리수 보조 모델'), h('button' + (st.model === 'main' ? '.on' : ''), { type: 'button', 'data-model': 'main', onclick: () => ((st.model = 'main'), rerender()) }, '리수 메인 모델')),
+            h('p.muted', { style: 'margin:8px 0 0' }, `리수 설정에서 고른 ${st.model === 'main' ? '‘모델’' : '‘보조 모델’'}을 그대로 써요. 모델에 따라 비용이 들 수 있어요. 보내기 전에 보낼 문장과 함께 보내는 정보를 항상 보여 주고, 승인할 때만 보내요.`),
+          ),
+      h('p.dict-note', { id: 'setup-dict-note' }, DICT_NOTE),
+      // 확정 버튼은 안내 바로 아래에 둔다(작은 화면에서 안내를 가리지 않게 화면 아래에 띄우지 않는다).
       h(
-        'div.stack',
-        { style: 'margin-top:26px' },
+        'div',
+        { style: 'margin:14px 0 8px;display:flex' },
         btn(
-          '20문제로 확인하기',
+          '이 설정으로 시작하기',
           async () => {
-            await finish();
+            const before = JSON.stringify(s);
+            if (st.mode === 'local') s.provider = 'off';
+            else {
+              s.provider = 'risu';
+              s.aiMode = st.mode;
+              s.saverAsked = true;
+              s.modelMode = st.model;
+            }
+            s.methodSet = true;
+            if (!(await app.save('settings'))) return void Object.assign(s, JSON.parse(before));
+            delete app.scratch.setupMethod;
             app.stack = [{ name: 'today' }];
-            app.go('diag');
+            await app.render();
+            app.toast('설정을 저장했어요. 설정에서 언제든 바꿀 수 있어요.', 2600, { nav: true });
           },
-          'pri big',
-        ),
-        btn(
-          '직접 고르기',
-          () =>
-            levelPicker(app, '어느 난도부터 볼까요?', undefined, async (l) => {
-              const at = app.store.now();
-              for (const d of DOMAINS) data.level = pinLevel(data.level, d, l, at);
-              await finish();
-              app.tab('today');
-              app.toast(`${l}부터 시작할게요. 설정에서 언제든 바꿀 수 있어요.`, 2600, { nav: true });
-            }),
-          'big',
-        ),
-        btn(
-          '일단 한 장 풀기',
-          async () => {
-            const card = ensureSample(data, app.store.now());
-            data.session = startSession(data, app.store.today(), { only: [card.id] });
-            await finish();
-            app.stack = [{ name: 'today' }];
-            app.go('quiz');
-          },
-          'big',
+          'pri grow big',
+          { id: 'setup-start' },
         ),
       ),
-      h('p.tiny.center.bal', { style: 'margin-top:18px' }, '진단은 3~5분쯤 걸려요. 시간제한은 없고, 건너뛰어도 괜찮아요.'),
     ),
   );
 }
@@ -121,7 +203,9 @@ export async function diag(app: App): Promise<HTMLElement> {
     const reward = held.length ? 0 : awardDiagFirst(data, app.store.today());
     if (reward) app.scratch.justRewarded = true;
     data.diag = undefined;
-    await app.save('level', 'core');
+    // L23: 진단 결과가 나오면 수준을 확정한 것으로 본다(보류된 영역은 결과 화면에서 직접 고른다).
+    if (data.settings.levelSet === false) data.settings.levelSet = true;
+    await app.save('level', 'core', 'settings');
     app.replace('diagResult', { held, reward });
     return h('div');
   }
@@ -237,7 +321,8 @@ export function diagResult(app: App, params: Record<string, any>): HTMLElement {
       h('div.list', rows, h('div.item', h('div.grow', h('div.t', '듣기 · 영작'), h('div.s', '측정 전')))),
       h('p.tiny', '어렵게 느껴지면 ‘바꾸기’로 바로 한 단계 낮춰도 돼요. 직접 고른 난도는 측정 기록을 바꾸지 않아요.'),
       h('details.fold', h('summary', `해설 보기 (${explain.filter(Boolean).length}문항)`), explain),
-      h('div.actionbar', btn('오늘의 학습으로', () => app.tab('today'), 'pri')),
+      // 찾기 방식을 아직 정하지 않았으면 그 단계로 잇는다(L23).
+      h('div.actionbar', methodDone(data.settings) ? btn('오늘의 학습으로', () => app.tab('today'), 'pri') : btn('다음: 표현 찾기 방식', () => ((app.stack = [{ name: 'today' }]), app.go('setupMethod')), 'pri', { id: 'diag-next-method' })),
     ),
   );
 }

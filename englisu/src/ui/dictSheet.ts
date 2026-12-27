@@ -25,7 +25,7 @@ export function openDict(app: App, opt: { query?: string; scope: string; write?:
           h(
             'div.dict-hit',
             h('div.en.dict-term', { lang: 'en' }, x.term),
-            h('div.tiny', [x.kind === 'phrase' ? '표현' : posKo(x.pos), x.level, '기기 사전'].filter(Boolean).join(' · ')),
+            h('div.tiny', [x.kind === 'phrase' ? '표현' : posKo(x.pos), x.level, '내장 사전'].filter(Boolean).join(' · ')),
             h('ol.dict-senses', x.senses.map((k) => h('li.ko', k))),
             x.mine.length ? h('div.tiny.dict-mine', '내가 적은 뜻: ' + x.mine.join(' · ')) : null,
             x.senses.length > 1 ? h('div.tiny', '뜻이 여러 개예요. 문장에 맞는 뜻은 문맥으로 골라 주세요.') : null,

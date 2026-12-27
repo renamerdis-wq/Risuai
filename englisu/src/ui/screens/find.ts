@@ -18,6 +18,7 @@ import { rankByDistribution } from '../../core/level';
 import { startSession } from '../../core/store';
 import type { Card, Cefr } from '../../core/types';
 import type { App } from '../app';
+import { levelDone, resumeSetup, setupDone } from '../setup';
 import { btn, chip, h, ICON } from '../dom';
 import { analysisConsent, analysisReady, errorDetail, learnerLevel, loadRecent, sameChat, saveSentences, type Loaded } from '../flows';
 import { mascot } from '../mascot';
@@ -67,6 +68,19 @@ interface FindState {
 /** 오늘의 표현 찾기: 누를 때만 최근 답변을 읽고, 승인한 후보만 한 번에 보낸다. */
 export async function find(app: App): Promise<HTMLElement> {
   const data = app.store.data;
+  // L23: 첫 설정이 남았으면 채팅을 읽기 전에 그 단계부터 안내한다. 돌아가면 읽거나 보내지 않는다.
+  if (!setupDone(data.settings))
+    return h(
+      'div',
+      { style: 'display:flex;flex-direction:column;height:100%' },
+      app.header('표현 찾기', { back: true }),
+      h(
+        'main.fade',
+        { id: 'find-gate' },
+        h('div.card', h('b', levelDone(data.settings) ? '표현 찾기 방식을 먼저 골라 주세요' : '영어 수준을 먼저 정해 주세요'), h('p.muted', { style: 'margin:6px 0 0' }, '설정을 마치기 전에는 채팅을 읽지 않아요. 돌아가도 아무것도 읽거나 보내지 않아요.')),
+        h('div.actionbar.inline', btn('돌아가기', () => app.back(), '', { id: 'gate-back' }), btn(levelDone(data.settings) ? '방식 고르기' : '수준 설정하기', () => resumeSetup(app), 'pri grow', { id: 'gate-go' })),
+      ),
+    );
   const st: FindState = (app.scratch.find ??= { cands: [], off: new Set(), lexOff: new Set(), cfSkip: new Set(), cfMade: [], work: '' });
   if (!st.loaded && !st.error) {
     const r = await loadRecent(app);
@@ -635,7 +649,7 @@ export async function find(app: App): Promise<HTMLElement> {
         )
       : null,
     offerSaver
-      ? h('div.banner.info', { id: 'saver-offer' }, '기기에서 먼저 찾고, 못 찾은 문장 가운데 고른 것만 AI에 보내는 방식으로 바꿔 볼까요? 보내는 문장이 줄어요.', h('div.row', { style: 'margin-top:8px' }, btn('바꾸기', () => answerSaver(true), 'sm pri'), btn('지금처럼 쓸게요', () => answerSaver(false), 'sm')))
+      ? h('div.banner.info', { id: 'saver-offer' }, '잉글리수 내장 사전으로 먼저 찾고, 못 찾은 문장 가운데 고른 것만 AI에 보내는 방식으로 바꿔 볼까요? 보내는 문장이 줄어요.', h('div.row', { style: 'margin-top:8px' }, btn('바꾸기', () => answerSaver(true), 'sm pri'), btn('지금처럼 쓸게요', () => answerSaver(false), 'sm')))
       : null,
     ready.ok
       ? null

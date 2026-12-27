@@ -48,8 +48,8 @@ export function makeTapper(app: App, state: LookState, scope: () => string, id: 
     });
     const none = !r.hits.length;
     return [
-      h('div.look-head', h('b.en.look-word', { lang: 'en' }, word), h('span.tiny.look-src', none ? '' : '기기 사전'), h('span.grow'), h('button.linkbtn.look-close', { type: 'button', id: id + '-close', 'aria-label': '뜻 닫기', onclick: () => set(undefined) }, '닫기')),
-      none ? [h('div.ko.look-none', '기기 사전에 등록된 뜻이 없어요.'), r.noted.length ? h('div.tiny.look-mine', '내가 적은 뜻: ' + r.noted.join(' · ')) : null] : rows,
+      h('div.look-head', h('b.en.look-word', { lang: 'en' }, word), h('span.tiny.look-src', none ? '' : '내장 사전'), h('span.grow'), h('button.linkbtn.look-close', { type: 'button', id: id + '-close', 'aria-label': '뜻 닫기', onclick: () => set(undefined) }, '닫기')),
+      none ? [h('div.ko.look-none', '잉글리수 내장 사전에 등록된 뜻이 없어요.'), r.noted.length ? h('div.tiny.look-mine', '내가 적은 뜻: ' + r.noted.join(' · ')) : null] : rows,
     ];
   };
   const paint = () => {

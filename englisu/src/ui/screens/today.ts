@@ -6,7 +6,7 @@ import { BATH_ART, CAST_ART } from '../mascotAssets';
 import { DUET_FRIENDS, DUET_MS, DUET_STILL_MS, duetLayer, duetLines, type Box } from '../duet';
 import { claimableOutfits, hasOutfit, wornOutfit } from '../../core/shop';
 import { josa } from '../../core/text';
-import { markAnnounced, shouldAnnounce, buyPresent, ownsPresent, present, PRESENTS, toggleBed, AWAY_MS, noteCandidate, acceptOffer, nextOffer, prepareOffers, acceptReply, canWrite, firstReplyText, giftsOf, LETTERS, memoriesOf, replyReady, writeLetter, type MemoryTab } from '../../core/gifts';
+import { markAnnounced, shouldAnnounce, buyPresent, ownsPresent, present, PRESENTS, toggleBed, AWAY_MS, noteCandidate, acceptOffer, nextOffer, prepareOffers, acceptReply, canWrite, firstReplyText, giftsOf, LETTERS, memoriesOf, replyReady, writeLetter, type MemoryTab, bedOf } from '../../core/gifts';
 import { basketsOf, walkSeen, snackLine, walkState, countOf, eatPouch, feedFood, food as foodOf, FOODS, grantGoalSnack, pantryOf, planFeed, returnPouch, stash, type FoodId } from '../../core/pantry';
 import { CHEEK_QUIPS, cheeksIdleSteps, crackSteps, eatSteps, pouchSteps, surpriseSteps, takeOutSteps, writingSteps, hugSteps, bedSteps, dreamSteps, snackLayer, stepsMs, strainSteps, type SnackStep } from '../snack';
 import { namedFriend } from '../../core/shop';
@@ -20,6 +20,7 @@ import { PLAN, planSetting } from '../../core/plan';
 import type { CardKind } from '../../core/cards';
 import { DOMAIN_LABEL } from '../../core/types';
 import type { App } from '../app';
+import { levelDone, resumeSetup, setupDone } from '../setup';
 import { btn, chip, h } from '../dom';
 import { hasStamp, stampGoalDay } from '../../core/acorns';
 import { act, bondLevel, cells, ensureCare, gainBond, HINT_LINE, neediest, GIFT_FRIEND, GIFT_LINE, giftEligible, greetOnce, lineOf, METER_NAME, METERS, metersOf, meterWord, needsOf, nextChangeIn, poseOf, shown, statusOf, type CareAction, type CareStatus, type MeterId, band } from '../../core/care';
@@ -980,6 +981,43 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       btn('닫기', close, 'block ghost'),
     ]);
   };
+  /**
+   * 잠자리 꾸미기(L23): 가진 소장품 가운데 잠잘 때 함께할 하나를 고른다(바꾸기 · 해제). 다시 사지 않는다.
+   * fresh: 방금 선물한 물건(그 물건을 먼저 권한다). 재우기 메뉴에서 열면 고른 뒤 바로 재울 수도 있다.
+   */
+  const openBedtime = (fresh?: string) => {
+    const keeps = PRESENTS.filter((p) => p.keep);
+    const pick = async (id: string | undefined, close: () => void) => {
+      const g = giftsOf(data.care!);
+      if ((g.bed || undefined) !== id) {
+        const before = JSON.stringify(data.care);
+        if (id) {
+          if (g.bed !== id) toggleBed(data, id, nowMs());
+        } else if (g.bed) toggleBed(data, g.bed, nowMs());
+        if (!(await app.save('core'))) data.care = JSON.parse(before);
+      }
+      delete app.scratch.bedAt;
+      close();
+      rerender(); // 뒤의 방도 바로 바뀐 잠자리로
+      openBedtime();
+    };
+    app.sheet((close) => {
+      const cur = bedOf(giftsOf(data.care!));
+      const row = (id: string | undefined, name: string, pic: string, owned: boolean) =>
+        h(
+          'button.item.bed-row' + (cur === id ? '.on' : ''),
+          { type: 'button', role: 'radio', 'aria-checked': String(cur === id), 'data-bed': id || 'none', disabled: owned ? undefined : true, onclick: () => void pick(id, close) },
+          pic ? h('img', { src: pic, alt: '' }) : h('span.bed-none', { 'aria-hidden': 'true' }, '☾'),
+          h('div.grow', h('div.t', name), h('div.s', !owned ? '아직 없어요 · 선물 주기에서 건넬 수 있어요' : cur === id ? '사용 중' : '보유 중')),
+          cur === id ? h('span.bed-check', { 'aria-hidden': 'true' }, '✓') : null,
+        );
+      return [
+        h('div', { id: 'bedtime' }, h('h3', fresh ? '잠잘 때 함께할까요?' : '잠자리 꾸미기'), h('p.muted', fresh ? `${josa(present(fresh)!.name, '을', '를')} 소장함에 담았어요. 잠잘 때 함께할 하나를 골라요.` : '잠잘 때 함께할 소장품을 하나 골라요. 언제든 바꾸거나 뺄 수 있어요.')),
+        h('div.list', { role: 'radiogroup', 'aria-label': '잠자리 소장품', style: 'margin-top:10px' }, row(undefined, '기본 잠자리', '', true), ...keeps.map((p) => row(p.id, p.name, presentPic(p.id), ownsPresent(giftsOf(data.care!), p.id)))),
+        h('div.row', { style: 'margin-top:14px' }, btn('닫기', close, 'grow', { id: 'bed-close' }), !cs.asleep && room ? btn('이대로 재우기', () => (close(), void tuck()), 'pri grow', { id: 'bed-sleep' }) : null),
+      ];
+    });
+  };
   const openBuy = (id: string) => {
     const p = present(id)!;
     const have = data.acorns.total;
@@ -1019,6 +1057,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
             }
             app.toast(p.keep ? '소장함에 담았어요.' : '추억에 남겼어요.');
             rerender();
+            // 소장품을 건넨 직후: 잠잘 때 함께할지 바로 고를 수 있게 한다(고르지 않아도 소장은 그대로다).
+            if (p.keep) setTimeout(() => onHome() && openBedtime(id), 900);
           },
           'pri grow',
           { id: 'buy-ok' },
@@ -1125,9 +1165,22 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
           h('div.row', { style: 'margin-top:10px' }, btn('선물 주기', openGive, 'grow sm', { id: 'gift-give' }), btn(`우리의 추억${memCount ? ' ' + memCount : ''}`, () => openMemories(), 'grow sm', { id: 'gift-memories' })),
           // 옷장: 친밀도 아래의 작은 입구. 첫 옷을 받기 전에는 '첫 선물' 표시를 붙인다.
           btn(claimableOutfits(data).length ? (hasOutfit(data.shop, 'strawberry') ? '👕 옷장 · 받을 옷' : '👕 옷장 · 첫 선물') : '👕 옷장', () => (delete app.scratch.closet, app.go('closet')), 'block sm', { id: 'closet-open', style: 'margin-top:8px' }),
+          // 잠자리 꾸미기: 소장품이 하나라도 있으면 보인다(재우기 버튼은 예전처럼 한 번에 재운다).
+          PRESENTS.some((p) => p.keep && ownsPresent(gifts, p.id)) ? h('div.center', { style: 'margin-top:10px' }, btn(bedOf(gifts) ? `잠자리 꾸미기 · ${present(bedOf(gifts)!)!.name}` : '잠자리 꾸미기', () => openBedtime(), 'sm', { id: 'bed-open' })) : null,
           h('p.tiny.center', { style: 'margin-top:10px' }, '기본 돌봄은 언제나 무료예요. 돌보지 않아도 잃는 것은 없어요.'),
         )
       : null;
+  // L23: 영어 수준(또는 찾기 방식)을 아직 정하지 않았으면 오늘 화면에 작은 카드 하나를 둔다. 매번 창을 띄우지 않는다.
+  const sset = data.settings;
+  const setupCard =
+    room || setupDone(sset)
+      ? null
+      : h(
+          'div.card.setup-card',
+          { id: 'setup-card', 'data-step': levelDone(sset) ? 'method' : 'level' },
+          h('div.grow', h('b', levelDone(sset) ? '표현 찾기 방식을 아직 고르지 않았어요' : '아직 영어 수준을 설정하지 않았어요'), h('div.tiny', levelDone(sset) ? '한 단계만 더 하면 설정이 끝나요.' : '내 수준에 맞는 표현을 추천받아 보세요.')),
+          btn(levelDone(sset) ? '이어서 설정하기' : '수준 설정하기', () => resumeSetup(app), 'sm pri', { id: 'setup-resume' }),
+        );
   const careFail = cst.failed
     ? h('div.banner.bad', { id: 'care-fail' }, '저장하지 못했어요. 잉수는 아까 그대로예요.', h('div', { style: 'margin-top:6px' }, btn('다시 시도', () => (cst.failed === 'feed' ? feed() : cst.failed === 'pat' ? pat() : cst.failed === 'sleep' ? tuck() : cst.failed === 'wake' ? wake() : doCare('bathe', 'towel', '뽀송뽀송해졌어!')), 'sm')))
     : null;
@@ -1432,6 +1485,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       app.store.choice === 'temp' && data.sentences.some((s) => !s.sample) ? h('div.banner.warn', '지금은 임시 보관 중이에요. 화면을 새로 열면 사라져요. 설정 → 저장 위치에서 정해 주세요.') : null,
       previewing ? h('div.banner', { id: 'care-preview' }, h('div.row', h('span.grow', `모습 미리 보기: ${pv!.label}. 실제 돌봄 기록은 그대로예요.`), btn('끝내기', () => (delete app.scratch.carePreview, rerender()), 'sm'))) : null,
       h('div.study-wrap' + (room ? '.room' : ''), room ? {} : { onclick: (e: Event) => { if (!(e.target as HTMLElement).closest('.gift, .tub-hit, #tub')) app.go('care'); } }, banner, cst.say && cst.say.until > Date.now() ? null : bondChip),
+      setupCard,
       hint,
       // 첫 표현 한 장(아직 담은 것이 없을 때): 실제 찾기는 아래의 [오늘의 표현 찾기]를 눌러야 시작한다. 예문 체험은 채팅을 읽지 않는 연습이다.
       inviteCard,

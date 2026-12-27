@@ -1,3 +1,5 @@
+import { ensureSample } from '../ui/sample';
+import { startSession } from '../core/store';
 /**
  * 가상 채팅으로 여는 개발 화면. 실제 플러그인과 같은 화면 코드를 쓰고,
  * 리수 연결부(Host)만 가짜로 바꿔 끼운다. e2e 시험도 이 화면을 쓴다.
@@ -40,6 +42,8 @@ class LocalKV implements KV {
 }
 
 const dev = ((window as any).__dev = {
+  /** 시험용: 예문 카드 한 장으로 학습을 연다(L23부터 앱의 첫 화면은 일반 학습에 예문을 넣지 않는다) */
+  sampleSession: (app: any) => { const card = ensureSample(app.store.data, app.store.now()); app.store.data.session = startSession(app.store.data, app.store.today(), { only: [card.id] }); return card.id; },
   /** 시험용: 승인된 9칸 재생 순서 */
   TRIO: TRIO_SEQUENCE,
   /** 시험용: 옷마다의 교감 순서와 대사 */
@@ -71,6 +75,7 @@ const clock = () => {
 const host: Host = {
   async readChat() {
     // 실제 플러그인처럼 번역은 따로 찾는다(findTranslation).
+    (dev as any).chatReads = ((dev as any).chatReads || 0) + 1; // 시험용: 채팅을 읽은 횟수
     if (!FIXTURES[dev.chat]) return null;
     // 가상 채팅도 실제처럼 읽는다: 다른 번역 플러그인의 기록(가상 scriptstate)이 있으면 같은 함수로 붙인다.
     // liveChat 은 시험에서 재번역 · 원문 수정 · 스와이프를 흉내 내려고 바꿀 수 있는 사본이다.

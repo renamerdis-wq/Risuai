@@ -43,6 +43,9 @@ export const PREFIX = 'englisu:v1:';
 export const WHERE_KEY = 'englisu:where';
 /** AI 사용량·예산·진단 기록. 항상 이 기기에만 두고 백업에 넣지 않는다. */
 export const USAGE_KEY = 'englisu:usage';
+/** 저장 위치를 정하기 전의 첫 설정 진행(L23). 이 기기에만 둔다 */
+export const SETUP_KEY = 'englisu:setup';
+const SETUP_FIELDS = ['onboarded', 'levelSet', 'methodSet', 'triedSample', 'provider', 'aiMode', 'modelMode', 'saverAsked'] as const;
 const PARTS = ['core', 'reviews', 'level', 'settings', 'cache'] as const;
 export type Part = (typeof PARTS)[number];
 
@@ -212,6 +215,30 @@ export class Store {
       }
     } else {
       this.data.acorns.migrated = true;
+      // L23: 저장 위치를 아직 정하지 않았어도 첫 설정의 진행(수준 · 찾기 방식 · 체험 표시)은 이 기기에 남겨 다음 접속에 잇는다.
+      try {
+        const raw = await this.adapters.device.get(SETUP_KEY);
+        const v = raw ? JSON.parse(raw) : null;
+        if (v && typeof v === 'object') {
+          for (const k of SETUP_FIELDS) if (v.settings && k in v.settings) (this.data.settings as any)[k] = v.settings[k];
+          if (v.level) this.data.level = normalizeLevel(v.level);
+          if (v.diag) this.data.diag = v.diag;
+        }
+      } catch {
+        /* 읽지 못하면 처음부터 */
+      }
+    }
+  }
+
+  /** 저장 위치를 정하기 전: 첫 설정의 진행만 이 기기에 적어 둔다(학습 자료 · 이름 · 문장은 넣지 않는다). 실패해도 임시로 계속한다 */
+  private async keepSetup(): Promise<void> {
+    try {
+      const st = this.data.settings as any;
+      const settings: Record<string, unknown> = {};
+      for (const k of SETUP_FIELDS) if (st[k] !== undefined) settings[k] = st[k];
+      await this.adapters.device.set(SETUP_KEY, JSON.stringify({ settings, level: this.data.level, diag: this.data.diag }));
+    } catch {
+      /* ignore */
     }
   }
 
@@ -219,6 +246,7 @@ export class Store {
   async commit(...parts: Part[]): Promise<boolean> {
     try {
       for (const p of parts.length ? parts : PARTS) await this.kv().set(PREFIX + p, pack(this.data, p));
+      if (this.choice === 'temp' && (!parts.length || parts.includes('settings') || parts.includes('level'))) await this.keepSetup();
       this.unsaved = false;
       return true;
     } catch {
@@ -247,6 +275,8 @@ export class Store {
     try {
       for (const p of PARTS) await this.kv().set(PREFIX + p, pack(this.data, p));
       if (choice !== 'temp') await this.adapters.device.set(WHERE_KEY, choice);
+      // 이제 고른 저장소가 설정을 맡는다: 임시로 적어 둔 첫 설정 기록은 지운다.
+      if (choice !== 'temp') await this.adapters.device.remove(SETUP_KEY).catch(() => undefined);
       if (prev !== 'temp' && prev !== choice) for (const p of PARTS) await this.kv(prev).remove(PREFIX + p);
       this.unsaved = false;
       return true;
@@ -271,6 +301,7 @@ export class Store {
     try {
       await this.adapters.device.remove(WHERE_KEY);
       await this.adapters.device.remove(USAGE_KEY);
+      await this.adapters.device.remove(SETUP_KEY);
     } catch {
       /* ignore */
     }
