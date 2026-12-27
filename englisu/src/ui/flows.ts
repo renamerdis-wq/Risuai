@@ -262,7 +262,7 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
         const m = useMask ? maskNames(todo, [...masked]) : { sentences: todo, restore: {} as Record<string, string> };
         return { messages: buildRequest(kind, m.sentences, level, includeKo, lean), restore: m.restore };
       };
-      const send = btn(kind === 'recommend' ? `${todo.length}문장 보내 추천받기` : `${todo.length}문장 분석하기`, () => go(), 'pri grow');
+      const send = btn(kind === 'recommend' ? `${todo.length}문장 보내고 추천받기` : `${todo.length}문장 분석하기`, () => go(), 'pri grow');
       // 문장 제외·번역 포함·이름 가리기를 바꿀 때마다 다시 계산한다.
       const refresh = () => {
         const req = build();
@@ -316,7 +316,7 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
       drawNames();
       const body = h(
         'div',
-        h('h3', kind === 'recommend' ? '이 문장들을 보낼까요?' : '선택한 문장을 분석할까요?'),
+        h('h3', kind === 'recommend' ? 'AI에 이 내용을 보낼까요?' : '선택한 문장을 분석할까요?'),
         h(
           'p.muted',
           kind === 'recommend' ? `추천 후보 ${todo.length}문장을 보내 표현을 최대 ${CONFIG.recommend.max}개 고릅니다. 결과로 뽑히지 않는 문장도 전송됩니다.` : `${todo.length}문장을 보내 문장마다 표현을 최대 ${CONFIG.analyze.perSentence}개 찾습니다.`,
@@ -346,7 +346,7 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
           'div.row',
           { style: 'margin-top:14px' },
           btn(
-            '취소',
+            kind === 'recommend' ? '다시 고르기' : '취소',
             () => {
               // 보내기 전에 그만두면 외부 호출은 0회다.
               if (!sent) {
@@ -380,9 +380,10 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
           'div.center',
           { style: 'padding:20px 0' },
           mascot('reading', 96),
-          h('p', '잉수가 문장을 읽고 있어요…'),
-          h('p.tiny', '취소하면 결과를 받지 않아요. 이미 보낸 요청은 되돌릴 수 없어서 요금이 나갈 수 있어요.'),
-          btn('취소', () => {
+          // 추천 요청에만 쓰는 문구다(번역 · 해설 같은 다른 요청에는 예전 문구를 쓴다).
+          h('p', { id: 'ai-wait' }, kind === 'recommend' ? '잉수가 공부할 단어와 표현을 찾고 있어요…' : '잉수가 문장을 읽고 있어요…'),
+          h('p.tiny', kind === 'recommend' ? '기다리기를 멈추면 결과를 받지 못해요. 이미 보낸 요청에는 요금이 부과될 수 있어요.' : '취소하면 결과를 받지 않아요. 이미 보낸 요청은 되돌릴 수 없어서 요금이 나갈 수 있어요.'),
+          btn(kind === 'recommend' ? '기다리기 중단' : '취소', () => {
             cancelled = true;
             finish(usage, b.id, { status: 'cancelled', ms: Date.now() - started });
             void app.store.commitUsage();

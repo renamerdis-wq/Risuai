@@ -26,7 +26,8 @@ export function grammarView(g: Grammar | undefined, answer: string, id = 'q-gram
     h(
       'div.gr-head',
       showBase ? h('div.grow', h('span.tiny', '기본형 '), h('b.en.gr-base', { id: id + '-base', lang: 'en' }, g.base!)) : h('div.grow.tiny', { id: id + '-kind' }, g.inner ? '표현 속 동사' : '동사의 형태'),
-      h('span.tiny.gr-src', { id: id + '-src' }, '내장 사전'),
+      // (L26) 사전 연결 없이 원문으로 판정한 것은 그렇게 밝힌다(AI의 해설과 구분한다. 추가 요청은 없다).
+      h('span.tiny.gr-src', { id: id + '-src' }, g.fromSentence ? '문장에서 판정' : '내장 사전'),
     ),
     table,
     g.tense ? h('div.gr-tense', { id: id + '-tense' }, h('b.en', { lang: 'en' }, g.tense.span), ' ', h('span.gr-tag', g.tense.label)) : null,

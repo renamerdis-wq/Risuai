@@ -81,7 +81,11 @@ describe('L22 · 표현 속 동사와 완료형으로 시작하는 카드(사전
   it('보류: 조동사 뒤의 have 로 시작하는 카드는 현재완료라고 하지 않고, 사전이 모르는 뒤쪽은 보충하지 않는다', () => {
     const g = gram('He would never have gone.', 'have gone')!;
     expect([g.verb!.tick, g.tense]).toEqual(['pp', undefined]);
-    expect(gram('She had quietly folded the map.', 'had quietly folded')).toBeUndefined();
+    // (L26) 사전 연결이 없어도 내장 사전으로 확인되는 동사는 원문으로 판정한다: had + -ly 부사 하나 + 과거분사 → 과거완료
+    const f = gram('She had quietly folded the map.', 'had quietly folded')!;
+    expect([f.fromSentence, f.verb!.lemma, f.verb!.tick, f.tense?.id]).toEqual([true, 'fold', 'pp', 'pastPerfect']);
+    // 확인되지 않는 낱말은 여전히 보충하지 않는다
+    expect(gram('She had quietly blorfed the map.', 'had quietly blorfed')).toBeUndefined();
     // 단독 sat down 은 여전히 한 열로 확정하지 않는다
     expect(gram('sat down', 'sat down')!.verb!.tick).toBeUndefined();
   });

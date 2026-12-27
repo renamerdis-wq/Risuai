@@ -53,6 +53,8 @@ export interface Grammar {
     note?: string;
   };
   tense?: { id: Tense; label: string; span: string; note: string };
+  /** (L26) 사전 연결 없이 원문만으로 판정한 것(AI가 찾은 표현 · 직접 만든 카드). 화면에서 '문장에서 판정'으로 밝힌다 */
+  fromSentence?: boolean;
 }
 
 interface Tok {
@@ -96,6 +98,10 @@ const MODAL_NT = new Set(["wouldn't", "couldn't", "shouldn't", "mightn't", "must
 const PERFECT: Record<string, 'had' | 'have'> = { had: 'had', "hadn't": 'had', have: 'have', has: 'have', "haven't": 'have', "hasn't": 'have' };
 const BE = new Set(['am', 'is', 'are', 'was', 'were', 'be', 'been', 'being', "isn't", "aren't", "wasn't", "weren't"]);
 const SUBJECT = new Set(['i', 'you', 'he', 'she', 'it', 'we', 'they']);
+/** (L26) 과거분사가 앞의 명사를 꾸밀 때 뒤에 흔히 오는 전치사(목적어가 바로 오면 과거형일 수 있어 판정하지 않는다) */
+const AFTER_PP = new Set(['against', 'over', 'across', 'by', 'in', 'on', 'into', 'onto', 'with', 'at', 'from', 'around', 'behind', 'under', 'beneath', 'toward', 'towards', 'through', 'between', 'beside', 'above', 'below', 'along']);
+/** 명사로 보지 않는 앞말: 접속사 · 관계사 · 부사 · 한정사 등(이 뒤의 -ed 는 과거형일 수 있다) */
+const NOT_NOUN = new Set(['and', 'but', 'or', 'then', 'so', 'who', 'that', 'which', 'when', 'while', 'as', 'if', 'because', 'before', 'after', 'until', 'once', 'just', 'only', 'even', 'still', 'also', 'never', 'always', 'almost', 'nearly', 'finally', 'suddenly', 'slowly', 'quickly', 'a', 'an', 'the', 'this', 'these', 'those', 'not', 'to']);
 
 export interface GrammarInput {
   en: string;
@@ -134,8 +140,10 @@ export function analyzeGrammar(input: GrammarInput): Grammar | undefined {
   // 완료형: had · have · has 가 바로 앞에 있거나, 검수한 끼움말 하나(not · never · already …)를 사이에 두고 있을 때.
   // 그 앞(끼움말 하나까지 건너뛰어)에 조동사나 to 가 있으면(would never have gone · to have gone) 현재완료 · 과거완료라고 하지 않는다.
   const idx = (i: number) => (i >= 1 && /^\s+$/.test(en.slice(all[i - 1].end, all[i].start)) ? i - 1 : -1);
+  // (L26) 조동사와 동사 사이의 -ly 부사 하나(had quietly folded)도 끼움말로 본다.
+  const mid = (t: Tok) => MID.has(t.low) || (/ly$/.test(t.low) && t.low.length > 4);
   let ai = idx(vi);
-  if (ai >= 0 && MID.has(all[ai].low)) ai = idx(ai);
+  if (ai >= 0 && mid(all[ai])) ai = idx(ai);
   const aux = ai >= 0 && PERFECT[all[ai].low] ? all[ai] : undefined;
   let bi = aux ? idx(ai) : -1;
   if (bi >= 0 && MID.has(all[bi].low)) bi = idx(bi);
@@ -175,6 +183,17 @@ export function analyzeGrammar(input: GrammarInput): Grammar | undefined {
     verbOut.tick = 'past';
     verbOut.note = `이 문장의 ${v.text}: ${verb}의 과거형이에요.`;
     setTense('simplePast', tail);
+    return out;
+  }
+  // (L26) 명사 바로 뒤에서 그 명사의 상태를 설명하는 과거분사(an apology tossed over her shoulder · eyes slitted against the light):
+  // 앞말이 주어 대명사나 조동사가 아닌 낱말이고, 바로 뒤가 전치사이며, 문장에 주어가 딸린 다른 동사가 따로 있을 때만 그렇게 본다.
+  // 하나라도 확인되지 않으면 단정하지 않는다(원문 없이 tossed over his shoulder 만 있으면 과거형과 구별할 수 없다).
+  const next = vi + 1 < all.length && /^\s+$/.test(en.slice(v.end, all[vi + 1].start)) ? all[vi + 1] : undefined;
+  const nounBefore = !!prev && !SUBJECT.has(prev.low) && !NOT_NOUN.has(prev.low) && !BE.has(prev.low) && !MODAL.has(prev.low) && !PERFECT[prev.low] && !/ly$/.test(prev.low) && !(vi === 1 && /^[A-Z]/.test(prev.text));
+  const otherFinite = all.some((t, i) => i !== vi && i >= 1 && /^\s+$/.test(en.slice(all[i - 1].end, t.start)) && (SUBJECT.has(all[i - 1].low) || (i === 1 && /^[A-Z][a-z]+$/.test(all[0].text))) && !BE.has(t.low) && !MODAL.has(t.low) && !PERFECT[t.low]);
+  if (canPp && kind !== 'all' && nounBefore && next && AFTER_PP.has(next.low) && otherFinite) {
+    verbOut.tick = 'pp';
+    verbOut.note = `이 문장의 ${v.text}: ${verb}의 과거분사예요. 앞의 ${prev!.text}의 상태를 설명해요(문장의 동사는 따로 있어요).`;
     return out;
   }
   verbOut.note = kind === 'all' ? `${verb}: 원형 · 과거형 · 과거분사의 모양이 같아요.` : both;

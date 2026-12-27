@@ -94,7 +94,35 @@ export function cardGrammar(card: Pick<Card, 'start' | 'end' | 'answer' | 'exprI
     const past = kind === 'past';
     return { inner: true, verb: { lemma: iv.verb, surface: en.slice(at, at + m[1].length), kind, forms, tick: past ? 'past' : undefined, note: past ? `${m[1]}: ${iv.verb}의 과거형이에요.` : kind === 's' ? `${m[1]}: ${iv.verb}의 3인칭 단수 현재형이에요.` : undefined } };
   }
+  // ③ (L26) 사전 연결이 없는 카드(AI가 찾은 표현 · 직접 만든 카드): 카드 안의 첫 동사를 내장 사전으로 확인할 수 있을 때만 원문으로 형태를 판정한다.
+  //    확인되지 않는 낱말은 원형을 지어내지 않는다. 판정은 원문만 본다(AI의 예문 · 해설의 주어나 시제를 가져오지 않는다).
+  if (!g) return sentenceGrammar(card, en);
   return g;
+}
+
+/** (L26) 검수한 '상태를 나타내는 말': 독립된 구동사로 가르치지 않고, 원문에서의 쓰임만 알린다 */
+const STATE_WORDS: Record<string, { lemma: string; forms: [string, string, string]; note: string }> = {
+  slitted: { lemma: 'slit', forms: ['slit', 'slit', 'slit'], note: '이 문장의 slitted: 가늘게 뜬 상태를 나타내는 말이에요(형용사처럼 쓰였어요). 동사 slit의 변화는 slit–slit–slit이에요.' },
+};
+/** 낱말 사전에 동사로 실리지 않았지만 장면 묘사에 자주 나오는 규칙 동사(검수한 것만. 여기에 없는 낱말은 원형을 추측하지 않는다) */
+const EXTRA_VERBS = ['toss', 'tuck', 'drape', 'clutch', 'wrap', 'tilt', 'fold', 'press', 'pin', 'prop', 'curl', 'hook', 'loop', 'perch', 'rest', 'tangle', 'smear', 'scatter', 'pile', 'stack'];
+function sentenceGrammar(card: Pick<Card, 'start' | 'end' | 'answer'>, en: string): Grammar | undefined {
+  const toks = [...en.slice(card.start, card.end).matchAll(/[A-Za-z]+/g)].map((m) => ({ text: m[0], low: m[0].toLowerCase(), start: card.start + m.index! }));
+  for (const t of toks) {
+    // 조동사(have · be · do)는 '이 카드의 동사'로 보지 않는다: 그 뒤의 낱말을 본다.
+    if (/^(have|has|had|having|am|is|are|was|were|be|been|being|do|does|did)$/.test(t.low)) continue;
+    const st = STATE_WORDS[t.low];
+    if (st) return { fromSentence: true, inner: true, verb: { lemma: st.lemma, surface: t.text, kind: 'pp', forms: st.forms, note: st.note } };
+    // 내장 사전에서 동사로 확인되는 낱말(불규칙 표 포함)만 다룬다. 같은 철자가 여러 동사에 걸리면 판정하지 않는다.
+    const lemmas = [...new Set([...(wordIndex().byForm.get(t.low) || []).filter((e) => e.pos === 'verb').map((e) => e.lemma), ...Object.keys(IRREGULAR).filter((l) => IRREGULAR[l].includes(t.low)), ...EXTRA_VERBS.filter((l) => formKind(t.low, l) !== undefined)])].filter((l) => formKind(t.low, l) !== undefined);
+    if (lemmas.length !== 1) continue;
+    const kind = formKind(t.low, lemmas[0])!;
+    if (kind === 'base' || kind === 's') continue; // 원형 · 현재형은 따로 설명하지 않는다(단서가 될 뿐이다)
+    const r = analyzeGrammar({ en, start: t.start, end: Math.max(card.end, t.start + t.text.length), base: card.answer, verb: lemmas[0] });
+    if (!r?.verb) continue;
+    return { ...r, base: undefined, inner: toks.length > 1, fromSentence: true };
+  }
+  return undefined;
 }
 /** 원문에 쓰인 모양과 다른 기본형(목록 · 검색용). 같거나 모르면 undefined */
 export function baseLabel(card: Pick<Card, 'start' | 'end' | 'answer' | 'exprId'>, sentence: Pick<Sentence, 'en'> | undefined): string | undefined {
