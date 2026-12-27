@@ -993,4 +993,30 @@ details.ex[open]>summary::after{content:'－'}
 .meet-ring[style]{margin-left:0;width:26%;transform-origin:center;translate:-50% -50%}
 .meet-ring.big{width:46%}
 .meet-skip{position:absolute;left:8px;bottom:8px;min-height:44px;padding:0 12px;border-radius:999px;background:rgba(255,250,243,.9);color:#4a3558;font-size:12.5px;font-weight:800;z-index:4;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+
+/* 탐정단 앨범 v3: 가로형 카드(왼쪽 폴라로이드 약 34%, 오른쪽 글). 카드 전체가 버튼 하나다 */
+.ph3-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.ph3-head small{font-size:13px;color:var(--ink2);white-space:nowrap}
+.ph3-list{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.ph3{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:44px;padding:13px 31px 13px 11px;text-align:left;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 3px 0 rgba(88,50,0,.04)}
+.ph3.got{padding-right:11px}
+.ph3:active{filter:brightness(.97)}
+.ph3-pola{position:relative;flex:none;width:34%;padding:4px 4px 10px;background:#fff;box-shadow:0 2px 6px rgba(68,36,5,.2);transform:rotate(-4deg)}
+.ph3-pola.s2{transform:rotate(3deg)}
+.ph3-pola::before{content:"";position:absolute;top:-5px;left:28%;width:43%;height:12px;background:rgba(230,188,116,.73);transform:rotate(6deg)}
+.ph3-pola.s2::before{background:rgba(175,162,215,.73)}
+.ph3-pola img{display:block;width:100%;aspect-ratio:1.1;object-fit:cover}
+.ph3-cast{display:block;aspect-ratio:1.1;background:#fbe8c6 0 center/900% auto no-repeat}
+.ph3-pola.s2 .ph3-cast{background:#ece3f7 center/93% auto no-repeat}
+.ph3-plus{position:absolute;right:1px;bottom:1px;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--pri);font-style:normal;font-weight:800;font-size:15px;line-height:22px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.ph3-body{flex:1;min-width:0;display:flex;flex-direction:column}
+.ph3-body small{font-size:13px;color:var(--ink2)}
+.ph3-body b{font-size:17px;margin:3px 0 8px}
+.ph3-bars{display:flex;gap:4px;margin-bottom:6px}
+.ph3-bars u{flex:1;height:6px;border-radius:3px;background:rgba(127,127,127,.22);text-decoration:none}
+.ph3-bars u.on{background:var(--pri)}
+.ph3-foot{font-size:13px;color:var(--ink2)}
+.ph3-go{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-style:normal;font-size:20px;color:var(--ink3)}
+.ph3-back{display:block;margin:12px auto 0;min-height:44px;font-weight:800;text-decoration:none}
+@media (max-width:350px){.ph3{gap:10px;padding:12px 28px 12px 9px}.ph3.got{padding-right:9px}.ph3-body b{font-size:15px}.ph3-body small,.ph3-foot{font-size:12px}}
 `;

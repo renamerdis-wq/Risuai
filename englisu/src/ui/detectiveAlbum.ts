@@ -71,34 +71,42 @@ export function albumRow(app: App, onOpen: () => void): HTMLElement {
   return h('button.item.ph-row', { type: 'button', id: 'mem-detective', onclick: onOpen }, h('div.grow', h('div.t', '잉수 탐정단'), h('div.s', `기념사진 ${all.filter((x) => x.got).length}/${all.length}`)), h('span', { 'aria-hidden': 'true' }, '〉'));
 }
 
-/** 앨범: 시즌 순 한 열. 아직 못 얻은 사진은 실루엣과 자물쇠, 남은 수만 보여 준다(사진과 결말 대사는 숨긴다) */
+/**
+ * 앨범(승인 시안 v3): 시즌 순 한 열의 가로형 카드. 카드 하나에 동작 하나다.
+ * - 아직 못 얻은 시즌: 배역 그림(1은 꼬마 탐정, 2는 편지를 든 꿀벌) · 여섯 칸 진도 · 남은 사건 안내 · ›. 카드 어디를 눌러도 그 시즌의 사건 수첩으로 간다. 사진과 결말은 숨긴다.
+ * - 얻은 시즌: 실제 사진에 ＋ · "기념사진 크게 보기". 카드 어디를 눌러도 크게 보기(대사 · 완성일 · 저장)를 연다.
+ */
 export function openAlbum(app: App, onBack: () => void): void {
   const all = photoStatus(app.store.data.detective);
+  const got = all.filter((x) => x.got).length;
   app.sheet((close) => [
-    h('div', { id: 'album' }, h('h3', '잉수 탐정단'), h('p.muted', `시즌의 여섯 사건을 모두 해결하면 기념사진을 한 장씩 소장해요. ${all.filter((x) => x.got).length}/${all.length}`)),
+    h('div.ph3-head', { id: 'album' }, h('h3', { style: 'margin:0' }, '잉수 탐정단'), h('small', { id: 'album-count' }, `기념사진 ${got} / ${all.length}장`)),
+    h('p.muted', { id: 'album-lead', style: 'margin:4px 0 0' }, got === all.length ? '두 시즌의 추억을 모두 모았어요!' : '시즌마다 사건 6개를 풀면 사진이 열려요.'),
     h(
-      'div.ph-album',
-      all.map((st) =>
-        st.got
-          ? h(
-              'button.ph-item',
-              { type: 'button', 'data-photo': st.photo.id, 'data-got': '1', 'aria-label': `시즌 ${st.photo.season} ${st.photo.title}, ${dayKo(st.got)} 완성. 크게 보기`, onclick: () => openPhoto(app, st) },
-              picture(st),
-              h('div.ph-cap', h('b', `시즌 ${ROMAN[st.photo.season]} · ${st.photo.title}`), h('span.tiny', `${dayKo(st.got)} 완성`)),
-            )
-          : h(
-              'div.ph-item.locked',
-              { 'data-photo': st.photo.id, 'data-got': '0' },
-              h('div.ph-lock', { role: 'img', 'aria-label': '아직 열리지 않은 사진' }, h('i.ph-sil', { 'aria-hidden': 'true' }), h('span', { 'aria-hidden': 'true' }, '🔒')),
-              h(
-                'div.ph-cap',
-                h('b', `시즌 ${st.photo.season} · ${st.done}/${st.need} 해결`),
-                h('span.tiny', `${NUM[st.need - st.done] || st.need - st.done} 사건을 더 해결하면 열려요`),
-                btn('사건 수첩 보기', () => (close(), app.go('detective')), 'sm', { 'data-cases': String(st.photo.season) }),
-              ),
-            ),
-      ),
+      'div.ph3-list',
+      all.map((st) => {
+        const rest = st.need - st.done;
+        const open = () => (st.got ? openPhoto(app, st) : (close(), app.go('detective', { season: st.photo.season })));
+        return h(
+          'button.ph3' + (st.got ? '.got' : ''),
+          { type: 'button', 'data-photo': st.photo.id, 'data-got': st.got ? '1' : '0', 'aria-label': `시즌 ${st.photo.season} ${st.photo.title}, ${st.done}/${st.need} 해결. ${st.got ? '기념사진 크게 보기' : '사건 수첩 보기'}`, onclick: open },
+          h(
+            'span.ph3-pola.s' + st.photo.season,
+            { 'aria-hidden': 'true' },
+            st.got ? [h('img', { src: photoArt(st.photo.id), alt: '', draggable: 'false' }), h('i.ph3-plus', '＋')] : h('i.ph3-cast', { style: `background-image:url("${st.photo.season === 1 ? CAST_ART.detective || '' : CAST_ART.postbeeStill || CAST_ART.bee || ''}")` }),
+          ),
+          h(
+            'span.ph3-body',
+            h('small', `시즌 ${st.photo.season} · ${st.done}/${st.need} 해결`),
+            h('b', st.photo.title),
+            st.got
+              ? h('span.ph3-foot', '기념사진 크게 보기')
+              : [h('span.ph3-bars', { 'aria-hidden': 'true' }, Array.from({ length: st.need }, (_, j) => h('u' + (j < st.done ? '.on' : '')))), h('span.ph3-foot', st.done ? `${NUM[rest] || rest} 사건 더 풀면 열려요` : '첫 의뢰가 기다려요')],
+          ),
+          st.got ? null : h('i.ph3-go', { 'aria-hidden': 'true' }, '›'),
+        );
+      }),
     ),
-    btn('우리의 추억으로', () => (close(), onBack()), 'block ghost', { id: 'album-back', style: 'margin-top:12px' }),
+    h('button.linkbtn.ph3-back', { type: 'button', id: 'album-back', onclick: () => (close(), onBack()) }, '우리의 추억으로'),
   ]);
 }

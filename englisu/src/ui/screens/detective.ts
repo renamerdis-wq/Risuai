@@ -69,6 +69,11 @@ export function detective(app: App, params: Record<string, any> = {}): HTMLEleme
   const data = app.store.data;
   const d = detectiveOf(data);
   const c = params.case ? caseOf(params.case) : undefined;
+  // 앨범에서 시즌을 골라 들어왔으면 목록에서 그 시즌의 머리말로 내려간다(한 번만).
+  if (!c && params.season && app.scratch.detSeasonJump !== params.season) {
+    app.scratch.detSeasonJump = params.season;
+    setTimeout(() => document.querySelector(`.det-season[data-season="${params.season}"]`)?.scrollIntoView({ block: 'start' }), 60);
+  } else if (!params.season) app.scratch.detSeasonJump = undefined;
   if (!c || app.scratch.detPhoto?.case !== c.id) app.scratch.detPhoto = undefined;
   const page = (title: string, ...body: any[]) => h('div', { style: 'display:flex;flex-direction:column;height:100%;min-height:0' }, app.header(title, { back: true }), h('main.fade.det', body));
   const save = () => app.save('core');
