@@ -8,7 +8,7 @@ import { claimableOutfits, hasOutfit, wornOutfit } from '../../core/shop';
 import { josa } from '../../core/text';
 import { markAnnounced, shouldAnnounce, buyPresent, ownsPresent, present, PRESENTS, toggleBed, AWAY_MS, noteCandidate, acceptOffer, nextOffer, prepareOffers, acceptReply, canWrite, firstReplyText, giftsOf, LETTERS, memoriesOf, replyReady, writeLetter, type MemoryTab } from '../../core/gifts';
 import { basketsOf, walkSeen, snackLine, walkState, countOf, eatPouch, feedFood, food as foodOf, FOODS, grantGoalSnack, pantryOf, planFeed, returnPouch, stash, type FoodId } from '../../core/pantry';
-import { CHEEK_QUIPS, cheeksIdleSteps, crackSteps, eatSteps, pouchSteps, surpriseSteps, takeOutSteps, writingSteps, hugSteps, bedSteps, snackLayer, stepsMs, strainSteps, type SnackStep } from '../snack';
+import { CHEEK_QUIPS, cheeksIdleSteps, crackSteps, eatSteps, pouchSteps, surpriseSteps, takeOutSteps, writingSteps, hugSteps, bedSteps, dreamSteps, snackLayer, stepsMs, strainSteps, type SnackStep } from '../snack';
 import { namedFriend } from '../../core/shop';
 import { BED_ART, GIFT_ART, PANTRY_ART, REPLY_ART, WALK_ART } from '../mascotAssets';
 import { CONFIG } from '../../core/config';
@@ -1351,7 +1351,9 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     const bedtime = cs.asleep && gifts.bed && ownsPresent(gifts, gifts.bed) && !cst.snack && !cst.bath && !previewing;
     if (who && bedtime) {
       who.classList.add('snacking');
+      // 본체(아홉 칸, 3.22초)와 꿈 효과(다른 박자)를 따로 겹친다. 동작 줄이기에서는 본체의 첫 칸만 보인다.
       who.appendChild(snackLayer(bedSteps(gifts.bed!), (app.scratch.bedAt ??= Date.now()), true));
+      who.appendChild(snackLayer(dreamSteps(), app.scratch.bedAt, true));
     }
     if (who && stage && cst.bath) {
       const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;

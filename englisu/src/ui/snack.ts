@@ -52,7 +52,11 @@ export const surpriseSteps = (): SnackStep[] => [750, 480, 370, 230, 190, 210, 2
 /** 선물을 받고 놀라서 품에 꼭 안는다(아홉 칸을 한 번) */
 export const hugSteps = (): SnackStep[] => [0, 1, 2, 3, 4, 5, 6, 7, 8].map((f) => ({ ms: f === 8 ? 700 : 200, layers: [['hug', f]] }));
 /** 잠잘 때 곁에 둔 소장품: 정지 그림 위에 꿈 효과만 4.2fps 로 되풀이한다 */
-export const bedSteps = (id: string): SnackStep[] => [0, 1, 2, 3, 4, 5, 6, 7, 8].map((f) => ({ ms: 238, layers: [['bed-' + id, 0], ['dream', f]] }));
+/** 잠자리 소장품과 함께 자는 본체 동작(L23): 아홉 칸, 3.22초에 한 바퀴. 칸마다 머무는 시간은 찌삐삐의 승인본(docs/l23/sleep/timing.json) 그대로다 */
+export const BED_MS = [1050, 190, 190, 220, 490, 220, 190, 190, 480];
+export const bedSteps = (id: string): SnackStep[] => BED_MS.map((ms, f) => ({ ms, layers: [['bed-' + id, f]] }));
+/** 꿈 효과는 본체와 다른 박자(칸마다 238ms)로 따로 돈다 */
+export const dreamSteps = (): SnackStep[] => [0, 1, 2, 3, 4, 5, 6, 7, 8].map((f) => ({ ms: 238, layers: [['dream', f]] }));
 /** 볼을 콕 눌렀을 때 돌아가며 하는 말 */
 export const CHEEK_QUIPS = ['…응? 나 아무것도 안 먹었는데?', '이건… 나중에 먹으려고…', '내 볼 원래 이만해!'];
 
@@ -73,8 +77,8 @@ function paint(box: HTMLElement, step: SnackStep): void {
   if (box.dataset.step === key) return;
   box.dataset.step = key;
   box.replaceChildren(
-    // writing 과 bed-* 는 한 칸짜리 그림이다(나머지는 아홉 칸 시트).
-    ...step.layers.map(([sheet, f, up]) => h('i', { 'data-sheet': sheet, 'data-f': String(f), style: `background-image:url(${SNACK_ART[sheet] || REPLY_ART[sheet] || BED_ART[sheet.replace('bed-', '')] || ''});${sheet === 'writing' || sheet.startsWith('bed-') ? 'background-size:100% 100%' : `background-position:${(f * 100) / 8}% 0`}${up ? ';top:-6%' : ''}` })),
+    // writing 은 한 칸짜리 그림이다(나머지는 아홉 칸 시트. 잠자리 그림도 L23부터 아홉 칸이다).
+    ...step.layers.map(([sheet, f, up]) => h('i', { 'data-sheet': sheet, 'data-f': String(f), style: `background-image:url(${SNACK_ART[sheet] || REPLY_ART[sheet] || BED_ART[sheet.replace('bed-', '')] || ''});${sheet === 'writing' ? 'background-size:100% 100%' : `background-position:${(f * 100) / 8}% 0`}${up ? ';top:-6%' : ''}` })),
   );
 }
 

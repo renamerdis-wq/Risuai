@@ -65,6 +65,8 @@ const MENU_ICON: Record<MenuId, string> = {
 };
 /** 설정 삽화의 배경(이미 들어 있는 서재 그림을 다시 쓴다) */
 const HERO_BG: Record<string, string> = { moon: 'theme.astral', forest: 'theme.spring', berry: 'theme.picnic' };
+/** L24 · 내장 사전의 제작 안내(설정과 소개글에 같은 문구를 쓴다) */
+export const DICT_NOTE = '잉글리수 내장 사전은 AI를 활용해 미리 만들었어요. 뜻과 설명에 오류가 있을 수 있어요. 내장 사전만 사용할 때는 잉글리수가 학습을 위해 채팅을 AI에 보내지 않아요.';
 const PALETTES = [['moon', '달빛', '#6945DA', '달빛 서재'], ['forest', '숲', '#245948', '숲의 서가'], ['berry', '딸기', '#A32C4D', '딸기 문구점']] as const;
 /** 테마 카드와 미리보기의 배경(서재 그림을 다시 쓴다. 숲은 설정 전용 삽화) */
 const THEME_BG: Record<string, string> = { moon: 'theme.astral', forest: 'theme.spring', berry: 'theme.picnic' };
@@ -328,6 +330,8 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
       ),
 
       h('div.list', { style: 'margin-top:10px' }, h('button.item', { type: 'button', id: 'open-usage', onclick: () => app.go('usage') }, h('div.grow', h('div.t', 'AI 사용량'), h('div.s', '요청 기록 · 단가와 예산 · 오류 진단')), '›')),
+      // L24: 내장 사전을 어떻게 만들었는지 알린다(AI 분석과 번역 설정의 맨 아래. 문제마다 되풀이하지 않는다).
+      h('p.dict-note', { id: 'dict-ai-note' }, DICT_NOTE),
 
       h('div.sec', '표현 찾기'),
       h(
@@ -521,7 +525,8 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
           'block danger',
         ),
       ),
-      h('p.tiny.center', { style: 'margin-top:20px' }, `EngliSu v${typeof __VERSION__ === 'string' ? __VERSION__ : 'dev'} · 자료 형식 v${CONFIG.formatVersion} · ${CONFIG.promptVersion} · MIT`),
+      h('p.dict-note.center', { id: 'about-dict-note', style: 'margin-top:20px' }, DICT_NOTE),
+      h('p.tiny.center', { style: 'margin-top:8px' }, `EngliSu v${typeof __VERSION__ === 'string' ? __VERSION__ : 'dev'} · 자료 형식 v${CONFIG.formatVersion} · ${CONFIG.promptVersion} · MIT`),
     ),
   );
 

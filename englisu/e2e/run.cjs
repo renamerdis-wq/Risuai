@@ -3166,7 +3166,7 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
-  await test('번역하기(AI): 번역이 아닌 답은 쓰지 않고, 기기 전용(모델 없음)에서는 버튼이 없다', async () => {
+  await test('번역하기(AI): 번역이 아닌 답은 쓰지 않고, 분석을 꺼 둔 동안에는 버튼이 꺼짐 상태로 보인다', async () => {
     const p = await open('date=2026-06-10&chat=para&lex=on&ai=trbad');
     await skipOnboarding(p);
     await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); const s = app.store.data.settings; s.savedNoticeShown = true; await app.store.commit('core', 'settings'); return app.render(); });
@@ -3174,7 +3174,8 @@ async function chooseDevice(page) {
     await p.waitForSelector('#lex-head');
     await p.locator('.actionbar .btn.pri').click();
     await p.waitForSelector('.q-line');
-    expect((await p.locator('#q-translate').count()) === 0 && (await p.locator('#q-para-toggle').count()) === 1, '분석 방식이 꺼져 있으면 AI 버튼이 없고 문단 번역만 있음');
+    // (1.64.0) 분석 방식이 꺼져 있어도 버튼은 보인다(누르면 보내지 않고 켜는 곳을 알린다). 문단 번역은 그대로 있다.
+    expect((await dev(p, () => (document.querySelector('#q-translate') || { dataset: {} }).dataset.off)) === '1' && (await p.locator('#q-para-toggle').count()) === 1 && (await dev(p, () => window.__dev.requests.length)) === 0, '분석 방식이 꺼져 있으면 번역 버튼은 "꺼짐" 상태로 보이고(전송 없음) 문단 번역이 있음');
     await dev(p, async () => { const a = window.__dev.app; a.store.data.settings.provider = 'risu'; await a.store.commit('settings'); return a.render(); });
     await p.locator('#q-translate').click();
     await p.locator('#tr-send').click();
@@ -5541,6 +5542,66 @@ async function chooseDevice(page) {
       expect(p.errors.length === 0, `${tag} 오류 없음: ` + p.errors.join(' | '));
       await p.context().close();
     }
+  });
+
+  await test('1.64.0: 잠자리 소장품과 함께 자는 본체가 아홉 칸으로 움직이고(3.22초, 꿈 효과는 다른 박자), AI를 꺼 둔 동안에도 번역하기 버튼이 보이며 누르면 보내지 않고 켜는 곳을 알려 주고, 내장 사전 안내가 설정에 있다', async () => {
+    // ── 수면 3종
+    let p = await careSetup('date=2026-06-10&chat=empty', 'friend.cat');
+    for (const id of ['plush', 'book', 'blanket']) {
+      await dev(p, (id) => { const a = window.__dev.app; const c = a.store.data.care; c.gifts = c.gifts || { owned: [], memories: [] }; c.gifts.owned = ['plush', 'book', 'blanket']; c.gifts.bed = id; c.manualSleep = true; delete a.scratch.care; delete a.scratch.bedAt; a.stack = [{ name: 'care' }]; return a.render(); }, id);
+      await p.waitForSelector('.study .mascot .snack i[data-sheet="bed-' + id + '"]');
+      const seen = []; const dream = new Set();
+      const t0 = Date.now();
+      while (Date.now() - t0 < 3600) { const v = await dev(p, (id) => { const b = document.querySelector('.study .mascot .snack i[data-sheet="bed-' + id + '"]'); const d = document.querySelector('.study .mascot .snack i[data-sheet="dream"]'); const m = document.querySelector('.study .stage .mascot').getBoundingClientRect(); const r = b.getBoundingClientRect(); return { f: Number(b.dataset.f), d: d ? Number(d.dataset.f) : null, layers: document.querySelectorAll('.study .mascot .snack').length, fill: Math.abs(r.width - m.width) < 1 && Math.abs(r.bottom - m.bottom) < 1, size: getComputedStyle(b).backgroundSize, hid: getComputedStyle(document.querySelector('.study .stage .mascot > .sprite')).visibility }; }, id); seen.push(v); if (v.d !== null) dream.add(v.d); await p.waitForTimeout(60); }
+      const order = seen.map((v) => v.f).filter((f, i, a) => i === 0 || f !== a[i - 1]);
+      const twice = [0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 1, 2, 3, 4, 5, 6, 7, 8, 0].join(',');
+      const rest = seen.filter((v) => v.f === 0).length; const quick = seen.filter((v) => v.f === 1).length;
+      expect(order.length >= 9 && twice.includes(order.join(',')) && rest > quick * 2, `${id}: 본체가 0~8을 차례로 돌고 첫 칸(1.05초)에 가장 오래 머묾: ` + JSON.stringify([order, rest, quick]));
+      expect(seen.every((v) => v.layers === 2 && v.fill && v.size.startsWith('900%') && v.hid === 'hidden') && dream.size >= 6, `${id}: 본체와 꿈 효과를 따로 겹치고(다른 박자), 잉수 그림 자리에 꼭 맞음: ` + JSON.stringify([seen[0], [...dream]]));
+      if (id === 'plush') await shot(p, '134-sleep-plush');
+    }
+    // 깨우면 평소 모습(옷 · 자리 그대로)
+    await p.locator('#care-wake').click();
+    await p.waitForTimeout(2600);
+    expect((await dev(p, () => document.querySelectorAll('.study .mascot .snack').length)) === 0 && (await careView(p)).mood !== 'sleep', '깨우면 잠자리 그림이 사라지고 평소 모습');
+    expect(p.errors.length === 0, '수면: 오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+    // 동작 줄이기: 본체의 첫 칸만(꿈 효과 없음)
+    p = await open('date=2026-06-10&chat=empty', undefined, { reducedMotion: 'reduce' });
+    await skipOnboarding(p);
+    await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; await a.render(); });
+    await careSet(p, {});
+    await dev(p, () => { const a = window.__dev.app; const c = a.store.data.care; c.gifts = { owned: ['book'], memories: [], bed: 'book' }; c.manualSleep = true; delete a.scratch.care; a.stack = [{ name: 'care' }]; return a.render(); });
+    await p.waitForSelector('.study .mascot .snack i[data-sheet="bed-book"]');
+    await p.waitForTimeout(700);
+    const still = await dev(p, () => ({ f: document.querySelector('.study .mascot .snack i[data-sheet="bed-book"]').dataset.f, dream: !!document.querySelector('.study .mascot .snack i[data-sheet="dream"]') }));
+    expect(still.f === '0' && !still.dream, '동작 줄이기: 정지 컷(첫 칸), 꿈 효과 없음: ' + JSON.stringify(still));
+    await p.context().close();
+    // ── 번역하기(AI): AI를 꺼 둔 동안
+    p = await open('date=2026-06-10&chat=para&lex=on&ai=ok');
+    await skipOnboarding(p);
+    await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); const s = app.store.data.settings; s.savedNoticeShown = true; s.provider = 'off'; await app.store.commit('core', 'settings'); return app.render(); });
+    await p.locator('.actionbar .btn.pri').click();
+    await p.waitForSelector('#lex-head, #saver-head, .lexpick');
+    await p.locator('.actionbar .btn.pri').click();
+    await p.waitForSelector('.q-line');
+    const n0 = await dev(p, () => window.__dev.requests.length);
+    expect((await p.locator('#q-translate').innerText()) === '번역하기(AI)', 'AI를 꺼 둔 동안에도 번역하기 버튼이 보임');
+    await p.locator('#q-translate').click();
+    await p.waitForSelector('#tr-off');
+    const off = await dev(p, () => ({ text: document.querySelector('.sheet').innerText.replace(/\s+/g, ' '), open: !!document.querySelector('#tr-off-open'), reqs: window.__dev.requests.length, consent: !!document.querySelector('#tr-consent') }));
+    expect(off.text.includes('AI 번역이 꺼져 있어요') && off.text.includes('설정 → 분석 방식에서 켤 수 있어요') && off.open && off.reqs === n0 && !off.consent, '누르면 보내지 않고 왜 못 쓰는지와 켜는 곳을 알림: ' + JSON.stringify(off));
+    await shot(p, '134-translate-off');
+    await p.locator('#tr-off-open').click();
+    await p.waitForSelector('#dict-ai-note');
+    const note = await dev(p, () => { const e = document.querySelector('#dict-ai-note'); const c = getComputedStyle(e); const lum = (v) => { const m = v.match(/[\d.]+/g).map(Number); const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); }; const bg = getComputedStyle(document.body).backgroundColor; const [a, b] = [lum(c.color), lum(bg)].sort((x, y) => y - x); return { text: e.textContent, size: c.fontSize, cr: (a + 0.05) / (b + 0.05), route: window.__dev.app.route.name, fits: e.scrollWidth <= e.clientWidth + 1 }; });
+    expect(note.route === 'settings' && note.text.startsWith('잉글리수 내장 사전은 AI를 활용해 미리 만들었어요.') && note.text.endsWith('채팅을 AI에 보내지 않아요.') && note.size === '13px' && note.cr >= 4.5 && note.fits, 'AI 설정 열기 → AI 분석과 번역 설정 아래에 내장 사전 안내(13px, 대비 4.5 이상): ' + JSON.stringify(note));
+    await dev(p, () => { const a = window.__dev.app; a.store.data.settings.theme = 'dark'; a.applyTheme(); });
+    await p.waitForTimeout(200);
+    const dark = await dev(p, () => { const e = document.querySelector('#dict-ai-note'); const lum = (v) => { const m = v.match(/[\d.]+/g).map(Number); const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); }; const [a, b] = [lum(getComputedStyle(e).color), lum(getComputedStyle(document.body).backgroundColor)].sort((x, y) => y - x); return (a + 0.05) / (b + 0.05); });
+    expect(dark >= 4.5, '어두운 화면에서도 대비 4.5 이상: ' + dark.toFixed(2));
+    expect((await dev(p, () => window.__dev.requests.length)) === n0 && p.errors.length === 0, '요청 0건, 오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
   });
 
   await test('탐정단 기념사진: 시즌의 여섯 편을 다 푼 순간 결말 아래에 사진이 한 번 도착하고, 우리의 추억의 앨범에서 잠금 진행도 · 크게 보기 · 사진 저장을 할 수 있으며, 기존 기록과 복원에도 소급된다', async () => {

@@ -459,12 +459,28 @@ export function quiz(app: App): HTMLElement {
                 st.showPara ? h('div.ko.q-context', { id: 'q-para' }, sentence.koPara, h('div.tiny', { style: 'margin-top:4px' }, '이 문장만의 번역이 아니라, 이 문장이 든 문단 전체의 번역이에요.')) : null,
               ]
             : null,
-          // 번역하기(AI): AI 를 쓸 수 있을 때만 보인다. 누르면 보낼 내용을 보여 주고 동의를 받는다(누르기 전에는 아무것도 보내지 않는다).
+          // 번역하기(AI): 누르면 보낼 내용을 보여 주고 동의를 받는다(누르기 전에는 아무것도 보내지 않는다).
+          // AI 분석을 꺼 둔 동안에도 버튼은 보인다: 누르면 보내지 않고, 왜 못 쓰는지와 켜는 곳을 알려 준다(버튼이 말없이 사라지지 않게).
           analysisReady(app).ok
             ? st.trFail
               ? h('div.tr-fail', { id: 'q-tr-fail', role: 'status' }, h('span', '번역을 가져오지 못했어요. ' + st.trFail), btn('다시 시도', () => ((st.trFail = undefined), translateConsent(app, sentence, rerender, (why) => ((st.trFail = why), rerender()))), 'sm', { id: 'q-tr-retry' }))
               : h('button.ko-toggle', { type: 'button', id: 'q-translate', onclick: () => translateConsent(app, sentence, rerender, (why) => ((st.trFail = why), rerender())) }, '번역하기(AI)')
-            : null,
+            : h(
+                'button.ko-toggle',
+                {
+                  type: 'button',
+                  id: 'q-translate',
+                  'data-off': '1',
+                  onclick: () =>
+                    app.sheet((close) => [
+                      h('h3', { id: 'tr-off' }, 'AI 번역이 꺼져 있어요'),
+                      h('p.muted', analysisReady(app).reason || ''),
+                      h('p.muted', '켜기 전에는 아무것도 보내지 않아요. 번역 없이도 문제는 계속 풀 수 있어요.'),
+                      h('div.row', { style: 'margin-top:12px' }, btn('닫기', close, 'grow'), app.host.provider ? btn('AI 설정 열기', () => (close(), app.go('settings', { menu: 'ai' })), 'pri grow', { id: 'tr-off-open' }) : null),
+                    ]),
+                },
+                '번역하기(AI)',
+              ),
         ],
   );
   tap.paint();

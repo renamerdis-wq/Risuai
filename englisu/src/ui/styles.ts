@@ -1019,4 +1019,7 @@ details.ex[open]>summary::after{content:'－'}
 .ph3-go{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-style:normal;font-size:20px;color:var(--ink3)}
 .ph3-back{display:block;margin:12px auto 0;min-height:44px;font-weight:800;text-decoration:none}
 @media (max-width:350px){.ph3{gap:10px;padding:12px 28px 12px 9px}.ph3.got{padding-right:9px}.ph3-body b{font-size:15px}.ph3-body small,.ph3-foot{font-size:12px}}
+
+/* L24 · 내장 사전 안내: 13px, 본문 보조색(밝게 · 어둡게 모두 대비 4.5 이상) */
+.dict-note{font-size:13px;line-height:1.55;color:var(--ink2);margin:10px 2px 0;word-break:keep-all}
 `;
