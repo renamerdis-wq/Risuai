@@ -939,10 +939,11 @@ function finish(app: App): HTMLElement {
     h(
       'main.fade.center',
       h('div', { style: 'margin-top:20px' }, mascot(!done.length ? 'sleep' : goalMet ? 'complete' : 'reward', 132)),
-      h('h2', { style: 'font-size:23px;margin:8px 0 2px' }, done.length ? `${NUM[done.length] || done.length} 장 완료 · 내일 다시 만나요` : '오늘은 여기까지!'),
+      // 마무리 인사(내일 다시 만나요)는 목표를 채웠을 때만 쓴다. 못 채웠으면 이번 묶음의 장수만 말한다.
+      h('h2', { id: 'finish-title', style: 'font-size:23px;margin:8px 0 2px' }, !done.length ? '오늘은 여기까지!' : goalMet ? `${NUM[done.length] || done.length} 장 완료 · 내일 다시 만나요` : `이번 묶음 ${done.length}장 완료`),
       done.length ? h('div.acorns', Array.from({ length: Math.min(10, Math.max(earned, 1)) }, (_, i) => h('span', { style: `animation-delay:${i * 0.12}s` }, acornIcon()))) : h('p.muted', '건너뛴 카드는 완료 수에 넣지 않았어요.'),
       // 하루 계획에서 어디까지 왔는지: 다 했으면 그렇게, 남았으면 남은 장수를 말한다(더 하기는 오늘 화면에서 직접 고른다).
-      done.length ? h('p', { id: 'finish-plan', style: 'margin:4px 0 0;font-weight:700;color:var(--ink2)' }, goalMet ? `오늘 목표 ${planNow.target}장을 다 채웠어요.` : planNow.left > 0 ? `오늘 계획에서 ${planNow.left}장 남았어요. (${planNow.goalDone}/${planNow.target}장)` : `이번 묶음을 다 풀었어요. ${planNow.goalDone}/${planNow.target}장 · 목표까지 ${planNow.goalLeft}장`) : null,
+      done.length ? h('p', { id: 'finish-plan', style: 'margin:4px 0 0;font-weight:700;color:var(--ink2)' }, goalMet ? `오늘 목표 ${planNow.target}장을 다 채웠어요.` : planNow.left > 0 ? `오늘 계획에서 ${planNow.left}장 남았어요. (${planNow.goalDone}/${planNow.target}장)` : `목표까지 ${planNow.goalLeft}장 남았어요 · ${planNow.goalDone}/${planNow.target}장`) : null,
       snackText ? h('p', { id: 'finish-snacks', style: 'margin:6px 0 0;font-weight:800' }, '🧺 ' + snackText) : null,
       done.length ? h('p.muted', { style: 'margin:0' }, earned ? `도토리 ${earned}알을 받았어요 · 모은 도토리 ${data.acorns.total}알` : `오늘 이미 받은 카드예요 · 모은 도토리 ${data.acorns.total}알`) : null,
       // 목표를 채운 마무리에서 자랑 카드로 바로 가기(편집기에 다녀와도 이 화면과 기록·보상은 그대로다).
@@ -958,7 +959,10 @@ function finish(app: App): HTMLElement {
       got.length ? [h('div.sec', { style: 'text-align:left' }, '오늘 익힌 표현'), h('div.list.finish-list', { style: 'text-align:left' }, got.map(row))] : null,
       again.length ? [h('div.sec', { style: 'text-align:left' }, '다시 볼 표현'), h('div.list.finish-list', { style: 'text-align:left' }, again.map(row))] : null,
       // 아직 잉수를 쓰다듬은 적이 없으면 방으로 가는 길을 하나 더 둔다(묶음의 기록과 보상은 이미 반영됐다. 따로 보상은 없다).
-      h('div.stack', { style: 'margin-top:22px' }, btn('오늘 화면으로', () => leave(false), 'pri big', { id: 'finish-today' }), !data.care?.met ? btn('잉수 머리 쓰다듬으러 가기', async () => (await leave(false), app.go('care')), 'block', { id: 'finish-meet' }) : null, btn('채팅으로 돌아가기', () => leave(true), 'block ghost', { id: 'finish-chat' })),
+      h('div.stack', { style: 'margin-top:22px' },
+        // 목표에 못 미쳤고 풀 카드가 더 없으면: 표현을 더 담으러 바로 간다(오늘 화면의 [채팅에서 표현 찾기]와 같은 동작이다).
+        !goalMet && done.length && planNow.left === 0 ? btn('표현 더 담기', async () => (await leave(false), app.go('find')), 'pri big', { id: 'finish-more' }) : null,
+        btn('오늘 화면으로', () => leave(false), !goalMet && done.length && planNow.left === 0 ? 'big' : 'pri big', { id: 'finish-today' }), !data.care?.met ? btn('잉수 머리 쓰다듬으러 가기', async () => (await leave(false), app.go('care')), 'block', { id: 'finish-meet' }) : null, btn('채팅으로 돌아가기', () => leave(true), 'block ghost', { id: 'finish-chat' })),
     ),
   );
 }

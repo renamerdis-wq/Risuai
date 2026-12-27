@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { streak } from '../src/core/srs';
 import { buildQuestion, focusClause, makeCardFromCandidate, makeManualCard } from '../src/core/cards';
 import { seededRng } from '../src/core/dates';
 import { dueCards, gradeCard } from '../src/core/srs';
@@ -101,3 +102,18 @@ describe('복습 간격', () => {
     expect(g(c, '2026-01-09', 'skipped').log).toBeUndefined();
   });
 });
+
+describe('연속 학습일(하루 한 장부터)', () => {
+  const r = (date: string, first = 'correct') => ({ cardId: 'c', date, at: date + 'T01:00:00.000Z', mode: 'recall', first, hint: false, stage: 0, fresh: true }) as any;
+  it('하루에 한 장만 풀어도 이어지고, 같은 날 여러 번은 하루로 센다', () => {
+    expect(streak([r('2026-06-09'), r('2026-06-10'), r('2026-06-10'), r('2026-06-11')], '2026-06-11')).toBe(3);
+    // 오늘 아직 안 풀었으면 어제까지를 보여 준다
+    expect(streak([r('2026-06-09'), r('2026-06-10')], '2026-06-11')).toBe(2);
+    expect(streak([r('2026-06-08')], '2026-06-11')).toBe(0);
+  });
+  it('건너뛴 것만 있는 날은 세지 않는다', () => {
+    expect(streak([r('2026-06-10'), r('2026-06-11', 'skipped')], '2026-06-11')).toBe(1);
+    expect(streak([r('2026-06-09'), r('2026-06-10', 'skipped'), r('2026-06-11')], '2026-06-11')).toBe(1);
+  });
+});
+

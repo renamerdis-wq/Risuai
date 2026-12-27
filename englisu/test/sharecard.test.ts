@@ -20,12 +20,14 @@ describe('자랑 카드: 숫자 계산', () => {
     expect(s.solves).toBe(3);
     expect(s.cards).toBe(2);
   });
-  it('연속 학습은 홈과 같은 기준이다: 오늘 기록이 없으면 어제부터 세고, 건너뛴 날도 날짜에 든다', () => {
+  it('연속 학습은 홈과 같은 기준이다: 오늘 기록이 없으면 어제부터 세고, 실제로 한 장이라도 푼 날만 든다(건너뛰기만 한 날은 끊긴다)', () => {
     const d = fresh();
     d.reviews.push(log('a', '2026-06-07'), log('a', '2026-06-08', 'skipped'), log('a', '2026-06-09'));
-    expect(stat(d, '2026-06-10').streak).toBe(3);
-    expect(stat(d, '2026-06-09').streak).toBe(3);
+    expect(stat(d, '2026-06-10').streak).toBe(1);
+    expect(stat(d, '2026-06-09').streak).toBe(1);
     expect(stat(d, '2026-06-12').streak).toBe(0);
+    d.reviews.push(log('b', '2026-06-08'));
+    expect(stat(d, '2026-06-10').streak).toBe(3);
   });
   it('획득 배지는 업적과 겨울 기념장의 합집합이다(같은 기념장을 여러 해 받아도 하나)', () => {
     const d = fresh();

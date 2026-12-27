@@ -213,7 +213,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const needs = needsOf(cs);
   // 서재 그림의 설명에는 필요한 것을 모두 적고, 좁은 말풍선 칸에는 한 가지만 짧게 적는다(카드가 길어지지 않게).
   const saidFull = needs.join(' · ');
-  const said = needs.length ? (needs.length === 1 ? needs[0] : `${needs[0]} 외 ${needs.length - 1}`) : mood === 'reward' ? '도토리를 받았어요!' : goalMet ? '오늘 목표를 채웠어요!' : st ? '오늘도 도토리 한 알!' : '천천히 시작해 볼까요?';
+  const said = needs.length ? (needs.length === 1 ? needs[0] : `${needs[0]} 외 ${needs.length - 1}`) : mood === 'reward' ? '도토리를 받았어요!' : goalMet ? '오늘 목표를 채웠어요!' : p.goalDone ? `오늘 ${p.goalDone}장 풀었어요` : st ? '오늘도 한 장 풀어 볼까요?' : '천천히 시작해 볼까요?';
   /** 돌봄 행동을 확정한다. 도토리는 쓰지 않는다. 저장에 실패하면 원래 상태로 되돌리고 다시 시도할 수 있게 한다. */
   const doCare = async (action: CareAction, anim?: Mood, line?: string, animMs = 1700, custom?: { run: () => boolean; steps?: SnackStep[]; help?: boolean; duet?: number }) => {
     if (cst.busy) return; // 연속 탭은 무시한다
@@ -632,6 +632,18 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const pantry = pantryOf(care);
   const foodPic = (id: FoodId) => (id === 'acorn' ? SHOP?.ui?.acorn : PANTRY_ART[id]);
   /** 먹이마다의 동작: 도토리는 기존 먹기 그림, 호두는 낑낑(도와주기 가능), 나머지는 겹쳐 그린다 */
+  /** 볼에 넣기 · 꺼내 먹기 · 돌려놓기를 시작하기 전: 잉수 얼굴이 스크롤에 가려져 있을 때만 방 그림을 먼저 보이게 한다(보이면 스크롤은 그대로 둔다) */
+  const showStage = () => {
+    const m = document.querySelector('main');
+    const who = document.querySelector('.study .mascot');
+    if (!m || !who) return;
+    const top = m.getBoundingClientRect().top;
+    const r = who.getBoundingClientRect();
+    if (r.top + r.height * 0.35 >= top) return;
+    (m as HTMLElement).style.scrollBehavior = 'auto';
+    m.scrollTop = 0;
+    app.scratch.toTop = true;
+  };
   const eatWith = (id: FoodId, run: () => boolean, pre: SnackStep[] = []) => {
     const f = foodOf(id)!;
     // 도토리는 기존 먹기 그림을 쓴다. 볼에서 꺼낼 때는 꺼내는 동작만 겹쳐 보여 준다.
@@ -659,6 +671,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     if (cst.busy) return;
     cst.busy = true;
     const before = JSON.stringify(data.care);
+    showStage();
     const ok = stash(data, id, nowMs()) && (await app.save('core'));
     cst.busy = false;
     if (!ok) {
@@ -675,11 +688,13 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const pouchEat = () => {
     const id = pantry.pouch;
     if (!id) return;
+    showStage();
     return eatWith(id, () => eatPouch(data, nowMs(), day) === id, takeOutSteps(wornOutfit(data.shop)));
   };
   const pouchBack = async () => {
     const id = returnPouch(data, nowMs());
     if (!id) return;
+    showStage();
     await app.save('core');
     // 볼에서 꺼내는 모습을 한 번 보여 준다(수량은 이미 돌려놓았다).
     const steps = takeOutSteps(wornOutfit(data.shop));
@@ -1019,7 +1034,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
         );
       return [
         h('div', { id: 'bedtime' }, h('h3', fresh ? '잠잘 때 함께할까요?' : '잠자리 꾸미기'), h('p.muted', fresh ? `${josa(present(fresh)!.name, '을', '를')} 소장함에 담았어요. 잠잘 때 함께할 하나를 골라요.` : '잠잘 때 함께할 소장품을 하나 골라요. 언제든 바꾸거나 뺄 수 있어요.')),
-        h('div.list', { role: 'radiogroup', 'aria-label': '잠자리 소장품', style: 'margin-top:10px' }, row(undefined, '기본 잠자리', '', true), ...keeps.map((p) => row(p.id, p.name, presentPic(p.id), ownsPresent(giftsOf(data.care!), p.id)))),
+        h('div.list.bed-list', { role: 'radiogroup', 'aria-label': '잠자리 소장품', style: 'margin-top:10px' }, row(undefined, '기본 잠자리', '', true), ...keeps.map((p) => row(p.id, p.name, presentPic(p.id), ownsPresent(giftsOf(data.care!), p.id)))),
         keeps.some((p) => !ownsPresent(giftsOf(data.care!), p.id)) ? h('p.tiny', { id: 'bed-how', style: 'margin:8px 2px 0' }, '선물 주기에서 소장품을 얻을 수 있어요.') : null,
         h(
           'div.row',
@@ -1174,7 +1189,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
           cst.snack?.help ? btn('도와주기', helpCrack, 'block pri', { id: 'walnut-help', style: 'margin-bottom:10px' }) : null,
           // 볼에 넣어 둔 간식: 배고프면 떠올리고, 언제든 꺼내 먹거나 돌려놓을 수 있다.
           pantry.pouch && !cst.snack
-            ? h('div.pouch-row', { id: 'care-pouch', style: 'margin-bottom:10px' }, h('img', { src: foodPic(pantry.pouch) || '', alt: '' }), h('span.grow', band(meters.full) >= 2 ? `아 맞다, 내 ${foodOf(pantry.pouch)!.name}!` : `볼에 ${foodOf(pantry.pouch)!.name} 보관 중`), btn('꺼내 먹기', wakeFirst('깨우고 꺼내 먹일까요?', () => void pouchEat()), 'sm pri', { id: 'care-pouch-eat' }), btn('돌려놓기', () => void pouchBack(), 'sm', { id: 'care-pouch-back' }))
+            ? h('div.pouch-row', { id: 'care-pouch', style: 'margin-bottom:10px' }, h('img', { src: foodPic(pantry.pouch) || '', alt: '' }), h('span.grow', band(meters.full) >= 2 ? `아 맞다, 내 ${foodOf(pantry.pouch)!.name}!` : `볼에 ${foodOf(pantry.pouch)!.name} 보관 중`), h('div.pouch-acts', btn('꺼내 먹기', wakeFirst('깨우고 꺼내 먹일까요?', () => void pouchEat()), 'sm pri', { id: 'care-pouch-eat' }), btn('돌려놓기', () => void pouchBack(), 'sm', { id: 'care-pouch-back' })))
             : null,
           // 첫 답례가 기다리고 있으면 맨 위에 알린다.
           room && walkHint ? h('div', { style: 'margin-bottom:10px' }, walkHint) : null,
@@ -1527,10 +1542,11 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
         ),
         pending || emptyDay ? h('div.goal', { id: 'goal-empty' }, h('div.muted', pending ? '설정을 마치면 채팅에서 표현을 찾아 한 장씩 담을 수 있어요. 예문 체험은 지금도 할 수 있어요.' : '오늘 풀 카드가 없어요. 채팅에서 새 표현을 찾거나, 기록이 남지 않는 예문 체험을 해 볼 수 있어요.'), data.sentences.length ? h('div.muted', { style: 'margin-top:6px' }, `복습 ${c.due}장 · 새 문장 ${c.fresh}개 · 미분석 ${c.unanalyzed}개`) : null) : null,
         pending || emptyDay ? null : h('div.goal', h('div.row', h('b.grow', { id: 'goal-title' }, goalTitle), h('b', { id: 'goal-text', style: 'color:var(--pri)' }, goalText)), h('div.bar', { style: 'margin-top:6px' }, h('i', { style: `width:${goalPct}%` })), goalMore ? h('div.goal-more', { id: 'goal-more' }, goalMore) : null, // 풀 카드가 하나도 없을 때는 '0 / 0장'을 적지 않는다.
-          p.size > 0 ? h('div.goal-split', { id: 'goal-split' }, splitLine) : null, p.backlog > 0 ? h('div.goal-backlog', { id: 'goal-backlog' }, `밀린 복습 ${p.backlog}장은 오늘 계획 밖이에요. 날짜는 그대로 기다려요.`) : null, h('div.muted', { style: 'margin-top:6px' }, `복습 ${c.due}장 · 새 문장 ${c.fresh}개 · 미분석 ${c.unanalyzed}개`)),
+          p.size > 0 ? h('div.goal-split', { id: 'goal-split' }, splitLine) : null, p.backlog > 0 ? h('div.goal-backlog', { id: 'goal-backlog' }, `오늘 계획에 없는 복습 ${p.backlog}장은 나중에 풀 수 있어요.`) : null, h('div.muted', { style: 'margin-top:6px' }, `복습 ${c.due}장 · 새 문장 ${c.fresh}개 · 미분석 ${c.unanalyzed}개`)),
         // 자랑 카드로 바로 가기: 진도 바로 아래에 늘 둔다(보조 동작. 학습 시작이 주 동작으로 남는다).
         // 7일·30일째에 오늘 실제로 푼 것이 있을 때만 기념 문구로 바꾼다. 어제까지의 기록은 축하하지 않는다.
-        cardEntry(app, 'card-from-today', !data.reviews.some((r) => r.first !== 'skipped') ? '첫 카드를 미리 꾸며 보세요' : doneToday.length && (st === 7 || st === 30) ? `${st}일 연속 학습을 기념해요` : '연속 학습과 누적 풀이를 담아요'),
+        // 학습 이력이 없을 때는 자랑 카드 입구를 첫 실제 학습 뒤로 미룬다(수준 설정과 첫 표현 찾기가 먼저 보이게).
+        !data.reviews.some((r) => r.first !== 'skipped') ? null : cardEntry(app, 'card-from-today', !data.reviews.some((r) => r.first !== 'skipped') ? '첫 카드를 미리 꾸며 보세요' : doneToday.length && (st === 7 || st === 30) ? `${st}일 연속 학습을 기념해요` : '연속 학습과 누적 풀이를 담아요'),
         // 내 업적: 가장 가까운(또는 고정한) 업적 하나를 보여주고, 누르면 수첩이 열린다.
         h(
           'button.spot',

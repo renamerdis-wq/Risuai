@@ -186,8 +186,8 @@ export function setupMethod(app: App): HTMLElement {
             if (!(await app.save('settings'))) return void Object.assign(s, JSON.parse(before));
             delete app.scratch.setupMethod;
             app.stack = [{ name: 'today' }];
+            // (저장 안내 알림은 띄우지 않는다: 오늘 화면의 방 그림과 말풍선을 가린다. 저장 결과는 설정 화면의 항목 옆에서 보여 준다)
             await app.render();
-            app.toast('설정을 저장했어요. 설정에서 언제든 바꿀 수 있어요.', 2600, { nav: true });
           },
           'pri grow big',
           { id: 'setup-start' },

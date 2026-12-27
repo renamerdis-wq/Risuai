@@ -83,7 +83,8 @@ export function learnedToday(reviews: ReviewLog[], today: LocalDate): number {
 
 /** 연속 학습일: 오늘(또는 어제)까지 끊기지 않고 푼 날 수 */
 export function streak(reviews: ReviewLog[], today: LocalDate): number {
-  const days = new Set(reviews.map((r) => r.date));
+  // 하루에 실제 학습 카드 한 장만 풀어도 인정한다(새 카드 · 복습 모두). 건너뛴 것만 있는 날과 기록이 없는 체험은 세지 않는다.
+  const days = new Set(reviews.filter((r) => r.first !== 'skipped').map((r) => r.date));
   let d = days.has(today) ? today : addDays(today, -1);
   let n = 0;
   while (days.has(d)) {
