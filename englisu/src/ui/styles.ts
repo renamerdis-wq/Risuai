@@ -1082,4 +1082,44 @@ details.ex[open]>summary::after{content:'－'}
 .cf-lv{color:var(--ink3);margin:-2px 0 4px}
 .lex-lower{margin-top:14px}
 .lex-lower>summary{font-weight:800;font-size:15px;min-height:44px;display:flex;align-items:center}
+
+/* L25 통합 화면: 오늘의 표현 담기 */
+.uhead{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:18px;background:var(--pri-soft,rgba(120,90,220,.12));margin-bottom:6px}
+.uhead.done{background:rgba(70,170,120,.16)}
+.uhead b{font-size:16px;display:block}
+.uhead .mascot{flex:none}
+.usec{margin-top:14px}
+.usec-head{align-items:center;gap:8px;margin-bottom:6px}
+.ucount{color:var(--pri);font-weight:800}
+.ulist{border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+.urow{display:flex;align-items:flex-start;gap:8px;padding:10px 8px 10px 10px;border-top:1px solid var(--line)}
+.urow:first-child{border-top:0}
+.urow.on{background:var(--pri-soft,rgba(120,90,220,.1))}
+.ucheck{flex:none;width:44px;height:44px;margin:-6px -4px -6px -8px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0}
+.ucheck .check{width:22px;height:22px;border-radius:7px;border:2px solid var(--ink3);display:flex;align-items:center;justify-content:center;color:transparent}
+.ucheck .check svg{width:16px;height:16px;stroke-width:3}
+.urow.on .ucheck .check{background:var(--pri);border-color:var(--pri);color:var(--pri-ink,#fff)}
+.urow.saved .ucheck .check{background:rgba(70,170,120,.18);border-color:transparent;color:#2c8a5c}
+.umain{min-width:0;cursor:pointer}
+.uterm{font-size:16px;display:block;word-break:break-word}
+.uko{font-size:13.5px;color:var(--ink2);margin-top:2px}
+.utags{margin-top:5px;gap:4px}
+.utags .chip{height:22px;font-size:11px;padding:0 7px}
+.uex{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.uex .en{font-size:15px;margin:0}
+.uexp{flex:none;width:36px;height:44px;margin:-6px 0;background:none;border:0;color:var(--ink3);font-size:18px}
+.sense-btn{flex:none;min-height:36px;white-space:nowrap}
+.udone{flex:none;align-self:center}
+.ubar{flex-direction:column;gap:8px}
+.ubar-info{width:100%;align-items:center;gap:8px;font-size:13.5px}
+.ubar .two{width:100%;gap:8px}
+.ubar .two .btn{flex:1;font-size:14px;padding-left:6px;padding-right:6px;white-space:nowrap;letter-spacing:-.02em}
+@media (max-width:350px){.ubar .two .btn{font-size:12.5px;letter-spacing:-.04em}.uterm{font-size:15px}.sense-btn{padding:0 8px;font-size:12.5px}}
+
+.urow.useq{padding:8px 10px}
+.urow.useq .btn{width:100%}
+
+.goal-extra{gap:8px;margin-top:8px}
+.goal-extra .btn{flex:1;white-space:nowrap}
+.goal-hint{margin-top:6px}
 `;

@@ -164,6 +164,8 @@ if (params.get('gifts') === 'off') (CONFIG.features as { ingsuGifts: boolean }).
 // giftpop=off: 선물 도착 알림 창을 자동으로 띄우지 않는다(다른 것을 보는 시험이 창에 가리지 않게)
 // floatdefault=on 일 때만 작은 잉수를 처음부터 켜려고 한다(다른 시험은 꺼진 상태에서 시작한다)
 if (params.get('floatdefault') !== 'on') (CONFIG.features as { floatDefault: boolean }).floatDefault = false;
+// findintro=on 일 때만 [오늘의 표현 담기]의 첫 안내 화면을 거친다(기존 시험은 들어가자마자 읽는 상태에서 시작한다)
+if (params.get('findintro') !== 'on') (CONFIG.features as { findIntro: boolean }).findIntro = false;
 // planask=on 일 때만 하루 학습량 확인 창을 띄운다(다른 시험이 창에 가리지 않게 기본은 끔)
 if (params.get('planask') !== 'on') (CONFIG.features as { planAsk: boolean }).planAsk = false;
 // hello=on 일 때만 신규 사용자의 첫인사를 재생한다(다른 시험은 평소 대기 모습에서 시작한다)

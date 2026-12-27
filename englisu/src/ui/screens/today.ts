@@ -1323,9 +1323,10 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   else if (p.reviewLeft > 0) primary = btn(p.goalDone > 0 && p.reviewLeft === p.goalLeft ? `복습 ${p.reviewLeft}장으로 목표 채우기` : `복습 ${p.reviewLeft}장 시작`, () => begin(), 'pri big', { id: 'start-review' });
   else if (p.freshLeft > 0) primary = btn(`새 표현 ${p.freshLeft}장 풀기`, () => begin(), 'pri big');
   else {
-    primary = btn('채팅에서 표현 찾기', () => app.go('find'), 'pri big');
+    // (L25) 학습과 따로 둔 입구: 들어가도 채팅을 읽지 않는다. 안에서 [채팅에서 표현 찾기]를 눌러야 읽는다.
+    primary = btn('오늘의 표현 담기', () => app.go('find'), 'pri big', { id: 'open-collect' });
   }
-  const findIsPrimary = primary.textContent === '채팅에서 표현 찾기' || pending;
+  const findIsPrimary = primary.textContent === '오늘의 표현 담기' || pending;
   // 오늘 풀 카드가 하나도 없고 아직 푼 것도 없는 날: '0 / 10장'과 '연속 0일' 대신 찾기와 체험을 권한다(도장은 없다).
   const emptyDay = !pending && !resume && p.size === 0 && p.goalDone === 0;
 
@@ -1543,8 +1544,11 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
             );
           }),
         ),
-        pending || emptyDay ? h('div.goal', { id: 'goal-empty' }, h('div.muted', pending ? '설정을 마치면 채팅에서 표현을 찾아 한 장씩 담을 수 있어요. 예문 체험은 지금도 할 수 있어요.' : '오늘 풀 카드가 없어요. 채팅에서 새 표현을 찾거나, 기록이 남지 않는 예문 체험을 해 볼 수 있어요.'), data.sentences.length ? h('div.muted', { style: 'margin-top:6px' }, `복습 ${c.due}장 · 새 문장 ${c.fresh}개 · 미분석 ${c.unanalyzed}개`) : null) : null,
-        pending || emptyDay ? null : h('div.goal', h('div.row', h('b.grow', { id: 'goal-title' }, goalTitle), h('b', { id: 'goal-text', style: 'color:var(--pri)' }, goalText)), h('div.bar', { style: 'margin-top:6px' }, h('i', { style: `width:${goalPct}%` })), goalMore ? h('div.goal-more', { id: 'goal-more' }, goalMore) : null, // 풀 카드가 하나도 없을 때는 '0 / 0장'을 적지 않는다.
+        pending || emptyDay ? h('div.goal' + (emptyDay ? '.goal-hint' : ''), { id: 'goal-empty' }, h('div.muted', pending ? '설정을 마치면 채팅에서 표현을 찾아 한 장씩 담을 수 있어요. 예문 체험은 지금도 할 수 있어요.' : '오늘 풀 카드가 없어요. 채팅에서 새 표현을 찾거나, 기록이 남지 않는 예문 체험을 해 볼 수 있어요.'), data.sentences.length ? h('div.muted', { style: 'margin-top:6px' }, `복습 ${c.due}장 · 새 문장 ${c.fresh}개 · 미분석 ${c.unanalyzed}개`) : null) : null,
+        // 설정을 마친 사람에게는 풀 카드가 없는 날에도 설정한 목표(0 / 10장)를 보여 준다. 설정이 남은 동안에만 숨긴다.
+        pending ? null : h('div.goal', h('div.row', h('b.grow', { id: 'goal-title' }, goalTitle), h('b', { id: 'goal-text', style: 'color:var(--pri)' }, goalText)), h('div.bar', { style: 'margin-top:6px' }, h('i', { style: `width:${goalPct}%` })), goalMore ? h('div.goal-more', { id: 'goal-more' }, goalMore) : null,
+          // 오늘 계획을 마친 뒤에만 더 하기를 권한다(진도 막대 바로 아래, 실제로 가능한 장수). 새 표현과 복습을 따로 고른다. 목표의 분모는 늘리지 않는다.
+          p.left === 0 && !resume && (p.spareFresh > 0 || p.backlog > 0) ? h('div.row.goal-extra', { id: 'goal-extra' }, p.left === 0 && !resume && p.spareFresh > 0 ? btn(`새 표현 더 배우기 · ${Math.min(p.spareFresh, 3)}장`, () => begin(Math.min(p.spareFresh, 3)), 'sm grow', { id: 'more-new' }) : null, p.left === 0 && !resume && p.backlog > 0 ? btn(`복습 더 하기 · ${Math.min(p.backlog, MORE_REVIEW)}장`, () => begin(0, Math.min(p.backlog, MORE_REVIEW)), 'sm grow', { id: 'more-review' }) : null) : null, // 풀 카드가 하나도 없을 때는 '0 / 0장'을 적지 않는다.
           p.size > 0 ? h('div.goal-split', { id: 'goal-split' }, splitLine) : null, p.backlog > 0 ? h('div.goal-backlog', { id: 'goal-backlog' }, `오늘 계획에 없는 복습 ${p.backlog}장은 나중에 풀 수 있어요.`) : null, h('div.muted', { style: 'margin-top:6px' }, `복습 ${c.due}장 · 새 문장 ${c.fresh}개 · 미분석 ${c.unanalyzed}개`)),
         // 자랑 카드로 바로 가기: 진도 바로 아래에 늘 둔다(보조 동작. 학습 시작이 주 동작으로 남는다).
         // 7일·30일째에 오늘 실제로 푼 것이 있을 때만 기념 문구로 바꾼다. 어제까지의 기록은 축하하지 않는다.
@@ -1583,16 +1587,13 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
           ),
         ),
       ),
-      // 오늘 계획을 마친 뒤에만 더 하기를 권한다. 새 표현과 복습을 따로 고른다(분모는 늘리지 않는다).
-      p.left === 0 && !resume && p.spareFresh > 0 ? btn(`새 표현 더 배우기 · ${Math.min(p.spareFresh, 3)}장`, () => begin(Math.min(p.spareFresh, 3)), 'block ghost', { id: 'more-new', style: 'margin-top:12px' }) : null,
-      p.left === 0 && !resume && p.backlog > 0 ? btn(`복습 더 하기 · ${Math.min(p.backlog, MORE_REVIEW)}장`, () => begin(0, Math.min(p.backlog, MORE_REVIEW)), 'block ghost', { id: 'more-review', style: 'margin-top:8px' }) : null,
       // 문장을 찾고 담는 두 입구와 학습 시작 버튼은 화면 아래에 늘 보이게 둔다(스크롤하지 않아도 닿는다).
       h(
         'div.actionbar.home',
         // 무엇부터 누르면 되는지 한 줄로 알려 준다.
         pending
           ? h('p.cta-guide', { id: 'setup-card', 'data-step': levelDone(sset) ? 'method' : 'level' }, h('b', levelDone(sset) ? '표현 찾기 방식을 아직 고르지 않았어요. ' : '아직 영어 수준을 설정하지 않았어요. '), levelDone(sset) ? '한 단계만 더 하면 설정이 끝나요.' : '내 수준에 맞는 표현을 추천받아 보세요.')
-          : h('p.cta-guide', { id: 'cta-guide' }, newcomer ? '첫 표현, 같이 찾아볼까? 버튼을 누르기 전에는 채팅을 읽지 않아요.' : resume ? '풀던 묶음이 남아 있어요. 이어서 풀어요.' : p.reviewLeft > 0 && p.freshLeft > 0 ? `오늘은 복습 ${p.reviewLeft}장과 새 표현 ${p.freshLeft}장을 섞어서 풀어요.` : p.reviewLeft > 0 ? `오늘 복습할 카드가 ${p.reviewLeft}장 있어요. 복습부터 하고, 새 표현은 ‘채팅에서 표현 찾기’에서 담아요.` : p.freshLeft > 0 ? '담아 둔 새 표현을 풀 차례예요.' : p.met ? '오늘 목표를 다 채웠어요. 더 하고 싶으면 아래에서 골라요.' : p.bundleDone ? `이번 묶음을 다 풀었어요. 목표까지 ${p.goalLeft}장 남았어요. 채팅에서 표현을 더 담아 볼까요?` : '지금 풀 카드가 없어요. 채팅에서 새 표현을 찾아 담아 보세요.'),
+          : h('p.cta-guide', { id: 'cta-guide' }, newcomer ? '첫 표현, 같이 찾아볼까? 버튼을 누르기 전에는 채팅을 읽지 않아요.' : resume ? '풀던 묶음이 남아 있어요. 이어서 풀어요.' : p.reviewLeft > 0 && p.freshLeft > 0 ? `오늘은 복습 ${p.reviewLeft}장과 새 표현 ${p.freshLeft}장을 섞어서 풀어요.` : p.reviewLeft > 0 ? `오늘 복습할 카드가 ${p.reviewLeft}장 있어요. 복습부터 하고, 새 표현은 ‘오늘의 표현 담기’에서 담아요.` : p.freshLeft > 0 ? '담아 둔 새 표현을 풀 차례예요.' : p.met ? '오늘 목표를 다 채웠어요. 더 하고 싶으면 아래에서 골라요.' : p.bundleDone ? `이번 묶음을 다 풀었어요. 목표까지 ${p.goalLeft}장 남았어요. ‘오늘의 표현 담기’에서 더 담아 볼까요?` : '지금 풀 카드가 없어요. 채팅에서 새 표현을 찾아 담아 보세요.'),
         findIsPrimary ? null : primary,
         // 처음 쓰는 사람(담은 것이 없다): 채팅을 읽지 않는 [예문으로 체험]과 [채팅에서 표현 찾기]를 스크롤 없이 나란히 둔다. 한영 같이 보기는 그 아래의 작은 글자 버튼으로 남긴다.
         (newcomer || pending || emptyDay) && findIsPrimary
@@ -1600,7 +1601,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
               h('div.row', btn('예문으로 체험', () => (delete app.scratch.tryout, app.go('tryout')), 'grow', { id: 'hello-try' }), h('div.grow2', primary)),
               h('button.linkbtn.cta-more', { type: 'button', id: 'cta-bilingual', onclick: () => app.go('bilingual') }, '한영 같이 보기'),
             ]
-          : h('div.row', btn('한영 같이 보기', () => app.go('bilingual'), 'grow'), findIsPrimary ? h('div.grow2', primary) : btn('채팅에서 표현 찾기', () => app.go('find'), 'grow')),
+          : h('div.row', btn('한영 같이 보기', () => app.go('bilingual'), 'grow'), findIsPrimary ? h('div.grow2', primary) : btn('오늘의 표현 담기', () => app.go('find'), 'grow', { id: 'open-collect' })),
       ),
     ),
   );
