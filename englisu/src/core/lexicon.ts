@@ -548,7 +548,8 @@ export interface WordEntry {
    *   바로 앞 낱말이 관사·지시사·소유격·수량사일 때 명사로 보고 붙이지 않는다.
    */
   verbOnlyForms?: string[];
-  senses: { id: string; ko: string }[];
+  /** near: 이 낱말 바로 앞(네 낱말 안)에 이 가운데 하나가 있으면 그 뜻을 먼저 권한다(예: The fog hung low → hang 의 날씨 뜻). 뜻 확인을 거치는 것은 같다 */
+  senses: { id: string; ko: string; near?: string[] }[];
   auto?: boolean;
   source?: string;
   review?: string;
@@ -646,8 +647,11 @@ export function matchWords(en: string, index: WordIndex, taken: { start: number;
     if (particle && list.every((entry) => entry.skipBeforeParticle)) continue;
     const tie = list.length > 1;
     const many = e.senses.length > 1;
+    // 문맥 뜻: 주어 자리의 낱말로 가린다(fog · mist + hang). 해당 없으면 첫 뜻 그대로다.
+    const before = many && e.senses.some((x) => x.near) ? tokenize(en.slice(0, t.start)).filter((x) => x.word).slice(-4).map((x) => x.text.toLowerCase()) : [];
+    const sense = e.senses.find((x) => x.near?.some((w) => before.includes(w))) || e.senses[0];
     out.push({
-      exprId: e.id, senseId: e.senses[0].id, dictRev: e.revision, lemma: e.lemma, ko: e.senses[0].ko, level: e.level, particle,
+      exprId: e.id, senseId: sense.id, dictRev: e.revision, lemma: e.lemma, ko: sense.ko, level: e.level, particle,
       auto: e.auto !== false && !tie && !many && !particle,
       why: tie ? 'tie' : many ? 'senses' : particle ? 'particle' : e.auto === false ? 'entry' : undefined,
       start: t.start, end: t.end, answer: en.slice(t.start, t.end),

@@ -36,7 +36,7 @@ function toItem(g: PairGroup, i: number): SaveItem {
 }
 
 /** 한영 같이 보기(가져오기): 한국어를 눌러도 연결된 영문이 함께 선택된다. */
-export async function bilingual(app: App): Promise<HTMLElement> {
+export async function bilingual(app: App, params: Record<string, any> = {}): Promise<HTMLElement> {
   const data = app.store.data;
   const st: BiState = (app.scratch.bi ??= { offset: 0, sel: new Map(), work: '', pasted: [], tr: {} });
   if (!st.loaded && !st.error) {
@@ -88,6 +88,11 @@ export async function bilingual(app: App): Promise<HTMLElement> {
         ),
       ];
     });
+  // (L29) 빈 채팅 안내에서 [영문 직접 붙여넣기]로 왔으면 입력창을 바로 연다(한 번만).
+  if (params.paste && !app.scratch.pasteOpened) {
+    app.scratch.pasteOpened = true;
+    setTimeout(() => (document.querySelector('.overlay') ? undefined : pasteSheet()), 120);
+  }
 
   if (st.error && !st.pasted.length) {
     return frame(h('div.empty', mascot('hungry', 96), h('p', st.error)), h('div.stack', btn('다시 읽기', () => reload(), 'block'), btn('영문 직접 붙여넣기', pasteSheet, 'block')));

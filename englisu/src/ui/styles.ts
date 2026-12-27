@@ -1122,4 +1122,16 @@ details.ex[open]>summary::after{content:'－'}
 .goal-extra{gap:8px;margin-top:8px}
 .goal-extra .btn{flex:1;white-space:nowrap}
 .goal-hint{margin-top:6px}
+
+.badge-row{display:flex;align-items:center;gap:10px;padding:6px 0}
+.badge-row .ach-badge{width:44px;height:44px;flex:none}
+
+.ex-gap{letter-spacing:.1em;color:var(--pri);font-weight:800;margin:0 2px}
+
+.cta-links{justify-content:center;gap:18px}
+@media (max-width:350px){#first-find-chat,#first-examples{font-size:13.5px;letter-spacing:-.03em;padding-left:4px;padding-right:4px}}
+
+.stamp-note{display:flex;align-items:center;gap:5px;margin-top:7px;font-size:13px;font-weight:700;color:var(--acorn-ink,#8a5a00)}
+.stamp-note img{width:16px;height:16px}
+#saved-count.flash{color:var(--pri);font-weight:800}
 `;

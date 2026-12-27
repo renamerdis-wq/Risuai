@@ -114,7 +114,7 @@ export function welcome(app: App, params: Record<string, any> = {}): HTMLElement
       // 서재에서 첫인사 v2를 한 번 재생한다(말풍선: 안녕! 난 잉수야.).
       helloStage((app.scratch.welcomeAt ??= Date.now())),
       h('div.center', h('h2.welcome-line', { id: 'welcome-line' }, '채팅에서 영어 표현을 골라 빈칸 문제로 연습해 봐!')),
-      h('div.card.welcome-ex', { id: 'welcome-ex', 'aria-label': '학습 예시' }, h('div.tiny', '이렇게 풀어요'), h('div.en', { lang: 'en' }, 'Come sit ', h('span.blank.ok', 'down'), ' by the window.'), h('div.ko', '창가에 와서 앉아.')),
+      h('div.card.welcome-ex', { id: 'welcome-ex', 'aria-label': '학습 예시' }, h('div.tiny', '이렇게 풀어요'), h('div.en', { lang: 'en' }, 'Please turn ', h('span.blank.ok', 'off'), ' the light.'), h('div.ko', '불 좀 꺼 줘.')),
       h(
         'div.stack',
         { style: 'margin-top:12px' },

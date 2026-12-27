@@ -168,7 +168,7 @@ export function book(app: App): HTMLElement {
       ),
       tab === 'season' ? h('div.list.ach-list', seasonRows) : h('div.list.ach-list', shown.map(row)),
       tab === 'secret' ? h('p.tiny', '비밀 업적은 도토리를 주지 않아요. 일부러 찾지 않아도 돼요.') : null,
-      tab === 'season' ? h('p.tiny', paid(data, 'once:first-study') ? '겨울 기념장은 겨울마다 한 번씩 받을 수 있어요.' : '겨울 기념장은 12월 18일부터 1월 1일 사이에 받을 수 있어요.') : null,
+      tab === 'season' ? h('p.tiny', paid(data, 'once:first-study') ? '겨울 시즌 배지는 겨울마다 한 번씩 받을 수 있어요.' : '겨울 시즌 배지는 12월 18일부터 1월 1일 사이에 받을 수 있어요.') : null,
       held.length ? h('p.tiny', { id: 'book-held' }, `자료가 아직 없어 세지 않는 업적 ${held.length}개는 목록에서 뺐어요. (${held.map((p) => p.a.name).join(', ')})`) : null,
     ),
   );

@@ -1,0 +1,60 @@
+/**
+ * L29 · 내장 예문: 채팅이 없거나 카드가 모자랄 때 직접 담아 푸는 예문. 기록이 남지 않는 체험과 다르다:
+ * 담으면 실제 카드가 되고 복습에 들어간다. 채팅을 읽지 않고 AI 요청도 없다.
+ *
+ * 자료 형식(src/data/examples.json, 배열):
+ *   { "id": "ex.a2.0001",        // 고정 ID(바꾸지 않는다. 중복 방지와 다시 권하지 않기에 쓴다)
+ *     "level": "A2",             // A1~C2. 학습자의 수준과 같은 것만 권한다(모자라도 수준을 낮추지 않는다)
+ *     "en": "Please turn off the light.",
+ *     "ko": "불 좀 꺼 줘.",
+ *     "answer": "turn off",      // 정답 범위: en 안에 그대로 한 번만 나와야 한다(여러 번이면 "start"로 위치를 적는다)
+ *     "start": 7,                // (선택) 정답이 시작하는 자리
+ *     "meaningKo": "끄다" }
+ * 진단 문항 · 독립 검수 자료는 여기에 넣지 않는다.
+ */
+import raw from '../data/examples.json';
+import { dayPlan, planSetting } from './plan';
+import { LEVELS, type AppData, type Cefr, type LocalDate } from './types';
+
+export interface Example {
+  id: string;
+  level: Cefr;
+  en: string;
+  ko: string;
+  answer: string;
+  start?: number;
+  meaningKo: string;
+}
+export const EXAMPLE_WORK = '내장 예문';
+export const EXAMPLE_MAX = 10;
+
+/** 정답 범위가 원문 안에 분명히 있는 예문만 쓴다. 돌려주는 start 는 정답이 시작하는 자리(없으면 -1) */
+export function exampleStart(e: Example): number {
+  if (!e || !e.id || !e.en || !e.answer || !e.meaningKo || !LEVELS.includes(e.level)) return -1;
+  if (typeof e.start === 'number') return e.en.slice(e.start, e.start + e.answer.length) === e.answer ? e.start : -1;
+  const at = e.en.indexOf(e.answer);
+  return at >= 0 && e.en.indexOf(e.answer, at + 1) < 0 ? at : -1;
+}
+
+let list: Example[] = (raw as Example[]).filter((e) => exampleStart(e) >= 0);
+/** 시험용: 예문 묶음을 바꾼다(앱의 자료는 examples.json 하나다) */
+export function setExamples(next: Example[]): void {
+  list = next.filter((e) => exampleStart(e) >= 0);
+}
+export const exampleCount = (): number => list.length;
+
+/**
+ * 오늘 내장 예문으로 채울 수 있는 자리: 목표 − 오늘 마친 서로 다른 카드 − 지금 풀 수 있는 계획 카드(0 이상, 한 번에 최대 10장).
+ * 새 표현을 넣지 않는 '복습만' 설정이면 0이다.
+ */
+export function exampleRoom(data: Pick<AppData, 'reviews' | 'cards' | 'sentences' | 'settings'>, today: LocalDate): number {
+  if (planSetting(data.settings).fresh <= 0) return 0;
+  const p = dayPlan(data, today);
+  return Math.max(0, Math.min(EXAMPLE_MAX, p.target - p.goalDone - p.left));
+}
+
+/** 이 수준에서 아직 담지 않은 예문(담은 예문의 카드를 지우면 다시 후보가 된다). 수준을 낮춰 채우지 않는다 */
+export function exampleCandidates(data: Pick<AppData, 'cards'>, level: Cefr): Example[] {
+  const have = new Set(data.cards.map((c) => c.exampleId).filter(Boolean));
+  return list.filter((e) => e.level === level && !have.has(e.id));
+}

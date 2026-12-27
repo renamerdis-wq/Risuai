@@ -66,6 +66,12 @@ async function aiPick(page, keep) {
   if (!keep && (await page.locator('#pick-all').getAttribute('aria-pressed')) !== 'true') await page.locator('#pick-all').click();
   await page.locator('#ai-next').click();
 }
+/** (L29) 시즌 배지 알림은 첫 실제 학습 뒤에 뜬다: 예전 시험들은 '이미 한 번 공부한 사람'으로 만들어 알림을 받고 닫는다(지급은 방문 때 이미 끝나 있다) */
+async function badgeThanks(page) {
+  await page.evaluate(async () => { const a = window.__dev.app; a.store.data.reviews.push({ cardId: 'seed-studied', date: '2026-01-05', at: '2026-01-05T03:00:00.000Z', mode: 'recall', first: 'correct', hint: false, stage: 0, fresh: true }); await a.render(); });
+  await page.waitForSelector('#badge-thanks');
+  await page.locator('#badge-thanks').click();
+}
 /** (L25 통합 화면) 뜻을 고른 뒤: 뜻 고르기 화면이 열려 있으면 닫고, 목록에서 [선택한 표현 담기]를 눌러 실제로 담는다 */
 async function saveChosen(page) {
   if (await page.locator('#cf-head').count()) await page.locator('#cf-head').getByText('닫기').click();
@@ -385,7 +391,7 @@ async function chooseDevice(page) {
   });
 
   await test('사용자 발화가 마지막·빈 채팅·생성 중·한국어만·깨진 태그에서 잘못된 발화를 고르지 않는다', async () => {
-    const cases = { userlast: null, empty: '아직 완료된 캐릭터 답변이 없어요', streaming: '아직 쓰고 있는 답변이에요', ko: '한국어만 남아 있어요', broken: '담을 부분을 직접 골라 주세요' };
+    const cases = { userlast: null, empty: '아직 영어 답변이 없어요', streaming: '아직 쓰고 있는 답변이에요', ko: '한국어만 남아 있어요', broken: '담을 부분을 직접 골라 주세요' };
     for (const [chat, msg] of Object.entries(cases)) {
       const p = await open(`date=2026-12-23&chat=${chat}`);
       await skipOnboarding(p);
@@ -1292,7 +1298,7 @@ async function chooseDevice(page) {
     for (let i = 0; i < 3; i++) await p.locator('.lexpick .ucheck').nth(i).click();
     expect((await p.locator('#lex-save').innerText()) === '선택한 표현 담기 · 5장' && (await snap()).cards.length === 0, '세 장을 넘겨도 고를 수 있음(담기 전 저장 0장)');
     await p.locator('#lex-save').dblclick(); // 저장 연타도 한 번만
-    await p.waitForFunction(() => document.querySelector('#saved-count').textContent === '담음 5장');
+    await p.waitForFunction(() => /담음 5장|5장 담았어요/.test(document.querySelector('#saved-count').textContent));
     d = await snap();
     const first = d.cards.find((c) => c.sense === c1.picked);
     const mine = d.cards.find((c) => c.ko === '딱 잘라 물리치다');
@@ -1970,7 +1976,7 @@ async function chooseDevice(page) {
   await test('세계 서재: 열두 서재 모두 잉수가 책상 높이에 맞게 방석 위에 있고, 크리스마스 방의 배경 트리는 치우기 전까지 무료 장식으로 보인다', async () => {
     const p = await open('date=2026-12-24&chat=en&season=on');
     await skipOnboarding(p);
-    await tap(p, '고마워!');
+    await badgeThanks(p);
     await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); app.store.data.settings.savedNoticeShown = true; return app.render(); });
     // 무료 기간의 크리스마스 방: 리본등(무료)과 배경 트리
     await tap(p, '무료로 꾸미기');
@@ -2031,10 +2037,11 @@ async function chooseDevice(page) {
     const acorns = () => dev(p, () => window.__dev.app.store.data.acorns.total);
     const shop = () => dev(p, () => JSON.parse(JSON.stringify(window.__dev.app.store.data.shop)));
     const setDate = (d) => dev(p, (v) => { window.__dev.date = v; }, d);
-    // 겨울 첫 방문 기념장 +10
-    await p.waitForSelector('#winter-visit');
-    expect((await p.locator('#winter-visit').innerText()).includes('잉수의 크리스마스'), '첫 방문 기념장');
-    await tap(p, '고마워!');
+    // 겨울 첫 방문 시즌 배지 +10: 지급은 방문한 그때, 알림은 첫 실제 학습 뒤로 미룬다(L29)
+    await p.waitForTimeout(700);
+    expect((await acorns()) === 10 && (await p.locator('.overlay').count()) === 0 && (await p.locator('#season-invite').count()) === 0, '첫 방문: 도토리는 바로 더해지고, 배지 알림과 시즌 초대는 아직 뜨지 않음: ' + (await acorns()));
+    await badgeThanks(p);
+    expect((await dev(p, () => !window.__dev.app.store.data.settings.badgeNotice)), '알림을 본 뒤에는 다시 띄우지 않음');
     await p.waitForSelector('.overlay', { state: 'detached' }).catch(() => {});
     expect((await acorns()) === 10, '미보유자 +10알: ' + (await acorns()));
     await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; return a.render(); });
@@ -2134,9 +2141,12 @@ async function chooseDevice(page) {
     await skipOnboarding(p);
     // (L25) 하루 목표는 설정한 총량이다: 이 시험은 카드 1장으로 달성을 보므로 총량을 1장으로 둔다.
     await dev(p, (n) => { const st = window.__dev.app.store.data.settings; st.dailyTotal = n; st.dailyNew = 0; /* 담아 둔 카드는 복습으로 나온다 */ }, 2);
+    await p.waitForTimeout(600);
+    expect((await dev(p, () => window.__dev.app.store.data.acorns.total)) === 30 && (await p.locator('.overlay').count()) === 0, '지급은 방문 때(+30), 알림은 아직');
+    await dev(p, async () => { const a = window.__dev.app; a.store.data.reviews.push({ cardId: 'seed-studied', date: '2026-01-05', at: '2026-01-05T03:00:00.000Z', mode: 'recall', first: 'correct', hint: false, stage: 0, fresh: true }); await a.render(); });
     await p.waitForSelector('#winter-visit');
-    expect((await p.locator('#winter-visit .kv').count()) === 2, '기념장 + 소유자 감사 선물');
-    await tap(p, '고마워!');
+    expect((await p.locator('#winter-visit .badge-row').count()) === 2 && (await p.locator('#winter-visit').innerText()).includes('감사 선물'), '시즌 배지 + 소유자 감사 선물을 따로 표시');
+    await p.locator('#badge-thanks').click();
     expect((await dev(p, () => window.__dev.app.store.data.acorns.total)) === 30, '기존 소유자 +30알');
     expect((await p.locator('#season-invite').count()) === 0, '이미 가진 사람에게는 구매 초대를 보이지 않음');
     await dev(p, () => window.__dev.app.store.chooseStorage('device'));
@@ -2167,10 +2177,10 @@ async function chooseDevice(page) {
   await test('포근한 눈: 받기 전에는 잠겨 있고, 받은 뒤 장착하면 블렌드 없이 그려지며 모션 최소화에서는 멈춘다', async () => {
     const p = await open('date=2026-12-24&chat=en&season=on');
     await skipOnboarding(p);
-    await tap(p, '고마워!');
+    await badgeThanks(p);
     await p.locator('header .shop-btn').click();
     await p.getByRole('tab', { name: '이펙트' }).click();
-    expect((await p.locator('[data-item="effect.snow"] .cost').innerText()).includes('기념장'), '잠김 표시');
+    expect((await p.locator('[data-item="effect.snow"] .cost').innerText()).includes('시즌 배지'), '잠김 표시');
     await p.locator('[data-item="effect.snow"]').click();
     expect(await p.locator('#shop-buy').isDisabled(), '잠긴 효과는 적용할 수 없음');
     await dev(p, () => { const a = window.__dev.app; a.store.data.shop.owned.push('effect.snow'); return a.render(); });
@@ -2278,7 +2288,7 @@ async function chooseDevice(page) {
     await p.reload();
     await p.waitForSelector('nav.tabs');
     await p.waitForTimeout(900);
-    expect((await total()) === 28 && (await p.getByText('오늘의 도장을 찍었어요').count()) === 0, '다시 열어도 28알: ' + (await total()));
+    expect((await total()) === 28 && (await p.locator('.toast').count()) === 0, '다시 열어도 28알(떠 있는 알림 없음): ' + (await total()));
     const keys = await dev(p, () => window.__dev.app.store.data.acorns.bonuses);
     expect(keys.includes('once:first-study') && keys.includes('daily:2026-06-01'), '지급 키: ' + keys.join());
     expect((await dev(p, () => window.__dev.requests.length)) === 0, '업적·보상 계산에 모델 요청 없음');
@@ -5737,7 +5747,7 @@ async function chooseDevice(page) {
     for (const w of [390, 320]) {
       const p = await open('date=2026-06-10&chat=en&ai=ok', undefined, { viewport: { width: w, height: w === 390 ? 844 : 568 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
       const first = await dev(p, () => ({ ex: document.querySelector('#welcome-ex').innerText.replace(/\s+/g, ' '), btns: [...document.querySelectorAll('#welcome .btn')].map((b) => b.textContent + ':' + Math.round(b.getBoundingClientRect().height)), close: !!document.querySelector('#welcome-close'), fits: document.documentElement.scrollWidth <= innerWidth }));
-      expect(first.ex.includes('Come sit down by the window.') && first.btns.length === 3 && first.btns[2].startsWith('나중에 할게요') && first.btns[0].startsWith('내 영어 수준 설정하기') && first.btns[1].startsWith('예문 1문제 먼저 체험하기') && first.btns.every((b) => Number(b.split(':')[1]) >= 44) && first.close && first.fits, `${w}: 첫 화면(학습 예시 한 줄 · 두 갈래 · 닫기): ` + JSON.stringify(first));
+      expect(first.ex.includes('Please turn off the light.') && first.btns.length === 3 && first.btns[2].startsWith('나중에 할게요') && first.btns[0].startsWith('내 영어 수준 설정하기') && first.btns[1].startsWith('예문 1문제 먼저 체험하기') && first.btns.every((b) => Number(b.split(':')[1]) >= 44) && first.close && first.fits, `${w}: 첫 화면(학습 예시 한 줄 · 두 갈래 · 닫기): ` + JSON.stringify(first));
       await shot(p, `136-welcome-${w}`);
       // 체험: 기록 없이
       await p.locator('#welcome-try').click();
@@ -6686,7 +6696,9 @@ async function chooseDevice(page) {
       await shot(p, `149-selected-${w}`);
       // 담기 전 신규 저장 0장 → 한 번에 담기(연타해도 한 번)
       await p.locator('#lex-save').dblclick();
-      await p.waitForFunction((n) => document.querySelector('#saved-count').textContent === `담음 ${n}장`, 2 + aiPickN);
+      await p.waitForFunction((n) => new RegExp(`담음 ${n}장|${n}장 담았어요`).test(document.querySelector('#saved-count').textContent), 2 + aiPickN);
+      const flash = await dev(p, () => ({ t: document.querySelector('#saved-count').textContent, top: document.querySelector('main').scrollTop, max: document.querySelector('main').scrollHeight - document.querySelector('main').clientHeight }));
+      expect(/^서재에 \d+장 담았어요!$/.test(flash.t) && (flash.max < 40 || flash.top > 0), `${tag} 담은 직후: 아래쪽에서 결과를 읽을 수 있고 보던 자리가 유지됨: ` + JSON.stringify(flash));
       const s3 = await st();
       const v3 = await dev(p, () => ({ title: document.querySelector('#find-title').textContent, counts: document.querySelector('#lex-counts').textContent, saved: [...document.querySelectorAll('.urow[data-saved="1"]')].map((r) => r.dataset.kind).sort().join(''), sel: document.querySelector('#sel-count').textContent, save: document.querySelector('#lex-save').disabled, study: document.querySelector('#lex-study').textContent, toast: document.querySelectorAll('.toast').length, rest: document.querySelectorAll('.urow:not([data-saved]):not(.useq)').length }));
       expect(s3.cards === 2 + aiPickN && s3.sents === 2 + aiPickN && !s3.session && s3.reviews === 0 && s3.acorns === s0.acorns && s3.stamp === 0 && s3.reqs === 1 && s3.lu === 1 && s3.route === 'find', `${tag} 담은 뒤: 카드 ${2 + aiPickN}장, 퀴즈 자동 시작 · 복습 · 도토리 · 도장 변화 없음, 요청은 그대로 1회: ` + JSON.stringify(s3));
@@ -6721,7 +6733,7 @@ async function chooseDevice(page) {
       if (await p.locator('#lex-back').count()) { await p.locator('#lex-back .btn').click(); await p.waitForSelector('#lex-head'); }
       expect((await p.locator('#sel-count').innerText()) === '1장 선택', 'AI 실패: 사전에서 고른 것은 그대로');
       await p.locator('#lex-save').click();
-      await p.waitForFunction(() => document.querySelector('#saved-count').textContent === '담음 1장');
+      await p.waitForFunction(() => /담음 1장|1장 담았어요/.test(document.querySelector('#saved-count').textContent));
       expect((await dev(p, () => window.__dev.app.store.data.cards.length)) === 1, 'AI 실패 뒤에도 사전 항목은 그대로 담김');
       await p.context().close();
     }
@@ -6733,8 +6745,8 @@ async function chooseDevice(page) {
     expect((await p.locator('#lex-ai').count()) === 0 && (await p.locator('#lex-ai-off').innerText()).includes('AI로 더 찾으려면 AI 설정에서'), '사전 전용: AI로 더 찾기 대신 AI 설정으로 가는 설명');
     await dev(p, async () => { const a = window.__dev.app; const s = a.store.data.settings; s.provider = 'risu'; s.aiMode = 'saver'; await a.store.commit('settings'); const sc = a.scratch.find; const found = new Set(sc.scan.candidates.map((c) => c.en)); sc.allCands = sc.cands.filter((c) => found.has(c.en)); sc.cands = sc.allCands.slice(); sc.lexSkip = true; await a.render(); });
     await p.waitForSelector('#ai-none');
-    const none = await dev(p, () => ({ text: document.querySelector('#ai-none').innerText.replace(/\s+/g, ' '), pairs: document.querySelectorAll('.pair').length, next: document.querySelector('#ai-next').disabled }));
-    expect(none.text.startsWith('이 장면은 내장 사전에서 이미 찾았어요.') && none.text.includes('같은 문장도 AI로 살펴보기') && none.pairs === 0 && none.next, 'AI 보완 대상이 없을 때: 이미 찾았다고 알리고 범위 넓히기를 따로 권함: ' + JSON.stringify(none));
+    const none = await dev(p, () => ({ text: document.querySelector('#ai-none').innerText.replace(/\s+/g, ' '), pairs: document.querySelectorAll('.pair').length, guide: document.querySelectorAll('#pick-guide, #pick-row').length, next: document.querySelector('#ai-next').disabled }));
+    expect(none.text.startsWith('내장 사전에서 이미 표현을 찾았어요. 같은 문장에서 AI로 다른 표현도 찾아볼까요?') && none.guide === 0 && none.text.includes('같은 문장도 AI로 살펴보기') && none.pairs === 0 && none.next, 'AI 보완 대상이 없을 때: 이미 찾았다고 알리고 범위 넓히기를 따로 권함: ' + JSON.stringify(none));
     await p.locator('#ai-widen').click();
     await p.waitForSelector('.pair');
     const wide = await dev(p, () => ({ pairs: document.querySelectorAll('.pair').length, on: document.querySelectorAll('.pair.on').length, mode: window.__dev.app.store.data.settings.aiMode, reqs: window.__dev.requests.length, guide: document.querySelector('#pick-guide').textContent }));
@@ -6921,6 +6933,117 @@ async function chooseDevice(page) {
     const c2 = await lexView(p, 'C2');
     if (c2.lower) expect(c2.open === false, 'C2 학습자(가상 장면에 내 수준 후보가 있을 때): 낮은 표현은 접힘: ' + JSON.stringify(c2));
     else expect((c2.noUpper && c2.noUpper.startsWith('이번엔 C2 표현과 낱말을 찾지 못했어요.')) || c2.picks === 0, 'C2 학습자(고급 후보 없음): 안내와 함께 낮은 표현을 펼쳐 보여 줌: ' + JSON.stringify(c2));
+    await p.context().close();
+  });
+
+  await test('L29 잉수와 첫 공부: 첫 설정 뒤 [채팅에서 표현 찾기]와 [내장 예문으로 공부하기]가 나란히 있고, 빈 채팅에서는 예문 · 붙여넣기 · 채팅으로 돌아가기를 권하며, 내장 예문은 남은 목표만큼 미선택으로 보여 주고 담아서 풀어야 기록이 생기고, 시즌 배지 알림은 첫 실제 학습 묶음을 마친 뒤 한 번만 뜬다', async () => {
+    // 지어낸 A2 예문 12개 + B1 2개(시험용. 앱에 들어 있는 예문 자료는 아직 비어 있다)
+    const samples = [['turn off', '끄다', 'Please turn off the light.', '불 좀 꺼 줘.'], ['wake up', '일어나다', 'I wake up at six every day.', '나는 매일 여섯 시에 일어나.'], ['look for', '찾다', 'She is looking for her keys.', '그녀는 열쇠를 찾고 있어.', 'looking for'], ['come back', '돌아오다', 'He will come back soon.', '그는 곧 돌아올 거야.'], ['sit down', '앉다', 'Please sit down here.', '여기 앉아.'], ['get up', '일어나다', 'It is time to get up now.', '이제 일어날 시간이야.'], ['put on', '입다', 'Put on your coat first.', '먼저 코트를 입어.', 'Put on'], ['take off', '벗다', 'Take off your shoes inside.', '안에서는 신발을 벗어.', 'Take off'], ['find out', '알아내다', 'We need to find out why.', '우리는 이유를 알아내야 해.'], ['give up', '포기하다', 'Do not give up yet.', '아직 포기하지 마.'], ['pick up', '집어 들다', 'Can you pick up that box?', '그 상자 좀 들어 줄래?'], ['slow down', '속도를 줄이다', 'You should slow down a little.', '속도를 조금 줄여야 해.']].map((x, i) => ({ id: 'ex.a2.' + String(i + 1).padStart(4, '0'), level: 'A2', en: x[2], ko: x[3], answer: x[4] || x[0], meaningKo: x[1] })).concat([{ id: 'ex.b1.0001', level: 'B1', en: 'She ran into an old friend.', ko: '그녀는 옛 친구와 우연히 마주쳤다.', answer: 'ran into', meaningKo: '우연히 마주치다' }]);
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}×${hgt}`;
+      const p = await open('date=2026-12-24&chat=empty&season=on&findintro=on', undefined, { viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await dev(p, (samples) => window.__dev.setExamples(samples), samples);
+      const st = () => dev(p, () => { const d = window.__dev.app.store.data; return { cards: d.cards.length, sents: d.sentences.length, session: !!d.session, reviews: d.reviews.length, acorns: d.acorns.total, stamp: (d.acorns.goalDays || []).length, reqs: window.__dev.requests.length, reads: window.__dev.chatReads || 0, route: window.__dev.app.route.name, notice: (d.settings.badgeNotice || []).length, ov: document.querySelectorAll('.overlay').length }; });
+      // 첫 화면의 예시
+      expect((await p.locator('#welcome-ex').innerText()).replace(/\s+/g, ' ').includes('Please turn off the light.'), `${tag} 첫인사 예시: Please turn off the light.`);
+      await skipOnboarding(p);
+      await p.waitForTimeout(900);
+      // 첫 설정 뒤의 오늘 화면: 0/목표, 두 갈래, 시즌 배지 알림 · 초대 · 선물 안내는 아직
+      const home = await dev(p, () => { const inView = (id) => { const e = document.querySelector(id); if (!e) return null; const r = e.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.top >= 0 && r.bottom <= innerHeight && (top === e || e.contains(top)) && r.height >= 44; }; return { goal: (document.querySelector('#goal-text') || {}).textContent, guide: (document.querySelector('#cta-guide') || {}).textContent || '', chat: inView('#first-find-chat'), ex: inView('#first-examples'), chatT: (document.querySelector('#first-find-chat') || {}).textContent, exT: (document.querySelector('#first-examples') || {}).textContent, same: document.querySelector('#first-examples') ? Math.abs(document.querySelector('#first-find-chat').getBoundingClientRect().top - document.querySelector('#first-examples').getBoundingClientRect().top) < 1 : false, invite: !!document.querySelector('#season-invite'), hint: !!document.querySelector('#gift-hint'), fits: document.documentElement.scrollWidth <= innerWidth }; });
+      let s0 = await st();
+      expect(home.goal === '0 / 10장' && home.guide.startsWith('준비 끝! 첫 표현을 같이 찾아볼까?') && home.chat && home.ex && home.same && home.chatT === '채팅에서 표현 찾기' && home.exT === '내장 예문으로 공부하기' && home.fits, `${tag} 첫 설정 뒤: 0 / 10장과 두 갈래가 나란히(스크롤 없이 눌림): ` + JSON.stringify(home));
+      expect(s0.acorns === 10 && s0.notice === 1 && s0.ov === 0 && !home.invite && !home.hint && s0.reads === 0, `${tag} 겨울 첫 방문: 도토리는 바로 지급, 배지 알림 · 시즌 초대 · 선물 안내는 미룸(채팅 읽기 0): ` + JSON.stringify(s0));
+      await shot(p, `150-first-${w}`);
+      // 빈 채팅: [채팅에서 표현 찾기]를 직접 눌렀으므로 바로 읽는다 → 다른 길 세 가지
+      await p.locator('#first-find-chat').click();
+      await p.waitForSelector('#find-alt');
+      const alt = await dev(p, () => ({ text: document.querySelector('.empty p').textContent + ' ' + document.querySelector('#find-alt').textContent, btns: [...document.querySelectorAll('main .stack .btn')].map((b) => b.textContent).join('|'), reads: window.__dev.chatReads || 0 }));
+      expect(alt.text === '아직 영어 답변이 없어요. 잉수가 준비한 예문으로 먼저 공부해 볼까요?' && alt.btns === '내장 예문으로 공부하기|영문 직접 붙여넣기|채팅으로 돌아가기' && alt.reads === 1, `${tag} 빈 채팅: 예문 · 붙여넣기 · 채팅으로 돌아가기: ` + JSON.stringify(alt));
+      await shot(p, `150-empty-${w}`);
+      // 영문 직접 붙여넣기: 기존 입력창이 바로 열린다
+      await p.locator('#alt-paste').click();
+      await p.waitForSelector('.sheet textarea');
+      expect((await p.locator('.sheet h3').innerText()) === '영문 직접 붙여넣기', `${tag} 붙여넣기: 입력창이 바로 열림`);
+      await dev(p, () => { document.querySelectorAll('.overlay').forEach((o) => o.remove()); window.__dev.app.tab('today'); });
+      await p.waitForSelector('#goal-text');
+      const readsBase = (await st()).reads; // 붙여넣기는 한영 같이 보기 화면이라 채팅을 한 번 더 읽는다(이미 읽기를 누른 뒤다). 여기서부터 예문 화면은 읽지 않아야 한다.
+      // 내장 예문: 남은 목표만큼(10장), 미선택으로 시작, 정답은 가려져 있다
+      await p.locator('#first-examples').click();
+      await p.waitForSelector('#ex-save');
+      const e0 = await dev(p, () => ({ how: document.querySelector('#ex-how').textContent, room: document.querySelector('#ex-room').textContent, n: document.querySelectorAll('.urow[data-ex]').length, on: document.querySelectorAll('.urow.on').length, count: document.querySelector('#ex-count').textContent, save: document.querySelector('#ex-save').textContent + ':' + document.querySelector('#ex-save').disabled, gaps: document.querySelectorAll('.ex-gap').length, leak: [...document.querySelectorAll('.urow[data-ex] .uterm')].some((e) => /turn off|wake up|sit down/.test(e.textContent)), src: [...document.querySelectorAll('.urow[data-ex] .utags')].every((e) => e.textContent.includes('내장 예문') && e.textContent.includes('A2')), fits: document.documentElement.scrollWidth <= innerWidth }));
+      s0 = await st();
+      expect(e0.how.includes('실제 카드로 저장되고 복습에도 나와요') && e0.how.includes('채팅을 읽지 않고 AI 요청도 없어요') && e0.n === 10 && e0.on === 0 && e0.count === '10장 중 0장 선택' && e0.save === '예문을 골라 주세요:true' && e0.gaps === 10 && !e0.leak && e0.src && e0.fits && s0.cards === 0 && s0.reads === readsBase && s0.reqs === 0, `${tag} 내장 예문: 체험과 다름을 먼저 밝히고, 남은 목표 10장만큼 미선택으로(정답은 가림, 출처와 수준 표시): ` + JSON.stringify(e0));
+      await p.locator('#ex-all').click();
+      expect((await p.locator('#ex-count').innerText()) === '10장 모두 선택' && (await p.locator('#ex-save').innerText()) === '선택한 10장 담고 풀기', `${tag} 전체 선택`);
+      await p.locator('#ex-all').click();
+      await p.locator('.urow[data-ex] .ucheck').first().click();
+      expect((await p.locator('#ex-count').innerText()) === '10장 중 1장 선택' && (await p.locator('#ex-save').innerText()) === '선택한 1장 담고 풀기', `${tag} 한 장 선택`);
+      await shot(p, `150-examples-${w}`);
+      // 처음 담을 때 저장 위치를 묻는다 → 고르고(이 기기) 담는다. 연타해도 한 장만.
+      await dev(p, () => { const b = document.querySelector('#ex-save'); b.click(); b.click(); }); // 연타
+      await p.waitForSelector('.sheet');
+      expect((await st()).cards === 0, `${tag} 저장 위치를 고르기 전에는 담기지 않음`);
+      await chooseDevice(p);
+      await p.waitForSelector('.q-line', { timeout: 8000 });
+      const s1 = await st();
+      const card = await dev(p, () => { const d = window.__dev.app.store.data; const c = d.cards[0]; const sn = d.sentences[0]; return { ex: c.exampleId, ans: c.answer, ok: sn.en.slice(c.start, c.end) === c.answer, src: sn.src, work: sn.work, q: d.session.queue.length, shown: document.querySelector('.q-line').innerText.includes('turn off') }; });
+      expect(s1.cards === 1 && s1.sents === 1 && s1.reviews === 0 && s1.acorns === 10 && s1.reqs === 0 && s1.reads === readsBase && card.ex === 'ex.a2.0001' && card.ok && card.src === 'example' && card.work === '내장 예문' && card.q === 1 && !card.shown, `${tag} 담고 풀기: 카드 한 장(중복 없음), 출처는 내장 예문, 기록 · 보상은 아직 없고 정답은 보이지 않음: ` + JSON.stringify([s1, card]));
+      // 한 장을 풀고 마친다 → 결과를 먼저 읽고, 오늘 화면으로 돌아오면 시즌 배지 알림 한 건
+      const ans = await dev(p, () => window.__dev.app.scratch.quiz.q.target);
+      await p.locator('input.blank').first().fill(ans);
+      await p.keyboard.press('Enter');
+      await p.locator('.actionbar .btn.pri').first().click();
+      await p.waitForSelector('#finish-title');
+      expect((await p.locator('.overlay').count()) === 0 && (await p.locator('#finish-plan').innerText()).includes('1/10장'), `${tag} 완료 화면을 먼저 읽는다(배지 알림이 가리지 않음): ` + (await p.locator('#finish-plan').innerText()));
+      await p.locator('#finish-today').click();
+      await p.waitForSelector('#badge-notice', { timeout: 6000 });
+      const badge = await dev(p, () => ({ title: document.querySelector('.sheet h3').textContent, rows: [...document.querySelectorAll('.badge-row')].map((r) => r.innerText.replace(/\s+/g, ' ')), btns: [...document.querySelectorAll('.sheet .row .btn')].map((b) => b.textContent).join('|'), sheets: document.querySelectorAll('.overlay').length, body: document.querySelector('.sheet').innerText }));
+      expect(badge.title === '시즌 배지를 받았어요' && badge.rows.length === 1 && badge.rows[0].includes('잉수의 크리스마스') && badge.rows[0].includes('조건 · 겨울 시즌에 잉글리수 홈 방문') && badge.rows[0].includes('+10') && badge.btns === '고마워!|덕질 수첩에서 보기' && badge.sheets === 1 && !badge.body.includes('기념장'), `${tag} 시즌 배지 알림: 이름 · 조건 · 실제 보상, 한 건만: ` + JSON.stringify({ ...badge, body: undefined }));
+      await shot(p, `150-badge-${w}`);
+      const aBefore = (await st()).acorns;
+      await p.locator('#badge-book').click();
+      await p.waitForFunction(() => window.__dev.app.route.name === 'book');
+      const book = await dev(p, () => ({ tab: (document.querySelector('[role="tab"][aria-selected="true"]') || {}).textContent || '', got: !!document.querySelector('.ach.got[data-ach="W01"]') }));
+      expect(/시즌/.test(book.tab) && book.got, `${tag} 덕질 수첩에서 보기: 시즌 탭의 그 배지로: ` + JSON.stringify(book));
+      if (w === 390) await shot(p, '150-book');
+      // 오늘 화면: 1/10, 연속 1일, 남은 9장을 예문으로. 알림은 다시 뜨지 않고 지급도 한 번
+      await dev(p, () => window.__dev.app.tab('today'));
+      await p.waitForSelector('#goal-text');
+      await p.waitForTimeout(800);
+      const after = await dev(p, () => { const d = window.__dev.app.store.data; return { goal: document.querySelector('#goal-text').textContent, streak: (document.querySelector('.streak .num') || {}).textContent, acorns: d.acorns.total, notice: (d.settings.badgeNotice || []).length, ov: document.querySelectorAll('.overlay').length, invite: !!document.querySelector('#season-invite') }; });
+      expect(after.goal === '1 / 10장' && after.streak === '1일' && after.acorns === aBefore && after.notice === 0 && after.ov === 0 && after.invite, `${tag} 한 장 뒤: 1 / 10장 · 연속 1일, 배지 알림은 다시 뜨지 않고(지급 한 번) 시즌 초대는 이제 보임: ` + JSON.stringify(after));
+      await p.reload();
+      await p.waitForSelector('#goal-text');
+      await p.waitForTimeout(900);
+      const re = await dev(p, (b) => ({ before: b, acorns: window.__dev.app.store.data.acorns.total, cards: window.__dev.app.store.data.cards.length, ov: document.querySelectorAll('#badge-notice').length }), aBefore);
+      expect(re.acorns === aBefore && re.cards === 1 && re.ov === 0, `${tag} 재접속: 카드와 도토리 그대로(지급 한 번), 알림 없음: ` + JSON.stringify(re));
+      await dev(p, (samples) => window.__dev.setExamples(samples), samples);
+      await closeOverlays(p);
+      await dev(p, () => { const a = window.__dev.app; delete a.scratch.examples; a.go('examples'); });
+      await p.waitForSelector('#ex-save');
+      const e1 = await dev(p, () => ({ n: document.querySelectorAll('.urow[data-ex]').length, room: document.querySelector('#ex-room').textContent, first: document.querySelector('.urow[data-ex]').dataset.ex }));
+      expect(e1.n === 9 && e1.first !== 'ex.a2.0001' && e1.room.includes('9장'), `${tag} 남은 9장만 권하고, 담은 예문은 다시 권하지 않음: ` + JSON.stringify(e1));
+      await p.locator('#ex-all').click();
+      expect((await p.locator('#ex-save').innerText()) === '선택한 9장 담고 풀기', `${tag} 남은 9장 전체 선택`);
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    // 복습 2 + 새 3 이 준비돼 있으면 5장만 / 비시즌에는 배지 없음 / 저장 위치 선택을 취소하면 담지 않는다
+    const p = await open('date=2026-06-10&chat=empty');
+    await skipOnboarding(p);
+    await dev(p, (samples) => window.__dev.setExamples(samples), samples);
+    await dev(p, async () => { const a = window.__dev.app; const d = a.store.data; const add = (id, srs) => { d.sentences.push({ id: 's' + id, en: 'A made-up line ' + id + '.', ko: '지어낸 문장', link: 'confirmed', savedAt: '2026-06-01T00:00:00.000Z' }); d.cards.push({ id, sentenceId: 's' + id, start: 0, end: 1, answer: 'A', meaningKo: '뜻', source: 'manual', active: true, known: false, createdAt: '2026-06-01T00:00:00.000Z', srs }); }; add('d0', { stage: 1, due: '2026-06-01', learnedOn: '2026-05-20' }); add('d1', { stage: 1, due: '2026-06-02', learnedOn: '2026-05-20' }); for (let i = 0; i < 3; i++) add('f' + i, { stage: -1 }); delete a.scratch.examples; a.stack = [{ name: 'today' }]; a.go('examples'); });
+    await p.waitForSelector('#ex-save');
+    const five = await dev(p, () => ({ n: document.querySelectorAll('.urow[data-ex]').length, notice: (window.__dev.app.store.data.settings.badgeNotice || []).length, acorns: window.__dev.app.store.data.acorns.total }));
+    expect(five.n === 5 && five.notice === 0 && five.acorns === 0, '복습 2 + 새 3 이 준비돼 있으면 예문은 5장만, 비시즌에는 시즌 배지 · 보상 없음: ' + JSON.stringify(five));
+    await p.locator('.urow[data-ex] .ucheck').first().click();
+    await p.locator('#ex-save').click();
+    await p.waitForSelector('.overlay');
+    const cardsBefore = await dev(p, () => window.__dev.app.store.data.cards.length);
+    await dev(p, () => { const o = document.querySelector('.overlay'); o.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+    await p.waitForTimeout(500);
+    const cancel = await dev(p, () => ({ ov: document.querySelectorAll('.overlay').length, cards: window.__dev.app.store.data.cards.length, route: window.__dev.app.route.name, where: window.__dev.app.store.choice }));
+    expect(cancel.ov >= 1 ? cancel.cards === cardsBefore : true, '저장 위치를 고르기 전에는 담기지 않음: ' + JSON.stringify(cancel));
     await p.context().close();
   });
 

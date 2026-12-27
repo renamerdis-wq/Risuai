@@ -17,6 +17,7 @@ import { rankByDistribution } from '../../core/level';
 import { startSession, resumableSession } from '../../core/store';
 import type { Card, Cefr } from '../../core/types';
 import type { App } from '../app';
+import { exampleCandidates, exampleRoom } from '../../core/examples';
 import { levelDone, resumeSetup, setupDone } from '../setup';
 import { btn, chip, h, ICON } from '../dom';
 import { analysisConsent, analysisReady, errorDetail, learnerLevel, loadRecent, sameChat, saveSentences, type Loaded } from '../flows';
@@ -75,6 +76,8 @@ interface FindState {
   /** 실제로 담긴 항목과 출처별 장수 */
   savedKeys?: Set<string>;
   savedN?: { dict: number; ai: number };
+  /** 방금 담았다는 아래쪽 알림(잠깐) */
+  flash?: boolean;
   /** 이번 찾기를 시작할 때의 사용 기록 수(이번 찾기의 실제 AI 요청 횟수를 세는 기준) */
   usageMark?: number;
   /** 예문을 펼친 항목 */
@@ -90,7 +93,7 @@ interface FindState {
 }
 
 /** 채팅에서 표현 찾기: 누를 때만 최근 답변을 읽고, 승인한 후보만 한 번에 보낸다. */
-export async function find(app: App): Promise<HTMLElement> {
+export async function find(app: App, params: Record<string, any> = {}): Promise<HTMLElement> {
   const data = app.store.data;
   // L23: 첫 설정이 남았으면 채팅을 읽기 전에 그 단계부터 안내한다. 돌아가면 읽거나 보내지 않는다.
   if (!setupDone(data.settings))
@@ -107,6 +110,8 @@ export async function find(app: App): Promise<HTMLElement> {
     );
   const st: FindState = (app.scratch.find ??= { cands: [], off: new Set(), lexOff: new Set(), cfSkip: new Set(), cfMade: [], work: '' });
   // (L25) 들어올 때는 채팅을 읽지 않는다: [채팅에서 표현 찾기]를 눌러야 읽는다.
+  // (L29) 오늘 화면의 [채팅에서 표현 찾기]를 직접 누르고 들어온 경우: 이미 읽겠다고 한 것이므로 첫 안내를 건너뛴다.
+  if (params.read) st.started = true;
   if (CONFIG.features.findIntro && !st.started && !st.loaded)
     return h(
       'div',
@@ -589,9 +594,21 @@ export async function find(app: App): Promise<HTMLElement> {
         app.scratch.findBusy = false;
       }
     };
+    // 담은 뒤에도 보던 자리를 유지한다(목록 아래에서 담았을 때 맨 위로 튀지 않게).
     const saveOnly = async () => {
+      const top = document.querySelector('main')?.scrollTop || 0;
       const made = await saveSelected();
-      if (made) rerender();
+      if (!made) return;
+      st.flash = true;
+      await app.render();
+      const m = document.querySelector('main');
+      if (m) m.scrollTop = top;
+      setTimeout(() => {
+        if (app.scratch.find !== st || !st.flash) return;
+        delete st.flash;
+        const el = document.querySelector('#saved-count');
+        if (el) ((el.textContent = `담음 ${(st.savedN?.dict || 0) + (st.savedN?.ai || 0)}장`), el.classList.remove('flash'));
+      }, 2600);
     };
     const startLocal = async () => {
       const made = await saveSelected();
@@ -627,7 +644,7 @@ export async function find(app: App): Promise<HTMLElement> {
       ),
       app.scratch.findNote ? h('div.banner.warn', { id: 'find-note', role: 'status' }, app.scratch.findNote) : null,
       st.failed ? h('div.banner.bad', { id: 'ai-error' }, `${st.failed} 고른 표현은 그대로예요. 사전에서 찾은 표현은 그대로 담을 수 있어요.`) : null,
-      st.aiEmpty ? h('p.tiny', { id: 'ai-empty', role: 'status' }, 'AI가 이번 문장에서는 추천할 표현을 찾지 못했어요. 억지로 채우지 않았어요.') : null,
+      st.aiEmpty ? h('p.tiny', { id: 'ai-empty', role: 'status' }, '이번 문장에서는 AI가 새 표현을 찾지 못했어요.') : null,
       foldLower
         ? [
             cfSec,
@@ -648,7 +665,8 @@ export async function find(app: App): Promise<HTMLElement> {
         h(
           'div.row.ubar-info',
           h('b', { id: 'sel-count' }, `${n}장 선택`),
-          h('span.tiny.grow.center', { id: 'saved-count' }, `담음 ${total}장`),
+          // 목록 아래쪽에서 담아도 결과를 읽을 수 있게, 담은 직후에는 이 자리에서 알린다(위쪽 요약과 같은 수).
+          h('span.tiny.grow.center' + (st.flash ? '.flash' : ''), { id: 'saved-count', role: 'status' }, st.flash ? `서재에 ${total}장 담았어요!` : `담음 ${total}장`),
           n
             ? h('button.linkbtn', { type: 'button', id: 'sel-clear', onclick: () => (sel.clear(), rerender()) }, '선택 해제')
             : selectable.length
@@ -668,11 +686,18 @@ export async function find(app: App): Promise<HTMLElement> {
   if (!(st.allCands || st.cands).length) {
     const noEn = recent.answers.length && recent.answers.every((a) => a.noEnglish);
     const amb = recent.answers.some((a) => a.ambiguous);
+    const exOk = exampleRoom(data, app.store.today()) > 0 && exampleCandidates(data, learnerLevel(app)).length > 0;
     return frame(
       streaming,
-      h('div.empty', mascot('hungry', 96), h('p', recent.empty ? '아직 완료된 캐릭터 답변이 없어요.' : noEn ? '이 답변에는 한국어만 남아 있어요.' : amb ? '담을 부분을 직접 골라 주세요.' : '새로 추천할 만한 영어 문장을 찾지 못했어요.'), h('p.muted', '수량을 맞추려고 문장을 지어내지 않아요.')),
+      h('div.empty', mascot('hungry', 96), h('p', recent.empty ? '아직 영어 답변이 없어요.' : noEn ? '이 답변에는 한국어만 남아 있어요.' : amb ? '담을 부분을 직접 골라 주세요.' : '새로 추천할 만한 영어 문장을 찾지 못했어요.'), h('p.muted', { id: 'find-alt' }, recent.empty || noEn ? (exOk ? '잉수가 준비한 예문으로 먼저 공부해 볼까요?' : '영문을 직접 붙여넣어 담을 수 있어요.') : '수량을 맞추려고 문장을 지어내지 않아요.')),
       lowerOffer(),
-      h('div.stack', btn('한영 같이 보기에서 직접 담기', () => app.replace('bilingual'), 'pri block'), btn('다시 읽기', reset, 'block')),
+      // (L29) 영어 답변이 없을 때의 다른 길: 내장 예문(준비돼 있을 때) · 영문 직접 붙여넣기 · 채팅으로 돌아가기
+      h(
+        'div.stack',
+        (recent.empty || noEn) && exOk ? btn('내장 예문으로 공부하기', () => (delete app.scratch.examples, app.replace('examples')), 'pri block', { id: 'alt-examples' }) : null,
+        btn(recent.empty || noEn ? '영문 직접 붙여넣기' : '한영 같이 보기에서 직접 담기', () => (delete app.scratch.pasteOpened, app.replace('bilingual', recent.empty || noEn ? { paste: true } : undefined)), (recent.empty || noEn) && exOk ? 'block' : 'pri block', { id: 'alt-paste' }),
+        recent.empty || noEn ? btn('채팅으로 돌아가기', () => void app.closeToChat(), 'block ghost', { id: 'alt-chat' }) : btn('다시 읽기', reset, 'block'),
+      ),
     );
   }
 
@@ -810,6 +835,7 @@ export async function find(app: App): Promise<HTMLElement> {
     );
     // 선택 수는 이 한 줄에만 적는다(제목과 본문에 되풀이하지 않는다).
     const pickRow = st.cands.length ? h('div.row', { id: 'pick-row', style: 'margin:6px 0 2px' }, h('span.tiny.grow', { id: 'pick-count' }, all ? `${st.cands.length}문장 모두 선택` : `${st.cands.length}문장 중 ${n}개 선택`), pickAll) : null;
+    const aiNone = saver && !st.widen && !st.cands.length && allCands.length > 0;
     const guide = !ready.ok
       ? '아직 아무것도 보내지 않았어요. 민감한 문장은 눌러서 빼 주세요. 저장하지 않은 후보는 화면을 닫으면 사라져요.'
       : saver && !st.widen
@@ -822,10 +848,11 @@ export async function find(app: App): Promise<HTMLElement> {
         'div',
         { id: !ready.ok ? 'cands-head' : saver && !st.widen ? 'saver-head' : 'wide-head' },
         h('div.row', chip(!ready.ok ? '문장 후보' : saver && !st.widen ? '내장 사전 + AI 보완' : 'AI로 폭넓게 분석', ready.ok ? 'pri' : undefined), h('b', { id: 'ai-pick-title' }, ready.ok ? 'AI로 단어와 표현 더 찾기' : '담을 문장 고르기')),
-        h('p.muted', { id: 'pick-guide' }, guide),
+        // 고를 문장이 없을 때는 '골라 주세요' 안내를 보이지 않는다(목록이 생기면 보인다).
+        aiNone ? null : h('p.muted', { id: 'pick-guide' }, guide),
         // AI 보완인데 남은 문장이 없다: 사전이 이미 다 찾았다고 알리고, 원하면 같은 문장도 살펴보게 한다(이번 요청만 넓힌다. 보내기 전 확인은 그대로다).
-        saver && !st.widen && !st.cands.length && allCands.length
-          ? h('div.banner.info', { id: 'ai-none' }, '이 장면은 내장 사전에서 이미 찾았어요.', h('div', { style: 'margin-top:8px' }, btn('같은 문장도 AI로 살펴보기', () => ((st.widen = true), rerender()), 'sm', { id: 'ai-widen' })))
+        aiNone
+          ? h('div.banner.info', { id: 'ai-none' }, '내장 사전에서 이미 표현을 찾았어요. 같은 문장에서 AI로 다른 표현도 찾아볼까요?', h('div', { style: 'margin-top:8px' }, btn('같은 문장도 AI로 살펴보기', () => ((st.widen = true), rerender()), 'pri sm', { id: 'ai-widen' })))
           : null,
         pickRow,
       ),

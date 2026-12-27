@@ -46,7 +46,7 @@ const winterOf = (today: LocalDate): ActiveSeason | undefined => [...freeToday(t
  * RP 에서 담은 문장인지. 채팅에서 담았다고 기록된 문장만 확실하다.
  * 출처 기록이 생기기 전(0.7.0 이전)에 담은 문장은 구분할 수 없어, 가상 예문이 아니면 RP 로 본다.
  */
-export const isRpSentence = (s: Sentence | undefined): boolean => !!s && !s.sample && s.src !== 'paste';
+export const isRpSentence = (s: Sentence | undefined): boolean => !!s && !s.sample && s.src !== 'paste' && s.src !== 'example';
 
 /** 겨울 시즌의 홈 첫 방문: W01 과, 그 전에 겨울 서재를 영구 보유한 사람의 감사 선물. 겨울마다 한 번. */
 export function winterVisit(data: AppData, catalog: ShopCatalog | null, today: LocalDate): Unlock[] {

@@ -48,6 +48,8 @@ export interface SaveItem {
   link: LinkState;
   /** 직접 붙여넣은 문장이면 true (RP 출처가 아니다) */
   pasted?: boolean;
+  /** 내장 예문이면 true(L29. 채팅에서 온 것이 아니다) */
+  example?: boolean;
 }
 
 /** 문장을 서재에 담는다. 같은 문장은 기존 문장으로 연결한다. 외부 요청은 하지 않는다. */
@@ -56,7 +58,7 @@ export async function saveSentences(app: App, items: SaveItem[], work: string): 
   const data = app.store.data;
   const saved: Sentence[] = [];
   let added = 0;
-  const chatKey = items.some((i) => !i.pasted) ? await app.host.chatKey().catch(() => null) : null;
+  const chatKey = items.some((i) => !i.pasted && !i.example) ? await app.host.chatKey().catch(() => null) : null;
   // 출처 이름: '읽어서 적기'를 고른 사람만, 채팅에서 담는 이 순간에만 읽는다. 지금 열린 채팅과 같은 채팅일 때만 쓴다.
   const names = chatKey && sourceMode(data.settings) === 'read' && app.host.sourceNames ? await app.host.sourceNames().catch(() => null) : null;
   const named = names && names.key === chatKey ? { name: cleanName(names.char), room: cleanName(names.room) } : null;
@@ -68,7 +70,8 @@ export async function saveSentences(app: App, items: SaveItem[], work: string): 
     }
     const s: Sentence = { id: newId('s', app.store.clock), en: it.en, ko: it.ko, koPara: it.ko ? undefined : it.koPara, koSource: it.ko ? it.koSource || 'existing' : undefined, link: it.link, work, savedAt: app.store.now() };
     // 출처: 채팅에서 담았는지 붙여넣었는지와, 채팅·캐릭터를 구분하는 불투명한 값만 남긴다(이름·본문은 남기지 않는다).
-    if (it.pasted) s.src = 'paste';
+    if (it.example) s.src = 'example';
+    else if (it.pasted) s.src = 'paste';
     else if (chatKey) {
       s.src = 'chat';
       s.srcChat = hashString('chat\u0001' + chatKey);

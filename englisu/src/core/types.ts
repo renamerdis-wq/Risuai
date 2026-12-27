@@ -34,7 +34,7 @@ export interface Sentence {
   savedAt: string;
   sample?: boolean;
   /** v0.5: 어디서 담았는지. chat = 리수 채팅에서, paste = 직접 붙여넣음. 없으면 이전 자료(구분 없음) */
-  src?: 'chat' | 'paste';
+  src?: 'chat' | 'paste' | 'example';
   /** 채팅·캐릭터 출처를 구분하는 불투명한 값(이름이나 본문이 아니다). 채팅에서 담은 문장에만 있다 */
   srcChat?: string;
   srcChar?: string;
@@ -101,6 +101,8 @@ export interface Card {
   active: boolean;
   /** 이미 아는 표현 → 자동 출제 중단 */
   known: boolean;
+  /** (L29) 내장 예문에서 담은 카드: 그 예문의 고정 ID(같은 예문을 다시 권하지 않는 데 쓴다) */
+  exampleId?: string;
   createdAt: string;
   srs: SrsState;
 }
@@ -254,6 +256,8 @@ export interface Settings {
   /** L23 · 첫 설정의 세 가지를 따로 관리한다. 값이 없으면(이전 판의 자료) 끝낸 것으로 본다. 새 사용자가 첫 화면을 떠날 때 false 로 적는다 */
   levelSet?: boolean;
   methodSet?: boolean;
+  /** (L29) 받았지만 아직 알리지 않은 시즌 배지(지급은 이미 끝났다. 첫 실제 학습 묶음을 마친 뒤 한 번 알린다) */
+  badgeNotice?: { id: string; key: string; name: string; gift: string; acorns: number }[];
   /** 예문 체험을 해 봤다는 표시만(문제 · 정오답 · 학습 기록은 남기지 않는다) */
   triedSample?: boolean;
   /** 방의 첫 만남 안내("머리를 톡 눌러 줄래?")를 닫았는지 */

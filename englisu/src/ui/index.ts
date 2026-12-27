@@ -1,4 +1,5 @@
 import { tryout } from './screens/tryout';
+import { examples } from './screens/examples';
 import type { Rng } from '../core/dates';
 import type { BankItem } from '../core/types';
 import vocabBank from '../data/bank/vocab.json';
@@ -47,6 +48,7 @@ export function createApp(host: Host, opts: { rng?: Rng; clock?: () => Date; ban
     quiz: { render: quiz },
     // 채팅 없이 예문 한 문제로 해 보는 연습(저장 · 보상 · 요청 없음)
     tryout: { render: tryout },
+    examples: { render: examples },
     workStats: { render: workStats },
     shop: { render: shop },
     usage: { render: usage },

@@ -20,16 +20,18 @@ import { PLAN, planSetting } from '../../core/plan';
 import type { CardKind } from '../../core/cards';
 import { DOMAIN_LABEL } from '../../core/types';
 import type { App } from '../app';
+import { exampleCandidates, exampleRoom } from '../../core/examples';
+import { learnerLevel } from '../flows';
 import { levelDone, resumeSetup, setupDone } from '../setup';
 import { btn, chip, h } from '../dom';
 import { hasStamp, stampGoalDay } from '../../core/acorns';
 import { act, bondLevel, cells, ensureCare, gainBond, HINT_LINE, neediest, GIFT_FRIEND, GIFT_LINE, giftEligible, greetOnce, lineOf, METER_NAME, METERS, metersOf, meterWord, needsOf, nextChangeIn, poseOf, shown, statusOf, type CareAction, type CareStatus, type MeterId, band } from '../../core/care';
 import { evaluate, migrateBook, notePoke, noteShopVisit, spotlight, syncBook } from '../../core/book';
-import { dailyGoalGift, winterVisit, snowProgress } from '../../core/rewards';
+import { dailyGoalGift, winterVisit, snowProgress, WINTER } from '../../core/rewards';
 import { showUnlocks, cardEntry } from './book';
 import { activeSeasons, dayLabel } from '../../core/season';
 import { itemOf, owns } from '../../core/shop';
-import { acornIcon, mascot, studyBanner, type Mood } from '../mascot';
+import { acornIcon, mascot, studyBanner, type Mood, badgeIcon } from '../mascot';
 import { SHOP, SPRITES } from '../mascotAssets';
 import { syncShop } from './shop';
 
@@ -76,7 +78,9 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const homeUnlocks = [...(daily ? [daily] : []), ...fresh7];
   if (newStamp || !hadDays || firstBook || homeUnlocks.length) void app.save('core');
   // 도장 보상은 화면을 막지 않는 짧은 알림으로, 업적은 한 창에 모아서 보여준다.
-  if (daily) setTimeout(() => app.toast(`오늘의 도장을 찍었어요! 도토리 +${daily.acorns}`, 3600), 600);
+  // (1.74.0) 떠 있는 알림은 작은 화면에서 친밀도 줄을 가린다 → 목표 카드 안에 한 줄로 적는다(이번 방문 동안).
+  if (daily) app.scratch.stampNote = { day, acorns: daily.acorns };
+  const stampNote = app.scratch.stampNote?.day === day ? app.scratch.stampNote : null;
   // 업적 창은 홈에 머물러 있을 때만 띄운다. 그 사이 다른 화면으로 갔으면 다음에 홈에 왔을 때 보여준다.
   if (fresh7.length) app.scratch.pendingUnlocks = [...(app.scratch.pendingUnlocks || []), ...fresh7];
   if (app.scratch.pendingUnlocks?.length)
@@ -1215,20 +1219,44 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   /* ----- 계절(v0.5): 무료 초대, 겨울 첫 방문 기념장, 종료 안내 ----- */
   const seasons = SHOP ? activeSeasons(day) : [];
   // 겨울 첫 홈 방문(겨울마다 한 번). 여러 번 열어도 다시 주지 않는다.
+  // (L29) 지급은 자격이 생긴 그때 한다(장부는 그대로). 알림만, 첫 실제 학습 묶음을 마칠 때까지 미룬다.
+  // 실제 학습 = 건너뛰지 않고 푼 카드가 하나라도 있다(체험 · 담기만 한 것 · 건너뛰기는 아니다).
+  const everStudied = data.reviews.some((r) => r.first !== 'skipped');
   const visit = winterVisit(data, SHOP, day);
   if (visit.length) {
-    void app.save('core');
-    setTimeout(
-      () =>
-        app.sheet((close) => [
-          h('div.center', mascot('reward', 96)),
-          h('h3.center', '잉수가 기념장을 건넸어요'),
-          h('div.card.acorn', { id: 'winter-visit' }, visit.map((u) => h('div.kv', h('span', h('b', u.name)), h('span.cost', acornIcon(), `+${u.acorns}`)))),
-          h('p.muted.center', '겨울마다 한 번씩 받을 수 있어요.'),
-          btn('고마워!', close, 'pri block'),
-        ]),
-      350,
-    );
+    data.settings.badgeNotice = [...(data.settings.badgeNotice || []), ...visit];
+    void app.save('core', 'settings');
+  }
+  // 알림 한 건: 오늘 화면에서, 풀던 묶음이 없고 다른 창이 떠 있지 않을 때. 본 뒤에는 다시 띄우지 않는다.
+  const notice = data.settings.badgeNotice;
+  if (!room && everStudied && notice?.length && !data.session && !app.scratch.badgeOpen) {
+    app.scratch.badgeOpen = true;
+    setTimeout(() => {
+      if (document.querySelector('.overlay') || app.route.name !== 'today') return void delete app.scratch.badgeOpen;
+      const seen = async () => {
+        delete data.settings.badgeNotice;
+        delete app.scratch.badgeOpen;
+        await app.save('settings');
+      };
+      app.sheet(
+        (close) => [
+          h('div.center', { id: 'badge-notice' }, mascot('reward', 88)),
+          h('h3.center', '시즌 배지를 받았어요'),
+          h(
+            'div.card.acorn',
+            { id: 'winter-visit' },
+            notice.map((u) => {
+              const badge = u.id !== 'gift' ? badgeIcon(u.id, true) : null;
+              const w = (WINTER as Record<string, { name: string; how: string }>)[u.id];
+              return h('div.badge-row', { 'data-badge-row': u.id }, badge, h('div.grow', h('b', u.name), h('div.tiny', w ? `조건 · ${w.how}` : '겨울 서재를 이미 가진 분께 드리는 감사 선물')), u.acorns ? h('span.cost', acornIcon(), `+${u.acorns}`) : null);
+            }),
+          ),
+          h('p.muted.center', '시즌 배지는 겨울마다 한 번씩 받을 수 있어요. 도토리는 이미 더해 두었어요.'),
+          h('div.row', btn('고마워!', () => (close(), void seen()), 'grow', { id: 'badge-thanks' }), btn('덕질 수첩에서 보기', () => (close(), void seen(), (app.scratch.bookTab = 'season'), (app.scratch.lastUnlock = notice[0].id), app.go('book')), 'pri grow', { id: 'badge-book' })),
+        ],
+        { dismissable: false },
+      );
+    }, 350);
   }
   // 무료 기간이 끝나 원래 서재로 돌아왔다는 안내(한 번만)
   const ended = data.shop.season?.endedNotice;
@@ -1248,7 +1276,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     app.scratch.shopPreselect = item;
     app.go('shop');
   };
-  const inviteCard = invite
+  // (L29) 시즌 초대도 첫 실제 학습 뒤에 보여 준다.
+  const inviteCard = invite && everStudied
     ? h(
         'div.card.invite',
         { id: 'season-invite', 'data-season': invite.key },
@@ -1327,6 +1356,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     primary = btn('오늘의 표현 담기', () => app.go('find'), 'pri big', { id: 'open-collect' });
   }
   const findIsPrimary = primary.textContent === '오늘의 표현 담기' || pending;
+  // (L29) 내장 예문을 권할 수 있는지: 내 수준의 예문이 남아 있고 오늘 목표에 빈자리가 있을 때
+  const canExamples = exampleRoom(data, day) > 0 && exampleCandidates(data, learnerLevel(app)).length > 0;
   // 오늘 풀 카드가 하나도 없고 아직 푼 것도 없는 날: '0 / 10장'과 '연속 0일' 대신 찾기와 체험을 권한다(도장은 없다).
   const emptyDay = !pending && !resume && p.size === 0 && p.goalDone === 0;
 
@@ -1486,7 +1517,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const need = cs.asleep || previewing ? undefined : neediest(meters);
   const HINT_PIC = { full: SHOP?.ui?.acorn, clean: SHOP?.ui?.careBath, fun: SHOP?.ui?.carePlay, energy: SHOP?.ui?.careSleep };
   // 첫 답례가 기다리고 있으면 오늘 화면에서도 한 줄로 알린다(돌봄 재촉보다 먼저, 자는 중에는 알리지 않는다).
-  const giftHint = !room && waiting && !previewing ? h('button.care-hint', { type: 'button', id: 'gift-hint', onclick: () => app.go('care') }, pic(PANTRY_ART.gift), h('span', cs.asleep ? '방석 옆에 선물이 있어요' : '잉수가 뭔가 준비했어요'), h('em', '보러 가기 〉')) : null;
+  // (L29) 선물 안내 한 줄도 첫 실제 학습 뒤에(선물은 여전히 방에서 상자를 눌러 연다).
+  const giftHint = !room && waiting && !previewing && everStudied ? h('button.care-hint', { type: 'button', id: 'gift-hint', onclick: () => app.go('care') }, pic(PANTRY_ART.gift), h('span', cs.asleep ? '방석 옆에 선물이 있어요' : '잉수가 뭔가 준비했어요'), h('em', '보러 가기 〉')) : null;
   const hint = !room && walkHint ? walkHint : giftHint ? giftHint : !room && need ? h('button.care-hint', { type: 'button', id: 'care-hint', 'data-need': need, onclick: () => app.go('care') }, pic(HINT_PIC[need]), h('span', HINT_LINE[need]), h('em', '돌봐주기 〉')) : null;
 
   if (room)
@@ -1546,7 +1578,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
         ),
         pending || emptyDay ? h('div.goal' + (emptyDay ? '.goal-hint' : ''), { id: 'goal-empty' }, h('div.muted', pending ? '설정을 마치면 채팅에서 표현을 찾아 한 장씩 담을 수 있어요. 예문 체험은 지금도 할 수 있어요.' : '오늘 풀 카드가 없어요. 채팅에서 새 표현을 찾거나, 기록이 남지 않는 예문 체험을 해 볼 수 있어요.'), data.sentences.length ? h('div.muted', { style: 'margin-top:6px' }, `복습 ${c.due}장 · 새 문장 ${c.fresh}개 · 미분석 ${c.unanalyzed}개`) : null) : null,
         // 설정을 마친 사람에게는 풀 카드가 없는 날에도 설정한 목표(0 / 10장)를 보여 준다. 설정이 남은 동안에만 숨긴다.
-        pending ? null : h('div.goal', h('div.row', h('b.grow', { id: 'goal-title' }, goalTitle), h('b', { id: 'goal-text', style: 'color:var(--pri)' }, goalText)), h('div.bar', { style: 'margin-top:6px' }, h('i', { style: `width:${goalPct}%` })), goalMore ? h('div.goal-more', { id: 'goal-more' }, goalMore) : null,
+        pending ? null : h('div.goal', h('div.row', h('b.grow', { id: 'goal-title' }, goalTitle), h('b', { id: 'goal-text', style: 'color:var(--pri)' }, goalText)), h('div.bar', { style: 'margin-top:6px' }, h('i', { style: `width:${goalPct}%` })), stampNote ? h('div.stamp-note', { id: 'stamp-note', role: 'status' }, acornIcon(), `오늘의 도장을 찍었어요! 도토리 +${stampNote.acorns}`) : null, goalMore ? h('div.goal-more', { id: 'goal-more' }, goalMore) : null,
           // 오늘 계획을 마친 뒤에만 더 하기를 권한다(진도 막대 바로 아래, 실제로 가능한 장수). 새 표현과 복습을 따로 고른다. 목표의 분모는 늘리지 않는다.
           p.left === 0 && !resume && (p.spareFresh > 0 || p.backlog > 0) ? h('div.row.goal-extra', { id: 'goal-extra' }, p.left === 0 && !resume && p.spareFresh > 0 ? btn(`새 표현 더 배우기 · ${Math.min(p.spareFresh, 3)}장`, () => begin(Math.min(p.spareFresh, 3)), 'sm grow', { id: 'more-new' }) : null, p.left === 0 && !resume && p.backlog > 0 ? btn(`복습 더 하기 · ${Math.min(p.backlog, MORE_REVIEW)}장`, () => begin(0, Math.min(p.backlog, MORE_REVIEW)), 'sm grow', { id: 'more-review' }) : null) : null, // 풀 카드가 하나도 없을 때는 '0 / 0장'을 적지 않는다.
           p.size > 0 ? h('div.goal-split', { id: 'goal-split' }, splitLine) : null, p.backlog > 0 ? h('div.goal-backlog', { id: 'goal-backlog' }, `오늘 계획에 없는 복습 ${p.backlog}장은 나중에 풀 수 있어요.`) : null, h('div.muted', { style: 'margin-top:6px' }, `복습 ${c.due}장 · 새 문장 ${c.fresh}개 · 미분석 ${c.unanalyzed}개`)),
@@ -1593,13 +1625,23 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
         // 무엇부터 누르면 되는지 한 줄로 알려 준다.
         pending
           ? h('p.cta-guide', { id: 'setup-card', 'data-step': levelDone(sset) ? 'method' : 'level' }, h('b', levelDone(sset) ? '표현 찾기 방식을 아직 고르지 않았어요. ' : '아직 영어 수준을 설정하지 않았어요. '), levelDone(sset) ? '한 단계만 더 하면 설정이 끝나요.' : '내 수준에 맞는 표현을 추천받아 보세요.')
-          : h('p.cta-guide', { id: 'cta-guide' }, newcomer ? '첫 표현, 같이 찾아볼까? 버튼을 누르기 전에는 채팅을 읽지 않아요.' : resume ? '풀던 묶음이 남아 있어요. 이어서 풀어요.' : p.reviewLeft > 0 && p.freshLeft > 0 ? `오늘은 복습 ${p.reviewLeft}장과 새 표현 ${p.freshLeft}장을 섞어서 풀어요.` : p.reviewLeft > 0 ? `오늘 복습할 카드가 ${p.reviewLeft}장 있어요. 복습부터 하고, 새 표현은 ‘오늘의 표현 담기’에서 담아요.` : p.freshLeft > 0 ? '담아 둔 새 표현을 풀 차례예요.' : p.met ? '오늘 목표를 다 채웠어요. 더 하고 싶으면 아래에서 골라요.' : p.bundleDone ? `이번 묶음을 다 풀었어요. 목표까지 ${p.goalLeft}장 남았어요. ‘오늘의 표현 담기’에서 더 담아 볼까요?` : '지금 풀 카드가 없어요. 채팅에서 새 표현을 찾아 담아 보세요.'),
+          : h('p.cta-guide', { id: 'cta-guide' }, newcomer ? '준비 끝! 첫 표현을 같이 찾아볼까? 버튼을 누르기 전에는 채팅을 읽지 않아요.' : resume ? '풀던 묶음이 남아 있어요. 이어서 풀어요.' : p.reviewLeft > 0 && p.freshLeft > 0 ? `오늘은 복습 ${p.reviewLeft}장과 새 표현 ${p.freshLeft}장을 섞어서 풀어요.` : p.reviewLeft > 0 ? `오늘 복습할 카드가 ${p.reviewLeft}장 있어요. 복습부터 하고, 새 표현은 ‘오늘의 표현 담기’에서 담아요.` : p.freshLeft > 0 ? '담아 둔 새 표현을 풀 차례예요.' : p.met ? '오늘 목표를 다 채웠어요. 더 하고 싶으면 아래에서 골라요.' : p.bundleDone ? `이번 묶음을 다 풀었어요. 목표까지 ${p.goalLeft}장 남았어요. ‘오늘의 표현 담기’에서 더 담아 볼까요?` : '지금 풀 카드가 없어요. 채팅에서 새 표현을 찾아 담아 보세요.'),
         findIsPrimary ? null : primary,
         // 처음 쓰는 사람(담은 것이 없다): 채팅을 읽지 않는 [예문으로 체험]과 [채팅에서 표현 찾기]를 스크롤 없이 나란히 둔다. 한영 같이 보기는 그 아래의 작은 글자 버튼으로 남긴다.
         (newcomer || pending || emptyDay) && findIsPrimary
           ? [
-              h('div.row', btn('예문으로 체험', () => (delete app.scratch.tryout, app.go('tryout')), 'grow', { id: 'hello-try' }), h('div.grow2', primary)),
-              h('button.linkbtn.cta-more', { type: 'button', id: 'cta-bilingual', onclick: () => app.go('bilingual') }, '한영 같이 보기'),
+              // (L29) 첫 설정을 마친 새 사용자: [채팅에서 표현 찾기](명시적으로 누른 뒤에만 채팅을 읽는다)와 [내장 예문으로 공부하기]를 나란히 둔다.
+              // 예문이 준비돼 있지 않으면(자료가 없거나 채울 자리가 없으면) 예전처럼 [예문으로 체험]을 그 자리에 둔다.
+              // 예문 자료가 아직 없으면(canExamples 가 거짓) 이전 배치를 그대로 쓴다: [예문으로 체험] + [오늘의 표현 담기].
+              ...(newcomer && !pending && canExamples
+                ? [
+                    h('div.row', btn('채팅에서 표현 찾기', () => (delete app.scratch.find, app.go('find', { read: true })), 'pri grow big', { id: 'first-find-chat' }), btn('내장 예문으로 공부하기', () => (delete app.scratch.examples, app.go('examples')), 'grow big', { id: 'first-examples' })),
+                    h('div.row.cta-links', h('button.linkbtn.cta-more', { type: 'button', id: 'hello-try', onclick: () => (delete app.scratch.tryout, app.go('tryout')) }, '기록 없이 체험'), h('button.linkbtn.cta-more', { type: 'button', id: 'cta-bilingual', onclick: () => app.go('bilingual') }, '한영 같이 보기')),
+                  ]
+                : [
+                    h('div.row', btn('예문으로 체험', () => (delete app.scratch.tryout, app.go('tryout')), 'grow', { id: 'hello-try' }), h('div.grow2', primary)),
+                    h('button.linkbtn.cta-more', { type: 'button', id: 'cta-bilingual', onclick: () => app.go('bilingual') }, '한영 같이 보기'),
+                  ]),
             ]
           : h('div.row', btn('한영 같이 보기', () => app.go('bilingual'), 'grow'), findIsPrimary ? h('div.grow2', primary) : btn('오늘의 표현 담기', () => app.go('find'), 'grow', { id: 'open-collect' })),
       ),

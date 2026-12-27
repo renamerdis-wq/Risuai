@@ -225,7 +225,7 @@ export function shop(app: App): HTMLElement {
           itemThumb(item),
           h('span.name', item.name),
           locked
-            ? h('span.cost.own', '🔒 기념장')
+            ? h('span.cost.own', '🔒 시즌 배지')
             : home
               ? h('span.cost.own.how', `${home.name} 구매 시`)
               : using

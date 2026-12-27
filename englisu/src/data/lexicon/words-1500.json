@@ -649,7 +649,7 @@
   },
   {
     "id": "w.hang",
-    "revision": 4,
+    "revision": 5,
     "lemma": "hang",
     "pos": "verb",
     "level": "B1",
@@ -663,6 +663,19 @@
       {
         "id": "main",
         "ko": "걸다 / 걸려 있다"
+      },
+      {
+        "id": "weather",
+        "ko": "(안개 · 연기가) 낮게 깔리다, 드리우다",
+        "near": [
+          "fog",
+          "mist",
+          "haze",
+          "smoke",
+          "smog",
+          "cloud",
+          "clouds"
+        ]
       }
     ],
     "source": "original",

@@ -58,3 +58,19 @@ describe('L28-3 고급 낱말 72개', () => {
     expect(miss).toEqual([]);
   });
 });
+
+describe('1.74.0 문맥 뜻: fog · mist + hang', () => {
+  it('The fog hung low over the river → 날씨 뜻, She hung the coat on a hook → 기존 뜻', async () => {
+    const { matchWords } = await import('../src/core/lexicon');
+    const { wordIndex } = await import('../src/core/lexiconData');
+    const fog = matchWords('The fog hung low over the river.', wordIndex()).find((m) => m.lemma === 'hang')!;
+    expect(fog.senseId).toBe('weather');
+    expect(fog.ko).toContain('낮게 깔리다');
+    expect(fog.auto).toBe(false);
+    const coat = matchWords('She hung the coat on a hook.', wordIndex()).find((m) => m.lemma === 'hang')!;
+    expect(coat.senseId).toBe('main');
+    expect(coat.ko).toBe('걸다 / 걸려 있다');
+    expect(matchWords('A thin mist was hanging over the field.', wordIndex()).find((m) => m.lemma === 'hang')!.senseId).toBe('weather');
+  });
+});
+
