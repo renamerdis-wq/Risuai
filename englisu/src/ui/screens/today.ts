@@ -112,7 +112,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   if (pv && !previewing) delete app.scratch.carePreview;
   const cs = previewing ? pv!.status : statusOf(care, nowMs());
   const pose = poseOf(cs);
-  const cst: { bath?: { n: number; taps?: number; prog?: number; squeezing?: boolean }; snack?: { steps: SnackStep[]; at: number; until: number; help?: boolean; duet?: number }; peek?: MeterId; delta?: { id: MeterId; from: number; to: number }[]; deltaAt?: number; open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; offerAt?: number; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; greeted?: boolean; wakeAt?: number; poseMood?: Mood; poseAt?: number; offerUntil?: number; rollUntil?: number; giftShown?: boolean; touch?: TouchState; press?: { x0: number; y0: number; rx: number; ry: number; timer?: ReturnType<typeof setTimeout>; drag?: boolean; done?: boolean } } = (app.scratch.care ??= {});
+  const cst: { bath?: { n: number; taps?: number; prog?: number; squeezing?: boolean }; snack?: { steps: SnackStep[]; at: number; until: number; help?: boolean; duet?: number }; peek?: MeterId; delta?: { id: MeterId; from: number; to: number }[]; deltaAt?: number; open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; offerAt?: number; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; greeted?: boolean; wakeAt?: number; poseMood?: Mood; poseAt?: number; offerUntil?: number; rollUntil?: number; giftShown?: boolean; touch?: TouchState; press?: { x0: number; y0: number; rx: number; ry: number; at?: number; timer?: ReturnType<typeof setTimeout>; drag?: boolean; done?: boolean } } = (app.scratch.care ??= {});
   const rerender = () => void app.render();
   // 오늘 화면이나 잉수의 방이 보이는 동안에만 연출이 끝났을 때 다시 그린다.
   const onHome = () => ['today', 'care'].includes(app.stack[app.stack.length - 1]?.name);
@@ -292,7 +292,9 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     countPoke();
     const who = stageWho();
     if (who) playTouch(who);
-    if (kind === 'pat') void doCare('pat');
+    // 쓰다듬기 효과(점수 · 저장 · 다시 그리기). 손을 따라가는 쓱쓱은 손을 뗀 뒤에 반영한다:
+    // 누르고 있는 동안 화면을 다시 그리면, 터치 기기에서는 손을 뗀 신호가 사라진 옛 그림으로 가서 동작이 끝나지 않는다.
+    if (kind === 'pat' && !cst.touch.follow) void doCare('pat');
   };
   /** 지금 동작을 잉수 그림 위에 겹쳐 재생한다(시간으로 칸을 구하므로, 화면이 다시 그려져도 이어진다). */
   const playTouch = (who: HTMLElement) => {
@@ -317,6 +319,17 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       // 화면에 붙기 전(다시 그리는 중)이면 조금 기다린다. 끝내 붙지 않으면(다시 그려져 버려졌으면) 새 그림이 이어받는다.
       if (!img.isConnected) return void (++waits < 40 && requestAnimationFrame(tick));
       const now = Date.now();
+      // 안전장치: 손을 뗀 신호를 못 받은 채 멈춰 있지 않게 한다(쓱쓱은 4초 동안 움직임이 없으면, 안기는 15초가 지나면 놓은 것으로 본다).
+      if (st.follow?.down && now - (st.follow.moveAt || st.at) > 4000) {
+        st.follow.down = false;
+        delete cst.press;
+        void doCare('pat');
+      }
+      if (st.held && now - st.at > 15000) {
+        st.held = false;
+        st.releasedAt = now;
+        delete cst.press;
+      }
       followStep(st, now);
       const f = touchFrame(st, now);
       if (f.done) return end();
@@ -337,11 +350,18 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     who.style.touchAction = 'pan-y';
     who.addEventListener('contextmenu', (e) => e.preventDefault());
     who.addEventListener('pointerdown', (e: PointerEvent) => {
+      if (cst.press && Date.now() - (cst.press.at || 0) > 8000) delete cst.press;
       if (cst.touch || cst.busy || cst.press || (e.pointerType === 'mouse' && e.button !== 0) || (e.target as HTMLElement).closest('.gift, .friend')) return;
       const r = who.getBoundingClientRect();
-      const press: { x0: number; y0: number; rx: number; ry: number; timer?: ReturnType<typeof setTimeout>; drag?: boolean } = { x0: e.clientX, y0: e.clientY, rx: (e.clientX - r.left) / r.width, ry: (e.clientY - r.top) / r.height };
+      const press: { x0: number; y0: number; rx: number; ry: number; at: number; timer?: ReturnType<typeof setTimeout>; drag?: boolean } = { at: Date.now(), x0: e.clientX, y0: e.clientY, rx: (e.clientX - r.left) / r.width, ry: (e.clientY - r.top) / r.height };
       cst.press = press;
       const id = e.pointerId;
+      try {
+        (e.target as Element).releasePointerCapture?.(id);
+        who.releasePointerCapture?.(id);
+      } catch {
+        /* 붙잡혀 있지 않았다 */
+      }
       const stop = () => {
         clearTimeout(press.timer);
         window.removeEventListener('pointermove', move);
@@ -361,7 +381,10 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
         if (dx > 10 && !cst.touch) clearTimeout(press.timer);
         if (press.drag) {
           const box = stageWho()?.getBoundingClientRect();
-          if (box && cst.touch?.follow) cst.touch.follow.target = followTarget((ev.clientX - box.left) / box.width);
+          if (box && cst.touch?.follow) {
+            cst.touch.follow.target = followTarget((ev.clientX - box.left) / box.width);
+            cst.touch.follow.moveAt = Date.now();
+          }
           return;
         }
         if (cst.touch || dx < 20 || !canFollow(press.rx, press.ry) || !touchReady()) return;
@@ -376,7 +399,10 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
         const t = cst.touch;
         stop();
         if (t?.kind === 'hug' && t.held) return void ((t.held = false), (t.releasedAt = Date.now()));
-        if (t?.follow) return void (t.follow.down = false);
+        if (t?.follow) {
+          t.follow.down = false;
+          return void doCare('pat');
+        }
         if (t || ev.type !== 'pointerup' || moved > 19 || !touchReady()) return;
         startTouch(zoneOf(press.rx, press.ry));
       };
@@ -1169,6 +1195,10 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
         say('쿨쿨…');
         return rerender();
       }
+      // 호두를 깨느라 낑낑대는 동안 잉수를 누르면 도와준다(아래의 [도와주기]와 같다). 쓰다듬기로 치지 않는다.
+      if (cst.snack?.help) return helpCrack();
+      // 다른 것을 먹는 동안에는 먹는 동작이 먼저다(쓰다듬기로 끊지 않는다).
+      if (cst.snack && cst.snack.until > Date.now()) return;
       // 볼에 간식을 넣어 둔 동안에는 콕 누르면 시치미를 뗀다(쓰다듬기는 그대로 반영하고, 볼 빵빵 그림은 유지한다).
       if (pantry.pouch && !cst.snack) {
         if (!cst.busy) countPoke();
@@ -1258,6 +1288,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       }
     }
     // 의상 교감: 켜져 있으면 손짓을 달고, 재생 중이던 동작은 이어서 그린다. 조건이 사라졌으면 남은 동작을 정리한다.
+    // 오래된 동작(끝났어야 할 시간이 한참 지난 것)은 버린다: 다른 화면에 다녀오는 사이 멈춘 경우
+    if (cst.touch && Date.now() - cst.touch.at > 30000) (delete cst.touch, delete cst.press);
     if (who && touchReady()) (touchHands(who), cst.touch && playTouch(who));
     else if (cst.touch && !cst.busy) delete cst.touch;
     // 오늘 화면: 삽화 오른쪽 아래에 '잉수의 방 〉'을 늘 둔다(그림을 눌러도, 이 버튼을 눌러도 한 번만 이동한다).

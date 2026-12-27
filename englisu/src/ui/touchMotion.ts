@@ -84,7 +84,7 @@ export interface TouchState {
   held?: boolean;
   releasedAt?: number;
   /** 손을 따라가는 쓱쓱 */
-  follow?: { pos: number; target: number; stepAt: number; down: boolean; upAt?: number };
+  follow?: { pos: number; target: number; stepAt: number; down: boolean; upAt?: number; /** 마지막으로 손이 움직인 때 */ moveAt?: number };
   /** 동작 줄이기 */
   still?: boolean;
   /** 마지막으로 말한 칸(같은 대사를 되풀이하지 않게) */

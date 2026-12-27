@@ -3270,6 +3270,25 @@ async function chooseDevice(page) {
     await p.waitForTimeout(1300);
     const w2 = await pan();
     expect(w2.full === 60 && w2.bond === w1.bond && (await p.locator('#walnut-help').count()) === 0 && (await dev(p, () => [...document.querySelectorAll('.study .mascot .snack i')].map((i) => i.dataset.sheet).includes('kernel'))), '도와주면 알맹이를 먹고, 더 반영되지 않음: ' + JSON.stringify(w2));
+    // (1.61.1) 낑낑대는 동안 잉수를 직접 눌러도 도와주기가 된다. 쓰다듬기가 되지 않는다
+    await p.waitForTimeout(2600);
+    await dev(p, () => { const a = window.__dev.app; a.store.data.care.pantry.stock.walnut = 1; a.store.data.care.met = true; return a.render(); });
+    await careSet(p, { full: 20 });
+    await dev(p, () => { window.__dev.app.store.data.care.pantry.stock.walnut = 1; });
+    await p.locator('#care-feed').click();
+    await p.locator('.food[data-food="walnut"]').click();
+    await p.waitForSelector('#walnut-help');
+    const t1 = await pan();
+    const pokes = await dev(p, () => window.__dev.app.scratch.pokes || 0);
+    await dev(p, () => { const m = document.querySelector('.study .stage .mascot').getBoundingClientRect(); document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2).click(); });
+    await p.waitForTimeout(300);
+    const t2 = await dev(p, () => { const c = window.__dev.app.scratch.care; return { say: (document.querySelector('.care-say') || {}).textContent || '', help: !!document.querySelector('#walnut-help'), anim: c.anim ? c.anim.mood : null, touch: !!c.touch, sheets: [...document.querySelectorAll('.study .mascot .snack i')].map((i) => i.dataset.sheet).join() }; });
+    const t3 = await pan();
+    expect(t2.say === '쩍! 고마워!' && !t2.help && t2.anim === null && !t2.touch && t3.bond === t1.bond && t3.full === t1.full && (await dev(p, () => window.__dev.app.scratch.pokes || 0)) === pokes, '낑낑대는 잉수를 누르면 도와주기(쓰다듬기 · 교감이 아님, 점수 그대로): ' + JSON.stringify([t2, t1, t3]));
+    // 알맹이를 먹는 동안 다시 눌러도 쓰다듬지 않는다
+    await dev(p, () => { const m = document.querySelector('.study .stage .mascot').getBoundingClientRect(); document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2).click(); });
+    await p.waitForTimeout(250);
+    expect((await dev(p, () => { const c = window.__dev.app.scratch.care; return !c.anim && !c.touch; })) && (await pan()).bond === t1.bond, '먹는 동안에는 눌러도 쓰다듬기가 되지 않음');
     expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, '모델 요청·오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
@@ -4879,6 +4898,29 @@ async function chooseDevice(page) {
       await idle();
       v = await view();
       expect(v.state === null && v.bond === bond0 + 1, `${tag} 쓱쓱: 놓으면 돌아오고, 한도를 넘으면 점수는 그대로: ` + JSON.stringify(v));
+      // (1.61.1) 손을 뗀 신호를 못 받아도 멈춰 있지 않는다: 쓱쓱 도중 움직임이 4초 없으면 스스로 끝나고, 그 뒤 다른 교감이 다시 된다.
+      // 쓱쓱의 쓰다듬기 효과는 손을 뗀 뒤에 반영한다(누르는 동안 화면을 다시 그리지 않는다: 같은 그림 요소가 그대로다).
+      if (set === 'detective') {
+        [sx, sy] = await at(0.35, 0.3);
+        await p.mouse.move(sx, sy);
+        await p.mouse.down();
+        await dev(p, () => { document.querySelector('.study .stage .mascot').__same = 1; });
+        await p.mouse.move(sx + (await box()).w * 0.3, sy, { steps: 5 });
+        await p.waitForTimeout(600);
+        const mid = await dev(p, () => ({ same: document.querySelector('.study .stage .mascot').__same === 1, state: (window.__dev.app.scratch.care.touch || {}).kind || null, down: ((window.__dev.app.scratch.care.touch || {}).follow || {}).down }));
+        expect(mid.same && mid.state === 'pat' && mid.down === true, `${tag} 쓱쓱 도중에는 화면을 다시 그리지 않음: ` + JSON.stringify(mid));
+        // 손을 뗀 신호가 오지 않는 상황을 흉내 낸다: 떼지 않고 가만히 둔다
+        await p.waitForTimeout(4800);
+        await idle();
+        v = await view();
+        expect(v.state === null && !v.hid && (await dev(p, () => !window.__dev.app.scratch.care.press)), `${tag} 뗌 신호가 없어도 4초 뒤 스스로 끝남(멈춰 있지 않음): ` + JSON.stringify(v));
+        await p.mouse.up();
+        await p.waitForTimeout(200);
+        await tapAt(0.3, 0.45);
+        await p.waitForTimeout(400);
+        expect((await view()).kind === 'poke', `${tag} 그 뒤에 다른 교감이 다시 됨`);
+        await idle();
+      }
       // 꼬옥 안기: 0.6초 길게. 누르고 있는 동안 5번 칸에 머물고, 놓으면 마친다
       [sx, sy] = await at(0.5, 0.75);
       await p.mouse.move(sx, sy);
