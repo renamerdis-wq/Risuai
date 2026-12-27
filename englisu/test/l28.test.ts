@@ -88,7 +88,7 @@ describe('1.74.0 L28 독립 검수 뒤 보완', () => {
   it('consent 는 동사로도 읽힌다(Did the oracle consent?)', async () => {
     const { matchWords } = await import('../src/core/lexicon');
     const { wordIndex } = await import('../src/core/lexiconData');
-    expect(matchWords('Did the oracle consent?', wordIndex()).find((m) => m.lemma === 'consent')!.ko).toBe('동의 / 동의하다');
+    expect(matchWords('Did the oracle consent?', wordIndex()).find((m) => m.lemma === 'consent')!.ko).toBe('동의, 허락 / 동의하다');
   });
 });
 

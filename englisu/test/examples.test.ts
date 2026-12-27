@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import raw from '../src/data/examples.json';
-import { exampleCandidates, exampleRoom, exampleShort, exampleStart, setExamples, type Example } from '../src/core/examples';
+import { exampleCandidates, exampleBlank, exampleRoom, exampleStart, setExamples, type Example } from '../src/core/examples';
 import { LEVELS } from '../src/core/types';
 
 /** L29 · 내장 예문(지어낸 문장) */
@@ -73,14 +73,25 @@ describe('L29 내장 예문 자료(180장)', () => {
     expect(a2[29].id).toBe('l29-a2-002');
     setExamples([]);
   });
-  it('사이에 목적어가 끼는 표현은 첫 낱말만 먼저 가린다(목적어는 보인다). 한두 낱말은 전체를 가린다', () => {
-    const pick = all.find((e) => e.answer === 'pick you up')!;
-    const s = exampleShort(pick)!;
-    expect(pick.en.slice(s.start, s.end)).toBe('pick');
-    const acct = all.find((e) => e.answer.endsWith('into account'))!;
-    const s2 = exampleShort(acct)!;
-    expect(acct.en.slice(s2.start, s2.end)).toBe('taken');
-    expect(exampleShort(all.find((e) => e.answer === 'wake up')!)).toBeUndefined();
+  it('처음 가리는 범위는 직접 만든 카드와 같은 규칙이다: 긴 표현은 핵심 낱말부터 가리고 목적어 · 나머지는 보인다', () => {
+    const first = (id: string) => {
+      const e = all.find((x) => x.id === id)!;
+      const b = exampleBlank(e)!;
+      return e.en.slice(b.start, b.end);
+    };
+    expect(first('l29-b1-006')).toBe('pick');
+    expect(first('l29-b2-012')).toBe('take');
+    expect(first('l29-b2-019')).toBe('let');
+    expect(first('l29-b2-030')).toBe('tell');
+    expect(first('l29-a2-001')).toBe('wake');
+    expect(first('l29-a1-001')).toBe('name');
+    // 180장 모두: 가린 범위가 정답 범위 안에 있고, 가린 뒤에도 문장에 낱말이 남는다
+    for (const e of all) {
+      const at = exampleStart(e);
+      const b = exampleBlank(e)!;
+      expect(b.start >= at && b.end <= at + e.answer.length, e.id).toBe(true);
+      expect((e.en.slice(0, b.start) + e.en.slice(b.end)).trim().length, e.id).toBeGreaterThan(3);
+    }
   });
 });
 

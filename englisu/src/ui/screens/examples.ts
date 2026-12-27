@@ -7,7 +7,7 @@ import type { App } from '../app';
 import { btn, chip, h, ICON } from '../dom';
 import { mascot } from '../mascot';
 import { makeManualCard } from '../../core/cards';
-import { EXAMPLE_WORK, exampleCandidates, exampleRoom, exampleShort, exampleStart, type Example } from '../../core/examples';
+import { EXAMPLE_WORK, exampleCandidates, exampleBlank, exampleRoom, exampleStart, type Example } from '../../core/examples';
 import { resumableSession, startSession } from '../../core/store';
 import { learnerLevel, saveSentences } from '../flows';
 
@@ -53,8 +53,6 @@ export function examples(app: App): HTMLElement {
         if (at < 0) return;
         const card = makeManualCard({ sentence: sn, start: at, end: at + e.answer.length, meaningKo: e.meaningKo }, app.store.clock);
         card.exampleId = e.id;
-        const short = exampleShort(e);
-        if (short) card.short = short;
         card.estLevel = e.level;
         data.cards.push(card);
         made.push(card.id);
@@ -98,14 +96,13 @@ export function examples(app: App): HTMLElement {
       'div.ulist',
       list.map((e) => {
         const on = sel.has(e.id);
-        const at = exampleStart(e);
-        const gapEnd = exampleShort(e)?.end ?? at + e.answer.length;
+        const gap = exampleBlank(e) || { start: exampleStart(e), end: exampleStart(e) + e.answer.length };
         // 정답은 풀기 전에 보여 주지 않는다: 문장의 정답 자리는 빈칸으로 가린다.
         return h(
           'div.urow' + (on ? '.on' : ''),
           { 'data-ex': e.id },
           h('button.ucheck', { type: 'button', role: 'checkbox', 'aria-checked': String(on), 'aria-label': `${e.meaningKo} 예문 ${on ? '선택 해제' : '선택'}`, onclick: () => ((on ? sel.delete(e.id) : sel.add(e.id)), rerender()) }, h('span.check', { html: ICON.check })),
-          h('div.grow.umain', { onclick: () => ((on ? sel.delete(e.id) : sel.add(e.id)), rerender()) }, h('div.en.uterm', { lang: 'en', style: 'font-weight:600' }, e.en.slice(0, at), h('span.ex-gap', { 'aria-label': '빈칸' }, '＿＿'), e.en.slice(gapEnd)), h('div.ko.uko', e.ko), h('div.row.wrap.utags', chip(EXAMPLE_WORK), chip(e.level), chip(e.meaningKo))),
+          h('div.grow.umain', { onclick: () => ((on ? sel.delete(e.id) : sel.add(e.id)), rerender()) }, h('div.en.uterm', { lang: 'en', style: 'font-weight:600' }, e.en.slice(0, gap.start), h('span.ex-gap', { 'aria-label': '빈칸' }, '＿＿'), e.en.slice(gap.end)), h('div.ko.uko', e.ko), h('div.row.wrap.utags', chip(EXAMPLE_WORK), chip(e.level), chip(e.meaningKo))),
         );
       }),
     ),

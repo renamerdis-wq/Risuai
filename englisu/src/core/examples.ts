@@ -13,8 +13,9 @@
  * 진단 문항 · 독립 검수 자료는 여기에 넣지 않는다.
  */
 import raw from '../data/examples.json';
+import { buildQuestion, makeManualCard } from './cards';
 import { dayPlan, planSetting } from './plan';
-import { LEVELS, type AppData, type Cefr, type LocalDate } from './types';
+import { LEVELS, type AppData, type Cefr, type LocalDate, type Sentence } from './types';
 
 export interface Example {
   id: string;
@@ -47,13 +48,15 @@ export const exampleCount = (): number => list.length;
 const LATE = new Set(['l29-a2-002']);
 
 /**
- * 처음 가릴 짧은 범위. 사이에 목적어가 끼는 표현(pick you up, take … into account: 세 낱말 이상)은 첫 낱말(동사)만 먼저 가려
- * 목적어와 나머지를 보여 준다. 익숙해지면 기존 규칙대로 표현 전체로 넓어진다. 한두 낱말짜리는 전체를 가린다(undefined).
+ * 이 예문을 담았을 때 처음 가려질 범위. 직접 만든 카드와 같은 규칙(buildQuestion)을 그대로 쓴다: 긴 표현은 핵심 낱말부터 가리고
+ * 목적어 · 나머지는 보여 준다(pick you up → pick, take into account → take). 목록과 퀴즈가 같은 빈칸을 보여 주게 하려는 것이다.
  */
-export function exampleShort(e: Example): { start: number; end: number } | undefined {
+export function exampleBlank(e: Example): { start: number; end: number } | null {
   const at = exampleStart(e);
-  const words = e.answer.trim().split(/\s+/);
-  return at >= 0 && words.length >= 3 ? { start: at, end: at + words[0].length } : undefined;
+  if (at < 0) return null;
+  const sentence = { id: 's', en: e.en, ko: e.ko, link: 'confirmed', savedAt: '' } as Sentence;
+  const card = makeManualCard({ sentence, start: at, end: at + e.answer.length, meaningKo: e.meaningKo });
+  return buildQuestion(card, sentence).range;
 }
 
 /**

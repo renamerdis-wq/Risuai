@@ -7028,32 +7028,41 @@ async function chooseDevice(page) {
       expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
       await p.context().close();
     }
-    // 실제 예문 자료(180장): 여섯 수준 모두 10장씩 권하고, 사이에 목적어가 끼는 표현은 목적어를 보여 준다
-    {
-      const r = await open('date=2026-06-10&chat=empty&examples=on');
+    // 실제 예문 자료(180장, 검수 수정본): 여섯 수준 모두 10장씩 권하고 담아서 첫 문제가 나오며, 긴 문장도 화면 안에 들어오고, 목록과 퀴즈가 같은 빈칸을 보여 준다
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const r = await open('date=2026-06-10&chat=empty&examples=on', undefined, { viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
       await skipOnboarding(r);
+      await dev(r, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; });
+      const wipe = () => dev(r, () => { const a = window.__dev.app; delete a.store.data.session; a.store.data.cards.length = 0; a.store.data.sentences.length = 0; a.store.data.reviews.length = 0; });
       for (const lv of ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']) {
         await dev(r, (lv) => { const a = window.__dev.app; a.store.data.level.expression.manual = lv; delete a.scratch.examples; a.stack = [{ name: 'today' }]; a.go('examples'); }, lv);
         await r.waitForSelector('#ex-save');
         await r.waitForFunction((lv) => [...document.querySelectorAll('.urow[data-ex] .utags')].every((e) => e.textContent.includes(lv)), lv);
-        const v = await dev(r, () => ({ n: document.querySelectorAll('.urow[data-ex]').length, on: document.querySelectorAll('.urow.on').length, ids: [...document.querySelectorAll('.urow[data-ex]')].map((e) => e.dataset.ex), fits: document.documentElement.scrollWidth <= innerWidth }));
-        expect(v.n === 10 && v.on === 0 && v.ids.every((id) => id.startsWith('l29-' + lv.toLowerCase() + '-')) && v.fits, `실제 자료 ${lv}: 그 수준의 예문 10장을 미선택으로: ` + JSON.stringify(v));
+        const v = await dev(r, () => ({ n: document.querySelectorAll('.urow[data-ex]').length, on: document.querySelectorAll('.urow.on').length, ids: [...document.querySelectorAll('.urow[data-ex]')].map((e) => e.dataset.ex), fits: document.documentElement.scrollWidth <= innerWidth, cut: [...document.querySelectorAll('.urow[data-ex] .uterm, .urow[data-ex] .uko')].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > innerWidth).length, gap1: [...document.querySelectorAll('.urow[data-ex]')].every((e) => e.querySelectorAll('.ex-gap').length === 1) }));
+        expect(v.n === 10 && v.on === 0 && v.ids.every((id) => id.startsWith('l29-' + lv.toLowerCase() + '-')) && v.fits && v.cut === 0 && v.gap1, `${w}px 실제 자료 ${lv}: 그 수준의 예문 10장을 미선택으로, 긴 문장도 잘리지 않고 줄바꿈: ` + JSON.stringify(v));
         if (lv === 'A2') expect(!v.ids.includes('l29-a2-002'), 'A2: 첫인사와 겹치는 turn off 예문은 처음 10장에 없음');
-        if (lv === 'B1') {
-          const row = await r.locator('.urow[data-ex="l29-b1-006"] .uterm').innerText();
-          expect(/^I can\s*＿＿\s*you up at the station\.$/.test(row.replace(/\s+/g, ' ')), 'B1 pick you up: 목록에서 목적어(you)와 up 은 보이고 동사만 가림: ' + row);
-          await r.locator('.urow[data-ex="l29-b1-006"] .ucheck').click();
-          await r.locator('#ex-save').click();
-          await r.waitForSelector('.sheet');
-          await chooseDevice(r);
-          await r.waitForSelector('.q-line');
-          const q = await dev(r, () => ({ line: document.querySelector('.q-line').innerText.replace(/\s+/g, ' '), target: window.__dev.app.scratch.quiz.q.target, card: window.__dev.app.store.data.cards[0].answer }));
-          expect(q.target === 'pick' && q.card === 'pick you up' && /you up at the station/.test(q.line) && !/pick/.test(q.line), 'B1 pick you up: 퀴즈에서도 목적어를 보여 주고 동사를 묻는다(카드의 정답 범위는 표현 전체): ' + JSON.stringify(q));
-          await shot(r, '150-split');
-          await dev(r, () => { const a = window.__dev.app; delete a.store.data.session; a.store.data.cards.length = 0; a.store.data.sentences.length = 0; });
-        }
+        if (lv === 'C2') await shot(r, `150-c2-${w}`);
+        // 한 장 담고 첫 문제: 목록에서 가려 보인 자리와 퀴즈의 빈칸이 같다
+        const listGap = await dev(r, () => { const row = document.querySelector('.urow[data-ex]'); return row.querySelector('.uterm').innerText.replace(/\s+/g, ' '); });
+        await r.locator('.urow[data-ex] .ucheck').first().click();
+        await r.locator('#ex-save').click();
+        await r.waitForSelector('.q-line');
+        const q = await dev(r, () => { const d = window.__dev.app.store.data; const c = d.cards[0]; const sn = d.sentences.find((x) => x.id === c.sentenceId); const q = window.__dev.app.scratch.quiz.q; return { n: d.cards.length, ok: sn.en.slice(c.start, c.end) === c.answer, ex: c.exampleId, lv: c.estLevel, rebuilt: q.before + '＿＿' + q.after, target: q.target, inAnswer: c.answer.includes(q.target), fits: document.documentElement.scrollWidth <= innerWidth }; });
+        expect(q.n === 1 && q.ok && q.ex === v.ids[0] && q.lv === lv && q.inAnswer && q.fits && q.rebuilt.replace(/\s*＿＿\s*/, '＿＿').replace(/\s+/g, ' ') === listGap.replace(/\s*＿＿\s*/, '＿＿').replace(/\s+/g, ' '), `${w}px 실제 자료 ${lv}: 담으면 카드 한 장과 첫 문제, 목록과 같은 빈칸: ` + JSON.stringify({ ...q, listGap }));
+        await wipe();
       }
-      expect(r.errors.length === 0, '실제 자료: 오류 없음: ' + r.errors.join(' | '));
+      // 목적어가 끼는 표현 · 형태가 바뀐 예문: 목적어는 보이고 핵심 낱말만 묻는다
+      await dev(r, () => { const a = window.__dev.app; a.store.data.level.expression.manual = 'B2'; a.scratch.examples = { sel: new Set(), ids: ['l29-b2-030', 'l29-b2-012', 'l29-b2-019'] }; a.stack = [{ name: 'today' }]; a.go('examples'); });
+      await r.waitForSelector('.urow[data-ex="l29-b2-030"]');
+      const rows = await dev(r, () => Object.fromEntries([...document.querySelectorAll('.urow[data-ex]')].map((e) => [e.dataset.ex.slice(-3), e.querySelector('.uterm').innerText.replace(/\s+/g, ' ')])));
+      expect(/struggled to ?＿＿ ?them apart\.$/.test(rows['030']) && /^Did you ?＿＿ ?into account how much the repairs would cost\?$/.test(rows['012']) && /^The team felt ?＿＿ ?down by/.test(rows['019']), `${w}px 분리 표현: tell them apart 의 them, take into account 의 뒤 문장, let down 의 down 이 보임: ` + JSON.stringify(rows));
+      await r.locator('.urow[data-ex="l29-b2-030"] .ucheck').click();
+      await r.locator('#ex-save').click();
+      await r.waitForSelector('.q-line');
+      const sq = await dev(r, () => ({ target: window.__dev.app.scratch.quiz.q.target, card: window.__dev.app.store.data.cards[0].answer, line: document.querySelector('.q-line').innerText.replace(/\s+/g, ' ') }));
+      expect(sq.target === 'tell' && sq.card === 'tell them apart' && /them apart/.test(sq.line) && !/\btell\b/.test(sq.line), `${w}px tell them apart: 퀴즈에서도 목적어를 보여 주고 tell 을 묻는다(카드의 정답 범위는 표현 전체): ` + JSON.stringify(sq));
+      if (w === 390) await shot(r, '150-split');
+      expect(r.errors.length === 0, `${w}px 실제 자료: 오류 없음: ` + r.errors.join(' | '));
       await r.context().close();
     }
     // 복습 2 + 새 3 이 준비돼 있으면 5장만 / 비시즌에는 배지 없음 / 저장 위치 선택을 취소하면 담지 않는다
