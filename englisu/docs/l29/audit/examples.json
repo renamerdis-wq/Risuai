@@ -1,0 +1,1622 @@
+[
+  {
+    "id": "l29-a1-001",
+    "level": "A1",
+    "en": "My name is Mina.",
+    "ko": "내 이름은 미나야.",
+    "meaningKo": "이름",
+    "answer": "name",
+    "start": 3
+  },
+  {
+    "id": "l29-a1-002",
+    "level": "A1",
+    "en": "This is my friend Leo.",
+    "ko": "이쪽은 내 친구 레오야.",
+    "meaningKo": "친구",
+    "answer": "friend",
+    "start": 11
+  },
+  {
+    "id": "l29-a1-003",
+    "level": "A1",
+    "en": "We live in a small house.",
+    "ko": "우리는 작은 집에 살아.",
+    "meaningKo": "집",
+    "answer": "house",
+    "start": 19
+  },
+  {
+    "id": "l29-a1-004",
+    "level": "A1",
+    "en": "My room has two windows.",
+    "ko": "내 방에는 창문이 두 개 있어.",
+    "meaningKo": "창문",
+    "answer": "windows",
+    "start": 16
+  },
+  {
+    "id": "l29-a1-005",
+    "level": "A1",
+    "en": "Can you open the door?",
+    "ko": "문 좀 열어 줄래?",
+    "meaningKo": "열다",
+    "answer": "open",
+    "start": 8
+  },
+  {
+    "id": "l29-a1-006",
+    "level": "A1",
+    "en": "Your hat is under the chair.",
+    "ko": "네 모자는 의자 아래에 있어.",
+    "meaningKo": "~ 아래에",
+    "answer": "under",
+    "start": 12
+  },
+  {
+    "id": "l29-a1-007",
+    "level": "A1",
+    "en": "Is this your bag?",
+    "ko": "이거 네 가방이야?",
+    "meaningKo": "너의",
+    "answer": "your",
+    "start": 8
+  },
+  {
+    "id": "l29-a1-008",
+    "level": "A1",
+    "en": "I have a red pen.",
+    "ko": "나한테 빨간 펜이 있어.",
+    "meaningKo": "빨간",
+    "answer": "red",
+    "start": 9
+  },
+  {
+    "id": "l29-a1-009",
+    "level": "A1",
+    "en": "Please write your name here.",
+    "ko": "여기에 이름을 써 주세요.",
+    "meaningKo": "쓰다",
+    "answer": "write",
+    "start": 7
+  },
+  {
+    "id": "l29-a1-010",
+    "level": "A1",
+    "en": "Let's read this book together.",
+    "ko": "우리 이 책 같이 읽자.",
+    "meaningKo": "읽다",
+    "answer": "read",
+    "start": 6
+  },
+  {
+    "id": "l29-a1-011",
+    "level": "A1",
+    "en": "Are you hungry?",
+    "ko": "배고파?",
+    "meaningKo": "배고픈",
+    "answer": "hungry",
+    "start": 8
+  },
+  {
+    "id": "l29-a1-012",
+    "level": "A1",
+    "en": "I want an apple.",
+    "ko": "사과 하나 먹고 싶어.",
+    "meaningKo": "사과",
+    "answer": "apple",
+    "start": 10
+  },
+  {
+    "id": "l29-a1-013",
+    "level": "A1",
+    "en": "We have rice for breakfast.",
+    "ko": "우리는 아침으로 밥을 먹어.",
+    "meaningKo": "아침 식사",
+    "answer": "breakfast",
+    "start": 17
+  },
+  {
+    "id": "l29-a1-014",
+    "level": "A1",
+    "en": "Can I have some water?",
+    "ko": "물 좀 주실래요?",
+    "meaningKo": "물",
+    "answer": "water",
+    "start": 16
+  },
+  {
+    "id": "l29-a1-015",
+    "level": "A1",
+    "en": "This soup is too hot.",
+    "ko": "이 수프는 너무 뜨거워.",
+    "meaningKo": "뜨거운",
+    "answer": "hot",
+    "start": 17
+  },
+  {
+    "id": "l29-a1-016",
+    "level": "A1",
+    "en": "I like your new cup.",
+    "ko": "네 새 컵이 마음에 들어.",
+    "meaningKo": "좋아하다",
+    "answer": "like",
+    "start": 2
+  },
+  {
+    "id": "l29-a1-017",
+    "level": "A1",
+    "en": "The shop is near the park.",
+    "ko": "가게는 공원 가까이에 있어.",
+    "meaningKo": "~ 가까이에",
+    "answer": "near",
+    "start": 12
+  },
+  {
+    "id": "l29-a1-018",
+    "level": "A1",
+    "en": "I go to school by bus.",
+    "ko": "나는 버스로 학교에 가.",
+    "meaningKo": "버스",
+    "answer": "bus",
+    "start": 18
+  },
+  {
+    "id": "l29-a1-019",
+    "level": "A1",
+    "en": "We start at nine.",
+    "ko": "우리는 아홉 시에 시작해.",
+    "meaningKo": "아홉",
+    "answer": "nine",
+    "start": 12
+  },
+  {
+    "id": "l29-a1-020",
+    "level": "A1",
+    "en": "What time is it now?",
+    "ko": "지금 몇 시야?",
+    "meaningKo": "시각",
+    "answer": "time",
+    "start": 5
+  },
+  {
+    "id": "l29-a1-021",
+    "level": "A1",
+    "en": "It's cold outside.",
+    "ko": "밖이 추워.",
+    "meaningKo": "추운",
+    "answer": "cold",
+    "start": 5
+  },
+  {
+    "id": "l29-a1-022",
+    "level": "A1",
+    "en": "Where is my coat?",
+    "ko": "내 외투 어디 있어?",
+    "meaningKo": "외투",
+    "answer": "coat",
+    "start": 12
+  },
+  {
+    "id": "l29-a1-023",
+    "level": "A1",
+    "en": "I can see the moon.",
+    "ko": "달이 보여.",
+    "meaningKo": "보다",
+    "answer": "see",
+    "start": 6
+  },
+  {
+    "id": "l29-a1-024",
+    "level": "A1",
+    "en": "That dog is very big.",
+    "ko": "저 개는 정말 커.",
+    "meaningKo": "큰",
+    "answer": "big",
+    "start": 17
+  },
+  {
+    "id": "l29-a1-025",
+    "level": "A1",
+    "en": "My cat can jump.",
+    "ko": "우리 고양이는 뛰어오를 수 있어.",
+    "meaningKo": "뛰어오르다",
+    "answer": "jump",
+    "start": 11
+  },
+  {
+    "id": "l29-a1-026",
+    "level": "A1",
+    "en": "Do you play tennis?",
+    "ko": "너 테니스 쳐?",
+    "meaningKo": "테니스 같은 운동을 하다",
+    "answer": "play",
+    "start": 7
+  },
+  {
+    "id": "l29-a1-027",
+    "level": "A1",
+    "en": "Let's walk home.",
+    "ko": "집까지 걸어가자.",
+    "meaningKo": "걷다",
+    "answer": "walk",
+    "start": 6
+  },
+  {
+    "id": "l29-a1-028",
+    "level": "A1",
+    "en": "I'm tired today.",
+    "ko": "나 오늘 피곤해.",
+    "meaningKo": "피곤한",
+    "answer": "tired",
+    "start": 4
+  },
+  {
+    "id": "l29-a1-029",
+    "level": "A1",
+    "en": "Please close the window.",
+    "ko": "창문을 닫아 주세요.",
+    "meaningKo": "닫다",
+    "answer": "close",
+    "start": 7
+  },
+  {
+    "id": "l29-a1-030",
+    "level": "A1",
+    "en": "See you tomorrow!",
+    "ko": "내일 봐!",
+    "meaningKo": "내일",
+    "answer": "tomorrow",
+    "start": 8
+  },
+  {
+    "id": "l29-a2-001",
+    "level": "A2",
+    "en": "I usually wake up before seven.",
+    "ko": "나는 보통 일곱 시 전에 잠에서 깨.",
+    "meaningKo": "잠에서 깨다",
+    "answer": "wake up",
+    "start": 10
+  },
+  {
+    "id": "l29-a2-002",
+    "level": "A2",
+    "en": "Please turn off the TV before dinner.",
+    "ko": "저녁 먹기 전에 TV를 꺼 줘.",
+    "meaningKo": "끄다",
+    "answer": "turn off",
+    "start": 7
+  },
+  {
+    "id": "l29-a2-003",
+    "level": "A2",
+    "en": "Let's look for my keys in the kitchen.",
+    "ko": "부엌에서 내 열쇠를 찾아보자.",
+    "meaningKo": "~을 찾다",
+    "answer": "look for",
+    "start": 6
+  },
+  {
+    "id": "l29-a2-004",
+    "level": "A2",
+    "en": "Can I borrow your umbrella until Friday?",
+    "ko": "금요일까지 네 우산을 빌려도 될까?",
+    "meaningKo": "빌리다",
+    "answer": "borrow",
+    "start": 6
+  },
+  {
+    "id": "l29-a2-005",
+    "level": "A2",
+    "en": "Don't forget your lunch this time.",
+    "ko": "이번엔 도시락 잊지 마.",
+    "meaningKo": "잊다",
+    "answer": "forget",
+    "start": 6
+  },
+  {
+    "id": "l29-a2-006",
+    "level": "A2",
+    "en": "We can wait for the next train.",
+    "ko": "우리 다음 기차를 기다려도 돼.",
+    "meaningKo": "~을 기다리다",
+    "answer": "wait for",
+    "start": 7
+  },
+  {
+    "id": "l29-a2-007",
+    "level": "A2",
+    "en": "Let's get off at the museum.",
+    "ko": "박물관에서 내리자.",
+    "meaningKo": "내리다",
+    "answer": "get off",
+    "start": 6
+  },
+  {
+    "id": "l29-a2-008",
+    "level": "A2",
+    "en": "The bakery is opposite the bank.",
+    "ko": "빵집은 은행 맞은편에 있어.",
+    "meaningKo": "~ 맞은편에",
+    "answer": "opposite",
+    "start": 14
+  },
+  {
+    "id": "l29-a2-009",
+    "level": "A2",
+    "en": "Go straight past the school.",
+    "ko": "학교 앞을 지나 곧장 가세요.",
+    "meaningKo": "똑바로",
+    "answer": "straight",
+    "start": 3
+  },
+  {
+    "id": "l29-a2-010",
+    "level": "A2",
+    "en": "How much does a ticket cost?",
+    "ko": "표 한 장에 얼마예요?",
+    "meaningKo": "값이 ~이다",
+    "answer": "cost",
+    "start": 23
+  },
+  {
+    "id": "l29-a2-011",
+    "level": "A2",
+    "en": "These shoes are cheaper online.",
+    "ko": "이 신발은 온라인에서 더 싸.",
+    "meaningKo": "더 싼",
+    "answer": "cheaper",
+    "start": 16
+  },
+  {
+    "id": "l29-a2-012",
+    "level": "A2",
+    "en": "Can I try on this jacket?",
+    "ko": "이 재킷 입어 봐도 될까요?",
+    "meaningKo": "입어 보다",
+    "answer": "try on",
+    "start": 6
+  },
+  {
+    "id": "l29-a2-013",
+    "level": "A2",
+    "en": "I'll pay for the drinks.",
+    "ko": "음료는 내가 살게.",
+    "meaningKo": "~의 값을 내다",
+    "answer": "pay for",
+    "start": 5
+  },
+  {
+    "id": "l29-a2-014",
+    "level": "A2",
+    "en": "Could we have the bill, please?",
+    "ko": "계산서 좀 주시겠어요?",
+    "meaningKo": "계산서",
+    "answer": "bill",
+    "start": 18
+  },
+  {
+    "id": "l29-a2-015",
+    "level": "A2",
+    "en": "There's enough bread for both of us.",
+    "ko": "우리 둘이 먹을 빵이 충분해.",
+    "meaningKo": "충분한",
+    "answer": "enough",
+    "start": 8
+  },
+  {
+    "id": "l29-a2-016",
+    "level": "A2",
+    "en": "I prefer tea to coffee.",
+    "ko": "나는 커피보다 차를 더 좋아해.",
+    "meaningKo": "더 좋아하다",
+    "answer": "prefer",
+    "start": 2
+  },
+  {
+    "id": "l29-a2-017",
+    "level": "A2",
+    "en": "Let's share the last piece of cake.",
+    "ko": "마지막 케이크 한 조각은 나눠 먹자.",
+    "meaningKo": "나눠 먹다",
+    "answer": "share",
+    "start": 6
+  },
+  {
+    "id": "l29-a2-018",
+    "level": "A2",
+    "en": "I feel better after a short walk.",
+    "ko": "잠깐 걸으니 기분이 한결 나아졌어.",
+    "meaningKo": "몸이나 기분이 더 나은",
+    "answer": "better",
+    "start": 7
+  },
+  {
+    "id": "l29-a2-019",
+    "level": "A2",
+    "en": "Can you look after my dog tonight?",
+    "ko": "오늘 밤 우리 개 좀 돌봐 줄래?",
+    "meaningKo": "돌보다",
+    "answer": "look after",
+    "start": 8
+  },
+  {
+    "id": "l29-a2-020",
+    "level": "A2",
+    "en": "We take turns feeding the fish.",
+    "ko": "우리는 번갈아 물고기에게 먹이를 줘.",
+    "meaningKo": "번갈아 하다",
+    "answer": "take turns",
+    "start": 3
+  },
+  {
+    "id": "l29-a2-021",
+    "level": "A2",
+    "en": "I was afraid of dogs as a child.",
+    "ko": "나는 어릴 때 개를 무서워했어.",
+    "meaningKo": "무서워하는",
+    "answer": "afraid",
+    "start": 6
+  },
+  {
+    "id": "l29-a2-022",
+    "level": "A2",
+    "en": "My sister wants to learn how to swim.",
+    "ko": "내 여동생은 수영을 배우고 싶어 해.",
+    "meaningKo": "배우다",
+    "answer": "learn",
+    "start": 19
+  },
+  {
+    "id": "l29-a2-023",
+    "level": "A2",
+    "en": "We practice together twice a week.",
+    "ko": "우리는 일주일에 두 번 같이 연습해.",
+    "meaningKo": "연습하다",
+    "answer": "practice",
+    "start": 3
+  },
+  {
+    "id": "l29-a2-024",
+    "level": "A2",
+    "en": "I can't hear you clearly.",
+    "ko": "네 말이 또렷하게 들리지 않아.",
+    "meaningKo": "또렷하게",
+    "answer": "clearly",
+    "start": 17
+  },
+  {
+    "id": "l29-a2-025",
+    "level": "A2",
+    "en": "Can you repeat the last word?",
+    "ko": "마지막 단어를 다시 말해 줄래?",
+    "meaningKo": "다시 말하다",
+    "answer": "repeat",
+    "start": 8
+  },
+  {
+    "id": "l29-a2-026",
+    "level": "A2",
+    "en": "Please send me a photo of the map.",
+    "ko": "지도 사진을 보내 줘.",
+    "meaningKo": "보내다",
+    "answer": "send",
+    "start": 7
+  },
+  {
+    "id": "l29-a2-027",
+    "level": "A2",
+    "en": "I'm free after lunch on Saturday.",
+    "ko": "토요일 점심 먹고 나서 시간 돼.",
+    "meaningKo": "시간이 있는",
+    "answer": "free",
+    "start": 4
+  },
+  {
+    "id": "l29-a2-028",
+    "level": "A2",
+    "en": "Let's invite Jay to the party.",
+    "ko": "파티에 제이를 초대하자.",
+    "meaningKo": "초대하다",
+    "answer": "invite",
+    "start": 6
+  },
+  {
+    "id": "l29-a2-029",
+    "level": "A2",
+    "en": "We can eat outside if it's sunny.",
+    "ko": "날씨가 맑으면 밖에서 먹어도 돼.",
+    "meaningKo": "야외에서",
+    "answer": "outside",
+    "start": 11
+  },
+  {
+    "id": "l29-a2-030",
+    "level": "A2",
+    "en": "I'll bring a blanket for the picnic.",
+    "ko": "소풍에 쓸 담요는 내가 가져올게.",
+    "meaningKo": "가져오다",
+    "answer": "bring",
+    "start": 5
+  },
+  {
+    "id": "l29-b1-001",
+    "level": "B1",
+    "en": "We used to hang out at the old arcade.",
+    "ko": "우리는 예전에 옛 오락장에서 같이 놀곤 했어.",
+    "meaningKo": "어울려 시간을 보내다",
+    "answer": "hang out",
+    "start": 11
+  },
+  {
+    "id": "l29-b1-002",
+    "level": "B1",
+    "en": "I didn't recognize you with short hair.",
+    "ko": "머리가 짧아져서 못 알아봤어.",
+    "meaningKo": "알아보다",
+    "answer": "recognize",
+    "start": 9
+  },
+  {
+    "id": "l29-b1-003",
+    "level": "B1",
+    "en": "Did you notice the new sign above the door?",
+    "ko": "문 위에 새 간판이 달린 거 봤어?",
+    "meaningKo": "알아차리다",
+    "answer": "notice",
+    "start": 8
+  },
+  {
+    "id": "l29-b1-004",
+    "level": "B1",
+    "en": "I wonder who painted those stars.",
+    "ko": "저 별들을 누가 그렸을까?",
+    "meaningKo": "궁금하다",
+    "answer": "wonder",
+    "start": 2
+  },
+  {
+    "id": "l29-b1-005",
+    "level": "B1",
+    "en": "We should find out when the gallery opens.",
+    "ko": "미술관이 언제 여는지 알아보자.",
+    "meaningKo": "알아내다",
+    "answer": "find out",
+    "start": 10
+  },
+  {
+    "id": "l29-b1-006",
+    "level": "B1",
+    "en": "Can you pick up my younger brother at the station?",
+    "ko": "역에서 내 남동생을 데려올 수 있어?",
+    "meaningKo": "~을 데리러 가다",
+    "answer": "pick up",
+    "start": 8
+  },
+  {
+    "id": "l29-b1-007",
+    "level": "B1",
+    "en": "We might run out of gas before we get there.",
+    "ko": "도착하기 전에 기름이 떨어질지도 몰라.",
+    "meaningKo": "~이 다 떨어지다",
+    "answer": "run out of",
+    "start": 9
+  },
+  {
+    "id": "l29-b1-008",
+    "level": "B1",
+    "en": "Let's take a break before the next hill.",
+    "ko": "다음 언덕을 오르기 전에 잠깐 쉬자.",
+    "meaningKo": "잠깐 쉬다",
+    "answer": "take a break",
+    "start": 6
+  },
+  {
+    "id": "l29-b1-009",
+    "level": "B1",
+    "en": "She kept walking even though her feet hurt.",
+    "ko": "그녀는 발이 아픈데도 계속 걸었다.",
+    "meaningKo": "~인데도",
+    "answer": "even though",
+    "start": 17
+  },
+  {
+    "id": "l29-b1-010",
+    "level": "B1",
+    "en": "I had to slow down on the wet road.",
+    "ko": "길이 젖어서 속도를 줄여야 했어.",
+    "meaningKo": "속도를 줄이다",
+    "answer": "slow down",
+    "start": 9
+  },
+  {
+    "id": "l29-b1-011",
+    "level": "B1",
+    "en": "We arrived just in time to catch the last boat.",
+    "ko": "마지막 배를 탈 수 있게 아슬아슬하게 도착했어.",
+    "meaningKo": "늦지 않게",
+    "answer": "in time",
+    "start": 16
+  },
+  {
+    "id": "l29-b1-012",
+    "level": "B1",
+    "en": "I took your suitcase by mistake.",
+    "ko": "실수로 네 여행 가방을 가져갔어.",
+    "meaningKo": "실수로",
+    "answer": "by mistake",
+    "start": 21
+  },
+  {
+    "id": "l29-b1-013",
+    "level": "B1",
+    "en": "Could you describe your missing suitcase?",
+    "ko": "잃어버린 여행 가방이 어떻게 생겼는지 말씀해 주시겠어요?",
+    "meaningKo": "묘사하다",
+    "answer": "describe",
+    "start": 10
+  },
+  {
+    "id": "l29-b1-014",
+    "level": "B1",
+    "en": "I'll return your book as soon as I can.",
+    "ko": "네 책은 최대한 빨리 돌려줄게.",
+    "meaningKo": "돌려주다",
+    "answer": "return",
+    "start": 5
+  },
+  {
+    "id": "l29-b1-015",
+    "level": "B1",
+    "en": "I didn't mean to wake the baby.",
+    "ko": "아기를 깨울 생각은 없었어.",
+    "meaningKo": "~할 의도이다",
+    "answer": "mean to",
+    "start": 9
+  },
+  {
+    "id": "l29-b1-016",
+    "level": "B1",
+    "en": "I'm trying to avoid making the same mistake twice.",
+    "ko": "같은 실수를 두 번 하지 않으려고 해.",
+    "meaningKo": "피하다",
+    "answer": "avoid",
+    "start": 14
+  },
+  {
+    "id": "l29-b1-017",
+    "level": "B1",
+    "en": "Can you remind me to call the clinic?",
+    "ko": "내가 병원에 전화하는 걸 잊지 않게 알려 줄래?",
+    "meaningKo": "잊지 않도록 알려 주다",
+    "answer": "remind",
+    "start": 8
+  },
+  {
+    "id": "l29-b1-018",
+    "level": "B1",
+    "en": "We had to put off the trip until May.",
+    "ko": "여행을 5월까지 미뤄야 했어.",
+    "meaningKo": "미루다",
+    "answer": "put off",
+    "start": 10
+  },
+  {
+    "id": "l29-b1-019",
+    "level": "B1",
+    "en": "It all depends on how much time we have.",
+    "ko": "전부 우리에게 시간이 얼마나 있느냐에 달렸어.",
+    "meaningKo": "~에 달려 있다",
+    "answer": "depends on",
+    "start": 7
+  },
+  {
+    "id": "l29-b1-020",
+    "level": "B1",
+    "en": "I can't afford to buy a bigger apartment yet.",
+    "ko": "아직 더 큰 아파트를 살 형편은 안 돼.",
+    "meaningKo": "~할 경제적 여유가 있다",
+    "answer": "afford",
+    "start": 8
+  },
+  {
+    "id": "l29-b1-021",
+    "level": "B1",
+    "en": "I work weekends to save up for a camera.",
+    "ko": "카메라를 사려고 주말에 일하면서 돈을 모아.",
+    "meaningKo": "돈을 모으다",
+    "answer": "save up",
+    "start": 19
+  },
+  {
+    "id": "l29-b1-022",
+    "level": "B1",
+    "en": "It took a while to get used to working nights.",
+    "ko": "밤에 일하는 데 익숙해지기까지 시간이 좀 걸렸어.",
+    "meaningKo": "~에 익숙해지다",
+    "answer": "get used to",
+    "start": 19
+  },
+  {
+    "id": "l29-b1-023",
+    "level": "B1",
+    "en": "I can deal with the orders if you answer the phone.",
+    "ko": "네가 전화를 받으면 주문은 내가 처리할게.",
+    "meaningKo": "처리하다",
+    "answer": "deal with",
+    "start": 6
+  },
+  {
+    "id": "l29-b1-024",
+    "level": "B1",
+    "en": "We finally managed to fix the printer.",
+    "ko": "우리는 마침내 프린터를 고쳐 냈어.",
+    "meaningKo": "애써 ~해 내다",
+    "answer": "managed to",
+    "start": 11
+  },
+  {
+    "id": "l29-b1-025",
+    "level": "B1",
+    "en": "I was relieved to hear that everyone was safe.",
+    "ko": "다들 무사하다는 말을 듣고 안심했어.",
+    "meaningKo": "안도한",
+    "answer": "relieved",
+    "start": 6
+  },
+  {
+    "id": "l29-b1-026",
+    "level": "B1",
+    "en": "She took a deep breath to calm down.",
+    "ko": "그녀는 마음을 가라앉히려고 깊게 숨을 들이쉬었다.",
+    "meaningKo": "진정하다",
+    "answer": "calm down",
+    "start": 26
+  },
+  {
+    "id": "l29-b1-027",
+    "level": "B1",
+    "en": "I nearly gave up halfway through the race.",
+    "ko": "경주 도중에 하마터면 포기할 뻔했어.",
+    "meaningKo": "포기하다 (여기서는 포기할 뻔했다)",
+    "answer": "gave up",
+    "start": 9
+  },
+  {
+    "id": "l29-b1-028",
+    "level": "B1",
+    "en": "Fans lined the street to cheer on the runners.",
+    "ko": "팬들은 선수들을 응원하려고 길을 따라 늘어섰다.",
+    "meaningKo": "~을 응원하다",
+    "answer": "cheer on",
+    "start": 25
+  },
+  {
+    "id": "l29-b1-029",
+    "level": "B1",
+    "en": "You should be proud of how far you've come.",
+    "ko": "여기까지 온 걸 자랑스럽게 여겨도 돼.",
+    "meaningKo": "~을 자랑스럽게 여기다",
+    "answer": "proud of",
+    "start": 14
+  },
+  {
+    "id": "l29-b1-030",
+    "level": "B1",
+    "en": "I look forward to seeing you on stage again.",
+    "ko": "네가 다시 무대에 서는 모습을 기대할게.",
+    "meaningKo": "~을 기대하다",
+    "answer": "look forward to",
+    "start": 2
+  },
+  {
+    "id": "l29-b2-001",
+    "level": "B2",
+    "en": "His smile began to fade as he read the note.",
+    "ko": "쪽지를 읽는 동안 그의 미소가 서서히 사라졌다.",
+    "meaningKo": "서서히 사라지다",
+    "answer": "fade",
+    "start": 19
+  },
+  {
+    "id": "l29-b2-002",
+    "level": "B2",
+    "en": "She tried to mask her disappointment behind a joke.",
+    "ko": "그녀는 농담으로 실망감을 감추려 했다.",
+    "meaningKo": "감추다",
+    "answer": "mask",
+    "start": 13
+  },
+  {
+    "id": "l29-b2-003",
+    "level": "B2",
+    "en": "I couldn't make out the signature in the dim light.",
+    "ko": "빛이 어두워서 서명을 알아볼 수 없었다.",
+    "meaningKo": "희미한 것을 알아보다",
+    "answer": "make out",
+    "start": 11
+  },
+  {
+    "id": "l29-b2-004",
+    "level": "B2",
+    "en": "His voice rang a bell, but I couldn't place it.",
+    "ko": "그의 목소리는 귀에 익었지만 어디서 들었는지 떠오르지 않았다.",
+    "meaningKo": "어딘가 익숙하게 느껴졌다",
+    "answer": "rang a bell",
+    "start": 10
+  },
+  {
+    "id": "l29-b2-005",
+    "level": "B2",
+    "en": "I didn't want to jump to conclusions without hearing her side.",
+    "ko": "그녀의 이야기도 듣기 전에 속단하고 싶지 않았다.",
+    "meaningKo": "성급히 결론을 내리다",
+    "answer": "jump to conclusions",
+    "start": 17
+  },
+  {
+    "id": "l29-b2-006",
+    "level": "B2",
+    "en": "The timestamps don't match the driver's account of the accident.",
+    "ko": "기록된 시각들이 사고에 관한 운전자의 진술과 맞지 않는다.",
+    "meaningKo": "일치하다",
+    "answer": "match",
+    "start": 21
+  },
+  {
+    "id": "l29-b2-007",
+    "level": "B2",
+    "en": "We can't rule out a mistake at the lab.",
+    "ko": "실험실에서 실수가 있었을 가능성도 배제할 수 없다.",
+    "meaningKo": "가능성을 배제하다",
+    "answer": "rule out",
+    "start": 9
+  },
+  {
+    "id": "l29-b2-008",
+    "level": "B2",
+    "en": "She refused to back down even when the room went silent.",
+    "ko": "방 안에 정적이 흘러도 그녀는 물러서지 않았다.",
+    "meaningKo": "물러서다",
+    "answer": "back down",
+    "start": 15
+  },
+  {
+    "id": "l29-b2-009",
+    "level": "B2",
+    "en": "I'd rather bring up the rent increase when we're alone.",
+    "ko": "임대료 인상 얘기는 우리 둘만 있을 때 꺼내고 싶어.",
+    "meaningKo": "~을 화제로 꺼내다",
+    "answer": "bring up",
+    "start": 11
+  },
+  {
+    "id": "l29-b2-010",
+    "level": "B2",
+    "en": "It's hard to keep track of all the changes.",
+    "ko": "바뀐 내용을 빠짐없이 파악하기가 어렵다.",
+    "meaningKo": "계속 파악하다",
+    "answer": "keep track of",
+    "start": 13
+  },
+  {
+    "id": "l29-b2-011",
+    "level": "B2",
+    "en": "We need to weigh the risks before we sign.",
+    "ko": "서명하기 전에 위험을 따져 봐야 한다.",
+    "meaningKo": "신중히 따져 보다",
+    "answer": "weigh",
+    "start": 11
+  },
+  {
+    "id": "l29-b2-012",
+    "level": "B2",
+    "en": "Did you take into account how much the repairs would cost?",
+    "ko": "수리비가 얼마나 들지도 고려했어?",
+    "meaningKo": "~을 고려하다",
+    "answer": "take into account",
+    "start": 8
+  },
+  {
+    "id": "l29-b2-013",
+    "level": "B2",
+    "en": "The old bridge is unlikely to survive another flood.",
+    "ko": "그 낡은 다리는 홍수가 또 나면 버티기 어려울 것이다.",
+    "meaningKo": "~할 가능성이 낮은",
+    "answer": "unlikely",
+    "start": 18
+  },
+  {
+    "id": "l29-b2-014",
+    "level": "B2",
+    "en": "The council agreed to set aside funds for repairs.",
+    "ko": "의회는 수리비를 따로 마련하기로 했다.",
+    "meaningKo": "따로 마련하다",
+    "answer": "set aside",
+    "start": 22
+  },
+  {
+    "id": "l29-b2-015",
+    "level": "B2",
+    "en": "Unless the wind dies down, we'll have to call off the concert.",
+    "ko": "바람이 잦아들지 않으면 공연을 취소해야 해.",
+    "meaningKo": "취소하다",
+    "answer": "call off",
+    "start": 41
+  },
+  {
+    "id": "l29-b2-016",
+    "level": "B2",
+    "en": "Hundreds of fans showed up despite the warning.",
+    "ko": "경고에도 팬 수백 명이 찾아왔다.",
+    "meaningKo": "~에도 불구하고",
+    "answer": "despite",
+    "start": 27
+  },
+  {
+    "id": "l29-b2-017",
+    "level": "B2",
+    "en": "I hadn't anticipated that the story would spread beyond our village.",
+    "ko": "그 이야기가 우리 마을 밖까지 퍼질 줄은 몰랐다.",
+    "meaningKo": "예상하다",
+    "answer": "anticipated",
+    "start": 9
+  },
+  {
+    "id": "l29-b2-018",
+    "level": "B2",
+    "en": "He was reluctant to let a stranger read his letters.",
+    "ko": "그는 낯선 사람에게 자기 편지를 보여 주기가 내키지 않았다.",
+    "meaningKo": "내키지 않는",
+    "answer": "reluctant",
+    "start": 7
+  },
+  {
+    "id": "l29-b2-019",
+    "level": "B2",
+    "en": "The team felt let down by the coach's silence.",
+    "ko": "팀원들은 감독이 침묵을 지킨 데 실망했다.",
+    "meaningKo": "기대가 어긋나 실망한",
+    "answer": "let down",
+    "start": 14
+  },
+  {
+    "id": "l29-b2-020",
+    "level": "B2",
+    "en": "I took it for granted that she would always support me.",
+    "ko": "나는 그녀가 언제나 내 편이 되어 줄 거라고 당연하게 여겼다.",
+    "meaningKo": "~을 당연하게 여겼다",
+    "answer": "took it for granted",
+    "start": 2
+  },
+  {
+    "id": "l29-b2-021",
+    "level": "B2",
+    "en": "The offer sounded tempting, but I had second thoughts.",
+    "ko": "솔깃한 제안이었지만 다시 생각하니 망설여졌다.",
+    "meaningKo": "다시 생각해 보니 드는 망설임",
+    "answer": "second thoughts",
+    "start": 38
+  },
+  {
+    "id": "l29-b2-022",
+    "level": "B2",
+    "en": "I can put up with the noise for one more night.",
+    "ko": "하룻밤 정도는 그 소음을 더 참을 수 있어.",
+    "meaningKo": "참고 견디다",
+    "answer": "put up with",
+    "start": 6
+  },
+  {
+    "id": "l29-b2-023",
+    "level": "B2",
+    "en": "She couldn't figure out why the gate was locked from the inside.",
+    "ko": "그녀는 왜 문이 안에서 잠겨 있는지 알아낼 수 없었다.",
+    "meaningKo": "이유를 알아내다",
+    "answer": "figure out",
+    "start": 13
+  },
+  {
+    "id": "l29-b2-024",
+    "level": "B2",
+    "en": "The trail was barely visible, so we followed the tracks in the snow.",
+    "ko": "오솔길이 거의 보이지 않아 눈 위에 난 발자국을 따라갔다.",
+    "meaningKo": "눈에 보이는",
+    "answer": "visible",
+    "start": 21
+  },
+  {
+    "id": "l29-b2-025",
+    "level": "B2",
+    "en": "A sudden cry broke the silence in the courtyard.",
+    "ko": "갑작스러운 외침이 안뜰의 정적을 깼다.",
+    "meaningKo": "정적을 깼다",
+    "answer": "broke the silence",
+    "start": 13
+  },
+  {
+    "id": "l29-b2-026",
+    "level": "B2",
+    "en": "He spoke as if he'd witnessed the accident himself.",
+    "ko": "그는 마치 사고를 직접 목격한 것처럼 말했다.",
+    "meaningKo": "마치 ~인 것처럼",
+    "answer": "as if",
+    "start": 9
+  },
+  {
+    "id": "l29-b2-027",
+    "level": "B2",
+    "en": "For once, I decided to trust my instincts.",
+    "ko": "이번만큼은 내 직감을 믿기로 했다.",
+    "meaningKo": "내 직감을 믿다",
+    "answer": "trust my instincts",
+    "start": 23
+  },
+  {
+    "id": "l29-b2-028",
+    "level": "B2",
+    "en": "I took a different route and ended up back at the inn.",
+    "ko": "다른 길로 갔는데 결국 다시 여관으로 돌아왔다.",
+    "meaningKo": "결국 ~하게 되었다",
+    "answer": "ended up",
+    "start": 29
+  },
+  {
+    "id": "l29-b2-029",
+    "level": "B2",
+    "en": "The innkeeper offered us a room in exchange for a story.",
+    "ko": "여관 주인은 이야기 하나를 들려주면 방을 내주겠다고 했다.",
+    "meaningKo": "~의 대가로",
+    "answer": "in exchange for",
+    "start": 32
+  },
+  {
+    "id": "l29-b2-030",
+    "level": "B2",
+    "en": "The twins looked so alike that even their coach struggled to tell them apart.",
+    "ko": "쌍둥이가 어찌나 닮았던지 코치조차 둘을 구별하는 데 애를 먹었다.",
+    "meaningKo": "둘을 구별하다",
+    "answer": "tell them apart",
+    "start": 61
+  },
+  {
+    "id": "l29-c1-001",
+    "level": "C1",
+    "en": "Asked who had paid for the trip, the mayor dodged the question.",
+    "ko": "여행 경비를 누가 냈느냐는 질문에 시장은 답을 피했다.",
+    "meaningKo": "질문에 답하기를 피했다",
+    "answer": "dodged the question",
+    "start": 43
+  },
+  {
+    "id": "l29-c1-002",
+    "level": "C1",
+    "en": "She remained guarded about her plans, even among close friends.",
+    "ko": "그녀는 가까운 친구들 앞에서도 계획에 관해서는 말을 아꼈다.",
+    "meaningKo": "말을 아끼는",
+    "answer": "guarded",
+    "start": 13
+  },
+  {
+    "id": "l29-c1-003",
+    "level": "C1",
+    "en": "His apology sounded rehearsed, right down to the little sigh at the end.",
+    "ko": "그의 사과는 마지막에 내쉰 짧은 한숨까지 미리 연습한 것처럼 들렸다.",
+    "meaningKo": "미리 연습한 듯한",
+    "answer": "rehearsed",
+    "start": 20
+  },
+  {
+    "id": "l29-c1-004",
+    "level": "C1",
+    "en": "The slight tremor in her voice betrayed her excitement.",
+    "ko": "목소리의 미세한 떨림에서 그녀의 설렘이 드러났다.",
+    "meaningKo": "감정을 드러냈다",
+    "answer": "betrayed",
+    "start": 31
+  },
+  {
+    "id": "l29-c1-005",
+    "level": "C1",
+    "en": "I caught a glimpse of the seal before he slipped the letter into his coat.",
+    "ko": "그가 편지를 외투에 넣기 직전 봉인이 잠깐 눈에 들어왔다.",
+    "meaningKo": "언뜻 봄 (catch a glimpse of는 ~을 언뜻 보다)",
+    "answer": "glimpse",
+    "start": 11
+  },
+  {
+    "id": "l29-c1-006",
+    "level": "C1",
+    "en": "He paused, apparently trying to gauge my reaction.",
+    "ko": "그는 내 반응을 가늠하려는 듯 잠시 말을 멈췄다.",
+    "meaningKo": "가늠하다",
+    "answer": "gauge",
+    "start": 32
+  },
+  {
+    "id": "l29-c1-007",
+    "level": "C1",
+    "en": "Her casual remark struck a nerve with the normally unflappable judge.",
+    "ko": "그녀가 무심코 던진 말이 평소 좀처럼 동요하지 않던 판사의 심기를 건드렸다.",
+    "meaningKo": "민감한 부분을 건드렸다",
+    "answer": "struck a nerve",
+    "start": 18
+  },
+  {
+    "id": "l29-c1-008",
+    "level": "C1",
+    "en": "He laughed, but the joke had a bitter undertone.",
+    "ko": "그는 웃었지만 농담에는 씁쓸한 기색이 배어 있었다.",
+    "meaningKo": "은근히 깔린 기색",
+    "answer": "undertone",
+    "start": 38
+  },
+  {
+    "id": "l29-c1-009",
+    "level": "C1",
+    "en": "I couldn't shake the feeling that someone had been in the room.",
+    "ko": "누군가 방에 다녀갔다는 느낌을 떨칠 수 없었다.",
+    "meaningKo": "느낌을 떨치다",
+    "answer": "shake the feeling",
+    "start": 11
+  },
+  {
+    "id": "l29-c1-010",
+    "level": "C1",
+    "en": "It finally dawned on me that the map was upside down.",
+    "ko": "그제야 지도가 거꾸로 놓여 있다는 걸 깨달았다.",
+    "meaningKo": "뒤늦게 깨달았다",
+    "answer": "dawned on me",
+    "start": 11
+  },
+  {
+    "id": "l29-c1-011",
+    "level": "C1",
+    "en": "Only in hindsight did the missing portrait seem significant.",
+    "ko": "돌이켜 보고서야 사라진 초상화가 중요한 단서로 보였다.",
+    "meaningKo": "돌이켜 보면",
+    "answer": "in hindsight",
+    "start": 5
+  },
+  {
+    "id": "l29-c1-012",
+    "level": "C1",
+    "en": "Her version of events is at odds with the surviving records.",
+    "ko": "그녀가 설명한 사건 경위는 남아 있는 기록과 맞지 않는다.",
+    "meaningKo": "~와 상충하는",
+    "answer": "at odds with",
+    "start": 25
+  },
+  {
+    "id": "l29-c1-013",
+    "level": "C1",
+    "en": "The records back up the clerk's account of the payment but cast doubt on its legality.",
+    "ko": "기록은 대금 지급에 관한 직원의 진술을 뒷받침하지만, 그 지급이 적법했는지에는 의문을 남긴다.",
+    "meaningKo": "뒷받침하다",
+    "answer": "back up",
+    "start": 12
+  },
+  {
+    "id": "l29-c1-014",
+    "level": "C1",
+    "en": "The evidence is too fragmentary to establish a precise timeline.",
+    "ko": "증거가 너무 단편적이어서 사건의 시간 순서를 정확히 정하기 어렵다.",
+    "meaningKo": "단편적인",
+    "answer": "fragmentary",
+    "start": 20
+  },
+  {
+    "id": "l29-c1-015",
+    "level": "C1",
+    "en": "The inquiry shed light on a practice the guild had long denied.",
+    "ko": "조사를 통해 길드가 오랫동안 부인해 온 관행의 실상이 밝혀졌다.",
+    "meaningKo": "실상을 밝혔다",
+    "answer": "shed light on",
+    "start": 12
+  },
+  {
+    "id": "l29-c1-016",
+    "level": "C1",
+    "en": "One forged receipt was enough to cast doubt on the entire claim.",
+    "ko": "위조된 영수증 한 장만으로도 청구 전체를 의심할 만했다.",
+    "meaningKo": "~을 의심하게 만들다",
+    "answer": "cast doubt on",
+    "start": 33
+  },
+  {
+    "id": "l29-c1-017",
+    "level": "C1",
+    "en": "The committee was divided over whether the public interest justified releasing the letters.",
+    "ko": "공익을 위해 편지를 공개해도 되는지를 두고 위원회의 의견이 갈렸다.",
+    "meaningKo": "~을 두고 의견이 갈린",
+    "answer": "divided over",
+    "start": 18
+  },
+  {
+    "id": "l29-c1-018",
+    "level": "C1",
+    "en": "We agreed to a tentative ceasefire while negotiations continued.",
+    "ko": "우리는 협상이 진행되는 동안 잠정 휴전에 합의했다.",
+    "meaningKo": "잠정적인",
+    "answer": "tentative",
+    "start": 15
+  },
+  {
+    "id": "l29-c1-019",
+    "level": "C1",
+    "en": "The queen signed the treaty with considerable reservations.",
+    "ko": "여왕은 상당한 우려를 안고 조약에 서명했다.",
+    "meaningKo": "선뜻 동의하기 어렵게 하는 우려",
+    "answer": "reservations",
+    "start": 46
+  },
+  {
+    "id": "l29-c1-020",
+    "level": "C1",
+    "en": "They offered us safe passage on condition that we surrender our weapons.",
+    "ko": "그들은 우리가 무기를 넘기면 안전하게 지나가게 해 주겠다고 제안했다.",
+    "meaningKo": "~한다는 조건으로",
+    "answer": "on condition that",
+    "start": 29
+  },
+  {
+    "id": "l29-c1-021",
+    "level": "C1",
+    "en": "The delay could jeopardize our chances of reaching the pass before winter.",
+    "ko": "이렇게 지체하다가는 겨울 전에 고갯길에 도착하기 어려워질 수 있다.",
+    "meaningKo": "위태롭게 하다",
+    "answer": "jeopardize",
+    "start": 16
+  },
+  {
+    "id": "l29-c1-022",
+    "level": "C1",
+    "en": "With supplies dwindling, the captain cut the daily ration in half.",
+    "ko": "보급품이 점점 줄어들자 선장은 하루 배급량을 절반으로 줄였다.",
+    "meaningKo": "점점 줄어드는",
+    "answer": "dwindling",
+    "start": 14
+  },
+  {
+    "id": "l29-c1-023",
+    "level": "C1",
+    "en": "We had to make do with a torn sail and a single oar.",
+    "ko": "우리는 찢어진 돛과 노 한 자루로 어떻게든 버텨야 했다.",
+    "meaningKo": "~만으로 그럭저럭 버티다",
+    "answer": "make do with",
+    "start": 10
+  },
+  {
+    "id": "l29-c1-024",
+    "level": "C1",
+    "en": "The long crossing had taken its toll on the youngest sailors.",
+    "ko": "긴 항해로 가장 어린 선원들은 기력이 많이 쇠했다.",
+    "meaningKo": "누적된 부담으로 타격을 주었다",
+    "answer": "taken its toll",
+    "start": 22
+  },
+  {
+    "id": "l29-c1-025",
+    "level": "C1",
+    "en": "She hummed a familiar tune to keep panic at bay.",
+    "ko": "그녀는 공포를 억누르려고 익숙한 곡을 흥얼거렸다.",
+    "meaningKo": "공포를 억누르다",
+    "answer": "keep panic at bay",
+    "start": 30
+  },
+  {
+    "id": "l29-c1-026",
+    "level": "C1",
+    "en": "Her candor put me at ease, even as she questioned my motives.",
+    "ko": "그녀가 내 동기를 의심하는데도 솔직하게 말해 주니 마음이 놓였다.",
+    "meaningKo": "나를 안심시키다",
+    "answer": "put me at ease",
+    "start": 11
+  },
+  {
+    "id": "l29-c1-027",
+    "level": "C1",
+    "en": "I was torn between loyalty to my brother and a duty to tell the truth.",
+    "ko": "오빠에게 의리를 지키는 일과 진실을 말할 의무 사이에서 갈등했다.",
+    "meaningKo": "~ 사이에서 갈등하는",
+    "answer": "torn between",
+    "start": 6
+  },
+  {
+    "id": "l29-c1-028",
+    "level": "C1",
+    "en": "He tried to play down his role in the rescue, giving all the credit to his crew.",
+    "ko": "그는 구조 과정에서 자신의 역할을 축소해 말하며 모든 공을 대원들에게 돌렸다.",
+    "meaningKo": "축소해서 말하다",
+    "answer": "play down",
+    "start": 12
+  },
+  {
+    "id": "l29-c1-029",
+    "level": "C1",
+    "en": "I wish we'd had time to clear the air before she left.",
+    "ko": "그녀가 떠나기 전에 속을 터놓고 앙금을 풀 시간이 있었다면 좋았을 텐데.",
+    "meaningKo": "터놓고 이야기해 앙금을 풀다",
+    "answer": "clear the air",
+    "start": 24
+  },
+  {
+    "id": "l29-c1-030",
+    "level": "C1",
+    "en": "We parted on good terms, for all our differences.",
+    "ko": "서로 다른 점이 그토록 많았지만 우리는 좋게 헤어졌다.",
+    "meaningKo": "~에도 불구하고",
+    "answer": "for all",
+    "start": 25
+  },
+  {
+    "id": "l29-c2-001",
+    "level": "C2",
+    "en": "His reply was a masterpiece of equivocation, committing him to neither course of action.",
+    "ko": "그는 어느 쪽도 약속하지 않은 채 절묘하게 얼버무렸다.",
+    "meaningKo": "의도적으로 모호하게 말하기",
+    "answer": "equivocation",
+    "start": 31
+  },
+  {
+    "id": "l29-c2-002",
+    "level": "C2",
+    "en": "She gave him a smile so perfunctory that it felt like a dismissal.",
+    "ko": "그녀가 형식적으로 슬쩍 미소만 짓자 그는 그만 가라는 뜻으로 받아들였다.",
+    "meaningKo": "성의 없이 형식만 갖춘",
+    "answer": "perfunctory",
+    "start": 24
+  },
+  {
+    "id": "l29-c2-003",
+    "level": "C2",
+    "en": "His ostensible reason for visiting was to return a book he'd never borrowed.",
+    "ko": "그가 내세운 방문 이유는 빌린 적도 없는 책을 돌려주겠다는 것이었다.",
+    "meaningKo": "표면상 내세운",
+    "answer": "ostensible",
+    "start": 4
+  },
+  {
+    "id": "l29-c2-004",
+    "level": "C2",
+    "en": "The compliment was so backhanded that I wasn't sure whether to thank him.",
+    "ko": "그 칭찬에는 비꼬는 뜻이 배어 있어 고맙다고 해야 할지 알 수 없었다.",
+    "meaningKo": "칭찬 속에 비꼼이 담긴",
+    "answer": "backhanded",
+    "start": 22
+  },
+  {
+    "id": "l29-c2-005",
+    "level": "C2",
+    "en": "She thanked him with a wry smile as rain poured through the newly repaired roof.",
+    "ko": "막 고친 지붕으로 비가 쏟아지자 그녀는 쓴웃음을 지으며 그에게 감사를 표했다.",
+    "meaningKo": "씁쓸한 유머가 묻어나는",
+    "answer": "wry",
+    "start": 23
+  },
+  {
+    "id": "l29-c2-006",
+    "level": "C2",
+    "en": "His concern for my welfare rang hollow the moment he mentioned the inheritance.",
+    "ko": "그가 유산 이야기를 꺼내는 순간 나를 걱정한다던 말이 공허하게 들렸다.",
+    "meaningKo": "공허한, 진정성 없는 (여기서는 진심으로 들리지 않는)",
+    "answer": "hollow",
+    "start": 32
+  },
+  {
+    "id": "l29-c2-007",
+    "level": "C2",
+    "en": "The duke took umbrage at being seated below a merchant.",
+    "ko": "공작은 상인보다 아랫자리에 배정된 데 모욕감을 느꼈다.",
+    "meaningKo": "모욕감 (take umbrage at은 ~에 발끈하다)",
+    "answer": "umbrage",
+    "start": 14
+  },
+  {
+    "id": "l29-c2-008",
+    "level": "C2",
+    "en": "She was careful never to disabuse him of the notion that he was in charge.",
+    "ko": "그녀는 그가 주도권을 쥐고 있다는 착각을 깨지 않도록 늘 조심했다.",
+    "meaningKo": "잘못된 믿음을 깨다",
+    "answer": "disabuse",
+    "start": 25
+  },
+  {
+    "id": "l29-c2-009",
+    "level": "C2",
+    "en": "His studied indifference served only to underscore how much the verdict mattered to him.",
+    "ko": "그가 애써 무심한 척한 탓에 그 판결이 그에게 얼마나 중요한지가 오히려 더 분명해졌다.",
+    "meaningKo": "더욱 두드러지게 하다",
+    "answer": "underscore",
+    "start": 40
+  },
+  {
+    "id": "l29-c2-010",
+    "level": "C2",
+    "en": "The minister's tacit approval was all the invitation the censors needed.",
+    "ko": "장관이 암묵적으로 승인하자 검열관들은 그걸로 충분하다는 듯 행동에 나섰다.",
+    "meaningKo": "말로 표현하지 않은",
+    "answer": "tacit",
+    "start": 15
+  },
+  {
+    "id": "l29-c2-011",
+    "level": "C2",
+    "en": "Her concession on seating was a ploy to keep the succession off the agenda.",
+    "ko": "그녀가 자리 배치에서 양보한 건 후계 문제를 의제에서 빼려는 계책이었다.",
+    "meaningKo": "목적을 이루기 위한 계책",
+    "answer": "ploy",
+    "start": 32
+  },
+  {
+    "id": "l29-c2-012",
+    "level": "C2",
+    "en": "The envoy's mandate was narrowly circumscribed by a secret clause in the treaty.",
+    "ko": "특사의 권한은 조약의 비밀 조항에 따라 매우 좁게 제한돼 있었다.",
+    "meaningKo": "범위가 엄격히 제한된",
+    "answer": "circumscribed",
+    "start": 33
+  },
+  {
+    "id": "l29-c2-013",
+    "level": "C2",
+    "en": "He invoked an obscure precedent to lend credence to an otherwise implausible claim.",
+    "ko": "그는 그냥 들어서는 믿기 힘든 주장에 신빙성을 더하려고 잘 알려지지 않은 선례를 끌어왔다.",
+    "meaningKo": "신빙성을 더하다",
+    "answer": "lend credence to",
+    "start": 35
+  },
+  {
+    "id": "l29-c2-014",
+    "level": "C2",
+    "en": "The archivist's discovery called into question the very existence of the dynasty.",
+    "ko": "기록관리사의 발견으로 그 왕조가 과연 존재했는지조차 의문이 됐다.",
+    "meaningKo": "근본적인 의문을 불러일으켰다",
+    "answer": "called into question",
+    "start": 26
+  },
+  {
+    "id": "l29-c2-015",
+    "level": "C2",
+    "en": "The accounts diverge on one seemingly trivial detail that could overturn the verdict.",
+    "ko": "두 기록은 사소해 보이지만 판결을 뒤집을 수도 있는 한 가지 세부 사항에서 엇갈린다.",
+    "meaningKo": "서로 엇갈리다",
+    "answer": "diverge",
+    "start": 13
+  },
+  {
+    "id": "l29-c2-016",
+    "level": "C2",
+    "en": "The memoir is curiously reticent about the years its author spent in exile.",
+    "ko": "그 회고록은 저자가 망명 생활을 한 시절에 관해 이상하리만치 말을 아낀다.",
+    "meaningKo": "언급을 삼가는",
+    "answer": "reticent",
+    "start": 24
+  },
+  {
+    "id": "l29-c2-017",
+    "level": "C2",
+    "en": "To infer consent from silence would be to conflate resignation with approval.",
+    "ko": "침묵을 동의로 해석한다면 체념과 찬성을 혼동하는 셈이다.",
+    "meaningKo": "서로 다른 것을 혼동하다",
+    "answer": "conflate",
+    "start": 42
+  },
+  {
+    "id": "l29-c2-018",
+    "level": "C2",
+    "en": "The forged date was a red herring that kept us from examining the ink.",
+    "ko": "위조된 날짜에 주의를 빼앗긴 탓에 우리는 잉크를 조사할 생각을 못 했다.",
+    "meaningKo": "주의를 딴 데로 돌리는 단서",
+    "answer": "red herring",
+    "start": 22
+  },
+  {
+    "id": "l29-c2-019",
+    "level": "C2",
+    "en": "His alibi began to unravel when the ferryman produced the passenger list.",
+    "ko": "뱃사공이 승객 명단을 내놓자 그의 알리바이가 무너지기 시작했다.",
+    "meaningKo": "허점이 드러나며 무너지다",
+    "answer": "unravel",
+    "start": 19
+  },
+  {
+    "id": "l29-c2-020",
+    "level": "C2",
+    "en": "Despite discrepancies in her testimony, the witness remained adamant that the bell had rung first.",
+    "ko": "진술에 앞뒤가 맞지 않는 대목이 있었지만 목격자는 종이 먼저 울렸다는 주장을 굽히지 않았다.",
+    "meaningKo": "주장을 굽히지 않는",
+    "answer": "adamant",
+    "start": 61
+  },
+  {
+    "id": "l29-c2-021",
+    "level": "C2",
+    "en": "The judge's warning had a chilling effect on those still willing to testify.",
+    "ko": "판사의 경고에 그때까지도 증언할 의사가 있던 사람들마저 위축됐다.",
+    "meaningKo": "발언이나 행동을 위축시키는 영향",
+    "answer": "chilling effect",
+    "start": 26
+  },
+  {
+    "id": "l29-c2-022",
+    "level": "C2",
+    "en": "The apparent truce did little to allay the villagers' fears of reprisal.",
+    "ko": "겉으로는 휴전이 이뤄졌지만 보복을 두려워하는 주민들의 마음은 좀처럼 가라앉지 않았다.",
+    "meaningKo": "불안 등을 누그러뜨리다",
+    "answer": "allay",
+    "start": 33
+  },
+  {
+    "id": "l29-c2-023",
+    "level": "C2",
+    "en": "The general saw mercy as a prerogative of the victor, not an obligation.",
+    "ko": "장군은 자비를 베푸는 일을 승자의 의무가 아니라 특권으로 여겼다.",
+    "meaningKo": "특정 지위에 따르는 특권",
+    "answer": "prerogative",
+    "start": 27
+  },
+  {
+    "id": "l29-c2-024",
+    "level": "C2",
+    "en": "His refusal to kneel was tantamount to a declaration of war.",
+    "ko": "그가 무릎 꿇기를 거부한 것은 사실상 선전포고나 다름없었다.",
+    "meaningKo": "사실상 ~과 다름없는",
+    "answer": "tantamount to",
+    "start": 25
+  },
+  {
+    "id": "l29-c2-025",
+    "level": "C2",
+    "en": "The oath left her no leeway to spare even a childhood friend.",
+    "ko": "맹세에 묶인 그녀에게는 소꿉친구조차 살려 줄 재량이 없었다.",
+    "meaningKo": "재량을 발휘할 여지",
+    "answer": "leeway",
+    "start": 21
+  },
+  {
+    "id": "l29-c2-026",
+    "level": "C2",
+    "en": "A flicker of recognition crossed his face, only to vanish behind a courtly bow.",
+    "ko": "그의 얼굴에 나를 알아본 기색이 잠깐 스쳤다가 정중한 인사 뒤로 사라졌다.",
+    "meaningKo": "상대를 알아보는 찰나의 표정",
+    "answer": "flicker of recognition",
+    "start": 2
+  },
+  {
+    "id": "l29-c2-027",
+    "level": "C2",
+    "en": "Her voice faltered at the mere mention of the garden where they'd buried the ring.",
+    "ko": "두 사람이 반지를 묻은 정원 얘기가 나오기만 해도 그녀의 목소리는 흔들렸다.",
+    "meaningKo": "단순한 언급 (여기서는 얘기가 나오기만 해도)",
+    "answer": "mere mention",
+    "start": 26
+  },
+  {
+    "id": "l29-c2-028",
+    "level": "C2",
+    "en": "I had misgivings about accepting a gift that might leave me indebted to a political rival.",
+    "ko": "정적에게 빚을 지게 될지도 모르는 선물을 받아도 될지 마음에 걸렸다.",
+    "meaningKo": "선뜻 내키지 않게 하는 의구심",
+    "answer": "misgivings",
+    "start": 6
+  },
+  {
+    "id": "l29-c2-029",
+    "level": "C2",
+    "en": "She let the accusation hang in the air until he could bear the silence no longer.",
+    "ko": "그녀는 그를 비난한 뒤 그가 침묵을 더는 견디지 못할 때까지 아무 말도 덧붙이지 않았다.",
+    "meaningKo": "말을 던진 뒤 대답 없이 여운을 남기다",
+    "answer": "hang in the air",
+    "start": 23
+  },
+  {
+    "id": "l29-c2-030",
+    "level": "C2",
+    "en": "What he offered, in the guise of an apology, was a thinly veiled threat.",
+    "ko": "그가 사과를 가장해 건넨 말은 협박이나 다름없었다.",
+    "meaningKo": "~을 가장해",
+    "answer": "in the guise of",
+    "start": 17
+  }
+]
