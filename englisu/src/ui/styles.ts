@@ -665,7 +665,7 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 [data-palette=berry] .actionbar.home .grow2 > .btn.pri.big{padding:8px 8px 8px 38px;min-height:50px;text-wrap:balance}
 [data-palette=berry] .actionbar.home .grow2 > .btn.pri.big::before{width:26px;height:26px;left:7px}
 [data-palette=berry] .actionbar.home .grow2 > .btn.pri.big::after{content:none}
-@media (max-width:350px){[data-palette=berry] .actionbar.home .grow2 > .btn.pri.big{padding-left:32px;padding-right:6px;font-size:14.5px;letter-spacing:-.02em}[data-palette=berry] .actionbar.home .grow2 > .btn.pri.big::before{width:22px;height:22px;left:6px}}
+@media (max-width:350px){.actionbar.home .grow2>.btn{font-size:14.5px;letter-spacing:-.02em;white-space:nowrap;padding-left:8px;padding-right:8px}[data-palette=berry] .actionbar.home .grow2 > .btn.pri.big{padding-left:30px;padding-right:4px;font-size:13.5px;letter-spacing:-.03em;white-space:nowrap}[data-palette=berry] .actionbar.home .grow2 > .btn.pri.big::before{width:22px;height:22px;left:6px}}
 /* 상점 '보유한 것만': 보이는 크기는 그대로 두고 누르는 영역만 44px로 넓힌다 */
 .shop-tools .chip{position:relative}
 .shop-tools .chip::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
@@ -1045,4 +1045,13 @@ details.ex[open]>summary::after{content:'－'}
 .setup-card b{font-size:14px}
 .welcome-ex{margin-top:14px;text-align:center}
 .welcome-ex .en{font-size:18px;margin:4px 0}
+
+/* 첫 화면: 서재의 인사를 작게(두 선택지가 320×568에서도 먼저 보이게) */
+.welcome-stage .study{width:min(100%,calc(27vh * var(--study-aspect,1.5)));margin:2px auto 8px}
+.welcome-line{font-size:18px;line-height:1.35;margin:4px 8px 0;letter-spacing:-.02em;word-break:keep-all}
+.welcome-ex{margin-top:10px;padding:10px 12px}
+@media (max-height:600px){.welcome-stage .study{width:min(100%,calc(24vh * var(--study-aspect,1.5)))}.welcome-ex .tiny{display:none}.welcome-ex .en{font-size:16px;margin:0}.welcome-line{font-size:16px}}
+
+.save-mark{margin:8px 0 0;color:var(--ink3)}
+.save-mark.bad{color:var(--bad,#c0392b);font-weight:700}
 `;

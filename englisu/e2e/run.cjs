@@ -286,7 +286,7 @@ async function chooseDevice(page) {
   await test('AI 추천: 8개 후보 중 2개를 빼면 6개만 전송, 연속 탭해도 1회, 결과 최대 3개', async () => {
     const p = await open('date=2026-12-23&chat=en');
     await skipOnboarding(p);
-    await tap(p, '오늘의 표현 찾기');
+    await tap(p, '채팅에서 표현 찾기');
     await text(p, '후보 8문장 → 오늘의 표현 최대 3개').waitFor();
     await shot(p, '16-find-local');
     expect((await dev(p, () => window.__dev.requests.length)) === 0, '후보를 찾는 동안 전송 없음');
@@ -336,7 +336,7 @@ async function chooseDevice(page) {
       const p = await open(`date=2026-12-23&chat=en&ai=${ai}`);
       await skipOnboarding(p);
       await dev(p, () => Object.assign(window.__dev.app.store.data.settings, { provider: 'risu', providerLabel: 'mock' }));
-      await tap(p, '오늘의 표현 찾기');
+      await tap(p, '채팅에서 표현 찾기');
       await tap(p, 'AI로 고르기');
       await tap(p, '8문장 보내 추천받기');
       await text(p, '후보는 그대로 있어요').waitFor();
@@ -357,7 +357,7 @@ async function chooseDevice(page) {
     for (const [chat, msg] of Object.entries(cases)) {
       const p = await open(`date=2026-12-23&chat=${chat}`);
       await skipOnboarding(p);
-      await tap(p, '오늘의 표현 찾기');
+      await tap(p, '채팅에서 표현 찾기');
       if (msg) await text(p, msg).waitFor();
       else await text(p, '후보 2문장').waitFor();
       const all = await p.locator('main').innerText();
@@ -459,9 +459,9 @@ async function chooseDevice(page) {
   await test('리수 기본 번역: 번역 캐시가 느려도 화면이 바로 열리고, 번역은 나중에 붙는다', async () => {
     const p = await open('date=2026-12-23&chat=risunative&trdelay=4000');
     await skipOnboarding(p);
-    // 오늘의 표현 찾기는 번역 캐시를 기다리지 않는다
+    // 채팅에서 표현 찾기는 번역 캐시를 기다리지 않는다
     let t = Date.now();
-    await tap(p, '오늘의 표현 찾기');
+    await tap(p, '채팅에서 표현 찾기');
     await text(p, '기기에서 찾은 후보').waitFor();
     expect(Date.now() - t < 2500, '표현 찾기가 바로 열림: ' + (Date.now() - t) + 'ms');
     await p.locator('button.iconbtn').first().click();
@@ -945,14 +945,14 @@ async function chooseDevice(page) {
     const p = await open('date=2026-06-10&chat=lex&ai=ok');
     await skipOnboarding(p);
     await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); app.store.data.settings.savedNoticeShown = true; await app.store.commit('core', 'settings'); return app.render(); });
-    const mode = async () => { await dev(p, async () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; await a.go('settings', { menu: 'all' }); }); await p.waitForSelector('#ai-mode'); return dev(p, () => ({ on: document.querySelector('#ai-mode .on').dataset.mode, model: !!document.querySelector('#ai-model'), lean: document.querySelector('#ai-lean').innerText, s: (({ provider, modelMode, aiMode, saverAsked, aiLean }) => ({ provider, modelMode, aiMode, saverAsked, aiLean }))(window.__dev.app.store.data.settings) })); };
+    const mode = async () => { await dev(p, async () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; await a.go('settings', { menu: 'all' }); }); await p.waitForSelector('#ai-mode'); return dev(p, () => ({ on: document.querySelector('#ai-mode .on').dataset.mode, model: !!document.querySelector('#ai-model'), lean: (document.querySelector('#ai-lean') || { innerText: '' }).innerText, s: (({ provider, modelMode, aiMode, saverAsked, aiLean }) => ({ provider, modelMode, aiMode, saverAsked, aiLean }))(window.__dev.app.store.data.settings) })); };
     // 새 사용자: 기기에서만. 모델 선택은 보이지 않는다
     let m = await mode();
-    expect(m.on === 'local' && !m.model && m.s.provider === 'off' && m.lean.includes('해설·추가 예문 생략') && !m.lean.includes('절약 모드'), '기본은 기기에서만, 예전 절약 모드는 이름만 바뀜: ' + JSON.stringify(m));
+    expect(m.on === 'local' && !m.model && m.s.provider === 'off' && m.lean === '', '기본은 기기에서만, 예전 절약 모드는 이름만 바뀜: ' + JSON.stringify(m));
     // 기존 AI 사용자(aiMode 없음)는 AI 심화로 읽힌다. 저장된 값은 바꾸지 않는다
     await dev(p, async () => { const a = window.__dev.app; a.store.data.settings.provider = 'risu'; a.store.data.settings.modelMode = 'main'; await a.store.commit('settings'); });
     m = await mode();
-    expect(m.on === 'deep' && m.model && m.s.aiMode === undefined && m.s.modelMode === 'main', '기존 허용자는 AI 심화, 값은 그대로: ' + JSON.stringify(m));
+    expect(m.on === 'deep' && m.model && m.lean.includes('해설·추가 예문 생략') && !m.lean.includes('절약 모드') && m.s.aiMode === undefined && m.s.modelMode === 'main', '기존 허용자는 AI 심화, 값은 그대로: ' + JSON.stringify(m));
     // 기존 허용자에게 한 번만 권한다. 거절하면 다시 묻지 않는다
     const toList = async () => { await dev(p, async () => { const a = window.__dev.app; delete a.scratch.find; a.stack = [{ name: 'today' }]; await a.go('find'); }); await p.waitForSelector('#lex-head'); await tap(p, '다른 방법으로 찾기'); await p.waitForSelector('#lex-back'); };
     await toList();
@@ -1381,7 +1381,7 @@ async function chooseDevice(page) {
     await careSet(p, { full: 38 });
     await p.setViewportSize({ width: 320, height: 568 });
     await p.waitForTimeout(200);
-    const small = await dev(p, () => { const m = document.querySelector('main'); m.style.scrollBehavior = 'auto'; m.scrollTop = m.scrollHeight; const bar = document.querySelector('.goal .bar').getBoundingClientRect(); const foot = document.querySelector('.actionbar').getBoundingClientRect(); return { hint: !!document.querySelector('#care-hint'), barBottom: Math.round(bar.bottom), footTop: Math.round(foot.top), over: m.scrollWidth - m.clientWidth }; });
+    const small = await dev(p, () => { const m = document.querySelector('main'); m.style.scrollBehavior = 'auto'; m.scrollTop = m.scrollHeight; const bar = (document.querySelector('.goal .bar') || document.querySelector('.goal')).getBoundingClientRect(); /* (1.66.0) 풀 카드가 없는 날에는 진도 막대 대신 안내가 있다 */ const foot = document.querySelector('.actionbar').getBoundingClientRect(); return { hint: !!document.querySelector('#care-hint'), barBottom: Math.round(bar.bottom), footTop: Math.round(foot.top), over: m.scrollWidth - m.clientWidth }; });
     expect(small.hint && small.barBottom <= small.footTop && small.over <= 1, '320×568: 목표 막대가 학습 버튼에 가리지 않음 ' + JSON.stringify(small));
     await p.setViewportSize({ width: 390, height: 844 });
     // 방 그림이나 한 줄을 누르면 잉수의 방으로, 뒤로 가면 오늘 화면으로
@@ -4740,7 +4740,7 @@ async function chooseDevice(page) {
       if (width === 390) await shot(p, '127-hello');
       await p.waitForTimeout(600);
       const after = await dev(p, () => ({ sprite: !!document.querySelector('#hello-sprite'), shown: getComputedStyle(document.querySelector('.study .stage .mascot .sprite')).visibility, seen: window.__dev.app.store.data.settings.helloSeen, card: (document.querySelector('#cta-guide') || {}).textContent, tryBtn: !!document.querySelector('#hello-try'), find: [...document.querySelectorAll('.actionbar .btn')].map((b) => b.textContent).join('|'), reqs: window.__dev.requests.length }));
-      expect(!after.sprite && after.shown === 'visible' && after.seen === true && after.card.startsWith('첫 표현, 같이 찾아볼까?') && after.tryBtn && after.find.includes('예문으로 체험') && after.find.includes('오늘의 표현 찾기') && after.reqs === 0, `${width}px 끝나면 평소 모습으로, 첫 표현 안내와 두 시작 경로가 보임(요청 0건): ` + JSON.stringify(after));
+      expect(!after.sprite && after.shown === 'visible' && after.seen === true && after.card.startsWith('첫 표현, 같이 찾아볼까?') && after.tryBtn && after.find.includes('예문으로 체험') && after.find.includes('채팅에서 표현 찾기') && after.reqs === 0, `${width}px 끝나면 평소 모습으로, 첫 표현 안내와 두 시작 경로가 보임(요청 0건): ` + JSON.stringify(after));
       const link = await dev(p, () => { const b = document.querySelector('#room-link').getBoundingClientRect(); const s = document.querySelector('.study').getBoundingClientRect(); return { h: Math.round(b.height), inside: b.right <= s.right && b.bottom <= s.bottom && b.left >= s.left, text: document.querySelector('#room-link').textContent }; });
       expect(link.h >= 44 && link.inside && link.text === '잉수의 방 〉', `${width}px 삽화 오른쪽 아래에 잉수의 방 버튼(44px 이상): ` + JSON.stringify(link));
       await dev(p, () => window.__dev.app.render());
@@ -4779,7 +4779,7 @@ async function chooseDevice(page) {
       await p.locator('#hello-try').click();
       await p.waitForSelector('#try-input');
       const t0 = await dev(p, () => ({ line: document.querySelector('#try-line').textContent.replace(/\s+/g, ' '), mean: document.querySelector('#try-mean').textContent, chips: [...document.querySelectorAll('main .chip')].map((c) => c.textContent).join('|'), note: document.querySelector('#try-note').textContent }));
-      expect(t0.line === 'Come sit by the window.' && t0.mean === '자리에 앉다' && t0.chips.startsWith('연습') && t0.note.includes('아무것도 저장하지 않아요'), `체험 ${round + 1}회: 연습임을 처음부터 밝히고 Come sit ___ by the window: ` + JSON.stringify(t0));
+      expect(t0.line === 'Come sit by the window.' && t0.mean === '자리에 앉다' && t0.chips.startsWith('연습') && t0.note.includes('풀이 결과는 학습 기록에 남지 않아요'), `체험 ${round + 1}회: 연습임을 처음부터 밝히고 Come sit ___ by the window: ` + JSON.stringify(t0));
       await p.locator('#try-input').fill('up');
       await p.keyboard.press('Enter');
       await p.waitForSelector('#try-wrong');
@@ -5462,7 +5462,7 @@ async function chooseDevice(page) {
       await dev(p, () => { const a = window.__dev.app; a.store.data.settings.palette = 'berry'; a.applyPalette(); return a.render(); });
       await p.waitForSelector('.actionbar.home .grow2 .btn.pri.big');
       const b = await dev(p, () => { const e = document.querySelector('.actionbar.home .grow2 .btn.pri.big'); const r = document.createRange(); r.selectNodeContents(e); const lines = new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; return { text: e.textContent, lines, h: e.getBoundingClientRect().height, arrow: getComputedStyle(e, '::after').content, wide: document.documentElement.scrollWidth <= innerWidth }; });
-      expect(b.text === '오늘의 표현 찾기' && b.lines === 1 && b.h >= 44 && b.arrow === 'none' && b.wide, `${width}px 딸기: 표현 찾기 버튼이 한 줄: ` + JSON.stringify(b));
+      expect(b.text === '채팅에서 표현 찾기' && b.lines === 1 && b.h >= 44 && b.arrow === 'none' && b.wide, `${width}px 딸기: 표현 찾기 버튼이 한 줄: ` + JSON.stringify(b));
       if (width === 320) {
         await shot(p, '103-berry-two-buttons-320');
         await dev(p, () => window.__dev.app.go('shop'));
@@ -5493,7 +5493,7 @@ async function chooseDevice(page) {
       const a1 = await visible(p, '#hello-try');
       const a2 = await visible(p, '.actionbar.home .btn.pri');
       const guide = await dev(p, () => ({ text: document.querySelector('#cta-guide').textContent, dup: !!document.querySelector('#hello-card'), bi: !!document.querySelector('#cta-bilingual'), scroll: document.querySelector('main').scrollTop, reqs: window.__dev.requests.length }));
-      expect(a1 && a2 && a1.h >= 44 && a2.h >= 44 && a1.inView && a2.inView && a1.hit && a2.hit && guide.scroll === 0, `${tag} 첫 화면: 예문 체험과 오늘의 표현 찾기가 스크롤 없이 44px 이상으로 보이고 다른 것에 가려지지 않음: ` + JSON.stringify([a1, a2]));
+      expect(a1 && a2 && a1.h >= 44 && a2.h >= 44 && a1.inView && a2.inView && a1.hit && a2.hit && guide.scroll === 0, `${tag} 첫 화면: 예문 체험과 채팅에서 표현 찾기가 스크롤 없이 44px 이상으로 보이고 다른 것에 가려지지 않음: ` + JSON.stringify([a1, a2]));
       expect(guide.text.startsWith('첫 표현, 같이 찾아볼까?') && !guide.text.includes('지금 풀 카드가 없어요') && !guide.dup && guide.bi && guide.reqs === 0, `${tag} 안내는 한 번만(중복 카드 없음), 한영 같이 보기는 남아 있음: ` + JSON.stringify(guide));
       await shot(p, `131-first-${w}`);
       // 수준 안내는 다른 화면으로 가면 닫힌다(오류 알림은 그대로 둔다)
@@ -5601,7 +5601,7 @@ async function chooseDevice(page) {
     await p.locator('#q-translate').click();
     await p.waitForSelector('#tr-off');
     const off = await dev(p, () => ({ text: document.querySelector('.sheet').innerText.replace(/\s+/g, ' '), open: !!document.querySelector('#tr-off-open'), reqs: window.__dev.requests.length, consent: !!document.querySelector('#tr-consent') }));
-    expect(off.text.includes('AI 번역이 꺼져 있어요') && off.text.includes('설정 → 분석 방식에서 켤 수 있어요') && off.open && off.reqs === n0 && !off.consent, '누르면 보내지 않고 왜 못 쓰는지와 켜는 곳을 알림: ' + JSON.stringify(off));
+    expect(off.text.includes('AI 번역이 꺼져 있어요') && off.text.includes('찾기 방식에서 켤 수 있어요') && off.open && off.reqs === n0 && !off.consent, '누르면 보내지 않고 왜 못 쓰는지와 켜는 곳을 알림: ' + JSON.stringify(off));
     await shot(p, '134-translate-off');
     await p.locator('#tr-off-open').click();
     await p.waitForSelector('#dict-ai-note');
@@ -5630,7 +5630,7 @@ async function chooseDevice(page) {
       await p.locator('#buy-ok').click();
       await p.waitForSelector('#bedtime', { timeout: 6000 });
       const first = await dev(p, () => ({ title: document.querySelector('#bedtime h3').textContent, lead: document.querySelector('#bedtime p').textContent, rows: [...document.querySelectorAll('.bed-row')].map((r) => r.dataset.bed + ':' + r.getAttribute('aria-checked') + ':' + r.disabled + ':' + r.querySelector('.s').textContent + ':' + Math.round(r.getBoundingClientRect().height)), fits: [...document.querySelectorAll('.bed-row')].every((r) => r.getBoundingClientRect().right <= innerWidth), acorns: window.__dev.app.store.data.acorns.total, bed: (window.__dev.app.store.data.care.gifts || {}).bed || null }));
-      expect(first.title === '잠잘 때 함께할까요?' && first.lead.startsWith('작은 그림책을 소장함에 담았어요.') && first.rows.length === 4 && first.rows[0].startsWith('none:true:false:사용 중') && first.rows.some((r) => r.startsWith('book:false:false:보유 중')) && first.rows.filter((r) => r.includes(':true:아직 없어요')).length === 2 && first.rows.every((r) => Number(r.split(':').pop()) >= 44) && first.fits && first.acorns === 48 && first.bed === null, `${w}: 선물 직후 안내(보유 · 사용 중 · 아직 없음 구분, 저절로 고르지 않음): ` + JSON.stringify(first));
+      expect(first.title === '잠잘 때 함께할까요?' && first.lead.startsWith('작은 그림책을 소장함에 담았어요.') && first.rows.length === 4 && first.rows[0].startsWith('none:true:false:사용 중') && first.rows.some((r) => r.startsWith('book:false:false:보유 중')) && first.rows.filter((r) => r.includes(':true:미보유:')).length === 2 && (await p.locator('#bed-how').innerText()) === '선물 주기에서 소장품을 얻을 수 있어요.' && first.rows.every((r) => Number(r.split(':').pop()) >= 44) && first.fits && first.acorns === 48 && first.bed === null, `${w}: 선물 직후 안내(보유 · 사용 중 · 아직 없음 구분, 저절로 고르지 않음): ` + JSON.stringify(first));
       await p.locator('.bed-row[data-bed="book"]').click();
       await p.waitForSelector('.bed-row[data-bed="book"][aria-checked="true"]');
       const picked = await dev(p, () => ({ bed: window.__dev.app.store.data.care.gifts.bed, acorns: window.__dev.app.store.data.acorns.total, s: document.querySelector('.bed-row[data-bed="book"] .s').textContent, title: document.querySelector('#bedtime h3').textContent, sheets: document.querySelectorAll('.overlay').length }));
@@ -5783,6 +5783,150 @@ async function chooseDevice(page) {
     await p.waitForTimeout(800);
     expect((await p.locator('#find-gate').count()) === 0, '기존 사용자: 표현 찾기가 막히지 않음');
     await p.context().close();
+  });
+
+  await test('1.66.0 검수 반영: 320×568 첫 화면에서 인사와 두 선택지가 스크롤 없이 보이고, 미룬 뒤의 오늘 화면은 안내가 하나로 합쳐져 가려지지 않으며 0/10이 없고, 임시 저장은 저장 위치 선택 · 전체 삭제 뒤 지워지고, 설정은 네 묶음(사전만이면 AI 옵션 숨김 · 저장 표시 · 가릴 이름 전용 저장과 이탈 안내)이며, 두 AI 방식은 미선택으로 시작하고 후보 범위가 다르다', async () => {
+    const key = (p) => dev(p, () => localStorage.getItem('englisu:setup') || Object.keys(localStorage).filter((k) => k.endsWith('englisu:setup')).map((k) => localStorage.getItem(k))[0] || null);
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}×${hgt}`;
+      const p = await open('date=2026-06-10&chat=en&ai=ok', undefined, { viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await p.waitForFunction(() => (document.querySelector('#hello-sprite') || { dataset: {} }).dataset.frame === '8', null, { timeout: 6000 });
+      const first = await dev(p, () => { const inView = (e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; }; return { bg: !!document.querySelector('.welcome-stage .study .bg'), say: document.querySelector('#hello-say').textContent, sayOn: getComputedStyle(document.querySelector('#hello-say')).opacity, line: document.querySelector('#welcome-line').textContent, level: inView(document.querySelector('#welcome-level')), tryB: inView(document.querySelector('#welcome-try')), ex: inView(document.querySelector('#welcome-ex')), note: document.querySelector('#welcome-note').textContent, keep: document.querySelector('#welcome-keep').textContent, body: document.querySelector('#welcome').innerText }; });
+      expect(first.bg && first.say === '안녕! 난 잉수야.' && first.sayOn === '1' && first.line === '채팅에서 영어 표현을 골라 빈칸 문제로 연습해 봐!' && first.level && first.tryB && first.ex, `${tag} 첫 화면: 서재의 첫인사(마지막 칸 · 말풍선)와 두 선택지가 스크롤 없이 보임: ` + JSON.stringify(first));
+      expect(first.note === '체험에서는 채팅을 읽지 않아요. 풀이 결과는 학습 기록에 남지 않아요.' && first.keep === '이어서 설정할 수 있도록 첫 설정 진행 상황은 이 기기에 임시 저장해요.' && !first.body.includes('아무것도 저장하지'), `${tag} 체험 안내와 임시 저장 안내: ` + JSON.stringify([first.note, first.keep]));
+      await shot(p, `137-welcome-${w}`);
+      await p.locator('#welcome-try').click();
+      await p.waitForSelector('#try-line input.blank');
+      expect((await p.locator('#try-note').innerText()).startsWith('연습이에요. 체험에서는 채팅을 읽지 않아요. 풀이 결과는 학습 기록에 남지 않아요.'), `${tag} 체험 화면의 안내 문구`);
+      await p.locator('#try-line input.blank').fill('down');
+      await p.keyboard.press('Enter');
+      await p.waitForSelector('#try-later');
+      await p.locator('#try-later').scrollIntoViewIfNeeded();
+      const later = await dev(p, () => { const b = document.querySelector('#try-later'); const r = b.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { in: r.top >= 0 && r.bottom <= innerHeight, hit: top === b || b.contains(top), h: Math.round(r.height) }; });
+      expect(later.in && later.hit && later.h >= 44, `${tag} 체험 결과: '나중에 할게요'까지 온전히 닿음: ` + JSON.stringify(later));
+      await shot(p, `137-try-${w}`);
+      await p.locator('#try-later').click();
+      await p.waitForSelector('#setup-card');
+      await p.waitForTimeout(300);
+      const today = await dev(p, () => { const b = document.querySelector('#setup-resume'); const r = b.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); const c = document.querySelector('#setup-card').getBoundingClientRect(); return { n: document.querySelectorAll('#setup-card').length, guide: document.querySelectorAll('#cta-guide').length, btn: b.textContent, hit: top === b || b.contains(top), inView: r.bottom <= innerHeight && c.top >= 0 && c.bottom <= innerHeight, text: document.querySelector('#setup-card').textContent, tryB: !!document.querySelector('#hello-try'), goal: !!document.querySelector('#goal-text'), first: (document.querySelector('#first-find') || {}).textContent || null, body: document.querySelector('main').innerText.replace(/\s+/g, ' '), find: [...document.querySelectorAll('.actionbar .btn')].some((x) => x.textContent === '채팅에서 표현 찾기') }; });
+      expect(today.n === 1 && today.guide === 0 && today.btn === '수준 설정하기' && today.hit && today.inView && today.text.startsWith('아직 영어 수준을 설정하지 않았어요.') && today.tryB && !today.find, `${tag} 미룬 뒤의 오늘: 안내 하나(중복 없음) · '수준 설정하기'가 가려지지 않음 · 채팅을 읽는 버튼은 아직 없음: ` + JSON.stringify(today));
+      expect(!today.goal && today.first === '첫 표현을 찾아볼까요?' && !/0 \/ 10장/.test(today.body) && !today.body.includes('연속 학습 0일'), `${tag} 0장인 날: 0/10 · 연속 0일 대신 '첫 표현을 찾아볼까요?': ` + JSON.stringify([today.first, today.goal]));
+      await shot(p, `137-today-${w}`);
+      // 임시 저장: 있다가, 저장 위치를 고르면 지워진다
+      const k0 = await key(p);
+      expect(!!k0 && !/sentences|cards|maskNames|nickname/.test(k0), `${tag} 첫 설정 진행만 임시 저장(문장 · 카드 · 이름 없음): ` + String(k0).slice(0, 160));
+      await dev(p, async () => { await window.__dev.app.store.chooseStorage('device'); });
+      expect((await key(p)) === null, `${tag} 저장 위치를 고르면 임시 기록이 지워짐`);
+      await p.reload();
+      await p.waitForSelector('#setup-card');
+      expect((await dev(p, () => window.__dev.app.store.data.settings.levelSet)) === false, `${tag} 고른 저장소에서 이어짐`);
+      await p.context().close();
+    }
+    // 전체 삭제 뒤에도 지워진다
+    let p = await open('date=2026-06-10&chat=empty');
+    await p.locator('#welcome-close').click();
+    await p.waitForSelector('#setup-card');
+    expect(!!(await key(p)), '닫기: 임시 기록이 생김');
+    await dev(p, async () => { const a = window.__dev.app; await a.store.wipe(); });
+    expect((await key(p)) === null, '전체 삭제 뒤 임시 기록 없음');
+    await p.context().close();
+    // 0장인 날(설정을 마친 새 사용자) · 복습 0 + 새 카드 5 → 3장, 복습 5 + 새 카드 5 → 8장
+    p = await open('date=2026-06-10&chat=empty');
+    await skipOnboarding(p);
+    await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; await a.render(); });
+    await closeOverlays(p);
+    const empty = await dev(p, () => ({ first: (document.querySelector('#first-find') || {}).textContent || null, goal: !!document.querySelector('#goal-text'), find: [...document.querySelectorAll('.actionbar .btn')].map((b) => b.textContent).join('|'), setup: !!document.querySelector('#setup-card') }));
+    expect(empty.first === '첫 표현을 찾아볼까요?' && !empty.goal && empty.find.includes('예문으로 체험') && empty.find.includes('채팅에서 표현 찾기') && !empty.setup, '설정을 마친 0장인 날: 찾기와 체험(채팅을 읽는 버튼의 이름은 채팅에서 표현 찾기): ' + JSON.stringify(empty));
+    const seed = (due, fresh) => dev(p, async ([due, fresh]) => { const a = window.__dev.app; const d = a.store.data; d.sentences = []; d.cards = []; d.reviews = []; delete d.session; const add = (id, srs) => { d.sentences.push({ id: 's' + id, en: 'A made-up line ' + id + '.', ko: '지어낸 문장', link: 'confirmed', savedAt: '2026-06-01T00:00:00.000Z' }); d.cards.push({ id, sentenceId: 's' + id, start: 0, end: 1, answer: 'A', meaningKo: '뜻', source: 'manual', active: true, known: false, createdAt: '2026-06-01T00:00:00.000Z', srs }); }; for (let i = 0; i < due; i++) add('d' + i, { stage: 1, due: '2026-06-0' + (1 + i), learnedOn: '2026-05-20' }); for (let i = 0; i < fresh; i++) add('f' + i, { stage: -1 }); await a.store.commit('core'); await a.render(); return { text: (document.querySelector('#goal-text') || {}).textContent || null, title: (document.querySelector('#goal-title') || {}).textContent || null, bar: document.querySelector('.actionbar .btn.pri').textContent }; }, [due, fresh]);
+    const g3 = await seed(0, 5);
+    const g8 = await seed(5, 5);
+    expect(g3.text === '0 / 3장' && g3.bar === '새 표현 3장 풀기' && g8.text === '0 / 8장' && g8.bar === '오늘 학습 8장 시작', '복습 0 · 새 5 → 3장, 복습 5 · 새 5 → 8장(10장으로 채우지 않음): ' + JSON.stringify([g3, g8]));
+    // ── 설정 네 묶음
+    await dev(p, async () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; a.go('settings', { menu: 'ai' }); });
+    await p.waitForSelector('#sec-method');
+    const secs = () => dev(p, () => ({ secs: [...document.querySelectorAll('main .sec')].map((e) => e.textContent).join('|'), model: !!document.querySelector('#sec-model'), lean: !!document.querySelector('#ai-lean'), mark: document.querySelector('#save-method').textContent, usage: !!document.querySelector('#open-usage'), mask: !!document.querySelector('#mask-save') }));
+    let sc = await secs();
+    expect(sc.secs === '찾기 방식|개인정보 보호|AI 사용량 · 비용' && !sc.model && !sc.lean && sc.mark === '바꾸면 바로 저장돼요' && sc.usage && sc.mask, '내장 사전만: AI 모델과 해설 묶음이 숨겨짐: ' + JSON.stringify(sc));
+    // 가릴 이름을 적다가 방식을 바꿔도 입력이 남는다
+    await p.locator('#mask-names').fill('Mina, Alex');
+    await p.locator('#ai-mode [data-mode="saver"]').click();
+    await p.waitForSelector('#sec-model');
+    sc = await secs();
+    const kept = await dev(p, () => ({ v: document.querySelector('#mask-names').value, saved: window.__dev.app.store.data.settings.maskNames.join(), state: document.querySelector('#mask-state').textContent, lean: document.querySelector('#ai-lean-note').textContent }));
+    expect(sc.secs === '찾기 방식|AI 모델과 해설|개인정보 보호|AI 사용량 · 비용' && sc.mark === '✓ 저장했어요' && kept.v === 'Mina, Alex' && kept.saved === '' && kept.state === '저장하지 않은 입력이 있어요' && kept.lean.includes('예상 오답 설명과 추가 예문을 요청하지 않아요'), 'AI 방식: 네 묶음 · 저장 표시 · 적던 이름은 남고 아직 저장되지 않음 · 해설 생략의 효과 설명: ' + JSON.stringify([sc, kept]));
+    await shot(p, '137-settings-ai');
+    // 저장하지 않고 나가려 하면 묻는다
+    await dev(p, () => window.__dev.app.back());
+    await p.waitForSelector('#mask-leave');
+    await p.locator('#mask-leave-stay').click();
+    expect((await dev(p, () => window.__dev.app.route.name)) === 'settings' && (await p.locator('#mask-names').inputValue()) === 'Mina, Alex', '계속 입력하기: 그대로 머묾');
+    await p.locator('#mask-save').click();
+    await p.waitForFunction(() => document.querySelector('#mask-state').textContent === '저장했어요');
+    expect((await dev(p, () => window.__dev.app.store.data.settings.maskNames.join())) === 'Mina,Alex', '가릴 이름 저장: 전용 버튼으로만 저장');
+    await dev(p, () => window.__dev.app.back());
+    await p.waitForTimeout(300);
+    expect((await p.locator('#mask-leave').count()) === 0 && (await dev(p, () => window.__dev.app.route.name)) !== 'settings' || (await dev(p, () => !(window.__dev.app.route.params || {}).menu)), '저장한 뒤에는 묻지 않고 나감');
+    // 다시 적고 "저장하지 않고 나가기"
+    await dev(p, async () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; a.go('settings', { menu: 'ai' }); });
+    await p.waitForSelector('#mask-names');
+    await p.locator('#mask-names').fill('Mina, Alex, Jun');
+    await dev(p, () => window.__dev.app.tab('today'));
+    await p.waitForSelector('#mask-leave');
+    await p.locator('#mask-leave-drop').click();
+    await p.waitForSelector('nav.tabs .on, nav.tabs');
+    expect((await dev(p, () => window.__dev.app.route.name + ':' + window.__dev.app.store.data.settings.maskNames.join())) === 'today:Mina,Alex', '저장하지 않고 나가기: 이동하고 이름은 예전 그대로');
+    await p.context().close();
+    // ── 두 AI 방식: 같은 장면에서 후보 범위와 미선택 시작, 승인 전 전송 0건
+    p = await open('date=2026-06-10&chat=lex&ai=ok');
+    await skipOnboarding(p);
+    const list = async (mode) => {
+      await dev(p, async (mode) => { const a = window.__dev.app; const s = a.store.data.settings; s.provider = 'risu'; s.aiMode = mode; s.saverAsked = true; await a.store.commit('settings'); delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find'); }, mode);
+      await p.waitForSelector('#lex-head');
+      await tap(p, '다른 방법으로 찾기');
+      await p.waitForSelector('#lex-back');
+      return dev(p, () => { const sc = window.__dev.app.scratch.find; const found = new Set(sc.scan.candidates.map((c) => c.en)); return { n: sc.cands.length, hit: sc.cands.filter((c) => found.has(c.en)).length, on: document.querySelectorAll('.pair.on').length, bar: document.querySelector('.actionbar .btn.pri').innerText, off: document.querySelector('.actionbar .btn.pri').disabled, head: (document.querySelector('#saver-head, #wide-head') || {}).id || null, reqs: window.__dev.requests.length }; });
+    };
+    const sv = await list('saver');
+    const dp = await list('deep');
+    expect(sv.head === 'saver-head' && sv.on === 0 && sv.hit === 0 && sv.off && sv.reqs === 0, 'AI 보완: 미선택으로 시작, 내장 사전이 찾은 문장은 후보에 없음, 요청 0: ' + JSON.stringify(sv));
+    expect(dp.head === 'wide-head' && dp.on === 0 && dp.hit >= 1 && dp.n > sv.n && dp.off && dp.reqs === 0, 'AI로 폭넓게: 미선택으로 시작, 내장 사전이 찾은 문장도 후보에 있음(후보가 더 많음), 요청 0: ' + JSON.stringify(dp));
+    await p.locator('.pair').first().click();
+    await p.locator('.actionbar .btn.pri').click();
+    await p.waitForTimeout(400);
+    expect((await dev(p, () => window.__dev.requests.length)) === 0 && (await p.locator('.sheet').count()) >= 1, '고르고 눌러도 보낼 내용 확인 전에는 요청 0');
+    await p.locator('.sheet .btn').first().click();
+    await p.waitForTimeout(300);
+    expect((await dev(p, () => window.__dev.requests.length)) === 0, '확인 창에서 취소: 요청 0');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('잠자리 소장품 · 혼자 잠들기 · 친구: 비운 사이 혼자 잠들어도 고른 소장품과 함께 자고, 친구와 겹쳐 가려지지 않으며, 시간이 지나 일어나면 평소 모습으로 돌아온다', async () => {
+    for (const w of [390, 320]) {
+      const p = await open('date=2026-06-10&chat=empty', undefined, { viewport: { width: w, height: w === 390 ? 844 : 568 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); const d = app.store.data; d.settings.savedNoticeShown = true; d.shop.owned = ['friend.cat']; d.shop.equipped = { ...d.shop.equipped, friend: 'friend.cat' }; await app.store.commit('core', 'settings'); await app.render(); });
+      await closeUnlocks(p);
+      let base = 0;
+      for (const id of ['plush', 'book', 'blanket']) {
+        await careAt(p, base); // 시계를 옮긴 뒤 그 시각을 '마지막 교류'로 삼는다
+        await careSet(p, {});
+        await dev(p, (id) => { const a = window.__dev.app; const c = a.store.data.care; c.gifts = { owned: ['plush', 'book', 'blanket'], memories: [], bed: id }; delete a.scratch.bedAt; }, id);
+        const v = await careAt(p, base + 7);
+        base += 20;
+        await p.waitForSelector('.study .mascot .snack i[data-sheet="bed-' + id + '"]');
+        const g = await dev(p, () => { const c = window.__dev.app.store.data.care; const m = document.querySelector('.study .mascot').getBoundingClientRect(); const f = document.querySelector('.study .friend').getBoundingClientRect(); const st = document.querySelector('.study').getBoundingClientRect(); const ov = Math.max(0, Math.min(m.right, f.right) - Math.max(m.left, f.left)); return { alone: !!c.m.alone, manual: !!c.manualSleep, ov: +(ov / f.width).toFixed(2), friendIn: f.right <= st.right + 1 && f.left >= st.left - 1, mIn: m.left >= st.left - 1, fz: getComputedStyle(document.querySelector('.study .friend')).zIndex, layers: document.querySelectorAll('.study .mascot .snack').length, route: window.__dev.app.route.name }; });
+        expect(v.mood.startsWith('sleep') && g.alone && !g.manual && g.layers === 2 && g.route === 'today', `${w} ${id}: 혼자 잠들어도(오늘 화면) 고른 소장품과 함께 잠: ` + JSON.stringify([v.mood, g]));
+        expect(g.friendIn && g.mIn && g.ov <= 0.45, `${w} ${id}: 친구가 그림 안에 있고 잉수의 자리와 절반 넘게 겹치지 않음(겹침 ${g.ov}): ` + JSON.stringify(g));
+        if (id === 'plush') await shot(p, `138-autosleep-${w}`);
+      }
+      // 시간이 지나 일어남: 잠자리 그림이 사라지고 평소 모습
+      const up = await careAt(p, base - 20 + 10);
+      const after = await dev(p, () => ({ layers: document.querySelectorAll('.study .mascot .snack').length, bed: window.__dev.app.store.data.care.gifts.bed, asleep: window.__dev.app.store.data.care.m.sleepAt !== undefined }));
+      expect(!up.mood.startsWith('sleep') && after.layers === 0 && after.bed === 'blanket' && !after.asleep, `${w}: 일어나면 평소 모습(선택은 그대로): ` + JSON.stringify([up.mood, after]));
+      expect(p.errors.length === 0, `${w}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
   });
 
   await test('탐정단 기념사진: 시즌의 여섯 편을 다 푼 순간 결말 아래에 사진이 한 번 도착하고, 우리의 추억의 앨범에서 잠금 진행도 · 크게 보기 · 사진 저장을 할 수 있으며, 기존 기록과 복원에도 소급된다', async () => {
@@ -6414,7 +6558,7 @@ async function chooseDevice(page) {
     expect(st.s === 'denied' && st.asked === 1 && st.els === 0, '거부: 꺼 두고 요소 없음 ' + JSON.stringify(st));
     expect((await p.locator('#float-card').innerText()).includes('다른 기능은 그대로'), '거부 안내');
     await p.locator('nav.tabs button', { hasText: '오늘' }).click();
-    await tap(p, '오늘의 표현 찾기');
+    await tap(p, '채팅에서 표현 찾기');
     await text(p, 'AI로 고르기').waitFor(); // 본체의 학습 진입은 그대로
     const stored = await dev(p, () => Object.fromEntries(Object.entries(localStorage)));
     await p.context().close();
@@ -6607,7 +6751,7 @@ async function chooseDevice(page) {
       a.store.data.settings.provider = 'risu';
       return a.store.chooseStorage('device').then(() => a.render());
     });
-    await tap(p, '오늘의 표현 찾기');
+    await tap(p, '채팅에서 표현 찾기');
     await tap(p, 'AI로 고르기');
     await text(p, '이 문장들을 보낼까요').waitFor();
     const est = await p.locator('#ai-estimate').innerText();
@@ -6647,7 +6791,7 @@ async function chooseDevice(page) {
       delete a.scratch.find;
       return a.tab('today');
     });
-    await tap(p, '오늘의 표현 찾기');
+    await tap(p, '채팅에서 표현 찾기');
     await tap(p, 'AI로 고르기');
     await text(p, '저장된 분석').waitFor();
     expect((await dev(p, () => window.__dev.requests.length)) === 1, '캐시 재사용은 추가 요청 0회');
@@ -6673,7 +6817,7 @@ async function chooseDevice(page) {
       delete a.scratch.find;
       return a.tab('today');
     });
-    await tap(p, '오늘의 표현 찾기');
+    await tap(p, '채팅에서 표현 찾기');
     await tap(p, 'AI로 고르기');
     await text(p, '요청 횟수 한도(1회)에 닿았어요').waitFor();
     expect(await p.locator('.sheet .btn.pri').last().isDisabled(), '차단 모드에서는 보내기 버튼이 잠김');
@@ -6701,7 +6845,7 @@ async function chooseDevice(page) {
         a.store.usage.debug = true;
         return a.store.chooseStorage('device').then(() => a.render());
       });
-      await tap(p, '오늘의 표현 찾기');
+      await tap(p, '채팅에서 표현 찾기');
       await tap(p, 'AI로 고르기');
       await text(p, '8문장 보내 추천받기').click();
       await p.waitForSelector('#ai-error');
@@ -6734,7 +6878,7 @@ async function chooseDevice(page) {
       a.store.data.settings.provider = 'risu';
       return a.store.chooseStorage('device').then(() => a.render());
     });
-    await tap(p, '오늘의 표현 찾기');
+    await tap(p, '채팅에서 표현 찾기');
     await tap(p, 'AI로 고르기');
     await text(p, '8문장 보내 추천받기').click();
     await text(p, '잉수가 문장을 읽고 있어요').waitFor();

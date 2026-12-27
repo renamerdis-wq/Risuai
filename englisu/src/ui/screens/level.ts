@@ -8,6 +8,7 @@ import { acornIcon, mascot } from '../mascot';
 import { afterLevel, leaveWelcome, levelDone, methodDone } from '../setup';
 import { methodCards, type FindMode } from '../methodCards';
 import { DICT_NOTE } from '../dictNote';
+import { helloStage } from '../helloStage';
 
 const LEVEL_DESC: Record<Cefr, string> = {
   A1: '아주 기초 · 짧은 인사와 쉬운 단어',
@@ -106,12 +107,13 @@ export function welcome(app: App, params: Record<string, any> = {}): HTMLElement
     h(
       'main.fade',
       { id: 'welcome' },
-      h('div.center', { style: 'margin-top:8px' }, mascot('idle', 132)),
-      h('div.center', h('h2', { style: 'font-size:23px;margin:8px 0 6px;letter-spacing:-.02em' }, '안녕! 난 잉수야.'), h('p.muted.bal', { style: 'margin:0 12px' }, '내가 읽은 롤플레이의 문장에서 영어 표현을 찾아, 한 문장씩 빈칸을 채우며 익혀요.')),
+      // 서재에서 첫인사 v2를 한 번 재생한다(말풍선: 안녕! 난 잉수야.).
+      helloStage((app.scratch.welcomeAt ??= Date.now())),
+      h('div.center', h('h2.welcome-line', { id: 'welcome-line' }, '채팅에서 영어 표현을 골라 빈칸 문제로 연습해 봐!')),
       h('div.card.welcome-ex', { id: 'welcome-ex', 'aria-label': '학습 예시' }, h('div.tiny', '이렇게 풀어요'), h('div.en', { lang: 'en' }, 'Come sit ', h('span.blank.ok', 'down'), ' by the window.'), h('div.ko', '창가에 와서 앉아.')),
       h(
         'div.stack',
-        { style: 'margin-top:18px' },
+        { style: 'margin-top:12px' },
         btn('내 영어 수준 설정하기', () => app.replace('welcome', { step: 'level' }), 'pri big', { id: 'welcome-level' }),
         btn(
           '예문 1문제 먼저 체험하기',
@@ -125,7 +127,8 @@ export function welcome(app: App, params: Record<string, any> = {}): HTMLElement
           { id: 'welcome-try' },
         ),
       ),
-      h('p.tiny.center.bal', { style: 'margin-top:16px' }, '체험은 채팅을 읽지 않고, 아무것도 저장하지 않아요. 수준은 체험 뒤에 정해도 돼요.'),
+      h('p.tiny.center.bal', { id: 'welcome-note', style: 'margin-top:12px' }, '체험에서는 채팅을 읽지 않아요. 풀이 결과는 학습 기록에 남지 않아요.'),
+      h('p.tiny.center.bal', { id: 'welcome-keep', style: 'margin-top:4px' }, '이어서 설정할 수 있도록 첫 설정 진행 상황은 이 기기에 임시 저장해요.'),
     ),
   );
 }
@@ -144,7 +147,7 @@ export function setupMethod(app: App): HTMLElement {
       'main.fade',
       { id: 'setup-method' },
       h('h2', { style: 'font-size:21px;margin:6px 0 4px;letter-spacing:-.02em' }, '표현은 어떻게 찾을까요?'),
-      h('p.muted', { style: 'margin:0 0 12px' }, '고르는 것만으로는 아무것도 보내지 않아요. 채팅은 ‘채팅에서 표현 찾기’를 누른 뒤에만 읽어요.'),
+      h('p.muted', { id: 'setup-only', style: 'margin:0 0 12px' }, '지금은 설정만 해요. 채팅은 ‘채팅에서 표현 찾기’를 누른 뒤에 읽어요.'),
       methodCards(st.mode, aiReady, (m) => ((st.mode = m), rerender()), 'setup-modes'),
       st.mode === 'local'
         ? null

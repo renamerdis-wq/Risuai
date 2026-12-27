@@ -45,7 +45,10 @@ type MenuId = (typeof MENUS)[number][0];
 const SECTION: Record<string, [MenuId, string]> = {
   '': ['learn', '내 실력 난도 진단 점검'],
   학습: ['learn', '하루 학습량 목표 복습 새 표현 총량'],
-  '분석 방식': ['ai', 'AI 모델 번역 사용량 토큰 절약'],
+  '찾기 방식': ['ai', '분석 방식 내장 사전 AI 보완 폭넓게'],
+  'AI 모델과 해설': ['ai', '모델 보조 메인 해설 예문 생략 절약'],
+  '개인정보 보호': ['ai', '가릴 이름 무엇을 보내나요 전송'],
+  'AI 사용량 · 비용': ['ai', '사용량 토큰 비용 예산'],
   '표현 찾기': ['learn', '사전 후보 낱말 단어'],
   '출처 이름': ['chat', '캐릭터 이름 별칭 개인정보'],
   잉수: ['ingsu', '별명 호칭 친구 이름 선물 알림 돌봄'],
@@ -142,9 +145,47 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
     h('div.tiny', { id: 'plan-order', 'aria-label': '나오는 순서' }, mixOrder(plan.review, plan.fresh).map((k) => (k === 'fresh' ? '새' : '복')).join(' ')),
   );
 
-  const names = h('input.field', { value: s.maskNames.join(', '), placeholder: '예: Alex, Mina' }) as HTMLInputElement;
-  const tags = h('input.field', { value: s.transTags.join(', '), placeholder: 'GigaTrans' }) as HTMLInputElement;
   const split = (v: string) => [...new Set(v.split(',').map((x) => x.trim()).filter(Boolean))];
+  // 가릴 이름: 적는 중인 글자는 다른 설정을 바꿔 화면이 다시 그려져도 남는다. 전용 버튼을 눌러야 저장된다.
+  const names = h('input.field', { id: 'mask-names', value: app.scratch.maskDraft ?? s.maskNames.join(', '), placeholder: '예: Alex, Mina', oninput: () => { app.scratch.maskDraft = names.value; delete app.scratch.maskSaved; const el = document.querySelector('#mask-state'); if (el) el.textContent = nameDirty() ? '저장하지 않은 입력이 있어요' : ''; armGuard(); } }) as HTMLInputElement;
+  const nameDirty = () => app.scratch.maskDraft !== undefined && split(app.scratch.maskDraft).join(',') !== s.maskNames.join(',');
+  const saveNames = async () => {
+    const before = s.maskNames.slice();
+    s.maskNames = split(names.value);
+    if (!(await app.save('settings'))) return void (s.maskNames = before);
+    delete app.scratch.maskDraft;
+    app.scratch.maskSaved = true;
+    app.guard = undefined;
+    rerender();
+  };
+  /** 저장하지 않은 이름이 있으면 화면을 떠나기 전에 묻는다 */
+  const armGuard = () => {
+    app.guard = !nameDirty()
+      ? undefined
+      : (go) => {
+          app.sheet((close) => [
+            h('h3', { id: 'mask-leave' }, '가릴 이름을 저장하지 않았어요'),
+            h('p.muted', '저장하지 않고 나가면 방금 적은 이름은 사라져요.'),
+            h('div.stack', btn('저장하고 나가기', async () => (close(), await saveNames(), go()), 'pri', { id: 'mask-leave-save' }), btn('저장하지 않고 나가기', () => (close(), delete app.scratch.maskDraft, go()), '', { id: 'mask-leave-drop' }), btn('계속 입력하기', close, 'ghost', { id: 'mask-leave-stay' })),
+          ]);
+          return false;
+        };
+  };
+  /** 바꾸면 바로 저장되는 묶음: 저장 결과(저장했어요 / 저장하지 못했어요)를 그 묶음 아래에 알린다 */
+  const saved = async (key: string, fn: () => void) => {
+    const before = JSON.stringify(s);
+    fn();
+    const ok = await app.store.commit('settings');
+    if (!ok) Object.assign(s, JSON.parse(before));
+    app.scratch.saveMark = { key, ok, at: Date.now() };
+    rerender();
+  };
+  const saveMark = (key: string) => {
+    const m = app.scratch.saveMark;
+    const recent = m && m.key === key && Date.now() - m.at < 6000;
+    return h('p.tiny.save-mark' + (recent && !m.ok ? '.bad' : ''), { id: 'save-' + key, role: 'status' }, recent ? (m.ok ? '✓ 저장했어요' : '저장하지 못했어요. 이전 값으로 되돌렸어요.') : '바꾸면 바로 저장돼요');
+  };
+  const tags = h('input.field', { value: s.transTags.join(', '), placeholder: 'GigaTrans' }) as HTMLInputElement;
 
   /* ----- 백업·복원 ----- */
   const doExport = () => {
@@ -279,43 +320,57 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
       h('div.sec', '학습'),
       h('div.card', h('div.ko.lead', '하루 학습량'), h('div.muted', '복습과 새 표현을 합친 장수예요. 복습이 밀려도 새 표현 몫은 꼭 나와요. 카드가 모자란 날은 가능한 만큼만 풀어도 목표 달성이에요.'), stepper),
 
-      h('div.sec', '분석 방식'),
+      // AI 분석과 번역(L23): 찾기 방식 / AI 모델과 해설 / 개인정보 보호 / AI 사용량 · 비용. 방식 · 모델 · 해설은 바꾸면 바로 저장된다.
+      h('div.sec', '찾기 방식'),
       h(
         'div.card',
-        // 분석 방식 세 가지(v0.7.1). 내부 값(provider, modelMode)은 그대로 두고 aiMode 만 더했다.
-        methodCards(mode, !!app.host.provider, (m) => set(() => (m === 'local' ? (s.provider = 'off') : ((s.provider = 'risu'), (s.aiMode = m), (s.saverAsked = true))))),
-        h('p.tiny', { id: 'ai-mode-note', style: 'margin:8px 0 0' }, mode === 'local' ? '한영 보기, 직접 담기, 뜻 확인, 복습은 그대로 쓸 수 있어요. 바꾸면 바로 저장돼요.' : '보내기 전에 항상 내용을 확인해요. 켜 둔 것만으로는 아무것도 보내지 않아요. 바꾸면 바로 저장돼요.'),
-        mode === 'local'
-          ? null
-          : [
-              h(
-                'div.seg',
-                { id: 'ai-model', style: 'margin-top:10px' },
-                h('button' + (s.modelMode === 'sub' ? '.on' : ''), { type: 'button', onclick: () => set(() => (s.modelMode = 'sub')) }, '리수 보조 모델'),
-                h('button' + (s.modelMode === 'main' ? '.on' : ''), { type: 'button', onclick: () => set(() => (s.modelMode = 'main')) }, '리수 메인 모델'),
-              ),
-              h('p.muted', { style: 'margin:10px 0 0' }, `리수 설정 → 채팅 봇 → 모델에서 고른 ${s.modelMode === 'main' ? '‘모델’' : '‘보조 모델’'}을 그대로 써요. 따로 연결할 것은 없어요. 표현 고르기는 가벼운 작업이라 보조 모델을 권해요.`),
-            ],
+        { id: 'sec-method' },
+        methodCards(mode, !!app.host.provider, (m) => saved('method', () => (m === 'local' ? (s.provider = 'off') : ((s.provider = 'risu'), (s.aiMode = m), (s.saverAsked = true))))),
+        h('p.tiny', { id: 'ai-mode-note', style: 'margin:8px 0 0' }, mode === 'local' ? '한영 보기, 직접 담기, 뜻 확인, 복습은 그대로 쓸 수 있어요.' : '보내기 전에 항상 내용을 확인해요. 켜 둔 것만으로는 아무것도 보내지 않아요.'),
+        saveMark('method'),
+      ),
+      // 사전만 쓸 때는 AI 전용 옵션(모델 · 해설)을 숨긴다.
+      mode === 'local' ? null : h('div.sec', 'AI 모델과 해설'),
+      mode === 'local'
+        ? null
+        : h(
+            'div.card',
+            { id: 'sec-model' },
+            h(
+              'div.seg',
+              { id: 'ai-model' },
+              h('button' + (s.modelMode === 'sub' ? '.on' : ''), { type: 'button', onclick: () => saved('model', () => (s.modelMode = 'sub')) }, '리수 보조 모델'),
+              h('button' + (s.modelMode === 'main' ? '.on' : ''), { type: 'button', onclick: () => saved('model', () => (s.modelMode = 'main')) }, '리수 메인 모델'),
+            ),
+            h('p.muted', { style: 'margin:10px 0 0' }, `리수 설정 → 채팅 봇 → 모델에서 고른 ${s.modelMode === 'main' ? '‘모델’' : '‘보조 모델’'}을 그대로 써요. 따로 연결할 것은 없어요. 모델에 따라 비용이 들 수 있어요. 표현 고르기는 가벼운 작업이라 보조 모델을 권해요.`),
+            h(
+              'button.row',
+              { type: 'button', id: 'ai-lean', class: s.aiLean ? 'on' : '', style: 'padding:10px 0 0;width:100%;text-align:left', onclick: () => saved('model', () => (s.aiLean = !s.aiLean)) },
+              h('span.check', { html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' }),
+              h('span', '해설·추가 예문 생략'),
+            ),
+            h('p.tiny', { id: 'ai-lean-note', style: 'margin:4px 0 0' }, '켜면 예상 오답 설명과 추가 예문을 요청하지 않아요. 답이 짧아져 요청이 가벼워지고, 대신 풀이 화면의 해설이 줄어요.'),
+            h('div.tiny', { style: 'margin-top:6px' }, '문제 풀이, 힌트, 틀린 곳 고치기는 AI 없이 기기에서 해요. 분석을 한 번 받은 뒤에는 추가 요청이 없어요.'),
+            saveMark('model'),
+          ),
+      h('div.sec', '개인정보 보호'),
+      h(
+        'div.card',
+        { id: 'sec-privacy' },
         h(
           'details.fold',
           h('summary', '무엇을 보내나요?'),
-          h('p.muted', '‘AI로 고르기’나 ‘분석하기’를 누른 때에만, 승인한 문장만 한 번에 보내요. 채팅을 열거나 답변이 생성됐다고 보내지 않아요. 캐릭터 카드·다른 메시지·로어북·프로필은 넣지 않고, 사용량 추적이나 본문 로그도 남기지 않아요. 다만 리수에 설치한 다른 플러그인이 요청을 가로채도록 허용돼 있다면 그 플러그인도 요청을 볼 수 있어요.'),
+          h('p.muted', '‘AI로 고르기’나 ‘분석하기’를 누른 때에만, 승인한 문장만 한 번에 보내요. 채팅을 열거나 답변이 생성됐다고 보내지 않아요. 캐릭터 카드·다른 메시지·로어북·프로필은 넣지 않고, 사용량 추적이나 본문 로그도 남기지 않아요.'),
           h('div.tiny', '가상 예문으로 만든 요청 본문 예시'),
           h('div.pre', buildRequest('recommend', [{ n: 'c1', en: 'He let out a sigh and put the phone down.' }], 'A2', false).map((m) => `[${m.role}]\n${m.content}`).join('\n\n')),
         ),
-        h(
-          'button.row',
-          { type: 'button', id: 'ai-lean', class: s.aiLean ? 'on' : '', style: 'padding:10px 0 0;width:100%;text-align:left', onclick: () => set(() => (s.aiLean = !s.aiLean)) },
-          h('span.check', { html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' }),
-          h('span', '해설·추가 예문 생략 · 예상 오답 설명과 예문을 요청하지 않아요'),
-        ),
-        h('div.tiny', '문제 풀이, 힌트, 틀린 곳 고치기는 AI 없이 기기에서 해요. 분석을 한 번 받은 뒤에는 추가 요청이 없어요.'),
-        h('label.lab', '항상 가릴 이름 (쉼표로 구분)'),
+        h('label.lab', { for: 'mask-names' }, '항상 가릴 이름 (쉼표로 구분)'),
         names,
-        btn('저장', () => set(() => (s.maskNames = split(names.value))), 'sm', { style: 'margin-top:8px' }),
+        h('div.row', { style: 'margin-top:8px;align-items:center' }, btn('가릴 이름 저장', () => void saveNames(), 'sm', { id: 'mask-save' }), h('span.tiny', { id: 'mask-state', role: 'status' }, nameDirty() ? '저장하지 않은 입력이 있어요' : app.scratch.maskSaved ? '저장했어요' : '')),
+        h('p.tiny', { style: 'margin:6px 0 0' }, '이름은 이 버튼을 눌러야 저장돼요. AI에 보내는 문장에서 이 이름들을 가려요.'),
       ),
-
-      h('div.list', { style: 'margin-top:10px' }, h('button.item', { type: 'button', id: 'open-usage', onclick: () => app.go('usage') }, h('div.grow', h('div.t', 'AI 사용량'), h('div.s', '요청 기록 · 단가와 예산 · 오류 진단')), '›')),
+      h('div.sec', 'AI 사용량 · 비용'),
+      h('div.list', h('button.item', { type: 'button', id: 'open-usage', onclick: () => app.go('usage') }, h('div.grow', h('div.t', 'AI 사용량'), h('div.s', '요청 기록 · 단가와 예산 · 오류 진단')), '›')),
       // L24: 내장 사전을 어떻게 만들었는지 알린다(AI 분석과 번역 설정의 맨 아래. 문제마다 되풀이하지 않는다).
       h('p.dict-note', { id: 'dict-ai-note' }, DICT_NOTE),
 

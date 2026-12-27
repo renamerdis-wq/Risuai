@@ -83,7 +83,7 @@ export function tryout(app: App): HTMLElement {
             ? h('div.fb.try', { id: 'try-wrong' }, h('span.fb-ic', { 'aria-hidden': 'true' }, '✎ '), '아쉬워요! 한 번 더 생각해 볼까요?')
             : null,
       ),
-      h('p.tiny', { id: 'try-note', style: 'margin-top:10px' }, '연습이에요. 채팅을 읽지 않고, 아무것도 저장하지 않아요. 카드 · 복습 · 도토리 · 연속 학습일은 그대로예요.'),
+      h('p.tiny', { id: 'try-note', style: 'margin-top:10px' }, '연습이에요. 체험에서는 채팅을 읽지 않아요. 풀이 결과는 학습 기록에 남지 않아요. 카드 · 복습 · 도토리 · 연속 학습일은 그대로예요.'),
       st.done && !levelDone(app.store.data.settings)
         ? h(
             'div.card',

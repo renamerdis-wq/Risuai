@@ -102,7 +102,16 @@ export class App {
     return this.stack[this.stack.length - 1];
   }
 
+  /** 화면을 떠나기 전에 물을 것이 있으면 둔다(저장하지 않은 입력). false 를 돌려주면 이동을 멈추고, 그 함수가 직접 안내한다 */
+  guard?: (go: () => void) => boolean;
+  private pass(run: () => void): boolean {
+    const g = this.guard;
+    if (!g) return true;
+    return g(() => ((this.guard = undefined), run()));
+  }
+
   go(name: string, params?: Record<string, any>): void {
+    if (!this.pass(() => this.go(name, params))) return;
     document.querySelectorAll('.toast[data-nav]').forEach((t) => t.remove());
     this.stack.push({ name, params });
     void this.render();
@@ -113,11 +122,13 @@ export class App {
   }
   /** 탭 전환은 쌓인 화면을 비운다 */
   tab(name: Tab): void {
+    if (!this.pass(() => this.tab(name))) return;
     document.querySelectorAll('.toast[data-nav]').forEach((t) => t.remove());
     this.stack = [{ name }];
     void this.render();
   }
   back(): void {
+    if (!this.pass(() => this.back())) return;
     document.querySelectorAll('.toast[data-nav]').forEach((t) => t.remove());
     if (this.route.name === 'shop') delete this.scratch.shop; // 구매하지 않은 미리보기는 버린다
     if (this.stack.length > 1) this.stack.pop();

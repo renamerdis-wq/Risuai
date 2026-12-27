@@ -114,7 +114,7 @@ export async function setSourceMode(app: App, mode: SourceMode): Promise<number>
 export function analysisReady(app: App): { ok: boolean; reason?: string } {
   const s = app.store.data.settings;
   if (!app.host.provider) return { ok: false, reason: '이 환경에서는 모델 호출을 쓸 수 없어요.' };
-  if (s.provider === 'off') return { ok: false, reason: 'AI 분석이 꺼져 있어요. 설정 → 분석 방식에서 켤 수 있어요.' };
+  if (s.provider === 'off') return { ok: false, reason: 'AI 분석이 꺼져 있어요. 설정 → AI 분석과 번역 → 찾기 방식에서 켤 수 있어요.' };
   return { ok: true };
 }
 

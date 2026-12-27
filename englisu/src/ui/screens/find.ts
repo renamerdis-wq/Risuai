@@ -65,7 +65,7 @@ interface FindState {
   saverInit?: boolean;
 }
 
-/** 오늘의 표현 찾기: 누를 때만 최근 답변을 읽고, 승인한 후보만 한 번에 보낸다. */
+/** 채팅에서 표현 찾기: 누를 때만 최근 답변을 읽고, 승인한 후보만 한 번에 보낸다. */
 export async function find(app: App): Promise<HTMLElement> {
   const data = app.store.data;
   // L23: 첫 설정이 남았으면 채팅을 읽기 전에 그 단계부터 안내한다. 돌아가면 읽거나 보내지 않는다.
@@ -111,7 +111,7 @@ export async function find(app: App): Promise<HTMLElement> {
     delete app.scratch.find;
     rerender();
   };
-  const frame = (...kids: any[]) => h('div', { style: 'display:flex;flex-direction:column;height:100%;min-height:0' }, app.header('오늘의 표현 찾기', { back: true }), h('main.fade', kids));
+  const frame = (...kids: any[]) => h('div', { style: 'display:flex;flex-direction:column;height:100%;min-height:0' }, app.header('채팅에서 표현 찾기', { back: true }), h('main.fade', kids));
 
   if (st.error) return frame(h('div.empty', mascot('hungry', 96), h('p', st.error)), h('div.stack', btn('다시 읽기', reset, 'block'), btn('한영 같이 보기에서 직접 담기', () => app.replace('bilingual'), 'block')));
   const recent = st.loaded!.recent;
@@ -545,6 +545,13 @@ export async function find(app: App): Promise<HTMLElement> {
       st.off = new Set(st.cands.map((c) => c.n));
     }
   }
+  // AI로 폭넓게 분석(L23, 직접 고른 경우): 내장 사전이 이미 표현을 찾은 문장도 후보에 남기되, 역시 아무것도 미리 고르지 않는다.
+  // (예전부터 AI를 쓰던 사람 — aiMode 가 없는 자료 — 의 동선은 그대로 둔다.)
+  const wide = data.settings.provider === 'risu' && data.settings.aiMode === 'deep';
+  if (wide && !st.saverInit) {
+    st.saverInit = true;
+    st.off = new Set(st.cands.map((c) => c.n));
+  }
   // 기존 AI 사용자에게 한 번만 권한다. 거절하면 다시 묻지 않는다.
   const offerSaver = data.settings.provider === 'risu' && !data.settings.aiMode && !data.settings.saverAsked;
   const answerSaver = async (yes: boolean) => {
@@ -591,7 +598,9 @@ export async function find(app: App): Promise<HTMLElement> {
     );
     const pickRow = st.cands.length > 1 ? h('div.row', { style: 'margin:6px 0 2px' }, h('span.tiny.grow', `${st.cands.length}문장 중 ${n}개 고름`), pickAll) : null;
     head.replaceChildren(lexNote || '', lowerOffer() || '', saver
-        ? h('div', { id: 'saver-head' }, h('div.row', chip('필요한 문장만 AI', 'pri'), h('b', `기기에서 못 찾은 문장 ${st.cands.length}개 중 ${n}개 고름`)), h('p.muted', '보낼 문장을 직접 눌러서 골라 주세요. 미리 골라 두지 않았어요. 고른 문장만 보내고, 보내기 전에 내용을 다시 확인해요.'), pickRow)
+        ? h('div', { id: 'saver-head' }, h('div.row', chip('내장 사전 + AI 보완', 'pri'), h('b', `내장 사전에서 못 찾은 문장 ${st.cands.length}개 중 ${n}개 고름`)), h('p.muted', '보낼 문장을 직접 눌러서 골라 주세요. 미리 골라 두지 않았어요. 고른 문장만 보내고, 보내기 전에 내용을 다시 확인해요.'), pickRow)
+        : wide
+          ? h('div', { id: 'wide-head' }, h('div.row', chip('AI로 폭넓게 분석', 'pri'), h('b', `후보 ${st.cands.length}문장 중 ${n}개 고름`)), h('p.muted', '내장 사전이 이미 표현을 찾은 문장도 들어 있어요. 보낼 문장을 직접 눌러서 골라 주세요. 미리 골라 두지 않았어요. 보내기 전에 내용을 다시 확인해요.'), pickRow)
         : h('div', h('div.row', chip('기기에서 찾은 후보'), h('b', `후보 ${n}문장 → 오늘의 표현 최대 ${CONFIG.recommend.max}개`)), h('p.muted', '아직 아무것도 보내지 않았어요. 민감한 문장은 눌러서 빼 주세요. 저장하지 않은 후보는 화면을 닫으면 사라져요.'), pickRow));
     bar.replaceChildren(
       btn(
@@ -610,7 +619,7 @@ export async function find(app: App): Promise<HTMLElement> {
         { disabled: !n },
       ),
       btn(
-        saver ? (n ? `고른 ${n}문장만 AI로` : '문장을 골라 주세요') : 'AI로 고르기',
+        saver || wide ? (n ? `고른 ${n}문장만 AI로` : '문장을 골라 주세요') : 'AI로 고르기',
         async () => {
           if (!n) return;
           if (!(await sameChat(app, st.loaded!.chat.key))) return reset();

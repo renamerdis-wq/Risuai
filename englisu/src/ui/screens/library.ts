@@ -158,7 +158,7 @@ export function library(app: App): HTMLElement {
             )
           : null,
       ),
-      data.sentences.length ? null : h('div.empty', mascot('hungry', 104), h('p', '아직 담은 문장이 없어요.'), h('p.muted', '읽다가 마음에 남은 대목을 담아 보세요.'), h('div.stack', btn('한영 같이 보기', () => app.go('bilingual'), 'pri block'), btn('오늘의 표현 찾기', () => app.go('find'), 'block'))),
+      data.sentences.length ? null : h('div.empty', mascot('hungry', 104), h('p', '아직 담은 문장이 없어요.'), h('p.muted', '읽다가 마음에 남은 대목을 담아 보세요.'), h('div.stack', btn('한영 같이 보기', () => app.go('bilingual'), 'pri block'), btn('채팅에서 표현 찾기', () => app.go('find'), 'block'))),
       listEl,
       bar,
     ),
