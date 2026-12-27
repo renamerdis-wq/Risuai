@@ -1,0 +1,1050 @@
+[
+  {
+    "id": "en.one_s_voice_crack",
+    "display": "one's voice cracks",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "목소리가 갈라지다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their"
+            ]
+          },
+          "voice",
+          {
+            "oneOf": [
+              "crack",
+              "cracks",
+              "cracked",
+              "cracking"
+            ]
+          }
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "romance"
+    ]
+  },
+  {
+    "id": "en.the_corner_of_one_s_mouth_twitch",
+    "display": "the corner of one's mouth twitches",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "입꼬리가 살짝 움찔하다",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "the",
+          "corner",
+          "of",
+          {
+            "oneOf": [
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their"
+            ]
+          },
+          "mouth",
+          {
+            "oneOf": [
+              "twitch",
+              "twitches",
+              "twitched",
+              "twitching"
+            ]
+          }
+        ],
+        "mask": [
+          5
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "romance"
+    ]
+  },
+  {
+    "id": "en.a_second_longer_than",
+    "display": "a second longer than",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~보다 딱 한 박자 더 오래",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "a",
+          "second",
+          "longer",
+          "than"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "romance"
+    ]
+  },
+  {
+    "id": "en.read_too_much_into",
+    "display": "read too much into",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~에 지나치게 의미를 부여하다",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "read",
+              "reads",
+              "reading"
+            ]
+          },
+          "too",
+          "much",
+          "into"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "romance"
+    ]
+  },
+  {
+    "id": "en.wear_one_s_heart_on_one_s_sleeve",
+    "display": "wear one's heart on one's sleeve",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "감정을 숨기지 않고 드러내다",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "wear",
+              "wears",
+              "wore",
+              "worn",
+              "wearing"
+            ]
+          },
+          "my",
+          "heart",
+          "on",
+          "my",
+          "sleeve"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "wear",
+              "wears",
+              "wore",
+              "worn",
+              "wearing"
+            ]
+          },
+          "your",
+          "heart",
+          "on",
+          "your",
+          "sleeve"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "wear",
+              "wears",
+              "wore",
+              "worn",
+              "wearing"
+            ]
+          },
+          "his",
+          "heart",
+          "on",
+          "his",
+          "sleeve"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "wear",
+              "wears",
+              "wore",
+              "worn",
+              "wearing"
+            ]
+          },
+          "her",
+          "heart",
+          "on",
+          "her",
+          "sleeve"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "wear",
+              "wears",
+              "wore",
+              "worn",
+              "wearing"
+            ]
+          },
+          "our",
+          "heart",
+          "on",
+          "our",
+          "sleeve"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "wear",
+              "wears",
+              "wore",
+              "worn",
+              "wearing"
+            ]
+          },
+          "their",
+          "heart",
+          "on",
+          "their",
+          "sleeve"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "romance"
+    ]
+  },
+  {
+    "id": "en.give_the_game_away",
+    "display": "give the game away",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "무심코 속마음이나 비밀을 들키다",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "give",
+              "gives",
+              "gave",
+              "given",
+              "giving"
+            ]
+          },
+          "the",
+          "game",
+          "away"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "romance"
+    ]
+  },
+  {
+    "id": "en.leave_someone_hanging",
+    "display": "leave someone hanging",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "답을 주지 않고 애타게 기다리게 하다",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "leave",
+              "leaves",
+              "left",
+              "leaving"
+            ]
+          },
+          {
+            "oneOf": [
+              "me",
+              "you",
+              "him",
+              "her",
+              "us",
+              "them"
+            ]
+          },
+          "hanging"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "romance"
+    ]
+  },
+  {
+    "id": "en.get_one_s_hopes_up",
+    "display": "get one's hopes up",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "괜히 기대를 품게 하다",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "get",
+              "gets",
+              "got",
+              "gotten",
+              "getting"
+            ]
+          },
+          {
+            "oneOf": [
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their"
+            ]
+          },
+          "hopes",
+          "up"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "romance"
+    ]
+  },
+  {
+    "id": "en.hang_in_the_air",
+    "display": "hang in the air",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "공중에 떠 있다, 말이나 기운이 감돌다",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "hang",
+              "hangs",
+              "hung",
+              "hanging"
+            ]
+          },
+          "in",
+          "the",
+          "air"
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "fantasy"
+    ]
+  },
+  {
+    "id": "en.out_of_thin_air",
+    "display": "out of thin air",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "아무것도 없던 허공에서 갑자기",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "out",
+          "of",
+          "thin",
+          "air"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "fantasy"
+    ]
+  },
+  {
+    "id": "en.ward_off",
+    "display": "ward off",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "위험이나 공격을 막아 내다",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "ward",
+              "wards",
+              "warded",
+              "warding"
+            ]
+          },
+          "off"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "fantasy"
+    ]
+  },
+  {
+    "id": "en.at_the_mercy_of",
+    "display": "at the mercy of",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~의 처분에 맡겨진, ~에 휘둘리는",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "at",
+          "the",
+          "mercy",
+          "of"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "fantasy"
+    ]
+  },
+  {
+    "id": "en.take_hold_of",
+    "display": "take hold of",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 사로잡다, ~을 움켜잡다",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "take",
+              "takes",
+              "took",
+              "taken",
+              "taking"
+            ]
+          },
+          "hold",
+          "of"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "fantasy"
+    ]
+  },
+  {
+    "id": "en.seal_one_s_fate",
+    "display": "seal one's fate",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "운명을 결정짓다",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "seal",
+              "seals",
+              "sealed",
+              "sealing"
+            ]
+          },
+          {
+            "oneOf": [
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their"
+            ]
+          },
+          "fate"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "fantasy"
+    ]
+  },
+  {
+    "id": "en.come_at_a_price",
+    "display": "come at a price",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "대가가 따르다",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "come",
+              "comes",
+              "came",
+              "coming"
+            ]
+          },
+          "at",
+          "a",
+          "price"
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "fantasy"
+    ]
+  },
+  {
+    "id": "en.at_one_s_peril",
+    "display": "at one's peril",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "위험을 감수하고, 그러다 큰코다칠 줄 알고",
+        "levelHint": "C2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "at",
+          {
+            "oneOf": [
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their"
+            ]
+          },
+          "peril"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "fantasy"
+    ]
+  },
+  {
+    "id": "en.a_little_too_quickly",
+    "display": "a little too quickly",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "어쩐지 너무 서둘러",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "a",
+          "little",
+          "too",
+          "quickly"
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "mystery"
+    ]
+  },
+  {
+    "id": "en.to_no_one_in_particular",
+    "display": "to no one in particular",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "딱히 누구에게랄 것도 없이",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "to",
+          "no",
+          "one",
+          "in",
+          "particular"
+        ],
+        "mask": [
+          4
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "mystery"
+    ]
+  },
+  {
+    "id": "en.rule_out",
+    "display": "rule out",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "가능성을 배제하다",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "rule",
+              "rules",
+              "ruled",
+              "ruling"
+            ]
+          },
+          "out"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "mystery"
+    ]
+  },
+  {
+    "id": "en.piece_together",
+    "display": "piece together",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "흩어진 단서를 모아 재구성하다",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "piece",
+              "pieced",
+              "piecing"
+            ]
+          },
+          "together"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "mystery"
+    ]
+  },
+  {
+    "id": "en.in_plain_sight",
+    "display": "in plain sight",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "누구나 볼 수 있는 뻔한 곳에",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "plain",
+          "sight"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "mystery"
+    ]
+  },
+  {
+    "id": "en.a_red_herring",
+    "display": "a red herring",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "주의를 엉뚱한 데로 돌리는 단서",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "a",
+          "red",
+          "herring"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "mystery"
+    ]
+  },
+  {
+    "id": "en.throw_someone_off_the_scent",
+    "display": "throw someone off the scent",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~이 추적을 못 하게 혼선을 주다",
+        "levelHint": "C2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "throw",
+              "throws",
+              "threw",
+              "thrown",
+              "throwing"
+            ]
+          },
+          {
+            "oneOf": [
+              "me",
+              "you",
+              "him",
+              "her",
+              "us",
+              "them"
+            ]
+          },
+          "off",
+          "the",
+          "scent"
+        ],
+        "mask": [
+          4
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "mystery"
+    ]
+  },
+  {
+    "id": "en.cast_doubt_on",
+    "display": "cast doubt on",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~에 의문을 제기하다",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "cast",
+              "casts",
+              "casting"
+            ]
+          },
+          "doubt",
+          "on"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "mystery"
+    ]
+  },
+  {
+    "id": "en.against_one_s_better_judgment",
+    "display": "against one's better judgment",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "그러면 안 된다는 걸 알면서도",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "against",
+          {
+            "oneOf": [
+              "my",
+              "your",
+              "his",
+              "her",
+              "our",
+              "their"
+            ]
+          },
+          "better",
+          {
+            "oneOf": [
+              "judgment",
+              "judgement"
+            ]
+          }
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "mystery"
+    ]
+  }
+]

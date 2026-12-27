@@ -1,0 +1,162 @@
+[
+  {
+    "id": "w.wistful",
+    "en": "He gave the old piano a wistful smile.",
+    "ko": "그는 낡은 피아노를 보며 그리움 어린 미소를 지었다."
+  },
+  {
+    "id": "w.wistfully",
+    "en": "“We used to dance here,” she said wistfully.",
+    "ko": "“우리 여기서 춤추곤 했는데.” 그녀가 그리운 듯 말했다."
+  },
+  {
+    "id": "w.rueful",
+    "en": "He glanced at the bill with a rueful smile.",
+    "ko": "그는 계산서를 흘끗 보고 씁쓸한 미소를 지었다."
+  },
+  {
+    "id": "w.wry",
+    "en": "Her wry comment broke the tension.",
+    "ko": "그녀의 씁쓸한 농담 한마디에 긴장이 풀렸다."
+  },
+  {
+    "id": "w.wryly",
+    "en": "“Great start,” I said wryly as the engine died.",
+    "ko": "시동이 꺼지자 나는 “시작이 좋네.” 하고 씁쓸하게 농담했다."
+  },
+  {
+    "id": "w.tenderly",
+    "en": "She tenderly tucked a blanket around him.",
+    "ko": "그녀는 그에게 다정하게 담요를 여며 주었다."
+  },
+  {
+    "id": "w.adoration",
+    "en": "He watched his sister with pure adoration.",
+    "ko": "그는 누나를 선망에 가득 찬 눈으로 바라봤다."
+  },
+  {
+    "id": "w.infatuation",
+    "en": "I mistook my infatuation for love.",
+    "ko": "나는 잠깐 푹 빠진 감정을 사랑으로 착각했다."
+  },
+  {
+    "id": "w.apprehensive",
+    "en": "I felt apprehensive about meeting his family.",
+    "ko": "그의 가족을 만날 생각에 마음이 불안했다."
+  },
+  {
+    "id": "w.apprehensively",
+    "en": "She glanced apprehensively at the clock.",
+    "ko": "그녀는 걱정스럽게 시계를 흘끗 보았다."
+  },
+  {
+    "id": "w.trepidation",
+    "en": "With some trepidation, I opened the envelope.",
+    "ko": "나는 조금 두려운 마음으로 봉투를 열었다."
+  },
+  {
+    "id": "w.tentatively",
+    "en": "“Can I stay?” he asked tentatively.",
+    "ko": "“나 여기 있어도 돼?” 그가 조심스레 물었다."
+  },
+  {
+    "id": "w.mortified",
+    "en": "I was mortified when the recording played aloud.",
+    "ko": "녹음이 크게 재생되자 나는 쥐구멍에라도 숨고 싶었다."
+  },
+  {
+    "id": "w.disconcerted",
+    "en": "He looked disconcerted by my silence.",
+    "ko": "내가 말이 없자 그는 당황한 듯했다."
+  },
+  {
+    "id": "w.incredulously",
+    "en": "“You sold the boat?” she asked incredulously.",
+    "ko": "“배를 팔았다고?” 그녀가 믿기지 않는다는 듯 물었다."
+  },
+  {
+    "id": "w.bemused",
+    "en": "A bemused smile spread across his face.",
+    "ko": "그의 얼굴에 어리둥절한 미소가 번졌다."
+  },
+  {
+    "id": "w.defiantly",
+    "en": "She lifted her chin defiantly.",
+    "ko": "그녀는 맞서겠다는 듯 턱을 치켜들었다."
+  },
+  {
+    "id": "w.exasperated",
+    "en": "He sounded exasperated after the fifth call.",
+    "ko": "다섯 번째 통화를 마친 그의 목소리에는 짜증이 잔뜩 묻어났다."
+  },
+  {
+    "id": "w.resentfully",
+    "en": "“You never asked me,” he muttered resentfully.",
+    "ko": "“나한텐 물어보지도 않았잖아.” 그가 분한 듯 중얼거렸다."
+  },
+  {
+    "id": "w.contemptuous",
+    "en": "She greeted the proposal with a contemptuous laugh.",
+    "ko": "그녀는 그 제안을 듣고 경멸하듯 웃었다."
+  },
+  {
+    "id": "w.dismissive",
+    "en": "His dismissive shrug hurt more than the words.",
+    "ko": "그가 무시하듯 어깨를 으쓱한 게 그 말보다 더 아팠다."
+  },
+  {
+    "id": "w.scornfully",
+    "en": "“A hero?” she repeated scornfully.",
+    "ko": "“영웅이라고?” 그녀가 비웃듯 되물었다."
+  },
+  {
+    "id": "w.sullen",
+    "en": "We ate in sullen silence.",
+    "ko": "우리는 서로 뚱한 얼굴로 말없이 밥을 먹었다."
+  },
+  {
+    "id": "w.envious",
+    "en": "I was envious of their easy friendship.",
+    "ko": "나는 둘이 스스럼없이 지내는 게 부러웠다."
+  },
+  {
+    "id": "w.forlorn",
+    "en": "He looked forlorn on the empty platform.",
+    "ko": "텅 빈 승강장에 선 그가 쓸쓸해 보였다."
+  },
+  {
+    "id": "w.solace",
+    "en": "She found solace in baking bread.",
+    "ko": "그녀는 빵을 구우며 위안을 얻었다."
+  },
+  {
+    "id": "w.reassurance",
+    "en": "I squeezed his hand in reassurance.",
+    "ko": "나는 그를 안심시키려고 손을 꼭 잡아 주었다."
+  },
+  {
+    "id": "w.uneasiness",
+    "en": "My uneasiness grew as the lights went out.",
+    "ko": "불이 하나씩 꺼지자 불안감이 커졌다."
+  },
+  {
+    "id": "w.nonchalantly",
+    "en": "He slipped the letter into his pocket nonchalantly.",
+    "ko": "그는 아무렇지도 않은 듯 편지를 주머니에 넣었다."
+  },
+  {
+    "id": "w.feign",
+    "en": "I feigned surprise for her sake.",
+    "ko": "나는 그녀를 위해 놀란 척했다."
+  },
+  {
+    "id": "w.grimace",
+    "en": "She grimaced at the bitter taste.",
+    "ko": "그녀는 쓴맛에 얼굴을 찡그렸다."
+  },
+  {
+    "id": "w.earnestly",
+    "en": "“Please trust me,” he said earnestly.",
+    "ko": "“제발 날 믿어 줘.” 그가 간절하게 말했다."
+  }
+]

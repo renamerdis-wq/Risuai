@@ -1,0 +1,32 @@
+2 adj wistful|아련한 그리움이 묻어나는|He gave the old piano a wistful smile.|그는 낡은 피아노를 보며 그리움 어린 미소를 지었다.
+2 adv wistfully|아쉬움과 그리움을 담아|“We used to dance here,” she said wistfully.|“우리 여기서 춤추곤 했는데.” 그녀가 그리운 듯 말했다.
+2 adj rueful|후회나 아쉬움이 묻어나는, 씁쓸한|He glanced at the bill with a rueful smile.|그는 계산서를 흘끗 보고 씁쓸한 미소를 지었다.
+2 adj wry|씁쓸한 익살이나 비꼼이 섞인|Her wry comment broke the tension.|그녀의 씁쓸한 농담 한마디에 긴장이 풀렸다.
+2 adv wryly|씁쓸하게 농담하듯, 비꼬듯이|“Great start,” I said wryly as the engine died.|시동이 꺼지자 나는 “시작이 좋네.” 하고 씁쓸하게 농담했다.
+1 adv tenderly|애정을 담아 다정하게, 살살|She tenderly tucked a blanket around him.|그녀는 그에게 다정하게 담요를 여며 주었다.
+1 noun adoration|깊은 애정이나 흠모, 숭배|He watched his sister with pure adoration.|그는 누나를 선망에 가득 찬 눈으로 바라봤다.
+2 noun infatuation infatuations|한때 강하게 빠져드는 감정, 열병 같은 사랑|I mistook my infatuation for love.|나는 잠깐 푹 빠진 감정을 사랑으로 착각했다.
+1 adj apprehensive|앞일이 걱정되는, 불안한|I felt apprehensive about meeting his family.|그의 가족을 만날 생각에 마음이 불안했다.
+2 adv apprehensively|걱정스러운 기색으로|She glanced apprehensively at the clock.|그녀는 걱정스럽게 시계를 흘끗 보았다.
+2 noun trepidation|앞일에 대한 두려움과 긴장|With some trepidation, I opened the envelope.|나는 조금 두려운 마음으로 봉투를 열었다.
+1 adv tentatively|확신 없이 조심스럽게 / 잠정적으로|“Can I stay?” he asked tentatively.|“나 여기 있어도 돼?” 그가 조심스레 물었다.
+2 adj mortified|몹시 창피한, 쥐구멍에라도 숨고 싶은|I was mortified when the recording played aloud.|녹음이 크게 재생되자 나는 쥐구멍에라도 숨고 싶었다.
+2 adj disconcerted|예상 밖의 일에 당황한|He looked disconcerted by my silence.|내가 말이 없자 그는 당황한 듯했다.
+2 adv incredulously|믿을 수 없다는 듯이|“You sold the boat?” she asked incredulously.|“배를 팔았다고?” 그녀가 믿기지 않는다는 듯 물었다.
+2 adj bemused|어리둥절한, 영문을 모르겠다는 듯한|A bemused smile spread across his face.|그의 얼굴에 어리둥절한 미소가 번졌다.
+1 adv defiantly|반항적으로, 맞서듯 당당하게|She lifted her chin defiantly.|그녀는 맞서겠다는 듯 턱을 치켜들었다.
+1 adj exasperated|거듭된 일에 짜증이 극에 달한|He sounded exasperated after the fifth call.|다섯 번째 통화를 마친 그의 목소리에는 짜증이 잔뜩 묻어났다.
+1 adv resentfully|분하고 억울한 마음으로|“You never asked me,” he muttered resentfully.|“나한텐 물어보지도 않았잖아.” 그가 분한 듯 중얼거렸다.
+2 adj contemptuous|경멸이 담긴, 깔보는|She greeted the proposal with a contemptuous laugh.|그녀는 그 제안을 듣고 경멸하듯 웃었다.
+1 adj dismissive|대수롭지 않게 여기며 무시하는|His dismissive shrug hurt more than the words.|그가 무시하듯 어깨를 으쓱한 게 그 말보다 더 아팠다.
+2 adv scornfully|업신여기며, 비웃듯이|“A hero?” she repeated scornfully.|“영웅이라고?” 그녀가 비웃듯 되물었다.
+2 adj sullen|사람이 뚱하고 말이 없는 / 빛이나 하늘이 탁하고 어두운|We ate in sullen silence.|우리는 서로 뚱한 얼굴로 말없이 밥을 먹었다.
+1 adj envious|남이 가진 것을 부러워하는|I was envious of their easy friendship.|나는 둘이 스스럼없이 지내는 게 부러웠다.
+2 adj forlorn|외롭고 쓸쓸한 / (희망·시도 등이) 가망이 희박한|He looked forlorn on the empty platform.|텅 빈 승강장에 선 그가 쓸쓸해 보였다.
+1 noun solace|힘들 때 얻는 위안|She found solace in baking bread.|그녀는 빵을 구우며 위안을 얻었다.
+1 noun reassurance reassurances|안심시켜 주는 말이나 행동, 안도감|I squeezed his hand in reassurance.|나는 그를 안심시키려고 손을 꼭 잡아 주었다.
+1 noun uneasiness|마음이 편치 않음, 불안감|My uneasiness grew as the lights went out.|불이 하나씩 꺼지자 불안감이 커졌다.
+2 adv nonchalantly|태연하게, 아무렇지도 않다는 듯이|He slipped the letter into his pocket nonchalantly.|그는 아무렇지도 않은 듯 편지를 주머니에 넣었다.
+2 verb feign feigns feigned feigning|감정이나 상태를 가장하다, ~인 척하다|I feigned surprise for her sake.|나는 그녀를 위해 놀란 척했다.
+2 verb grimace grimaces grimaced grimacing|얼굴을 찡그리다 / 찡그린 표정|She grimaced at the bitter taste.|그녀는 쓴맛에 얼굴을 찡그렸다.
+1 adv earnestly|진심을 담아, 간절하게|“Please trust me,” he said earnestly.|“제발 날 믿어 줘.” 그가 간절하게 말했다.

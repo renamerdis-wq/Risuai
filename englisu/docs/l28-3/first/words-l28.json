@@ -1,0 +1,784 @@
+[
+  {
+    "id": "w.ruefully",
+    "lemma": "ruefully",
+    "forms": [
+      "ruefully"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "후회나 아쉬움을 담아 씁쓸하게"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.grudgingly",
+    "lemma": "grudgingly",
+    "forms": [
+      "grudgingly"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "내키지 않지만 마지못해"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.gingerly",
+    "lemma": "gingerly",
+    "forms": [
+      "gingerly"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "다치거나 망가질까 봐 조심조심"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.sheepishly",
+    "lemma": "sheepishly",
+    "forms": [
+      "sheepishly"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "멋쩍게, 쑥스러운 듯이"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.smugly",
+    "lemma": "smugly",
+    "forms": [
+      "smugly"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "혼자 우쭐해하며, 잘난 체하며"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.pointedly",
+    "lemma": "pointedly",
+    "forms": [
+      "pointedly"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "상대가 알아차리도록 보란 듯이"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.haltingly",
+    "lemma": "haltingly",
+    "forms": [
+      "haltingly"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "말이나 동작이 자꾸 끊기며, 더듬더듬"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.primly",
+    "lemma": "primly",
+    "forms": [
+      "primly"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "새침하게, 격식을 차리며 얌전하게"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.raggedly",
+    "lemma": "raggedly",
+    "forms": [
+      "raggedly"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "불규칙하게, 숨이나 목소리가 거칠게 끊기며"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.warily",
+    "lemma": "warily",
+    "forms": [
+      "warily"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "경계하며 조심스럽게"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.flatly",
+    "lemma": "flatly",
+    "forms": [
+      "flatly"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "단호하게, 딱 잘라 / 무미건조하게"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.wearily",
+    "lemma": "wearily",
+    "forms": [
+      "wearily"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "지친 기색으로"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.solemnly",
+    "lemma": "solemnly",
+    "forms": [
+      "solemnly"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "엄숙하게, 진지하게"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.briskly",
+    "lemma": "briskly",
+    "forms": [
+      "briskly"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "활기차고 빠르게 / 사무적으로 딱딱하게"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.grimly",
+    "lemma": "grimly",
+    "forms": [
+      "grimly"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "침통하게, 비장한 표정으로"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.shakily",
+    "lemma": "shakily",
+    "forms": [
+      "shakily"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "떨리거나 불안정하게"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.uneasily",
+    "lemma": "uneasily",
+    "forms": [
+      "uneasily"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "마음이 불편하거나 불안한 듯이"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.unmistakably",
+    "lemma": "unmistakably",
+    "forms": [
+      "unmistakably"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "틀림없이, 뚜렷하게"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.crookedly",
+    "lemma": "crookedly",
+    "forms": [
+      "crookedly"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "한쪽으로 비뚤게, 삐딱하게"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.alcove",
+    "lemma": "alcove",
+    "forms": [
+      "alcove",
+      "alcoves"
+    ],
+    "pos": "noun",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "벽 안쪽으로 움푹 들어간 작은 공간"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.galley",
+    "lemma": "galley",
+    "forms": [
+      "galley",
+      "galleys"
+    ],
+    "pos": "noun",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "배나 항공기 등의 조리실 / 옛날 노를 젓는 배"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.airlock",
+    "lemma": "airlock",
+    "forms": [
+      "airlock",
+      "airlocks"
+    ],
+    "pos": "noun",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "기압이 다른 두 공간 사이의 밀폐실"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.parchment",
+    "lemma": "parchment",
+    "forms": [
+      "parchment",
+      "parchments"
+    ],
+    "pos": "noun",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "글을 쓰는 양피지 / 유산지"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.stairwell",
+    "lemma": "stairwell",
+    "forms": [
+      "stairwell",
+      "stairwells"
+    ],
+    "pos": "noun",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "건물 안에서 계단이 이어지는 공간, 계단실"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.knuckle",
+    "lemma": "knuckle",
+    "forms": [
+      "knuckle",
+      "knuckles"
+    ],
+    "pos": "noun",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "손가락 관절, 주먹을 쥘 때 튀어나오는 마디"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.alibi",
+    "lemma": "alibi",
+    "forms": [
+      "alibi",
+      "alibis"
+    ],
+    "pos": "noun",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "사건 당시 다른 곳에 있었다는 증거, 알리바이"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.incongruous",
+    "lemma": "incongruous",
+    "forms": [
+      "incongruous"
+    ],
+    "pos": "adj",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "주변과 어울리지 않는, 생뚱맞은"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.inconspicuous",
+    "lemma": "inconspicuous",
+    "forms": [
+      "inconspicuous"
+    ],
+    "pos": "adj",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "눈에 잘 띄지 않는"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.incriminating",
+    "lemma": "incriminating",
+    "forms": [
+      "incriminating"
+    ],
+    "pos": "adj",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "범죄 연루를 시사하는, 혐의를 뒷받침하는"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.evasive",
+    "lemma": "evasive",
+    "forms": [
+      "evasive"
+    ],
+    "pos": "adj",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "직답을 피하는, 회피하는"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.brittle",
+    "lemma": "brittle",
+    "forms": [
+      "brittle"
+    ],
+    "pos": "adj",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "쉽게 부서지는 / 목소리나 웃음이 금방이라도 깨질 듯한"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.cramped",
+    "lemma": "cramped",
+    "forms": [
+      "cramped"
+    ],
+    "pos": "adj",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "비좁은 / 글씨가 다닥다닥 붙은"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.crooked",
+    "lemma": "crooked",
+    "forms": [
+      "crooked"
+    ],
+    "pos": "adj",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "휘거나 비뚤어진 / 부정한"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.spotless",
+    "lemma": "spotless",
+    "forms": [
+      "spotless"
+    ],
+    "pos": "adj",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "티 없이 깨끗한 / 흠잡을 데 없는"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.dubious",
+    "lemma": "dubious",
+    "forms": [
+      "dubious"
+    ],
+    "pos": "adj",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "미심쩍은, 의심스러워하는"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.fumble",
+    "lemma": "fumble",
+    "forms": [
+      "fumble",
+      "fumbles",
+      "fumbled",
+      "fumbling"
+    ],
+    "pos": "verb",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "서툴게 처리하다, 허둥대며 더듬다"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.glisten",
+    "lemma": "glisten",
+    "forms": [
+      "glisten",
+      "glistens",
+      "glistened",
+      "glistening"
+    ],
+    "pos": "verb",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "물기나 빛을 받아 반짝이다"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.scowl",
+    "lemma": "scowl",
+    "forms": [
+      "scowl",
+      "scowls",
+      "scowled",
+      "scowling"
+    ],
+    "pos": "verb",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "눈살을 찌푸리며 노려보다 / 험악한 표정"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.blanch",
+    "lemma": "blanch",
+    "forms": [
+      "blanch",
+      "blanches",
+      "blanched",
+      "blanching"
+    ],
+    "pos": "verb",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "얼굴이 창백해지다 / 살짝 데치다"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.fluster",
+    "lemma": "fluster",
+    "forms": [
+      "fluster",
+      "flusters",
+      "flustered",
+      "flustering"
+    ],
+    "pos": "verb",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "당황하게 하다, 허둥대게 하다"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  }
+]
