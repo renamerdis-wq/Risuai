@@ -22,7 +22,7 @@ for (const b of rows)
     const taken = new Set(scan.candidates.map((c) => c.en));
     // 앱과 같은 순서: 보충 표현을 먼저 고르고, 그 문장을 뺀 나머지에서 낱말을 고른다.
     const fills = fillPhrases(a, commonIndex(), { level, have: scan.candidates.length, taken });
-    const plan = planWords(a, rpIndex(), wordIndex(), advIndex(), BASIC_VERBS, { level, takenSentences: new Set([...taken, ...fills.map((f) => f.en)]), max: 3 });
+    const plan = planWords(a, rpIndex(), wordIndex(), advIndex(), BASIC_VERBS, { level, cover: commonIndex(), takenSentences: new Set([...taken, ...fills.map((f) => f.en)]), max: 3 } as any);
     // 뜻 확인 목록(앱의 confirmList): 자동 추천이 잡은 문장 · 같은 문장 · 같은 표현은 한 번만
     const pickEn = new Set(scan.picks.map((p) => p.en));
     const seenEn = new Set<string>();

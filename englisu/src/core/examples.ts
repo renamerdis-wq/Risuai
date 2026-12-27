@@ -43,6 +43,19 @@ export function setExamples(next: Example[]): void {
 }
 export const exampleCount = (): number => list.length;
 
+/** 첫인사 예시(Please turn off the light.)와 표현이 겹치는 예문: 그 수준의 맨 뒤에 권한다 */
+const LATE = new Set(['l29-a2-002']);
+
+/**
+ * 처음 가릴 짧은 범위. 사이에 목적어가 끼는 표현(pick you up, take … into account: 세 낱말 이상)은 첫 낱말(동사)만 먼저 가려
+ * 목적어와 나머지를 보여 준다. 익숙해지면 기존 규칙대로 표현 전체로 넓어진다. 한두 낱말짜리는 전체를 가린다(undefined).
+ */
+export function exampleShort(e: Example): { start: number; end: number } | undefined {
+  const at = exampleStart(e);
+  const words = e.answer.trim().split(/\s+/);
+  return at >= 0 && words.length >= 3 ? { start: at, end: at + words[0].length } : undefined;
+}
+
 /**
  * 오늘 내장 예문으로 채울 수 있는 자리: 목표 − 오늘 마친 서로 다른 카드 − 지금 풀 수 있는 계획 카드(0 이상, 한 번에 최대 10장).
  * 새 표현을 넣지 않는 '복습만' 설정이면 0이다.
@@ -56,5 +69,6 @@ export function exampleRoom(data: Pick<AppData, 'reviews' | 'cards' | 'sentences
 /** 이 수준에서 아직 담지 않은 예문(담은 예문의 카드를 지우면 다시 후보가 된다). 수준을 낮춰 채우지 않는다 */
 export function exampleCandidates(data: Pick<AppData, 'cards'>, level: Cefr): Example[] {
   const have = new Set(data.cards.map((c) => c.exampleId).filter(Boolean));
-  return list.filter((e) => e.level === level && !have.has(e.id));
+  const mine = list.filter((e) => e.level === level && !have.has(e.id));
+  return [...mine.filter((e) => !LATE.has(e.id)), ...mine.filter((e) => LATE.has(e.id))];
 }

@@ -17732,7 +17732,7 @@
   },
   {
     "id": "w.consent",
-    "revision": 1,
+    "revision": 2,
     "lemma": "consent",
     "pos": "noun",
     "level": "C1",
@@ -17742,7 +17742,7 @@
     "senses": [
       {
         "id": "main",
-        "ko": "동의 / 허락"
+        "ko": "동의 / 동의하다"
       }
     ],
     "source": "original",

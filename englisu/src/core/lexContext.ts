@@ -6,7 +6,7 @@
 import { normalizeAnswer, wordCount } from './text';
 import { LEVELS, type Cefr } from './types';
 import type { ExtractedAnswer } from './extract';
-import { chooseLowerWords, chooseWords, scanAll, type LexIndex, type LexPick, type WordIndex, type WordMatch, type WordPick, type WordPickOptions } from './lexicon';
+import { chooseLowerWords, chooseWords, matchSentence, scanAll, type LexIndex, type LexPick, type WordIndex, type WordMatch, type WordPick, type WordPickOptions } from './lexicon';
 
 /** 초급 낱말: see to(맡아 돌보다) · give way(무너지다) · turn out(드러나다) · go by(지나가다) · let go(놓다)는 대표 뜻과 다르다 */
 export function blockedPair(lemma: string, right: string, left = ''): boolean {
@@ -76,7 +76,9 @@ export function planWords(answers: ExtractedAnswer[], phrases: LexIndex, main: W
   // C2 학습자: 빈자리(3 - C2 낱말 수)만큼 C1 낱말을 따로 준비한다. 먼저 기존 낱말에서, 모자라면 고급 보충에서.
   const lower = chooseLowerWords(answers, phrases, main, opt, own);
   if (opt.level === 'C2' && own.length + lower.length < max) lower.push(...chooseLowerWords(answers, phrases, adv, opt, [...own, ...lower]));
-  return { own, lower };
+  // 보충 표현(숙어) 안에 든 낱말은 단독 후보에서 뺀다: 그 표현이 수준 밖이라 권해지지 않을 때도 낱말만 따로 권하면 뜻이 어긋난다.
+  const inPhrase = (p: WordPick) => !!opt.cover && matchSentence(p.en, opt.cover).some((m) => p.match.start < m.end && m.start < p.match.end);
+  return { own: own.filter((p) => !inPhrase(p)), lower: lower.filter((p) => !inPhrase(p)) };
 }
 
 export interface FillOptions {

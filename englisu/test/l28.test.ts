@@ -74,3 +74,21 @@ describe('1.74.0 문맥 뜻: fog · mist + hang', () => {
   });
 });
 
+describe('1.74.0 L28 독립 검수 뒤 보완', () => {
+  it('at the mercy of 안의 mercy 는 C2 학습자가 C1 낱말을 펼쳐도 단독으로 권하지 않는다', async () => {
+    const { planWords } = await import('../src/core/lexContext');
+    const { advIndex, BASIC_VERBS, commonIndex, rpIndex, wordIndex } = await import('../src/core/lexiconData');
+    const { extractAnswer } = await import('../src/core/extract');
+    const a = [{ ...extractAnswer('“We are at the mercy of the storm tonight.”'), recency: 0, msgId: 'm1' }];
+    const without = planWords(a, rpIndex(), wordIndex(), advIndex(), BASIC_VERBS, { level: 'C2', takenSentences: new Set(), max: 3 });
+    const withCover = planWords(a, rpIndex(), wordIndex(), advIndex(), BASIC_VERBS, { level: 'C2', cover: commonIndex(), takenSentences: new Set(), max: 3 });
+    expect([...without.own, ...without.lower].some((p) => p.match.lemma === 'mercy')).toBe(true);
+    expect([...withCover.own, ...withCover.lower].some((p) => p.match.lemma === 'mercy')).toBe(false);
+  });
+  it('consent 는 동사로도 읽힌다(Did the oracle consent?)', async () => {
+    const { matchWords } = await import('../src/core/lexicon');
+    const { wordIndex } = await import('../src/core/lexiconData');
+    expect(matchWords('Did the oracle consent?', wordIndex()).find((m) => m.lemma === 'consent')!.ko).toBe('동의 / 동의하다');
+  });
+});
+

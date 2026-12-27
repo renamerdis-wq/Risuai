@@ -160,6 +160,8 @@ if (params.get('crown')) CONFIG.shopFlags['effect.crown'] = true;
 (dev as any).sprites = spriteDebug;
 // ?season=off : 계절 무료 기간과 기념장을 끈다(계절과 무관한 시험용)
 if (params.get('season') === 'off') setSeasonCalendar([]);
+// ?examples=off : 내장 예문 없이(L29 이전의 첫 화면. 예문과 무관한 시험용)
+if (params.get('examples') === 'off') setExamples([]);
 // lex=off: 기기 사전 찾기를 끄고 예전 후보 목록부터 보는 시험용
 if (params.get('lex') === 'off') (CONFIG.features as { localLexicon: boolean }).localLexicon = false;
 // gifts=off: 잉수가 먼저 준비하는 선물(계절·친밀도 편지)을 끈다(돌봄 그림을 보는 기존 시험용)

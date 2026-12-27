@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { exampleCandidates, exampleRoom, exampleStart, setExamples, type Example } from '../src/core/examples';
+import raw from '../src/data/examples.json';
+import { exampleCandidates, exampleRoom, exampleShort, exampleStart, setExamples, type Example } from '../src/core/examples';
+import { LEVELS } from '../src/core/types';
 
 /** L29 · 내장 예문(지어낸 문장) */
 const T = '2026-06-10';
@@ -49,3 +51,36 @@ describe('L29 내장 예문', () => {
     setExamples([]);
   });
 });
+
+describe('L29 내장 예문 자료(180장)', () => {
+  const all = raw as Example[];
+  it('여섯 수준에 30장씩, ID가 겹치지 않고, 모든 정답 범위가 원문 안의 적힌 자리에 있다', () => {
+    expect(all).toHaveLength(180);
+    expect(new Set(all.map((e) => e.id)).size).toBe(180);
+    for (const lv of LEVELS) expect(all.filter((e) => e.level === lv)).toHaveLength(30);
+    for (const e of all) {
+      const at = exampleStart(e);
+      expect(at, e.id).toBeGreaterThanOrEqual(0);
+      expect(e.en.slice(at, at + e.answer.length), e.id).toBe(e.answer);
+      expect(e.ko.trim() && e.meaningKo.trim(), e.id).toBeTruthy();
+    }
+  });
+  it('여섯 수준 모두 연결된다. 첫인사와 겹치는 turn off 예문은 그 수준의 맨 뒤에 권한다', () => {
+    setExamples(all);
+    for (const lv of LEVELS) expect(exampleCandidates({ cards: [] }, lv)).toHaveLength(30);
+    const a2 = exampleCandidates({ cards: [] }, 'A2');
+    expect(a2[0].id).toBe('l29-a2-001');
+    expect(a2[29].id).toBe('l29-a2-002');
+    setExamples([]);
+  });
+  it('사이에 목적어가 끼는 표현은 첫 낱말만 먼저 가린다(목적어는 보인다). 한두 낱말은 전체를 가린다', () => {
+    const pick = all.find((e) => e.answer === 'pick you up')!;
+    const s = exampleShort(pick)!;
+    expect(pick.en.slice(s.start, s.end)).toBe('pick');
+    const acct = all.find((e) => e.answer.endsWith('into account'))!;
+    const s2 = exampleShort(acct)!;
+    expect(acct.en.slice(s2.start, s2.end)).toBe('taken');
+    expect(exampleShort(all.find((e) => e.answer === 'wake up')!)).toBeUndefined();
+  });
+});
+

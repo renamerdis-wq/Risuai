@@ -24,7 +24,7 @@ async function open(query, storage, contextOptions) {
   // 기존 시험은 예전 후보 목록(직접 담기·AI)부터 보므로 기기 사전을 끈다. 사전 시험은 chat=lex 나 lex=on 으로 켠다.
   const q1 = /season=/.test(query) ? query : query + '&season=off';
   // 잉수가 먼저 준비하는 선물(계절·친밀도 편지)은 돌봄 그림을 바꾸므로 기본으로 끈다. 선물 시험은 gifts=on 으로 켠다.
-  const q2 = /lex=|chat=lex/.test(q1) ? q1 : q1 + '&lex=off';
+  const q2 = (/lex=|chat=lex/.test(q1) ? q1 : q1 + '&lex=off') + (/examples=/.test(q1) ? '' : '&examples=off');
   const q3 = /gifts=/.test(q2) ? q2 : q2 + '&gifts=off';
   // 선물 도착 알림 창은 자동으로 뜨면 다른 단추를 가리므로 기본으로 끈다. 알림 창 시험은 giftpop=on.
   await page.goto(`${PAGE}?${/giftpop=/.test(q3) ? q3 : q3 + '&giftpop=off'}`);
@@ -7027,6 +7027,34 @@ async function chooseDevice(page) {
       expect((await p.locator('#ex-save').innerText()) === '선택한 9장 담고 풀기', `${tag} 남은 9장 전체 선택`);
       expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
       await p.context().close();
+    }
+    // 실제 예문 자료(180장): 여섯 수준 모두 10장씩 권하고, 사이에 목적어가 끼는 표현은 목적어를 보여 준다
+    {
+      const r = await open('date=2026-06-10&chat=empty&examples=on');
+      await skipOnboarding(r);
+      for (const lv of ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']) {
+        await dev(r, (lv) => { const a = window.__dev.app; a.store.data.level.expression.manual = lv; delete a.scratch.examples; a.stack = [{ name: 'today' }]; a.go('examples'); }, lv);
+        await r.waitForSelector('#ex-save');
+        await r.waitForFunction((lv) => [...document.querySelectorAll('.urow[data-ex] .utags')].every((e) => e.textContent.includes(lv)), lv);
+        const v = await dev(r, () => ({ n: document.querySelectorAll('.urow[data-ex]').length, on: document.querySelectorAll('.urow.on').length, ids: [...document.querySelectorAll('.urow[data-ex]')].map((e) => e.dataset.ex), fits: document.documentElement.scrollWidth <= innerWidth }));
+        expect(v.n === 10 && v.on === 0 && v.ids.every((id) => id.startsWith('l29-' + lv.toLowerCase() + '-')) && v.fits, `실제 자료 ${lv}: 그 수준의 예문 10장을 미선택으로: ` + JSON.stringify(v));
+        if (lv === 'A2') expect(!v.ids.includes('l29-a2-002'), 'A2: 첫인사와 겹치는 turn off 예문은 처음 10장에 없음');
+        if (lv === 'B1') {
+          const row = await r.locator('.urow[data-ex="l29-b1-006"] .uterm').innerText();
+          expect(/^I can\s*＿＿\s*you up at the station\.$/.test(row.replace(/\s+/g, ' ')), 'B1 pick you up: 목록에서 목적어(you)와 up 은 보이고 동사만 가림: ' + row);
+          await r.locator('.urow[data-ex="l29-b1-006"] .ucheck').click();
+          await r.locator('#ex-save').click();
+          await r.waitForSelector('.sheet');
+          await chooseDevice(r);
+          await r.waitForSelector('.q-line');
+          const q = await dev(r, () => ({ line: document.querySelector('.q-line').innerText.replace(/\s+/g, ' '), target: window.__dev.app.scratch.quiz.q.target, card: window.__dev.app.store.data.cards[0].answer }));
+          expect(q.target === 'pick' && q.card === 'pick you up' && /you up at the station/.test(q.line) && !/pick/.test(q.line), 'B1 pick you up: 퀴즈에서도 목적어를 보여 주고 동사를 묻는다(카드의 정답 범위는 표현 전체): ' + JSON.stringify(q));
+          await shot(r, '150-split');
+          await dev(r, () => { const a = window.__dev.app; delete a.store.data.session; a.store.data.cards.length = 0; a.store.data.sentences.length = 0; });
+        }
+      }
+      expect(r.errors.length === 0, '실제 자료: 오류 없음: ' + r.errors.join(' | '));
+      await r.context().close();
     }
     // 복습 2 + 새 3 이 준비돼 있으면 5장만 / 비시즌에는 배지 없음 / 저장 위치 선택을 취소하면 담지 않는다
     const p = await open('date=2026-06-10&chat=empty');

@@ -672,6 +672,8 @@ export interface WordPick {
 }
 export interface WordPickOptions {
   level: Cefr;
+  /** 보충 표현 사전: 여기 든 표현의 일치 범위 안에 있는 낱말은 단독으로 권하지 않는다(at the mercy of 의 mercy). 표현이 학습자 수준 밖이어도 같다 */
+  cover?: LexIndex;
   /** 이미 카드가 있는 낱말의 ID(w.…) */
   known?: Set<string>;
   /** 이미 담은 문장(영어 원문) */
