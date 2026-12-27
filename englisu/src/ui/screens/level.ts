@@ -67,22 +67,26 @@ export function welcome(app: App, params: Record<string, any> = {}): HTMLElement
         'main.fade',
         { id: 'setup-level' },
         h('div.center', { style: 'margin-top:14px' }, mascot('idle', 132)),
-        h('div.center', h('h2', { style: 'font-size:23px;margin:10px 0 6px;letter-spacing:-.02em' }, '어느 정도부터 시작할까요?'), h('p.muted.bal', { style: 'margin:0 12px' }, '익숙한 단어가 많은 문장부터 볼 수도 있고, 짧은 문제로 지금 수준을 확인할 수도 있어요. 나중에 언제든 바꿀 수 있어요.')),
+        h('div.center', h('h2', { style: 'font-size:23px;margin:10px 0 6px;letter-spacing:-.02em' }, '영어 수준 설정하기'), h('p.muted.bal', { style: 'margin:0 12px' }, '내 수준에 맞는 표현을 추천해 드려요.')),
         h(
           'div.stack',
           { style: 'margin-top:22px' },
-          btn(
-            data.diag ? '진단 이어서 하기' : '20문제로 확인하기',
-            async () => {
-              await leave();
-              app.stack = [{ name: 'today' }];
-              app.go('diag');
+          h(
+            'button.btn.pri.big.two',
+            {
+              type: 'button',
+              id: 'setup-diag',
+              onclick: async () => {
+                await leave();
+                app.stack = [{ name: 'today' }];
+                app.go('diag');
+              },
             },
-            'pri big',
-            { id: 'setup-diag' },
+            h('span', data.diag ? '진단 이어서 하기' : '영어 수준 진단하기'),
+            h('small', '20문제 · 3~5분 · 시간제한 없음'),
           ),
           btn(
-            '직접 고르기',
+            '내 수준 직접 선택하기',
             () =>
               levelPicker(app, '어느 난도부터 볼까요?', undefined, async (l) => {
                 const at = app.store.now();
@@ -90,20 +94,20 @@ export function welcome(app: App, params: Record<string, any> = {}): HTMLElement
                 await leave();
                 const moved = afterLevel(app);
                 await app.save('settings', 'level');
-                if (!moved) app.tab('today');
-                app.toast(`${l}부터 시작할게요. 설정에서 언제든 바꿀 수 있어요.`, 2600, { nav: true });
+                // 찾기 방식 단계로 넘어갈 때는 알림을 띄우지 않는다(다음 화면의 안내를 덮는다). 고른 수준은 그 화면의 본문에 적는다.
+                if (!moved) (app.tab('today'), app.toast(`${l}부터 시작할게요. 설정에서 언제든 바꿀 수 있어요.`, 2600, { nav: true }));
               }),
             'big',
             { id: 'setup-pick' },
           ),
           s.onboarded ? null : btn('처음으로', () => app.replace('welcome'), 'big ghost', { id: 'setup-home' }),
         ),
-        h('p.tiny.center.bal', { style: 'margin-top:18px' }, '진단은 3~5분쯤 걸려요. 시간제한은 없고, 중간에 나가도 이어서 할 수 있어요.'),
+        h('p.tiny.center.bal', { style: 'margin-top:18px' }, '진단은 중간에 나가도 이어서 할 수 있어요. 수준은 나중에 언제든 바꿀 수 있어요.'),
       ),
     );
   // 첫 화면: 인사와 실제 학습 예시 한 줄, 두 갈래(수준 설정 / 예문 체험). 닫기는 언제든 된다.
   return col(
-    h('header.top', h('h1', h('span', '잉글리수')), h('span.grow'), h('button.iconbtn', { type: 'button', id: 'welcome-close', 'aria-label': '닫기', onclick: async () => (await leave(), app.tab('today')) }, icon('close'))),
+    h('header.top', h('h1', h('span', '잉글리수')), h('span.grow'), h('button.iconbtn', { type: 'button', id: 'welcome-close', 'aria-label': '플러그인 닫고 채팅으로 돌아가기', onclick: () => app.closeToChat() }, icon('close'))),
     h(
       'main.fade',
       { id: 'welcome' },
@@ -129,6 +133,7 @@ export function welcome(app: App, params: Record<string, any> = {}): HTMLElement
       ),
       h('p.tiny.center.bal', { id: 'welcome-note', style: 'margin-top:12px' }, '체험에서는 채팅을 읽지 않아요. 풀이 결과는 학습 기록에 남지 않아요.'),
       h('p.tiny.center.bal', { id: 'welcome-keep', style: 'margin-top:4px' }, '이어서 설정할 수 있도록 첫 설정 진행 상황은 이 기기에 임시 저장해요.'),
+      h('div.center', btn('나중에 할게요', async () => (await leave(), app.tab('today')), 'ghost', { id: 'welcome-later' })),
     ),
   );
 }
@@ -147,6 +152,8 @@ export function setupMethod(app: App): HTMLElement {
       'main.fade',
       { id: 'setup-method' },
       h('h2', { style: 'font-size:21px;margin:6px 0 4px;letter-spacing:-.02em' }, '표현은 어떻게 찾을까요?'),
+      // 고른 수준은 알림 대신 본문에 적는다(바꾸려면 수준 단계로 돌아간다).
+      h('div.row.setup-level-line', { id: 'setup-level-line' }, h('span.grow', '선택한 수준 ', h('b', [...new Set(DOMAINS.map((d) => effectiveLevel(app.store.data.level[d])))].join(' · '))), h('button.linkbtn', { type: 'button', id: 'setup-level-change', onclick: () => app.go('welcome', { step: 'level' }) }, '변경')),
       h('p.muted', { id: 'setup-only', style: 'margin:0 0 12px' }, '지금은 설정만 해요. 채팅은 ‘채팅에서 표현 찾기’를 누른 뒤에 읽어요.'),
       methodCards(st.mode, aiReady, (m) => ((st.mode = m), rerender()), 'setup-modes'),
       st.mode === 'local'

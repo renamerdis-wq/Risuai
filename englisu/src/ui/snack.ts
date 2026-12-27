@@ -40,11 +40,13 @@ export const strainSteps = (): SnackStep[] => [...one('walnut', [0, 1], 220), ..
 /** 쩍! 쪼개진 모습을 0.9초쯤 보여 준 뒤 알맹이를 먹는다 */
 export const crackSteps = (): SnackStep[] => [...one('walnut', [7], 300), ...one('walnut', [8], 600), ...eatSteps('kernel')];
 /** 볼에 쏙: 한 번 재생하고 마지막 칸(볼 빵빵)에 머문다 */
-export const pouchSteps = (): SnackStep[] => one('pouch', [0, 1, 2, 3, 4, 5, 6, 7, 8], 200);
+/** 옷을 입고 있으면 그 옷의 빵빵볼 시트(pouch-옷 · cheeks-옷)를 쓴다. 없으면 기본 그림이다. 순서와 시간은 기본과 같다 */
+const puff = (sheet: 'pouch' | 'cheeks', outfit?: string): string => (outfit && SNACK_ART[sheet + '-' + outfit] ? sheet + '-' + outfit : sheet);
+export const pouchSteps = (outfit?: string): SnackStep[] => one(puff('pouch', outfit), [0, 1, 2, 3, 4, 5, 6, 7, 8], 200);
 /** 볼에 넣어 둔 동안의 대기: 숨 쉬듯 세 칸을 오가다가 가끔 책을 읽는다(되풀이한다) */
-export const cheeksIdleSteps = (): SnackStep[] => [0, 1, 2, 1, 0, 3].map((f, i) => ({ ms: [900, 500, 650, 500, 900, 5200][i], layers: [['cheeks', f]] }));
+export const cheeksIdleSteps = (outfit?: string): SnackStep[] => [0, 1, 2, 1, 0, 3].map((f, i) => ({ ms: [900, 500, 650, 500, 900, 5200][i], layers: [[puff('cheeks', outfit), f]] }));
 /** 볼에서 꺼내기: 손을 볼에 대고 쏙 꺼낸다. 이어서 먹기 동작이나 돌려놓기로 넘어간다 */
-export const takeOutSteps = (): SnackStep[] => [0, 5, 4, 6, 7, 8].map((f, i) => ({ ms: [180, 200, 620, 145, 130, 120][i], layers: [['cheeks', f]] }));
+export const takeOutSteps = (outfit?: string): SnackStep[] => [0, 5, 4, 6, 7, 8].map((f, i) => ({ ms: [180, 200, 620, 145, 130, 120][i], layers: [[puff('cheeks', outfit), f]] }));
 /** 편지를 받고 답장을 쓰는 잉수(한 칸을 잠깐 보여 준다) */
 export const writingSteps = (): SnackStep[] => [{ ms: 2600, layers: [['writing', 0]] }];
 /** 등 뒤에 숨긴 선물을 꺼내 두 앞발로 건넨다: 여덟 칸을 한 번 재생하고 아홉째 칸에서 기다린다 */

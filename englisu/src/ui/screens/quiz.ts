@@ -906,7 +906,7 @@ function finish(app: App): HTMLElement {
   const unlocks: Unlock[] = app.scratch.unlocks || [];
   // 수첩을 열면 방금 받은 업적으로 바로 가게 기억해 둔다.
   if (unlocks.length) app.scratch.lastUnlock = unlocks[unlocks.length - 1].id;
-  // 달성 기준은 오늘 화면과 같다: 오늘 가능한 분량(하루 계획)을 다 풀었을 때.
+  // 달성 기준은 오늘 화면과 같다(L25): 오늘 마친 서로 다른 카드가 설정한 총량에 닿았을 때.
   const planNow = dayPlan(data, app.store.today());
   const goalMet = planNow.met;
   // 오늘의 목표를 처음 채운 날의 간식(학습일마다 한 번). 산책 간식과 함께 한 줄로 알린다.
@@ -942,7 +942,7 @@ function finish(app: App): HTMLElement {
       h('h2', { style: 'font-size:23px;margin:8px 0 2px' }, done.length ? `${NUM[done.length] || done.length} 장 완료 · 내일 다시 만나요` : '오늘은 여기까지!'),
       done.length ? h('div.acorns', Array.from({ length: Math.min(10, Math.max(earned, 1)) }, (_, i) => h('span', { style: `animation-delay:${i * 0.12}s` }, acornIcon()))) : h('p.muted', '건너뛴 카드는 완료 수에 넣지 않았어요.'),
       // 하루 계획에서 어디까지 왔는지: 다 했으면 그렇게, 남았으면 남은 장수를 말한다(더 하기는 오늘 화면에서 직접 고른다).
-      done.length ? h('p', { id: 'finish-plan', style: 'margin:4px 0 0;font-weight:700;color:var(--ink2)' }, goalMet ? (planNow.size < planNow.target && planNow.size > 0 ? `오늘 가능한 ${planNow.size}장을 다 풀었어요.` : '오늘 몫을 다 했어요.') : planNow.left > 0 ? `오늘 계획에서 ${planNow.left}장 남았어요.` : '') : null,
+      done.length ? h('p', { id: 'finish-plan', style: 'margin:4px 0 0;font-weight:700;color:var(--ink2)' }, goalMet ? `오늘 목표 ${planNow.target}장을 다 채웠어요.` : planNow.left > 0 ? `오늘 계획에서 ${planNow.left}장 남았어요. (${planNow.goalDone}/${planNow.target}장)` : `이번 묶음을 다 풀었어요. ${planNow.goalDone}/${planNow.target}장 · 목표까지 ${planNow.goalLeft}장`) : null,
       snackText ? h('p', { id: 'finish-snacks', style: 'margin:6px 0 0;font-weight:800' }, '🧺 ' + snackText) : null,
       done.length ? h('p.muted', { style: 'margin:0' }, earned ? `도토리 ${earned}알을 받았어요 · 모은 도토리 ${data.acorns.total}알` : `오늘 이미 받은 카드예요 · 모은 도토리 ${data.acorns.total}알`) : null,
       // 목표를 채운 마무리에서 자랑 카드로 바로 가기(편집기에 다녀와도 이 화면과 기록·보상은 그대로다).

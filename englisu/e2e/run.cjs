@@ -52,7 +52,7 @@ async function test(name, fn) {
 async function skipOnboarding(page) {
   // L23: 첫 화면 → 수준 설정(직접 고르기 A2) → 표현 찾기 방식(기본: 내장 사전만) → 이 설정으로 시작하기
   await page.locator('#welcome-level').click();
-  await tap(page, '직접 고르기');
+  await page.locator('#setup-pick').click();
   await tap(page, '기초 · 자주 쓰는');
   await page.locator('#setup-start').click();
   await page.waitForSelector('nav.tabs');
@@ -72,11 +72,18 @@ async function chooseDevice(page) {
 
 (async () => {
   browser = await chromium.launch();
+  await test('첫인사 X로 채팅 복귀', async () => {
+    const p = await open('chat=empty');
+    await p.locator('#welcome-close').click();
+    await p.waitForFunction(() => window.__dev.closed === 1);
+    expect(await dev(p, () => !window.__dev.app.store.data.settings.onboarded && !document.querySelector('nav.tabs')), '첫 설정 유지');
+    await p.close();
+  });
 
   await test('첫 실행 예문으로 채팅 접근·모델 설정 없이 한 장을 끝까지 푼다', async () => {
     const p = await open('date=2026-12-23&chat=empty');
     await shot(p, '01-welcome');
-    await p.locator('#welcome-close').click();
+    await p.locator('#welcome-later').click();
     await p.waitForSelector('nav.tabs');
     await dev(p, async () => { const a = window.__dev.app; window.__dev.sampleSession(a); await a.store.commit('core'); a.go('quiz'); });
     // v0.4: 보기가 있는 새 카드도 입력란이 먼저 뜬다
@@ -119,7 +126,7 @@ async function chooseDevice(page) {
   await test('진단 12번째 응답 뒤 닫았다 열면 13번째부터, 완료 시 영역별 결과', async () => {
     const p = await open('date=2026-12-23');
     await p.locator('#welcome-level').click();
-    await tap(p, '20문제로 확인하기');
+    await p.locator('#setup-diag').click();
     for (let i = 0; i < 12; i++) {
       await text(p, `${i + 1}/20`).waitFor();
       await p.locator('.opt').nth(i % 4).click();
@@ -868,6 +875,8 @@ async function chooseDevice(page) {
   await test('도토리 도장: 목표를 달성한 날에만 찍히고, 콩! 효과는 처음 한 번만, 보상은 반복되지 않는다', async () => {
     const p = await open('date=2026-12-23&chat=empty');
     await skipOnboarding(p);
+    // (L25) 하루 목표는 설정한 총량이다: 이 시험은 카드 1장으로 달성을 보므로 총량을 1장으로 둔다.
+    await dev(p, (n) => { const st = window.__dev.app.store.data.settings; st.dailyTotal = n; st.dailyNew = 0; /* 담아 둔 카드는 복습으로 나온다 */ }, 1);
     await dev(p, () => window.__dev.app.store.chooseStorage('device'));
     await seedCards(p, [{ en: 'We ran out of time.', ko: '우리는 시간이 다 떨어졌다.', quote: 'ran out of', meaning: '~이 다 떨어지다' }]);
     expect((await p.locator('.week .now .acorn-ic').count()) === 0, '달성 전에는 오늘 도장 없음');
@@ -2068,6 +2077,8 @@ async function chooseDevice(page) {
     // 겨울 서재를 이미 영구 보유한 사람
     await dev(p, () => { window.__dev.app.store.data.shop.owned.push('theme.xmas'); });
     await skipOnboarding(p);
+    // (L25) 하루 목표는 설정한 총량이다: 이 시험은 카드 1장으로 달성을 보므로 총량을 1장으로 둔다.
+    await dev(p, (n) => { const st = window.__dev.app.store.data.settings; st.dailyTotal = n; st.dailyNew = 0; /* 담아 둔 카드는 복습으로 나온다 */ }, 2);
     await p.waitForSelector('#winter-visit');
     expect((await p.locator('#winter-visit .kv').count()) === 2, '기념장 + 소유자 감사 선물');
     await tap(p, '고마워!');
@@ -2166,6 +2177,8 @@ async function chooseDevice(page) {
   await test('첫날 28알: 세 장 + 첫 학습 20 + 목표 달성 5. 재시도·도장 재표시·새로고침 뒤에도 그대로', async () => {
     const p = await open('date=2026-06-01&chat=empty');
     await skipOnboarding(p);
+    // (L25) 하루 목표는 설정한 총량이다: 이 시험은 카드 3장으로 달성을 보므로 총량을 3장으로 둔다.
+    await dev(p, (n) => { const st = window.__dev.app.store.data.settings; st.dailyTotal = n; st.dailyNew = Math.min(st.dailyNew, n); }, 3);
     await dev(p, () => window.__dev.app.store.chooseStorage('device'));
     await dev(p, (items) => {
       const a = window.__dev.app;
@@ -2221,6 +2234,8 @@ async function chooseDevice(page) {
   await test('도장 상태: 복습만 2장이면 “오늘의 복습 2/2 완료”, 일부 학습은 옅은 도토리, 아무것도 안 하면 미달성, 7일 연속이면 왕관', async () => {
     const p = await open('date=2026-06-10&chat=empty');
     await skipOnboarding(p);
+    // (L25) 하루 목표는 설정한 총량이다: 이 시험은 카드 2장으로 달성을 보므로 총량을 2장으로 둔다.
+    await dev(p, (n) => { const st = window.__dev.app.store.data.settings; st.dailyTotal = n; st.dailyNew = 0; /* 담아 둔 카드는 복습으로 나온다 */ }, 2);
     await dev(p, () => window.__dev.app.store.chooseStorage('device'));
     expect((await p.locator('.week .now .acorn-ic').count()) === 0 && (await dev(p, () => (window.__dev.app.store.data.acorns.goalDays || []).length)) === 0, '카드 0장: 열기만 해서는 미달성');
     // 지난 6일 달성 + 그 전날은 일부 학습만
@@ -2235,7 +2250,7 @@ async function chooseDevice(page) {
     }
     await tap(p, '오늘 화면으로');
     await p.waitForSelector('.week .now .acorn-ic');
-    expect((await p.locator('#goal-title').innerText()) === '오늘의 복습' && (await p.locator('#goal-text').innerText()) === '2/2 완료', '복습만 한 날의 표시: ' + (await p.locator('#goal-title').innerText()) + ' ' + (await p.locator('#goal-text').innerText()));
+    expect((await p.locator('#goal-title').innerText()) === '오늘의 목표' && (await p.locator('#goal-text').innerText()) === '2/2 완료', '복습만 한 날의 표시: ' + (await p.locator('#goal-title').innerText()) + ' ' + (await p.locator('#goal-text').innerText()));
     expect(!(await p.locator('.card.streak').innerText()).includes('0/3'), '도장 옆에 0/3 을 보여주지 않음');
     expect((await p.locator('.week .now .crown-mini').count()) === 1 && (await p.locator('.week .crown-mini').count()) === 1, '일곱째 도장에만 작은 왕관');
     const label = await p.locator('.week .now').getAttribute('aria-label');
@@ -3240,6 +3255,12 @@ async function chooseDevice(page) {
     for (let i = 0; i < 4; i++) { await patIt(p); await p.waitForTimeout(250); quips.push((await careView(p)).say); }
     expect(quips[0] === '…응? 나 아무것도 안 먹었는데?' && quips[1] === '이건… 나중에 먹으려고…' && quips[2] === '내 볼 원래 이만해!' && quips[3] === quips[0], '볼 콕: ' + quips.join(' / '));
     expect((await dev(p, () => document.querySelector('.study .mascot .snack i').dataset.sheet)) === 'cheeks' && (await pan()).pouch === 'strawberry', '콕 눌러도 보관은 그대로');
+    for (const outfit of ['bee', 'strawberry', 'detective', '']) {
+      await dev(p, (id) => { const a = window.__dev.app; a.store.data.shop.outfits = ['bee', 'strawberry', 'detective']; a.store.data.shop.outfit = id; return a.render(); }, outfit);
+      // (빵빵볼 세 벌) 옷마다 그 옷의 보관 그림(cheeks-옷)을 쓴다. 옷이 없으면 기본 그림.
+      const sheet = await dev(p, () => document.querySelector('.study .mascot .snack i').dataset.sheet);
+      expect(sheet === (outfit ? 'cheeks-' + outfit : 'cheeks') && (await pan()).pouch === 'strawberry', '보관 중 옷을 바꾸면 그 옷의 빵빵볼 그림: ' + outfit + ' → ' + sheet);
+    }
     await shot(p, '83-pouch');
     // 주머니가 차 있으면 또 넣을 수 없다. 돌려놓으면 유한 간식만 수량이 돌아온다
     await p.locator('#care-pouch-back').click();
@@ -3732,7 +3753,7 @@ async function chooseDevice(page) {
     // 목표를 채운 마무리: 편집기에 두 번 다녀와도 최초 마무리 직후와 같다
     await seedCards(p, [{ en: 'We ran out of time.', ko: '우리는 시간이 다 떨어졌다.', quote: 'ran out of', meaning: '~이 다 떨어지다' }]);
     // 목표는 새 표현으로 센다: 담아 둔 카드를 새 카드로 두고 하루 목표를 한 장으로 한다
-    await dev(p, () => { const a = window.__dev.app; a.store.data.settings.dailyNew = 1; a.store.data.cards[a.store.data.cards.length - 1].srs = { stage: -1 }; return a.store.commit('core', 'settings').then(() => a.render()); });
+    await dev(p, () => { const a = window.__dev.app; a.store.data.settings.dailyNew = 1; a.store.data.settings.dailyTotal = 1; /* (L25) 목표는 설정한 총량 */ a.store.data.cards[a.store.data.cards.length - 1].srs = { stage: -1 }; return a.store.commit('core', 'settings').then(() => a.render()); });
     expect((await p.locator('#card-from-today-sub').innerText()) === '첫 카드를 미리 꾸며 보세요', '아직 푼 기록이 없으면 그대로');
     await p.locator('.actionbar .btn.pri').click();
     await p.waitForSelector('input.blank');
@@ -5663,7 +5684,7 @@ async function chooseDevice(page) {
     for (const w of [390, 320]) {
       const p = await open('date=2026-06-10&chat=en&ai=ok', undefined, { viewport: { width: w, height: w === 390 ? 844 : 568 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
       const first = await dev(p, () => ({ ex: document.querySelector('#welcome-ex').innerText.replace(/\s+/g, ' '), btns: [...document.querySelectorAll('#welcome .btn')].map((b) => b.textContent + ':' + Math.round(b.getBoundingClientRect().height)), close: !!document.querySelector('#welcome-close'), fits: document.documentElement.scrollWidth <= innerWidth }));
-      expect(first.ex.includes('Come sit down by the window.') && first.btns.length === 2 && first.btns[0].startsWith('내 영어 수준 설정하기') && first.btns[1].startsWith('예문 1문제 먼저 체험하기') && first.btns.every((b) => Number(b.split(':')[1]) >= 44) && first.close && first.fits, `${w}: 첫 화면(학습 예시 한 줄 · 두 갈래 · 닫기): ` + JSON.stringify(first));
+      expect(first.ex.includes('Come sit down by the window.') && first.btns.length === 3 && first.btns[2].startsWith('나중에 할게요') && first.btns[0].startsWith('내 영어 수준 설정하기') && first.btns[1].startsWith('예문 1문제 먼저 체험하기') && first.btns.every((b) => Number(b.split(':')[1]) >= 44) && first.close && first.fits, `${w}: 첫 화면(학습 예시 한 줄 · 두 갈래 · 닫기): ` + JSON.stringify(first));
       await shot(p, `136-welcome-${w}`);
       // 체험: 기록 없이
       await p.locator('#welcome-try').click();
@@ -5743,7 +5764,7 @@ async function chooseDevice(page) {
     }
     // 닫기 → 카드, 진단을 하다 나가면 이어서, 끝내면 방식 단계로
     let p = await open('date=2026-06-10&chat=empty');
-    await p.locator('#welcome-close').click();
+    await p.locator('#welcome-later').click();
     await p.waitForSelector('#setup-card[data-step="level"]');
     await p.locator('#setup-resume').click();
     await p.locator('#setup-diag').click();
@@ -5757,7 +5778,7 @@ async function chooseDevice(page) {
     await p.waitForSelector('#setup-card[data-step="level"]');
     await closeOverlays(p);
     await p.locator('#setup-resume').click();
-    expect((await p.locator('#setup-diag').innerText()) === '진단 이어서 하기', '진단을 하다 나가면 이어서 하기');
+    expect((await p.locator('#setup-diag').innerText()).startsWith('진단 이어서 하기'), '진단을 하다 나가면 이어서 하기');
     await p.locator('#setup-diag').click();
     for (let i = 1; i < 20; i++) { await text(p, `${i + 1}/20`).waitFor(); await p.locator('.opt').nth(i % 4).click(); await tap(p, '다음'); }
     await p.waitForSelector('#diag-next-method');
@@ -5802,7 +5823,8 @@ async function chooseDevice(page) {
       await p.keyboard.press('Enter');
       await p.waitForSelector('#try-later');
       await p.locator('#try-later').scrollIntoViewIfNeeded();
-      const later = await dev(p, () => { const b = document.querySelector('#try-later'); const r = b.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { in: r.top >= 0 && r.bottom <= innerHeight, hit: top === b || b.contains(top), h: Math.round(r.height) }; });
+      await p.waitForTimeout(350);
+      const later = await dev(p, () => { const b = document.querySelector('#try-later'); const m = document.querySelector('main'); m.style.scrollBehavior = 'auto'; m.scrollTop = m.scrollHeight; /* 끝까지 내린 자리에서 잰다 */ const r = b.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { in: r.top >= 0 && r.bottom <= innerHeight, hit: top === b || b.contains(top), h: Math.round(r.height) }; });
       expect(later.in && later.hit && later.h >= 44, `${tag} 체험 결과: '나중에 할게요'까지 온전히 닿음: ` + JSON.stringify(later));
       await shot(p, `137-try-${w}`);
       await p.locator('#try-later').click();
@@ -5824,7 +5846,7 @@ async function chooseDevice(page) {
     }
     // 전체 삭제 뒤에도 지워진다
     let p = await open('date=2026-06-10&chat=empty');
-    await p.locator('#welcome-close').click();
+    await p.locator('#welcome-later').click();
     await p.waitForSelector('#setup-card');
     expect(!!(await key(p)), '닫기: 임시 기록이 생김');
     await dev(p, async () => { const a = window.__dev.app; await a.store.wipe(); });
@@ -5840,7 +5862,8 @@ async function chooseDevice(page) {
     const seed = (due, fresh) => dev(p, async ([due, fresh]) => { const a = window.__dev.app; const d = a.store.data; d.sentences = []; d.cards = []; d.reviews = []; delete d.session; const add = (id, srs) => { d.sentences.push({ id: 's' + id, en: 'A made-up line ' + id + '.', ko: '지어낸 문장', link: 'confirmed', savedAt: '2026-06-01T00:00:00.000Z' }); d.cards.push({ id, sentenceId: 's' + id, start: 0, end: 1, answer: 'A', meaningKo: '뜻', source: 'manual', active: true, known: false, createdAt: '2026-06-01T00:00:00.000Z', srs }); }; for (let i = 0; i < due; i++) add('d' + i, { stage: 1, due: '2026-06-0' + (1 + i), learnedOn: '2026-05-20' }); for (let i = 0; i < fresh; i++) add('f' + i, { stage: -1 }); await a.store.commit('core'); await a.render(); return { text: (document.querySelector('#goal-text') || {}).textContent || null, title: (document.querySelector('#goal-title') || {}).textContent || null, bar: document.querySelector('.actionbar .btn.pri').textContent }; }, [due, fresh]);
     const g3 = await seed(0, 5);
     const g8 = await seed(5, 5);
-    expect(g3.text === '0 / 3장' && g3.bar === '새 표현 3장 풀기' && g8.text === '0 / 8장' && g8.bar === '오늘 학습 8장 시작', '복습 0 · 새 5 → 3장, 복습 5 · 새 5 → 8장(10장으로 채우지 않음): ' + JSON.stringify([g3, g8]));
+    // (L25) 목표의 분모는 늘 설정한 총량이고, 복습이 모자라면 담아 둔 새 카드로 그만큼 채운다.
+    expect(g3.text === '0 / 10장' && g3.bar === '새 표현 5장 풀기' && g8.text === '0 / 10장' && g8.bar === '오늘 학습 10장 시작', '복습 0 · 새 5 → 새 5장(가진 만큼), 복습 5 · 새 5 → 10장. 목표는 0 / 10장: ' + JSON.stringify([g3, g8]));
     // ── 설정 네 묶음
     await dev(p, async () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; a.go('settings', { menu: 'ai' }); });
     await p.waitForSelector('#sec-method');
@@ -5927,6 +5950,229 @@ async function chooseDevice(page) {
       expect(p.errors.length === 0, `${w}: 오류 없음: ` + p.errors.join(' | '));
       await p.context().close();
     }
+  });
+
+  await test('1.67.0 (L23 2차 검수 · 목표 판정): 수준 단계의 이름과 본문의 선택한 수준, 체험 채점 뒤 안내 숨김, 이름 저장 실패 때 나가지 않음, 선물 직후 "○○와 함께 자기"와 재운 뒤 방 그림, 그리고 두 장을 다 풀어도 2/10이고 열 장을 채워야 달성 · 보상은 한 번', async () => {
+    // ── 첫 화면: 나중에 할게요 → 오늘, 수준 단계의 이름
+    let p = await open('date=2026-06-10&chat=en', undefined, { viewport: { width: 320, height: 568 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    const w0 = await dev(p, () => { const b = document.querySelector('#welcome-later').getBoundingClientRect(); return { label: document.querySelector('#welcome-close').getAttribute('aria-label'), later: document.querySelector('#welcome-later').textContent, h: Math.round(b.height) }; });
+    expect(w0.label === '플러그인 닫고 채팅으로 돌아가기' && w0.later === '나중에 할게요', '첫 화면: ×는 채팅으로, 나중에 할게요는 따로: ' + JSON.stringify(w0));
+    await p.locator('#welcome-level').click();
+    await p.waitForSelector('#setup-level');
+    const lv = await dev(p, () => ({ h2: document.querySelector('#setup-level h2').textContent, lead: document.querySelector('#setup-level p').textContent, diag: document.querySelector('#setup-diag').innerText.replace(/\s+/g, ' '), pick: document.querySelector('#setup-pick').textContent, fits: document.querySelector('#setup-pick').getBoundingClientRect().bottom <= innerHeight }));
+    expect(lv.h2 === '영어 수준 설정하기' && lv.lead === '내 수준에 맞는 표현을 추천해 드려요.' && lv.diag.startsWith('영어 수준 진단하기 20문제 · 3~5분') && lv.pick === '내 수준 직접 선택하기' && lv.fits, '수준 단계: 이름 통일, 20문제 · 3~5분은 진단 버튼에: ' + JSON.stringify(lv));
+    await shot(p, '139-level-320');
+    await p.locator('#setup-pick').click();
+    await tap(p, '기초 · 자주 쓰는');
+    await p.waitForSelector('#setup-method');
+    const m0 = await dev(p, () => ({ toast: document.querySelectorAll('.toast').length, line: document.querySelector('#setup-level-line').innerText.replace(/\s+/g, ' '), only: document.querySelector('#setup-only').textContent, top: document.querySelector('#setup-only').getBoundingClientRect().top >= 0 }));
+    expect(m0.toast === 0 && m0.line === '선택한 수준 A2 변경' && m0.only.startsWith('지금은 설정만 해요.') && m0.top, '방식 단계: 알림이 안내를 덮지 않고(알림 없음) 본문에 "선택한 수준 A2 · 변경": ' + JSON.stringify(m0));
+    await shot(p, '139-method-320');
+    await p.locator('#setup-level-change').click();
+    await p.waitForSelector('#setup-level');
+    await p.locator('#setup-pick').click();
+    await tap(p, '중급');
+    await p.waitForSelector('#setup-method');
+    expect((await p.locator('#setup-level-line b').innerText()) !== 'A2', '변경: 다시 고르면 본문의 수준이 바뀜');
+    // 체험 채점 뒤에는 "영어 1단어로 완성해 주세요"를 숨긴다
+    await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; a.go('tryout'); });
+    await p.waitForSelector('#try-ask');
+    await p.locator('#try-line input.blank').fill('down');
+    await p.keyboard.press('Enter');
+    await p.waitForSelector('#try-done');
+    expect((await p.locator('#try-ask').count()) === 0, '체험: 채점 뒤에는 입력 안내를 숨김');
+    await p.context().close();
+    // ── 이름 저장 실패: 나가지 않고, 적은 글자와 이탈 보호가 남는다 → 다시 시도 → 재진입
+    p = await open('date=2026-06-10&chat=empty');
+    await skipOnboarding(p);
+    await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; a.store.data.settings.provider = 'risu'; a.store.data.settings.aiMode = 'saver'; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('settings', { menu: 'ai' }); });
+    await p.waitForSelector('#mask-names');
+    await p.locator('#mask-names').fill('Mina');
+    await p.locator('#ai-lean').click();
+    await p.waitForTimeout(200);
+    expect((await p.locator('#mask-names').inputValue()) === 'Mina', '해설 옵션을 바꿔도 적던 이름이 남음');
+    await dev(p, () => { window.__dev.quotaFull = true; });
+    await dev(p, () => window.__dev.app.back());
+    await p.waitForSelector('#mask-leave');
+    await p.locator('#mask-leave-save').click();
+    await p.waitForFunction(() => /저장하지 못했어요/.test((document.querySelector('#mask-state') || {}).textContent || ''));
+    const fail = await dev(p, () => ({ route: window.__dev.app.route.name, menu: (window.__dev.app.route.params || {}).menu, v: document.querySelector('#mask-names').value, saved: window.__dev.app.store.data.settings.maskNames.join(), guard: !!window.__dev.app.guard }));
+    expect(fail.route === 'settings' && fail.menu === 'ai' && fail.v === 'Mina' && fail.saved === '' && fail.guard, '저장 실패: 나가지 않고 초안과 이탈 보호 유지: ' + JSON.stringify(fail));
+    await dev(p, () => window.__dev.app.back());
+    await p.waitForSelector('#mask-leave');
+    await p.locator('#mask-leave-stay').click();
+    await dev(p, () => { window.__dev.quotaFull = false; });
+    await p.locator('#mask-save').click();
+    await p.waitForFunction(() => document.querySelector('#mask-state').textContent === '저장했어요');
+    await dev(p, () => window.__dev.app.back());
+    await p.waitForTimeout(300);
+    expect((await p.locator('#mask-leave').count()) === 0, '다시 시도해 저장한 뒤에는 묻지 않고 나감');
+    await p.reload();
+    await p.waitForSelector('nav.tabs');
+    await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; a.go('settings', { menu: 'ai' }); });
+    await p.waitForSelector('#mask-names');
+    expect((await p.locator('#mask-names').inputValue()) === 'Mina', '재진입: 저장한 이름이 보임');
+    await p.context().close();
+    // ── 잠자리: 선물 직후 지금 쓰는 것은 유지, "○○와 함께 자기" → 재운 뒤 방 그림이 화면 안에(320×568)
+    for (const [gift, label, cost] of [['blanket', '폭신한 담요와 함께 자기', 18], ['plush', '애착인형과 함께 자기', 24], ['book', '작은 그림책과 함께 자기', 12]]) {
+      p = await open('date=2026-06-10&chat=empty', undefined, { viewport: { width: 320, height: 568 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      const had = gift === 'book' ? 'blanket' : 'book';
+      await dev(p, async (had) => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; a.store.data.acorns.total = 60; await a.store.commit('core', 'settings'); await a.render(); }, had);
+      await careSet(p, {});
+      await dev(p, (had) => { const a = window.__dev.app; a.store.data.care.gifts = { owned: [had], memories: [], bed: had }; a.stack = [{ name: 'care' }]; return a.render(); }, had);
+      await p.waitForSelector('#gift-give');
+      await p.locator('#gift-give').click();
+      await p.locator(`.food[data-gift="${gift}"]`).click();
+      await p.locator('#buy-ok').click();
+      await p.waitForSelector('#bed-with', { timeout: 6000 });
+      const b0 = await dev(p, () => ({ label: document.querySelector('#bed-with').textContent, cur: document.querySelector('.bed-row[aria-checked="true"]').dataset.bed, bed: window.__dev.app.store.data.care.gifts.bed }));
+      expect(b0.label === label && b0.cur === had && b0.bed === had, `${gift}: 선물 직후 지금 쓰는 것(${had})은 그대로, 새 선물과 바로 자기 버튼: ` + JSON.stringify(b0));
+      if (gift === 'blanket') await shot(p, '139-bed-gift-320');
+      await p.locator('#bed-with').click();
+      await p.waitForSelector(`.study .mascot .snack i[data-sheet="bed-${gift}"]`, { timeout: 8000 });
+      await p.waitForTimeout(500);
+      const b1 = await dev(p, () => { const m = document.querySelector('.study .mascot').getBoundingClientRect(); const c = window.__dev.app.store.data.care; return { bed: c.gifts.bed, asleep: c.m.sleepAt !== undefined, inView: m.top >= 0 && m.bottom <= innerHeight, top: document.querySelector('main').scrollTop, sheets: document.querySelectorAll('.overlay').length, acorns: window.__dev.app.store.data.acorns.total }; });
+      expect(b1.bed === gift && b1.asleep && b1.inView && b1.top === 0 && b1.sheets === 0 && b1.acorns === 60 - cost, `${gift}: 함께 자기 → 잠들고, 잉수가 화면 안에 보임(방 그림으로 올라감): ` + JSON.stringify(b1));
+      if (gift === 'blanket') await shot(p, '139-bed-asleep-320');
+      // 그냥 닫을 때는 보던 자리를 지킨다
+      await dev(p, () => { const m = document.querySelector('main'); m.style.scrollBehavior = 'auto'; m.scrollTop = 220; });
+      const before = await dev(p, () => document.querySelector('main').scrollTop);
+      await p.locator('#bed-open').click();
+      await p.waitForSelector('#bedtime');
+      await p.locator('#bed-close').click();
+      await p.waitForTimeout(250);
+      const afterTop = await dev(p, () => document.querySelector('main').scrollTop);
+      expect(before > 0 && Math.abs(afterTop - before) <= 12, `${gift}: 그냥 닫으면 스크롤 자리 유지: ${before} → ${afterTop}`);
+      expect(p.errors.length === 0, `${gift}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    // ── 하루 목표: 준비된 두 장을 다 풀어도 2/10
+    p = await open('date=2026-06-10&chat=empty');
+    await skipOnboarding(p);
+    await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; await a.store.commit('settings'); await a.render(); });
+    await closeOverlays(p);
+    const add = (n, tag) => dev(p, async ([n, tag]) => { const a = window.__dev.app; const d = a.store.data; for (let i = 0; i < n; i++) { const id = tag + i; d.sentences.push({ id: 's' + id, en: 'A made-up line ' + id + '.', ko: '지어낸 문장', link: 'confirmed', savedAt: '2026-06-01T00:00:00.000Z' }); d.cards.push({ id, sentenceId: 's' + id, start: 0, end: 1, answer: 'A', meaningKo: '뜻', source: 'manual', active: true, known: false, createdAt: '2026-06-01T00:00:0' + i + '.000Z', srs: { stage: -1 } }); } await a.store.commit('core'); a.stack = [{ name: 'today' }]; await a.render(); }, [n, tag]);
+    const goal = () => dev(p, () => { const a = window.__dev.app; const d = a.store.data; return { text: (document.querySelector('#goal-text') || {}).textContent || null, more: (document.querySelector('#goal-more') || {}).textContent || null, bar: (document.querySelector('.actionbar .btn.pri') || {}).textContent || null, stamp: (d.acorns.goalDays || []).includes('2026-06-10'), acorns: d.acorns.total, guide: (document.querySelector('#cta-guide') || {}).textContent || '', season: (document.querySelector('#snow-progress, .season-progress') || {}).textContent || null }; });
+    await add(2, 'f');
+    let g = await goal();
+    expect(g.text === '0 / 10장' && g.bar === '새 표현 2장 풀기' && !g.stamp, '두 장만 준비: 목표는 0 / 10장, 묶음은 두 장: ' + JSON.stringify(g));
+    await p.locator('.actionbar .btn.pri').click();
+    for (let i = 0; i < 12 && !(await p.locator('#finish-plan').count()); i++) {
+      if (await p.locator('input.blank:not([disabled])').count()) { await p.locator('input.blank').first().fill('A'); await p.keyboard.press('Enter'); await p.waitForTimeout(250); }
+      if (await p.locator('.actionbar .btn.pri:not([disabled])').count()) { await p.locator('.actionbar .btn.pri').first().click(); await p.waitForTimeout(350); }
+    }
+    await p.waitForSelector('#finish-plan');
+    const fin = await p.locator('#finish-plan').innerText();
+    expect(fin === '이번 묶음을 다 풀었어요. 2/10장 · 목표까지 8장', '완료 화면: 묶음 완료와 목표를 따로 말함: ' + fin);
+    await shot(p, '139-finish-2of10');
+    await p.locator('#finish-today').click();
+    await p.waitForSelector('#goal-text');
+    await closeOverlays(p);
+    g = await goal();
+    const a2 = g.acorns;
+    expect(g.text === '2 / 10장' && g.more === '이번 묶음을 다 풀었어요 · 목표까지 8장' && !g.stamp && g.guide.includes('목표까지 8장'), '오늘 화면: 2 / 10장 · 목표까지 8장, 도장 없음: ' + JSON.stringify(g));
+    await shot(p, '139-today-2of10');
+    await p.reload();
+    await p.waitForSelector('#goal-text');
+    await closeOverlays(p);
+    g = await goal();
+    expect(g.text === '2 / 10장' && !g.stamp && g.acorns === a2, '다시 열어도 2 / 10장(도장 · 보상 없음): ' + JSON.stringify(g));
+    // 여덟 장을 더 담아도 2/10 그대로. 다 풀어야 10/10이고 보상은 한 번
+    await add(8, 'g');
+    g = await goal();
+    expect(g.text === '2 / 10장' && g.bar === '새 표현 8장 풀기' && !g.stamp, '여덟 장을 담기만 해서는 그대로 2 / 10장: ' + JSON.stringify(g));
+    await dev(p, async () => { const a = window.__dev.app; const d = a.store.data; for (const c of d.cards.filter((c) => c.id.startsWith('g')).slice(0, 7)) { d.reviews.push({ cardId: c.id, date: '2026-06-10', at: '2026-06-10T03:00:00.000Z', mode: 'recall', first: 'correct', hint: false, stage: 0, fresh: true }); c.srs = { stage: 1, due: '2026-06-20', learnedOn: '2026-06-10' }; } await a.store.commit('core'); await a.render(); });
+    g = await goal();
+    expect(g.text === '9 / 10장' && !g.stamp, '아홉 장: 아직 달성이 아님: ' + JSON.stringify(g));
+    await dev(p, async () => { const a = window.__dev.app; const d = a.store.data; const c = d.cards.find((c) => c.id === 'g7'); d.reviews.push({ cardId: c.id, date: '2026-06-10', at: '2026-06-10T03:10:00.000Z', mode: 'recall', first: 'correct', hint: false, stage: 0, fresh: true }, { cardId: 'f0', date: '2026-06-10', at: '2026-06-10T03:11:00.000Z', mode: 'recall', first: 'correct', hint: false, stage: 1, fresh: false }); c.srs = { stage: 1, due: '2026-06-20', learnedOn: '2026-06-10' }; await a.store.commit('core'); await a.render(); });
+    await p.waitForTimeout(400);
+    await closeOverlays(p);
+    g = await goal();
+    expect(g.text === '10/10 완료' && g.stamp, '열 장(같은 카드를 다시 푼 것은 세지 않음): 10/10 완료와 도장: ' + JSON.stringify(g));
+    const a10 = g.acorns;
+    await p.reload();
+    await p.waitForSelector('#goal-text');
+    await closeOverlays(p);
+    // 달성 뒤에 더 담아도 되돌리지 않고, 보상은 다시 주지 않는다
+    await add(3, 'h');
+    await closeOverlays(p);
+    g = await goal();
+    expect(g.text === '10/10 완료' && g.stamp && g.acorns === a10, '달성 뒤에 담은 카드는 목표 · 보상을 되돌리거나 다시 주지 않음: ' + JSON.stringify([g, a10]));
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('빵빵볼 세 벌(딸기 · 꿀벌 · 꼬마 탐정): 옷을 입은 채 볼에 넣기 · 보관 · 꺼내기가 그 옷의 그림으로 기본과 같은 순서로 재생되고, 보관 중에는 톡 누르면 시치미만 떼며(전용 교감 없음), 재접속 · 돌려놓기 · 동작 줄이기에서도 맞다', async () => {
+    const pan = (p) => dev(p, () => { const c = window.__dev.app.store.data.care; return { stock: c.pantry.stock.strawberry ?? 0, pouch: c.pantry.pouch || null, full: Math.round(c.m.full) }; });
+    const cur = (p) => dev(p, () => { const i = document.querySelector('.study .mascot .snack i'); return i ? i.dataset.sheet + ':' + i.dataset.f : null; });
+    const watch = async (p, ms) => { const seen = []; const t0 = Date.now(); while (Date.now() - t0 < ms) { const v = await cur(p); if (v && seen[seen.length - 1] !== v) seen.push(v); await p.waitForTimeout(25); } return seen; };
+    for (const outfit of ['strawberry', 'bee', 'detective']) {
+      const p = await open('date=2026-06-10&chat=empty');
+      await skipOnboarding(p);
+      await dev(p, async (o) => { const a = window.__dev.app; await a.store.chooseStorage('device'); const d = a.store.data; d.settings.savedNoticeShown = true; d.shop.outfits = ['bee', 'strawberry', 'detective']; d.shop.outfit = o; await a.store.commit('core', 'settings'); await a.render(); }, outfit);
+      await careSet(p, { full: 90 });
+      await dev(p, () => { const a = window.__dev.app; const c = a.store.data.care; c.met = true; c.pantry = c.pantry || { stock: {} }; c.pantry.stock = { ...(c.pantry.stock || {}), strawberry: 2 }; a.stack = [{ name: 'care' }]; return a.render(); });
+      await p.waitForSelector('#care-feed');
+      // 넣기: pouch-옷 0~8
+      await p.locator('#care-feed').click();
+      await p.locator('.food[data-food="strawberry"]').click();
+      await p.locator('#pa-stash').click();
+      const put = (await watch(p, 2300)).filter((v) => v.startsWith('pouch-'));
+      expect(put.join() === [0, 1, 2, 3, 4, 5, 6, 7, 8].map((f) => `pouch-${outfit}:${f}`).join() || put.join() === [1, 2, 3, 4, 5, 6, 7, 8].map((f) => `pouch-${outfit}:${f}`).join(), `${outfit} 넣기: 그 옷의 그림으로 0~8 차례로: ` + put.join(' '));
+      let s = await pan(p);
+      expect(s.pouch === 'strawberry' && s.stock === 1 && s.full === 90, `${outfit} 넣기: 수량만 옮김(먹지 않음): ` + JSON.stringify(s));
+      // 보관: cheeks-옷 0→1→2→1→0→3
+      const idle = (await watch(p, 4200)).filter((v) => v.startsWith('cheeks-'));
+      const want = ['0', '1', '2', '1', '0', '3'].map((f) => `cheeks-${outfit}:${f}`).join();
+      expect((idle.join() + ',' + idle.join()).includes(want.split(',').slice(0, idle.length >= 6 ? 6 : idle.length).join()) && idle.length >= 5 && idle.every((v) => /:[0-3]$/.test(v)), `${outfit} 보관: 0→1→2→1→0→3 가운데를 돌고 다른 칸은 쓰지 않음: ` + idle.join(' '));
+      const box = await dev(p, () => { const m = document.querySelector('.study .mascot'); const sp = m.querySelector('.sprite'); return { outfit: m.dataset.outfit || null, hid: getComputedStyle(sp).visibility, layers: m.querySelectorAll('.snack').length, row: document.querySelector('#care-pouch').innerText.replace(/\s+/g, ' ') }; });
+      expect(box.hid === 'hidden' && box.layers === 1 && box.row.includes('딸기'), `${outfit} 보관: 평소 그림은 숨기고 빵빵볼 한 겹, 보관 안내는 그대로: ` + JSON.stringify(box));
+      if (outfit === 'bee') await shot(p, '140-puff-bee');
+      // 톡 누르면 시치미만(전용 교감 동작 없음)
+      await patIt(p);
+      await p.waitForTimeout(300);
+      const quip = await dev(p, () => ({ say: (document.querySelector('.care-say') || {}).textContent || null, touch: !!document.querySelector('.touch-sprite, #touch-sprite, .touch-hand'), sheet: document.querySelector('.study .mascot .snack i').dataset.sheet }));
+      expect(quip.say === '…응? 나 아무것도 안 먹었는데?' && !quip.touch && quip.sheet === 'cheeks-' + outfit && (await pan(p)).pouch === 'strawberry', `${outfit} 보관 중 톡: 시치미 대사만, 교감 동작 없음, 보관 그대로: ` + JSON.stringify(quip));
+      // 재접속
+      await p.reload();
+      await p.waitForSelector('nav.tabs');
+      await toRoom(p);
+      await closeOverlays(p);
+      await p.waitForSelector('.study .mascot .snack i');
+      expect((await cur(p)).startsWith('cheeks-' + outfit) && (await pan(p)).pouch === 'strawberry', `${outfit} 재접속: 그 옷의 보관 그림 그대로`);
+      // 돌려놓기: 꺼내는 동작(0→5→4→6→7→8)만, 먹지 않고 수량이 돌아옴
+      await p.locator('#care-pouch-back').click();
+      const out = (await watch(p, 1700)).filter((v) => v.startsWith('cheeks-'));
+      s = await pan(p);
+      const tail = out.slice(-5).join();
+      expect(tail === ['5', '4', '6', '7', '8'].map((f) => `cheeks-${outfit}:${f}`).join() && s.pouch === null && s.stock === 2 && s.full === 90, `${outfit} 돌려놓기: 꺼내기 순서 그대로(뒤집지 않음), 먹지 않고 수량 복원: ` + out.join(' ') + ' ' + JSON.stringify(s));
+      await p.waitForTimeout(600);
+      const back = await dev(p, () => { const m = document.querySelector('.study .mascot'); return { layers: m.querySelectorAll('.snack').length, outfit: m.dataset.outfit || m.querySelector('.sprite').dataset.outfit || null, vis: getComputedStyle(m.querySelector('.sprite')).visibility }; });
+      expect(back.layers === 0 && back.vis === 'visible', `${outfit} 끝나면 입은 옷의 평소 모습: ` + JSON.stringify(back));
+      // 다시 넣고 배고플 때 꺼내 먹기: 꺼내기 뒤에 먹기 동작으로 이어지고 한 번만 회복
+      await p.locator('#care-feed').click();
+      await p.locator('.food[data-food="strawberry"]').click();
+      await p.locator('#pa-stash').click();
+      await p.waitForTimeout(2100);
+      await dev(p, () => { const a = window.__dev.app; a.store.data.care.m.full = 40; delete a.scratch.care; return a.render(); });
+      await p.locator('#care-pouch-eat, #care-pouch .btn.pri').first().click();
+      const eat = await watch(p, 3200);
+      s = await pan(p);
+      expect(eat.some((v) => v.startsWith('cheeks-' + outfit + ':8')) && eat.some((v) => !v.startsWith('cheeks-') && !v.startsWith('pouch-')) && s.pouch === null && s.full > 40 && s.stock === 1, `${outfit} 꺼내 먹기: 꺼내기 → 먹기 동작, 포만감 회복, 수량 그대로: ` + eat.slice(0, 12).join(' ') + ' ' + JSON.stringify(s));
+      expect(p.errors.length === 0, `${outfit}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    // 동작 줄이기: 넣은 뒤 보관 그림의 첫 칸만
+    const p = await open('date=2026-06-10&chat=empty', undefined, { reducedMotion: 'reduce' });
+    await skipOnboarding(p);
+    await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); const d = a.store.data; d.settings.savedNoticeShown = true; d.shop.outfits = ['bee']; d.shop.outfit = 'bee'; await a.store.commit('core', 'settings'); await a.render(); });
+    await careSet(p, { full: 90 });
+    await dev(p, () => { const a = window.__dev.app; const c = a.store.data.care; c.pantry = c.pantry || { stock: {} }; c.pantry.stock = { strawberry: 1 }; c.pantry.pouch = 'strawberry'; a.stack = [{ name: 'care' }]; return a.render(); });
+    await p.waitForSelector('.study .mascot .snack i');
+    await p.waitForTimeout(1500);
+    expect((await cur(p)) === 'cheeks-bee:0', '동작 줄이기: 보관 그림의 첫 칸에 머묾: ' + (await cur(p)));
+    await p.context().close();
   });
 
   await test('탐정단 기념사진: 시즌의 여섯 편을 다 푼 순간 결말 아래에 사진이 한 번 도착하고, 우리의 추억의 앨범에서 잠금 진행도 · 크게 보기 · 사진 저장을 할 수 있으며, 기존 기록과 복원에도 소급된다', async () => {
@@ -6232,7 +6478,7 @@ async function chooseDevice(page) {
     await p.waitForSelector('#goal-text');
     await closeOverlays(p);
     const home = await dev(p, () => ({ goal: document.querySelector('#goal-text').textContent, cta: document.querySelector('.actionbar.home .btn.pri').textContent }));
-    expect(home.goal === '0 / 1장' && home.cta === '새 표현 1장 풀기', '담은 낱말은 오늘 화면에서 새 표현으로: ' + JSON.stringify(home));
+    expect(home.goal === '0 / 10장' && home.cta === '새 표현 1장 풀기', '담은 낱말은 오늘 화면에서 새 표현으로: ' + JSON.stringify(home));
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
@@ -6267,7 +6513,7 @@ async function chooseDevice(page) {
     for (let i = 0; i < 6; i++) await solve();
     await p.waitForSelector('#finish-plan');
     const fin = await dev(p, () => ({ line: document.querySelector('#finish-plan').textContent, card: !!document.querySelector('#card-from-finish') }));
-    expect(fin.line === '오늘 몫을 다 했어요.' && fin.card, '마무리: 달성과 자랑 카드: ' + JSON.stringify(fin));
+    expect(fin.line === '오늘 목표 10장을 다 채웠어요.' && fin.card, '마무리: 달성과 자랑 카드: ' + JSON.stringify(fin));
     await p.getByText('오늘 화면으로').first().click();
     await p.waitForSelector('#goal-text');
     await p.waitForTimeout(400);
@@ -6726,7 +6972,7 @@ async function chooseDevice(page) {
     p.on('pageerror', (e) => p.errors.push(e.message));
     await p.goto(`${PAGE}?date=2026-12-23&chat=empty&season=off&gifts=off&giftpop=off`);
     await p.waitForSelector('#app main');
-    await p.locator('#welcome-close').click();
+    await p.locator('#welcome-later').click();
     await p.waitForSelector('nav.tabs');
     await dev(p, async () => { const a = window.__dev.app; window.__dev.sampleSession(a); await a.store.commit('core'); a.go('quiz'); });
     await p.waitForSelector('input.blank');

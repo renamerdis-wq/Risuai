@@ -45,10 +45,10 @@ describe('하루 학습량', () => {
     expect(startSession(d, T).queue.length).toBe(8);
     expect(startSession(d, T, { kind: 'vocab' }).queue.length).toBe(8);
   });
-  it('카드가 모자라면 다른 종류를 늘리지 않고 오늘 가능한 분량으로 본다. 다 풀면 달성이고 0장은 달성이 아니다', () => {
+  it('L25: 준비된 묶음과 하루 목표는 따로다. 복습 2 · 새 3 을 다 풀어도 5/10이고 달성이 아니다', () => {
     const d = world(2, 3);
     let p = dayPlan(d, T);
-    expect([p.size, p.target, p.met]).toEqual([5, 10, false]);
+    expect([p.size, p.target, p.met, p.goalDone, p.goalLeft]).toEqual([5, 10, false, 0, 10]);
     expect(dayPlan(world(0, 0), T).met).toBe(false);
     expect(dayPlan(world(100, 0), T).size).toBe(7);
     for (const c of d.cards) {
@@ -56,7 +56,7 @@ describe('하루 학습량', () => {
       c.srs = { stage: 1, due: '2026-12-30', learnedOn: T };
     }
     p = dayPlan(d, T);
-    expect([p.done, p.size, p.left, p.met]).toEqual([5, 5, 0, true]);
+    expect([p.done, p.size, p.left, p.bundleDone, p.met, p.goalDone, p.goalLeft]).toEqual([5, 5, 0, true, false, 5, 5]);
   });
   it('복습 전용(새 표현 0)과 더 하기', () => {
     const d = world(20, 4, { dailyTotal: 5, dailyNew: 0 });
@@ -72,41 +72,49 @@ describe('하루 학습량', () => {
     expect(planSetting({ dailyTotal: 5, dailyNew: 8 })).toEqual({ total: 5, fresh: 5, review: 0 });
     expect(planSetting({ dailyTotal: 99, dailyNew: 3 }).total).toBe(30);
   });
-  it('L23 표: 첫날과 복습이 적은 날은 실제로 가능한 분량이 기준이다(복습을 앞당기거나 새 카드로 채우지 않는다)', () => {
-    // [오늘 복습 가능, 새 카드 보유] → [기본 완료 기준, 그중 복습, 그중 새 표현]
+  it('L25 표: 복습이 모자라면 담아 둔 새 카드로 그만큼만 채운다(복습 0 · 2 · 5 · 7 · 30장 → 새 10 · 8 · 5 · 3 · 3장). 목표는 늘 설정한 총량이다', () => {
+    // [오늘 복습 가능, 새 카드 보유] → [묶음 장수, 그중 복습, 그중 새 표현]
     const table: [number, number, number, number, number][] = [
       [0, 0, 0, 0, 0],
       [0, 1, 1, 0, 1],
-      [0, 3, 3, 0, 3],
-      [0, 8, 3, 0, 3],
+      [0, 2, 2, 0, 2],
+      [0, 30, 10, 0, 10],
+      [2, 30, 10, 2, 8],
+      [5, 30, 10, 5, 5],
       [5, 3, 8, 5, 3],
-      [5, 9, 8, 5, 3],
-      [7, 3, 10, 7, 3],
-      [30, 9, 10, 7, 3],
-      [7, 0, 7, 7, 0],
+      [7, 30, 10, 7, 3],
+      [30, 30, 10, 7, 3],
       [30, 0, 7, 7, 0],
     ];
     for (const [due, fresh, size, r, f] of table) {
       const p = dayPlan(world(due, fresh), T);
-      expect([due, fresh, p.size, p.reviewSize, p.freshSize]).toEqual([due, fresh, size, r, f]);
-      expect(p.met).toBe(false); // 아무것도 하지 않았으면 달성이 아니다(0장인 날에도 도장이 없다)
+      expect([due, fresh, p.size, p.reviewSize, p.freshSize, p.target]).toEqual([due, fresh, size, r, f, 10]);
+      expect(p.met).toBe(false);
     }
-    // 복습 5 · 새 3 인 날: 8장을 마치면 달성. 남은 새 카드로 더 풀어도(추가 학습) 기준과 달성은 그대로다.
-    const d = world(5, 6);
-    // (푼 카드는 실제처럼 다음 복습일이 뒤로 가고, 새 카드는 단계가 오른다)
-    const solve = (id: string, fresh: boolean) => { d.reviews.push(log(id, fresh)); d.cards.find((c: any) => c.id === id).srs = { stage: 1, due: '2027-01-05', learnedOn: T }; };
-    for (let i = 0; i < 5; i++) solve('d00' + i, false);
-    for (let i = 0; i < 3; i++) solve('f' + i, true);
+    // 복습만 하는 설정(새 표현 0)은 채우지 않는다.
+    expect(dayPlan(world(2, 30, { dailyTotal: 10, dailyNew: 0 }), T).freshSize).toBe(0);
+    const solve = (d: any, id: string, fresh: boolean) => { d.reviews.push(log(id, fresh)); d.cards.find((c: any) => c.id === id).srs = { stage: 1, due: '2027-01-05', learnedOn: T }; };
+    // 두 장만 준비해 둘 다 풀면 2/10, 남은 8장. 새 카드 8장을 담아도 2/10 그대로이고, 다 풀어야 10/10이다.
+    const d = world(0, 2);
+    solve(d, 'f0', true);
+    solve(d, 'f1', true);
     let p = dayPlan(d, T);
-    expect([p.size, p.done, p.met, p.spareFresh]).toEqual([8, 8, true, 3]);
-    solve('f3', true);
-    solve('f4', true);
+    expect([p.bundleDone, p.met, p.goalDone, p.goalLeft, p.left]).toEqual([true, false, 2, 8, 0]);
+    const more = world(0, 8);
+    for (const c of more.cards) c.id = 'g' + c.id;
+    d.cards.push(...more.cards.map((c: any) => ({ ...c, sentenceId: 'x' + c.sentenceId })));
+    d.sentences.push(...more.sentences.map((x: any) => ({ ...x, id: 'x' + x.id })));
     p = dayPlan(d, T);
-    expect([p.size, p.done, p.met, p.extra]).toEqual([8, 8, true, 2]);
-    // 새 카드 한 장뿐인 첫날: 그 한 장을 마치면 달성
-    const one = world(0, 1);
-    one.reviews.push(log('f0', true));
-    one.cards[0].srs = { stage: 1, due: '2027-01-05', learnedOn: T };
-    expect(dayPlan(one, T).met).toBe(true);
+    expect([p.met, p.goalDone, p.left, p.freshLeft]).toEqual([false, 2, 8, 8]);
+    for (const c of more.cards) solve(d, c.id, true);
+    p = dayPlan(d, T);
+    expect([p.met, p.goalDone, p.goalLeft]).toEqual([true, 10, 0]);
+    // 달성 뒤에 더 담은 카드는 목표를 되돌리지 않는다. 같은 카드를 다시 풀거나 건너뛴 것은 세지 않는다.
+    const late = world(0, 3);
+    d.cards.push(...late.cards.map((c: any) => ({ ...c, id: 'h' + c.id, sentenceId: 'y' + c.sentenceId })));
+    d.sentences.push(...late.sentences.map((x: any) => ({ ...x, id: 'y' + x.id })));
+    d.reviews.push(log('f0', false), log('hf0', true, 'skipped'));
+    p = dayPlan(d, T);
+    expect([p.met, p.goalDone]).toEqual([true, 10]);
   });
 });

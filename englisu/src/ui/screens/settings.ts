@@ -147,16 +147,26 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
 
   const split = (v: string) => [...new Set(v.split(',').map((x) => x.trim()).filter(Boolean))];
   // 가릴 이름: 적는 중인 글자는 다른 설정을 바꿔 화면이 다시 그려져도 남는다. 전용 버튼을 눌러야 저장된다.
-  const names = h('input.field', { id: 'mask-names', value: app.scratch.maskDraft ?? s.maskNames.join(', '), placeholder: '예: Alex, Mina', oninput: () => { app.scratch.maskDraft = names.value; delete app.scratch.maskSaved; const el = document.querySelector('#mask-state'); if (el) el.textContent = nameDirty() ? '저장하지 않은 입력이 있어요' : ''; armGuard(); } }) as HTMLInputElement;
+  const names = h('input.field', { id: 'mask-names', value: app.scratch.maskDraft ?? s.maskNames.join(', '), placeholder: '예: Alex, Mina', oninput: () => { app.scratch.maskDraft = names.value; delete app.scratch.maskSaved; delete app.scratch.maskFail; const el = document.querySelector('#mask-state'); if (el) el.textContent = nameDirty() ? '저장하지 않은 입력이 있어요' : ''; armGuard(); } }) as HTMLInputElement;
   const nameDirty = () => app.scratch.maskDraft !== undefined && split(app.scratch.maskDraft).join(',') !== s.maskNames.join(',');
-  const saveNames = async () => {
+  const saveNames = async (): Promise<boolean> => {
     const before = s.maskNames.slice();
     s.maskNames = split(names.value);
-    if (!(await app.save('settings'))) return void (s.maskNames = before);
+    if (!(await app.store.commit('settings'))) {
+      // 저장 실패: 값은 되돌리고, 적던 글자와 이탈 보호는 그대로 둔다.
+      s.maskNames = before;
+      app.scratch.maskDraft = names.value;
+      app.scratch.maskFail = true;
+      armGuard();
+      rerender();
+      return false;
+    }
     delete app.scratch.maskDraft;
+    delete app.scratch.maskFail;
     app.scratch.maskSaved = true;
     app.guard = undefined;
     rerender();
+    return true;
   };
   /** 저장하지 않은 이름이 있으면 화면을 떠나기 전에 묻는다 */
   const armGuard = () => {
@@ -166,7 +176,7 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
           app.sheet((close) => [
             h('h3', { id: 'mask-leave' }, '가릴 이름을 저장하지 않았어요'),
             h('p.muted', '저장하지 않고 나가면 방금 적은 이름은 사라져요.'),
-            h('div.stack', btn('저장하고 나가기', async () => (close(), await saveNames(), go()), 'pri', { id: 'mask-leave-save' }), btn('저장하지 않고 나가기', () => (close(), delete app.scratch.maskDraft, go()), '', { id: 'mask-leave-drop' }), btn('계속 입력하기', close, 'ghost', { id: 'mask-leave-stay' })),
+            h('div.stack', btn('저장하고 나가기', async () => { close(); if (await saveNames()) go(); /* 실패하면 머문다(아래에 실패 안내) */ }, 'pri', { id: 'mask-leave-save' }), btn('저장하지 않고 나가기', () => (close(), delete app.scratch.maskDraft, go()), '', { id: 'mask-leave-drop' }), btn('계속 입력하기', close, 'ghost', { id: 'mask-leave-stay' })),
           ]);
           return false;
         };
@@ -366,7 +376,7 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
         ),
         h('label.lab', { for: 'mask-names' }, '항상 가릴 이름 (쉼표로 구분)'),
         names,
-        h('div.row', { style: 'margin-top:8px;align-items:center' }, btn('가릴 이름 저장', () => void saveNames(), 'sm', { id: 'mask-save' }), h('span.tiny', { id: 'mask-state', role: 'status' }, nameDirty() ? '저장하지 않은 입력이 있어요' : app.scratch.maskSaved ? '저장했어요' : '')),
+        h('div.row', { style: 'margin-top:8px;align-items:center' }, btn('가릴 이름 저장', () => void saveNames(), 'sm', { id: 'mask-save' }), h('span.tiny', { id: 'mask-state', role: 'status' }, app.scratch.maskFail ? '저장하지 못했어요. 적은 이름은 그대로 두었어요. 다시 시도해 주세요.' : nameDirty() ? '저장하지 않은 입력이 있어요' : app.scratch.maskSaved ? '저장했어요' : '')),
         h('p.tiny', { style: 'margin:6px 0 0' }, '이름은 이 버튼을 눌러야 저장돼요. AI에 보내는 문장에서 이 이름들을 가려요.'),
       ),
       h('div.sec', 'AI 사용량 · 비용'),

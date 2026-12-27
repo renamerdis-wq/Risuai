@@ -147,8 +147,11 @@ describe('저장소', () => {
     const ss = Array.from({ length: 5 }, (_, i) => sent(`s${i}`, `Tom opened door number ${i} slowly.`));
     d.sentences.push(...ss);
     d.cards.push(...ss.map((s, i) => ({ ...makeManualCard({ sentence: s, start: 4, end: 10, meaningKo: '열었다' }), id: `c${i}`, createdAt: `2026-12-0${i + 1}` })));
-    expect(startSession(d, '2026-12-23').queue).toHaveLength(3);
-    expect(startSession(d, '2026-12-23', { extra: 2 }).queue).toHaveLength(5);
+    // (L25) 복습이 없으면 모자란 만큼 새 카드로 채운다: 다섯 장을 모두 담는다. 복습만 하는 설정은 채우지 않는다.
+    expect(startSession(d, '2026-12-23').queue).toHaveLength(5);
+    d.settings.dailyNew = 0;
+    expect(startSession(d, '2026-12-23').queue).toHaveLength(0);
+    expect(startSession(d, '2026-12-23', { extra: 2 }).queue).toHaveLength(2);
   });
   it('문장을 지우면 연결된 카드·기록·통계 기준도 함께 지운다', () => {
     const d = emptyData();

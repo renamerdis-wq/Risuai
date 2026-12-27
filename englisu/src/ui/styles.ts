@@ -1054,4 +1054,10 @@ details.ex[open]>summary::after{content:'－'}
 
 .save-mark{margin:8px 0 0;color:var(--ink3)}
 .save-mark.bad{color:var(--bad,#c0392b);font-weight:700}
+
+.btn.two{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.25}
+.btn.two small{font-size:12px;font-weight:600;opacity:.85}
+.setup-level-line{margin:0 0 8px;font-size:14px;align-items:center}
+
+.goal-more{margin-top:6px;font-size:13px;font-weight:700;color:var(--pri)}
 `;

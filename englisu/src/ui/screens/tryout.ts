@@ -61,7 +61,7 @@ export function tryout(app: App): HTMLElement {
       'main.fade',
       h('div.row', chip('연습', 'acorn'), chip('지어낸 예문'), h('span.grow'), mascot(st.done ? 'correct' : 'thinking', 44)),
       h('h2', { id: 'try-mean', style: 'font-size:22px;margin:10px 0 2px' }, MEANING),
-      h('div.tiny', '영어 1단어로 완성해 주세요.'),
+      st.done ? null : h('div.tiny', { id: 'try-ask' }, '영어 1단어로 완성해 주세요.'),
       h(
         'div.card',
         h('div.en.q-line', { id: 'try-line' }, EN.slice(0, EN.indexOf(PHRASE)), h('span.expr' + (st.done ? '.done' : ''), EN.slice(EN.indexOf(PHRASE), at), st.done ? h('span.blank.ok', ANSWER) : input), EN.slice(at + ANSWER.length)),
