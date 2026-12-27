@@ -1,0 +1,16 @@
+1|i *dare say|아마 ~일 거야, ~이겠지|I dare say he meant well.|그 사람도 아마 좋은 뜻으로 그랬겠지.|I dare you to say it.
+1|on the *contrary|그 반대야, 오히려|On the contrary, I was hoping you would stay.|그 반대야. 네가 남아 주길 바랐어.|on the other hand
+1|at any *rate|어쨌든, 적어도|At any rate, we know she got home.|적어도 그 애가 집에는 도착했다는 걸 알잖아.|at a steady rate
+1|upon my *word|아니 정말, 맹세코|Upon my word, I have never seen such a mess!|세상에, 이렇게 엉망인 건 처음 봐!|upon my return
+1|depend *upon it|분명 그럴 거야, 그 점은 믿어도 돼|Depend upon it, he will come back.|두고 봐, 그는 틀림없이 돌아올 거야.|depend upon her
+1|by no *means|결코 ~이 아니다|His silence was by no means a sign of consent.|그가 침묵했다고 해서 결코 동의한 건 아니었다.|by other means
+1|for my *part|나로 말하자면, 내 생각엔|For my part, I would rather walk.|나라면 차라리 걷겠어.|for my role
+1|by all *means|물론이지, 얼마든지|By all means, take the last seat.|물론이죠, 마지막 남은 자리에 앉으세요.|by some means
+1|on the *whole|전체적으로 보면, 대체로|On the whole, I think we got lucky.|이래저래 따져 보면 우린 운이 좋았던 것 같아.|on the entire island
+1|out of the *question|도저히 안 되는, 고려할 수도 없는|Leaving her here is out of the question.|그녀를 여기 두고 가는 건 말도 안 돼.|out of the room
+1|of no *consequence|별로 중요하지 않은|The cost is of no consequence to me.|비용은 내게 별로 중요하지 않아요.|of serious consequence
+1|at *liberty to|~할 자유나 권한이 있는|I'm not at liberty to discuss the case.|그 사건에 관해서는 제가 말씀드릴 권한이 없어요.|take the liberty of
+1|it *stands to reason|생각해 보면 당연하다|It stands to reason that she kept a copy.|생각해 보면 그녀가 사본을 남겨 뒀을 게 당연해.|it stands to gain
+1|at all *events|어쨌든, 적어도|At all events, you owe her an answer.|어쨌든 너는 그녀에게 대답은 해 줘야 해.|at several events
+2|as it *were|말하자면, 이를테면|The house was, as it were, a second skin.|그 집은 말하자면 또 하나의 피부와도 같았다.|as if it were
+2|*far be it from me|내가 감히 ~할 처지는 아니지만|Far be it from me to question your judgment, but are you sure?|제가 감히 판단에 토를 달 처지는 아니지만, 정말 확신하세요?|far from me

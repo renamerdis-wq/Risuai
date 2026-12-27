@@ -1,0 +1,82 @@
+{
+  "45": {
+    "quotes": 11,
+    "match": 11,
+    "eligible": 10
+  },
+  "55": {
+    "quotes": 4,
+    "match": 4,
+    "eligible": 4
+  },
+  "74": {
+    "quotes": 1,
+    "match": 1,
+    "eligible": 1
+  },
+  "105": {
+    "quotes": 32,
+    "match": 32,
+    "eligible": 28
+  },
+  "145": {
+    "quotes": 70,
+    "match": 70,
+    "eligible": 64
+  },
+  "158": {
+    "quotes": 103,
+    "match": 103,
+    "eligible": 75
+  },
+  "161": {
+    "quotes": 67,
+    "match": 67,
+    "eligible": 45
+  },
+  "174": {
+    "quotes": 14,
+    "match": 14,
+    "eligible": 12
+  },
+  "204": {
+    "quotes": 6,
+    "match": 6,
+    "eligible": 6
+  },
+  "514": {
+    "quotes": 31,
+    "match": 31,
+    "eligible": 29
+  },
+  "768": {
+    "quotes": 9,
+    "match": 9,
+    "eligible": 8
+  },
+  "1260": {
+    "quotes": 35,
+    "match": 35,
+    "eligible": 26
+  },
+  "1342": {
+    "quotes": 68,
+    "match": 68,
+    "eligible": 53
+  },
+  "1400": {
+    "quotes": 23,
+    "match": 23,
+    "eligible": 21
+  },
+  "2852": {
+    "quotes": 15,
+    "match": 15,
+    "eligible": 14
+  },
+  "19033": {
+    "quotes": 5,
+    "match": 5,
+    "eligible": 5
+  }
+}
