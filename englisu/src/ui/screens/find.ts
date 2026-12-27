@@ -696,7 +696,7 @@ export async function find(app: App): Promise<HTMLElement> {
           );
         },
         'pri',
-        { id: 'ai-next', disabled: !n || !ready.ok },
+        { id: 'ai-next', disabled: !n }, // (AI를 쓸 수 없을 때는 누르면 까닭을 알려 준다)
       ),
     );
   };

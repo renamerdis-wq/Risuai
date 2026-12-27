@@ -944,6 +944,8 @@ function finish(app: App): HTMLElement {
       done.length ? h('div.acorns', Array.from({ length: Math.min(10, Math.max(earned, 1)) }, (_, i) => h('span', { style: `animation-delay:${i * 0.12}s` }, acornIcon()))) : h('p.muted', '건너뛴 카드는 완료 수에 넣지 않았어요.'),
       // 하루 계획에서 어디까지 왔는지: 다 했으면 그렇게, 남았으면 남은 장수를 말한다(더 하기는 오늘 화면에서 직접 고른다).
       done.length ? h('p', { id: 'finish-plan', style: 'margin:4px 0 0;font-weight:700;color:var(--ink2)' }, goalMet ? `오늘 목표 ${planNow.target}장을 다 채웠어요.` : planNow.left > 0 ? `오늘 계획에서 ${planNow.left}장 남았어요. (${planNow.goalDone}/${planNow.target}장)` : `목표까지 ${planNow.goalLeft}장 남았어요 · ${planNow.goalDone}/${planNow.target}장`) : null,
+      // 목표에 못 미쳤고 풀 카드가 더 없으면: 남은 장수 바로 아래에서 표현을 더 담으러 간다(배지 · 익힌 표현 목록보다 위. 작은 화면에서도 스크롤 없이 닿게).
+      !goalMet && done.length && planNow.left === 0 ? h('div', { style: 'margin:10px 0 2px' }, btn('표현 더 담기', async () => (await leave(false), app.go('find')), 'pri big block', { id: 'finish-more' })) : null,
       snackText ? h('p', { id: 'finish-snacks', style: 'margin:6px 0 0;font-weight:800' }, '🧺 ' + snackText) : null,
       done.length ? h('p.muted', { style: 'margin:0' }, earned ? `도토리 ${earned}알을 받았어요 · 모은 도토리 ${data.acorns.total}알` : `오늘 이미 받은 카드예요 · 모은 도토리 ${data.acorns.total}알`) : null,
       // 목표를 채운 마무리에서 자랑 카드로 바로 가기(편집기에 다녀와도 이 화면과 기록·보상은 그대로다).
@@ -961,7 +963,6 @@ function finish(app: App): HTMLElement {
       // 아직 잉수를 쓰다듬은 적이 없으면 방으로 가는 길을 하나 더 둔다(묶음의 기록과 보상은 이미 반영됐다. 따로 보상은 없다).
       h('div.stack', { style: 'margin-top:22px' },
         // 목표에 못 미쳤고 풀 카드가 더 없으면: 표현을 더 담으러 바로 간다(오늘 화면의 [채팅에서 표현 찾기]와 같은 동작이다).
-        !goalMet && done.length && planNow.left === 0 ? btn('표현 더 담기', async () => (await leave(false), app.go('find')), 'pri big', { id: 'finish-more' }) : null,
         btn('오늘 화면으로', () => leave(false), !goalMet && done.length && planNow.left === 0 ? 'big' : 'pri big', { id: 'finish-today' }), !data.care?.met ? btn('잉수 머리 쓰다듬으러 가기', async () => (await leave(false), app.go('care')), 'block', { id: 'finish-meet' }) : null, btn('채팅으로 돌아가기', () => leave(true), 'block ghost', { id: 'finish-chat' })),
     ),
   );
