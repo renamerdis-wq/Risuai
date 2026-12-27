@@ -4799,19 +4799,54 @@ async function chooseDevice(page) {
     const first = await dev(p, () => ({ say: (document.querySelector('.care-say') || {}).textContent || '', heart: !!document.querySelector('#meet-heart'), met: !!window.__dev.app.store.data.care.met, guide: !!document.querySelector('#meet-say'), bond: (window.__dev.app.store.data.care.bond || { pts: 0 }).pts }));
     expect(first.say === '헤헤… 기분 좋아!' && first.heart && first.met && !first.guide && first.bond === bondBefore + 1, '몸 어디를 눌러도 첫 쓰다듬기: 대사 · 하트 · 안내 끝 · 실제 점수는 +1만: ' + JSON.stringify([first, bondBefore]));
     await p.waitForTimeout(2600);
-    expect((await dev(p, () => !!document.querySelector('#meet-say') || !!document.querySelector('#meet-heart'))) === false, '한 번 쓰다듬은 뒤에는 안내가 다시 나오지 않음(다시 들어와도)');
+    // 6-2) 이어서 교감 체험: 볼 콕 → 꼬리 톡 → 머리 쓱쓱 → 꼬옥 안기를 하나씩 안내하고, 해낸 동작만 다음으로 넘어간다
+    const tour = () => dev(p, () => { const s = document.querySelector('#meet-say'); const r = document.querySelector('.meet-ring'); return { say: s ? s.textContent : null, step: s ? s.dataset.step : null, ring: r ? [r.style.left, r.style.top, r.classList.contains('big')].join() : null, heart: !!document.querySelector('#meet-heart'), saved: window.__dev.app.store.data.settings.meetTour, skip: !!document.querySelector('#meet-skip'), bond: window.__dev.app.store.data.care.bond.pts }; });
+    const mbox = () => dev(p, () => { const r = document.querySelector('.study .stage .mascot').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+    const tapM = async (x, y) => { const b = await mbox(); await p.mouse.move(b.x + b.w * x, b.y + b.h * y); await p.mouse.down(); await p.mouse.up(); };
+    const settle = async () => { for (let i = 0; i < 90 && (await dev(p, () => !!window.__dev.app.scratch.care.touch)); i++) await p.waitForTimeout(100); await p.waitForTimeout(400); };
+    await p.waitForSelector('#meet-say', { timeout: 4000 }); // 첫 쓰다듬기의 한마디(3.2초)가 끝나면 이어진다
+    let tv = await tour();
+    expect(tv.say === '이번엔 볼을 콕 눌러 볼래? (1/4)' && tv.step === '0' && tv.ring === '30%,45%,false' && !tv.heart && tv.saved === 0 && tv.skip, '체험 1/4: 볼 콕 안내와 볼 자리의 동그라미, 그만 보기 버튼: ' + JSON.stringify(tv));
+    await shot(p, '133-tour-1');
+    const bond0 = tv.bond;
+    // 다른 동작(꼬리 톡)을 먼저 해도 되지만 단계는 그대로다
+    await tapM(0.85, 0.5);
+    await settle();
+    expect((await tour()).step === '0', '다른 동작을 하면 단계는 그대로');
+    await tapM(0.3, 0.45);
+    await settle();
+    tv = await tour();
+    expect(tv.say === '꼬리도 톡 건드려 봐! (2/4)' && tv.ring === '85%,50%,false' && tv.saved === 1, '볼 콕을 해내면 2/4: 꼬리 톡: ' + JSON.stringify(tv));
+    await tapM(0.85, 0.5);
+    await settle();
+    tv = await tour();
+    expect(tv.say === '머리를 좌우로 쓱쓱 쓸어 줘! (3/4)' && tv.ring === '50%,26%,false' && tv.saved === 2, '3/4: 머리 쓱쓱: ' + JSON.stringify(tv));
+    { const b = await mbox(); await p.mouse.move(b.x + b.w * 0.35, b.y + b.h * 0.3); await p.mouse.down(); await p.mouse.move(b.x + b.w * 0.65, b.y + b.h * 0.3, { steps: 6 }); await p.waitForTimeout(400); await p.mouse.move(b.x + b.w * 0.35, b.y + b.h * 0.3, { steps: 6 }); await p.waitForTimeout(300); await p.mouse.up(); }
+    await settle();
+    tv = await tour();
+    expect(tv.say === '나를 꾸욱 길게 눌러 줘! (4/4)' && tv.ring === '50%,62%,true' && tv.saved === 3, '4/4: 꼬옥 안기(큰 동그라미): ' + JSON.stringify(tv));
+    await shot(p, '133-tour-4');
+    { const b = await mbox(); await p.mouse.move(b.x + b.w * 0.5, b.y + b.h * 0.7); await p.mouse.down(); await p.waitForTimeout(2400); await p.mouse.up(); }
+    await settle();
+    tv = await tour();
+    const endSay = await dev(p, () => (document.querySelector('.care-say') || {}).textContent || '');
+    expect(tv.say === null && tv.saved === 4 && !tv.skip && endSay === '이제 언제든 같이 놀자!' && tv.bond <= bond0 + 1, '네 가지를 다 해 보면 체험이 끝남(점수는 쓰다듬기의 기존 규칙대로만): ' + JSON.stringify([tv, endSay, bond0]));
     await dev(p, () => { const a = window.__dev.app; a.back(); });
     await p.locator('#room-link').click();
     await p.waitForSelector('#care-panel');
     await p.waitForTimeout(300);
-    expect((await p.locator('#meet-say').count()) === 0, '방에 다시 들어와도 안내를 되풀이하지 않음');
+    expect((await p.locator('#meet-say').count()) === 0, '끝낸 뒤에는 방에 다시 들어와도 안내를 되풀이하지 않음');
     // 7) 설정에서 다시 보기: 안내만 다시 보여 주고 기록은 그대로
     const bondNow = await dev(p, () => window.__dev.app.store.data.care.bond.pts);
     await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; a.go('settings', { menu: 'ingsu' }); });
     await p.waitForSelector('#meet-replay');
     await p.locator('#meet-replay').click();
     await p.waitForSelector('#meet-say');
-    expect((await dev(p, () => window.__dev.app.store.data.care.bond.pts)) === bondNow && (await dev(p, () => window.__dev.app.route.name)) === 'care', '설정의 다시 보기: 방에서 안내만 다시(친밀도 그대로)');
+    expect((await dev(p, () => window.__dev.app.store.data.care.bond.pts)) === bondNow && (await dev(p, () => window.__dev.app.route.name)) === 'care' && (await tour()).step === '0', '설정의 다시 보기: 방에서 교감 체험을 처음부터 다시(친밀도 그대로)');
+    // 그만 보기: 바로 끝나고 저장된다
+    await p.locator('#meet-skip').click();
+    await p.waitForTimeout(250);
+    expect((await tour()).say === null && (await dev(p, () => window.__dev.app.store.data.settings.meetTour)) === 4, '안내 그만 보기: 바로 끝');
     // 8) 자는 동안에는 안내하지 않는다
     await dev(p, () => { const a = window.__dev.app; a.store.data.care.met = false; a.store.data.care.manualSleep = true; delete a.scratch.care; return a.render(); });
     await p.waitForTimeout(300);

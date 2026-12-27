@@ -253,6 +253,8 @@ export interface Settings {
   helloSeen?: boolean;
   /** 방의 첫 만남 안내("머리를 톡 눌러 줄래?")를 닫았는지 */
   meetGuideOff?: boolean;
+  /** 첫 쓰다듬기 뒤의 교감 체험(볼 콕 → 꼬리 톡 → 머리 쓱쓱 → 꼬옥 안기)에서 마친 단계 수. 4면 끝. 없으면 시작하지 않은 것 */
+  meetTour?: number;
   /** 퀴즈에서 낱말을 눌러 뜻을 본 적이 있는지(첫 안내를 다시 보여 주지 않는다) */
   wordTapSeen?: boolean;
   /** 번역 플러그인이 쓰는 태그 이름 */

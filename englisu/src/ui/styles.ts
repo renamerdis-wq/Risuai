@@ -988,4 +988,9 @@ details.ex[open]>summary::after{content:'－'}
   main.det:has(#det-right) .det-say{padding:7px 12px}
   main.det:has(#det-right) #det-right{margin-top:8px}
 }
+
+/* 교감 체험: 단계마다 동그라미의 자리를 옮긴다(자리는 요소에 직접 준다) */
+.meet-ring[style]{margin-left:0;width:26%;transform-origin:center;translate:-50% -50%}
+.meet-ring.big{width:46%}
+.meet-skip{position:absolute;left:8px;bottom:8px;min-height:44px;padding:0 12px;border-radius:999px;background:rgba(255,250,243,.9);color:#4a3558;font-size:12.5px;font-weight:800;z-index:4;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 `;

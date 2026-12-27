@@ -275,6 +275,13 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     showUnlocks(app, got);
     return true;
   };
+  /** 교감 체험의 네 단계: 해 볼 동작, 안내 말, 동그라미를 둘 자리(그림 상자 안의 %) */
+  const TOUR: { kind: TouchKind; say: string; x: number; y: number; big?: boolean }[] = [
+    { kind: 'poke', say: '이번엔 볼을 콕 눌러 볼래?', x: 30, y: 45 },
+    { kind: 'tail', say: '꼬리도 톡 건드려 봐!', x: 85, y: 50 },
+    { kind: 'pat', say: '머리를 좌우로 쓱쓱 쓸어 줘!', x: 50, y: 26 },
+    { kind: 'hug', say: '나를 꾸욱 길게 눌러 줘!', x: 50, y: 62, big: true },
+  ];
   /* ----- 교감(기본 · 꿀벌 · 딸기 소풍): 볼 콕 · 꼬옥 안기 · 머리 쓱쓱 · 꼬리 톡. 방에서, 첫 교감 뒤, 깨어 있을 때만 ----- */
   // 어느 옷의 동작을 쓸지: 기본(옷 없음) · 꿀벌 · 딸기 소풍 · 꼬마 탐정. 교감 그림이 없는 옷은 예전 쓰다듬기 그대로다.
   const touchSet = (): TouchSet | undefined => { const o = wornOutfit(data.shop); return !o ? 'base' : o === 'bee' || o === 'strawberry' || o === 'detective' ? o : undefined; };
@@ -312,6 +319,14 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       img.remove();
       bubble.remove();
       who.classList.remove('touching');
+      // 교감 체험 중이면: 지금 단계의 동작을 해냈을 때 다음 단계로 넘어간다(다른 동작을 해도 되지만 단계는 그대로다).
+      const step = data.settings.meetTour;
+      if (step !== undefined && step < TOUR.length && TOUR[step].kind === st.kind) {
+        data.settings.meetTour = step + 1;
+        void app.store.commit('settings');
+        if (step + 1 >= TOUR.length) say('이제 언제든 같이 놀자!', 3000);
+        rerender();
+      }
     };
     let waits = 0;
     const tick = () => {
@@ -452,7 +467,12 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     if (!cst.busy) countPoke();
     // 첫 쓰다듬기(첫 만남): 하트 하나가 떠오른다(점수와는 별개의 연출이다. 실제 점수는 기존 규칙대로다).
     const first = !care.met && !cst.busy;
-    if (first) app.scratch.meetHeart = Date.now();
+    if (first) {
+      app.scratch.meetHeart = Date.now();
+      // 이어서 네 가지 교감을 하나씩 해 보게 안내한다(볼 콕 → 꼬리 톡 → 머리 쓱쓱 → 꼬옥 안기).
+      data.settings.meetTour = 0;
+      void app.store.commit('settings');
+    }
     // 깨끗하면 쓰다듬기 모션(컷별 시간 합계 약 1.9초), 더러우면 꼬질한 채 웃는 그림
     return doCare('pat', cs.dirt ? 'grin' : 'pat', first ? '헤헤… 기분 좋아!' : cs.tired >= 2 ? '헤헤… 기다렸어.' : '헤헤, 좋아.', cs.dirt ? 1700 : 1950);
   };
@@ -1298,8 +1318,15 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     // 말풍선과 동그라미는 누름을 통과시킨다. 자는 중 · 목욕 · 먹는 중 · 선물 미리보기 · 다른 말을 하는 중에는 미룬다. 자는 잉수를 깨우지 않는다.
     const stageEl = banner.querySelector('.stage') as HTMLElement | null;
     const guideOn = room && (!care.met || app.scratch.meetReplay) && !data.settings.meetGuideOff && !cs.asleep && !cst.bath && !cst.snack && !cst.anim && !cst.touch && !previewing && !(cst.say && cst.say.until > Date.now());
-    if (who && stageEl && guideOn) {
+    if (who && stageEl && guideOn && !care.met) {
       who.append(h('div.meet-say', { id: 'meet-say', role: 'status' }, '머리를 톡 눌러 줄래?'), h('i.meet-ring', { 'aria-hidden': 'true' }));
+    }
+    // 교감 체험: 첫 쓰다듬기 뒤에 네 가지를 하나씩 안내한다. 지금 옷에 교감 그림이 있고 깨어 있고 깨끗할 때만 보인다. [그만 보기]로 끝낼 수 있다.
+    const tourStep = data.settings.meetTour;
+    if (who && stageEl && room && care.met && tourStep !== undefined && tourStep < TOUR.length && !data.settings.meetGuideOff && touchReady() && !cst.touch && !(cst.say && cst.say.until > Date.now())) {
+      const t = TOUR[tourStep];
+      who.append(h('div.meet-say', { id: 'meet-say', role: 'status', 'data-step': String(tourStep) }, `${t.say} (${tourStep + 1}/${TOUR.length})`), h('i.meet-ring' + (t.big ? '.big' : ''), { 'aria-hidden': 'true', style: `left:${t.x}%;top:${t.y}%` }));
+      stageEl.append(h('button.meet-skip', { type: 'button', id: 'meet-skip', onclick: async (e: Event) => (e.stopPropagation(), (data.settings.meetTour = TOUR.length), await app.store.commit('settings'), rerender()) }, '안내 그만 보기'));
     }
     // 첫 쓰다듬기에 성공하면 하트 하나가 떠오른다(약 2초).
     if (who && room && app.scratch.meetHeart && Date.now() - app.scratch.meetHeart < 2200 && care.met) {
@@ -1307,7 +1334,13 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       who.append(heart);
       setTimeout(() => heart.remove(), Math.max(0, 2200 - (Date.now() - app.scratch.meetHeart)));
     }
-    if (care.met && app.scratch.meetReplay && cst.anim) delete app.scratch.meetReplay;
+    // 설정의 다시 보기: 이미 쓰다듬어 본 사람에게는 교감 체험을 처음부터 다시 보여 준다(기록 · 친밀도는 그대로).
+    if (care.met && app.scratch.meetReplay) {
+      delete app.scratch.meetReplay;
+      data.settings.meetTour = 0;
+      void app.store.commit('settings');
+      setTimeout(() => onHome() && rerender(), 0);
+    }
     const held = room && pantry.pouch && !cst.snack && !cst.anim && !cst.bath && !cs.asleep && !previewing;
     // 기다리는 선물: 방석 옆에 상자를 둔다(자리는 고정, 안의 그림만 움직인다). 잉수는 하던 대로 있고, 자는 중이면 깨우지 않는다.
     const stage = banner.querySelector('.stage') as HTMLElement | null;
