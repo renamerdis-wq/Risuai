@@ -1,7 +1,7 @@
 //@name chat_find_replace
 //@display-name 찾기/바꾸기·정리·대조
 //@api 3.0
-//@version 1.4.3
+//@version 1.4.4
 
 (async () => {
   const api = globalThis.Risuai || globalThis.risuai;
@@ -384,6 +384,34 @@
     const status = document.getElementById("status");
     status.className = `status ${kind}`;
     status.textContent = message;
+    // 결과(성공·오류)와 "처리 중"은 스크롤 위치와 상관없이 보이도록 토스트로도 띄운다
+    if (kind !== "info" || message === BUSY_TEXT) showToast(message, kind);
+  }
+
+  const BUSY_TEXT = "처리 중…";
+  let toastTimer = null;
+  function showToast(message, kind = "info") {
+    let toast = document.getElementById("toast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "toast";
+      toast.setAttribute("role", "status");
+      toast.setAttribute("aria-live", "polite");
+      toast.addEventListener("click", hideToast);
+      document.body.appendChild(toast);
+    }
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = null;
+    toast.className = `toast ${kind} show`;
+    toast.textContent = message;
+    // 처리 중 토스트는 끝날 때까지 남고, 결과는 잠시 뒤 사라진다 (오류는 조금 더 오래)
+    if (message !== BUSY_TEXT) toastTimer = setTimeout(hideToast, kind === "error" ? 5000 : 3000);
+  }
+  function hideToast() {
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = null;
+    const toast = document.getElementById("toast");
+    if (toast) toast.classList.remove("show");
   }
 
   // 테마 6종. 찾기/바꾸기 쪽은 body[data-theme], 대조 탭은 같은 이름의 테마를 따로 그린다.
@@ -3205,7 +3233,7 @@
     busy = true;
     const started = Date.now();
     document.body.classList.add("busy");
-    renderStatus("처리 중…");
+    renderStatus(BUSY_TEXT);
     await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 30)));
     try {
       await fn();
@@ -3216,8 +3244,15 @@
       document.body.classList.remove("busy");
       const status = document.getElementById("status");
       const seconds = (Date.now() - started) / 1000;
-      if (status && status.textContent === "처리 중…") status.textContent = "";
-      else if (status && seconds >= 1.5) status.textContent += ` (${seconds.toFixed(1)}초 걸림)`;
+      const toast = document.getElementById("toast");
+      if (status && status.textContent === BUSY_TEXT) {
+        status.textContent = "";
+        hideToast();
+      } else if (status && seconds >= 1.5) {
+        const took = ` (${seconds.toFixed(1)}초 걸림)`;
+        status.textContent += took;
+        if (toast && toast.classList.contains("show")) toast.textContent += took;
+      }
     }
   }
   const guard = (fn) => () => withBusy(fn);
@@ -3504,6 +3539,17 @@
           box-shadow: inset 0 2px 12px var(--gloss);
         }
         .status.error { border-color: var(--danger); color: var(--danger); }
+        .toast {
+          position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 50;
+          width: max-content; max-width: min(92vw, 520px); padding: 11px 18px; border: 1.5px solid var(--border); border-radius: 999px;
+          background: var(--surface); color: var(--text); font-size: 14px; font-weight: 700; line-height: 1.4; text-align: center;
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(var(--glow), 0.3);
+          opacity: 0; transform: translate(-50%, 12px); pointer-events: none; transition: opacity 0.18s ease, transform 0.18s ease;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+        .toast.success { border-color: var(--ok); color: var(--ok); }
+        .toast.error { border-color: var(--danger); color: var(--danger); border-radius: 18px; }
+        @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
         body.busy button:not(#closeBtn) { pointer-events: none; opacity: 0.6; }
         .status.success { border-color: var(--ok); color: var(--ok); }
         .resultHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 4px 12px; }
