@@ -1,0 +1,202 @@
+[
+  {
+    "id": "en.one_s_voice_crack",
+    "en": "His voice cracked on my name.",
+    "ko": "내 이름을 부르는 순간 그의 목소리가 갈라졌다.",
+    "negative": "Her voice carried across the room.",
+    "note": "울음이나 긴장 때문일 수 있어도 이유까지 단정하지 않아요.",
+    "blank": "cracked"
+  },
+  {
+    "id": "en.the_corner_of_one_s_mouth_twitch",
+    "en": "The corner of her mouth twitched at our old joke.",
+    "ko": "예전에 우리끼리 하던 농담에 그녀의 입꼬리가 살짝 움직였다.",
+    "negative": "The corner of her mouth was bleeding.",
+    "note": "웃음을 참는 장면에 잘 어울려요. 활짝 웃었다는 뜻은 아니에요.",
+    "blank": "twitched"
+  },
+  {
+    "id": "en.a_second_longer_than",
+    "en": "He held my hand a second longer than usual.",
+    "ko": "그는 평소보다 한 박자 더 오래 내 손을 잡고 있었다.",
+    "negative": "We waited a second longer.",
+    "note": "평소와 달라진 미세한 시간을 짚어요. 비교 대상은 뒤에 남겨요.",
+    "blank": "longer"
+  },
+  {
+    "id": "en.read_too_much_into",
+    "en": "Maybe I'm reading too much into that heart emoji.",
+    "ko": "내가 그 하트 이모지에 너무 의미를 두는 건지도 몰라.",
+    "negative": "He read the message twice.",
+    "note": "상대의 마음을 넘겨짚었을까 봐 망설일 때 써요.",
+    "blank": "much"
+  },
+  {
+    "id": "en.wear_one_s_heart_on_one_s_sleeve",
+    "en": "He wears his heart on his sleeve around you.",
+    "ko": "그는 네 앞에만 서면 속마음이 다 보여.",
+    "negative": "He wore a patch on his sleeve.",
+    "note": "말보다 표정과 태도에서 감정이 그대로 읽혀요.",
+    "blank": "heart"
+  },
+  {
+    "id": "en.give_the_game_away",
+    "en": "His blush gave the game away.",
+    "ko": "그의 빨개진 얼굴이 속마음을 다 드러냈다.",
+    "negative": "He gave the game to his sister.",
+    "note": "표정 하나로 숨긴 사실이 드러날 수 있어요.",
+    "blank": "game"
+  },
+  {
+    "id": "en.leave_someone_hanging",
+    "en": "You left me hanging all weekend.",
+    "ko": "넌 주말 내내 대답도 없이 날 기다리게 했어.",
+    "negative": "She left her coat hanging.",
+    "note": "답을 기다리는 문맥에서 써요. 물리적으로 매달린 장면은 제외해요.",
+    "blank": "hanging"
+  },
+  {
+    "id": "en.get_one_s_hopes_up",
+    "en": "Please don't get my hopes up again.",
+    "ko": "제발 또 괜히 기대하게 하지 마.",
+    "negative": "I hope you get home.",
+    "note": "소유격이 누구의 기대인지 알려 줘요. 스스로 기대하는 경우도 있어요.",
+    "blank": "hopes"
+  },
+  {
+    "id": "en.hang_in_the_air",
+    "en": "The last note hung in the air after the harp turned to dust.",
+    "ko": "하프가 먼지로 변한 뒤에도 마지막 음이 허공에 감돌았다.",
+    "negative": "They hung the map in the hall.",
+    "note": "소리나 침묵의 여운을 그려요. 물체가 실제로 떠 있을 수도 있어요.",
+    "blank": "air"
+  },
+  {
+    "id": "en.out_of_thin_air",
+    "en": "A staircase appeared out of thin air.",
+    "ko": "아무것도 없던 허공에 계단이 불쑥 나타났다.",
+    "negative": "We ran out of air.",
+    "note": "근거 없이 이야기를 지어낼 때도 쓰니 장면을 확인해요.",
+    "blank": "thin"
+  },
+  {
+    "id": "en.ward_off",
+    "en": "The bell wards off spirits after dark.",
+    "ko": "그 종은 해가 지면 떠도는 영들을 막아 준다.",
+    "negative": "The ward was empty.",
+    "note": "악령 외에 질병이나 공격에도 써요.",
+    "blank": "off"
+  },
+  {
+    "id": "en.at_the_mercy_of",
+    "en": "Without the runes, we were at the mercy of the tide.",
+    "ko": "룬 문자가 없으니 우린 조류에 휩쓸리는 대로 갈 수밖에 없었다.",
+    "negative": "We begged for mercy.",
+    "note": "통제권을 잃은 상황이에요.",
+    "blank": "mercy"
+  },
+  {
+    "id": "en.take_hold_of",
+    "en": "A strange calm took hold of the crowd.",
+    "ko": "기묘한 평온이 군중을 사로잡았다.",
+    "negative": "He took a sip of water.",
+    "note": "감정이 주어면 사로잡다, 사람이 주어면 움켜잡다일 수 있어요.",
+    "blank": "hold"
+  },
+  {
+    "id": "en.seal_one_s_fate",
+    "en": "Opening the seventh gate sealed our fate.",
+    "ko": "일곱 번째 문을 연 순간 우리의 운명이 결정됐다.",
+    "negative": "He sealed the letter.",
+    "note": "대개 돌이키기 어려운 결말을 암시해요.",
+    "blank": "fate"
+  },
+  {
+    "id": "en.come_at_a_price",
+    "en": "Even borrowed magic comes at a price.",
+    "ko": "빌려 쓰는 마법에도 대가는 따르지.",
+    "negative": "She came at noon.",
+    "note": "돈보다 희생이나 손실을 암시할 때가 많아요.",
+    "blank": "price"
+  },
+  {
+    "id": "en.at_one_s_peril",
+    "en": "Ignore the river's warning at your peril.",
+    "ko": "강의 경고를 무시했다간 큰코다칠 거야.",
+    "negative": "The town was in peril.",
+    "note": "명령문에 붙으면 겉으로는 허락하는 듯해도 실은 강한 경고예요.",
+    "blank": "peril"
+  },
+  {
+    "id": "en.a_little_too_quickly",
+    "en": "“Never,” he said a little too quickly.",
+    "ko": "“절대 아니에요.” 그가 어쩐지 너무 빨리 대답했다.",
+    "negative": "She answered very quickly.",
+    "note": "화자가 위화감을 느낀다는 단서예요. 거짓말이라는 증거는 아니에요.",
+    "blank": "quickly"
+  },
+  {
+    "id": "en.to_no_one_in_particular",
+    "en": "“Two cups,” she murmured to no one in particular.",
+    "ko": "“컵이 두 개네.” 그녀가 딱히 누구에게랄 것도 없이 중얼거렸다.",
+    "negative": "I spoke to one person in particular.",
+    "note": "듣는 사람이 있어도 대상을 정하지 않은 말이에요.",
+    "blank": "particular"
+  },
+  {
+    "id": "en.rule_out",
+    "en": "We can't rule out a second key.",
+    "ko": "열쇠가 하나 더 있을 가능성을 배제할 수 없어요.",
+    "negative": "The new rule took effect.",
+    "note": "부정이 붙으면 여전히 가능성이 남아요.",
+    "blank": "out"
+  },
+  {
+    "id": "en.piece_together",
+    "en": "We pieced together his route from receipts.",
+    "ko": "우리는 영수증들을 모아 그의 이동 경로를 재구성했다.",
+    "negative": "She put the pieces together.",
+    "note": "단편적인 정보로 전체 그림을 맞추는 과정이에요.",
+    "blank": "together"
+  },
+  {
+    "id": "en.in_plain_sight",
+    "en": "The missing signature was hiding in plain sight.",
+    "ko": "사라진 서명은 빤히 보이는 곳에 숨어 있었다.",
+    "negative": "We lost sight of the van.",
+    "note": "눈앞에 있어도 놓칠 수 있다는 역설이 자주 따라와요.",
+    "blank": "plain"
+  },
+  {
+    "id": "en.a_red_herring",
+    "en": "The muddy boot was a red herring.",
+    "ko": "진흙 묻은 장화는 수사를 엉뚱한 방향으로 이끈 단서였다.",
+    "negative": "She ordered a smoked herring.",
+    "note": "추리물에서는 진상과 무관한 단서예요. 누가 일부러 심었다고 단정하지 않아요.",
+    "blank": "red"
+  },
+  {
+    "id": "en.throw_someone_off_the_scent",
+    "en": "The fake booking threw us off the scent.",
+    "ko": "가짜 예약 때문에 우린 엉뚱한 곳을 뒤쫓았다.",
+    "negative": "He threw us a rope.",
+    "note": "냄새를 쫓는 사냥에서 온 비유예요. 여기서는 추적자를 대명사로 받을 때만 찾아요.",
+    "blank": "scent"
+  },
+  {
+    "id": "en.cast_doubt_on",
+    "en": "The timestamp casts doubt on her alibi.",
+    "ko": "기록된 시각 때문에 그녀의 알리바이가 의심스러워졌다.",
+    "negative": "I have no doubt about it.",
+    "note": "신뢰를 흔들지만 거짓임을 확정하지는 않아요.",
+    "blank": "doubt"
+  },
+  {
+    "id": "en.against_one_s_better_judgment",
+    "en": "Against my better judgment, I gave him the key.",
+    "ko": "그러면 안 된다는 걸 알면서도 그에게 열쇠를 건넸다.",
+    "negative": "I trust your judgment.",
+    "note": "이성적인 판단과 실제 선택이 엇갈려요. 영국식 철자 judgement도 찾아요.",
+    "blank": "judgment"
+  }
+]

@@ -1,0 +1,6 @@
+C1 17 530 (422, 855) (435, 916) (435, 921) 435 Counter({'w.sullen': 2, 'w.tenderly': 1, 'w.mortified': 1, 'w.contemptuous': 1})
+C1 18 1000 (228, 266) (236, 277) (241, 283) 241 Counter({'w.forlorn': 2, 'w.wistfully': 2, 'w.earnestly': 2})
+C1 19 12 (0, 0) (0, 0) (9, 9) 9 Counter({'w.bemused': 1, 'w.wistful': 1, 'w.apprehensively': 1, 'w.reassurance': 1, 'w.feign': 1, 'w.tentatively': 1, 'w.wry': 1, 'w.grimace': 1, 'w.scornfully': 1})
+C2 17 530 (40, 44) (68, 75) (73, 80) 435 Counter({'w.mortified': 2, 'w.sullen': 2, 'w.contemptuous': 1})
+C2 18 1000 (1, 1) (5, 5) (9, 9) 241 Counter({'w.forlorn': 2, 'w.wistfully': 2})
+C2 19 12 (0, 0) (0, 0) (7, 7) 9 Counter({'w.bemused': 1, 'w.wistful': 1, 'w.apprehensively': 1, 'w.feign': 1, 'w.wry': 1, 'w.grimace': 1, 'w.scornfully': 1})

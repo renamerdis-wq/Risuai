@@ -1,0 +1,618 @@
+[
+  {
+    "id": "w.wistful",
+    "lemma": "wistful",
+    "forms": [
+      "wistful"
+    ],
+    "pos": "adj",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "아련한 그리움이 묻어나는"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.wistfully",
+    "lemma": "wistfully",
+    "forms": [
+      "wistfully"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "아쉬움과 그리움을 담아"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.rueful",
+    "lemma": "rueful",
+    "forms": [
+      "rueful"
+    ],
+    "pos": "adj",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "후회나 아쉬움이 묻어나는, 씁쓸한"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.wry",
+    "lemma": "wry",
+    "forms": [
+      "wry"
+    ],
+    "pos": "adj",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "씁쓸한 익살이나 비꼼이 섞인"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.wryly",
+    "lemma": "wryly",
+    "forms": [
+      "wryly"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "씁쓸하게 농담하듯, 비꼬듯이"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.tenderly",
+    "lemma": "tenderly",
+    "forms": [
+      "tenderly"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "애정을 담아 다정하게, 살살"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.adoration",
+    "lemma": "adoration",
+    "forms": [
+      "adoration"
+    ],
+    "pos": "noun",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "깊은 애정이나 흠모, 숭배"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.infatuation",
+    "lemma": "infatuation",
+    "forms": [
+      "infatuation",
+      "infatuations"
+    ],
+    "pos": "noun",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "한때 강하게 빠져드는 감정, 열병 같은 사랑"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.apprehensive",
+    "lemma": "apprehensive",
+    "forms": [
+      "apprehensive"
+    ],
+    "pos": "adj",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "앞일이 걱정되는, 불안한"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.apprehensively",
+    "lemma": "apprehensively",
+    "forms": [
+      "apprehensively"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "걱정스러운 기색으로"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.trepidation",
+    "lemma": "trepidation",
+    "forms": [
+      "trepidation"
+    ],
+    "pos": "noun",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "앞일에 대한 두려움과 긴장"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.tentatively",
+    "lemma": "tentatively",
+    "forms": [
+      "tentatively"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "확신 없이 조심스럽게 / 잠정적으로"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.mortified",
+    "lemma": "mortified",
+    "forms": [
+      "mortified"
+    ],
+    "pos": "adj",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "몹시 창피한, 쥐구멍에라도 숨고 싶은"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.disconcerted",
+    "lemma": "disconcerted",
+    "forms": [
+      "disconcerted"
+    ],
+    "pos": "adj",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "예상 밖의 일에 당황한"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.incredulously",
+    "lemma": "incredulously",
+    "forms": [
+      "incredulously"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "믿을 수 없다는 듯이"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.bemused",
+    "lemma": "bemused",
+    "forms": [
+      "bemused"
+    ],
+    "pos": "adj",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "어리둥절한, 영문을 모르겠다는 듯한"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.defiantly",
+    "lemma": "defiantly",
+    "forms": [
+      "defiantly"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "반항적으로, 맞서듯 당당하게"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.exasperated",
+    "lemma": "exasperated",
+    "forms": [
+      "exasperated"
+    ],
+    "pos": "adj",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "거듭된 일에 짜증이 극에 달한"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.resentfully",
+    "lemma": "resentfully",
+    "forms": [
+      "resentfully"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "분하고 억울한 마음으로"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.contemptuous",
+    "lemma": "contemptuous",
+    "forms": [
+      "contemptuous"
+    ],
+    "pos": "adj",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "경멸이 담긴, 깔보는"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.dismissive",
+    "lemma": "dismissive",
+    "forms": [
+      "dismissive"
+    ],
+    "pos": "adj",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "대수롭지 않게 여기며 무시하는"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.scornfully",
+    "lemma": "scornfully",
+    "forms": [
+      "scornfully"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "업신여기며, 비웃듯이"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.sullen",
+    "lemma": "sullen",
+    "forms": [
+      "sullen"
+    ],
+    "pos": "adj",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "사람이 뚱하고 말이 없는 / 빛이나 하늘이 탁하고 어두운"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.envious",
+    "lemma": "envious",
+    "forms": [
+      "envious"
+    ],
+    "pos": "adj",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "남이 가진 것을 부러워하는"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.forlorn",
+    "lemma": "forlorn",
+    "forms": [
+      "forlorn"
+    ],
+    "pos": "adj",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "외롭고 쓸쓸한 / (희망·시도 등이) 가망이 희박한"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.solace",
+    "lemma": "solace",
+    "forms": [
+      "solace"
+    ],
+    "pos": "noun",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "힘들 때 얻는 위안"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.reassurance",
+    "lemma": "reassurance",
+    "forms": [
+      "reassurance",
+      "reassurances"
+    ],
+    "pos": "noun",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "안심시켜 주는 말이나 행동, 안도감"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.uneasiness",
+    "lemma": "uneasiness",
+    "forms": [
+      "uneasiness"
+    ],
+    "pos": "noun",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "마음이 편치 않음, 불안감"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.nonchalantly",
+    "lemma": "nonchalantly",
+    "forms": [
+      "nonchalantly"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "태연하게, 아무렇지도 않다는 듯이"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.feign",
+    "lemma": "feign",
+    "forms": [
+      "feign",
+      "feigns",
+      "feigned",
+      "feigning"
+    ],
+    "pos": "verb",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "감정이나 상태를 가장하다, ~인 척하다"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.grimace",
+    "lemma": "grimace",
+    "forms": [
+      "grimace",
+      "grimaces",
+      "grimaced",
+      "grimacing"
+    ],
+    "pos": "verb",
+    "revision": 1,
+    "auto": false,
+    "level": "C2",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "얼굴을 찡그리다 / 찡그린 표정"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  },
+  {
+    "id": "w.earnestly",
+    "lemma": "earnestly",
+    "forms": [
+      "earnestly"
+    ],
+    "pos": "adv",
+    "revision": 1,
+    "auto": false,
+    "level": "C1",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "진심을 담아, 간절하게"
+      }
+    ],
+    "source": "original",
+    "review": "draft"
+  }
+]

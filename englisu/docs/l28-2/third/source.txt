@@ -1,0 +1,25 @@
+B2|@ voice *crack/cracks/cracked/cracking|목소리가 갈라지다|His voice cracked on my name.|내 이름을 부르는 순간 그의 목소리가 갈라졌다.|Her voice carried across the room.|울음이나 긴장 때문일 수 있어도 이유까지 단정하지 않아요.
+C1|the corner of @ mouth *twitch/twitches/twitched/twitching|입꼬리가 살짝 움찔하다|The corner of her mouth twitched at our old joke.|예전에 우리끼리 하던 농담에 그녀의 입꼬리가 살짝 움직였다.|The corner of her mouth was bleeding.|웃음을 참는 장면에 잘 어울려요. 활짝 웃었다는 뜻은 아니에요.
+B2|a second *longer than|~보다 딱 한 박자 더 오래|He held my hand a second longer than usual.|그는 평소보다 한 박자 더 오래 내 손을 잡고 있었다.|We waited a second longer.|평소와 달라진 미세한 시간을 짚어요. 비교 대상은 뒤에 남겨요.
+C1|read/reads/reading too *much into|~에 지나치게 의미를 부여하다|Maybe I'm reading too much into that heart emoji.|내가 그 하트 이모지에 너무 의미를 두는 건지도 몰라.|He read the message twice.|상대의 마음을 넘겨짚었을까 봐 망설일 때 써요.
+C1|wear/wears/wore/worn/wearing @ *heart on @ sleeve|감정을 숨기지 않고 드러내다|He wears his heart on his sleeve around you.|그는 네 앞에만 서면 속마음이 다 보여.|He wore a patch on his sleeve.|말보다 표정과 태도에서 감정이 그대로 읽혀요.
+C1|give/gives/gave/given/giving the *game away|무심코 속마음이나 비밀을 들키다|His blush gave the game away.|그의 빨개진 얼굴이 속마음을 다 드러냈다.|He gave the game to his sister.|표정 하나로 숨긴 사실이 드러날 수 있어요.
+C1|leave/leaves/left/leaving % *hanging|답을 주지 않고 애타게 기다리게 하다|You left me hanging all weekend.|넌 주말 내내 대답도 없이 날 기다리게 했어.|She left her coat hanging.|답을 기다리는 문맥에서 써요. 물리적으로 매달린 장면은 제외해요.
+C1|get/gets/got/gotten/getting @ *hopes up|괜히 기대를 품게 하다|Please don't get my hopes up again.|제발 또 괜히 기대하게 하지 마.|I hope you get home.|소유격이 누구의 기대인지 알려 줘요. 스스로 기대하는 경우도 있어요.
+C1|hang/hangs/hung/hanging in the *air|공중에 떠 있다, 말이나 기운이 감돌다|The last note hung in the air after the harp turned to dust.|하프가 먼지로 변한 뒤에도 마지막 음이 허공에 감돌았다.|They hung the map in the hall.|소리나 침묵의 여운을 그려요. 물체가 실제로 떠 있을 수도 있어요.
+B2|out of *thin air|아무것도 없던 허공에서 갑자기|A staircase appeared out of thin air.|아무것도 없던 허공에 계단이 불쑥 나타났다.|We ran out of air.|근거 없이 이야기를 지어낼 때도 쓰니 장면을 확인해요.
+C1|ward/wards/warded/warding *off|위험이나 공격을 막아 내다|The bell wards off spirits after dark.|그 종은 해가 지면 떠도는 영들을 막아 준다.|The ward was empty.|악령 외에 질병이나 공격에도 써요.
+C1|at the *mercy of|~의 처분에 맡겨진, ~에 휘둘리는|Without the runes, we were at the mercy of the tide.|룬 문자가 없으니 우린 조류에 휩쓸리는 대로 갈 수밖에 없었다.|We begged for mercy.|통제권을 잃은 상황이에요.
+C1|take/takes/took/taken/taking *hold of|~을 사로잡다, ~을 움켜잡다|A strange calm took hold of the crowd.|기묘한 평온이 군중을 사로잡았다.|He took a sip of water.|감정이 주어면 사로잡다, 사람이 주어면 움켜잡다일 수 있어요.
+C1|seal/seals/sealed/sealing @ *fate|운명을 결정짓다|Opening the seventh gate sealed our fate.|일곱 번째 문을 연 순간 우리의 운명이 결정됐다.|He sealed the letter.|대개 돌이키기 어려운 결말을 암시해요.
+C1|come/comes/came/coming at a *price|대가가 따르다|Even borrowed magic comes at a price.|빌려 쓰는 마법에도 대가는 따르지.|She came at noon.|돈보다 희생이나 손실을 암시할 때가 많아요.
+C2|at @ *peril|위험을 감수하고, 그러다 큰코다칠 줄 알고|Ignore the river's warning at your peril.|강의 경고를 무시했다간 큰코다칠 거야.|The town was in peril.|명령문에 붙으면 겉으로는 허락하는 듯해도 실은 강한 경고예요.
+B2|a little too *quickly|어쩐지 너무 서둘러|“Never,” he said a little too quickly.|“절대 아니에요.” 그가 어쩐지 너무 빨리 대답했다.|She answered very quickly.|화자가 위화감을 느낀다는 단서예요. 거짓말이라는 증거는 아니에요.
+C1|to no one in *particular|딱히 누구에게랄 것도 없이|“Two cups,” she murmured to no one in particular.|“컵이 두 개네.” 그녀가 딱히 누구에게랄 것도 없이 중얼거렸다.|I spoke to one person in particular.|듣는 사람이 있어도 대상을 정하지 않은 말이에요.
+C1|rule/rules/ruled/ruling *out|가능성을 배제하다|We can't rule out a second key.|열쇠가 하나 더 있을 가능성을 배제할 수 없어요.|The new rule took effect.|부정이 붙으면 여전히 가능성이 남아요.
+C1|piece/pieced/piecing *together|흩어진 단서를 모아 재구성하다|We pieced together his route from receipts.|우리는 영수증들을 모아 그의 이동 경로를 재구성했다.|She put the pieces together.|단편적인 정보로 전체 그림을 맞추는 과정이에요.
+C1|in *plain sight|누구나 볼 수 있는 뻔한 곳에|The missing signature was hiding in plain sight.|사라진 서명은 빤히 보이는 곳에 숨어 있었다.|We lost sight of the van.|눈앞에 있어도 놓칠 수 있다는 역설이 자주 따라와요.
+C1|a *red herring|주의를 엉뚱한 데로 돌리는 단서|The muddy boot was a red herring.|진흙 묻은 장화는 수사를 엉뚱한 방향으로 이끈 단서였다.|She ordered a smoked herring.|추리물에서는 진상과 무관한 단서예요. 누가 일부러 심었다고 단정하지 않아요.
+C2|throw/throws/threw/thrown/throwing % off the *scent|~이 추적을 못 하게 혼선을 주다|The fake booking threw us off the scent.|가짜 예약 때문에 우린 엉뚱한 곳을 뒤쫓았다.|He threw us a rope.|냄새를 쫓는 사냥에서 온 비유예요. 여기서는 추적자를 대명사로 받을 때만 찾아요.
+C1|cast/casts/casting *doubt on|~에 의문을 제기하다|The timestamp casts doubt on her alibi.|기록된 시각 때문에 그녀의 알리바이가 의심스러워졌다.|I have no doubt about it.|신뢰를 흔들지만 거짓임을 확정하지는 않아요.
+C1|against @ better *judgment/judgement|그러면 안 된다는 걸 알면서도|Against my better judgment, I gave him the key.|그러면 안 된다는 걸 알면서도 그에게 열쇠를 건넸다.|I trust your judgment.|이성적인 판단과 실제 선택이 엇갈려요. 영국식 철자 judgement도 찾아요.
