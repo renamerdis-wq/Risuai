@@ -1076,4 +1076,10 @@ details.ex[open]>summary::after{content:'－'}
 /* L25: 담기 / 담고 학습 두 단추가 한 줄씩에 들어가게 */
 .actionbar.two .btn{flex:1;font-size:14px;padding-left:6px;padding-right:6px;white-space:nowrap;letter-spacing:-.02em}
 @media (max-width:350px){.actionbar.two{gap:6px}.actionbar.two .btn{font-size:12.5px;letter-spacing:-.04em;padding-left:2px;padding-right:2px}}
+
+/* L28-1 */
+.cf-line{display:flex;flex-direction:column}
+.cf-lv{color:var(--ink3);margin:-2px 0 4px}
+.lex-lower{margin-top:14px}
+.lex-lower>summary{font-weight:800;font-size:15px;min-height:44px;display:flex;align-items:center}
 `;

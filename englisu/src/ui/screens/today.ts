@@ -1319,7 +1319,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   if (pending) primary = btn(levelDone(sset) ? '설정 이어하기' : '수준 설정하기', () => resumeSetup(app), 'pri big', { id: 'setup-resume' });
   else if (resume) primary = btn(`이어 풀기 · ${resume.queue.length}장 남음`, () => app.go('quiz'), 'pri big');
   else if (p.reviewLeft > 0 && p.freshLeft > 0) primary = btn(`오늘 학습 ${p.left}장 시작`, () => begin(), 'pri big');
-  else if (p.reviewLeft > 0) primary = btn(`복습 ${p.reviewLeft}장 시작`, () => begin(), 'pri big');
+  // (L27) 오늘 이미 푼 것이 있고 남은 목표를 복습만으로 채우게 될 때는 그렇게 말한다.
+  else if (p.reviewLeft > 0) primary = btn(p.goalDone > 0 && p.reviewLeft === p.goalLeft ? `복습 ${p.reviewLeft}장으로 목표 채우기` : `복습 ${p.reviewLeft}장 시작`, () => begin(), 'pri big', { id: 'start-review' });
   else if (p.freshLeft > 0) primary = btn(`새 표현 ${p.freshLeft}장 풀기`, () => begin(), 'pri big');
   else {
     primary = btn('채팅에서 표현 찾기', () => app.go('find'), 'pri big');
@@ -1335,7 +1336,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const over = Math.max(0, p.goalDone - p.target);
   const goalText = p.met || stampedToday ? `${p.target}/${p.target} 완료${over ? ` · 추가 ${over}장` : ''}` : `${p.goalDone} / ${p.target}장`;
   const goalPct = p.met || stampedToday ? 100 : Math.min(100, (p.goalDone / Math.max(1, p.target)) * 100);
-  const goalMore = !p.met && !stampedToday && p.bundleDone && !resume ? `이번 묶음을 다 풀었어요 · 목표까지 ${p.goalLeft}장` : '';
+  const goalMore = p.met || stampedToday || !p.goalDone ? '' : p.bundleDone && !resume ? `이번 묶음을 다 풀었어요 · 목표까지 ${p.goalLeft}장` : `목표까지 ${p.goalLeft}장 남았어요`;
   const splitLine = [p.freshSize || p.freshLimit ? `새 표현 ${Math.min(p.freshDone, p.freshLimit)} / ${p.freshSize}장` : '', p.reviewSize || p.reviewLimit ? `복습 ${Math.min(p.reviewDone, p.reviewLimit)} / ${p.reviewSize}장` : ''].filter(Boolean).join(' · ');
   // 아직 열지 않은 유형은 기능 플래그(CONFIG.features)가 켜질 때만 보인다.
   const kinds: [string, CardKind | undefined | null][] = [['전체', undefined], ['어휘', 'vocab'], ['표현', 'expression']];

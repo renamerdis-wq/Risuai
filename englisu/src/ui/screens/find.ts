@@ -63,6 +63,10 @@ interface FindState {
   cfMade: string[];
   /** '필요한 문장만 AI'에서 후보를 모두 꺼 둔 채로 시작했는지 */
   saverInit?: boolean;
+  /** (L28-1) 고급 학습자의 낮은 수준 추천을 한 번 접어 두었는지 */
+  hiInit?: boolean;
+  /** '함께 익힐 표현'을 펼쳐 두었는지 */
+  lowerOpen?: boolean;
   /** (L25) 이번 찾기에서 이미 담은 사전 추천(문장) */
   savedEn?: Set<string>;
   /** (L25) AI 보완에서 '같은 문장도 AI로 살펴보기'를 눌렀는지(이번 요청의 범위만 넓힌다) */
@@ -127,6 +131,16 @@ export async function find(app: App): Promise<HTMLElement> {
   const scan = st.scan;
   const scope = st.scope || '';
   const MAX = CONFIG.recommend.max;
+  // (L28-1) 고급 학습자에게는 자기 수준의 후보를 먼저 보여 준다: 0 = 내 수준, 1 = 한 단계 위, 2 = 그 밖(낮은 수준 · 등급 없음)
+  const myLevel = learnerLevel(app);
+  const hiLearner = myLevel === 'C1' || myLevel === 'C2';
+  const CEFR_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  const tierOf = (c: LexPick): 0 | 1 | 2 => {
+    // [C1 낱말도 보기]로 직접 불러온 낱말은 접지 않는다(누른 결과이므로 바로 보여 준다).
+    if (isLower(c)) return 1;
+    const d = c.match.levelHint ? CEFR_ORDER.indexOf(c.match.levelHint) - CEFR_ORDER.indexOf(myLevel) : -9;
+    return d === 0 ? 0 : d === 1 ? 1 : 2;
+  };
   // 뜻 확인 후보: 자동 추천과 섞지 않는다. 문장당 하나, 같은 표현은 한 번, 자동 추천이 잡은 문장과 다시 묻지 않기로 한 표현은 뺀다.
   const confirmList = (): LexPick[] => {
     if (!scan) return [];
@@ -135,12 +149,14 @@ export async function find(app: App): Promise<HTMLElement> {
     const seenExpr = new Set<string>();
     const madeExpr = new Set(data.cards.filter((c) => st.cfMade.includes(c.id)).map((c) => c.exprId));
     // 표현이 먼저, 낱말은 그 뒤에 둔다.
-    return [...scan.confirm, ...(st.fills || []), ...(st.words || [])].filter((c) => {
+    const list = [...scan.confirm, ...(st.fills || []), ...(st.words || [])].filter((c) => {
       if (taken.has(c.en) || st.cfSkip.has(c.en) || seenEn.has(c.en) || seenExpr.has(c.match.exprId) || madeExpr.has(c.match.exprId) || isMuted(data, c.match.exprId, scope)) return false;
       seenEn.add(c.en);
       seenExpr.add(c.match.exprId);
       return true;
     });
+    // (L28-1) C1 · C2 학습자: 내 수준 → 한 단계 위 → 그 밖의 순서로 본다(같은 등급 안에서는 기존 순서 그대로). A1~B2는 순서를 바꾸지 않는다.
+    return hiLearner ? [...list.filter((c) => tierOf(c) === 0), ...list.filter((c) => tierOf(c) === 1), ...list.filter((c) => tierOf(c) === 2)] : list;
   };
   // [C1 낱말도 보기]: C2 낱말이 없고 C1 후보가 있을 때만. 이번 결과에만 보태고 학습 수준은 그대로 둔다.
   const lowerLeft = () => (st.lowerShown ? [] : (st.lower || []).filter((c) => !isMuted(data, c.match.exprId, scope)));
@@ -453,6 +469,13 @@ export async function find(app: App): Promise<HTMLElement> {
         ),
       );
     };
+    // (L28-1) 고급 학습자: 내 수준 · 한 단계 위의 후보가 있으면, 낮은 수준의 자동 추천은 '함께 익힐 표현'으로 접고 기본 선택을 푼다(한 번만).
+    const upper = hiLearner ? confirms.filter((c) => tierOf(c) < 2) : [];
+    const foldLower = hiLearner && upper.length > 0;
+    if (foldLower && !st.hiInit) {
+      st.hiInit = true;
+      for (const p of picks) st.lexOff.add(p.en);
+    }
     const n = chosen().length;
     const aiOn = data.settings.provider === 'risu' && analysisReady(app).ok;
     return frame(
@@ -465,24 +488,53 @@ export async function find(app: App): Promise<HTMLElement> {
         : h('p.tiny', { id: 'lex-ai-off' }, '지금은 내장 사전만 써요. AI로 더 찾으려면 ', h('button.linkbtn', { type: 'button', onclick: () => app.go('settings', { menu: 'ai' }) }, 'AI 설정'), '에서 방식을 바꿔 주세요.'),
       h('p.tiny', '아직 아무것도 저장하지 않았어요. 풀기로 고른 문장과 표현만 서재에 담겨요. 민감한 문장은 눌러서 빼 주세요.'),
       madeCards.length ? h('div.banner.info', { id: 'cf-made' }, `뜻을 확인해 ${madeCards.length}장 담았어요: ${madeCards.map((c) => c.answer).join(', ')}`) : null,
-      picks.length ? h('h3', { id: 'lex-auto-title', style: 'margin:14px 0 4px;font-size:15px' }, `바로 풀 수 있어요 · ${picks.length}`) : null,
-      picks.map(row),
-      // 뜻 확인 후보는 자동 추천과 따로 보여 준다.
-      confirms.length
-        ? h(
-            'div',
-            { id: 'lex-confirm' },
-            h('h3', { style: 'margin:16px 0 4px;font-size:15px' }, `뜻을 확인하면 풀 수 있어요 · ${confirms.length}`),
-            h('p.tiny', '사전의 대표 뜻이 이 문장에서도 맞는지 봐야 하는 표현과 낱말이에요.'),
-            h('div.card', confirms.slice(0, 8).map((c) => h('div.row', { style: 'padding:5px 0' }, h('b', c.en.slice(c.match.start, c.match.end)), c.match.word ? h('span.tiny', { style: 'margin-left:6px' }, isLower(c) ? 'C1 낱말' : '낱말') : null, (() => {
+      // 뜻 확인 후보 한 줄(낱말 · 표현, 추정 수준과 번역 참고)
+      ...(() => {
+        const cfRow = (c: LexPick) => h('div.row', { style: 'padding:5px 0' }, h('b', c.en.slice(c.match.start, c.match.end)), c.match.word ? h('span.tiny', { style: 'margin-left:6px' }, isLower(c) ? 'C1 낱말' : '낱말') : null, (() => {
               // 번역이 한 뜻만 가리키고 지난 선택과 부딪치지 않을 때만 그 뜻을 '번역 참고'로 보여 준다(고른 것은 아니다).
               const hs = hintsOf(c).hints;
               const one = hs.length === 1 && hs[0].translation ? rpEntry(c.match.exprId)?.senses.find((x) => x.id === hs[0].id) || userSenses(data, c.match.exprId, scope).find((u) => u.senseId === hs[0].id) : undefined;
               return one ? h('span.muted.grow', { style: 'margin-left:8px', 'data-hint': hs[0].id }, `${one.ko} · 번역 참고`) : h('span.muted.grow', { style: 'margin-left:8px' }, /unsure$/.test(c.match.senseId) ? '뜻을 골라야 해요' : `${c.match.ko}?`);
-            })())), confirms.length > 6 ? h('div.tiny', `외 ${confirms.length - 6}개`) : null),
-            btn('하나씩 확인하기', () => ((st.cf = { i: 0, text: '' }), rerender()), 'block'),
-          )
-        : null,
+            })());
+        const cfCard = (list: LexPick[]) => h('div.card', list.slice(0, 8).map((c) => h('div.cf-line', { 'data-tier': String(tierOf(c)) }, cfRow(c), c.match.levelHint ? h('span.tiny.cf-lv', `추정 ${c.match.levelHint} · 뜻 확인`) : null)), list.length > 8 ? h('div.tiny', `외 ${list.length - 8}개`) : null);
+        const autoBlock = picks.length ? [h('h3', { id: 'lex-auto-title', style: 'margin:14px 0 4px;font-size:15px' }, `바로 풀 수 있어요 · ${picks.length}`), picks.map(row)] : [];
+        const checkBtn = btn('하나씩 확인하기', () => ((st.cf = { i: 0, text: '' }), rerender()), 'block', { id: 'cf-start' });
+        if (!hiLearner) {
+          // A1~B2: 예전 순서 그대로(바로 풀 수 있는 추천 → 뜻 확인 후보)
+          return [
+            ...autoBlock,
+            confirms.length
+              ? h('div', { id: 'lex-confirm' }, h('h3', { style: 'margin:16px 0 4px;font-size:15px' }, `뜻을 확인하면 풀 수 있어요 · ${confirms.length}`), h('p.tiny', '사전의 대표 뜻이 이 문장에서도 맞는지 봐야 하는 표현과 낱말이에요.'), cfCard(confirms), checkBtn)
+              : null,
+          ];
+        }
+        const same = confirms.filter((c) => tierOf(c) === 0);
+        const above = confirms.filter((c) => tierOf(c) === 1);
+        const rest = confirms.filter((c) => tierOf(c) === 2);
+        const lowerN = picks.length + rest.length;
+        const lowerOn = chosen().length;
+        return [
+          upper.length
+            ? h(
+                'div',
+                { id: 'lex-confirm' },
+                same.length ? [h('h3', { id: 'lex-mine', style: 'margin:14px 0 4px;font-size:15px' }, `내 수준에서 찾았어요 · ${myLevel} · ${same.length}`), cfCard(same)] : null,
+                above.length ? [h('h3', { id: 'lex-above', style: 'margin:14px 0 4px;font-size:15px' }, myLevel === 'C2' ? `C1 낱말 · ${above.length}` : `한 단계 위 · ${above.length}`), cfCard(above)] : null,
+                h('p.tiny', '뜻을 확인한 뒤에 담겨요. 확인 전에는 고르거나 바로 풀지 않아요.'),
+                checkBtn,
+              )
+            : h('p.muted', { id: 'lex-no-upper', style: 'margin:12px 0 0' }, lowerN ? `이번엔 ${myLevel} 표현과 낱말을 찾지 못했어요. 아래 표현도 살펴볼까요?` : `이번엔 ${myLevel} 표현과 낱말을 찾지 못했어요.`),
+          lowerN
+            ? h(
+                'details.fold.lex-lower',
+                { id: 'lex-lower', open: foldLower && !st.lowerOpen ? undefined : true, ontoggle: (e: Event) => (st.lowerOpen = (e.currentTarget as HTMLDetailsElement).open) },
+                h('summary', { id: 'lex-lower-title' }, `함께 익힐 표현 ${lowerN}개` + (lowerOn ? ` · ${lowerOn}개 선택` : '')),
+                ...autoBlock,
+                rest.length ? [h('h3', { style: 'margin:14px 0 4px;font-size:15px' }, `뜻을 확인하면 풀 수 있어요 · ${rest.length}`), cfCard(rest), upper.length ? null : h('div', { id: 'lex-confirm' }, checkBtn)] : null,
+              )
+            : null,
+        ];
+      })(),
       lowerOffer(),
       scan.again.length ? h('p.tiny', { id: 'lex-again' }, `전에 배운 표현 ${new Set(scan.again.map((a) => a.match.exprId)).size}개를 다시 만났어요.`) : null,
       h('p.tiny.center', { style: 'margin-top:10px' }, h('button.linkbtn', { type: 'button', id: 'lex-other', onclick: () => ((st.lexSkip = true), rerender()) }, '다른 방법으로 찾기')),

@@ -4,11 +4,18 @@
  * 사전의 뜻과 수준은 초안이다(review: draft). 카드에는 만들 당시의 뜻 사본과 개정 번호가 남는다.
  */
 import raw from '../data/lexicon/lexicon-300.json';
-import rawCommon from '../data/lexicon/phrases-common.json';
+import rawCommonBase from '../data/lexicon/phrases-common.json';
+import rawAdvanced from '../data/lexicon/phrases-advanced.json';
 import rawWords from '../data/lexicon/words-1500.json';
 import rawBasic from '../data/lexicon/words-basic.json';
-import rawAdv from '../data/lexicon/words-adv.json';
+import rawAdvBase from '../data/lexicon/words-adv.json';
+import rawWordsL28 from '../data/lexicon/words-l28.json';
 import { buildIndex, buildWordIndex, type LexEntry, type LexIndex, type WordEntry, type WordIndex } from './lexicon';
+
+/** 보충 표현 = 자주 쓰는 표현 53개 + L28-2의 표현 77개(고급 52 + 현대 장르 25, AI가 쓴 추정 등급). 전부 뜻 확인용이다 */
+const rawCommon: LexEntry[] = [...(rawCommonBase as LexEntry[]), ...(rawAdvanced as LexEntry[])];
+/** 고급 표현의 id(검수 · 시험용) */
+export const ADVANCED_PHRASES: ReadonlySet<string> = new Set((rawAdvanced as LexEntry[]).map((e) => e.id));
 
 let cached: LexIndex | undefined;
 
@@ -29,6 +36,8 @@ export function rpEntry(id: string): LexEntry | undefined {
   return (byId ??= new Map([...(raw as LexEntry[]), ...(rawCommon as LexEntry[])].map((e) => [e.id, e]))).get(id);
 }
 
+/** 고급 낱말 보충: 기존 21개 뒤에 L28-3의 1차 · 2차를 차례로 잇는다(기존 낱말의 순서를 밀어내지 않는다. 남은 자리에만 쓴다) */
+const rawAdv: WordEntry[] = [...(rawAdvBase as WordEntry[]), ...(rawWordsL28 as WordEntry[])];
 const mainWords = [...(rawWords as WordEntry[]), ...(rawBasic as WordEntry[])];
 let cachedWords: WordIndex | undefined;
 /** 내장 낱말 사전(일반 낱말 1,516개 + 초급 낱말 140개, 전부 뜻 확인용)의 색인 */

@@ -5309,7 +5309,7 @@ async function chooseDevice(page) {
     // 설정의 사전 안내에 합친 개수가 보인다
     await toSettings(p);
     const info = await p.locator('#lex-info').innerText();
-    expect(info.includes('표현 359개') && info.includes('낱말 1677개'), '사전 개수: ' + info.slice(0, 60));
+    expect(info.includes('표현 436개') && info.includes('낱말 1749개'), '사전 개수: ' + info.slice(0, 60));
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
@@ -6454,7 +6454,8 @@ async function chooseDevice(page) {
     await careSet(p, {}); // 돌봄 한마디가 인사 자리를 차지하지 않게 잉수를 돌봐 둔다
     let t = await dev(p, () => ({ said: (document.querySelector('.streak .said') || {}).textContent || '', backlog: (document.querySelector('#goal-backlog') || {}).textContent || '', streak: (document.querySelector('.streak .num') || {}).textContent || '', goal: document.querySelector('#goal-text').textContent }));
     // (어제 푼 두 장도 오늘 복습으로 돌아와 32장 가운데 7장이 계획에 들어간다)
-    expect(t.backlog === '오늘 계획에 없는 복습 25장은 나중에 풀 수 있어요.' && t.said === '오늘도 한 장 풀어 볼까요?' && t.streak === '1일' && t.goal === '0 / 10장', '아직 안 푼 날: 밀린 복습은 실제 수로, 인사는 권유로, 연속 학습은 어제까지 1일: ' + JSON.stringify(t));
+    // (L27) 새 카드가 한 장뿐이라 남은 자리는 복습으로 채운다: 32장 가운데 9장이 계획에 든다
+    expect(t.backlog === '오늘 계획에 없는 복습 23장은 나중에 풀 수 있어요.' && t.said === '오늘도 한 장 풀어 볼까요?' && t.streak === '1일' && t.goal === '0 / 10장', '아직 안 푼 날: 밀린 복습은 실제 수로, 인사는 권유로, 연속 학습은 어제까지 1일: ' + JSON.stringify(t));
     await dev(p, async () => { const a = window.__dev.app; const d = a.store.data; const c = d.cards.find((c) => c.id === 'n0'); d.reviews.push({ cardId: 'n0', date: '2026-06-11', at: '2026-06-11T03:00:00.000Z', mode: 'recall', first: 'correct', hint: false, stage: 0, fresh: true }, { cardId: 'd0', date: '2026-06-11', at: '2026-06-11T03:01:00.000Z', mode: 'recall', first: 'skipped', hint: false, stage: 1, fresh: false }); c.srs = { stage: 1, due: '2026-06-20', learnedOn: '2026-06-11' }; await a.store.commit('core'); await a.render(); });
     await closeOverlays(p);
     await careSet(p, {});
@@ -6751,6 +6752,94 @@ async function chooseDevice(page) {
       expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
       await p.context().close();
     }
+  });
+
+  await test('L27 남은 목표만큼 복습 · L28 고급 학습자의 추천 순서와 고급 표현: 복습만 100장이면 10장으로 시작하고 7/10에서는 남은 3장만 권하며 10/10에서 도장과 보상이 한 번, C1 학습자에게는 내 수준의 후보가 먼저 보이고 낮은 표현은 접혀 선택이 풀려 있으며 A2 학습자의 화면은 그대로다', async () => {
+    // ── L27
+    for (const w of [390, 320]) {
+      const tag = `${w}px`;
+      const p = await open('date=2026-06-10&chat=empty', undefined, { viewport: { width: w, height: w === 390 ? 844 : 568 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); const d = a.store.data; d.settings.savedNoticeShown = true; for (let i = 0; i < 100; i++) { const id = 'd' + String(i).padStart(3, '0'); d.sentences.push({ id: 's' + id, en: 'A made-up line ' + id + '.', ko: '지어낸 문장', link: 'confirmed', savedAt: '2026-05-01T00:00:00.000Z' }); d.cards.push({ id, sentenceId: 's' + id, start: 0, end: 1, answer: 'A', meaningKo: '뜻', source: 'manual', active: true, known: false, createdAt: '2026-05-01T00:00:00.000Z', srs: { stage: 1, due: '2026-05-' + String(1 + (i % 28)).padStart(2, '0'), learnedOn: '2026-04-20' } }); } await a.store.commit('core', 'settings'); await a.render(); });
+      await closeOverlays(p);
+      await careSet(p, {});
+      const home = () => dev(p, () => { const d = window.__dev.app.store.data; return { goal: (document.querySelector('#goal-text') || {}).textContent, more: (document.querySelector('#goal-more') || {}).textContent || null, bar: document.querySelector('.actionbar .btn.pri').textContent, guide: (document.querySelector('#cta-guide') || {}).textContent || '', stamp: (d.acorns.goalDays || []).includes('2026-06-10'), acorns: d.acorns.total, backlog: (document.querySelector('#goal-backlog') || {}).textContent || '' }; });
+      let hm = await home();
+      expect(hm.goal === '0 / 10장' && hm.bar === '복습 10장 시작' && hm.backlog.includes('복습 90장'), `${tag} 복습 100 · 새 0: 10장으로 시작(7장에서 멈추지 않음): ` + JSON.stringify(hm));
+      await shot(p, `148-l27-start-${w}`);
+      const solve = (n) => dev(p, async (n) => { const a = window.__dev.app; const d = a.store.data; const due = d.cards.filter((c) => c.srs.due <= '2026-06-10').sort((x, y) => (x.srs.due < y.srs.due ? -1 : 1)).slice(0, n); for (const c of due) { d.reviews.push({ cardId: c.id, date: '2026-06-10', at: '2026-06-10T03:00:00.000Z', mode: 'recall', first: 'correct', hint: false, stage: 1, fresh: false }); c.srs = { stage: 2, due: '2026-06-20', learnedOn: c.srs.learnedOn }; } delete d.session; await a.store.commit(); a.stack = [{ name: 'today' }]; await a.render(); }, n);
+      await solve(7);
+      await closeOverlays(p);
+      hm = await home();
+      const a7 = hm.acorns;
+      expect(hm.goal === '7 / 10장' && hm.more === '목표까지 3장 남았어요' && hm.bar === '복습 3장으로 목표 채우기' && !hm.stamp && !hm.guide.includes('채팅에서 새 표현을 찾아'), `${tag} 7/10: 채팅을 권하지 않고 남은 3장을 복습으로: ` + JSON.stringify(hm));
+      await shot(p, `148-l27-7of10-${w}`);
+      await p.locator('#start-review').click();
+      await p.waitForSelector('.q-line');
+      const q = await dev(p, () => { const s = window.__dev.app.store.data.session; return { n: s.queue.length, plan: !!s.plan, kind: s.kind }; });
+      expect(q.n === 3 && q.plan && q.kind === 'review', `${tag} 실제 문제 수도 3장: ` + JSON.stringify(q));
+      await solve(3);
+      await p.waitForTimeout(400);
+      await closeOverlays(p);
+      hm = await home();
+      expect(hm.goal === '10/10 완료' && hm.stamp && hm.acorns === a7 + 5, `${tag} 10/10: 도장과 목표 보상 5알 한 번(풀이 보상은 주입한 기록이라 없음): ` + JSON.stringify([a7, hm]));
+      await shot(p, `148-l27-met-${w}`);
+      const a10 = hm.acorns;
+      await p.reload();
+      await p.waitForSelector('#goal-text');
+      await closeOverlays(p);
+      hm = await home();
+      expect(hm.goal === '10/10 완료' && hm.stamp && hm.acorns === a10 && (await p.locator('#more-review').count()) === 1, `${tag} 재접속: 도토리 그대로(${a10} → ${hm.acorns}), 더 하기는 선택으로 남음`);
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    // ── L28: C1 학습자 / A2 학습자 / 고급 후보가 없을 때
+    const setChat = (p, texts) => dev(p, (texts) => { const w = window; const chars = w.__liveChat.messages.filter((m) => m.role === 'char'); texts.forEach((t, i) => { if (chars[i]) chars[i].data = t; }); }, texts);
+    const lexView = async (p, level) => {
+      await dev(p, async (level) => { const a = window.__dev.app; const d = a.store.data; for (const k of Object.keys(d.level)) if (d.level[k] && typeof d.level[k] === 'object') d.level[k].manual = level; await a.store.commit('level'); delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find'); }, level);
+      await p.waitForSelector('#lex-head, .empty, #ai-next');
+      await p.waitForTimeout(300);
+      return dev(p, () => ({ mine: (document.querySelector('#lex-mine') || {}).textContent || null, above: (document.querySelector('#lex-above') || {}).textContent || null, lower: (document.querySelector('#lex-lower-title') || {}).textContent || null, open: document.querySelector('#lex-lower') ? document.querySelector('#lex-lower').open : null, on: document.querySelectorAll('.lexpick.on').length, picks: document.querySelectorAll('.lexpick').length, auto: !!document.querySelector('#lex-auto-title'), noUpper: (document.querySelector('#lex-no-upper') || {}).textContent || null, save: document.querySelector('#lex-save') ? document.querySelector('#lex-save').textContent + ':' + document.querySelector('#lex-save').disabled : null, lines: [...document.querySelectorAll('#lex-confirm .cf-line')].map((e) => e.dataset.tier + ':' + e.innerText.replace(/\s+/g, ' ').slice(0, 60)), reqs: window.__dev.requests.length, fits: document.documentElement.scrollWidth <= innerWidth, cards: window.__dev.app.store.data.cards.length }));
+    };
+    for (const w of [390, 320]) {
+      const tag = `${w}px`;
+      const p = await open('date=2026-06-10&chat=lex', undefined, { viewport: { width: w, height: w === 390 ? 844 : 568 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      // 예전 화면(A2): 순서와 수량이 그대로
+      const a2 = await lexView(p, 'A2');
+      expect(a2.auto && !a2.mine && !a2.lower && a2.on === a2.picks && a2.picks >= 1, `${tag} A2 학습자: 예전 순서 그대로(구역 없음, 추천이 골라진 채): ` + JSON.stringify(a2));
+      // 지어낸 장면에 고급 표현(C1 추정)을 넣고 C1 학습자로 본다
+      await setChat(p, ['Mara shook her head and set the lantern on the step. She betrayed no sign of recognition.', 'For a moment nobody spoke. Then Tom cleared his throat and looked away.', 'She folded her arms and waited by the door. I dare say he meant well.']);
+      const c1 = await lexView(p, 'C1');
+      expect(c1.mine && /^내 수준에서 찾았어요 · C1 · \d+$/.test(c1.mine) && c1.lines.length >= 1 && c1.lines[0].startsWith('0:') && c1.lines.some((l) => /추정 C1 · 뜻 확인/.test(l)) && c1.fits, `${tag} C1 학습자: 내 수준의 후보가 먼저(추정 수준과 뜻 확인 표시): ` + JSON.stringify(c1));
+      expect(c1.lower && /^함께 익힐 표현 \d+개$/.test(c1.lower) && c1.open === false && c1.on === 0 && c1.save === '선택한 표현 담기:true' && c1.reqs === 0 && c1.cards === 0, `${tag} C1 학습자: 낮은 표현은 접혀 있고 기본 선택이 풀려 있음(찾기만으로 저장 · 요청 없음): ` + JSON.stringify({ lower: c1.lower, open: c1.open, on: c1.on, save: c1.save }));
+      await shot(p, `148-l28-c1-${w}`);
+      // 펼쳐서 하나를 고르면 제목에 선택 수, 접어도 유지
+      await p.locator('#lex-lower-title').click();
+      await p.locator('#lex-lower .lexpick').first().click();
+      await p.waitForTimeout(200);
+      const picked = await dev(p, () => ({ title: document.querySelector('#lex-lower-title').textContent, save: document.querySelector('#lex-save').textContent, open: document.querySelector('#lex-lower').open }));
+      expect(/· 1개 선택$/.test(picked.title) && picked.save === '선택한 표현 담기 · 1장' && picked.open, `${tag} 직접 고르면 제목과 아래 단추에 선택 수: ` + JSON.stringify(picked));
+      // 뜻 확인은 내 수준의 후보부터
+      await p.locator('#cf-start').click();
+      await p.waitForSelector('#cf-head');
+      const cf = await dev(p, () => document.querySelector('main').innerText.replace(/\s+/g, ' ').slice(0, 300));
+      expect(/betrayed no sign of|dare say/.test(cf), `${tag} 뜻 확인은 내 수준의 후보부터 시작: ` + cf.slice(0, 120));
+      await p.locator('#cf-head').getByText('닫기').click();
+      await p.waitForSelector('#lex-head');
+      expect((await dev(p, () => ({ t: document.querySelector('#lex-lower-title').textContent }))).t.endsWith('1개 선택'), `${tag} 뜻 확인을 닫고 와도 선택 유지`);
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    // 고급 후보가 없으면: 펼쳐서 안내와 함께 보여 준다
+    const p = await open('date=2026-06-10&chat=lex');
+    await skipOnboarding(p);
+    await lexView(p, 'A2');
+    await setChat(p, ['Mara shook her head and set the lantern on the step.', 'For a moment nobody spoke. Then Tom cleared his throat and looked away.', 'She folded her arms and waited by the door.', 'He stepped back from the window.']);
+    const c2 = await lexView(p, 'C2');
+    if (c2.mine || c2.above) expect(c2.open === false, 'C2 학습자(가상 장면에 C2 후보가 있을 때): 낮은 표현은 접힘: ' + JSON.stringify(c2));
+    else expect(c2.noUpper && c2.noUpper.startsWith('이번엔 C2 표현과 낱말을 찾지 못했어요.') && (c2.lower === null || c2.open === true) && (c2.picks === 0 || c2.on === c2.picks), 'C2 학습자(고급 후보 없음): 안내와 함께 낮은 표현을 펼쳐 보여 줌: ' + JSON.stringify(c2));
+    await p.context().close();
   });
 
   await test('탐정단 기념사진: 시즌의 여섯 편을 다 푼 순간 결말 아래에 사진이 한 번 도착하고, 우리의 추억의 앨범에서 잠금 진행도 · 크게 보기 · 사진 저장을 할 수 있으며, 기존 기록과 복원에도 소급된다', async () => {

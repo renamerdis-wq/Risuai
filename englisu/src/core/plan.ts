@@ -4,8 +4,8 @@
  * - 오늘 이미 마친 서로 다른 카드를 종류별 한도에서 뺀다(건너뛴 것 · 같은 카드 재연습은 세지 않는다).
  * - (L25) 하루 목표의 분모는 설정한 총량 그대로다. 준비된 묶음을 다 풀어도 총량에 못 미치면 달성이 아니다(2장을 풀면 2/10).
  *   오늘 처음 마친 서로 다른 카드만 센다(재풀이 · 건너뛰기 · 체험 · 담기만 한 것은 세지 않는다). 더 풀기로 푼 카드도 센다.
- * - (L25) 오늘 복습이 복습 몫보다 적으면, 모자란 만큼만 내가 담아 둔 새 카드로 채운다(복습을 앞당기지 않는다).
- *   새 표현 몫이 0인 '복습만' 설정은 채우지 않는다.
+ * - (L25 · L27) 묶음은 목표까지 남은 장수 안에서 짠다: 기본 복습 몫 → 남는 자리는 담아 둔 새 카드 → 그래도 모자라면 남은 기한 도래 복습.
+ *   미래 복습은 앞당기지 않는다. 한 종류의 몫이 0인 설정은 그 종류를 자동으로 넣지 않는다.
  * - 아무것도 풀지 않은 날은 달성이 아니다.
  */
 import type { AppData, Card, LocalDate } from './types';
@@ -68,25 +68,31 @@ export function dayPlan(data: Pick<AppData, 'reviews' | 'cards' | 'sentences' | 
   const d = doneToday(data, today);
   const freshDone = d.fresh.size;
   const reviewDone = d.review.size;
-  const reviewLeft = Math.min(Math.max(0, set.review - reviewDone), due);
-  const rd = Math.min(reviewDone, set.review);
-  // 새 표현 몫: 기본 몫 + 오늘 복습이 모자란 만큼(복습만 하는 설정은 그대로 0).
-  const freshQuota = set.fresh > 0 ? set.total - (rd + reviewLeft) : 0;
-  const freshLeft = Math.min(Math.max(0, freshQuota - freshDone), fresh);
-  const fd = Math.min(freshDone, freshQuota);
-  const left = freshLeft + reviewLeft;
+  // (L27) 오늘 묶음은 '목표까지 남은 장수' 안에서만 짠다. 오늘 처음 마친 서로 다른 카드는 모두 센다(더 풀기 포함).
   const goalDone = freshDone + reviewDone;
+  const remaining = Math.max(0, set.total - goalDone);
+  // ① 기본 복습 몫에서 오늘 마친 복습을 뺀 만큼, 기한이 된 카드부터.
+  const reviewBase = Math.min(Math.max(0, set.review - reviewDone), due, remaining);
+  // ② 남는 자리는 담아 둔 새 카드로(새 표현 몫이 0인 설정은 넣지 않는다).
+  const freshLeft = set.fresh > 0 ? Math.min(fresh, remaining - reviewBase) : 0;
+  // ③ 그래도 모자라면 남은 기한 도래 복습으로(복습 몫이 0인 설정은 넣지 않는다). 미래 복습은 앞당기지 않는다.
+  const reviewExtra = set.review > 0 ? Math.min(due - reviewBase, remaining - reviewBase - freshLeft) : 0;
+  const reviewLeft = reviewBase + reviewExtra;
+  const left = freshLeft + reviewLeft;
+  const fd = freshDone;
+  const rd = reviewDone;
+  const freshQuota = freshDone + freshLeft;
   return {
     target: set.total,
     freshLimit: freshQuota,
-    reviewLimit: set.review,
+    reviewLimit: reviewDone + reviewLeft,
     freshDone,
     reviewDone,
     freshLeft,
     reviewLeft,
     left,
-    size: fd + rd + left,
-    done: fd + rd,
+    size: Math.min(goalDone, set.total) + left,
+    done: Math.min(goalDone, set.total),
     freshSize: fd + freshLeft,
     reviewSize: rd + reviewLeft,
     goalDone,
@@ -95,7 +101,7 @@ export function dayPlan(data: Pick<AppData, 'reviews' | 'cards' | 'sentences' | 
     bundleDone: left === 0 && goalDone > 0,
     backlog: due - reviewLeft,
     spareFresh: fresh - freshLeft,
-    extra: freshDone + reviewDone - fd - rd,
+    extra: Math.max(0, goalDone - set.total),
   };
 }
 

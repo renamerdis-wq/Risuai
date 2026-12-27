@@ -50,7 +50,8 @@ describe('하루 학습량', () => {
     let p = dayPlan(d, T);
     expect([p.size, p.target, p.met, p.goalDone, p.goalLeft]).toEqual([5, 10, false, 0, 10]);
     expect(dayPlan(world(0, 0), T).met).toBe(false);
-    expect(dayPlan(world(100, 0), T).size).toBe(7);
+    // (L27) 새 카드가 없으면 남은 목표만큼 기한이 된 복습으로 채운다: 복습 100 · 새 0 → 10장
+    expect(dayPlan(world(100, 0), T).size).toBe(10);
     for (const c of d.cards) {
       d.reviews.push(log(c.id, c.srs.stage < 0));
       c.srs = { stage: 1, due: '2026-12-30', learnedOn: T };
@@ -84,7 +85,13 @@ describe('하루 학습량', () => {
       [5, 3, 8, 5, 3],
       [7, 30, 10, 7, 3],
       [30, 30, 10, 7, 3],
-      [30, 0, 7, 7, 0],
+      [30, 0, 10, 10, 0],
+      // (L27 검수표) 100+10 → 7+3, 100+2 → 8+2, 100+0 → 10+0, 5+5 → 5+5, 0+10 → 0+10, 5+0 → 5, 0+0 → 0
+      [100, 10, 10, 7, 3],
+      [100, 2, 10, 8, 2],
+      [100, 0, 10, 10, 0],
+      [5, 5, 10, 5, 5],
+      [5, 0, 5, 5, 0],
     ];
     for (const [due, fresh, size, r, f] of table) {
       const p = dayPlan(world(due, fresh), T);
@@ -116,5 +123,38 @@ describe('하루 학습량', () => {
     d.reviews.push(log('f0', false), log('hf0', true, 'skipped'));
     p = dayPlan(d, T);
     expect([p.met, p.goalDone]).toEqual([true, 10]);
+  });
+  it('L27: 이어 풀 때는 목표까지 남은 장수만 배정한다(7/10 → 복습 3장, 8/10에 새 카드를 담아도 2장까지). 목표가 5 · 30장이어도, 한쪽 몫이 0이어도 같다', () => {
+    const solve = (d: any, id: string, fresh: boolean) => { d.reviews.push(log(id, fresh)); d.cards.find((c: any) => c.id === id).srs = { stage: 1, due: '2027-01-05', learnedOn: T }; };
+    // 복습 100 · 새 0 에서 7장을 푼 계정: 남은 3장을 복습으로
+    const d = world(100, 0);
+    for (let i = 0; i < 7; i++) solve(d, 'd' + String(i).padStart(3, '0'), false);
+    let p = dayPlan(d, T);
+    expect([p.goalDone, p.goalLeft, p.reviewLeft, p.freshLeft, p.left, p.met]).toEqual([7, 3, 3, 0, 3, false]);
+    expect(startSession(d, T).queue).toHaveLength(3);
+    // 8장째를 풀고 새 카드 다섯 장을 담아도 남은 2장까지만(새 카드가 먼저 자리를 채운다)
+    solve(d, 'd007', false);
+    const more = world(0, 5);
+    d.cards.push(...more.cards.map((c: any) => ({ ...c, id: 'n' + c.id, sentenceId: 'n' + c.sentenceId })));
+    d.sentences.push(...more.sentences.map((x: any) => ({ ...x, id: 'n' + x.id })));
+    p = dayPlan(d, T);
+    expect([p.goalDone, p.left, p.freshLeft, p.reviewLeft]).toEqual([8, 2, 2, 0]);
+    const q = startSession(d, T).queue;
+    expect(q).toHaveLength(2);
+    for (const id of q) solve(d, id, true);
+    p = dayPlan(d, T);
+    expect([p.met, p.goalDone, p.left]).toEqual([true, 10, 0]);
+    // 달성 뒤에는 자동으로 더 넣지 않는다(더 하기는 직접 고른다)
+    expect(startSession(d, T).queue).toHaveLength(0);
+    expect(startSession(d, T, { moreReview: 4 }).queue).toHaveLength(4);
+    // 목표 5장 · 30장
+    expect([dayPlan(world(100, 0, { dailyTotal: 5, dailyNew: 2 }), T).size, dayPlan(world(100, 10, { dailyTotal: 5, dailyNew: 2 }), T).freshSize]).toEqual([5, 2]);
+    const big = dayPlan(world(40, 20, { dailyTotal: 30, dailyNew: 3 }), T);
+    expect([big.size, big.reviewSize, big.freshSize]).toEqual([30, 27, 3]);
+    // 새 표현 몫이 0이면 새 카드를 자동으로 넣지 않고, 복습 몫이 0이면 복습을 자동으로 넣지 않는다
+    const ro = dayPlan(world(3, 20, { dailyTotal: 10, dailyNew: 0 }), T);
+    expect([ro.size, ro.freshSize, ro.reviewSize]).toEqual([3, 0, 3]);
+    const no = dayPlan(world(50, 4, { dailyTotal: 10, dailyNew: 10 }), T);
+    expect([no.size, no.freshSize, no.reviewSize]).toEqual([4, 4, 0]);
   });
 });

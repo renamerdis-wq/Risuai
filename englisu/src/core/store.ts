@@ -414,8 +414,9 @@ export function startSession(data: AppData, today: string, opt: { kind?: CardKin
   }
   const plan = dayPlan(data, today);
   const more = !!(opt.extra || opt.moreReview);
-  const due = dueCards(data.cards, map, today).filter(match).slice(0, Math.max(0, plan.reviewLimit - plan.reviewDone) + (opt.moreReview || 0));
-  const fresh = newCards(data.cards, map).filter(match).slice(0, Math.max(0, plan.freshLimit - plan.freshDone) + (opt.extra || 0));
+  // (L27) 계획이 정한 남은 장수만큼만 담는다(목표까지 남은 장수 안에서).
+  const due = dueCards(data.cards, map, today).filter(match).slice(0, plan.reviewLeft + (opt.moreReview || 0));
+  const fresh = newCards(data.cards, map).filter(match).slice(0, plan.freshLeft + (opt.extra || 0));
   return {
     date: today,
     queue: mixCards(due, fresh).map((c) => c.id),
