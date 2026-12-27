@@ -142,7 +142,8 @@ export function welcome(app: App, params: Record<string, any> = {}): HTMLElement
 export function setupMethod(app: App): HTMLElement {
   const s = app.store.data.settings;
   const aiReady = !!app.host.provider;
-  const st: { mode: FindMode; model: 'sub' | 'main' } = (app.scratch.setupMethod ??= { mode: s.provider === 'off' || !aiReady ? 'local' : s.aiMode === 'deep' ? 'deep' : 'saver', model: s.modelMode });
+  const st: { mode: FindMode; model: 'sub' | 'main' } = (app.scratch.setupMethod ??= { mode: !aiReady ? 'local' : s.provider === 'off' ? (s.methodSet === false ? 'saver' : 'local') : s.aiMode === 'deep' ? 'deep' : 'saver', model: s.modelMode });
+  // (L25) 처음 설정하는 사람은 리수 모델을 쓸 수 있으면 '내장 사전 + AI 보완'이 미리 표시된다. '이 설정으로 시작하기'를 누르기 전에는 아무것도 바꾸지 않는다.
   const rerender = () => void app.render();
   return h(
     'div',

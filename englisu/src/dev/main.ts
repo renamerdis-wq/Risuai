@@ -169,6 +169,8 @@ if (params.get('planask') !== 'on') (CONFIG.features as { planAsk: boolean }).pl
 // hello=on 일 때만 신규 사용자의 첫인사를 재생한다(다른 시험은 평소 대기 모습에서 시작한다)
 if (params.get('hello') !== 'on') (CONFIG.features as { hello: boolean }).hello = false;
 if (params.get('giftpop') === 'off') (CONFIG.features as { giftPopup: boolean }).giftPopup = false;
+// giftpop=on: 예전 시험들이 보던 '저절로 뜨는 창'을 켠 상태로 시작한다(앱의 기본은 끔이다)
+if (params.get('giftpop') === 'on') (CONFIG.features as { giftPopupDefault: boolean }).giftPopupDefault = true;
 const app = createApp(host, { clock, rng: seededRng(Number(params.get('seed') || 7)) });
 dev.app = app;
 if (floatMode) {

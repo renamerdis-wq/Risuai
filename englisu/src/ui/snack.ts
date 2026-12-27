@@ -56,7 +56,13 @@ export const hugSteps = (): SnackStep[] => [0, 1, 2, 3, 4, 5, 6, 7, 8].map((f) =
 /** 잠잘 때 곁에 둔 소장품: 정지 그림 위에 꿈 효과만 4.2fps 로 되풀이한다 */
 /** 잠자리 소장품과 함께 자는 본체 동작(L23): 아홉 칸, 3.22초에 한 바퀴. 칸마다 머무는 시간은 찌삐삐의 승인본(docs/l23/sleep/timing.json) 그대로다 */
 export const BED_MS = [1050, 190, 190, 220, 490, 220, 190, 190, 480];
-export const bedSteps = (id: string): SnackStep[] => BED_MS.map((ms, f) => ({ ms, layers: [['bed-' + id, f]] }));
+/** 옷마다 따로 그린 잠자리 그림(소장품-옷)이 있으면 그것을 쓴다. 순서와 시간은 같다 */
+const bedSheet = (id: string, outfit?: string): string => 'bed-' + (outfit && BED_ART[id + '-' + outfit] ? id + '-' + outfit : id);
+export const bedSteps = (id: string, outfit?: string): SnackStep[] => BED_MS.map((ms, f) => ({ ms, layers: [[bedSheet(id, outfit), f]] }));
+/** 옷을 입고 자는 평소 잠(소장품 없음): [칸, 30fps 기준 머무는 틱 수]. 찌삐삐의 승인본(docs/sleep-outfits/strawberry/timing.json)의 값이다 */
+export const OUTFIT_SLEEP: [number, number][] = [[0, 27], [1, 11], [0, 33], [1, 8], [2, 5], [3, 5], [4, 5], [5, 7], [6, 5], [7, 6], [8, 66], [7, 14], [8, 48], [7, 6], [6, 5], [5, 8], [4, 5], [3, 5], [2, 4], [1, 6], [0, 34], [1, 11], [0, 36]];
+export const hasOutfitSleep = (outfit?: string): boolean => !!outfit && !!BED_ART['sleep-' + outfit];
+export const outfitSleepSteps = (outfit: string): SnackStep[] => OUTFIT_SLEEP.map(([f, ticks]) => ({ ms: Math.round((ticks * 1000) / 30), layers: [['bed-sleep-' + outfit, f]] }));
 /** 꿈 효과는 본체와 다른 박자(칸마다 238ms)로 따로 돈다 */
 export const dreamSteps = (): SnackStep[] => [0, 1, 2, 3, 4, 5, 6, 7, 8].map((f) => ({ ms: 238, layers: [['dream', f]] }));
 /** 볼을 콕 눌렀을 때 돌아가며 하는 말 */

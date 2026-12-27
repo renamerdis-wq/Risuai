@@ -8,7 +8,7 @@ export type FindMode = 'local' | 'saver' | 'deep';
 
 export const FIND_MODES: { id: FindMode; name: string; note: string; tag?: string }[] = [
   { id: 'local', name: '내장 사전만 사용', note: '잉글리수 내장 사전으로 찾아요. 학습용 AI 요청은 보내지 않아요.' },
-  { id: 'saver', name: '내장 사전 + AI 보완', note: '내장 사전에서 표현을 찾지 못한 문장 중 직접 고른 것만 AI에 보내요.', tag: 'AI를 쓴다면 추천' },
+  { id: 'saver', name: '내장 사전 + AI 보완', note: '내장 사전으로 먼저 찾아요. 놓친 문장을 고르면 AI가 공부할 단어와 표현을 더 찾아줘요.', tag: '추천' },
   { id: 'deep', name: 'AI로 폭넓게 분석', note: '선택한 장면에서 내장 사전이 이미 표현을 찾은 문장도 AI에 보낼 수 있어요.' },
 ];
 

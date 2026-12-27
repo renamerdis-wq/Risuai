@@ -8,7 +8,7 @@ import { claimableOutfits, hasOutfit, wornOutfit } from '../../core/shop';
 import { josa } from '../../core/text';
 import { markAnnounced, shouldAnnounce, buyPresent, ownsPresent, present, PRESENTS, toggleBed, AWAY_MS, noteCandidate, acceptOffer, nextOffer, prepareOffers, acceptReply, canWrite, firstReplyText, giftsOf, LETTERS, memoriesOf, replyReady, writeLetter, type MemoryTab, bedOf } from '../../core/gifts';
 import { basketsOf, walkSeen, snackLine, walkState, countOf, eatPouch, feedFood, food as foodOf, FOODS, grantGoalSnack, pantryOf, planFeed, returnPouch, stash, type FoodId } from '../../core/pantry';
-import { CHEEK_QUIPS, cheeksIdleSteps, crackSteps, eatSteps, pouchSteps, surpriseSteps, takeOutSteps, writingSteps, hugSteps, bedSteps, dreamSteps, snackLayer, stepsMs, strainSteps, type SnackStep } from '../snack';
+import { CHEEK_QUIPS, cheeksIdleSteps, crackSteps, eatSteps, pouchSteps, surpriseSteps, takeOutSteps, writingSteps, hugSteps, bedSteps, dreamSteps, hasOutfitSleep, outfitSleepSteps, snackLayer, stepsMs, strainSteps, type SnackStep } from '../snack';
 import { namedFriend } from '../../core/shop';
 import { BED_ART, GIFT_ART, PANTRY_ART, REPLY_ART, WALK_ART } from '../mascotAssets';
 import { CONFIG } from '../../core/config';
@@ -904,7 +904,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       );
     }, 900);
   }
-  if (waitingId && CONFIG.features.giftPopup && data.settings.giftPopup !== false && !previewing && shouldAnnounce(gifts, waitingId) && !app.scratch.giftJustTaken && !cst.bath && !cst.snack) {
+  if (waitingId && CONFIG.features.giftPopup && (data.settings.giftPopup ?? CONFIG.features.giftPopupDefault) && !previewing && shouldAnnounce(gifts, waitingId) && !app.scratch.giftJustTaken && !cst.bath && !cst.snack) {
     clearTimeout(app.scratch.arriveTimer);
     app.scratch.arriveTimer = setTimeout(() => {
       const top = app.stack[app.stack.length - 1]?.name;
@@ -1403,6 +1403,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     }
     // 기다리는 선물: 방석 옆에 상자를 둔다(자리는 고정, 안의 그림만 움직인다). 잉수는 하던 대로 있고, 자는 중이면 깨우지 않는다.
     const stage = banner.querySelector('.stage') as HTMLElement | null;
+    // 상자가 실제로 보이는 동안만 왼쪽 소품을 숨긴다(자리가 겹친다). 장착값은 바꾸지 않는다: 받거나, 목욕 등으로 상자가 숨으면 소품이 다시 보인다.
+    if (stage && room && waiting && !cst.bath && !previewing) stage.querySelectorAll<HTMLElement>('.prop.l').forEach((el) => ((el.style.visibility = 'hidden'), (el.dataset.hiddenForGift = '1')));
     if (stage && room && waiting && !cst.bath && !previewing)
       stage.appendChild(h('button.stage-gift', { type: 'button', id: 'gift-open', 'data-gift': waitingId || '', 'aria-label': '기다리는 선물 열기', onclick: (e: Event) => (e.stopPropagation(), openArrive()) }, h('img', { src: REPLY_ART.present || '', alt: '' }), h('i', { 'aria-hidden': 'true' }, '!')));
     // 잠잘 때 고른 소장품: 자는 그림 대신 그 그림과 꿈 효과를 보여 준다(잠 판정이나 소유는 그림이 바꾸지 않는다).
@@ -1411,8 +1413,12 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     if (who && bedtime) {
       who.classList.add('snacking');
       // 본체(아홉 칸, 3.22초)와 꿈 효과(다른 박자)를 따로 겹친다. 동작 줄이기에서는 본체의 첫 칸만 보인다.
-      who.appendChild(snackLayer(bedSteps(gifts.bed!), (app.scratch.bedAt ??= Date.now()), true));
+      who.appendChild(snackLayer(bedSteps(gifts.bed!, wornOutfit(data.shop)), (app.scratch.bedAt ??= Date.now()), true));
       who.appendChild(snackLayer(dreamSteps(), app.scratch.bedAt, true));
+    } else if (who && cs.asleep && hasOutfitSleep(wornOutfit(data.shop)) && !cst.snack && !cst.bath && !previewing) {
+      // 옷을 입고 자는 평소 잠(소장품 없음): 그 옷의 잠 그림으로 바꾼다(입은 옷 값은 그대로다. 깨면 입은 모습으로 돌아온다).
+      who.classList.add('snacking');
+      who.appendChild(snackLayer(outfitSleepSteps(wornOutfit(data.shop)!), (app.scratch.bedAt ??= Date.now()), true));
     }
     if (who && stage && cst.bath) {
       const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;

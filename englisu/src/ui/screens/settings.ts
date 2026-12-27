@@ -442,7 +442,8 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
           // 화면의 글자 수 제한과 별개로, 저장할 때도 12자로 자른다.
           s.nickname = Array.from(nick.value.trim()).slice(0, 12).join('') || undefined;
         }), 'sm', { id: 'nick-save', style: 'margin-top:8px' }),
-        h('label.row', { style: 'margin-top:12px;gap:8px;align-items:center' }, h('input', { type: 'checkbox', id: 'gift-popup', checked: s.giftPopup !== false ? true : undefined, onchange: (e: Event) => set(() => (s.giftPopup = (e.target as HTMLInputElement).checked ? undefined : false)) }), h('span', '선물이 도착하면 알림 창 자동으로 보기')),
+        h('label.row', { style: 'margin-top:12px;gap:8px;align-items:center' }, h('input', { type: 'checkbox', id: 'gift-popup', checked: (s.giftPopup ?? CONFIG.features.giftPopupDefault) ? true : undefined, onchange: (e: Event) => set(() => (s.giftPopup = (e.target as HTMLInputElement).checked)) }), h('span', '선물이 도착하면 알림 창 자동으로 보기')),
+        h('p.tiny', { style: 'margin:4px 0 0' }, '꺼 두면 잉수의 방에서 선물 상자를 눌러 열어요.'),
         h('div.tiny', '꺼도 잉수의 방 방석 옆 상자를 눌러 열 수 있어요.'),
         friends.length ? btn(`꼬마 친구 이름 짓기${Object.keys(s.friendNames || {}).length ? ` · ${Object.keys(s.friendNames || {}).length}마리 지음` : ''}`, openFriendNames, 'block', { id: 'friend-names-open', style: 'margin-top:12px' }) : null,
         h('div.tiny', { id: 'care-debug', style: 'margin-top:8px' }, careLine(app)),

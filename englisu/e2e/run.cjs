@@ -54,6 +54,8 @@ async function skipOnboarding(page) {
   await page.locator('#welcome-level').click();
   await page.locator('#setup-pick').click();
   await tap(page, '기초 · 자주 쓰는');
+  // (L25) 처음에는 'AI 보완'이 미리 표시된다: 기존 시험들은 내장 사전만 쓰는 상태에서 시작한다.
+  await page.locator('#setup-modes .mcard[data-mode="local"]').click();
   await page.locator('#setup-start').click();
   await page.waitForSelector('nav.tabs');
 }
@@ -5736,7 +5738,12 @@ async function chooseDevice(page) {
       await p.locator('#gate-go').click();
       await p.waitForSelector('#setup-method');
       const m0 = await dev(p, () => { const n = document.querySelector('#setup-dict-note'); const b = document.querySelector('#setup-start').getBoundingClientRect(); const r = n.getBoundingClientRect(); return { cards: [...document.querySelectorAll('#setup-modes .mcard')].map((c) => c.dataset.mode + ':' + c.getAttribute('aria-checked') + ':' + c.querySelector('.mcard-note').textContent), note: n.textContent.slice(0, 22), size: getComputedStyle(n).fontSize, above: r.bottom <= b.top + 1, model: !!document.querySelector('#setup-model'), fits: [...document.querySelectorAll('#setup-modes .mcard')].every((c) => c.getBoundingClientRect().right <= innerWidth) }; });
-      expect(m0.cards.length === 3 && m0.cards[0] === 'local:true:잉글리수 내장 사전으로 찾아요. 학습용 AI 요청은 보내지 않아요.' && m0.cards[1].startsWith('saver:false:내장 사전에서 표현을 찾지 못한 문장 중 직접 고른 것만') && m0.cards[2].startsWith('deep:false:선택한 장면에서 내장 사전이 이미 표현을 찾은 문장도') && m0.note === '잉글리수 내장 사전은 AI를 활용해 미리' && m0.size === '13px' && m0.above && !m0.model && m0.fits, `${w}: 방식 세 카드(설명이 늘 보임, 기본은 내장 사전만) · 확정 버튼 위의 안내 · 사전만이면 모델 선택 없음: ` + JSON.stringify(m0));
+      // (L25) 리수 모델을 쓸 수 있으면 'AI 보완'이 미리 표시된다(저장은 확정할 때). 사전만을 고르면 모델 선택이 사라진다.
+      expect(m0.cards.length === 3 && m0.cards[0] === 'local:false:잉글리수 내장 사전으로 찾아요. 학습용 AI 요청은 보내지 않아요.' && m0.cards[1] === 'saver:true:내장 사전으로 먼저 찾아요. 놓친 문장을 고르면 AI가 공부할 단어와 표현을 더 찾아줘요.' && m0.cards[2].startsWith('deep:false:선택한 장면에서 내장 사전이 이미 표현을 찾은 문장도') && m0.note === '잉글리수 내장 사전은 AI를 활용해 미리' && m0.size === '13px' && m0.above && m0.model && m0.fits, `${w}: 방식 세 카드(설명이 늘 보임, 처음에는 AI 보완이 미리 표시) · 확정 버튼 위의 안내: ` + JSON.stringify(m0));
+      expect((await p.locator('#setup-modes .mcard[data-mode="saver"] em').innerText()) === '추천' && (await state(p)).provider === 'off', `${w}: 꼬리표는 '추천', 미리 표시만으로는 설정이 바뀌지 않음`);
+      await p.locator('#setup-modes .mcard[data-mode="local"]').click();
+      await p.waitForTimeout(150);
+      expect((await p.locator('#setup-model').count()) === 0, `${w}: 사전만을 고르면 모델 선택이 없음`);
       await p.locator('#setup-modes .mcard[data-mode="saver"]').click();
       await p.waitForSelector('#setup-model');
       await p.locator('#setup-model [data-model="main"]').click();
@@ -5789,7 +5796,8 @@ async function chooseDevice(page) {
     await p.locator('#setup-start').click();
     await p.waitForSelector('nav.tabs');
     st = await state(p);
-    expect(st.method === true && st.provider === 'off' && st.card === null, '방식 확정(내장 사전만): ' + JSON.stringify(st));
+    // (L25) 처음에는 'AI 보완'이 미리 표시되고, 그대로 확정하면 그 방식으로 저장된다(확정 전에는 꺼진 채였다).
+    expect(st.method === true && st.provider === 'risu' && st.aiMode === 'saver' && st.card === null && st.reqs === 0, '방식 확정(미리 표시된 AI 보완 그대로, 요청 0): ' + JSON.stringify(st));
     await p.context().close();
     // 기존 사용자(이전 판의 자료: 깃발 없음): 카드 · 안내 없이 그대로
     p = await open('date=2026-06-10&chat=en');
@@ -6172,6 +6180,115 @@ async function chooseDevice(page) {
     await p.waitForSelector('.study .mascot .snack i');
     await p.waitForTimeout(1500);
     expect((await cur(p)) === 'cheeks-bee:0', '동작 줄이기: 보관 그림의 첫 칸에 머묾: ' + (await cur(p)));
+    await p.context().close();
+  });
+
+  await test('딸기 옷의 잠 네 장면: 딸기 옷을 입고 자면 평소 잠 · 그림책 · 애착인형 · 담요가 딸기 그림으로 재생되고(소장품은 3.22초 순서와 꿈 효과를 공유), 다른 옷과 기본은 예전 그대로이며, 깨면 딸기 옷으로 돌아오고, 친구와 겹치지 않는다', async () => {
+    for (const w of [390, 320]) {
+      const p = await open('date=2026-06-10&chat=empty', undefined, { viewport: { width: w, height: w === 390 ? 844 : 568 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); const d = app.store.data; d.settings.savedNoticeShown = true; d.shop.outfits = ['strawberry', 'bee']; d.shop.outfit = 'strawberry'; d.shop.owned = ['friend.cat']; d.shop.equipped = { ...d.shop.equipped, friend: 'friend.cat' }; await app.store.commit('core', 'settings'); await app.render(); });
+      await closeUnlocks(p);
+      await careSet(p, {});
+      const sleepWith = async (bed, outfit) => { await dev(p, ([bed, outfit]) => { const a = window.__dev.app; const d = a.store.data; d.shop.outfit = outfit; d.care.gifts = { owned: ['plush', 'book', 'blanket'], memories: [] }; if (bed) d.care.gifts.bed = bed; d.care.manualSleep = true; delete a.scratch.care; delete a.scratch.bedAt; a.stack = [{ name: 'care' }]; return a.render(); }, [bed, outfit]); await p.waitForTimeout(250); };
+      const view = () => dev(p, () => { const m = document.querySelector('.study .mascot'); const layers = [...m.querySelectorAll('.snack i')].map((i) => i.dataset.sheet); const b = m.querySelector('.snack i'); const mr = m.getBoundingClientRect(); const f = document.querySelector('.study .friend').getBoundingClientRect(); const st = document.querySelector('.study').getBoundingClientRect(); return { layers: layers.join(), f: b ? Number(b.dataset.f) : null, fill: b ? Math.abs(b.getBoundingClientRect().width - mr.width) < 1 && Math.abs(b.getBoundingClientRect().bottom - mr.bottom) < 1 : null, ov: +(Math.max(0, Math.min(mr.right, f.right) - Math.max(mr.left, f.left)) / f.width).toFixed(2), inStage: mr.left >= st.left - 1 && f.right <= st.right + 1, outfit: window.__dev.app.store.data.shop.outfit, hid: getComputedStyle(m.querySelector('.sprite')).visibility }; });
+      const frames = async (ms) => { const seen = []; const t0 = Date.now(); while (Date.now() - t0 < ms) { const v = (await view()).f; if (v !== null && seen[seen.length - 1] !== v) seen.push(v); await p.waitForTimeout(40); } return seen; };
+      // 평소 잠(소장품 없음): 딸기 잠 그림, 0→1→0→1→2…8→7→8→7…0 순서
+      await sleepWith(null, 'strawberry');
+      let v = await view();
+      expect(v.layers === 'bed-sleep-strawberry' && v.fill && v.hid === 'hidden' && v.outfit === 'strawberry', `${w} 평소 잠: 딸기 잠 그림 한 겹(꿈 효과 없음), 입은 옷 값은 그대로: ` + JSON.stringify(v));
+      const seq = await frames(5200);
+      expect(seq.includes(8) && seq.every((f, i) => i === 0 || Math.abs(f - seq[i - 1]) === 1), `${w} 평소 잠: 한 칸씩 이어서 넘어가고(튀지 않음) 꼬리 품기(8)까지 감: ` + seq.join(' '));
+      expect(v.inStage && v.ov <= 0.45, `${w} 평소 잠: 친구와 절반 넘게 겹치지 않음(${v.ov})`);
+      if (w === 390) await shot(p, '141-strawberry-sleep');
+      // 소장품 세 가지: 딸기 그림 + 꿈 효과, 0~8 차례로
+      for (const bed of ['book', 'plush', 'blanket']) {
+        await sleepWith(bed, 'strawberry');
+        v = await view();
+        expect(v.layers === `bed-${bed}-strawberry,dream` && v.fill && v.outfit === 'strawberry' && v.inStage && v.ov <= 0.45, `${w} ${bed}: 딸기 그림과 꿈 효과, 옷 값 그대로, 친구와 겹침 ${v.ov}: ` + JSON.stringify(v));
+        const order = await frames(3500);
+        expect([0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 1, 2, 3, 4, 5, 6, 7, 8, 0].join().includes(order.join()) && order.length >= 8, `${w} ${bed}: 0~8 차례로(기존 순서): ` + order.join(' '));
+        if (w === 390) await shot(p, `141-strawberry-${bed}`);
+      }
+      // 다른 옷과 기본: 예전 그대로(딸기 그림을 쓰지 않는다)
+      await sleepWith('book', 'bee');
+      expect((await view()).layers === 'bed-book,dream', `${w} 꿀벌 옷 + 그림책: 기본 잠자리 그림 그대로`);
+      await sleepWith(null, 'bee');
+      expect((await view()).layers === '', `${w} 꿀벌 옷의 평소 잠: 예전 그대로(겹친 그림 없음)`);
+      await sleepWith(null, '');
+      expect((await view()).layers === '', `${w} 기본 잉수의 평소 잠: 예전 그대로`);
+      // 깨우면 딸기 옷의 평소 모습
+      await sleepWith('blanket', 'strawberry');
+      await p.locator('#care-wake').click();
+      await p.waitForTimeout(2600);
+      const up = await dev(p, () => { const m = document.querySelector('.study .mascot'); return { layers: m.querySelectorAll('.snack').length, vis: getComputedStyle(m.querySelector('.sprite')).visibility, outfit: window.__dev.app.store.data.shop.outfit, bed: window.__dev.app.store.data.care.gifts.bed, cls: m.className }; });
+      expect(up.layers === 0 && up.vis === 'visible' && up.outfit === 'strawberry' && up.bed === 'blanket' && !/sleep/.test(up.cls), `${w} 기상: 딸기 옷의 평소 모습(선택은 그대로): ` + JSON.stringify(up));
+      expect(p.errors.length === 0, `${w}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    // 동작 줄이기: 첫 칸만
+    const p = await open('date=2026-06-10&chat=empty', undefined, { reducedMotion: 'reduce' });
+    await skipOnboarding(p);
+    await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); const d = a.store.data; d.settings.savedNoticeShown = true; d.shop.outfits = ['strawberry']; d.shop.outfit = 'strawberry'; await a.store.commit('core', 'settings'); await a.render(); });
+    await careSet(p, {});
+    await dev(p, () => { const a = window.__dev.app; a.store.data.care.manualSleep = true; delete a.scratch.care; a.stack = [{ name: 'care' }]; return a.render(); });
+    await p.waitForSelector('.study .mascot .snack i[data-sheet="bed-sleep-strawberry"]');
+    await p.waitForTimeout(1500);
+    expect((await dev(p, () => document.querySelector('.study .mascot .snack i').dataset.f)) === '0', '동작 줄이기: 딸기 잠의 첫 칸에 머묾');
+    await p.context().close();
+  });
+
+  await test('선물 상자(L25): 도착 창은 기본으로 저절로 뜨지 않고 방의 상자를 눌러(키보드로도) 열며, 상자가 보이는 동안만 왼쪽 소품을 숨기고 장착값은 그대로다', async () => {
+    const p = await careSetup('date=2026-12-24&chat=empty&gifts=on&giftpop=default');
+    const st = () => dev(p, () => { const a = window.__dev.app; const d = a.store.data; const l = document.querySelector('.study .prop.l'); return { waiting: !!document.querySelector('#gift-open'), sheets: document.querySelectorAll('.overlay').length, left: l ? getComputedStyle(l).visibility : null, eq: d.shop.equipped.propL, pop: d.settings.giftPopup }; });
+    // 왼쪽 소품(찻잔)을 장착해 둔다
+    await dev(p, async () => { const a = window.__dev.app; const d = a.store.data; d.shop.owned = [...new Set([...(d.shop.owned || []), 'prop.tea'])]; d.shop.equipped = { ...d.shop.equipped, propL: 'prop.tea' }; await a.store.commit('core'); await a.render(); });
+    expect((await dev(p, () => { const l = document.querySelector('.study .prop.l'); return l ? getComputedStyle(l).visibility : null; })) === 'visible', '오늘 화면(상자가 보이지 않는 곳): 왼쪽 소품이 보임');
+    await toRoom(p);
+    await p.waitForTimeout(700);
+    let v = await st();
+    expect(v.waiting && v.sheets === 0 && v.pop === undefined, '기본: 선물이 기다려도 창이 저절로 뜨지 않고 방에 상자가 있음: ' + JSON.stringify(v));
+    expect(v.left === 'hidden' && v.eq === 'prop.tea', '상자가 보이는 동안 왼쪽 소품을 숨김(장착값은 그대로): ' + JSON.stringify(v));
+    await shot(p, '142-gift-box');
+    // 목욕 등으로 상자가 숨으면 소품이 다시 보인다
+    const eq0 = v.eq;
+    // 키보드로 상자 열기
+    await p.locator('#gift-open').focus();
+    await p.keyboard.press('Enter');
+    await p.waitForSelector('.overlay');
+    expect((await p.locator('#gift-open').getAttribute('aria-label')) === '기다리는 선물 열기' && (await st()).sheets >= 1, '상자를 키보드(Enter)로 열면 도착 창');
+    // 나중에(보류): 상자가 남고 소품은 계속 숨김
+    await p.locator('#arrive-later').click();
+    await p.waitForTimeout(300);
+    v = await st();
+    expect(v.waiting && v.sheets === 0 && v.left === 'hidden' && v.eq === eq0, '닫으면(보류) 상자 유지 · 소품은 계속 숨김: ' + JSON.stringify(v));
+    // 다시 열어도, 새로 열어도 저절로 뜨지 않는다
+    await p.reload();
+    await p.waitForSelector('nav.tabs');
+    await p.waitForTimeout(900);
+    expect((await p.locator('.overlay').count()) === 0, '재접속: 오늘 화면에서도 창이 저절로 뜨지 않음');
+    await toRoom(p);
+    await p.waitForTimeout(500);
+    // 받으면 상자가 사라지고 소품이 최신 장착값으로 다시 보인다
+    expect((await st()).waiting, '재접속 뒤 방: 상자가 그대로 기다림');
+    {
+      await p.locator('#gift-open').click();
+      await p.waitForSelector('#arrive-open');
+      await p.locator('#arrive-open').click();
+      await p.waitForTimeout(900);
+      await closeOverlays(p);
+      await p.waitForTimeout(400);
+      v = await st();
+      expect(!v.waiting && v.left === 'visible' && v.eq === eq0, '받은 뒤: 상자가 사라지고 왼쪽 소품이 다시 보임(장착값 그대로): ' + JSON.stringify(v));
+    }
+    // 설정에서 켜면 저절로 뜬다(선택 기능 유지)
+    await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; a.go('settings', { menu: 'ingsu' }); });
+    await p.waitForSelector('#gift-popup');
+    expect(!(await p.locator('#gift-popup').isChecked()), '설정: 자동 알림은 기본으로 꺼져 있음');
+    await p.locator('#gift-popup').check();
+    await p.waitForTimeout(200);
+    expect((await dev(p, () => window.__dev.app.store.data.settings.giftPopup)) === true, '설정에서 켤 수 있음');
+    expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
 
