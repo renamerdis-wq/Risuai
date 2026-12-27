@@ -1,0 +1,125 @@
+diff --git a/englisu/e2e/run.cjs b/englisu/e2e/run.cjs
+index 10d80a64..9300a01b 100644
+--- a/englisu/e2e/run.cjs
++++ b/englisu/e2e/run.cjs
+@@ -72,11 +72,18 @@ async function chooseDevice(page) {
+ 
+ (async () => {
+   browser = await chromium.launch();
++  await test('첫인사 X로 채팅 복귀', async () => {
++    const p = await open('chat=empty');
++    await p.locator('#welcome-close').click();
++    await p.waitForFunction(() => window.__dev.closed === 1);
++    expect(await dev(p, () => !window.__dev.app.store.data.settings.onboarded && !document.querySelector('nav.tabs')), '첫 설정 유지');
++    await p.close();
++  });
+ 
+   await test('첫 실행 예문으로 채팅 접근·모델 설정 없이 한 장을 끝까지 푼다', async () => {
+     const p = await open('date=2026-12-23&chat=empty');
+     await shot(p, '01-welcome');
+-    await p.locator('#welcome-close').click();
++    await p.locator('#welcome-later').click();
+     await p.waitForSelector('nav.tabs');
+     await dev(p, async () => { const a = window.__dev.app; window.__dev.sampleSession(a); await a.store.commit('core'); a.go('quiz'); });
+     // v0.4: 보기가 있는 새 카드도 입력란이 먼저 뜬다
+@@ -3240,6 +3247,10 @@ async function chooseDevice(page) {
+     for (let i = 0; i < 4; i++) { await patIt(p); await p.waitForTimeout(250); quips.push((await careView(p)).say); }
+     expect(quips[0] === '…응? 나 아무것도 안 먹었는데?' && quips[1] === '이건… 나중에 먹으려고…' && quips[2] === '내 볼 원래 이만해!' && quips[3] === quips[0], '볼 콕: ' + quips.join(' / '));
+     expect((await dev(p, () => document.querySelector('.study .mascot .snack i').dataset.sheet)) === 'cheeks' && (await pan()).pouch === 'strawberry', '콕 눌러도 보관은 그대로');
++    for (const outfit of ['bee', 'strawberry', 'detective', '']) {
++      await dev(p, (id) => { const a = window.__dev.app; a.store.data.shop.outfits = ['bee', 'strawberry', 'detective']; a.store.data.shop.outfit = id; return a.render(); }, outfit);
++      expect(await p.locator(outfit ? '.study .mascot[data-outfit="' + outfit + '"]:not(.snacking)' : '.study .mascot .snack i[data-sheet="cheeks"]').count() > 0 && (await pan()).pouch === 'strawberry', '보관 중 의상 유지 ' + outfit);
++    }
+     await shot(p, '83-pouch');
+     // 주머니가 차 있으면 또 넣을 수 없다. 돌려놓으면 유한 간식만 수량이 돌아온다
+     await p.locator('#care-pouch-back').click();
+@@ -5663,7 +5674,7 @@ async function chooseDevice(page) {
+     for (const w of [390, 320]) {
+       const p = await open('date=2026-06-10&chat=en&ai=ok', undefined, { viewport: { width: w, height: w === 390 ? 844 : 568 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+       const first = await dev(p, () => ({ ex: document.querySelector('#welcome-ex').innerText.replace(/\s+/g, ' '), btns: [...document.querySelectorAll('#welcome .btn')].map((b) => b.textContent + ':' + Math.round(b.getBoundingClientRect().height)), close: !!document.querySelector('#welcome-close'), fits: document.documentElement.scrollWidth <= innerWidth }));
+-      expect(first.ex.includes('Come sit down by the window.') && first.btns.length === 2 && first.btns[0].startsWith('내 영어 수준 설정하기') && first.btns[1].startsWith('예문 1문제 먼저 체험하기') && first.btns.every((b) => Number(b.split(':')[1]) >= 44) && first.close && first.fits, `${w}: 첫 화면(학습 예시 한 줄 · 두 갈래 · 닫기): ` + JSON.stringify(first));
++      expect(first.ex.includes('Come sit down by the window.') && first.btns.length === 3 && first.btns[2].startsWith('나중에 할게요') && first.btns[0].startsWith('내 영어 수준 설정하기') && first.btns[1].startsWith('예문 1문제 먼저 체험하기') && first.btns.every((b) => Number(b.split(':')[1]) >= 44) && first.close && first.fits, `${w}: 첫 화면(학습 예시 한 줄 · 두 갈래 · 닫기): ` + JSON.stringify(first));
+       await shot(p, `136-welcome-${w}`);
+       // 체험: 기록 없이
+       await p.locator('#welcome-try').click();
+@@ -5743,7 +5754,7 @@ async function chooseDevice(page) {
+     }
+     // 닫기 → 카드, 진단을 하다 나가면 이어서, 끝내면 방식 단계로
+     let p = await open('date=2026-06-10&chat=empty');
+-    await p.locator('#welcome-close').click();
++    await p.locator('#welcome-later').click();
+     await p.waitForSelector('#setup-card[data-step="level"]');
+     await p.locator('#setup-resume').click();
+     await p.locator('#setup-diag').click();
+@@ -5824,7 +5835,7 @@ async function chooseDevice(page) {
+     }
+     // 전체 삭제 뒤에도 지워진다
+     let p = await open('date=2026-06-10&chat=empty');
+-    await p.locator('#welcome-close').click();
++    await p.locator('#welcome-later').click();
+     await p.waitForSelector('#setup-card');
+     expect(!!(await key(p)), '닫기: 임시 기록이 생김');
+     await dev(p, async () => { const a = window.__dev.app; await a.store.wipe(); });
+@@ -6726,7 +6737,7 @@ async function chooseDevice(page) {
+     p.on('pageerror', (e) => p.errors.push(e.message));
+     await p.goto(`${PAGE}?date=2026-12-23&chat=empty&season=off&gifts=off&giftpop=off`);
+     await p.waitForSelector('#app main');
+-    await p.locator('#welcome-close').click();
++    await p.locator('#welcome-later').click();
+     await p.waitForSelector('nav.tabs');
+     await dev(p, async () => { const a = window.__dev.app; window.__dev.sampleSession(a); await a.store.commit('core'); a.go('quiz'); });
+     await p.waitForSelector('input.blank');
+diff --git a/englisu/src/ui/screens/level.ts b/englisu/src/ui/screens/level.ts
+index 225b2a8f..87a9a2d1 100644
+--- a/englisu/src/ui/screens/level.ts
++++ b/englisu/src/ui/screens/level.ts
+@@ -103,7 +103,7 @@ export function welcome(app: App, params: Record<string, any> = {}): HTMLElement
+     );
+   // 첫 화면: 인사와 실제 학습 예시 한 줄, 두 갈래(수준 설정 / 예문 체험). 닫기는 언제든 된다.
+   return col(
+-    h('header.top', h('h1', h('span', '잉글리수')), h('span.grow'), h('button.iconbtn', { type: 'button', id: 'welcome-close', 'aria-label': '닫기', onclick: async () => (await leave(), app.tab('today')) }, icon('close'))),
++    h('header.top', h('h1', h('span', '잉글리수')), h('span.grow'), h('button.iconbtn', { type: 'button', id: 'welcome-close', 'aria-label': '플러그인 닫고 채팅으로 돌아가기', onclick: () => app.closeToChat() }, icon('close'))),
+     h(
+       'main.fade',
+       { id: 'welcome' },
+@@ -129,6 +129,7 @@ export function welcome(app: App, params: Record<string, any> = {}): HTMLElement
+       ),
+       h('p.tiny.center.bal', { id: 'welcome-note', style: 'margin-top:12px' }, '체험에서는 채팅을 읽지 않아요. 풀이 결과는 학습 기록에 남지 않아요.'),
+       h('p.tiny.center.bal', { id: 'welcome-keep', style: 'margin-top:4px' }, '이어서 설정할 수 있도록 첫 설정 진행 상황은 이 기기에 임시 저장해요.'),
++      h('div.center', btn('나중에 할게요', async () => (await leave(), app.tab('today')), 'ghost', { id: 'welcome-later' })),
+     ),
+   );
+ }
+diff --git a/englisu/src/ui/screens/today.ts b/englisu/src/ui/screens/today.ts
+index 285f5b1d..ca179212 100644
+--- a/englisu/src/ui/screens/today.ts
++++ b/englisu/src/ui/screens/today.ts
+@@ -1328,7 +1328,10 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
+     ]);
+ 
+   /* ----- 서재 그림, 친밀도, (필요할 때만) 한마디 ----- */
+-  const banner = pokeable(studyBanner(mood, data.shop.equipped, { nap: cs.asleep && !cst.bath && !cst.snack && !previewing ? (giftsOf(care).bed && ownsPresent(giftsOf(care), giftsOf(care).bed!) ? 'bed' : 'plain') : undefined, outfit: wornOutfit(data.shop), label: `잉수의 서재 · ${saidFull || said}`, glow: data.shop.glow, decorOff: data.shop.decorOff, dirt: cs.dirt, bath: cst.bath ? 0 : undefined, say: cst.bath ? undefined : cst.say?.text,
++  const held = room && pantry.pouch && !cst.snack && !cst.anim && !cst.bath && !cs.asleep && !previewing;
++  // 전용 볼 그림이 없는 의상은 장착 모습을 유지한다. 보관한 음식은 care-pouch에 표시한다.
++  const dressedPouch = held && wornOutfit(data.shop);
++  const banner = pokeable(studyBanner(dressedPouch ? 'idle' : mood, data.shop.equipped, { nap: cs.asleep && !cst.bath && !cst.snack && !previewing ? (giftsOf(care).bed && ownsPresent(giftsOf(care), giftsOf(care).bed!) ? 'bed' : 'plain') : undefined, outfit: wornOutfit(data.shop), label: `잉수의 서재 · ${saidFull || said}`, glow: data.shop.glow, decorOff: data.shop.decorOff, dirt: cs.dirt, bath: cst.bath ? 0 : undefined, say: cst.bath ? undefined : cst.say?.text,
+         sayFrom: cst.say?.text === GIFT_LINE ? 'friend' : undefined,
+         // 고슴도치 친구의 도토리: 고슴도치가 장착돼 있을 때만 그림을 보여준다(친구를 빼면 그림만 숨기고 선물은 남는다).
+         friendPose: hedge && cst.offerUntil && cst.offerUntil > Date.now() && !cst.bath ? 'offer' : undefined,
+@@ -1391,7 +1394,6 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
+       void app.store.commit('settings');
+       setTimeout(() => onHome() && rerender(), 0);
+     }
+-    const held = room && pantry.pouch && !cst.snack && !cst.anim && !cst.bath && !cs.asleep && !previewing;
+     // 기다리는 선물: 방석 옆에 상자를 둔다(자리는 고정, 안의 그림만 움직인다). 잉수는 하던 대로 있고, 자는 중이면 깨우지 않는다.
+     const stage = banner.querySelector('.stage') as HTMLElement | null;
+     if (stage && room && waiting && !cst.bath && !previewing)
+@@ -1442,7 +1444,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
+         const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+         stage.appendChild(duetLayer(cst.snack.duet, cst.snack.at, sq, fr, uri, still));
+       }
+-    } else if (who && room && (cst.snack || held)) {
++    } else if (who && room && (cst.snack || (held && !dressedPouch))) {
+       who.classList.add('snacking');
+       who.appendChild(cst.snack ? snackLayer(cst.snack.steps, cst.snack.at) : snackLayer(cheeksIdleSteps(), (app.scratch.cheeksAt ??= Date.now()), true));
+     }
