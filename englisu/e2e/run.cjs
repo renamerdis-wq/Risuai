@@ -6183,46 +6183,44 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
-  await test('딸기 옷의 잠 네 장면: 딸기 옷을 입고 자면 평소 잠 · 그림책 · 애착인형 · 담요가 딸기 그림으로 재생되고(소장품은 3.22초 순서와 꿈 효과를 공유), 다른 옷과 기본은 예전 그대로이며, 깨면 딸기 옷으로 돌아오고, 친구와 겹치지 않는다', async () => {
-    for (const w of [390, 320]) {
+  await test('옷마다의 잠 네 장면(딸기 · 꿀벌 · 꼬마 탐정): 옷을 입고 자면 평소 잠 · 그림책 · 애착인형 · 담요가 그 옷의 그림으로 재생되고(소장품은 3.22초 순서와 꿈 효과를 공유), 기본 잉수는 예전 그대로이며, 깨면 입은 옷으로 돌아오고, 친구와 겹치지 않는다', async () => {
+    for (const [w, O] of [[390, 'strawberry'], [320, 'strawberry'], [390, 'bee'], [390, 'detective'], [320, 'bee']]) {
       const p = await open('date=2026-06-10&chat=empty', undefined, { viewport: { width: w, height: w === 390 ? 844 : 568 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
       await skipOnboarding(p);
-      await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); const d = app.store.data; d.settings.savedNoticeShown = true; d.shop.outfits = ['strawberry', 'bee']; d.shop.outfit = 'strawberry'; d.shop.owned = ['friend.cat']; d.shop.equipped = { ...d.shop.equipped, friend: 'friend.cat' }; await app.store.commit('core', 'settings'); await app.render(); });
+      await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); const d = app.store.data; d.settings.savedNoticeShown = true; d.shop.outfits = ['strawberry', 'bee', 'detective']; d.shop.outfit = 'strawberry'; d.shop.owned = ['friend.cat']; d.shop.equipped = { ...d.shop.equipped, friend: 'friend.cat' }; await app.store.commit('core', 'settings'); await app.render(); });
       await closeUnlocks(p);
       await careSet(p, {});
       const sleepWith = async (bed, outfit) => { await dev(p, ([bed, outfit]) => { const a = window.__dev.app; const d = a.store.data; d.shop.outfit = outfit; d.care.gifts = { owned: ['plush', 'book', 'blanket'], memories: [] }; if (bed) d.care.gifts.bed = bed; d.care.manualSleep = true; delete a.scratch.care; delete a.scratch.bedAt; a.stack = [{ name: 'care' }]; return a.render(); }, [bed, outfit]); await p.waitForTimeout(250); };
       const view = () => dev(p, () => { const m = document.querySelector('.study .mascot'); const layers = [...m.querySelectorAll('.snack i')].map((i) => i.dataset.sheet); const b = m.querySelector('.snack i'); const mr = m.getBoundingClientRect(); const f = document.querySelector('.study .friend').getBoundingClientRect(); const st = document.querySelector('.study').getBoundingClientRect(); return { layers: layers.join(), f: b ? Number(b.dataset.f) : null, fill: b ? Math.abs(b.getBoundingClientRect().width - mr.width) < 1 && Math.abs(b.getBoundingClientRect().bottom - mr.bottom) < 1 : null, ov: +(Math.max(0, Math.min(mr.right, f.right) - Math.max(mr.left, f.left)) / f.width).toFixed(2), inStage: mr.left >= st.left - 1 && f.right <= st.right + 1, outfit: window.__dev.app.store.data.shop.outfit, hid: getComputedStyle(m.querySelector('.sprite')).visibility }; });
       const frames = async (ms) => { const seen = []; const t0 = Date.now(); while (Date.now() - t0 < ms) { const v = (await view()).f; if (v !== null && seen[seen.length - 1] !== v) seen.push(v); await p.waitForTimeout(40); } return seen; };
       // 평소 잠(소장품 없음): 딸기 잠 그림, 0→1→0→1→2…8→7→8→7…0 순서
-      await sleepWith(null, 'strawberry');
+      await sleepWith(null, O);
       let v = await view();
-      expect(v.layers === 'bed-sleep-strawberry' && v.fill && v.hid === 'hidden' && v.outfit === 'strawberry', `${w} 평소 잠: 딸기 잠 그림 한 겹(꿈 효과 없음), 입은 옷 값은 그대로: ` + JSON.stringify(v));
+      expect(v.layers === 'bed-sleep-' + O && v.fill && v.hid === 'hidden' && v.outfit === O, `${w} ${O} 평소 잠: 그 옷의 잠 그림 한 겹(꿈 효과 없음), 입은 옷 값은 그대로: ` + JSON.stringify(v));
       const seq = await frames(5200);
-      expect(seq.includes(8) && seq.every((f, i) => i === 0 || Math.abs(f - seq[i - 1]) === 1), `${w} 평소 잠: 한 칸씩 이어서 넘어가고(튀지 않음) 꼬리 품기(8)까지 감: ` + seq.join(' '));
-      expect(v.inStage && v.ov <= 0.45, `${w} 평소 잠: 친구와 절반 넘게 겹치지 않음(${v.ov})`);
-      if (w === 390) await shot(p, '141-strawberry-sleep');
+      expect(seq.includes(8) && seq.every((f, i) => i === 0 || Math.abs(f - seq[i - 1]) === 1), `${w} ${O} 평소 잠: 한 칸씩 이어서 넘어가고(튀지 않음) 꼬리 품기(8)까지 감: ` + seq.join(' '));
+      expect(v.inStage && v.ov <= 0.45, `${w} ${O} 평소 잠: 친구와 절반 넘게 겹치지 않음(${v.ov})`);
+      if (w === 390) await shot(p, `141-${O}-sleep`);
       // 소장품 세 가지: 딸기 그림 + 꿈 효과, 0~8 차례로
       for (const bed of ['book', 'plush', 'blanket']) {
-        await sleepWith(bed, 'strawberry');
+        await sleepWith(bed, O);
         v = await view();
-        expect(v.layers === `bed-${bed}-strawberry,dream` && v.fill && v.outfit === 'strawberry' && v.inStage && v.ov <= 0.45, `${w} ${bed}: 딸기 그림과 꿈 효과, 옷 값 그대로, 친구와 겹침 ${v.ov}: ` + JSON.stringify(v));
+        expect(v.layers === `bed-${bed}-${O},dream` && v.fill && v.outfit === O && v.inStage && v.ov <= 0.45, `${w} ${O} ${bed}: 그 옷의 그림과 꿈 효과, 옷 값 그대로, 친구와 겹침 ${v.ov}: ` + JSON.stringify(v));
         const order = await frames(3500);
-        expect([0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 1, 2, 3, 4, 5, 6, 7, 8, 0].join().includes(order.join()) && order.length >= 8, `${w} ${bed}: 0~8 차례로(기존 순서): ` + order.join(' '));
-        if (w === 390) await shot(p, `141-strawberry-${bed}`);
+        expect([0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 1, 2, 3, 4, 5, 6, 7, 8, 0].join().includes(order.join()) && order.length >= 8, `${w} ${O} ${bed}: 0~8 차례로(기존 순서): ` + order.join(' '));
+        if (w === 390) await shot(p, `141-${O}-${bed}`);
       }
-      // 다른 옷과 기본: 예전 그대로(딸기 그림을 쓰지 않는다)
-      await sleepWith('book', 'bee');
-      expect((await view()).layers === 'bed-book,dream', `${w} 꿀벌 옷 + 그림책: 기본 잠자리 그림 그대로`);
-      await sleepWith(null, 'bee');
-      expect((await view()).layers === '', `${w} 꿀벌 옷의 평소 잠: 예전 그대로(겹친 그림 없음)`);
+      // 기본 잉수: 예전 그대로(옷 그림을 쓰지 않는다)
+      await sleepWith('book', '');
+      expect((await view()).layers === 'bed-book,dream', `${w} 기본 잉수 + 그림책: 기본 잠자리 그림 그대로`);
       await sleepWith(null, '');
       expect((await view()).layers === '', `${w} 기본 잉수의 평소 잠: 예전 그대로`);
       // 깨우면 딸기 옷의 평소 모습
-      await sleepWith('blanket', 'strawberry');
+      await sleepWith('blanket', O);
       await p.locator('#care-wake').click();
       await p.waitForTimeout(2600);
       const up = await dev(p, () => { const m = document.querySelector('.study .mascot'); return { layers: m.querySelectorAll('.snack').length, vis: getComputedStyle(m.querySelector('.sprite')).visibility, outfit: window.__dev.app.store.data.shop.outfit, bed: window.__dev.app.store.data.care.gifts.bed, cls: m.className }; });
-      expect(up.layers === 0 && up.vis === 'visible' && up.outfit === 'strawberry' && up.bed === 'blanket' && !/sleep/.test(up.cls), `${w} 기상: 딸기 옷의 평소 모습(선택은 그대로): ` + JSON.stringify(up));
+      expect(up.layers === 0 && up.vis === 'visible' && up.outfit === O && up.bed === 'blanket' && !/sleep/.test(up.cls), `${w} ${O} 기상: 입은 옷의 평소 모습(선택은 그대로): ` + JSON.stringify(up));
       expect(p.errors.length === 0, `${w}: 오류 없음: ` + p.errors.join(' | '));
       await p.context().close();
     }
@@ -6275,6 +6273,7 @@ async function chooseDevice(page) {
       await p.locator('#gift-open').click();
       await p.waitForSelector('#arrive-open');
       await p.locator('#arrive-open').click();
+      await p.locator('#reply-thanks').click();
       await p.waitForTimeout(900);
       await closeOverlays(p);
       await p.waitForTimeout(400);
@@ -6289,6 +6288,55 @@ async function chooseDevice(page) {
     await p.waitForTimeout(200);
     expect((await dev(p, () => window.__dev.app.store.data.settings.giftPopup)) === true, '설정에서 켤 수 있음');
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
+  await test('옷마다의 바구니(V6 · 딸기 · 꿀벌 · 꼬마 탐정): 옷을 입은 채 배고프면 그 옷의 빈 바구니 그림으로, 많이 배고프면 흔들기와 대기 두 장을 기본과 같은 순서로 번갈아 재생하고(기본 몸통을 겹치지 않는다), 먹이면 입은 옷의 평소 모습으로 돌아온다', async () => {
+    for (const [outfit, w] of [['strawberry', 390], ['bee', 390], ['detective', 390], ['bee', 320]]) {
+      const p = await open('date=2026-06-10&chat=empty', undefined, { viewport: { width: w, height: w === 390 ? 844 : 568 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      await dev(p, async (o) => { const a = window.__dev.app; await a.store.chooseStorage('device'); const d = a.store.data; d.settings.savedNoticeShown = true; d.shop.outfits = ['bee', 'strawberry', 'detective']; d.shop.outfit = o; d.shop.owned = ['friend.cat']; d.shop.equipped = { ...d.shop.equipped, friend: 'friend.cat' }; await a.store.commit('core', 'settings'); await a.render(); }, outfit);
+      await closeUnlocks(p);
+      const tag = `${outfit} ${w}px`;
+      const view = () => dev(p, () => { const m = document.querySelector('.study .mascot'); const sps = [...m.querySelectorAll(':scope > .sprite')]; const on = sps.filter((e) => !e.classList.contains('off')); const st = document.querySelector('.study').getBoundingClientRect(); const mr = m.getBoundingClientRect(); const f = document.querySelector('.study .friend').getBoundingClientRect(); return { cls: m.className, outfit: m.dataset.outfit || null, arts: sps.map((e) => e.dataset.art || 'base:' + e.dataset.mood).join(), on: on.map((e) => e.dataset.art).join(), n: on.length, sheet: sps[0].dataset.sheet || null, frame: sps[0].dataset.frame || null, loop: m.dataset.loop || null, inStage: mr.left >= st.left - 1 && mr.right <= st.right + 1, ov: +(Math.max(0, Math.min(mr.right, f.right) - Math.max(mr.left, f.left)) / f.width).toFixed(2) }; });
+      // 배고픔(빈 바구니 대기): 그 옷의 hungry 한 장
+      await careSet(p, { full: 30 });
+      let v = await view();
+      expect(/hungry/.test(v.cls) && v.outfit === outfit && v.arts === outfit + '.hungry' && v.n === 1 && v.inStage, `${tag} 배고픔: 그 옷의 빈 바구니 그림 한 장(기본 몸통 없음): ` + JSON.stringify(v));
+      if (w === 390) await shot(p, `143-basket-${outfit}-hungry`);
+      // 많이 배고픔: 두 장을 번갈아, 같은 순간에는 한 장만
+      await careSet(p, { full: 5 });
+      await p.waitForTimeout(300);
+      v = await view();
+      expect(/starving/.test(v.cls) && v.loop === 'basket' && v.arts === `${outfit}.starving,${outfit}.hungry` && v.n === 1, `${tag} 많이 배고픔: 흔들기와 대기 두 장(한 번에 한 장만 보임): ` + JSON.stringify(v));
+      const seen = []; const t0 = Date.now(); let two = 0;
+      while (Date.now() - t0 < 6500) { const x = await view(); if (x.n !== 1) two++; const k = x.sheet + ':' + x.frame; if (seen[seen.length - 1] !== k) seen.push(k); await p.waitForTimeout(30); }
+      const line = seen.join(' ');
+      const shake = seen.filter((k) => k.startsWith('starving:')).map((k) => k.split(':')[1]).join('');
+      expect(two === 0 && seen.some((k) => k.startsWith('hungry:')) && shake.includes('12345678') && /starving:8 starving:0 hungry:0|starving:0 hungry:0/.test(line), `${tag} 순서: 흔들기 0~8 → 0 → 대기(기본과 같은 순서), 두 장이 겹쳐 보인 순간 없음: ` + line.slice(0, 400));
+      v = await view();
+      expect(v.inStage && v.ov <= 0.45, `${tag} 친구와 절반 넘게 겹치지 않음(${v.ov})`);
+      if (w === 390) await shot(p, `143-basket-${outfit}-starving`);
+      // 먹이면 입은 옷의 평소 모습으로
+      await careSet(p, { full: 100 });
+      await p.waitForTimeout(300);
+      v = await view();
+      expect(/idle/.test(v.cls) && v.outfit === outfit && !v.loop, `${tag} 배가 부르면 입은 옷의 평소 모습: ` + JSON.stringify(v));
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    // 동작 줄이기: 첫 칸에 머묾 / 기본 잉수는 예전 그대로
+    const p = await open('date=2026-06-10&chat=empty', undefined, { reducedMotion: 'reduce' });
+    await skipOnboarding(p);
+    await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); const d = a.store.data; d.settings.savedNoticeShown = true; d.shop.outfits = ['detective']; d.shop.outfit = 'detective'; await a.store.commit('core', 'settings'); await a.render(); });
+    await careSet(p, { full: 5 });
+    await p.waitForTimeout(900);
+    const still = await dev(p, () => { const sps = [...document.querySelectorAll('.study .mascot > .sprite')]; return { n: sps.length, art: sps[0].dataset.art, pos: sps[0].style.backgroundPosition }; });
+    expect(still.n === 1 && still.art === 'detective.starving' && /^0(px|%)? /.test(still.pos), '동작 줄이기: 흔들기 그림의 첫 칸에 머묾: ' + JSON.stringify(still));
+    await dev(p, async () => { const a = window.__dev.app; a.store.data.shop.outfit = ''; await a.render(); });
+    await careSet(p, { full: 30 });
+    const base = await dev(p, () => [...document.querySelectorAll('.study .mascot > .sprite')].map((e) => e.dataset.art || 'base').join());
+    expect(base === 'base', '기본 잉수: 예전 그림 그대로: ' + base);
     await p.context().close();
   });
 

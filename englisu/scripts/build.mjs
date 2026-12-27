@@ -104,6 +104,11 @@ function writeMascotAssets() {
   for (const k of ['detective', 'bee', 'strawberry']) {
     const f = join(root, 'assets/outfits', k, 'idle.webp');
     if (existsSync(f)) castArt[k] = `data:image/webp;base64,${readFileSync(f).toString('base64')}`;
+    // 옷마다의 바구니 두 장(빈 바구니 대기 hungry · 흔들기 starving). 기본 잉수와 같은 순서로 재생한다.
+    for (const m of ['hungry', 'starving']) {
+      const g = join(root, 'assets/outfits', k, m + '.webp');
+      if (existsSync(g)) castArt[`${k}.${m}`] = `data:image/webp;base64,${readFileSync(g).toString('base64')}`;
+    }
   }
   // 교감 네 동작(416px 아홉 칸 투명 시트): 기본 · 꿀벌 · 딸기 소풍 · 꼬마 탐정. 원본(docs/meet의 각 app · base-v2)은 그대로 두고, 거기서 직접 WebP 화질 65로 인코딩해 담는다(칸 416×416 · 아홉 칸 유지, 🐰 결정 C).
   for (const o of ['base', 'bee', 'strawberry', 'detective'])

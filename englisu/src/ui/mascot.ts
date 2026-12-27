@@ -4,7 +4,7 @@ import { h } from './dom';
 import { DEFAULT_LOOK, itemOf, type Look, type ShopCatalog, type ShopItem } from '../core/shop';
 import { BADGES, CAST_ART, POSES, SHOP, SPRITES, type SpriteDef } from './mascotAssets';
 import { frameAt, play } from './spritePlayer';
-import { playBasket } from './basketLoop';
+import { playBasket, HUNGRY_DROP } from './basketLoop';
 
 export type Mood =
   | 'idle' | 'hungry' | 'reading' | 'thinking' | 'correct' | 'wrong' | 'reward' | 'complete' | 'sleep'
@@ -44,6 +44,30 @@ export function mascot(mood: Mood, size = 72, opt: { crown?: boolean; crownWidth
     const sprite = h('div.sprite', { 'data-mood': 'idle', style: `background-image:url(${def.uri});background-size:900% 100%;background-position:0 0` });
     box.appendChild(sprite);
     play(sprite, def, null, opt.since);
+    return box;
+  }
+  // 옷을 입은 채 배고픈 모습(바구니 V6): 그 옷의 hungry · starving 두 장을 기본 잉수와 같은 순서로 재생한다.
+  // 바구니와 손이 그림에 들어 있어 따로 덧그리지 않는다. hungry 만 3px 내린다(재생기가 한 번만 내린다. 옷 시트의 보정값은 0이다).
+  if ((key === 'starving' || key === 'hungry') && opt.outfit && CAST_ART[opt.outfit + '.starving'] && CAST_ART[opt.outfit + '.hungry'] && SPRITES.starving && SPRITES.hungry) {
+    const box = h('div.mascot.' + mood, { style: size ? `width:${size}px;height:${size}px` : undefined, role: 'img', 'aria-label': '잉수', 'data-outfit': opt.outfit });
+    const zero = Array.from({ length: 9 }, () => [0, 0]);
+    const def = (k: 'starving' | 'hungry'): SpriteDef => ({ ...SPRITES[k], uri: CAST_ART[opt.outfit + '.' + k], frames: 9, offset: zero, anchors: undefined });
+    const el = (k: 'starving' | 'hungry', off: boolean) => h('div.sprite' + (off ? '.alt.off' : ''), { 'data-mood': key === 'starving' ? (off ? 'starving-alt' : 'starving') : 'hungry', 'data-art': opt.outfit + '.' + k, style: `background-image:url(${def(k).uri});background-size:900% 100%;background-position:0 0` });
+    const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (key === 'hungry' || still) {
+      // 빈 바구니 대기(또는 동작 줄이기): 한 장만 쓴다. 동작 줄이기에서는 첫 칸에 머문다.
+      const k = key === 'starving' ? 'starving' : 'hungry';
+      const sp = el(k, false);
+      if (k === 'hungry') sp.style.transform = `translateY(${(HUNGRY_DROP / 416) * 100}%)`;
+      box.appendChild(sp);
+      if (!still) play(sp, { ...def('hungry'), offset: zero.map(([x, y]) => [x, y + HUNGRY_DROP]) }, null, opt.since);
+      return box;
+    }
+    const a = el('starving', false);
+    const b = el('hungry', true);
+    box.dataset.loop = 'basket';
+    box.append(a, b);
+    playBasket({ starving: a, hungry: b }, { starving: def('starving'), hungry: def('hungry') }, {}, opt.since);
     return box;
   }
   const box = h('div.mascot.' + mood, { style: size ? `width:${size}px;height:${size}px` : undefined, role: 'img', 'aria-label': '잉수' });
