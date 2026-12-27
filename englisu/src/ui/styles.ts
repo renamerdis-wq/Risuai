@@ -1067,4 +1067,7 @@ details.ex[open]>summary::after{content:'－'}
 .bed-list{max-height:calc(88vh - 250px);overflow-y:auto}
 @media (max-height:600px){.bed-list{max-height:calc(88vh - 232px)}.bed-row{min-height:50px;padding-top:6px;padding-bottom:6px}.bed-row img,.bed-none{width:34px;height:34px}
 #welcome .stack{gap:6px;margin-top:8px!important}#welcome .btn.big{min-height:46px;padding-top:8px;padding-bottom:8px}#welcome .tiny{margin-top:6px!important;line-height:1.35}#welcome-keep{margin-top:2px!important}#welcome-later{min-height:44px;padding:4px 14px}.welcome-stage .study{width:min(100%,calc(21vh * var(--study-aspect,1.5)));margin-bottom:4px}.welcome-ex{margin-top:6px;padding:7px 10px}.welcome-ex .ko{display:none}}
+
+.mask-state{min-height:16px;margin-top:6px}
+.mask-state.bad{color:var(--bad,#c0392b);font-weight:700}
 `;

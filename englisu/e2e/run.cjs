@@ -6462,6 +6462,107 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
+  await test('1.70.0: 배고파 바구니를 든 동안에는 첫 교감 안내(말풍선 · 원)를 미루고 배가 차면 이어지며, AI 문장 고르기 화면의 이름과 안내, 모델을 쓸 수 없을 때의 추천 숨김, 이름 저장 실패 때 입력 · 오류 · 다시 저장 단추가 함께 보인다', async () => {
+    // ── 배고플 때의 첫 교감 안내 보류(기본 · 꿀벌)
+    for (const outfit of ['', 'bee']) {
+      const p = await open('date=2026-06-10&chat=empty', undefined, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      await dev(p, async (o) => { const a = window.__dev.app; await a.store.chooseStorage('device'); const d = a.store.data; d.settings.savedNoticeShown = true; d.shop.outfits = ['bee']; d.shop.outfit = o; await a.store.commit('core', 'settings'); await a.render(); }, outfit);
+      const tag = outfit || '기본';
+      const guide = async (full) => { await careSet(p, { full }); await dev(p, () => { const a = window.__dev.app; delete a.scratch.care; a.stack = [{ name: 'care' }]; return a.render(); }); await p.waitForTimeout(700); return dev(p, () => ({ say: !!document.querySelector('#meet-say'), ring: !!document.querySelector('.meet-ring'), mood: document.querySelector('.study .mascot').className, met: !!window.__dev.app.store.data.care.met, off: !!window.__dev.app.store.data.settings.meetGuideOff })); };
+      let g = await guide(30);
+      expect(/hungry/.test(g.mood) && !g.say && !g.ring && !g.met && !g.off, `${tag} 배고픔(30): 안내를 미룸(본 것으로 적지 않음): ` + JSON.stringify(g));
+      if (!outfit) await shot(p, '145-guide-held-hungry');
+      g = await guide(5);
+      expect(/starving/.test(g.mood) && !g.say && !g.ring && !g.met, `${tag} 많이 배고픔(5): 안내를 미룸: ` + JSON.stringify(g));
+      // 터치는 그대로 된다(쓰다듬으면 첫 만남으로 기록)
+      // 배가 차면 미완료 안내가 이어진다
+      g = await guide(100);
+      expect(/idle/.test(g.mood) && g.say && g.ring && !g.met, `${tag} 배가 차면 안내가 이어짐: ` + JSON.stringify(g));
+      if (!outfit) await shot(p, '145-guide-after-fed');
+      // 다시 배고파져 방을 나갔다 들어와도 미룸, 안내 끄기는 유지
+      g = await guide(30);
+      expect(!g.say && !g.ring, `${tag} 재진입(배고픔): 다시 미룸`);
+      await dev(p, async () => { const a = window.__dev.app; a.store.data.settings.meetGuideOff = true; await a.store.commit('settings'); });
+      g = await guide(100);
+      expect(!g.say && g.off, `${tag} 안내를 꺼 두면 배가 차도 뜨지 않음`);
+      // 이미 쓰다듬은 사람의 다시 보기도 배고픈 동안에는 미룬다
+      await dev(p, async () => { const a = window.__dev.app; a.store.data.settings.meetGuideOff = false; a.store.data.care.met = true; a.scratch.meetReplay = true; await a.store.commit('core', 'settings'); });
+      g = await guide(30);
+      expect(!g.say && !g.ring && g.met, `${tag} 다시 보기: 배고픈 동안 미룸`);
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    // ── AI 문장 고르기 화면
+    let p = await open('date=2026-06-10&chat=lex&ai=ok');
+    await skipOnboarding(p);
+    for (const mode of ['saver', 'deep']) {
+      await dev(p, async (mode) => { const a = window.__dev.app; const s = a.store.data.settings; s.provider = 'risu'; s.aiMode = mode; s.saverAsked = true; await a.store.commit('settings'); delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find'); }, mode);
+      await p.waitForSelector('#lex-head');
+      await tap(p, '다른 방법으로 찾기');
+      await p.waitForSelector('#lex-back');
+      const v = await dev(p, () => ({ back: document.querySelector('#lex-back').innerText, guide: document.querySelector('#pick-guide').textContent, body: document.querySelector('main').innerText, head: (document.querySelector('#saver-head b, #wide-head b') || {}).textContent, n: document.querySelectorAll('.pair').length, reqs: window.__dev.requests.length }));
+      expect(/^내장 사전에서 찾은 표현 \d+개 보기$/.test(v.back) && v.guide.endsWith('AI로 더 찾아볼 문장을 골라 주세요. 보내기 전에 내용을 확인할 수 있어요.') && !v.body.includes('미리 골라 두지') && !v.body.includes('기기에서 찾은 표현') && v.head.includes(`${v.n}`) && v.head.includes('0개 고름') && v.reqs === 0, `${mode}: 이름과 안내(선택 개수는 실제 값), 요청 0: ` + JSON.stringify({ back: v.back, guide: v.guide, head: v.head }));
+      if (mode === 'saver') await shot(p, '145-ai-pick');
+    }
+    // 한 문장만 승인하면 그 문장만 한 번 보낸다
+    const first = await p.locator('.pair .en').first().innerText();
+    await p.locator('.pair').first().click();
+    await p.locator('.actionbar .btn.pri').click();
+    await p.waitForTimeout(400);
+    expect((await dev(p, () => window.__dev.requests.length)) === 0, '보낼 내용 확인 전: 요청 0');
+    await p.locator('.sheet .btn.pri').last().click();
+    await p.waitForFunction(() => window.__dev.requests.length > 0, null, { timeout: 6000 });
+    await p.waitForTimeout(500);
+    const sent = await dev(p, () => ({ n: window.__dev.requests.length, body: JSON.stringify(window.__dev.requests[0]) }));
+    expect(sent.n === 1 && sent.body.includes(first.slice(0, 20)), '한 문장 승인: 그 문장만 한 번 요청');
+    await p.context().close();
+    // ── 모델을 쓸 수 없을 때: 꺼진 AI 보완 카드에 추천 표시 없음(첫 설정 · 일반 설정)
+    p = await open('date=2026-06-10&chat=empty&ai=none');
+    await dev(p, () => { window.__dev.app.host.provider = undefined; });
+    await p.locator('#welcome-level').click();
+    await p.locator('#setup-pick').click();
+    await tap(p, '기초 · 자주 쓰는');
+    await p.waitForSelector('#setup-method');
+    let tagv = await dev(p, () => ({ tags: document.querySelectorAll('#setup-modes .mcard em').length, off: document.querySelector('#setup-modes .mcard[data-mode="saver"]').disabled, on: document.querySelector('#setup-modes .mcard[aria-checked="true"]').dataset.mode, note: document.querySelector('#setup-modes .mcard[data-mode="saver"] .mcard-note').textContent }));
+    expect(tagv.tags === 0 && tagv.off && tagv.on === 'local' && tagv.note.includes('AI 모델을 부를 수 없어요'), '첫 설정(모델 없음): 꺼진 카드에 추천 없음, 사전 전용과 이유 표시: ' + JSON.stringify(tagv));
+    await shot(p, '145-setup-no-model');
+    await p.locator('#setup-start').click();
+    await p.waitForSelector('nav.tabs');
+    await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; a.go('settings', { menu: 'ai' }); });
+    await p.waitForSelector('#sec-method');
+    expect((await p.locator('#ai-mode .mcard em').count()) === 0, '일반 설정(모델 없음): 추천 표시 없음');
+    await dev(p, () => { const a = window.__dev.app; a.host.provider = {}; return a.render(); });
+    expect((await p.locator('#ai-mode .mcard[data-mode="saver"] em').innerText()) === '추천', '모델을 쓸 수 있으면 추천 표시 유지');
+    await p.context().close();
+    // ── 이름 저장 실패: 입력 · 오류 · 다시 저장 단추가 함께 보인다(320×568)
+    p = await open('date=2026-06-10&chat=empty', undefined, { viewport: { width: 320, height: 568 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    await skipOnboarding(p);
+    await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); const s = a.store.data.settings; s.savedNoticeShown = true; s.provider = 'risu'; s.aiMode = 'saver'; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('settings', { menu: 'ai' }); });
+    await p.waitForSelector('#mask-names');
+    await p.locator('#ai-lean').click();
+    await p.waitForTimeout(200);
+    await p.locator('#mask-names').fill('Mina');
+    await dev(p, () => { const m = document.querySelector('main'); m.style.scrollBehavior = 'auto'; m.scrollTop = 0; window.__dev.quotaFull = true; });
+    await dev(p, () => window.__dev.app.back());
+    await p.waitForSelector('#mask-leave');
+    await p.locator('#mask-leave-save').click();
+    await p.waitForFunction(() => /저장하지 못했어요/.test((document.querySelector('#mask-state') || {}).textContent || ''));
+    await p.waitForTimeout(300);
+    const fail = await dev(p, () => { const inView = (e) => { const r = e.getBoundingClientRect(); const top = document.querySelector('main').getBoundingClientRect().top; return r.top >= top - 1 && r.bottom <= innerHeight; }; return { input: inView(document.querySelector('#mask-names')), err: inView(document.querySelector('#mask-state')), btn: inView(document.querySelector('#mask-save')), label: document.querySelector('#mask-save').textContent, v: document.querySelector('#mask-names').value, okMarks: [...document.querySelectorAll('.save-mark')].filter((e) => e.textContent.includes('저장했어요')).length, order: document.querySelector('#mask-state').getBoundingClientRect().top < document.querySelector('#mask-save').getBoundingClientRect().top }; });
+    expect(fail.input && fail.err && fail.btn && fail.label === '다시 저장' && fail.v === 'Mina' && fail.okMarks === 0 && fail.order, '저장 실패(320×568): 입력란 · 오류 · 다시 저장 단추가 한 화면에, 다른 묶음의 저장 성공 표시는 없음: ' + JSON.stringify(fail));
+    await shot(p, '145-mask-fail-320');
+    await dev(p, () => { window.__dev.quotaFull = false; });
+    await p.locator('#mask-save').click();
+    await p.waitForFunction(() => document.querySelector('#mask-state').textContent === '저장했어요');
+    await p.reload();
+    await p.waitForSelector('nav.tabs');
+    await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; a.go('settings', { menu: 'ai' }); });
+    await p.waitForSelector('#mask-names');
+    expect((await p.locator('#mask-names').inputValue()) === 'Mina', '다시 저장 → 재접속: 이름이 남음');
+    await p.context().close();
+  });
+
   await test('탐정단 기념사진: 시즌의 여섯 편을 다 푼 순간 결말 아래에 사진이 한 번 도착하고, 우리의 추억의 앨범에서 잠금 진행도 · 크게 보기 · 사진 저장을 할 수 있으며, 기존 기록과 복원에도 소급된다', async () => {
     const CASES = require('../src/data/detective.json');
     const S1 = CASES.slice(0, 6).map((c) => c.id);

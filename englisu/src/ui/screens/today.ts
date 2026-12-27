@@ -1392,13 +1392,15 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     // 방의 첫 만남 안내: 아직 쓰다듬은 적이 없으면(또는 설정에서 다시 보기를 눌렀으면) "머리를 톡 눌러 줄래?"와 작아지는 동그라미 세 번.
     // 말풍선과 동그라미는 누름을 통과시킨다. 자는 중 · 목욕 · 먹는 중 · 선물 미리보기 · 다른 말을 하는 중에는 미룬다. 자는 잉수를 깨우지 않는다.
     const stageEl = banner.querySelector('.stage') as HTMLElement | null;
-    const guideOn = room && (!care.met || app.scratch.meetReplay) && !data.settings.meetGuideOff && !cs.asleep && !cst.bath && !cst.snack && !cst.anim && !cst.touch && !previewing && !(cst.say && cst.say.until > Date.now());
+    // 배고파 바구니를 든 동안(hungry · starving)에는 첫 교감 안내와 다시 보기의 말풍선 · 원을 잠시 미룬다(본 것으로 적지 않는다. 배가 차면 이어진다).
+    const basketNow = mood === 'hungry' || mood === 'starving';
+    const guideOn = room && !basketNow && (!care.met || app.scratch.meetReplay) && !data.settings.meetGuideOff && !cs.asleep && !cst.bath && !cst.snack && !cst.anim && !cst.touch && !previewing && !(cst.say && cst.say.until > Date.now());
     if (who && stageEl && guideOn && !care.met) {
       who.append(h('div.meet-say', { id: 'meet-say', role: 'status' }, '머리를 톡 눌러 줄래?'), h('i.meet-ring', { 'aria-hidden': 'true' }));
     }
     // 교감 체험: 첫 쓰다듬기 뒤에 네 가지를 하나씩 안내한다. 지금 옷에 교감 그림이 있고 깨어 있고 깨끗할 때만 보인다. [그만 보기]로 끝낼 수 있다.
     const tourStep = data.settings.meetTour;
-    if (who && stageEl && room && care.met && tourStep !== undefined && tourStep < TOUR.length && !data.settings.meetGuideOff && touchReady() && !cst.touch && !(cst.say && cst.say.until > Date.now())) {
+    if (who && stageEl && room && !basketNow && care.met && tourStep !== undefined && tourStep < TOUR.length && !data.settings.meetGuideOff && touchReady() && !cst.touch && !(cst.say && cst.say.until > Date.now())) {
       const t = TOUR[tourStep];
       who.append(h('div.meet-say', { id: 'meet-say', role: 'status', 'data-step': String(tourStep) }, `${t.say} (${tourStep + 1}/${TOUR.length})`), h('i.meet-ring' + (t.big ? '.big' : ''), { 'aria-hidden': 'true', style: `left:${t.x}%;top:${t.y}%` }));
       stageEl.append(h('button.meet-skip', { type: 'button', id: 'meet-skip', onclick: async (e: Event) => (e.stopPropagation(), (data.settings.meetTour = TOUR.length), await app.store.commit('settings'), rerender()) }, '안내 그만 보기'));

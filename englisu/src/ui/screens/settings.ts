@@ -157,8 +157,11 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
       s.maskNames = before;
       app.scratch.maskDraft = names.value;
       app.scratch.maskFail = true;
+      delete app.scratch.saveMark; // 다른 묶음의 '저장했어요'가 실패와 함께 보이지 않게
       armGuard();
-      rerender();
+      await app.render();
+      // 이름 입력란 · 오류 · 다시 저장할 단추가 함께 보이게 그 자리로 옮긴다.
+      document.querySelector('#sec-privacy .lab')?.scrollIntoView({ block: 'start' });
       return false;
     }
     delete app.scratch.maskDraft;
@@ -376,7 +379,9 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
         ),
         h('label.lab', { for: 'mask-names' }, '항상 가릴 이름 (쉼표로 구분)'),
         names,
-        h('div.row', { style: 'margin-top:8px;align-items:center' }, btn('가릴 이름 저장', () => void saveNames(), 'sm', { id: 'mask-save' }), h('span.tiny', { id: 'mask-state', role: 'status' }, app.scratch.maskFail ? '저장하지 못했어요. 적은 이름은 그대로 두었어요. 다시 시도해 주세요.' : nameDirty() ? '저장하지 않은 입력이 있어요' : app.scratch.maskSaved ? '저장했어요' : '')),
+        // 오류와 상태는 입력란 바로 아래, 저장 단추 위에 둔다(실패했을 때 입력 · 오류 · 단추가 한 화면에 들어오게).
+        h('div.tiny.mask-state' + (app.scratch.maskFail ? '.bad' : ''), { id: 'mask-state', role: 'status' }, app.scratch.maskFail ? '저장하지 못했어요. 적은 이름은 그대로 두었어요. 다시 시도해 주세요.' : nameDirty() ? '저장하지 않은 입력이 있어요' : app.scratch.maskSaved ? '저장했어요' : ''),
+        h('div.row', { style: 'margin-top:8px;align-items:center' }, btn(app.scratch.maskFail ? '다시 저장' : '가릴 이름 저장', () => void saveNames(), 'sm' + (app.scratch.maskFail ? ' pri' : ''), { id: 'mask-save' })),
         h('p.tiny', { style: 'margin:6px 0 0' }, '이름은 이 버튼을 눌러야 저장돼요. AI에 보내는 문장에서 이 이름들을 가려요.'),
       ),
       h('div.sec', 'AI 사용량 · 비용'),

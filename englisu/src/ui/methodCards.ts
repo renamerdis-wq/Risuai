@@ -22,7 +22,8 @@ export function methodCards(mode: FindMode, aiReady: boolean, onPick: (m: FindMo
         'button.mcard' + (mode === m.id ? '.on' : ''),
         { type: 'button', role: 'radio', 'aria-checked': String(mode === m.id), 'data-mode': m.id, disabled: off ? true : undefined, onclick: () => onPick(m.id) },
         h('span.mcard-dot', { 'aria-hidden': 'true' }),
-        h('span.grow', h('b', m.name, m.tag ? h('em', m.tag) : null), h('span.mcard-note', off ? '이 환경에서는 AI 모델을 부를 수 없어요. 내장 사전으로 계속 쓸 수 있어요.' : m.note)),
+        // 추천 꼬리표는 그 방식을 실제로 고를 수 있을 때만 보인다(모델을 쓸 수 없어 꺼진 카드에는 붙이지 않는다).
+        h('span.grow', h('b', m.name, m.tag && !off ? h('em', m.tag) : null), h('span.mcard-note', off ? '이 환경에서는 AI 모델을 부를 수 없어요. 내장 사전으로 계속 쓸 수 있어요.' : m.note)),
       );
     }),
   );
