@@ -2,7 +2,7 @@
 
 [L23 첫 학습·AI 설정·오늘 분량 검토안](L23-FIRST-STUDY.md)
 
-- [ ] [첫 학습·AI 설정과 잠자리 선택·의상별 수면 동작 수정 목록](FIRST-STUDY-AND-BEDTIME.md) · 시안 대기
+- [ ] [첫 학습·AI 설정과 잠자리 선택·의상별 수면 동작 수정 목록](FIRST-STUDY-AND-BEDTIME.md) · L23과 기본 수면 3종 승인, 의상별 제작 대기
 
 **[앱 1.60.0](../package.json) 기준** · 완료 근거는 [검증 기록](VERIFICATION.md) 41~62절 참고. 아래 기록은 당시 상황을 보존한다.
 
