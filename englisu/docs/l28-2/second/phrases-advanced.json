@@ -1,0 +1,473 @@
+[
+  {
+    "id": "en.i_dare_say",
+    "display": "I dare say",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "아마 ~일 거야, ~이겠지",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "i",
+          "dare",
+          "say"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "narrative"
+    ]
+  },
+  {
+    "id": "en.on_the_contrary",
+    "display": "on the contrary",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "그 반대야, 오히려",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "on",
+          "the",
+          "contrary"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "narrative"
+    ]
+  },
+  {
+    "id": "en.at_any_rate",
+    "display": "at any rate",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "어쨌든, 적어도",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "at",
+          "any",
+          "rate"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "narrative"
+    ]
+  },
+  {
+    "id": "en.upon_my_word",
+    "display": "upon my word",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "아니 정말, 맹세코",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "upon",
+          "my",
+          "word"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "narrative"
+    ]
+  },
+  {
+    "id": "en.depend_upon_it",
+    "display": "depend upon it",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "분명 그럴 거야, 그 점은 믿어도 돼",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "depend",
+          "upon",
+          "it"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "narrative"
+    ]
+  },
+  {
+    "id": "en.by_no_means",
+    "display": "by no means",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "결코 ~이 아니다",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "by",
+          "no",
+          "means"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "narrative"
+    ]
+  },
+  {
+    "id": "en.for_my_part",
+    "display": "for my part",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "나로 말하자면, 내 생각엔",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "for",
+          "my",
+          "part"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false,
+        "notNext": [
+          "in"
+        ]
+      }
+    ],
+    "tags": [
+      "narrative"
+    ]
+  },
+  {
+    "id": "en.by_all_means",
+    "display": "by all means",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "물론이지, 얼마든지",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "by",
+          "all",
+          "means"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "narrative"
+    ]
+  },
+  {
+    "id": "en.on_the_whole",
+    "display": "on the whole",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "전체적으로 보면, 대체로",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "on",
+          "the",
+          "whole"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "narrative"
+    ]
+  },
+  {
+    "id": "en.out_of_the_question",
+    "display": "out of the question",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "도저히 불가능한 / (leave·put과 함께) 논외로 하고",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "out",
+          "of",
+          "the",
+          "question"
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "narrative"
+    ]
+  },
+  {
+    "id": "en.of_no_consequence",
+    "display": "of no consequence",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "별로 중요하지 않은",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "of",
+          "no",
+          "consequence"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "narrative"
+    ]
+  },
+  {
+    "id": "en.at_liberty_to",
+    "display": "at liberty to",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~할 자유나 권한이 있는",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "at",
+          "liberty",
+          "to"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "narrative"
+    ]
+  },
+  {
+    "id": "en.it_stands_to_reason",
+    "display": "it stands to reason",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "생각해 보면 당연하다",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "it",
+          "stands",
+          "to",
+          "reason"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "narrative"
+    ]
+  },
+  {
+    "id": "en.at_all_events",
+    "display": "at all events",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "어쨌든, 적어도",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "at",
+          "all",
+          "events"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "narrative"
+    ]
+  },
+  {
+    "id": "en.as_it_were",
+    "display": "as it were",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "말하자면, 이를테면",
+        "levelHint": "C2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "as",
+          "it",
+          "were"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "narrative"
+    ]
+  },
+  {
+    "id": "en.far_be_it_from_me",
+    "display": "far be it from me",
+    "revision": 1,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "내가 감히 ~할 처지는 아니지만",
+        "levelHint": "C2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "far",
+          "be",
+          "it",
+          "from",
+          "me"
+        ],
+        "mask": [
+          0
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "narrative"
+    ]
+  }
+]

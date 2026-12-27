@@ -1,0 +1,16 @@
+1|i *dare say|아마 ~일 거야, ~이겠지|I dare say he meant well.|그 사람도 아마 좋은 뜻으로 그랬겠지.|I dare you to say it.|특히 영국식 대화에서 추측하거나 마지못해 인정할 때 쓴다. 여기서 dare는 도전을 뜻하지 않는다.
+1|on the *contrary|그 반대야, 오히려|On the contrary, I was hoping you would stay.|그 반대야. 네가 남아 주길 바랐어.|on the other hand|상대의 말이나 짐작을 정면으로 바로잡는다.
+1|at any *rate|어쨌든, 적어도|At any rate, we know she got home.|적어도 그 애가 집에는 도착했다는 걸 알잖아.|at a steady rate|논점을 정리하거나 확실한 사실 하나로 돌아간다. 요금이나 속도를 가리킬 때는 제외한다.
+1|upon my *word|아니 정말, 맹세코|Upon my word, I have never seen such a mess!|세상에, 이렇게 엉망인 건 처음 봐!|upon my return|예스러운 감탄이나 강한 확언이다. 약속을 뜻하는 give my word와 구분한다.
+1|depend *upon it|분명 그럴 거야, 그 점은 믿어도 돼|Depend upon it, he will come back.|두고 봐, 그는 틀림없이 돌아올 거야.|depend upon her|고전 대화에서 상대를 안심시키거나 장담한다. it이 실제 사물을 가리키는 문장은 제외한다.
+1|by no *means|결코 ~이 아니다|His silence was by no means a sign of consent.|그가 침묵했다고 해서 결코 동의한 건 아니었다.|by other means|강한 부정이다. 문두에 오면 뒤에서 주어와 조동사 순서가 바뀔 수 있다.
+1|for my *part|나로 말하자면, 내 생각엔|For my part, I would rather walk.|나라면 차라리 걷겠어.|for my role|다른 사람과 자신의 입장을 구별한다. 역할이나 책임에 대한 for my part in은 제외한다.
+1|by all *means|물론이지, 얼마든지|By all means, take the last seat.|물론이죠, 마지막 남은 자리에 앉으세요.|by some means|허락하거나 흔쾌히 권할 때 쓴다. ‘모든 수단을 동원해’라는 문맥과 구별한다.
+1|on the *whole|전체적으로 보면, 대체로|On the whole, I think we got lucky.|이래저래 따져 보면 우린 운이 좋았던 것 같아.|on the entire island|여러 측면을 종합하는 말이다. 뒤의 명사를 whole이 직접 꾸미는 경우는 제외한다.
+1|out of the *question|도저히 안 되는, 고려할 수도 없는|Leaving her here is out of the question.|그녀를 여기 두고 가는 건 말도 안 돼.|out of the room|불가능하거나 절대 허용할 수 없는 일이다. 고전의 leave something out of the question은 ‘논외로 하다’일 수 있다.
+1|of no *consequence|별로 중요하지 않은|The cost is of no consequence to me.|비용은 내게 별로 중요하지 않아요.|of serious consequence|격식 있는 말투로 중요하지 않다고 선을 긋는다.
+1|at *liberty to|~할 자유나 권한이 있는|I'm not at liberty to discuss the case.|그 사건에 관해서는 제가 말씀드릴 권한이 없어요.|take the liberty of|특히 부정문에서는 규정이나 약속 때문에 말할 수 없다는 뜻이다.
+1|it *stands to reason|생각해 보면 당연하다|It stands to reason that she kept a copy.|생각해 보면 그녀가 사본을 남겨 뒀을 게 당연해.|it stands to gain|근거를 하나하나 말하지 않아도 합리적으로 추론할 수 있다는 말이다.
+1|at all *events|어쨌든, 적어도|At all events, you owe her an answer.|어쨌든 너는 그녀에게 대답은 해 줘야 해.|at several events|오늘날에는 다소 예스러운 연결어다. ‘모든 행사에서’라는 뜻은 제외한다.
+2|as it *were|말하자면, 이를테면|The house was, as it were, a second skin.|그 집은 말하자면 또 하나의 피부와도 같았다.|as if it were|비유가 문자 그대로의 뜻이 아님을 슬쩍 덧붙인다. 격식 있는 표현이다.
+2|*far be it from me|내가 감히 ~할 처지는 아니지만|Far be it from me to question your judgment, but are you sure?|제가 감히 판단에 토를 달 처지는 아니지만, 정말 확신하세요?|far from me|비판 직전에 한발 물러서는 격식 있는 표현이다. 반어적으로도 자주 쓴다.

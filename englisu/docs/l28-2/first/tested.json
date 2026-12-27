@@ -1,0 +1,254 @@
+[
+  {
+    "id": "en.betray_no_sign_of",
+    "en": "She betrayed no sign of recognition.",
+    "ko": "그녀는 그를 알아본 기색을 전혀 보이지 않았다.",
+    "negative": "betray a secret",
+    "blank": "sign"
+  },
+  {
+    "id": "en.put_on_a_brave_face",
+    "en": "He put on a brave face for the twins.",
+    "ko": "그는 쌍둥이 앞에서 애써 태연한 척했다.",
+    "negative": "put on a brave show",
+    "blank": "brave"
+  },
+  {
+    "id": "en.fight_back_tears",
+    "en": "She fought back tears as she read the note.",
+    "ko": "그녀는 쪽지를 읽으며 눈물을 꾹 참았다.",
+    "negative": "fight back against the tide",
+    "blank": "back"
+  },
+  {
+    "id": "en.a_pang_of_guilt",
+    "en": "A pang of guilt stopped him at the door.",
+    "ko": "문 앞에서 갑자기 죄책감이 밀려와 그가 멈춰 섰다.",
+    "negative": "a pang of hunger",
+    "blank": "pang"
+  },
+  {
+    "id": "en.a_flicker_of_doubt",
+    "en": "I saw a flicker of doubt in his eyes.",
+    "ko": "그의 눈빛에 잠시 의심이 스치는 게 보였다.",
+    "negative": "a flicker of light",
+    "blank": "flicker"
+  },
+  {
+    "id": "en.in_a_clipped_tone",
+    "en": "“Not here,” she said in a clipped tone.",
+    "ko": "“여기선 안 돼.” 그녀가 딱 잘라 말했다.",
+    "negative": "in a low tone",
+    "blank": "clipped"
+  },
+  {
+    "id": "en.a_catch_in_one_s_voice",
+    "en": "There was a catch in his voice when he said her name.",
+    "ko": "그녀의 이름을 말할 때 그의 목소리가 잠시 메었다.",
+    "negative": "a catch in the contract",
+    "blank": "catch"
+  },
+  {
+    "id": "en.take_exception_to",
+    "en": "He took exception to the word “guest.”",
+    "ko": "그는 ‘손님’이라는 표현이 못마땅했다.",
+    "negative": "take an exception to court",
+    "blank": "exception"
+  },
+  {
+    "id": "en.give_one_s_word_that",
+    "en": "You gave your word that no one would follow me.",
+    "ko": "아무도 날 따라오지 않을 거라고 네가 약속했잖아.",
+    "negative": "give the word that",
+    "blank": "word"
+  },
+  {
+    "id": "en.have_one_s_reservations_about",
+    "en": "I still have my reservations about the deal.",
+    "ko": "난 아직도 그 거래가 좀 마음에 걸려.",
+    "negative": "have my reservations at the hotel",
+    "blank": "reservations"
+  },
+  {
+    "id": "en.read_between_the_lines",
+    "en": "Read between the lines and you can hear the warning.",
+    "ko": "행간을 읽어 보면 경고가 담겨 있어.",
+    "negative": "read the lines",
+    "blank": "lines"
+  },
+  {
+    "id": "en.make_light_of",
+    "en": "He made light of the injury until his hand went numb.",
+    "ko": "그는 손에 감각이 없어질 때까지 부상을 대수롭지 않게 여겼다.",
+    "negative": "made a light of glass",
+    "blank": "light"
+  },
+  {
+    "id": "en.keep_one_s_distance",
+    "en": "I kept my distance after the argument.",
+    "ko": "나는 말다툼 이후 일부러 거리를 뒀다.",
+    "negative": "kept the distance short",
+    "blank": "distance"
+  },
+  {
+    "id": "en.go_to_great_lengths_to",
+    "en": "They went to great lengths to hide the scar.",
+    "ko": "그들은 흉터를 감추려고 온갖 애를 썼다.",
+    "negative": "went to great lengths of rope",
+    "blank": "lengths"
+  },
+  {
+    "id": "en.bring_oneself_to",
+    "en": "I couldn't bring myself to knock.",
+    "ko": "난 도저히 문을 두드릴 용기가 나지 않았다.",
+    "negative": "bring my bag to",
+    "blank": "bring"
+  },
+  {
+    "id": "en.be_inclined_to_believe",
+    "en": "I am inclined to believe her story.",
+    "ko": "난 그녀의 이야기를 믿는 쪽으로 마음이 기울어.",
+    "negative": "inclined the chair to",
+    "blank": "inclined"
+  },
+  {
+    "id": "en.for_fear_of",
+    "en": "He barely breathed for fear of waking her.",
+    "ko": "그는 그녀가 깰까 봐 숨도 제대로 쉬지 못했다.",
+    "negative": "for the fear of",
+    "blank": "fear"
+  },
+  {
+    "id": "en.in_the_wake_of",
+    "en": "In the wake of the scandal, two ministers resigned.",
+    "ko": "그 추문의 여파로 장관 두 명이 사임했다.",
+    "negative": "in the middle of",
+    "blank": "wake"
+  },
+  {
+    "id": "en.give_vent_to",
+    "en": "Alone at last, she gave vent to her grief.",
+    "ko": "마침내 혼자가 되자 그녀는 참았던 슬픔을 쏟아냈다.",
+    "negative": "gave the vent to",
+    "blank": "vent"
+  },
+  {
+    "id": "en.take_umbrage_at",
+    "en": "He took umbrage at the suggestion that he needed help.",
+    "ko": "그는 도움이 필요하다는 말에 발끈했다.",
+    "negative": "took shelter at",
+    "blank": "umbrage"
+  },
+  {
+    "id": "en.make_no_bones_about",
+    "en": "She made no bones about her dislike of the plan.",
+    "ko": "그녀는 그 계획이 마음에 들지 않는다고 거리낌 없이 말했다.",
+    "negative": "made no promises about",
+    "blank": "bones"
+  },
+  {
+    "id": "en.pull_no_punches",
+    "en": "The review pulled no punches.",
+    "ko": "그 서평은 가차 없이 비판했다.",
+    "negative": "pulled a punch",
+    "blank": "punches"
+  },
+  {
+    "id": "en.cut_no_ice_with",
+    "en": "Your excuses cut no ice with me.",
+    "ko": "네 변명은 나한테 전혀 안 통해.",
+    "negative": "cut the ice with",
+    "blank": "ice"
+  },
+  {
+    "id": "en.keep_one_s_own_counsel",
+    "en": "Through it all, Mara kept her own counsel.",
+    "ko": "그 모든 일을 겪으면서도 마라는 속내를 드러내지 않았다.",
+    "negative": "kept her counsel waiting",
+    "blank": "counsel"
+  },
+  {
+    "id": "en.a_thinly_veiled_threat",
+    "en": "His parting remark was a thinly veiled threat.",
+    "ko": "그가 떠나며 남긴 말은 누가 봐도 협박이나 다름없었다.",
+    "negative": "a thinly veiled compliment",
+    "blank": "thinly"
+  },
+  {
+    "id": "en.more_in_sorrow_than_in_anger",
+    "en": "He shook his head more in sorrow than in anger.",
+    "ko": "그는 화가 났다기보다 안타까운 마음에 고개를 저었다.",
+    "negative": "more in hope than in anger",
+    "blank": "sorrow"
+  },
+  {
+    "id": "en.for_all_intents_and_purposes",
+    "en": "For all intents and purposes, the trial was over.",
+    "ko": "재판은 사실상 끝난 셈이었다.",
+    "negative": "for all practical purposes",
+    "blank": "intents"
+  },
+  {
+    "id": "en.in_no_uncertain_terms",
+    "en": "She told me in no uncertain terms to leave.",
+    "ko": "그녀는 내게 당장 나가라고 단호하게 말했다.",
+    "negative": "in uncertain terms",
+    "blank": "uncertain"
+  },
+  {
+    "id": "en.to_all_appearances",
+    "en": "To all appearances, the room was empty.",
+    "ko": "겉으로 보기에는 방이 비어 있었다.",
+    "negative": "to all the guests",
+    "blank": "appearances"
+  },
+  {
+    "id": "en.at_the_behest_of",
+    "en": "I came at the behest of your sister.",
+    "ko": "당신 누이의 부탁으로 왔습니다.",
+    "negative": "at the request of",
+    "blank": "behest"
+  },
+  {
+    "id": "en.the_better_part_of",
+    "en": "We waited the better part of an hour.",
+    "ko": "우리는 한 시간 가까이 기다렸다.",
+    "negative": "the best part of the day",
+    "blank": "better"
+  },
+  {
+    "id": "en.in_spite_of_oneself",
+    "en": "She laughed in spite of herself.",
+    "ko": "그녀는 자기도 모르게 웃음을 터뜨렸다.",
+    "negative": "in spite of the weather",
+    "blank": "spite"
+  },
+  {
+    "id": "en.think_better_of_it",
+    "en": "He almost objected, then thought better of it.",
+    "ko": "그는 반박하려다 다시 생각하고 그만두었다.",
+    "negative": "thought better of him",
+    "blank": "better"
+  },
+  {
+    "id": "en.not_in_the_least",
+    "en": "I was not in the least surprised.",
+    "ko": "나는 조금도 놀라지 않았다.",
+    "negative": "not in the last row",
+    "blank": "least"
+  },
+  {
+    "id": "en.by_the_look_of_it",
+    "en": "By the look of it, we missed the last train.",
+    "ko": "보아하니 우린 막차를 놓친 것 같다.",
+    "negative": "by the look of her dress",
+    "blank": "look"
+  },
+  {
+    "id": "en.as_it_turned_out",
+    "en": "As it turned out, the letter was meant for me.",
+    "ko": "나중에 알고 보니 그 편지는 내게 온 것이었다.",
+    "negative": "as it turned red",
+    "blank": "turned"
+  }
+]

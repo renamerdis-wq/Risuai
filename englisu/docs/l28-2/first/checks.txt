@@ -1,0 +1,20 @@
+{ errors: [], v: 219 }
+10 m04 in spite of oneself candidate
+10 m14 think better of it candidate
+11 n06 by the look of it candidate
+12 p08 in spite of oneself hidden
+13 q07 think better of it candidate
+13 q16 think better of it candidate
+13 q30 think better of it candidate
+14 r14 in spite of oneself candidate
+14 r21 in spite of oneself candidate
+14 r28 bring oneself to candidate
+15 s02 by the look of it candidate
+15 s07 the better part of candidate
+15 s15 not in the least candidate
+16 s18 in spite of oneself candidate
+17 s02 the better part of candidate
+17 s05 in spite of oneself candidate
+17 s09 think better of it candidate
+17 s13 the better part of candidate
+{ hits: 36, changed: 0 }

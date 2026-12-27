@@ -1,0 +1,114 @@
+[
+  {
+    "id": "en.i_dare_say",
+    "en": "I dare say he meant well.",
+    "ko": "그 사람도 아마 좋은 뜻으로 그랬겠지.",
+    "negative": "I dare you to say it.",
+    "blank": "dare"
+  },
+  {
+    "id": "en.on_the_contrary",
+    "en": "On the contrary, I was hoping you would stay.",
+    "ko": "그 반대야. 네가 남아 주길 바랐어.",
+    "negative": "on the other hand",
+    "blank": "contrary"
+  },
+  {
+    "id": "en.at_any_rate",
+    "en": "At any rate, we know she got home.",
+    "ko": "적어도 그 애가 집에는 도착했다는 걸 알잖아.",
+    "negative": "at a steady rate",
+    "blank": "rate"
+  },
+  {
+    "id": "en.upon_my_word",
+    "en": "Upon my word, I have never seen such a mess!",
+    "ko": "세상에, 이렇게 엉망인 건 처음 봐!",
+    "negative": "upon my return",
+    "blank": "word"
+  },
+  {
+    "id": "en.depend_upon_it",
+    "en": "Depend upon it, he will come back.",
+    "ko": "두고 봐, 그는 틀림없이 돌아올 거야.",
+    "negative": "depend upon her",
+    "blank": "upon"
+  },
+  {
+    "id": "en.by_no_means",
+    "en": "His silence was by no means a sign of consent.",
+    "ko": "그가 침묵했다고 해서 결코 동의한 건 아니었다.",
+    "negative": "by other means",
+    "blank": "means"
+  },
+  {
+    "id": "en.for_my_part",
+    "en": "For my part, I would rather walk.",
+    "ko": "나라면 차라리 걷겠어.",
+    "negative": "for my role",
+    "blank": "part"
+  },
+  {
+    "id": "en.by_all_means",
+    "en": "By all means, take the last seat.",
+    "ko": "물론이죠, 마지막 남은 자리에 앉으세요.",
+    "negative": "by some means",
+    "blank": "means"
+  },
+  {
+    "id": "en.on_the_whole",
+    "en": "On the whole, I think we got lucky.",
+    "ko": "이래저래 따져 보면 우린 운이 좋았던 것 같아.",
+    "negative": "on the entire island",
+    "blank": "whole"
+  },
+  {
+    "id": "en.out_of_the_question",
+    "en": "Leaving her here is out of the question.",
+    "ko": "그녀를 여기 두고 가는 건 말도 안 돼.",
+    "negative": "out of the room",
+    "blank": "question"
+  },
+  {
+    "id": "en.of_no_consequence",
+    "en": "The cost is of no consequence to me.",
+    "ko": "비용은 내게 별로 중요하지 않아요.",
+    "negative": "of serious consequence",
+    "blank": "consequence"
+  },
+  {
+    "id": "en.at_liberty_to",
+    "en": "I'm not at liberty to discuss the case.",
+    "ko": "그 사건에 관해서는 제가 말씀드릴 권한이 없어요.",
+    "negative": "take the liberty of",
+    "blank": "liberty"
+  },
+  {
+    "id": "en.it_stands_to_reason",
+    "en": "It stands to reason that she kept a copy.",
+    "ko": "생각해 보면 그녀가 사본을 남겨 뒀을 게 당연해.",
+    "negative": "it stands to gain",
+    "blank": "stands"
+  },
+  {
+    "id": "en.at_all_events",
+    "en": "At all events, you owe her an answer.",
+    "ko": "어쨌든 너는 그녀에게 대답은 해 줘야 해.",
+    "negative": "at several events",
+    "blank": "events"
+  },
+  {
+    "id": "en.as_it_were",
+    "en": "The house was, as it were, a second skin.",
+    "ko": "그 집은 말하자면 또 하나의 피부와도 같았다.",
+    "negative": "as if it were",
+    "blank": "were"
+  },
+  {
+    "id": "en.far_be_it_from_me",
+    "en": "Far be it from me to question your judgment, but are you sure?",
+    "ko": "제가 감히 판단에 토를 달 처지는 아니지만, 정말 확신하세요?",
+    "negative": "far from me",
+    "blank": "Far"
+  }
+]
