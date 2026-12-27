@@ -952,4 +952,40 @@ details.ex[open]>summary::after{content:'－'}
 .tb-mode button{min-height:44px;border-radius:11px;font-size:14px;font-weight:800;color:var(--ink2);background:none}
 .tb-mode button.on{background:var(--card);color:var(--pri);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 @media (max-width:340px){.tb-name{font-size:12px}.tb-art{height:132px}.tb-art .tb-su{width:104px;height:104px;margin-left:-62px}.tb-art .tb-pal{width:60px;height:60px;margin-left:30px}}
+
+/* 1.60.0 검수 반영 */
+.cta-more{display:block;margin:6px auto 0;min-height:32px;font-size:13.5px}
+.det-usage summary{font-size:13px;font-weight:800;color:var(--pri);cursor:pointer;min-height:32px;display:flex;align-items:center;margin-top:4px}
+/* 좁은 화면의 L22: 쓰인 형태 한 줄(시제 · 형태 설명)을 변화표보다 먼저 보여 준다 */
+@media (max-width:340px){.gr{display:flex;flex-direction:column}.gr-head{order:0}.gr-tense{order:1}.gr-note{order:2}.gr-forms{order:3}}
+/* 짧은 화면의 테마 B: 소제목과 여백을 줄여 세 카드의 이름까지 한 화면에 */
+@media (max-height:600px){#sec-screen{display:none}#theme-card{padding-top:10px}.tb-art{height:96px}.tb-art .tb-su{width:84px;height:84px;margin-left:-52px}.tb-art .tb-pal{width:50px;height:50px;margin-left:24px}.tb-body{padding:8px 12px 10px}.tb-btn{margin-top:8px;min-height:40px;padding-top:6px;padding-bottom:6px}#theme-pal-title{margin-top:10px!important}.tb-cards{margin-top:6px}.tb-thumb{aspect-ratio:1.7}}
+
+/* 탐정단 기념사진 */
+.ph-img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;background:rgba(127,127,127,.15)}
+.ph-lines{margin-top:8px}.ph-lines p{margin:3px 0;font-size:14.5px;line-height:1.45}.ph-lines b{font-size:12.5px;color:var(--pri);margin-right:2px}
+.ph-all{margin:0 0 8px;color:var(--pri)}
+.ph-jump{display:block;margin:8px auto 0;min-height:44px;font-weight:800}
+.ph-row{margin-top:10px;min-height:52px}
+.ph-album{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+.ph-item{display:block;width:100%;text-align:left;padding:8px;border-radius:16px;background:var(--card);box-shadow:var(--shadow);color:var(--ink)}
+.ph-cap{display:flex;flex-direction:column;gap:3px;padding:8px 4px 2px}
+.ph-cap .btn{align-self:flex-start;margin-top:4px;min-height:44px}
+.ph-lock{position:relative;aspect-ratio:3/2;border-radius:12px;background:repeating-linear-gradient(135deg,rgba(127,127,127,.16) 0 12px,rgba(127,127,127,.1) 12px 24px);display:flex;align-items:center;justify-content:center;font-size:28px}
+.ph-sil{position:absolute;left:50%;bottom:10%;width:34%;aspect-ratio:1;transform:translateX(-50%);border-radius:46% 46% 40% 40%;background:rgba(60,45,70,.28)}
+.ph-sil::before,.ph-sil::after{content:"";position:absolute;top:-10%;width:30%;aspect-ratio:1;border-radius:50%;background:rgba(60,45,70,.28)}
+.ph-sil::before{left:6%}.ph-sil::after{right:6%}
+.mem-photo{width:100%;text-align:left;color:var(--ink)}.mem-photo img{object-fit:cover;border-radius:8px}
+
+/* 짧은 화면에서 단서를 맞힌 직후: 문장 낱말을 작게 모으고 장면을 줄여, 다음 동작이 첫 화면에 들어오게 한다 */
+@media (max-height:600px){
+  #det-right .det-words{gap:4px;margin-top:8px}
+  #det-right .det-word{min-height:0;min-width:0;padding:3px 7px;font-size:16px;border-width:1.5px;border-radius:9px}
+  #det-right .ko.lead{margin-top:6px!important;font-size:15.5px}
+  #det-right{padding-top:10px;padding-bottom:8px}
+  main.det:has(#det-right) .det-scene{margin:2px 0 4px}
+  main.det:has(#det-right) .det-por{width:56px;height:56px}
+  main.det:has(#det-right) .det-say{padding:7px 12px}
+  main.det:has(#det-right) #det-right{margin-top:8px}
+}
 `;

@@ -103,6 +103,7 @@ export class App {
   }
 
   go(name: string, params?: Record<string, any>): void {
+    document.querySelectorAll('.toast[data-nav]').forEach((t) => t.remove());
     this.stack.push({ name, params });
     void this.render();
   }
@@ -112,10 +113,12 @@ export class App {
   }
   /** 탭 전환은 쌓인 화면을 비운다 */
   tab(name: Tab): void {
+    document.querySelectorAll('.toast[data-nav]').forEach((t) => t.remove());
     this.stack = [{ name }];
     void this.render();
   }
   back(): void {
+    document.querySelectorAll('.toast[data-nav]').forEach((t) => t.remove());
     if (this.route.name === 'shop') delete this.scratch.shop; // 구매하지 않은 미리보기는 버린다
     if (this.stack.length > 1) this.stack.pop();
     else this.stack = [{ name: 'today' }];
@@ -243,9 +246,10 @@ export class App {
     await this.host.close();
   }
 
-  toast(msg: string, ms = 2600): void {
+  /** nav: 다른 화면으로 옮기면 바로 닫는 알림(수준 안내처럼 그 화면에만 뜻이 있는 것). 오류 알림은 남긴다 */
+  toast(msg: string, ms = 2600, opt: { nav?: boolean } = {}): void {
     document.querySelectorAll('.toast').forEach((t) => t.remove());
-    const t = h('div.toast', { role: 'status' }, msg);
+    const t = h('div.toast', { role: 'status', 'data-nav': opt.nav ? '1' : undefined }, msg);
     document.body.appendChild(t);
     setTimeout(() => t.remove(), ms);
   }

@@ -118,6 +118,11 @@ function writeMascotAssets() {
     const file = join(root, 'assets/detective', f);
     if (existsSync(file)) castArt[k] = `data:image/webp;base64,${readFileSync(file).toString('base64')}`;
   }
+  // 탐정단 시즌 기념사진 두 장(1536×1024, 원본 PNG에서 WebP로. 축소판과 크게 보기 · 저장이 같은 한 벌을 쓴다)
+  for (const n of [1, 2]) {
+    const f = join(root, 'assets/detective', `album-s${n}.webp`);
+    if (existsSync(f)) castArt[`album.detective-s${n}`] = `data:image/webp;base64,${readFileSync(f).toString('base64')}`;
+  }
   // 목욕 도구 세 가지와 무지개 거품(투명 256px 네 장)
   const bathArt = dirArt('assets/bath');
   const src = readFileSync(join(root, 'src/ui/mascotAssets.ts'), 'utf8');

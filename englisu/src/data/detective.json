@@ -620,7 +620,7 @@
       },
       {
         "id": "s2-05-3",
-        "en": "The flower glowed when I pressed it.",
+        "en": "The flower glowed when I pressed the switch.",
         "at": 2,
         "word": "glowed",
         "pos": "동사",
@@ -652,7 +652,7 @@
     "id": "s2-06",
     "title": "달에서 온 손님",
     "topic": "모양과 쓰임",
-    "intro": "어제 그 발자국을 따라갔더니 동그란 창 너머로 누가 손을 흔들었어. 혹시 달에서 왔을까?",
+    "intro": "연꽃등 옆 작은 발자국을 따라갔더니 동그란 창 너머로 누가 손을 흔들었어. 혹시 달에서 왔을까?",
     "icon": "clock",
     "clues": [
       {

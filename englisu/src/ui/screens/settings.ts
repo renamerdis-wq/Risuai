@@ -439,7 +439,7 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
         h('div.tiny', { style: 'margin-top:8px' }, '전체 채팅은 저장하지 않고, 고른 문장 사본만 보관해요. 채팅을 지워도 학습 사본은 남아요.'),
       ),
 
-      h('div.sec', '화면'),
+      h('div.sec', { id: 'sec-screen' }, '화면'),
       h(
         'div.card',
         { id: 'theme-card' },

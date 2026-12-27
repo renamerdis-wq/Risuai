@@ -4709,8 +4709,8 @@ async function chooseDevice(page) {
       expect(seen.every((v) => v.hid && v.w === 53) && seen.filter((v) => v.frame < 7).every((v) => !v.say) && seen[seen.length - 1].say === '안녕! 난 잉수야.' && seen[seen.length - 1].chipHid, `${width}px 첫인사: 장면 폭의 53%, 그동안 평소 그림은 숨기고, 8번째 칸부터 인사말(친밀도 표시와 겹치지 않음)`);
       if (width === 390) await shot(p, '127-hello');
       await p.waitForTimeout(600);
-      const after = await dev(p, () => ({ sprite: !!document.querySelector('#hello-sprite'), shown: getComputedStyle(document.querySelector('.study .stage .mascot .sprite')).visibility, seen: window.__dev.app.store.data.settings.helloSeen, card: (document.querySelector('#hello-card .lead') || {}).textContent, find: [...document.querySelectorAll('.actionbar .btn')].map((b) => b.textContent).join('|'), reqs: window.__dev.requests.length }));
-      expect(!after.sprite && after.shown === 'visible' && after.seen === true && after.card === '첫 표현, 같이 찾아볼까?' && after.find.includes('오늘의 표현 찾기') && after.reqs === 0, `${width}px 끝나면 평소 모습으로, 첫 표현 안내와 두 시작 경로가 보임(요청 0건): ` + JSON.stringify(after));
+      const after = await dev(p, () => ({ sprite: !!document.querySelector('#hello-sprite'), shown: getComputedStyle(document.querySelector('.study .stage .mascot .sprite')).visibility, seen: window.__dev.app.store.data.settings.helloSeen, card: (document.querySelector('#cta-guide') || {}).textContent, tryBtn: !!document.querySelector('#hello-try'), find: [...document.querySelectorAll('.actionbar .btn')].map((b) => b.textContent).join('|'), reqs: window.__dev.requests.length }));
+      expect(!after.sprite && after.shown === 'visible' && after.seen === true && after.card.startsWith('첫 표현, 같이 찾아볼까?') && after.tryBtn && after.find.includes('예문으로 체험') && after.find.includes('오늘의 표현 찾기') && after.reqs === 0, `${width}px 끝나면 평소 모습으로, 첫 표현 안내와 두 시작 경로가 보임(요청 0건): ` + JSON.stringify(after));
       const link = await dev(p, () => { const b = document.querySelector('#room-link').getBoundingClientRect(); const s = document.querySelector('.study').getBoundingClientRect(); return { h: Math.round(b.height), inside: b.right <= s.right && b.bottom <= s.bottom && b.left >= s.left, text: document.querySelector('#room-link').textContent }; });
       expect(link.h >= 44 && link.inside && link.text === '잉수의 방 〉', `${width}px 삽화 오른쪽 아래에 잉수의 방 버튼(44px 이상): ` + JSON.stringify(link));
       await dev(p, () => window.__dev.app.render());
@@ -4738,7 +4738,7 @@ async function chooseDevice(page) {
     // 4) 기존 사용자(담은 카드가 있다): 첫인사도 첫 표현 안내도 없다. 진도는 그대로
     p = await open('date=2026-06-10&chat=empty&hello=on');
     await skipOnboarding(p);
-    const old = await dev(p, async () => { const a = window.__dev.app; const d = a.store.data; delete a.scratch.hello; d.settings.helloSeen = undefined; const en = 'The made-up clerk filed it under the lamp.'; d.sentences.push({ id: 's_o', en, link: 'none', work: '가상 작품', savedAt: '2026-06-01T01:00:00.000Z' }); d.cards.push({ id: 'c_o', sentenceId: 's_o', start: 30, end: 44, answer: 'under the lamp', meaningKo: '등불 아래에', source: 'manual', active: true, known: false, createdAt: '2026-06-01T01:00:00.000Z', srs: { stage: 0, due: '2020-01-01', firstOn: '2020-01-01' } }); await a.render(); await new Promise((r) => setTimeout(r, 300)); return { sprite: !!document.querySelector('#hello-sprite'), card: !!document.querySelector('#hello-card'), seen: d.settings.helloSeen || false, review: [...document.querySelectorAll('.actionbar .btn')].map((b) => b.textContent).join('|') }; });
+    const old = await dev(p, async () => { const a = window.__dev.app; const d = a.store.data; delete a.scratch.hello; d.settings.helloSeen = undefined; const en = 'The made-up clerk filed it under the lamp.'; d.sentences.push({ id: 's_o', en, link: 'none', work: '가상 작품', savedAt: '2026-06-01T01:00:00.000Z' }); d.cards.push({ id: 'c_o', sentenceId: 's_o', start: 30, end: 44, answer: 'under the lamp', meaningKo: '등불 아래에', source: 'manual', active: true, known: false, createdAt: '2026-06-01T01:00:00.000Z', srs: { stage: 0, due: '2020-01-01', firstOn: '2020-01-01' } }); await a.render(); await new Promise((r) => setTimeout(r, 300)); return { sprite: !!document.querySelector('#hello-sprite'), card: !!document.querySelector('#hello-try'), seen: d.settings.helloSeen || false, review: [...document.querySelectorAll('.actionbar .btn')].map((b) => b.textContent).join('|') }; });
     expect(!old.sprite && !old.card && old.seen === false && old.review.includes('복습'), '기존 사용자: 첫인사 · 첫 표현 안내 없이 진도 그대로: ' + JSON.stringify(old));
     await p.context().close();
     // 5) 채팅 없이 예문으로 체험하기: 연습이라고 밝히고, 아무것도 바꾸지 않는다(두 번 해도)
@@ -4762,7 +4762,7 @@ async function chooseDevice(page) {
       if (round === 0) await shot(p, '127-tryout');
       expect((await p.locator('#try-done .ex-term').innerText()) === 'sit down', '결과: 표현과 뜻');
       await p.locator('#try-start').click();
-      await p.waitForSelector('#hello-card');
+      await p.waitForSelector('#hello-try');
       expect((await snap()) === before, `체험 ${round + 1}회 뒤: 카드 · 문장 · 복습 · 도토리 · 친밀도 · 저장 위치 그대로, 요청 0건, 저장 위치를 묻지 않음: ` + (await snap()));
     }
     // 6) 방의 첫 만남: 버튼으로 들어가 안내를 보고, 어디를 눌러도 첫 쓰다듬기
@@ -5392,6 +5392,203 @@ async function chooseDevice(page) {
       expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
       await p.context().close();
     }
+  });
+
+  await test('1.60.0 검수 반영: 첫 화면에서 예문 체험과 표현 찾기가 스크롤 없이 함께 보이고, 탐정단의 다음 동작이 첫 화면에 있으며, 첫 배지 축하는 한 번뿐이고, 수준 안내는 화면을 옮기면 닫힌다', async () => {
+    const visible = (p, sel) => dev(p, (q) => { const e = document.querySelector(q); if (!e) return null; const r = e.getBoundingClientRect(); const cx = r.left + r.width / 2; const top = document.elementFromPoint(cx, r.top + 3); const bot = document.elementFromPoint(cx, r.bottom - 3); return { h: Math.round(r.height), inView: r.top >= 0 && r.bottom <= innerHeight, hit: !!top && !!bot && e.contains(top) && e.contains(bot) }; }, sel);
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}×${hgt}`;
+      // ── 첫 카드: 수준을 고른 직후의 오늘 화면
+      let p = await open('date=2026-06-10&chat=empty', undefined, { viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      const toast0 = await dev(p, () => (document.querySelector('.toast') || {}).textContent || '');
+      const a1 = await visible(p, '#hello-try');
+      const a2 = await visible(p, '.actionbar.home .btn.pri');
+      const guide = await dev(p, () => ({ text: document.querySelector('#cta-guide').textContent, dup: !!document.querySelector('#hello-card'), bi: !!document.querySelector('#cta-bilingual'), scroll: document.querySelector('main').scrollTop, reqs: window.__dev.requests.length }));
+      expect(a1 && a2 && a1.h >= 44 && a2.h >= 44 && a1.inView && a2.inView && a1.hit && a2.hit && guide.scroll === 0, `${tag} 첫 화면: 예문 체험과 오늘의 표현 찾기가 스크롤 없이 44px 이상으로 보이고 다른 것에 가려지지 않음: ` + JSON.stringify([a1, a2]));
+      expect(guide.text.startsWith('첫 표현, 같이 찾아볼까?') && !guide.text.includes('지금 풀 카드가 없어요') && !guide.dup && guide.bi && guide.reqs === 0, `${tag} 안내는 한 번만(중복 카드 없음), 한영 같이 보기는 남아 있음: ` + JSON.stringify(guide));
+      await shot(p, `131-first-${w}`);
+      // 수준 안내는 다른 화면으로 가면 닫힌다(오류 알림은 그대로 둔다)
+      expect(toast0.includes('부터 시작할게요'), `${tag} 수준 안내가 오늘 화면에 뜸: ` + toast0);
+      await p.locator('#hello-try').click();
+      await p.waitForSelector('#try-input');
+      const t1 = await dev(p, () => ({ toast: (document.querySelector('.toast') || {}).textContent || '', reqs: window.__dev.requests.length, cards: window.__dev.app.store.data.cards.length }));
+      expect(t1.toast === '' && t1.reqs === 0 && t1.cards === 0, `${tag} 화면을 옮기면 수준 안내가 닫히고, 예문 체험은 요청 · 저장 0건: ` + JSON.stringify(t1));
+      await dev(p, () => { const a = window.__dev.app; a.toast('가상의 오류 알림', 4000); a.go('vocab'); });
+      await p.waitForTimeout(200);
+      expect((await dev(p, () => (document.querySelector('.toast') || {}).textContent || '')) === '가상의 오류 알림', `${tag} 다른 알림은 화면을 옮겨도 남음`);
+      await p.context().close();
+      // ── 탐정단: 정답 직후의 다음 동작이 첫 화면에, 모은 단서보다 위에
+      p = await open('date=2026-12-26&chat=empty', undefined, { viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+      const CASES = require('../src/data/detective.json');
+      for (const c of CASES.slice(9)) {
+        await dev(p, (id) => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; a.go('detective', { case: id }); }, c.id);
+        for (const [ki, k] of c.clues.entries()) {
+          await p.waitForSelector('#det-ask');
+          await p.locator(`[data-word="${k.at}"]`).click();
+          await p.waitForSelector('#det-right');
+          await p.waitForTimeout(250);
+          const nx = await visible(p, '#det-next');
+          const ord = await dev(p, () => ({ before: document.querySelector('#det-next').getBoundingClientRect().top < document.querySelector('#det-notes').getBoundingClientRect().top, text: document.querySelector('#det-next').textContent, ko: document.querySelector('#det-right .ko').getBoundingClientRect().bottom <= innerHeight, usageOpen: document.querySelector('#det-usage').open, scroll: document.querySelector('main').scrollTop }));
+          expect(nx.inView && nx.hit && nx.h >= 44 && ord.before && ord.scroll === 0 && ord.ko && ord.text === (ki === 2 ? '마지막 수색 →' : '다음 단서 →') && ord.usageOpen === hgt >= 640, `${tag} ${k.id}: 다음 동작이 스크롤 없이 보이고 누를 수 있음(모은 단서 위, 영어와 해석은 보임${hgt < 640 ? ', 쓰임은 접힘' : ''}): ` + JSON.stringify([nx, ord]));
+          if (c.id === 's2-05' && ki === 2) { expect((await dev(p, () => document.querySelector('#det-right .det-words').textContent.replace(/\s+/g, ' '))).includes('pressedthe') || (await dev(p, () => [...document.querySelectorAll('#det-right .det-word')].map((e) => e.textContent).join(' '))) === 'The flower glowed when I pressed the switch.', `${tag} 사건 11의 문장: pressed the switch`); await shot(p, `131-det-next-${w}`); }
+          await p.locator('#det-next').click();
+        }
+        await p.waitForSelector('#det-ask');
+        // 해결 화면: 첫 사건이면 배지 축하, 그 뒤에는 해결한 수
+        await p.locator(`[data-prop="${c.answer}"]`).click();
+        await p.waitForSelector('#det-solved');
+        const sv = await dev(p, () => ({ award: (document.querySelector('#det-award') || {}).textContent || null, prog: (document.querySelector('#det-progress') || {}).textContent || null }));
+        if (c.id === 's2-04') expect(sv.award && sv.award.includes('첫 사건 해결') && !sv.prog, `${tag} 첫 사건: 배지 축하: ` + JSON.stringify(sv));
+        else expect(!sv.award && sv.prog && sv.prog.includes(`해결한 사건 ${c.id === 's2-05' ? 2 : 3} / 12`), `${tag} ${c.id}: 첫 배지 축하를 되풀이하지 않고 해결한 수: ` + JSON.stringify(sv));
+        await closeOverlays(p);
+      }
+      expect((await dev(p, () => window.__dev.app.store.data.detective && Object.keys(window.__dev.app.store.data.detective.solved).length)) === 3, `${tag} 세 편 해결`);
+      const intro12 = await dev(p, () => { const a = window.__dev.app; const d = a.store.data.detective; delete d.solved['s2-06']; d.pos['s2-06'] = 0; a.stack = [{ name: 'today' }]; a.go('detective', { case: 's2-06' }); return new Promise((r) => setTimeout(() => r(document.querySelector('#det-say').textContent), 300)); });
+      expect(intro12.startsWith('연꽃등 옆 작은 발자국을 따라갔더니'), `${tag} 사건 12의 첫머리(먼저 열어도 이해되게): ` + intro12);
+      // ── 좁은 화면의 L22: 쓰인 형태 한 줄이 변화표보다 먼저
+      await dev(p, () => { const a = window.__dev.app; const d = a.store.data; const en = 'She had sat down before the lights went out.'; d.sentences = [{ id: 's_g', en, link: 'none', work: '가상 작품', savedAt: '2026-12-20T01:00:00.000Z' }]; d.cards = [{ id: 'c_g', sentenceId: 's_g', start: 8, end: 16, answer: 'sat down', meaningKo: '자리에 앉다', source: 'dict', exprId: 'en.sit_down', senseId: 'main', blankLevel: 9, active: true, known: false, createdAt: '2026-12-20T01:00:00.000Z', srs: { stage: 0, due: '2020-01-01', firstOn: '2020-01-01' } }]; d.reviews = []; delete d.session; delete a.scratch.quiz; a.stack = [{ name: 'today' }]; return a.store.commit('core').then(() => a.render()); });
+      await startReview(p);
+      for (let k = 0; k < 3 && !(await p.locator('#q-known').count()); k++) { await p.locator('#q-hint').click(); await p.waitForTimeout(150); }
+      const gr = await dev(p, () => { const y = (q) => document.querySelector(q).getBoundingClientRect().top; return { tenseFirst: y('#q-grammar-tense') < y('#q-grammar-forms'), noteFirst: y('#q-grammar-note') < y('#q-grammar-forms'), stacked: getComputedStyle(document.querySelector('#q-grammar-forms')).gridTemplateColumns.split(' ').length === 1 }; });
+      expect(w === 320 ? gr.stacked && gr.tenseFirst && gr.noteFirst : !gr.stacked && !gr.tenseFirst, `${tag} L22: ${w === 320 ? '좁은 화면에서는 쓰인 형태 한 줄이 변화표보다 먼저' : '넓은 화면은 예전 순서'}: ` + JSON.stringify(gr));
+      if (w === 320) await shot(p, '131-l22-320');
+      // ── 테마 B: 짧은 화면에서 세 카드의 이름까지 스크롤 없이
+      await dev(p, () => { const a = window.__dev.app; delete a.store.data.session; delete a.scratch.quiz; a.stack = [{ name: 'today' }]; a.go('settings', { menu: 'theme' }); });
+      await p.waitForSelector('#palette');
+      const tb = await dev(p, () => { const tabs = document.querySelector('nav.tabs').getBoundingClientRect().top; const names = [...document.querySelectorAll('#palette .tb-name')].map((e) => e.getBoundingClientRect()); const sec = document.querySelector('#sec-screen'); return { namesIn: names.every((r) => r.bottom <= tabs && r.top >= 0), sec: sec ? getComputedStyle(sec).display : 'none', scroll: document.querySelector('main').scrollTop, cardH: Math.round(document.querySelector('#palette .tb-card').getBoundingClientRect().height) }; });
+      expect(tb.namesIn && tb.scroll === 0 && tb.cardH >= 44 && (hgt < 600 ? tb.sec === 'none' : tb.sec !== 'none'), `${tag} 테마 B: 세 카드의 이름이 스크롤 없이 보임${hgt < 600 ? '(짧은 화면에서는 소제목을 숨기고 여백을 줄임)' : ''}: ` + JSON.stringify(tb));
+      await shot(p, `131-theme-${w}`);
+      expect(p.errors.length === 0, `${tag} 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
+  await test('탐정단 기념사진: 시즌의 여섯 편을 다 푼 순간 결말 아래에 사진이 한 번 도착하고, 우리의 추억의 앨범에서 잠금 진행도 · 크게 보기 · 사진 저장을 할 수 있으며, 기존 기록과 복원에도 소급된다', async () => {
+    const CASES = require('../src/data/detective.json');
+    const S1 = CASES.slice(0, 6).map((c) => c.id);
+    const S2 = CASES.slice(6).map((c) => c.id);
+    const seed = (p, ids, day, choose = true) => dev(p, async ([ids, day, choose]) => { const a = window.__dev.app; if (choose) await a.store.chooseStorage('device'); const d = a.store.data; d.detective = { solved: Object.fromEntries(ids.map((id) => [id, day])), pos: Object.fromEntries(ids.map((id) => [id, 4])) }; d.book = d.book || { got: {} }; d.book.got = { ...(d.book.got || {}), T01: day }; if (choose) await a.store.commit('core'); }, [ids, day, choose]);
+    const finish = async (p, id) => { const c = CASES.find((x) => x.id === id); await dev(p, (id) => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; a.go('detective', { case: id }); }, id); for (const k of c.clues) { await p.waitForSelector('#det-ask'); await p.locator(`[data-word="${k.at}"]`).click(); await p.waitForSelector('#det-right'); await p.locator('#det-next').click(); } await p.waitForSelector('#det-ask'); await p.locator(`[data-prop="${c.answer}"]`).click(); await p.waitForSelector('#det-solved'); await p.waitForTimeout(250); };
+    const photo = (p) => dev(p, () => { const c = document.querySelector('#det-photo'); if (!c) return null; const img = c.querySelector('img'); const r = img.getBoundingClientRect(); const end = document.querySelector('#det-solved').getBoundingClientRect(); return { id: c.dataset.photo, all: (document.querySelector('#det-all') || {}).textContent || null, ratio: Math.round((r.width / r.height) * 100) / 100, nat: img.naturalWidth + 'x' + img.naturalHeight, alt: img.alt, lines: [...c.querySelectorAll('.ph-lines p')].map((e) => e.textContent), below: c.getBoundingClientRect().top >= end.bottom - 1, kept: (document.querySelector('#ph-kept') || {}).textContent || null, temp: (document.querySelector('#ph-temp') || {}).textContent || null, btnH: Math.min(...[...c.querySelectorAll('.btn')].map((b) => Math.round(b.getBoundingClientRect().height))), wide: document.documentElement.scrollWidth <= innerWidth, overlay: !!document.querySelector('.overlay'), jump: !!document.querySelector('#det-photo-jump') }; });
+    for (const [w, hgt, dark] of [[390, 844, false], [320, 568, true]]) {
+      const tag = `${w}×${hgt}${dark ? ' 어둡게' : ''}`;
+      const p = await open('date=2026-12-26&chat=empty', undefined, { viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, acceptDownloads: true });
+      await skipOnboarding(p);
+      if (dark) await dev(p, () => { const a = window.__dev.app; a.store.data.settings.theme = 'dark'; a.applyTheme(); });
+      // 시즌 2의 다섯 편만 푼 저장: 0장. 방의 숫자와 앨범은 0/2
+      await seed(p, S2.slice(0, 5), '2026-12-21');
+      await p.reload();
+      await p.waitForSelector('nav.tabs');
+      await toRoom(p);
+      await closeOverlays(p);
+      expect((await p.locator('#gift-memories').innerText()).trim() === '우리의 추억', `${tag} 사진이 없으면 방의 숫자도 없음`);
+      await p.locator('#gift-memories').click();
+      await p.waitForSelector('#mem-detective');
+      const row0 = await dev(p, () => ({ text: document.querySelector('#mem-detective').innerText.replace(/\s+/g, ' '), h: Math.round(document.querySelector('#mem-detective').getBoundingClientRect().height), above: document.querySelector('#mem-detective').getBoundingClientRect().top < document.querySelector('.sheet .seg').getBoundingClientRect().top, empty: !!document.querySelector('.sheet .empty') }));
+      expect(row0.text.includes('잉수 탐정단') && row0.text.includes('기념사진 0/2') && row0.h >= 44 && row0.above && row0.empty, `${tag} 우리의 추억: 선물 · 편지가 없어도 탐정단 줄이 필터 위에 보임(0/2): ` + JSON.stringify(row0));
+      await p.locator('#mem-detective').click();
+      await p.waitForSelector('#album');
+      const al0 = await dev(p, () => [...document.querySelectorAll('.ph-album .ph-item')].map((e) => ({ got: e.dataset.got, text: e.querySelector('.ph-cap').innerText.replace(/\s+/g, ' '), img: !!e.querySelector('img'), lock: !!e.querySelector('.ph-lock'), leak: /하이파이브|트로피|우리의 첫 수사|어엿한 탐정단|멋진 탐정/.test(e.innerText), btnH: e.querySelector('.btn') ? Math.round(e.querySelector('.btn').getBoundingClientRect().height) : 0 })));
+      expect(al0.length === 2 && al0.every((x) => x.got === '0' && !x.img && x.lock && !x.leak && x.btnH >= 44) && al0[0].text.includes('시즌 1 · 0/6 해결') && al0[0].text.includes('여섯 사건을 더 해결하면 열려요') && al0[1].text.includes('시즌 2 · 5/6 해결') && al0[1].text.includes('한 사건을 더 해결하면 열려요'), `${tag} 앨범 0/2: 잠금 · 진행도 · 남은 수 · 사건 수첩 보기(사진과 대사는 숨김): ` + JSON.stringify(al0));
+      if (w === 390) await shot(p, '132-album-0');
+      await p.locator('#album-back').click();
+      await p.waitForSelector('#memories');
+      await p.locator('.sheet .btn', { hasText: '닫기' }).click();
+      // 시즌 2의 마지막 한 편(번호가 마지막이 아니어도 여섯 번째면 된다) → 결말 아래에 Ⅱ 사진이 한 번
+      await finish(p, S2[5]);
+      let ph = await photo(p);
+      expect(ph && ph.id === 'detective-s2' && ph.all === null && ph.ratio === 1.5 && ph.nat === '1536x1024' && ph.alt.includes('트로피') && ph.below && ph.kept === '우리의 추억에 담았어요.' && ph.btnH >= 44 && ph.wide && !ph.overlay && ph.jump, `${tag} 시즌 2 완성: 결말 아래에 3:2 사진과 두 줄 대사(창을 겹치지 않음), 조작부 44px 이상: ` + JSON.stringify(ph));
+      expect(ph.lines.join('|') === '꼬마 탐정 우리, 제법 멋진 탐정이었지?|꿀벌 배달부 다음 의뢰가 오면 제일 먼저 알려줄게!', `${tag} 배역명과 한마디: ` + ph.lines.join('|'));
+      await shot(p, `132-photo-s2-${w}`);
+      // 크게 보기 → 닫으면 결과 화면 그대로 / 사진 저장: 사진 파일 그대로(글자 · 조작부 없음)
+      await p.locator('#ph-open').click();
+      await p.waitForSelector('#ph-big');
+      const big = await dev(p, () => { const i = document.querySelector('#ph-big'); const r = i.getBoundingClientRect(); return { nat: i.naturalWidth + 'x' + i.naturalHeight, inView: r.left >= 0 && r.right <= innerWidth, head: document.querySelector('#ph-big-head').textContent }; });
+      expect(big.nat === '1536x1024' && big.inView && big.head.startsWith('시즌 Ⅱ'), `${tag} 크게 보기: 같은 사진 전체: ` + JSON.stringify(big));
+      const [dl] = await Promise.all([p.waitForEvent('download'), p.locator('#ph-big-save').click()]);
+      const file = await dl.path();
+      const size = require('fs').statSync(file).size;
+      const dim = await dev(p, async () => { const s = window.__dev.app.scratch.photoSaved.slice(-1)[0]; return s; });
+      expect(dl.suggestedFilename() === 'EngliSu-Detective-S2.webp' && size > 100000 && dim.bytes === size && dim.type === 'image/webp', `${tag} 사진 저장: 파일 이름과 형식, 사진 파일 그대로: ` + JSON.stringify([dl.suggestedFilename(), size, dim]));
+      await p.locator('#ph-big-close').click();
+      expect((await photo(p)) !== null && (await p.locator('#det-solved').count()) === 1, `${tag} 닫으면 결과 화면 그대로`);
+      // 다시 그리기 · 수첩으로 갔다 다시 들어오기 · 재도전: 다시 축하하지 않는다
+      await dev(p, () => window.__dev.app.render());
+      await p.waitForTimeout(200);
+      expect((await photo(p)) !== null, `${tag} 같은 결과 화면을 다시 그려도 사진은 그대로`);
+      await p.locator('#det-home').click();
+      await p.waitForTimeout(300);
+      await dev(p, (id) => window.__dev.app.go('detective', { case: id }), S2[5]);
+      await p.waitForSelector('#det-solved');
+      expect((await photo(p)) === null, `${tag} 다시 들어오면 축하를 되풀이하지 않음`);
+      await p.locator('#det-replay').click();
+      await p.waitForSelector('#det-ask');
+      await finish(p, S2[5]);
+      expect((await photo(p)) === null, `${tag} 재도전으로 다시 풀어도 축하 없음`);
+      // 앱을 다시 열어도 앨범 1/2, 방의 숫자 1, 전체 탭에 사진 한 줄
+      await p.reload();
+      await p.waitForSelector('nav.tabs');
+      await toRoom(p);
+      await closeOverlays(p);
+      expect((await p.locator('#gift-memories').innerText()).replace(/\s+/g, ' ').trim() === '우리의 추억 1', `${tag} 방의 숫자: 사진 수를 한 번 더함`);
+      await p.locator('#gift-memories').click();
+      await p.waitForSelector('#mem-detective');
+      const mem1 = await dev(p, () => ({ row: document.querySelector('#mem-detective').innerText.replace(/\s+/g, ' '), all: [...document.querySelectorAll('.mem-list .mem')].map((e) => e.dataset.id).join(), empty: !!document.querySelector('.sheet .empty') }));
+      expect(mem1.row.includes('기념사진 1/2') && mem1.all === 'detective-s2' && !mem1.empty, `${tag} 전체 탭: 사진 한 줄(빈 안내는 숨김): ` + JSON.stringify(mem1));
+      for (const t of ['got', 'gave', 'letter']) { await p.locator(`.sheet .seg [data-tab="${t}"]`).click(); await p.waitForSelector('#mem-detective'); expect((await dev(p, () => document.querySelectorAll('.mem-list .mem-photo').length)) === 0, `${tag} ${t} 탭에는 사진을 넣지 않음`); }
+      await p.locator('#mem-detective').click();
+      await p.waitForSelector('#album');
+      const al1 = await dev(p, () => [...document.querySelectorAll('.ph-album .ph-item')].map((e) => e.dataset.got + ':' + e.querySelector('.ph-cap').innerText.replace(/\s+/g, ' ')));
+      expect(al1[0].startsWith('0:시즌 1 · 0/6 해결') && al1[1] === '1:시즌 Ⅱ · 어엿한 탐정단 2026년 12월 26일 완성', `${tag} 앨범 1/2: 얻은 사진은 제목과 완성일: ` + JSON.stringify(al1));
+      if (w === 390) await shot(p, '132-album-1');
+      await p.locator('.ph-item[data-got="1"]').click();
+      await p.waitForSelector('#ph-big');
+      await p.locator('#ph-big-close').click();
+      // 잠긴 사진의 [사건 수첩 보기]
+      await p.locator('.ph-item.locked .btn').click();
+      await p.waitForSelector('#det-cases');
+      // 시즌 1을 마저: 마지막 번호부터 풀어도 여섯 번째에 Ⅰ 사진, 그리고 전체 축하 한 줄
+      for (const id of [S1[5], ...S1.slice(0, 4)]) { await finish(p, id); expect((await photo(p)) === null, `${tag} ${id}: 여섯 편이 되기 전에는 사진 없음`); await closeOverlays(p); }
+      await finish(p, S1[4]);
+      await closeOverlays(p);
+      ph = await photo(p);
+      expect(ph && ph.id === 'detective-s1' && ph.all === '사건 12개를 모두 해결했어요!' && ph.alt.includes('하이파이브') && ph.lines[0] === '꼬마 탐정 우리의 첫 사건 수첩이 완성됐어!', `${tag} 마지막으로 얻는 사진(시즌 1)에 전체 축하 한 줄: ` + JSON.stringify(ph));
+      await shot(p, `132-photo-s1-all-${w}`);
+      await p.locator('#det-photo-jump').click();
+      await p.waitForTimeout(500);
+      expect((await dev(p, () => { const r = document.querySelector('#det-photo img').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; })), `${tag} "기념사진이 도착했어요 ↓"로 사진까지 이동`);
+      const fin = await dev(p, () => { const d = window.__dev.app.store.data; return { cards: d.cards.length, reviews: d.reviews.length, acorns: d.acorns.total, outfit: d.shop.outfit || null, mems: (d.care.gifts ? d.care.gifts.memories.length : 0), saved: JSON.stringify(d).includes('album'), reqs: window.__dev.requests.length }; });
+      expect(fin.cards === 0 && fin.reviews === 0 && fin.outfit === null && fin.mems === 0 && !fin.saved && fin.reqs === 0, `${tag} 학습 · 도토리 · 옷 · 선물 기록에 영향 없고, 저장 데이터에 사진을 넣지 않음, 요청 0건: ` + JSON.stringify(fin));
+      expect(p.errors.length === 0, `${tag} 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    // 구판 기록의 소급(아홉 편 → 1장, 열두 편 → 2장, 축하 창 없음)과 임시 저장의 안내
+    for (const [ids, want] of [[[...S1, ...S2.slice(0, 3)], '1/2'], [[...S1, ...S2], '2/2']]) {
+      const p = await open('date=2026-12-26&chat=empty');
+      await skipOnboarding(p);
+      await seed(p, ids, '2026-12-20');
+      await p.reload();
+      await p.waitForSelector('nav.tabs');
+      await toRoom(p);
+      await closeOverlays(p);
+      await p.locator('#gift-memories').click();
+      await p.waitForSelector('#mem-detective');
+      const r = await dev(p, () => ({ row: document.querySelector('#mem-detective').innerText.replace(/\s+/g, ' '), n: document.querySelectorAll('.mem-list .mem-photo').length, sheets: document.querySelectorAll('.overlay').length }));
+      expect(r.row.includes('기념사진 ' + want) && r.n === Number(want[0]) && r.sheets === 1, `구판 ${ids.length}편 기록: ${want} 소급(축하 창을 띄우지 않음): ` + JSON.stringify(r));
+      if (want === '2/2') { await p.locator('#mem-detective').click(); await p.waitForSelector('#album'); await shot(p, '132-album-2'); }
+      await p.context().close();
+    }
+    const p = await open('date=2026-12-26&chat=empty');
+    await skipOnboarding(p);
+    await seed(p, S1.slice(0, 5), '2026-12-20', false);
+    await finish(p, S1[5]);
+    await closeOverlays(p);
+    const tmp = await photo(p);
+    expect(tmp && tmp.temp && tmp.temp.startsWith('기록을 저장하면 사진을 계속 볼 수 있어요') && tmp.kept === null, '임시로 쓰는 동안: 계속 보관을 약속하지 않고 저장 경로를 안내: ' + JSON.stringify(tmp && [tmp.temp, tmp.kept]));
+    await p.context().close();
   });
 
   await test('탐정단 시즌 2 후반부(사건 10~12): 아홉 편을 푼 기록이 9 / 12로 이어지고(첫 해결일 · 배지 · 도토리 그대로), 새 의뢰는 한 번 배달되며, 오답 뒤 다시 고를 수 있고 결말이 가려지지 않는다', async () => {

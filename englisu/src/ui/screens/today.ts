@@ -1,3 +1,5 @@
+import { ownedPhotos } from '../../core/detectivePhotos';
+import { albumRow, openAlbum, openPhoto, photoArt } from '../detectiveAlbum';
 import { helloPose, HELLO_END, HELLO_HOLD, HELLO_LINE } from '../helloMotion';
 import { canFollow, followStep, followTarget, HUG_PRESS_MS, touchDraw, touchFrame, zoneOf, type TouchKind, type TouchSet, type TouchState } from '../touchMotion';
 import { BATH_ART, CAST_ART } from '../mascotAssets';
@@ -43,6 +45,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const st = streak(data.reviews, day);
   const studied = new Set(data.reviews.map((r) => r.date));
   const filter: CardKind | undefined = app.scratch.kind;
+  /** 처음 쓰는 사람: 담은 문장 · 카드 · 풀이 기록 · 이어 풀 묶음이 하나도 없다 */
+  const newcomer = !params.room && !data.cards.length && !data.sentences.length && !data.reviews.length && !data.session;
   const resume = resumableSession(data, day);
   const diagOn = !!data.diag && !data.diag.done;
 
@@ -712,13 +716,23 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const waiting = ready || !!offer;
   const giftPic = (item: string) => PANTRY_ART[item] || GIFT_ART[item] || '';
   const dayText = (d: string) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8, 10))}일`;
+  /** 방의 '우리의 추억' 숫자: 주고받은 추억 수에 소장한 기념사진 수를 한 번 더한다 */
+  const memCount = gifts.memories.length + ownedPhotos(data.detective).length;
   const openMemories = (tab: MemoryTab = 'all') => {
     const list = memoriesOf(gifts, tab);
+    // 탐정단 기념사진: '전체'에만 날짜순으로 한 번씩 넣는다(받은 선물 · 준 선물 · 편지에는 넣지 않는다. 선물 기록에 복제하지 않는다).
+    const photos = tab === 'all' ? ownedPhotos(data.detective) : [];
+    const rows: { day: string; el: HTMLElement }[] = [
+      ...list.map((m) => ({ day: m.day, el: h('div.mem', { 'data-id': m.id }, h('img', { src: giftPic(m.item), alt: '' }), h('div.grow', h('div.tiny', `${dayText(m.day)} · ${m.from === 'me' ? '내가 잉수에게' : '잉수가 나에게'}`), h('b', m.title), h('p', m.text))) })),
+      ...photos.map((st) => ({ day: st.got!, el: h('button.mem.mem-photo', { type: 'button', 'data-id': st.photo.id, onclick: () => openPhoto(app, st) }, h('img', { src: photoArt(st.photo.id), alt: '' }), h('div.grow', h('div.tiny', `${dayText(st.got!)} · 잉수 탐정단`), h('b', `시즌 ${st.photo.season} 기념사진 · ${st.photo.title}`), h('p', st.photo.detective))) })),
+    ].sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : 0));
     app.sheet((close) => [
       h('div', { id: 'memories' }, h('h3', '우리의 추억'), h('p.muted', '주고받은 선물과 편지가 그때의 말 그대로 남아 있어요.')),
+      // 잉수 탐정단의 기념사진: 선물과 편지가 없어도 보인다.
+      albumRow(app, () => (close(), openAlbum(app, () => openMemories(tab)))),
       h('div.seg', (['all', 'got', 'gave', 'letter'] as const).map((t) => h('button' + (t === tab ? '.on' : ''), { type: 'button', 'data-tab': t, onclick: () => (close(), openMemories(t)) }, { all: '전체', got: '받은 선물', gave: '준 선물', letter: '편지' }[t]))),
-      list.length
-        ? h('div.mem-list', list.map((m) => h('div.mem', { 'data-id': m.id }, h('img', { src: giftPic(m.item), alt: '' }), h('div.grow', h('div.tiny', `${dayText(m.day)} · ${m.from === 'me' ? '내가 잉수에게' : '잉수가 나에게'}`), h('b', m.title), h('p', m.text)))))
+      rows.length
+        ? h('div.mem-list', rows.map((r) => r.el))
         : h('div.empty', h('p', gifts.memories.length ? '여기에는 아직 없어요.' : '아직 주고받은 것이 없어요.'), canWrite(gifts) ? btn('잉수에게 첫 편지 쓰기', () => (close(), openLetter()), 'pri', { id: 'mem-write' }) : null),
       btn('닫기', close, 'block ghost', { style: 'margin-top:12px' }),
     ]);
@@ -1062,7 +1076,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
           // 첫 답례가 기다리고 있으면 맨 위에 알린다.
           room && walkHint ? h('div', { style: 'margin-bottom:10px' }, walkHint) : null,
           h('div.care-acts', careBtn.full, careBtn.clean, careBtn.fun, careBtn.energy),
-          h('div.row', { style: 'margin-top:10px' }, btn('선물 주기', openGive, 'grow sm', { id: 'gift-give' }), btn(`우리의 추억${gifts.memories.length ? ' ' + gifts.memories.length : ''}`, () => openMemories(), 'grow sm', { id: 'gift-memories' })),
+          h('div.row', { style: 'margin-top:10px' }, btn('선물 주기', openGive, 'grow sm', { id: 'gift-give' }), btn(`우리의 추억${memCount ? ' ' + memCount : ''}`, () => openMemories(), 'grow sm', { id: 'gift-memories' })),
           // 옷장: 친밀도 아래의 작은 입구. 첫 옷을 받기 전에는 '첫 선물' 표시를 붙인다.
           btn(claimableOutfits(data).length ? (hasOutfit(data.shop, 'strawberry') ? '👕 옷장 · 받을 옷' : '👕 옷장 · 첫 선물') : '👕 옷장', () => (delete app.scratch.closet, app.go('closet')), 'block sm', { id: 'closet-open', style: 'margin-top:8px' }),
           h('p.tiny.center', { style: 'margin-top:10px' }, '기본 돌봄은 언제나 무료예요. 돌보지 않아도 잃는 것은 없어요.'),
@@ -1231,8 +1245,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     // 첫인사 v2(신규 사용자에게 한 번, 오늘 화면에서): 왼쪽에서 책상 위로 뛰어올라 인사한다. 그동안 평소 그림은 숨긴다.
     // 기존 기록(문장 · 카드 · 풀이 · 진단 · 이어 풀기)이 있으면 하지 않는다. 화면을 떠나면 멈추고, 돌아와도 다시 하지 않는다.
     if (!room && who && CONFIG.features.hello && CAST_ART.hello && !cs.asleep && !previewing && !cst.bath) {
-      const newcomer = !data.cards.length && !data.sentences.length && !data.reviews.length && !data.session && !data.diag;
-      if (newcomer && !data.settings.helloSeen) {
+      if (newcomer && !data.diag && !data.settings.helloSeen) {
         data.settings.helloSeen = true;
         app.scratch.hello = { at: Date.now(), beat: Date.now() };
         // 저장 위치를 정한 뒤에만 저장에 남긴다(임시로 쓰는 동안에는 이번에 연 동안만 기억한다).
@@ -1354,15 +1367,6 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       h('div.study-wrap' + (room ? '.room' : ''), room ? {} : { onclick: (e: Event) => { if (!(e.target as HTMLElement).closest('.gift, .tub-hit, #tub')) app.go('care'); } }, banner, cst.say && cst.say.until > Date.now() ? null : bondChip),
       hint,
       // 첫 표현 한 장(아직 담은 것이 없을 때): 실제 찾기는 아래의 [오늘의 표현 찾기]를 눌러야 시작한다. 예문 체험은 채팅을 읽지 않는 연습이다.
-      !room && !data.cards.length && !data.sentences.length && !data.reviews.length && !data.session
-        ? h(
-            'div.card.hello-card',
-            { id: 'hello-card' },
-            h('div.ko.lead', { style: 'margin:0' }, '첫 표현, 같이 찾아볼까?'),
-            h('p.muted', { style: 'margin:4px 0 10px' }, '최근 영어 답변에서 표현을 찾아줄게. 버튼을 누르면 이 기기에서만 살펴봐.'),
-            btn('채팅 없이 예문으로 체험하기', () => (delete app.scratch.tryout, app.go('tryout')), 'block', { id: 'hello-try' }),
-          )
-        : null,
       inviteCard,
       // 겨울 서재를 쓰는 동안: '포근한 눈' 기념장까지 남은 장수
       snow && !snow.got && data.shop.equipped.theme === 'theme.xmas' ? h('div.tiny.center', { id: 'snow-progress', style: 'margin:-4px 0 8px' }, `❄ 화이트 크리스마스 · 겨울 서재에서 ${snow.done}/${snow.goal}장`) : null,
@@ -1433,9 +1437,15 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       h(
         'div.actionbar.home',
         // 무엇부터 누르면 되는지 한 줄로 알려 준다.
-        h('p.cta-guide', { id: 'cta-guide' }, resume ? '풀던 묶음이 남아 있어요. 이어서 풀어요.' : p.reviewLeft > 0 && p.freshLeft > 0 ? `오늘은 복습 ${p.reviewLeft}장과 새 표현 ${p.freshLeft}장을 섞어서 풀어요.` : p.reviewLeft > 0 ? `오늘 복습할 카드가 ${p.reviewLeft}장 있어요. 복습부터 하고, 새 표현은 ‘오늘의 표현 찾기’에서 담아요.` : p.freshLeft > 0 ? '담아 둔 새 표현을 풀 차례예요.' : p.met ? '오늘 몫을 다 했어요. 더 하고 싶으면 아래에서 골라요.' : '지금 풀 카드가 없어요. 채팅에서 새 표현을 찾아 담아 보세요.'),
+        h('p.cta-guide', { id: 'cta-guide' }, newcomer ? '첫 표현, 같이 찾아볼까? 버튼을 누르기 전에는 채팅을 읽지 않아요.' : resume ? '풀던 묶음이 남아 있어요. 이어서 풀어요.' : p.reviewLeft > 0 && p.freshLeft > 0 ? `오늘은 복습 ${p.reviewLeft}장과 새 표현 ${p.freshLeft}장을 섞어서 풀어요.` : p.reviewLeft > 0 ? `오늘 복습할 카드가 ${p.reviewLeft}장 있어요. 복습부터 하고, 새 표현은 ‘오늘의 표현 찾기’에서 담아요.` : p.freshLeft > 0 ? '담아 둔 새 표현을 풀 차례예요.' : p.met ? '오늘 몫을 다 했어요. 더 하고 싶으면 아래에서 골라요.' : '지금 풀 카드가 없어요. 채팅에서 새 표현을 찾아 담아 보세요.'),
         findIsPrimary ? null : primary,
-        h('div.row', btn('한영 같이 보기', () => app.go('bilingual'), 'grow'), findIsPrimary ? h('div.grow2', primary) : btn('오늘의 표현 찾기', () => app.go('find'), 'grow')),
+        // 처음 쓰는 사람(담은 것이 없다): 채팅을 읽지 않는 [예문으로 체험]과 [오늘의 표현 찾기]를 스크롤 없이 나란히 둔다. 한영 같이 보기는 그 아래의 작은 글자 버튼으로 남긴다.
+        newcomer && findIsPrimary
+          ? [
+              h('div.row', btn('예문으로 체험', () => (delete app.scratch.tryout, app.go('tryout')), 'grow', { id: 'hello-try' }), h('div.grow2', primary)),
+              h('button.linkbtn.cta-more', { type: 'button', id: 'cta-bilingual', onclick: () => app.go('bilingual') }, '한영 같이 보기'),
+            ]
+          : h('div.row', btn('한영 같이 보기', () => app.go('bilingual'), 'grow'), findIsPrimary ? h('div.grow2', primary) : btn('오늘의 표현 찾기', () => app.go('find'), 'grow')),
       ),
     ),
   );

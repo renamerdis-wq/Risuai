@@ -2,6 +2,8 @@
  * 잉수 탐정단: 사건 수첩(목록)과 사건 풀이.
  * 학습량 · 도장 · 복습 · 도토리와 무관한 놀이다. 낱말은 수첩에서 직접 고를 때만 단어장에 담는다.
  */
+import { newlyCompleted, photoStatus } from '../../core/detectivePhotos';
+import { photoCard } from '../detectiveAlbum';
 import { trioSprite } from '../mascot';
 import { syncBook } from '../../core/book';
 import { CASES, caseOf, detectiveOf, foundClues, hasWord, keepWord, pickProp, pickWord, posOf, replay, solvedCount, type Case, type Clue } from '../../core/detective';
@@ -67,11 +69,18 @@ export function detective(app: App, params: Record<string, any> = {}): HTMLEleme
   const data = app.store.data;
   const d = detectiveOf(data);
   const c = params.case ? caseOf(params.case) : undefined;
+  if (!c || app.scratch.detPhoto?.case !== c.id) app.scratch.detPhoto = undefined;
   const page = (title: string, ...body: any[]) => h('div', { style: 'display:flex;flex-direction:column;height:100%;min-height:0' }, app.header(title, { back: true }), h('main.fade.det', body));
   const save = () => app.save('core');
   // 단계가 바뀔 때(정답 · 다음 단서 · 해결)만 화면을 맨 위로 올려 새 안내가 보이게 한다.
   // 오답 · 힌트 · 낱말 담기처럼 같은 단계에서 다시 그릴 때는 보던 자리를 그대로 둔다.
   const toTop = () => (app.scratch.toTop = true);
+  // 사건을 해결한 화면: 첫 배지를 실제로 받은 그 화면에서만 축하하고, 그 뒤에는 해결한 수를 보여 준다.
+  const progress = () => {
+    const n = solvedCount(d);
+    if (app.scratch.detBadge) return award();
+    return h('div.card.det-award', { id: 'det-progress' }, badgeIcon('T01', !!data.book?.got.T01), h('div.grow', h('div.ko.lead', `해결한 사건 ${n} / ${CASES.length}`), h('div.muted', n >= CASES.length ? '사건 수첩을 모두 채웠어요' : `남은 사건 ${CASES.length - n}편`)));
+  };
   const award = () => {
     const got = !!data.book?.got.T01;
     return h('div.card.det-award', { id: 'det-award' }, badgeIcon('T01', got), h('div.grow', h('div.ko.lead', '도토리 탐정'), h('div.muted', got ? '첫 사건 해결 · 배지와 칭호를 받았어요' : '사건 하나를 해결하면 받는 배지예요')));
@@ -151,15 +160,20 @@ export function detective(app: App, params: Record<string, any> = {}): HTMLEleme
   const rerender = () => void app.render();
 
   if (p === 4) {
+    // 방금 이 사건으로 완성한 사진(이 결과 화면을 보는 동안에만. 다시 들어오거나 재도전하면 없다)
+    const gotPhoto = app.scratch.detPhoto?.case === c.id ? photoStatus(d).find((x) => x.photo.id === app.scratch.detPhoto.id && x.got) : undefined;
     return page(
       no(idx),
       h('h2', { style: 'margin:0' }, c.title),
       h('div.det-desk', portrait('detective', 120)),
       // 여섯 번째 초대장만: 결말 옆에 보낸 이(꿀벌 배달부)의 작은 초상을 붙인다.
       h('div.card.ok' + (c.id === 's1-06' ? '.det-invite' : ''), { id: 'det-solved' }, h('div.grow', h('div.ko.lead', '사건 해결!'), h('p', { style: 'margin:6px 0 0' }, c.ending)), c.id === 's1-06' ? h('div', { id: 'det-sender' }, portrait('bee', 64)) : null),
-      award(),
+      // 결말을 먼저 읽고, 그 아래에서 기념사진을 본다(창을 겹쳐 띄우지 않는다). 짧은 화면에서는 사진으로 내려가는 한 줄을 둔다.
+      gotPhoto ? h('button.linkbtn.ph-jump', { type: 'button', id: 'det-photo-jump', onclick: () => document.getElementById('det-photo')?.scrollIntoView({ block: 'start', behavior: 'smooth' }) }, '기념사진이 도착했어요 ↓') : null,
+      gotPhoto ? photoCard(app, gotPhoto, !!app.scratch.detPhoto.all) : null,
+      progress(),
       notebook(c, true),
-      h('div.stack', { style: 'margin-top:16px' }, btn('수첩으로 돌아가기', () => app.back(), 'pri big', { id: 'det-home' }), btn('다시 수사하기', async () => (replay(d, c), await save(), toTop(), rerender()), 'block ghost', { id: 'det-replay' })),
+      h('div.stack', { style: 'margin-top:16px' }, btn('수첩으로 돌아가기', () => ((app.scratch.detPhoto = undefined), app.back()), 'pri big', { id: 'det-home' }), btn('다시 수사하기', async () => ((app.scratch.detPhoto = undefined), replay(d, c), await save(), toTop(), rerender()), 'block ghost', { id: 'det-replay' })),
     );
   }
 
@@ -174,14 +188,17 @@ export function detective(app: App, params: Record<string, any> = {}): HTMLEleme
       no(idx),
       h('h2', { style: 'margin:0' }, c.title),
       scene('detective', '찾았어! 수첩에 적어 둘게.'),
-      h('div.card', { id: 'det-right' }, h('div.det-step', `단서 0${n + 1} / 03`), h('div.det-words', just.en.split(' ').map((w, i) => h('span.det-word' + (i === just.at ? '.yes' : ''), { lang: 'en' }, w))), h('div.ko.lead', { style: 'margin-top:10px' }, just.ko), h('p.muted', { style: 'margin:6px 0 0' }, just.usage)),
+      // 영어 문장과 해석은 늘 보이고, 쓰임은 짧은 화면에서 접어 둔다(다음 동작이 첫 화면에 보이게).
+      h('div.card', { id: 'det-right' }, h('div.det-step', `단서 0${n + 1} / 03`), h('div.det-words', just.en.split(' ').map((w, i) => h('span.det-word' + (i === just.at ? '.yes' : ''), { lang: 'en' }, w))), h('div.ko.lead', { style: 'margin-top:10px' }, just.ko), h('details.det-usage', { id: 'det-usage', open: window.innerHeight >= 640 ? true : undefined }, h('summary', '쓰임 보기'), h('p.muted', { style: 'margin:4px 0 0' }, just.usage))),
+      // 다음 동작은 모은 단서보다 위에 둔다.
+      h('div.stack', { style: 'margin:12px 0 4px' }, btn(n === 2 ? '마지막 수색 →' : '다음 단서 →', () => ((app.scratch.detJust = undefined), toTop(), rerender()), 'pri big', { id: 'det-next' })),
       notebook(c, false),
-      h('div.stack', { style: 'margin-top:16px' }, btn(n === 2 ? '마지막 수색 →' : '다음 단서 →', () => ((app.scratch.detJust = undefined), toTop(), rerender()), 'pri big', { id: 'det-next' })),
     );
   }
 
   const pick = async (i: number) => {
     if (last) {
+      const photosBefore = photoStatus(d);
       const r = pickProp(d, c, i, app.store.today());
       if (!r.ok) {
         if (!st.wrong.includes(i)) st.wrong.push(i);
@@ -191,7 +208,12 @@ export function detective(app: App, params: Record<string, any> = {}): HTMLEleme
       // 첫 해결이면 배지를 건넨다(다시 풀어도 한 번뿐).
       const unlocks = syncBook(data, SHOP, app.store.today());
       if (unlocks.length) app.scratch.lastUnlock = unlocks[unlocks.length - 1].id;
-      await app.save('core');
+      // 첫 배지(도토리 탐정)를 지금 받았을 때만 이 화면에서 축하한다.
+      app.scratch.detBadge = unlocks.some((u) => u.id === 'T01') ? c.id : undefined;
+      const saved = await app.save('core');
+      // 시즌의 여섯 번째 사건을 방금 풀었고 저장에 성공했을 때만, 이 결과 화면에서 한 번 기념사진을 보여 준다.
+      const done = saved ? newlyCompleted(photosBefore, photoStatus(d)) : undefined;
+      app.scratch.detPhoto = done ? { case: c.id, ...done } : undefined;
       toTop();
       return rerender();
     }

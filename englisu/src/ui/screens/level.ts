@@ -82,8 +82,8 @@ export function welcome(app: App): HTMLElement {
               const at = app.store.now();
               for (const d of DOMAINS) data.level = pinLevel(data.level, d, l, at);
               await finish();
-              app.toast(`${l}부터 시작할게요. 설정에서 언제든 바꿀 수 있어요.`);
               app.tab('today');
+              app.toast(`${l}부터 시작할게요. 설정에서 언제든 바꿀 수 있어요.`, 2600, { nav: true });
             }),
           'big',
         ),
