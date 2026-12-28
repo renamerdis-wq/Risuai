@@ -1,0 +1,362 @@
+[
+  {
+    "id": "l29-c1-031",
+    "level": "C1",
+    "en": "I can't reconcile the man in these letters with the father I remember.",
+    "ko": "이 편지들 속 남자와 내가 기억하는 아버지가 같은 사람이라는 게 도무지 이해가 안 돼.",
+    "meaningKo": "서로 다른 두 모습을 모순 없이 받아들이다",
+    "answer": "reconcile",
+    "start": 8
+  },
+  {
+    "id": "l29-c1-032",
+    "level": "C1",
+    "en": "You keep saying the breakup was mutual, but I doubt Mina would agree with that assessment.",
+    "ko": "넌 자꾸 두 사람이 합의해서 헤어졌다고 하는데, 미나도 그 말에 동의할지는 모르겠어.",
+    "meaningKo": "상황을 보는 견해나 평가",
+    "answer": "assessment",
+    "start": 79
+  },
+  {
+    "id": "l29-c1-033",
+    "level": "C1",
+    "en": "His sudden interest in the guest list aroused my suspicions.",
+    "ko": "그가 갑자기 초대 명단에 관심을 보이자 의심이 들었다.",
+    "meaningKo": "의심을 불러일으켰다",
+    "answer": "aroused",
+    "start": 38
+  },
+  {
+    "id": "l29-c1-034",
+    "level": "C1",
+    "en": "A ferry ticket was the only evidence we had to substantiate her claim.",
+    "ko": "그녀의 주장을 입증할 증거라곤 여객선 표 한 장뿐이었다.",
+    "meaningKo": "증거로 입증하다",
+    "answer": "substantiate",
+    "start": 47
+  },
+  {
+    "id": "l29-c1-035",
+    "level": "C1",
+    "en": "We found a discrepancy between the time on the receipt and the time on the security footage.",
+    "ko": "영수증에 찍힌 시각과 보안 영상에 표시된 시각이 서로 달랐다.",
+    "meaningKo": "두 기록 사이의 불일치",
+    "answer": "discrepancy",
+    "start": 11
+  },
+  {
+    "id": "l29-c1-036",
+    "level": "C1",
+    "en": "The detective refused to speculate about the cause of the fire until the lab results came in.",
+    "ko": "형사는 검사 결과가 나올 때까지 화재 원인에 대한 추측을 삼갔다.",
+    "meaningKo": "근거가 부족한 상태에서 추측하다",
+    "answer": "speculate",
+    "start": 25
+  },
+  {
+    "id": "l29-c1-037",
+    "level": "C1",
+    "en": "The charm wears off at dawn, regardless of when you cast it.",
+    "ko": "그 주문은 언제 걸든 새벽이 되면 효력이 사라져.",
+    "meaningKo": "~와 관계없이",
+    "answer": "regardless of",
+    "start": 29
+  },
+  {
+    "id": "l29-c1-038",
+    "level": "C1",
+    "en": "The council can revoke your license to practice magic without a hearing.",
+    "ko": "평의회는 청문회 없이도 네 마법 사용 면허를 취소할 수 있어.",
+    "meaningKo": "공식적으로 부여한 권한을 취소하다",
+    "answer": "revoke",
+    "start": 16
+  },
+  {
+    "id": "l29-c1-039",
+    "level": "C1",
+    "en": "Without the healer's testimony, our case hinges on a single line in the king's diary.",
+    "ko": "치유사의 증언이 없으면 우리 주장의 성패는 왕의 일기에 적힌 한 줄에 달려 있다.",
+    "meaningKo": "~에 결정적으로 달려 있다",
+    "answer": "hinges on",
+    "start": 41
+  },
+  {
+    "id": "l29-c1-040",
+    "level": "C1",
+    "en": "Even a brief delay could undermine public confidence in the new regent.",
+    "ko": "조금만 지체해도 새 섭정에 대한 백성의 신뢰가 흔들릴 수 있다.",
+    "meaningKo": "신뢰 등을 약화시키다",
+    "answer": "undermine",
+    "start": 25
+  },
+  {
+    "id": "l29-c1-041",
+    "level": "C1",
+    "en": "The note that came with the flowers was devoid of any hint of remorse.",
+    "ko": "꽃과 함께 온 쪽지에는 잘못을 뉘우치는 기색이 전혀 없었다.",
+    "meaningKo": "~이 전혀 없는",
+    "answer": "devoid of",
+    "start": 40
+  },
+  {
+    "id": "l29-c1-042",
+    "level": "C1",
+    "en": "Only when she stopped calling did I acknowledge how much our friendship had changed.",
+    "ko": "그녀가 더 이상 전화하지 않자 그제야 나는 우리 우정이 얼마나 달라졌는지 인정했다.",
+    "meaningKo": "사실을 인정하다",
+    "answer": "acknowledge",
+    "start": 36
+  },
+  {
+    "id": "l29-c1-043",
+    "level": "C1",
+    "en": "Please don't interpret my patience as permission to keep calling.",
+    "ko": "내가 참고 있다고 해서 계속 전화해도 된다는 뜻으로 받아들이진 마.",
+    "meaningKo": "~을 특정한 의미로 해석하다",
+    "answer": "interpret",
+    "start": 13
+  },
+  {
+    "id": "l29-c1-044",
+    "level": "C1",
+    "en": "I won't compromise my principles just to keep the peace at dinner.",
+    "ko": "저녁 식사 자리에서 언쟁을 피하겠다고 내 원칙까지 굽히진 않을 거야.",
+    "meaningKo": "원칙을 굽히다",
+    "answer": "compromise",
+    "start": 8
+  },
+  {
+    "id": "l29-c1-045",
+    "level": "C1",
+    "en": "The landlord tried to pass off a photocopy as the original lease.",
+    "ko": "집주인은 복사본을 임대차 계약서 원본인 것처럼 속여 넘기려 했다.",
+    "meaningKo": "다른 것으로 속여 내놓다",
+    "answer": "pass off",
+    "start": 22
+  },
+  {
+    "id": "l29-c1-046",
+    "level": "C1",
+    "en": "A change of course alone can't account for the six-hour delay.",
+    "ko": "항로를 바꾼 것만으로는 여섯 시간이나 늦어진 이유를 설명할 수 없다.",
+    "meaningKo": "~의 이유를 설명하다",
+    "answer": "account for",
+    "start": 31
+  },
+  {
+    "id": "l29-c1-047",
+    "level": "C1",
+    "en": "Only after the trial did the extent of the fraud emerge.",
+    "ko": "재판이 끝나고 나서야 사기의 규모가 드러났다.",
+    "meaningKo": "숨겨진 사실이 드러나다",
+    "answer": "emerge",
+    "start": 49
+  },
+  {
+    "id": "l29-c1-048",
+    "level": "C1",
+    "en": "The spell could backfire and trap the very person who cast it.",
+    "ko": "주문이 역효과를 내서 그 주문을 건 사람을 도리어 가둬 버릴 수도 있어.",
+    "meaningKo": "의도와 반대되는 결과를 낳다",
+    "answer": "backfire",
+    "start": 16
+  },
+  {
+    "id": "l29-c1-049",
+    "level": "C1",
+    "en": "Every favor from the sea queen entails a sacrifice, however small.",
+    "ko": "바다 여왕에게 호의를 받으려면 아무리 작은 희생이라도 반드시 치러야 한다.",
+    "meaningKo": "필연적으로 수반한다",
+    "answer": "entails",
+    "start": 31
+  },
+  {
+    "id": "l29-c1-050",
+    "level": "C1",
+    "en": "The two kingdoms are on the verge of war over a bridge neither side can afford to repair.",
+    "ko": "어느 쪽도 수리비를 감당할 수 없는 다리 하나를 두고 두 왕국이 전쟁을 벌이기 직전이다.",
+    "meaningKo": "~하기 직전의 상태",
+    "answer": "verge",
+    "start": 28
+  },
+  {
+    "id": "l29-c2-031",
+    "level": "C2",
+    "en": "His apology was so full of qualifications that by the end I felt I owed him one.",
+    "ko": "그는 사과하면서 어찌나 단서를 많이 붙이던지, 끝에 가서는 오히려 내가 그에게 사과해야 할 것 같았다.",
+    "meaningKo": "앞서 한 말의 범위를 제한하는 단서들",
+    "answer": "qualifications",
+    "start": 27
+  },
+  {
+    "id": "l29-c2-032",
+    "level": "C2",
+    "en": "You have a remarkable talent for making a threat sound like a courtesy.",
+    "ko": "넌 협박도 마치 호의를 베푸는 것처럼 들리게 하는 재주가 참 대단해.",
+    "meaningKo": "예의상 베푸는 호의",
+    "answer": "courtesy",
+    "start": 62
+  },
+  {
+    "id": "l29-c2-033",
+    "level": "C2",
+    "en": "The tremor in her hands belied her apparent composure.",
+    "ko": "겉보기에는 침착했지만 손이 떨리는 걸 보면 실은 그렇지 않았다.",
+    "meaningKo": "겉으로 보이는 모습이 사실과 다름을 드러냈다",
+    "answer": "belied",
+    "start": 24
+  },
+  {
+    "id": "l29-c2-034",
+    "level": "C2",
+    "en": "He was effusive in his praise of the cast and conspicuously silent about the director.",
+    "ko": "그는 배우들에게는 칭찬을 아낌없이 쏟아 내면서도 감독에 관해서는 눈에 띌 만큼 말을 아꼈다.",
+    "meaningKo": "감정을 넘칠 만큼 열렬히 표현하는",
+    "answer": "effusive",
+    "start": 7
+  },
+  {
+    "id": "l29-c2-035",
+    "level": "C2",
+    "en": "I mistook his reluctance to contradict me for deference until I saw the pity in his eyes.",
+    "ko": "그의 눈에서 연민을 읽기 전까지 나는 그가 내 말에 반박하기를 꺼리는 게 나를 존중해서인 줄 알았다.",
+    "meaningKo": "상대의 뜻을 존중해 한발 물러서는 태도",
+    "answer": "deference",
+    "start": 46
+  },
+  {
+    "id": "l29-c2-036",
+    "level": "C2",
+    "en": "The barrister tried to impugn the witness's credibility by bringing up a debt settled years ago.",
+    "ko": "변호사는 몇 년 전에 이미 갚은 빚을 들춰내 증인의 신뢰성을 공격하려 했다.",
+    "meaningKo": "신빙성이나 진실성에 이의를 제기하다",
+    "answer": "impugn",
+    "start": 23
+  },
+  {
+    "id": "l29-c2-037",
+    "level": "C2",
+    "en": "The inspector was precise about when the search began but evasive about who had authorized it.",
+    "ko": "조사관은 수색이 언제 시작됐는지는 정확히 밝혔지만 누가 승인했는지에 대해서는 얼버무렸다.",
+    "meaningKo": "직접적인 답변을 회피하는",
+    "answer": "evasive",
+    "start": 58
+  },
+  {
+    "id": "l29-c2-038",
+    "level": "C2",
+    "en": "The prosecution's case rests on the tenuous premise that only the killer knew about the second key.",
+    "ko": "검찰은 범인만 두 번째 열쇠의 존재를 알았다고 전제하지만, 그 근거는 빈약하다.",
+    "meaningKo": "근거가 빈약한",
+    "answer": "tenuous",
+    "start": 36
+  },
+  {
+    "id": "l29-c2-039",
+    "level": "C2",
+    "en": "The photograph was enough to exonerate the gardener, though it did little to explain his silence.",
+    "ko": "그 사진은 정원사의 침묵을 거의 설명해 주지 못했지만 그의 누명을 벗기기에는 충분했다.",
+    "meaningKo": "혐의가 없음을 밝혀 누명을 벗기다",
+    "answer": "exonerate",
+    "start": 29
+  },
+  {
+    "id": "l29-c2-040",
+    "level": "C2",
+    "en": "The confession was so neatly phrased that it seemed almost contrived.",
+    "ko": "자백의 문구가 어찌나 매끈하게 다듬어져 있던지 거의 꾸며 낸 이야기처럼 느껴졌다.",
+    "meaningKo": "일부러 꾸민 듯 부자연스러운",
+    "answer": "contrived",
+    "start": 59
+  },
+  {
+    "id": "l29-c2-041",
+    "level": "C2",
+    "en": "The treaty deliberately sidestepped the question of sovereignty over the island, allowing both crowns to claim victory.",
+    "ko": "조약은 섬의 영유권 문제를 일부러 피해 가서 양쪽 왕실이 모두 승리를 주장할 수 있게 했다.",
+    "meaningKo": "까다로운 쟁점을 교묘하게 피했다",
+    "answer": "sidestepped",
+    "start": 24
+  },
+  {
+    "id": "l29-c2-042",
+    "level": "C2",
+    "en": "The prince had no qualms about urging his father to break a solemn oath.",
+    "ko": "왕자는 아버지에게 엄숙한 맹세를 어기라고 부추기면서도 조금도 양심의 가책을 느끼지 않았다.",
+    "meaningKo": "도덕적 거리낌",
+    "answer": "qualms",
+    "start": 18
+  },
+  {
+    "id": "l29-c2-043",
+    "level": "C2",
+    "en": "The council voted to rescind the decree before a single prisoner could be released.",
+    "ko": "죄수들이 한 명도 풀려나기 전에 평의회는 표결로 칙령 철회를 결정했다.",
+    "meaningKo": "공식 결정을 철회하다",
+    "answer": "rescind",
+    "start": 21
+  },
+  {
+    "id": "l29-c2-044",
+    "level": "C2",
+    "en": "The crown's authority was purely nominal beyond the mountains, where no royal tax had ever been paid.",
+    "ko": "산 너머에서는 왕실에 세금을 바친 적이 한 번도 없었고 왕권은 명목상으로만 존재했다.",
+    "meaningKo": "이름뿐인",
+    "answer": "nominal",
+    "start": 33
+  },
+  {
+    "id": "l29-c2-045",
+    "level": "C2",
+    "en": "The oracle's one stipulation was that no one should speak the child's name aloud.",
+    "ko": "예언자가 내건 유일한 조건은 누구도 아이의 이름을 소리 내어 말해서는 안 된다는 것이었다.",
+    "meaningKo": "명시적으로 내건 조건",
+    "answer": "stipulation",
+    "start": 17
+  },
+  {
+    "id": "l29-c2-046",
+    "level": "C2",
+    "en": "She offered the duke a title with no real authority as a sop to his wounded pride.",
+    "ko": "그녀는 자존심이 상한 공작을 달래려고 실권이 없는 작위를 제안했다.",
+    "meaningKo": "불만을 무마하려고 주는 보상",
+    "answer": "sop",
+    "start": 57
+  },
+  {
+    "id": "l29-c2-047",
+    "level": "C2",
+    "en": "The king's death rendered the entire debate over his abdication moot.",
+    "ko": "왕이 죽자 그의 퇴위를 둘러싼 논쟁은 전부 의미를 잃었다.",
+    "meaningKo": "상황이 바뀌어 논할 실익이 없는",
+    "answer": "moot",
+    "start": 64
+  },
+  {
+    "id": "l29-c2-048",
+    "level": "C2",
+    "en": "The general was careful to preserve a semblance of choice while blocking every road but one.",
+    "ko": "장군은 길 하나만 남기고 모두 막으면서도 겉보기에는 선택의 여지가 있는 듯 꾸미는 데 신경을 썼다.",
+    "meaningKo": "실제와 달리 겉으로만 그럴듯한 모습",
+    "answer": "semblance",
+    "start": 38
+  },
+  {
+    "id": "l29-c2-049",
+    "level": "C2",
+    "en": "His accounts were in perfect order, a fact that did little to assuage the auditor's unease.",
+    "ko": "그의 장부는 완벽하게 정리돼 있었지만 감사 담당자의 불안은 좀처럼 가시지 않았다.",
+    "meaningKo": "불안이나 괴로움을 누그러뜨리다",
+    "answer": "assuage",
+    "start": 62
+  },
+  {
+    "id": "l29-c2-050",
+    "level": "C2",
+    "en": "The last line of the letter seemed almost an afterthought, yet it overturned everything that came before it.",
+    "ko": "편지의 마지막 줄은 뒤늦게 덧붙인 말처럼 보였지만 그 앞의 내용을 모조리 뒤집었다.",
+    "meaningKo": "나중에 생각나 덧붙인 말",
+    "answer": "afterthought",
+    "start": 45
+  }
+]
