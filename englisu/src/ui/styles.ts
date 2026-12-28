@@ -1141,5 +1141,9 @@ details.ex[open]>summary::after{content:'－'}
 .alt-text{font-size:17px;font-weight:700;margin-top:2px;overflow-wrap:anywhere;color:var(--ink)}
 .finish-nav{display:grid;gap:8px;margin:12px 0 6px}
 
-.alt-btn{font-size:12.5px;padding:2px 2px;min-height:28px;text-decoration:underline;text-underline-offset:2px}
+.urow{flex-wrap:wrap}
+.ufoot{flex:0 0 100%;margin-top:8px;padding-left:44px;box-sizing:border-box}
+.alt-btn{display:inline-block;min-height:44px;line-height:1.35;padding:6px 12px;border-radius:12px;border:1.5px solid var(--line,rgba(127,127,127,.35));background:transparent;color:var(--pri);font:inherit;font-size:13.5px;font-weight:700;text-align:left;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+.alt-btn:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.swap-note{margin-top:6px;color:var(--ink2)}
 `;

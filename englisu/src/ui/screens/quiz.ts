@@ -304,6 +304,8 @@ export function quiz(app: App): HTMLElement {
       st.wrongs++;
       // (L30) 뜻 구별: 자연스러운 영어지만 이 문제의 뜻까지는 담지 못한 답. 제목 아래에 차이를 짚어 준다(원문과 비교 칸은 보이지 않는다).
       st.contrast = ex?.kind === 'contrast' && normalizeAnswer(raw) === normalizeAnswer(ex.input) ? ex.tip : undefined;
+      // 안내가 길어 위쪽이 잘리지 않게: 다시 그린 뒤 빈칸이 든 문장부터 안내까지를 화면 안으로 맞춘다.
+      if (st.contrast) for (const ms of [40, 160]) setTimeout(fitContrast, ms);
       // 입력은 지우지 않고 고칠 곳을 골라 준다. 철자·형태 안내는 근거가 있을 때만 하고, 정답으로 치지 않는다.
       st.select = v.select;
       const words = wordIndex();
@@ -816,7 +818,7 @@ export function quiz(app: App): HTMLElement {
 
   const main = h(
     'main.fade',
-    h('div.row', chip(st.fresh ? '새 표현' : session.retry.includes(card.id) ? '한 번 더' : '복습', st.fresh ? 'acorn' : 'pri'), chip(cardKind(card) === 'vocab' ? '어휘' : '표현'), h('span.grow'), mascot(st.mood, 44)),
+    h('div.row', chip(st.fresh ? '새 학습' : session.retry.includes(card.id) ? '한 번 더' : '복습', st.fresh ? 'acorn' : 'pri'), chip(cardKind(card) === 'vocab' ? '낱말' : '표현'), h('span.grow'), mascot(st.mood, 44)),
     clue,
     sentenceBox,
     opts,
@@ -957,10 +959,18 @@ function finish(app: App): HTMLElement {
     if (earned) app.scratch.justRewarded = true;
     delete app.scratch.quiz;
     await app.save('settings');
+    delete app.scratch.finishTop;
     app.stack = [{ name: 'today' }];
     if (toChat) await app.closeToChat();
     void app.render();
   };
+  // (1.78.0) 풀던 화면의 스크롤이 그대로 넘어오면 잉수의 발만 보인다: 완료 화면은 처음 한 번 맨 위에서 시작한다. 낮은 화면에서는 잉수와 간격을 줄여 [오늘 화면으로]까지 한 화면에 둔다.
+  const short = window.innerHeight < 640;
+  if (!app.scratch.finishTop) {
+    app.scratch.finishTop = true;
+    const top = () => { const m = document.querySelector('main'); if (m) m.scrollTop = 0; (document.activeElement as HTMLElement | null)?.blur?.(); };
+    for (const ms of [0, 60, 200]) setTimeout(top, ms);
+  }
   const more = !goalMet && done.length > 0 && planNow.left === 0;
   const exLeft = more ? exampleOffer(data, app.store.today(), learnerLevel(app)) : 0;
   return h(
@@ -969,7 +979,7 @@ function finish(app: App): HTMLElement {
     h('div.quiz-top', h('div.bar', h('i', { style: 'width:100%' }))),
     h(
       'main.fade.center',
-      h('div', { style: 'margin-top:20px' }, mascot(!done.length ? 'sleep' : goalMet ? 'complete' : 'reward', 132)),
+      h('div', { id: 'finish-mascot', style: `margin-top:${short ? 8 : 20}px` }, mascot(!done.length ? 'sleep' : goalMet ? 'complete' : 'reward', short ? 96 : 132)),
       // 마무리 인사(내일 다시 만나요)는 목표를 채웠을 때만 쓴다. 못 채웠으면 이번 묶음의 장수만 말한다.
       h('h2', { id: 'finish-title', style: 'font-size:23px;margin:8px 0 2px' }, !done.length ? '오늘은 여기까지!' : goalMet ? `${NUM[done.length] || done.length} 장 완료 · 내일 다시 만나요` : `이번 묶음 ${done.length}장 완료`),
       done.length ? h('div.acorns', Array.from({ length: Math.min(10, Math.max(earned, 1)) }, (_, i) => h('span', { style: `animation-delay:${i * 0.12}s` }, acornIcon()))) : h('p.muted', '건너뛴 카드는 완료 수에 넣지 않았어요.'),
@@ -1010,6 +1020,22 @@ function finish(app: App): HTMLElement {
 }
 
 const CONTRAST_TITLE = '이번엔 이 뜻까지 살려 볼까요?';
+/** 뜻 구별 안내가 떴을 때: 문제(빈칸) 윗변이 화면 위쪽에, 안내의 아랫변이 아래 단추 위에 오도록 스크롤한다. 다 들어가지 않으면 안내의 제목을 우선한다 */
+function fitContrast(): void {
+  const main = document.querySelector('main');
+  const fb = document.querySelector('#q-feedback') as HTMLElement | null;
+  const line = document.querySelector('.q-line') as HTMLElement | null;
+  if (!main || !fb) return;
+  const m = main.getBoundingClientRect();
+  const bar = document.querySelector('.actionbar')?.getBoundingClientRect();
+  const bottom = Math.min(m.bottom, bar && bar.top > m.top ? bar.top : m.bottom) - 8;
+  const top = m.top + 8;
+  const f = fb.getBoundingClientRect();
+  const l = (line || fb).getBoundingClientRect();
+  if (f.bottom > bottom) main.scrollTop += Math.min(f.bottom - bottom, Math.max(0, l.top - top));
+  const f2 = fb.getBoundingClientRect();
+  if (f2.top < top) main.scrollTop += f2.top - top;
+}
 
 /** 카드 수정: 뜻·힌트·보기. 복수 정답이 의심되면 보기를 고치거나 원문 복원형으로 바꾼다. */
 export function editCard(app: App, card: Card, sentence: Sentence, after: () => void): void {

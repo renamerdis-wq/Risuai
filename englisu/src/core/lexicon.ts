@@ -299,7 +299,9 @@ export function matchSentence(en: string, index: LexIndex): LexMatch[] {
       if (!at) continue;
       const first = words[i];
       const last = words[at[n - 1][1]];
-      if ((first.start > 0 && JOIN.test(en[first.start - 1])) || (last.end < en.length && JOIN.test(en[last.end]))) continue;
+      // 낱말에 붙은 이음표 · 아포스트로피(don't, well-known)는 다른 낱말의 일부다. 다만 작은따옴표가 낱말과 이어지지 않으면(‘forlorn hope’ 뒤의 닫는 따옴표) 인용 부호로 본다.
+      const joins = (at: number, far: number) => JOIN.test(en[at]) && (!/['\u2018\u2019]/.test(en[at]) || /[A-Za-z0-9]/.test(en[far] || ''));
+      if ((first.start > 0 && joins(first.start - 1, first.start - 2)) || (last.end < en.length && joins(last.end, last.end + 1))) continue;
       // 바로 뒤의 낱말(같은 문장 안, 가로 공백만 사이에 둔 것)
       const after = words[at[n - 1][1] + 1];
       const next = after && HSPACE.test(en.slice(last.end, after.start)) ? norm(after.text) : undefined;
@@ -549,7 +551,8 @@ export interface WordEntry {
    */
   verbOnlyForms?: string[];
   /** near: 이 낱말 바로 앞(네 낱말 안)에 이 가운데 하나가 있으면 그 뜻을 먼저 권한다(예: The fog hung low → hang 의 날씨 뜻). 뜻 확인을 거치는 것은 같다 */
-  senses: { id: string; ko: string; near?: string[] }[];
+  /** nearAfter: 바로 뒤(두 낱말 안)에 이 가운데 하나가 있으면 그 뜻을 먼저 권한다(예: sullen orange → 빛 · 색의 뜻) */
+  senses: { id: string; ko: string; near?: string[]; nearAfter?: string[] }[];
   auto?: boolean;
   source?: string;
   review?: string;
@@ -649,7 +652,8 @@ export function matchWords(en: string, index: WordIndex, taken: { start: number;
     const many = e.senses.length > 1;
     // 문맥 뜻: 주어 자리의 낱말로 가린다(fog · mist + hang). 해당 없으면 첫 뜻 그대로다.
     const before = many && e.senses.some((x) => x.near) ? tokenize(en.slice(0, t.start)).filter((x) => x.word).slice(-4).map((x) => x.text.toLowerCase()) : [];
-    const sense = e.senses.find((x) => x.near?.some((w) => before.includes(w))) || e.senses[0];
+    const after = many && e.senses.some((x) => x.nearAfter) ? tokenize(en.slice(t.end)).filter((x) => x.word).slice(0, 2).map((x) => x.text.toLowerCase()) : [];
+    const sense = e.senses.find((x) => x.near?.some((w) => before.includes(w)) || x.nearAfter?.some((w) => after.includes(w))) || e.senses[0];
     out.push({
       exprId: e.id, senseId: sense.id, dictRev: e.revision, lemma: e.lemma, ko: sense.ko, level: e.level, particle,
       auto: e.auto !== false && !tie && !many && !particle,

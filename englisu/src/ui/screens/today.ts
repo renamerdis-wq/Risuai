@@ -1359,6 +1359,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   // (L29) 내장 예문을 권할 수 있는지: 내 수준의 예문이 남아 있고 오늘 목표에 빈자리가 있을 때
   const exOffer = exampleOffer(data, day, learnerLevel(app));
   const canExamples = exOffer > 0;
+  // 풀 카드가 없어 [오늘의 표현 담기]가 주 단추이고 예문도 고를 수 있는 상태(첫 방문 · 설정 중은 따로 다룬다)
+  const twoWays = canExamples && !newcomer && !pending && findIsPrimary;
   // 오늘 풀 카드가 하나도 없고 아직 푼 것도 없는 날: '0 / 10장'과 '연속 0일' 대신 찾기와 체험을 권한다(도장은 없다).
   const emptyDay = !pending && !resume && p.size === 0 && p.goalDone === 0;
 
@@ -1626,7 +1628,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
         // 무엇부터 누르면 되는지 한 줄로 알려 준다.
         pending
           ? h('p.cta-guide', { id: 'setup-card', 'data-step': levelDone(sset) ? 'method' : 'level' }, h('b', levelDone(sset) ? '표현 찾기 방식을 아직 고르지 않았어요. ' : '아직 영어 수준을 설정하지 않았어요. '), levelDone(sset) ? '한 단계만 더 하면 설정이 끝나요.' : '내 수준에 맞는 표현을 추천받아 보세요.')
-          : h('p.cta-guide', { id: 'cta-guide' }, newcomer ? '준비 끝! 첫 표현을 같이 찾아볼까? 버튼을 누르기 전에는 채팅을 읽지 않아요.' : resume ? '풀던 묶음이 남아 있어요. 이어서 풀어요.' : p.reviewLeft > 0 && p.freshLeft > 0 ? `오늘은 복습 ${p.reviewLeft}장과 새 표현 ${p.freshLeft}장을 섞어서 풀어요.` : p.reviewLeft > 0 ? `오늘 복습할 카드가 ${p.reviewLeft}장 있어요. 복습부터 하고, 새 표현은 ‘오늘의 표현 담기’에서 담아요.` : p.freshLeft > 0 ? '담아 둔 새 표현을 풀 차례예요.' : p.met ? '오늘 목표를 다 채웠어요. 더 하고 싶으면 아래에서 골라요.' : p.bundleDone ? `이번 묶음을 다 풀었어요. 목표까지 ${p.goalLeft}장 남았어요. ‘오늘의 표현 담기’에서 더 담아 볼까요?` : '지금 풀 카드가 없어요. 채팅에서 새 표현을 찾아 담아 보세요.'),
+          : h('p.cta-guide', { id: 'cta-guide' }, newcomer ? '준비 끝! 첫 표현을 같이 찾아볼까? 버튼을 누르기 전에는 채팅을 읽지 않아요.' : twoWays ? `목표까지 ${p.goalLeft}장 남았어요. 어디서 더 찾아볼까요?` : resume ? '풀던 묶음이 남아 있어요. 이어서 풀어요.' : p.reviewLeft > 0 && p.freshLeft > 0 ? `오늘은 복습 ${p.reviewLeft}장과 새 표현 ${p.freshLeft}장을 섞어서 풀어요.` : p.reviewLeft > 0 ? `오늘 복습할 카드가 ${p.reviewLeft}장 있어요. 복습부터 하고, 새 표현은 ‘오늘의 표현 담기’에서 담아요.` : p.freshLeft > 0 ? '담아 둔 새 표현을 풀 차례예요.' : p.met ? '오늘 목표를 다 채웠어요. 더 하고 싶으면 아래에서 골라요.' : p.bundleDone ? `이번 묶음을 다 풀었어요. 목표까지 ${p.goalLeft}장 남았어요. ‘오늘의 표현 담기’에서 더 담아 볼까요?` : '지금 풀 카드가 없어요. 채팅에서 새 표현을 찾아 담아 보세요.'),
         findIsPrimary ? null : primary,
         // 처음 쓰는 사람(담은 것이 없다): 채팅을 읽지 않는 [예문으로 체험]과 [채팅에서 표현 찾기]를 스크롤 없이 나란히 둔다. 한영 같이 보기는 그 아래의 작은 글자 버튼으로 남긴다.
         (newcomer || pending || emptyDay) && findIsPrimary
@@ -1644,9 +1646,17 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
                     h('button.linkbtn.cta-more', { type: 'button', id: 'cta-bilingual', onclick: () => app.go('bilingual') }, '한영 같이 보기'),
                   ]),
             ]
-          : h('div.row', btn('한영 같이 보기', () => app.go('bilingual'), 'grow'), findIsPrimary ? h('div.grow2', primary) : btn('오늘의 표현 담기', () => app.go('find'), 'grow', { id: 'open-collect' })),
-        // (1.76.0) 한 장이라도 푼 뒤에도: 목표에 빈자리가 있고 담지 않은 예문이 남아 있으면 예문으로 이어 갈 수 있다(채팅을 읽지 않는다).
-        !newcomer && !pending && canExamples ? btn(`내장 예문 더 고르기 · 최대 ${exOffer}장`, () => (delete app.scratch.examples, app.go('examples')), 'block', { id: 'more-examples' }) : null,
+          : twoWays
+            ? // (1.78.0) 풀 카드가 없고 두 길(예문 · 채팅)이 열려 있을 때: 두 단추를 한 줄에 두고 한영 같이 보기는 글자 단추로 내린다(아래 영역이 목표를 가리지 않게).
+              [
+                h('div.row', btn(`내장 예문 · 최대 ${exOffer}장`, () => (delete app.scratch.examples, app.go('examples')), 'grow', { id: 'more-examples', 'aria-label': `내장 예문 더 고르기 · 최대 ${exOffer}장` }), h('div.grow', primary)),
+                h('button.linkbtn.cta-more', { type: 'button', id: 'cta-bilingual', onclick: () => app.go('bilingual') }, '한영 같이 보기'),
+              ]
+            : [
+                h('div.row', btn('한영 같이 보기', () => app.go('bilingual'), 'grow'), findIsPrimary ? h('div.grow2', primary) : btn('오늘의 표현 담기', () => app.go('find'), 'grow', { id: 'open-collect' })),
+                // (1.76.0) 풀 카드가 남아 있어도: 목표에 빈자리가 있고 담지 않은 예문이 남아 있으면 예문으로 이어 갈 수 있다(채팅을 읽지 않는다).
+                !newcomer && !pending && canExamples ? btn(`내장 예문 더 고르기 · 최대 ${exOffer}장`, () => (delete app.scratch.examples, app.go('examples')), 'block', { id: 'more-examples' }) : null,
+              ],
       ),
     ),
   );

@@ -12,9 +12,9 @@ import { matchWords } from '../src/core/lexicon';
 const rows = [...(first as any[]), ...(second as any[]), ...(third as any[])] as { id: string; en: string; ko: string; negative: string; blank: string }[];
 
 describe('L28-2 고급 표현', () => {
-  it('77개(고급 52 + 현대 장르 25)가 보충 표현으로 들어 있다. 모두 뜻 확인용이다', () => {
+  it('78개(고급 52 + 현대 장르 25 + forlorn hope)가 보충 표현으로 들어 있다. 모두 뜻 확인용이다', () => {
     expect(rows).toHaveLength(77);
-    expect(ADVANCED_PHRASES.size).toBe(77);
+    expect(ADVANCED_PHRASES.size).toBe(78);
     for (const r of rows) {
       expect(ADVANCED_PHRASES.has(r.id)).toBe(true);
       const e = rpEntry(r.id)!;
@@ -109,5 +109,31 @@ describe('1.77.0 L28-1 같은 문장 안의 두 후보', () => {
       const all = planWords(a, rpIndex(), wordIndex(), advIndex(), BASIC_VERBS, { ...base, level, besidePhrases: true }).own;
       expect(all.some((w) => w.match.lemma === 'moment')).toBe(false);
     }
+  });
+});
+
+describe('1.78.0 문맥에 맞는 뜻과 덩어리 표현', () => {
+  it('sullen orange → 빛 · 색의 뜻을 먼저, 사람에게 쓰인 sullen 은 그대로', async () => {
+    const { matchWords } = await import('../src/core/lexicon');
+    const { advIndex } = await import('../src/core/lexiconData');
+    const pick = (en: string) => matchWords(en, advIndex()).find((m) => m.lemma === 'sullen')!;
+    expect(pick('He watched the bronze turn from sullen orange to white.').senseId).toBe('colour');
+    expect(pick('He watched the bronze turn from sullen orange to white.').ko).toContain('탁하고 어두운');
+    expect(pick('The boy gave her a sullen look and said nothing.').senseId).toBe('main');
+    expect(pick('The boy gave her a sullen look and said nothing.').auto).toBe(false);
+  });
+  it('forlorn hope 는 덩어리로 찾고(관사 · 따옴표는 범위 밖), 그 안의 forlorn 은 단독으로 권하지 않는다. a forlorn child 는 낱말 그대로', async () => {
+    const { extractAnswer } = await import('../src/core/extract');
+    const { matchSentence } = await import('../src/core/lexicon');
+    const { planWords } = await import('../src/core/lexContext');
+    const { advIndex, BASIC_VERBS, commonIndex, rpIndex, wordIndex } = await import('../src/core/lexiconData');
+    const en = 'It was a ‘forlorn hope’ at best, and they all knew it.';
+    const m = matchSentence(en, commonIndex()).find((x) => x.exprId === 'en.forlorn_hope')!;
+    expect(en.slice(m.start, m.end)).toBe('forlorn hope');
+    expect(m.ko).toBe('실현될 가망이 거의 없는 희망');
+    expect(m.auto).toBe(false);
+    const words = (text: string) => planWords([{ ...extractAnswer(text), recency: 0, msgId: 'm' }], rpIndex(), wordIndex(), advIndex(), BASIC_VERBS, { level: 'C2', cover: commonIndex(), besidePhrases: true, takenSentences: new Set(), max: 60 }).own.map((w) => w.match.lemma);
+    expect(words('“It was a forlorn hope at best, and they all knew it.”')).not.toContain('forlorn');
+    expect(words('“A forlorn child stood by the gate in the rain.”')).toContain('forlorn');
   });
 });

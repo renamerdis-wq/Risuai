@@ -6997,17 +6997,22 @@ async function chooseDevice(page) {
       const s1 = await st();
       const card = await dev(p, () => { const d = window.__dev.app.store.data; const c = d.cards[0]; const sn = d.sentences[0]; return { ex: c.exampleId, ans: c.answer, ok: sn.en.slice(c.start, c.end) === c.answer, src: sn.src, work: sn.work, q: d.session.queue.length, shown: document.querySelector('.q-line').innerText.includes('turn off') }; });
       expect(s1.cards === 1 && s1.sents === 1 && s1.reviews === 0 && s1.acorns === 10 && s1.reqs === 0 && s1.reads === readsBase && card.ex === 'ex.a2.0001' && card.ok && card.src === 'example' && card.work === '내장 예문' && card.q === 1 && !card.shown, `${tag} 담고 풀기: 카드 한 장(중복 없음), 출처는 내장 예문, 기록 · 보상은 아직 없고 정답은 보이지 않음: ` + JSON.stringify([s1, card]));
-      const srcLabel = await dev(p, () => ({ src: (document.querySelector('#q-src') || {}).textContent, ko: (document.querySelector('#q-ko-src') || {}).textContent }));
+      const srcLabel = await dev(p, () => ({ src: (document.querySelector('#q-src') || {}).textContent, ko: (document.querySelector('#q-ko-src') || {}).textContent, chips: [...document.querySelectorAll('main .row .chip')].slice(0, 2).map((c) => c.textContent).join('|') }));
+      expect(srcLabel.chips === '새 학습|표현', `${tag} 퀴즈 배지: 새 카드는 [새 학습] + [표현](같은 말을 되풀이하지 않음): ` + srcLabel.chips);
       expect(srcLabel.src === '출처 · 내장 예문' && srcLabel.ko === '· 예문 번역', `${tag} 내장 카드: 출처와 "예문 번역" 표시: ` + JSON.stringify(srcLabel));
       // 한 장을 풀고 마친다 → 결과를 먼저 읽고, 오늘 화면으로 돌아오면 시즌 배지 알림 한 건
       const ans = await dev(p, () => window.__dev.app.scratch.quiz.q.target);
       await p.locator('input.blank').first().fill(ans);
       await p.keyboard.press('Enter');
+      await dev(p, () => { const m = document.querySelector('main'); m.scrollTop = m.scrollHeight; });
       await p.locator('.actionbar .btn.pri').first().click();
       await p.waitForSelector('#finish-title');
+      await p.waitForTimeout(350);
       expect((await p.locator('.overlay').count()) === 0 && (await p.locator('#finish-plan').innerText()).includes('1/10장'), `${tag} 완료 화면을 먼저 읽는다(배지 알림이 가리지 않음): ` + (await p.locator('#finish-plan').innerText()));
       // (1.76.0) 완료 화면: 이동 동작이 목표 바로 아래에 모여 있고(320px 에서도 화면 안), 예문 이어 고르기와 채팅 찾기를 구분한다
       const nav = await dev(p, () => { const r = (id) => { const e = document.querySelector(id); if (!e) return null; const b = e.getBoundingClientRect(); return { t: e.textContent, top: Math.round(b.top), bottom: Math.round(b.bottom) }; }; return { ex: r('#finish-examples'), chat: r('#finish-more'), today: r('#finish-today'), plan: r('#finish-plan'), h: innerHeight, reads: window.__dev.chatReads || 0 }; });
+      const face = await dev(p, () => { const m = document.querySelector('#finish-mascot').getBoundingClientRect(); return { top: Math.round(m.top), st: document.querySelector('main').scrollTop }; });
+      expect(face.st === 0 && face.top >= 0, `${tag} 완료 화면: 맨 위에서 시작해 잉수 얼굴이 보임: ` + JSON.stringify(face));
       expect(nav.ex && nav.ex.t === '내장 예문 더 고르기 · 최대 9장' && nav.chat.t === '채팅에서 표현 찾기' && nav.ex.top > nav.plan.top && nav.ex.top < nav.chat.top && nav.chat.top < nav.today.top && nav.today.bottom <= nav.h, `${tag} 완료 화면: [내장 예문 더 고르기 · 최대 9장] · [채팅에서 표현 찾기] · [오늘 화면으로]가 목표 바로 아래, 스크롤 없이: ` + JSON.stringify(nav));
       await shot(p, `150-finish-${w}`);
       // 완료 화면에서 바로 예문으로: 채팅을 읽지 않고 남은 9장이 미선택으로 열린다
@@ -7032,7 +7037,9 @@ async function chooseDevice(page) {
       await p.waitForTimeout(800);
       const after = await dev(p, () => { const d = window.__dev.app.store.data; return { goal: document.querySelector('#goal-text').textContent, streak: (document.querySelector('.streak .num') || {}).textContent, acorns: d.acorns.total, notice: (d.settings.badgeNotice || []).length, ov: document.querySelectorAll('.overlay').length, invite: !!document.querySelector('#season-invite') }; });
       const moreEx = await dev(p, () => ({ t: (document.querySelector('#more-examples') || {}).textContent, first: !!document.querySelector('#first-examples') }));
-      expect(moreEx.t === '내장 예문 더 고르기 · 최대 9장' && !moreEx.first, `${tag} 오늘 화면: 한 장 푼 뒤에도 예문 입구가 남아 있음: ` + JSON.stringify(moreEx));
+      const bottom = await dev(p, () => { const r = (q) => { const e = document.querySelector(q); return e ? e.getBoundingClientRect() : null; }; const ex = r('#more-examples'), oc = r('#open-collect'), goal = r('#goal-text'), bar = r('.actionbar.home') || r('.actionbar'); return { guide: (document.querySelector('#cta-guide') || {}).textContent, sameRow: !!ex && !!oc && Math.abs(ex.top - oc.top) < 2, h: ex ? Math.round(ex.height) : 0, barH: bar ? Math.round(bar.height) : 0, goalSeen: !!goal && !!bar && goal.bottom <= bar.top + 1 && goal.top >= 0, vh: innerHeight }; });
+      expect(moreEx.t === '내장 예문 · 최대 9장' && !moreEx.first && bottom.guide === '목표까지 9장 남았어요. 어디서 더 찾아볼까요?' && bottom.sameRow && bottom.h >= 44, `${tag} 오늘 화면: 한 장 푼 뒤에도 예문 입구가 있고, 실제 남은 수로 묻고, 두 단추가 한 줄(44px 이상): ` + JSON.stringify({ moreEx, bottom }));
+      await shot(p, `150-today-${w}`);
       expect(after.goal === '1 / 10장' && after.streak === '1일' && after.acorns === aBefore && after.notice === 0 && after.ov === 0 && after.invite, `${tag} 한 장 뒤: 1 / 10장 · 연속 1일, 배지 알림은 다시 뜨지 않고(지급 한 번) 시즌 초대는 이제 보임: ` + JSON.stringify(after));
       await p.reload();
       await p.waitForSelector('#goal-text');
@@ -7202,6 +7209,9 @@ async function chooseDevice(page) {
       await start('C2', ['l29-c2-035']);
       await answer('respect');
       const r35 = await dev(p, () => { const c = document.querySelector('#q-contrast'); const b = c.getBoundingClientRect(); return { head: document.querySelector('#q-fb-head').innerText.trim(), tip: c.innerText, cut: c.scrollWidth > c.clientWidth + 1 || b.right > innerWidth || b.left < 0, alt: !!document.querySelector('#q-alt'), leak: /\bdeference\b/.test(document.querySelector('main').innerText), ko: document.querySelector('#q-ko').innerText, finished: !!window.__dev.app.scratch.quiz.finished, fits: document.documentElement.scrollWidth <= innerWidth, btns: [...document.querySelectorAll('.actionbar .btn')].map((b) => b.textContent.trim()).join('|') }; });
+      await p.waitForTimeout(300);
+      const fit = await dev(p, () => { const m = document.querySelector('main').getBoundingClientRect(); const bar = document.querySelector('.actionbar').getBoundingClientRect(); const head = document.querySelector('#q-fb-head').getBoundingClientRect(); const tip = document.querySelector('#q-contrast').getBoundingClientRect(); const inp = document.querySelector('input.blank').getBoundingClientRect(); const sub = document.querySelector('#q-submit').getBoundingClientRect(); const lim = Math.min(m.bottom, bar.top > m.top ? bar.top : m.bottom) + 1; return { head: head.top >= m.top - 1, tip: tip.bottom <= lim, input: inp.top >= m.top - 1 && inp.bottom <= lim, submit: sub.bottom <= innerHeight && sub.top >= 0, vh: innerHeight }; });
+      expect(fit.head && fit.tip && fit.submit && (fit.input || fit.vh < 600), `${tag} 뜻 구별 안내: 제목이 잘리지 않고 안내 끝과 [다시 제출]이 화면 안(높은 화면에서는 빈칸도): ` + JSON.stringify(fit));
       expect(r35.head.endsWith('이번엔 이 뜻까지 살려 볼까요?') && r35.tip === 'respect도 문맥에 자연스러워요. 이번에는 상대를 존중해서 자기 의견을 내세우지 않는 태도까지 담은 말을 찾아볼까요?' && !r35.cut && !r35.alt && !r35.leak && !r35.finished && r35.fits && r35.ko.includes('자기 의견을 내세우지 않는 태도') && r35.btns === '힌트|다시 제출', `${tag} C2-035 respect: 제목과 긴 해설이 잘리지 않고, 원문 · 비교 칸 비노출, 번역 보완: ` + JSON.stringify(r35));
       await shot(p, `151-c2035-${w}`);
       await answer('deference');
@@ -7223,7 +7233,7 @@ async function chooseDevice(page) {
     }
   });
 
-  await test('L28-1 같은 문장 안의 두 후보: C2 · C1 학습자에게는 그 문장의 고급 낱말을 먼저 보이고 [이 문장의 다른 표현]으로 표현과 바꿔 볼 수 있으며, 바꾸면 앞선 선택과 고른 뜻이 지워져 한 문장에서 한 장만 담기고, 담은 문장에는 단추가 없고, B1 학습자의 화면은 그대로다', async () => {
+  await test('L28-1 같은 문장 안의 두 후보: C2 · C1 학습자에게는 그 문장의 고급 낱말을 먼저 보이고 [⇄ ○○로 바꾸기]로 같은 문장의 다른 표현 · 낱말과 바꿔 볼 수 있으며(표현끼리도, 세 후보는 한 바퀴), 바꾼 줄이 화면 안에 남고 초점이 단추로 돌아오며, 그 문장의 선택과 고른 뜻만 풀리고, 한 문장에서 한 장만 담기고, B1 학습자의 화면은 그대로다', async () => {
     for (const [w, hgt] of [[320, 568], [390, 844]]) {
       const tag = `${w}×${hgt}`;
       const p = await open('date=2026-06-10&chat=alt&lex=on', undefined, { viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
@@ -7232,44 +7242,97 @@ async function chooseDevice(page) {
         await dev(p, (lv) => { const a = window.__dev.app; a.store.data.level.expression.manual = lv; delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find'); }, lv);
         await p.waitForSelector('#lex-head');
       };
-      const view = () => dev(p, () => ({ dict: [...document.querySelectorAll('.urow[data-kind="d"] .uterm')].map((e) => e.textContent), cf: [...document.querySelectorAll('.urow[data-kind="c"]')].map((e) => ({ term: e.querySelector('.uterm').textContent, tags: e.querySelector('.utags') ? e.querySelector('.utags').innerText.replace(/\s+/g, ' ') : '', alt: !!e.querySelector('.alt-btn') })), alts: document.querySelectorAll('.alt-btn').length, sel: document.querySelector('#sel-count').textContent, fits: document.documentElement.scrollWidth <= innerWidth, cards: window.__dev.app.store.data.cards.length, sents: window.__dev.app.store.data.sentences.length, reqs: window.__dev.requests.length }));
-      // B1: 기존 그대로(for a moment 가 자동 추천, 같은 문장의 C2 낱말은 수준 밖이라 권하지 않는다)
+      const view = () => dev(p, () => ({ dict: [...document.querySelectorAll('.urow[data-kind="d"] .uterm')].map((e) => e.textContent), cf: [...document.querySelectorAll('.urow[data-kind="c"]')].map((e) => ({ term: e.querySelector('.uterm').textContent, tags: e.querySelector('.utags') ? e.querySelector('.utags').innerText.replace(/\s+/g, ' ') : '', next: (e.querySelector('.alt-btn') || { dataset: {} }).dataset.next || '' })), alts: document.querySelectorAll('.alt-btn').length, sel: document.querySelector('#sel-count').textContent, fits: document.documentElement.scrollWidth <= innerWidth, cards: window.__dev.app.store.data.cards.length, sents: window.__dev.app.store.data.sentences.length, reviews: window.__dev.app.store.data.reviews.length, acorns: window.__dev.app.store.data.acorns.total, reqs: window.__dev.requests.length }));
+      const row = (term) => p.locator('.urow[data-key]', { has: p.locator('.uterm', { hasText: new RegExp('^' + term + '$') }) });
+      /** 그 줄의 단추를 누르고, 바뀐 줄(새 표현)의 위치와 초점을 돌려준다 */
+      const swap = async (from, to) => {
+        const btn = row(from).locator('.alt-btn');
+        const label = (await btn.innerText()).replace(/\s+/g, ' ').trim();
+        const before = await btn.evaluate((b) => Math.round(b.getBoundingClientRect().top));
+        await btn.click();
+        await row(to).waitFor({ state: 'attached' });
+        await p.waitForTimeout(350);
+        const pos = await row(to).evaluate((r) => { const b = r.getBoundingClientRect(); const m = document.querySelector('main').getBoundingClientRect(); const bar = document.querySelector('.actionbar.ubar').getBoundingClientRect(); const a = r.querySelector('.alt-btn'); const ab = a ? a.getBoundingClientRect() : null; return { top: Math.round(b.top), bottom: Math.round(b.bottom), inView: b.top >= m.top && b.bottom <= bar.top + 1, btnInView: !ab || (ab.top >= m.top && ab.bottom <= bar.top + 1), btnH: ab ? Math.round(ab.height) : 0, focused: !!a && document.activeElement === a, hit: !ab || r.contains(document.elementFromPoint(ab.left + 8, ab.top + ab.height / 2)) }; });
+        return { label, before, ...pos };
+      };
+      // B1: 기존 그대로
       await enter('B1');
       let v = await view();
-      expect(v.dict.join() === 'for a moment' && !v.cf.some((c) => c.term === 'awning') && v.cf.length === 2 && v.alts === 0, `${tag} B1: 순서와 수량 그대로, 다른 표현 단추 없음: ` + JSON.stringify(v));
-      // C2: awning(내 수준)을 먼저, for a moment 는 [이 문장의 다른 표현]으로
+      expect(v.dict.includes('for a moment') && !v.cf.some((c) => c.term === 'awning') && v.alts === 0, `${tag} B1: 순서와 수량 그대로, 바꾸기 단추 없음: ` + JSON.stringify(v));
+      // C2: awning(내 수준)을 먼저. 단추에 다음 후보가 적혀 있다
       await enter('C2');
       v = await view();
       const aw = v.cf.find((c) => c.term === 'awning');
-      expect(aw && aw.tags.includes('내 수준 C2') && aw.alt && !v.dict.includes('for a moment') && v.sel === '0장 선택' && v.fits && v.cf.filter((c) => /낱말/.test(c.tags)).length <= 3, `${tag} C2: 같은 문장에서 awning 을 먼저 보이고 for a moment 는 숨김(한 문장에 한 줄), 낱말은 세 개 이내: ` + JSON.stringify(v));
+      expect(aw && aw.tags.includes('내 수준 C2') && aw.next === 'for a moment' && !v.dict.includes('for a moment') && v.sel === '0장 선택' && v.fits && v.cf.filter((c) => /낱말/.test(c.tags)).length <= 3, `${tag} C2: awning 을 먼저, 단추는 [⇄ for a moment로 바꾸기], 낱말 세 개 이내: ` + JSON.stringify(v));
       await shot(p, `152-word-${w}`);
-      // 뜻을 골라 선택 → 다른 표현으로 바꾸면 앞선 선택과 고른 뜻이 지워진다
-      await p.locator('.urow[data-kind="c"]', { hasText: 'awning' }).locator('.sense-btn').click();
+      // 다른 줄을 하나 골라 둔다(보존되는지 본다)
+      const other = v.dict[0];
+      await dev(p, () => { const d = document.querySelector('#lex-lower'); if (d) d.open = true; });
+      await p.waitForTimeout(150);
+      if (other) await row(other).locator('.ucheck').click();
+      const base = (await view()).sel;
+      // 뜻을 골라 선택 → 바꾸면 이 문장의 선택과 뜻만 풀리고 알림이 뜬다. 다른 줄의 선택은 그대로
+      await row('awning').locator('.sense-btn').click();
       await p.locator('#cf-keep').click();
       await p.waitForSelector('#lex-head');
+      const withAw = (await view()).sel;
+      let sw = await swap('awning', 'for a moment');
       v = await view();
-      expect(v.sel === '1장 선택', `${tag} awning 의 뜻을 골라 선택(1장): ` + v.sel);
-      await p.locator('.urow[data-kind="c"]', { hasText: 'awning' }).locator('.alt-btn').click();
-      v = await view();
-      expect(v.dict.includes('for a moment') && !v.cf.some((c) => c.term === 'awning') && v.sel === '0장 선택' && v.cards === 0 && v.fits, `${tag} 다른 표현으로 바꾸면 for a moment 가 나오고 awning 과 그 선택은 사라짐(두 장으로 세지 않음): ` + JSON.stringify(v));
+      const note = await p.locator('#swap-note').innerText().catch(() => '');
+      expect(sw.label === '⇄ for a moment로 바꾸기' && sw.inView && sw.btnInView && sw.focused && sw.hit && sw.btnH >= 44 && v.dict.includes('for a moment') && !v.cf.some((c) => c.term === 'awning') && v.sel === base && withAw !== base && note === '표현을 바꿔서 이 문장의 선택을 해제했어요.' && v.cards === 0 && v.fits, `${tag} awning → for a moment: 바뀐 줄과 단추가 화면 안(초점 복원, 44px), 이 문장의 선택만 풀리고 알림, 다른 줄은 그대로: ` + JSON.stringify({ sw, sel: [base, withAw, v.sel], note }));
       await shot(p, `152-phrase-${w}`);
-      // 다시 누르면 돌아오고, 고른 뜻은 남아 있지 않다
-      await p.locator('.urow[data-kind="d"]', { hasText: 'for a moment' }).locator('.ucheck').click();
-      expect((await view()).sel === '1장 선택', `${tag} for a moment 선택(1장)`);
-      await p.locator('.urow[data-kind="d"]', { hasText: 'for a moment' }).locator('.alt-btn').click();
+      // 역방향: 단추가 [⇄ awning로 바꾸기]로 바뀌어 있고, 돌아오면 미선택 · 고른 뜻 없음
+      sw = await swap('for a moment', 'awning');
       v = await view();
-      const back = await p.locator('.urow[data-kind="c"]', { hasText: 'awning' }).locator('.sense-btn').innerText();
-      expect(v.cf.some((c) => c.term === 'awning') && !v.dict.includes('for a moment') && v.sel === '0장 선택' && back === '뜻 고르기', `${tag} 다시 누르면 awning 으로 돌아오고 앞선 선택 · 고른 뜻은 없음: ` + JSON.stringify({ sel: v.sel, back }));
-      // 표현 쪽으로 바꿔 담는다 → 그 문장에서 카드 한 장, 담은 뒤에는 단추가 없다
-      await p.locator('.urow[data-kind="c"]', { hasText: 'awning' }).locator('.alt-btn').click();
-      await p.locator('.urow[data-kind="d"]', { hasText: 'for a moment' }).locator('.ucheck').click();
+      const back = await row('awning').locator('.sense-btn').innerText();
+      expect(sw.label === '⇄ awning로 바꾸기' && sw.inView && sw.btnInView && sw.focused && v.sel === base && back === '뜻 고르기' && (await p.locator('#swap-note').count()) === 0, `${tag} for a moment → awning: 위치 · 초점 유지, 미선택 · 고른 뜻 없음, 풀린 것이 없으면 알림도 없음: ` + JSON.stringify({ sw, sel: v.sel, back }));
+      // C1: 표현끼리(hold one's breath ↔ in spite of oneself) · 보충 표현끼리(k03) · 세 후보 한 바퀴
+      await enter('C1');
+      v = await view();
+      const all = [...v.dict, ...v.cf.map((c) => c.term)];
+      const nextOf = async (term) => row(term).locator('.alt-btn').getAttribute('data-next').catch(() => null);
+      expect(all.includes("hold one's breath") && (await nextOf("hold one's breath")) === 'in spite of oneself', `${tag} C1: hold one's breath 줄에 [⇄ in spite of oneself로 바꾸기]: ` + JSON.stringify(all));
+      await dev(p, () => { const d = document.querySelector('#lex-lower'); if (d) d.open = true; });
+      sw = await swap("hold one's breath", 'in spite of oneself');
+      v = await view();
+      expect(sw.inView && sw.btnInView && sw.focused && !([...v.dict, ...v.cf.map((c) => c.term)].includes("hold one's breath")) && (await nextOf('in spite of oneself')) === "hold one's breath", `${tag} 표현끼리 교체: 한 문장에 한 줄, 단추는 되돌아갈 표현을 적음: ` + JSON.stringify(sw));
+      if (w === 320) await shot(p, '152-p2p-320'); else await shot(p, '152-p2p-390');
+      // 보충 표현끼리: against one's better judgment ↔ the corner of one's mouth twitches. judgement · twitched 는 단독 후보가 아니다
+      v = await view();
+      const k03 = [...v.dict, ...v.cf.map((c) => c.term)];
+      expect(k03.includes("against one's better judgment") && (await nextOf("against one's better judgment")) === "the corner of one's mouth twitches" && !k03.includes('judgement') && !k03.includes('twitched'), `${tag} k03: 두 표현을 바꿔 고를 수 있고, 표현 안의 낱말은 단독으로 나오지 않음: ` + JSON.stringify(k03));
+      sw = await swap("against one's better judgment", "the corner of one's mouth twitches");
+      expect(sw.inView && sw.focused && (await nextOf("the corner of one's mouth twitches")) === "against one's better judgment", `${tag} k03 교체 뒤에도 줄이 보이고 되돌릴 수 있음: ` + JSON.stringify(sw));
+      // 세 후보: fold one's arms → lean back → creaked → fold one's arms (낱말이 세 개 미만일 때)
+      v = await view();
+      const start3 = ["fold one's arms", 'lean back', 'creaked'].find((t) => [...v.dict, ...v.cf.map((c) => c.term)].includes(t));
+      const seen3 = [start3];
+      let cur3 = start3;
+      for (let k = 0; k < 3 && cur3; k++) {
+        const nx = await nextOf(cur3);
+        if (!nx) break;
+        const nxTerm = nx === 'creak' ? 'creaked' : nx;
+        await swap(cur3, nxTerm);
+        cur3 = nxTerm;
+        seen3.push(cur3);
+      }
+      const words3 = (await view()).cf.filter((c) => /낱말/.test(c.tags)).length;
+      expect(seen3.length >= 3 && seen3[seen3.length - 1] === start3 && new Set(seen3).size === seen3.length - 1 && words3 <= 3, `${tag} 후보가 여럿이면 한 번씩 거쳐 처음으로 돌아옴(낱말 세 개 이내): ` + JSON.stringify({ seen3, words3 }));
+      // 담기: 표현 쪽으로 바꿔 담는다 → 그 문장에서 카드 한 장, 담은 줄에는 단추가 없고, 선택만으로는 기록 · 보상이 없다
+      await enter('C2');
+      await swap('awning', 'for a moment');
+      await dev(p, () => { const d = document.querySelector('#lex-lower'); if (d) d.open = true; });
+      await row('for a moment').locator('.ucheck').click();
+      v = await view();
+      expect(v.cards === 0 && v.reviews === 0 && v.acorns === 0, `${tag} 고르기만 해서는 카드 · 기록 · 도토리 없음: ` + JSON.stringify(v));
       await p.locator('#lex-save').click();
       if (await p.locator('.sheet').count().then((n) => n > 0).catch(() => false)) await chooseDevice(p);
       await p.waitForFunction(() => /담음 1장|1장 담았어요/.test(document.querySelector('#saved-count').textContent));
       v = await view();
-      const one = await dev(p, () => { const d = window.__dev.app.store.data; return { cards: d.cards.map((c) => c.answer), sents: d.sentences.length, btn: !!document.querySelector('.urow[data-saved] .alt-btn') }; });
-      expect(one.cards.length === 1 && one.cards[0] === 'for a moment' && one.sents === 1 && !one.btn && v.reqs === 0, `${tag} 한 문장에서 한 장만 담김, 담은 문장에는 단추 없음, 모델 요청 0: ` + JSON.stringify(one));
-      // 다시 찾기: 담은 문장은 두 후보 모두 다시 나오지 않는다
+      const one = await dev(p, () => { const d = window.__dev.app.store.data; return { cards: d.cards.map((c) => c.answer), sents: d.sentences.length, btn: !!document.querySelector('.urow[data-saved] .alt-btn'), reviews: d.reviews.length, session: !!d.session }; });
+      expect(one.cards.length === 1 && one.cards[0] === 'for a moment' && one.sents === 1 && !one.btn && one.reviews === 0 && !one.session && v.reqs === 0, `${tag} 한 문장에서 한 장만 담김, 담은 줄에 단추 없음, 학습 기록 · 묶음 없음, 모델 요청 0: ` + JSON.stringify(one));
+      await shot(p, `152-saved-${w}`);
+      // 재검색: 담은 문장의 후보는 모두 다시 나오지 않는다
       await enter('C2');
       v = await view();
       expect(!v.dict.includes('for a moment') && !v.cf.some((c) => c.term === 'awning'), `${tag} 재검색: 담은 문장의 두 후보 모두 다시 권하지 않음: ` + JSON.stringify(v));
@@ -7278,7 +7341,7 @@ async function chooseDevice(page) {
       await enter('C1');
       v = await view();
       const aw1 = v.cf.find((c) => c.term === 'awning');
-      expect(aw1 && aw1.tags.includes('한 단계 위') && aw1.alt && !v.dict.includes('for a moment'), `${tag} C1: 한 단계 위의 awning 을 먼저: ` + JSON.stringify(v));
+      expect(aw1 && aw1.tags.includes('한 단계 위') && aw1.next === 'for a moment' && !v.dict.includes('for a moment'), `${tag} C1: 한 단계 위의 awning 을 먼저: ` + JSON.stringify(v));
       expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
       await p.context().close();
     }

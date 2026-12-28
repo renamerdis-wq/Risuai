@@ -51,7 +51,18 @@ export const FIXTURES: Record<string, ChatSnapshot> = {
     key: 'alt',
     title: '가상 채팅 · 같은 문장의 두 후보',
     streaming: false,
-    messages: [u('차양을 올려다본다.'), c('"The awning sagged for a moment." Nobody moved. Mara counted the coins twice.', 'y1'), u('문을 두드린다.'), c('"Take a look at the spangled curtain," he said. The street was empty.', 'y2')],
+    messages: [
+      u('차양을 올려다본다.'),
+      c('"The awning sagged for a moment." Nobody moved. Mara counted the coins twice.', 'y1'),
+      u('문을 두드린다.'),
+      c('"Take a look at the spangled curtain," he said. The street was empty.', 'y2'),
+      u('숨을 죽인다.'),
+      // 표현끼리: hold one's breath ↔ in spite of oneself / 세 후보: fold one's arms → lean back → creak
+      c('Beatrix held her breath in spite of herself. Mr Dunmore folded his arms and leaned back, and his chair creaked like an old ship.', 'y3'),
+      u('웃음을 참는다.'),
+      // 보충 표현끼리: 각 표현 안의 judgement · twitched 는 단독으로 권하지 않는다
+      c('Against her better judgement, the corner of her mouth twitched. The clock struck nine.', 'y4'),
+    ],
   },
   /** 내장 사전의 표현이 든 영문 답변(가상). 자동 후보 · 뜻 확인 후보 · 아무것도 없는 문장이 섞여 있다 */
   lex: {
