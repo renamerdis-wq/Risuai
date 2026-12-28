@@ -67,6 +67,10 @@ async function aiPick(page, keep) {
   await page.locator('#ai-next').click();
 }
 /** (L29) 시즌 배지 알림은 첫 실제 학습 뒤에 뜬다: 예전 시험들은 '이미 한 번 공부한 사람'으로 만들어 알림을 받고 닫는다(지급은 방문 때 이미 끝나 있다) */
+/** (L29) 선물 안내 한 줄 · 시즌 초대는 첫 실제 학습 뒤에 보인다: 선물 시험은 '이미 한 번 공부한 사람'으로 둔다 */
+async function seedStudied(page) {
+  await page.evaluate(async () => { const a = window.__dev.app; if (!a.store.data.reviews.some((r) => r.first !== 'skipped')) a.store.data.reviews.push({ cardId: 'seed-studied', date: '2026-01-05', at: '2026-01-05T03:00:00.000Z', mode: 'recall', first: 'correct', hint: false, stage: 0, fresh: true }); await a.render(); });
+}
 async function badgeThanks(page) {
   await page.evaluate(async () => { const a = window.__dev.app; a.store.data.reviews.push({ cardId: 'seed-studied', date: '2026-01-05', at: '2026-01-05T03:00:00.000Z', mode: 'recall', first: 'correct', hint: false, stage: 0, fresh: true }); await a.render(); });
   await page.waitForSelector('#badge-thanks');
@@ -3410,6 +3414,7 @@ async function chooseDevice(page) {
     // 한 시간 뒤(다음 방문): 오늘 화면에 한 줄, 방에서는 잉수가 선물을 내민다
     await toHome(p);
     await careAt(p, 1.1);
+    await seedStudied(p);
     expect((await p.locator('#gift-hint').innerText()).includes('잉수가 뭔가 준비했어요'), '오늘 화면에 한 줄');
     await p.locator('#gift-hint').click();
     await p.waitForSelector('#gift-open');
@@ -3553,6 +3558,8 @@ async function chooseDevice(page) {
     const p = await careSetup('date=2026-12-24&chat=empty&gifts=on');
     const g = () => dev(p, () => { const x = window.__dev.app.store.data.care.gifts || {}; return { q: (x.queue || []).map((o) => o.id).join(), m: (x.memories || []).map((o) => o.id).join() }; });
     expect((await g()).q === 'winter-2026', '겨울의 첫 방문: 눈 결정이 준비됨 ' + JSON.stringify(await g()));
+    await seedStudied(p);
+    await p.waitForTimeout(300);
     expect((await p.locator('#gift-hint').count()) === 1, '오늘 화면에 한 줄');
     // 친밀도 2단계에 닿으면 편지가 먼저 보인다
     await dev(p, () => { const a = window.__dev.app; a.store.data.care.bond = { pts: 60 }; a.store.data.settings.nickname = '도토리'; return a.store.commit('core', 'settings').then(() => a.render()); });
@@ -4821,7 +4828,7 @@ async function chooseDevice(page) {
       if (width === 390) await shot(p, '127-hello');
       await p.waitForTimeout(600);
       const after = await dev(p, () => ({ sprite: !!document.querySelector('#hello-sprite'), shown: getComputedStyle(document.querySelector('.study .stage .mascot .sprite')).visibility, seen: window.__dev.app.store.data.settings.helloSeen, card: (document.querySelector('#cta-guide') || {}).textContent, tryBtn: !!document.querySelector('#hello-try'), find: [...document.querySelectorAll('.actionbar .btn')].map((b) => b.textContent).join('|'), reqs: window.__dev.requests.length }));
-      expect(!after.sprite && after.shown === 'visible' && after.seen === true && after.card.startsWith('첫 표현, 같이 찾아볼까?') && after.tryBtn && after.find.includes('예문으로 체험') && after.find.includes('오늘의 표현 담기') && after.reqs === 0, `${width}px 끝나면 평소 모습으로, 첫 표현 안내와 두 시작 경로가 보임(요청 0건): ` + JSON.stringify(after));
+      expect(!after.sprite && after.shown === 'visible' && after.seen === true && after.card.startsWith('준비 끝! 첫 표현을 같이 찾아볼까?') && after.tryBtn && after.find.includes('예문으로 체험') && after.find.includes('오늘의 표현 담기') && after.reqs === 0, `${width}px 끝나면 평소 모습으로, 첫 표현 안내와 두 시작 경로가 보임(요청 0건): ` + JSON.stringify(after));
       const link = await dev(p, () => { const b = document.querySelector('#room-link').getBoundingClientRect(); const s = document.querySelector('.study').getBoundingClientRect(); return { h: Math.round(b.height), inside: b.right <= s.right && b.bottom <= s.bottom && b.left >= s.left, text: document.querySelector('#room-link').textContent }; });
       expect(link.h >= 44 && link.inside && link.text === '잉수의 방 〉', `${width}px 삽화 오른쪽 아래에 잉수의 방 버튼(44px 이상): ` + JSON.stringify(link));
       await dev(p, () => window.__dev.app.render());
@@ -5577,7 +5584,7 @@ async function chooseDevice(page) {
       const a2 = await visible(p, '.actionbar.home .btn.pri');
       const guide = await dev(p, () => ({ text: document.querySelector('#cta-guide').textContent, dup: !!document.querySelector('#hello-card'), bi: !!document.querySelector('#cta-bilingual'), scroll: document.querySelector('main').scrollTop, reqs: window.__dev.requests.length }));
       expect(a1 && a2 && a1.h >= 44 && a2.h >= 44 && a1.inView && a2.inView && a1.hit && a2.hit && guide.scroll === 0, `${tag} 첫 화면: 예문 체험과 채팅에서 표현 찾기가 스크롤 없이 44px 이상으로 보이고 다른 것에 가려지지 않음: ` + JSON.stringify([a1, a2]));
-      expect(guide.text.startsWith('첫 표현, 같이 찾아볼까?') && !guide.text.includes('지금 풀 카드가 없어요') && !guide.dup && guide.bi && guide.reqs === 0, `${tag} 안내는 한 번만(중복 카드 없음), 한영 같이 보기는 남아 있음: ` + JSON.stringify(guide));
+      expect(guide.text.startsWith('준비 끝! 첫 표현을 같이 찾아볼까?') && !guide.text.includes('지금 풀 카드가 없어요') && !guide.dup && guide.bi && guide.reqs === 0, `${tag} 안내는 한 번만(중복 카드 없음), 한영 같이 보기는 남아 있음: ` + JSON.stringify(guide));
       await shot(p, `131-first-${w}`);
       // 수준 안내는 다른 화면으로 가면 닫힌다(오류 알림은 그대로 둔다)
       // (L23) 첫 설정의 마지막 단계가 찾기 방식이 되어, 오늘 화면에 뜨는 안내는 '설정을 저장했어요'다.
@@ -6695,10 +6702,12 @@ async function chooseDevice(page) {
       expect((await p.locator('#lex-save').innerText()) === `선택한 표현 담기 · ${2 + aiPickN}장`, `${tag} 세 구역의 미저장 선택분을 함께 셈(${2 + aiPickN}장)`);
       await shot(p, `149-selected-${w}`);
       // 담기 전 신규 저장 0장 → 한 번에 담기(연타해도 한 번)
+      await dev(p, () => { const m = document.querySelector('main'); m.scrollTop = m.scrollHeight; });
+      const topBefore = await dev(p, () => document.querySelector('main').scrollTop);
       await p.locator('#lex-save').dblclick();
       await p.waitForFunction((n) => new RegExp(`담음 ${n}장|${n}장 담았어요`).test(document.querySelector('#saved-count').textContent), 2 + aiPickN);
       const flash = await dev(p, () => ({ t: document.querySelector('#saved-count').textContent, top: document.querySelector('main').scrollTop, max: document.querySelector('main').scrollHeight - document.querySelector('main').clientHeight }));
-      expect(/^서재에 \d+장 담았어요!$/.test(flash.t) && (flash.max < 40 || flash.top > 0), `${tag} 담은 직후: 아래쪽에서 결과를 읽을 수 있고 보던 자리가 유지됨: ` + JSON.stringify(flash));
+      expect(/^서재에 \d+장 담았어요!$/.test(flash.t) && (topBefore === 0 || flash.top > 0), `${tag} 담은 직후: 아래쪽에서 결과를 읽을 수 있고 보던 자리가 유지됨: ` + JSON.stringify(flash));
       const s3 = await st();
       const v3 = await dev(p, () => ({ title: document.querySelector('#find-title').textContent, counts: document.querySelector('#lex-counts').textContent, saved: [...document.querySelectorAll('.urow[data-saved="1"]')].map((r) => r.dataset.kind).sort().join(''), sel: document.querySelector('#sel-count').textContent, save: document.querySelector('#lex-save').disabled, study: document.querySelector('#lex-study').textContent, toast: document.querySelectorAll('.toast').length, rest: document.querySelectorAll('.urow:not([data-saved]):not(.useq)').length }));
       expect(s3.cards === 2 + aiPickN && s3.sents === 2 + aiPickN && !s3.session && s3.reviews === 0 && s3.acorns === s0.acorns && s3.stamp === 0 && s3.reqs === 1 && s3.lu === 1 && s3.route === 'find', `${tag} 담은 뒤: 카드 ${2 + aiPickN}장, 퀴즈 자동 시작 · 복습 · 도토리 · 도장 변화 없음, 요청은 그대로 1회: ` + JSON.stringify(s3));

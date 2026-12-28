@@ -52,12 +52,13 @@ describe('L29 내장 예문', () => {
   });
 });
 
-describe('L29 내장 예문 자료(180장)', () => {
+describe('L29 내장 예문 자료(220장: A1~B2 30장씩, C1 · C2 50장씩)', () => {
   const all = raw as Example[];
   it('여섯 수준에 30장씩, ID가 겹치지 않고, 모든 정답 범위가 원문 안의 적힌 자리에 있다', () => {
-    expect(all).toHaveLength(180);
-    expect(new Set(all.map((e) => e.id)).size).toBe(180);
-    for (const lv of LEVELS) expect(all.filter((e) => e.level === lv)).toHaveLength(30);
+    expect(all).toHaveLength(220);
+    expect(new Set(all.map((e) => e.id)).size).toBe(220);
+    expect(new Set(all.map((e) => e.en)).size).toBe(220);
+    for (const lv of LEVELS) expect(all.filter((e) => e.level === lv)).toHaveLength(lv === 'C1' || lv === 'C2' ? 50 : 30);
     for (const e of all) {
       const at = exampleStart(e);
       expect(at, e.id).toBeGreaterThanOrEqual(0);
@@ -67,7 +68,14 @@ describe('L29 내장 예문 자료(180장)', () => {
   });
   it('여섯 수준 모두 연결된다. 첫인사와 겹치는 turn off 예문은 그 수준의 맨 뒤에 권한다', () => {
     setExamples(all);
-    for (const lv of LEVELS) expect(exampleCandidates({ cards: [] }, lv)).toHaveLength(30);
+    for (const lv of LEVELS) expect(exampleCandidates({ cards: [] }, lv)).toHaveLength(lv === 'C1' || lv === 'C2' ? 50 : 30);
+    // 기존 고급 예문 30장을 이미 담은 사람: 새 20장이 남는다(031~050)
+    for (const lv of ['C1', 'C2'] as const) {
+      const had = all.filter((e) => e.level === lv).slice(0, 30).map((e, i) => ({ id: 'c' + i, exampleId: e.id }));
+      const left = exampleCandidates({ cards: had as any }, lv);
+      expect(left).toHaveLength(20);
+      expect(left[0].id).toBe(`l29-${lv.toLowerCase()}-031`);
+    }
     const a2 = exampleCandidates({ cards: [] }, 'A2');
     expect(a2[0].id).toBe('l29-a2-001');
     expect(a2[29].id).toBe('l29-a2-002');

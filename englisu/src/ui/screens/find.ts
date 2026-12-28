@@ -689,14 +689,14 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     const exOk = exampleRoom(data, app.store.today()) > 0 && exampleCandidates(data, learnerLevel(app)).length > 0;
     return frame(
       streaming,
-      h('div.empty', mascot('hungry', 96), h('p', recent.empty ? '아직 영어 답변이 없어요.' : noEn ? '이 답변에는 한국어만 남아 있어요.' : amb ? '담을 부분을 직접 골라 주세요.' : '새로 추천할 만한 영어 문장을 찾지 못했어요.'), h('p.muted', { id: 'find-alt' }, recent.empty || noEn ? (exOk ? '잉수가 준비한 예문으로 먼저 공부해 볼까요?' : '영문을 직접 붙여넣어 담을 수 있어요.') : '수량을 맞추려고 문장을 지어내지 않아요.')),
+      h('div.empty', mascot('hungry', 96), h('p', recent.empty ? '아직 영어 답변이 없어요.' : noEn ? '이 답변에는 한국어만 남아 있어요.' : amb ? '담을 부분을 직접 골라 주세요.' : '새로 추천할 만한 영어 문장을 찾지 못했어요.'), h('p.muted', { id: 'find-alt' }, recent.empty ? (exOk ? '잉수가 준비한 예문으로 먼저 공부해 볼까요?' : '영문을 직접 붙여넣어 담을 수 있어요.') : '수량을 맞추려고 문장을 지어내지 않아요.')),
       lowerOffer(),
       // (L29) 영어 답변이 없을 때의 다른 길: 내장 예문(준비돼 있을 때) · 영문 직접 붙여넣기 · 채팅으로 돌아가기
       h(
         'div.stack',
-        (recent.empty || noEn) && exOk ? btn('내장 예문으로 공부하기', () => (delete app.scratch.examples, app.replace('examples')), 'pri block', { id: 'alt-examples' }) : null,
-        btn(recent.empty || noEn ? '영문 직접 붙여넣기' : '한영 같이 보기에서 직접 담기', () => (delete app.scratch.pasteOpened, app.replace('bilingual', recent.empty || noEn ? { paste: true } : undefined)), (recent.empty || noEn) && exOk ? 'block' : 'pri block', { id: 'alt-paste' }),
-        recent.empty || noEn ? btn('채팅으로 돌아가기', () => void app.closeToChat(), 'block ghost', { id: 'alt-chat' }) : btn('다시 읽기', reset, 'block'),
+        recent.empty && exOk ? btn('내장 예문으로 공부하기', () => (delete app.scratch.examples, app.replace('examples')), 'pri block', { id: 'alt-examples' }) : null,
+        btn(recent.empty ? '영문 직접 붙여넣기' : '한영 같이 보기에서 직접 담기', () => (delete app.scratch.pasteOpened, app.replace('bilingual', recent.empty ? { paste: true } : undefined)), recent.empty && exOk ? 'block' : 'pri block', { id: 'alt-paste' }),
+        recent.empty ? btn('채팅으로 돌아가기', () => void app.closeToChat(), 'block ghost', { id: 'alt-chat' }) : btn('다시 읽기', reset, 'block'),
       ),
     );
   }
