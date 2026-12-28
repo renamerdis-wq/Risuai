@@ -873,7 +873,10 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         '',
         { disabled: !n },
       ),
-      btn(
+      // AI 보완 후보가 없을 때는 누를 수 없는 [보낼 내용 확인하기]를 보이지 않는다(위의 [같은 문장도 AI로 살펴보기]로 넓힌다).
+      aiNone
+        ? ''
+        : btn(
         '보낼 내용 확인하기',
         async () => {
           if (!n) return;
@@ -905,6 +908,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         'pri',
         { id: 'ai-next', disabled: !n }, // (AI를 쓸 수 없을 때는 누르면 까닭을 알려 준다)
       ),
+
     );
   };
   draw();

@@ -24,7 +24,7 @@ describe('정답 문구', () => {
     expect(praiseLine(c({ retry: true, help: ['hint'], typed: 3 }))).toBe('다시 만난 표현, 힌트를 보고 3번 만에 떠올렸어요.');
     expect(praiseLine(c({ retry: true, help: ['hint'] }))).toBe('다시 만난 표현, 힌트를 보고 떠올렸어요.');
     expect(praiseLine(c({ retry: true, typed: 2 }))).toBe('다시 만난 표현, 2번 만에 맞혔어요!');
-    expect([CHOICE_LINE, REVEAL_LINE, ALTERNATE_LINE]).toEqual(['보기에서 찾았어요! 이번엔 직접 써 볼까요?', '오늘은 이 표현을 익혀 둬요.', '이 표현도 자연스러워요! 이 장면에서 쓴 표현도 볼까요?']);
+    expect([CHOICE_LINE, REVEAL_LINE, ALTERNATE_LINE]).toEqual(['보기에서 찾았어요! 이번엔 직접 써 볼까요?', '오늘은 이 표현을 익혀 둬요.', '✓ 이렇게도 말할 수 있어요!']);
   });
 });
 
@@ -67,10 +67,10 @@ describe('오답 문구', () => {
     expect(nearSpelling('than', 'then')).toBe(false);
     expect(nearSpelling('form', 'from')).toBe(false);
     // 사전에 있는 다른 낱말이면 철자 실수로 단정하지 않는다
-    expect(wrongLine({ ...base, input: 'through', target: 'thorough', isWord: () => true })).toBe('아쉬워요! 한 번 더 생각해 볼까요?');
+    expect(wrongLine({ ...base, input: 'through', target: 'thorough', isWord: () => true })).toBe('원문과 달라요. 다시 해 볼까요?');
   });
   it('일반 첫 오답과, 거듭 틀렸을 때', () => {
-    expect(wrongLine({ ...base, input: 'quiet', target: 'silent' })).toBe('아쉬워요! 한 번 더 생각해 볼까요?');
+    expect(wrongLine({ ...base, input: 'quiet', target: 'silent' })).toBe('원문과 달라요. 다시 해 볼까요?');
     expect(wrongLine({ ...base, wrongs: 2, input: 'quiet', target: 'silent' })).toBe('헷갈릴 수 있어요. 작은 힌트를 볼까요?');
   });
 });

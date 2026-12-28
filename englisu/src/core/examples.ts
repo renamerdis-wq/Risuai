@@ -44,6 +44,12 @@ export function setExamples(next: Example[]): void {
   list = next.filter((e) => exampleStart(e) >= 0);
 }
 export const exampleCount = (): number => list.length;
+/** 이 수준에 준비된 예문 수(담은 것 포함) */
+export const exampleTotal = (level: Cefr): number => list.filter((e) => e.level === level).length;
+/** 지금 더 고를 수 있는 예문 수: 목표의 빈자리 · 남은 예문 · 10 가운데 가장 작은 수 */
+export function exampleOffer(data: Pick<AppData, 'reviews' | 'cards' | 'sentences' | 'settings'>, today: LocalDate, level: Cefr): number {
+  return Math.min(exampleRoom(data, today), exampleCandidates(data, level).length, EXAMPLE_MAX);
+}
 
 /** 첫인사 예시(Please turn off the light.)와 표현이 겹치는 예문: 그 수준의 맨 뒤에 권한다 */
 const LATE = new Set(['l29-a2-002']);

@@ -25,6 +25,8 @@ import { grammarView } from '../grammarView';
 import { cardGrammar } from '../../core/cardBase';
 import { scopeOfChat } from '../../core/lexUser';
 import type { App } from '../app';
+import { exampleOffer } from '../../core/examples';
+import { learnerLevel } from '../flows';
 import { exampleAltFor } from '../../core/examples';
 import { cardEntry } from './book';
 import { analysisReady, translateConsent } from '../flows';
@@ -57,6 +59,8 @@ interface QState {
   lastWrong?: string;
   /** 정답을 볼 때 견줄 내 답: 쓰다 만 것이 있으면 그것, 없으면 마지막 오답 */
   mine?: string;
+  /** (L30) 인정 답으로 받아 준 내 입력(비교 칸에 보여 준다) */
+  altMine?: string;
   select?: [number, number];
   showOptions: boolean;
   picked?: string;
@@ -287,9 +291,11 @@ export function quiz(app: App): HTMLElement {
       st.finished = true;
       st.restored = false;
       st.mood = 'idle';
-      st.message = { kind: 'info', text: ALTERNATE_LINE };
+      st.message = { kind: 'ok', text: ALTERNATE_LINE };
       // 예문에 적어 둔 차이 설명이 있으면(그 대안을 썼을 때만) 함께 보여 준다.
-      st.sub = ex?.kind === 'alternate' && normalizeAnswer(raw) === normalizeAnswer(ex.input) ? `${v.messageKo} ${ex.tip}` : v.messageKo;
+      // 내가 쓴 답과 원문을 나란히 보여 준다. 예문에 적어 둔 차이 설명은 그 대안을 썼을 때만 붙인다.
+      st.altMine = raw.trim();
+      st.sub = ex?.kind === 'alternate' && normalizeAnswer(raw) === normalizeAnswer(ex.input) ? ex.tip : '둘 다 이 문장에서 자연스러워요.';
     } else {
       st.first ??= 'wrong';
       st.mood = 'wrong';
@@ -456,7 +462,8 @@ export function quiz(app: App): HTMLElement {
             { id: 'q-ko' },
             koMark ? [sentence.ko!.slice(0, koMark[0]), h('mark', sentence.ko!.slice(koMark[0], koMark[1])), sentence.ko!.slice(koMark[1])] : sentence.ko!,
             ' ',
-            h('span.tiny', `· ${KO_LABEL[sentence.koSource || 'existing']}`),
+            h('span.tiny', { id: 'q-ko-src' }, `· ${sentence.src === 'example' ? '예문 번역' : KO_LABEL[sentence.koSource || 'existing']}`),
+            sentence.src === 'example' ? h('div.tiny', { id: 'q-src', style: 'margin-top:4px' }, '출처 · 내장 예문') : null,
           ),
         ]
       : [
@@ -528,7 +535,10 @@ export function quiz(app: App): HTMLElement {
     if (st.known) return KNOWN_LINE;
     const out = gradeCard(card, gradeInput());
     const again = !isRetry && (out.requeue || !!st.again);
-    return reviewLine({ again, today: app.store.today(), due: out.card.srs.due }) || '오늘 기록은 이미 남겼어요.';
+    const line = reviewLine({ again, today: app.store.today(), due: out.card.srs.due }) || '오늘 기록은 이미 남겼어요.';
+    // (L30) 복습 카드의 인정 답: 단계가 그대로라는 것을 밝힌다.
+    const kept = !st.fresh && st.first === 'alternate' && [...st.help].every((x) => x === 'alternate') && out.card.srs.stage === card.srs.stage;
+    return kept ? `복습 단계 유지 · ${line}` : line;
   };
   const canAgain = (): boolean => !st.known && !isRetry && !gradeCard(card, gradeInput()).requeue;
 
@@ -550,6 +560,7 @@ export function quiz(app: App): HTMLElement {
             st.value = '';
             st.message = undefined;
             st.sub = undefined;
+            st.altMine = undefined;
             st.hintStep = 0;
             st.showOptions = false;
             st.choiceSolved = false;
@@ -571,6 +582,10 @@ export function quiz(app: App): HTMLElement {
           ? h('div.q-diff', { id: 'q-diff', 'aria-hidden': 'true' }, st.diff.tokens.map((t) => (t.kind === 'miss' ? h('span.d-miss', '＋') : t.kind === 'extra' ? h('s.d-extra', t.text!) : t.kind === 'swap' ? h('span.d-swap', '↔') : t.kind === 'spell' ? h('span.d-spell', t.text!) : h('span', t.text!))))
           : null,
         h('div.fb-head', { id: 'q-fb-head' }, st.message.kind === 'try' ? h('span.fb-ic', { 'aria-hidden': 'true' }, '✎ ') : null, st.message.text),
+        // (L30) 인정 답: [내가 쓴 답 / 원문 표현] 두 칸 → 차이 설명. 긴 답은 줄바꿈한다.
+        st.finished && st.altMine && st.help.has('alternate') && !st.restored
+          ? h('div.q-alt', { id: 'q-alt', role: 'group', 'aria-label': `내가 쓴 답 ${st.altMine}, 원문 표현 ${q.target}` }, h('div.alt-cell', h('div.tiny', '내가 쓴 답'), h('div.en.alt-text', { lang: 'en' }, st.altMine)), h('div.alt-cell.orig', h('div.tiny', '원문 표현'), h('div.en.alt-text', { lang: 'en' }, q.target)))
+          : null,
         st.finished && st.sub ? h('div.fb-sub', { id: 'q-fb-sub' }, st.sub) : null,
         // 정답을 본 경우: 내가 쓴 답과 정답을 나란히, 다른 글자를 표시해 보여 준다(화면 읽기에는 한 문장으로 읽힌다).
         (() => {
@@ -941,6 +956,8 @@ function finish(app: App): HTMLElement {
     if (toChat) await app.closeToChat();
     void app.render();
   };
+  const more = !goalMet && done.length > 0 && planNow.left === 0;
+  const exLeft = more ? exampleOffer(data, app.store.today(), learnerLevel(app)) : 0;
   return h(
     'div',
     { style: 'display:flex;flex-direction:column;height:100%;min-height:0' },
@@ -954,7 +971,17 @@ function finish(app: App): HTMLElement {
       // 하루 계획에서 어디까지 왔는지: 다 했으면 그렇게, 남았으면 남은 장수를 말한다(더 하기는 오늘 화면에서 직접 고른다).
       done.length ? h('p', { id: 'finish-plan', style: 'margin:4px 0 0;font-weight:700;color:var(--ink2)' }, goalMet ? `오늘 목표 ${planNow.target}장을 다 채웠어요.` : planNow.left > 0 ? `오늘 계획에서 ${planNow.left}장 남았어요. (${planNow.goalDone}/${planNow.target}장)` : `목표까지 ${planNow.goalLeft}장 남았어요 · ${planNow.goalDone}/${planNow.target}장`) : null,
       // 목표에 못 미쳤고 풀 카드가 더 없으면: 남은 장수 바로 아래에서 표현을 더 담으러 간다(배지 · 익힌 표현 목록보다 위. 작은 화면에서도 스크롤 없이 닿게).
-      !goalMet && done.length && planNow.left === 0 ? h('div', { style: 'margin:10px 0 2px' }, btn('표현 더 담기', async () => (await leave(false), app.go('find')), 'pri big block', { id: 'finish-more' })) : null,
+      // (1.76.0) 이동 동작은 목표 바로 아래에 모은다(320px 에서도 스크롤 없이 닿게). 보상 상세는 그 아래다.
+      // 목표에 빈자리가 있고 담지 않은 예문이 남아 있으면 [내장 예문 더 고르기]와 [채팅에서 표현 찾기]를 구분해 권한다(예문 쪽은 채팅을 읽지 않는다).
+      done.length
+        ? h(
+            'div.finish-nav',
+            { id: 'finish-nav' },
+            more && exLeft > 0 ? btn(`내장 예문 더 고르기 · 최대 ${exLeft}장`, async () => (await leave(false), delete app.scratch.examples, app.go('examples')), 'pri big block', { id: 'finish-examples' }) : null,
+            more ? btn(exLeft > 0 ? '채팅에서 표현 찾기' : '표현 더 담기', async () => (await leave(false), delete app.scratch.find, app.go('find', exLeft > 0 ? { read: true } : undefined)), exLeft > 0 ? 'big block' : 'pri big block', { id: 'finish-more' }) : null,
+            btn('오늘 화면으로', () => leave(false), more ? 'big block' : 'pri big block', { id: 'finish-today' }),
+          )
+        : null,
       snackText ? h('p', { id: 'finish-snacks', style: 'margin:6px 0 0;font-weight:800' }, '🧺 ' + snackText) : null,
       done.length ? h('p.muted', { style: 'margin:0' }, earned ? `도토리 ${earned}알을 받았어요 · 모은 도토리 ${data.acorns.total}알` : `오늘 이미 받은 카드예요 · 모은 도토리 ${data.acorns.total}알`) : null,
       // 목표를 채운 마무리에서 자랑 카드로 바로 가기(편집기에 다녀와도 이 화면과 기록·보상은 그대로다).
@@ -972,7 +999,7 @@ function finish(app: App): HTMLElement {
       // 아직 잉수를 쓰다듬은 적이 없으면 방으로 가는 길을 하나 더 둔다(묶음의 기록과 보상은 이미 반영됐다. 따로 보상은 없다).
       h('div.stack', { style: 'margin-top:22px' },
         // 목표에 못 미쳤고 풀 카드가 더 없으면: 표현을 더 담으러 바로 간다(오늘 화면의 [채팅에서 표현 찾기]와 같은 동작이다).
-        btn('오늘 화면으로', () => leave(false), !goalMet && done.length && planNow.left === 0 ? 'big' : 'pri big', { id: 'finish-today' }), !data.care?.met ? btn('잉수 머리 쓰다듬으러 가기', async () => (await leave(false), app.go('care')), 'block', { id: 'finish-meet' }) : null, btn('채팅으로 돌아가기', () => leave(true), 'block ghost', { id: 'finish-chat' })),
+        done.length ? null : btn('오늘 화면으로', () => leave(false), 'pri big', { id: 'finish-today' }), !data.care?.met ? btn('잉수 머리 쓰다듬으러 가기', async () => (await leave(false), app.go('care')), 'block', { id: 'finish-meet' }) : null, btn('채팅으로 돌아가기', () => leave(true), 'block ghost', { id: 'finish-chat' })),
     ),
   );
 }

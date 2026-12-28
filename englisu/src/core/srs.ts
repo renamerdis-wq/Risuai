@@ -34,6 +34,9 @@ export function gradeCard(card: Card, g: GradeInput): GradeOutcome {
   if (g.first === 'skipped') return { card, requeue: false };
   const fresh = card.srs.stage < 0;
   const clean = g.first === 'correct' && !g.hint;
+  // (L30) 첫 시도에, 다른 도움(힌트 · 보기 · 정답 공개) 없이 쓴 인정 답: 틀린 것이 아니다.
+  // 복습 카드는 지금 단계와 그 간격을 유지하고(승급은 하지 않는다) 당일 다시 내지 않는다. 새 카드는 첫 복습 일정으로 등록하고 다시 풀기를 강제하지 않는다.
+  const accepted = g.first === 'alternate' && (g.help || []).every((x) => x === 'alternate');
   const srs = { ...card.srs };
   let requeue = false;
   if (srs.lastGradedOn === g.today && !fresh) {
@@ -44,7 +47,9 @@ export function gradeCard(card: Card, g: GradeInput): GradeOutcome {
     srs.stage = 0;
     srs.learnedOn = g.today;
     srs.due = addDays(g.today, CONFIG.intervals[0]);
-    requeue = !clean;
+    requeue = !clean && !accepted;
+  } else if (accepted) {
+    srs.due = addDays(g.today, CONFIG.intervals[srs.stage]);
   } else if (clean) {
     srs.stage = Math.min(srs.stage + 1, CONFIG.intervals.length - 1);
     srs.due = addDays(g.today, CONFIG.intervals[srs.stage]);
@@ -56,7 +61,7 @@ export function gradeCard(card: Card, g: GradeInput): GradeOutcome {
   srs.lastGradedOn = g.today;
   const next: Card = { ...card, srs };
   // 빈칸 길이: 도움 없이 첫 제출에 맞히면 다음 복습에서 한 단계 넓히고, 오답이면 좁히고, 도움을 받았으면 유지한다.
-  if (g.blankLevel !== undefined && g.blankLevels) next.blankLevel = nextBlankLevel(g.blankLevel, g.blankLevels, clean ? 'clean' : g.first === 'wrong' ? 'wrong' : 'helped');
+  if (g.blankLevel !== undefined && g.blankLevels) next.blankLevel = nextBlankLevel(g.blankLevel, g.blankLevels, clean ? 'clean' : g.first === 'wrong' ? 'wrong' : 'helped'); // 인정 답은 '도움받음'과 같이 빈칸 길이를 유지한다
   const log: ReviewLog = { cardId: card.id, at: g.at, date: g.today, mode: g.mode, first: g.first, hint: g.hint, stage: srs.stage, nextDue: srs.due, fresh, blankLevel: g.blankLevel, help: g.help && g.help.length ? g.help : undefined };
   return { card: next, log, requeue };
 }

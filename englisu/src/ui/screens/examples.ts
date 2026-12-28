@@ -7,7 +7,7 @@ import type { App } from '../app';
 import { btn, chip, h, ICON } from '../dom';
 import { mascot } from '../mascot';
 import { makeManualCard } from '../../core/cards';
-import { EXAMPLE_WORK, exampleCandidates, exampleBlank, exampleRoom, exampleStart, type Example } from '../../core/examples';
+import { EXAMPLE_WORK, exampleCandidates, exampleBlank, exampleRoom, exampleStart, exampleTotal, type Example } from '../../core/examples';
 import { resumableSession, startSession } from '../../core/store';
 import { learnerLevel, saveSentences } from '../flows';
 
@@ -82,10 +82,12 @@ export function examples(app: App): HTMLElement {
       h('div.tiny', { id: 'ex-how', style: 'margin-top:3px' }, '체험과 달라요: 담은 예문은 실제 카드로 저장되고 복습에도 나와요. 채팅을 읽지 않고 AI 요청도 없어요.'),
     ),
   );
-  if (!room)
-    return frame(head, h('div.empty', { id: 'ex-none' }, h('p', '오늘은 예문으로 채울 자리가 없어요.'), h('p.muted', '오늘 목표만큼의 카드가 이미 준비돼 있거나, 새 표현을 넣지 않는 설정이에요.')), h('div.stack', btn('오늘 화면으로', () => app.tab('today'), 'pri block')));
-  if (!list.length)
-    return frame(head, h('div.empty', { id: 'ex-none' }, h('p', `${level} 수준의 예문을 모두 담았거나, 아직 준비된 예문이 없어요.`), h('p.muted', '다른 수준의 예문으로 대신 채우지 않아요.')), h('div.stack', btn('오늘 화면으로', () => app.tab('today'), 'pri block')));
+  // 자료가 없는 것과 다 담은 것을 구분한다. 고를 것이 없을 때는 고르기 안내(위쪽 상자)를 보이지 않는다.
+  const total = exampleTotal(level);
+  const none = (id: string, title: string, sub: string) => frame(h('div.empty', { id: 'ex-none', 'data-why': id }, mascot(id === 'done' ? 'complete' : 'reading', 96), h('p', title), h('p.muted', sub)), h('div.stack', btn('오늘 화면으로', () => app.tab('today'), 'pri block')));
+  if (!total) return none('unready', `아직 준비된 ${level} 예문이 없어요.`, '다른 수준의 예문으로 대신 채우지 않아요.');
+  if (!all.length) return none('done', `${level} 예문 ${total}장을 모두 담았어요!`, '담은 예문은 리수서재에 있어요. 복습 때 다시 만나요.');
+  if (!room) return none('full', '오늘은 예문으로 채울 자리가 없어요.', '오늘 목표만큼의 카드가 이미 준비돼 있거나, 새 표현을 넣지 않는 설정이에요.');
   const allOn = n === list.length;
   return frame(
     head,

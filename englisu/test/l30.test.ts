@@ -86,13 +86,31 @@ describe('L30 문장별 다른 답', () => {
     expect(judge(card, sentence, whole, 'vague').kind).toBe('alternate');
     expect(judge(card, sentence, whole, 'slippery').kind).toBe('alternate');
   });
-  it('(정책 확인용 기록) 긴 간격의 복습 카드에서 첫 답이 인정 대안이면: 도움받은 복습으로 처리된다', () => {
+  it('복습 카드에서 도움 없이 첫 시도에 쓴 인정 답: 단계와 그 간격을 유지하고(승급 없음) 당일 다시 내지 않는다. 원문 정답은 기존대로 승급한다', () => {
     const { card } = cardOf('l29-c1-050');
-    card.srs = { stage: 4, due: '2026-06-10', learnedOn: '2026-05-01', lastGradedOn: '2026-05-20' };
-    const out = gradeCard({ ...card, srs: { ...card.srs } }, { first: 'alternate', hint: true, mode: 'recall', today: '2026-06-10', at: '2026-06-10T01:00:00.000Z', help: ['alternate'] } as any);
-    const clean = gradeCard({ ...card, srs: { ...card.srs } }, { first: 'correct', hint: false, mode: 'recall', today: '2026-06-10', at: '2026-06-10T01:00:00.000Z', help: [] } as any);
-    // 지금 동작: 단계가 0으로 돌아가 내일 다시 나오고, 이번 묶음 끝에 한 번 더 본다. 원문을 바로 떠올렸을 때는 단계가 유지된다.
-    expect([out.card.srs.stage, out.card.srs.due, out.requeue]).toEqual([0, '2026-06-11', true]);
-    expect([clean.card.srs.stage, clean.card.srs.due]).toEqual([4, '2026-07-10']);
+    const at = { mode: 'recall', today: '2026-06-10', at: '2026-06-10T01:00:00.000Z' } as const;
+    const run = (stage: number, g: any) => gradeCard({ ...card, srs: { stage, due: '2026-06-10', learnedOn: '2026-05-01', lastGradedOn: '2026-05-20' } }, { ...at, ...g });
+    const alt = run(4, { first: 'alternate', hint: true, help: ['alternate'] });
+    expect([alt.card.srs.stage, alt.card.srs.due, alt.requeue, alt.log?.first]).toEqual([4, '2026-07-10', false, 'alternate']);
+    // 중간 단계에서도 승급하지 않는다
+    const mid = run(2, { first: 'alternate', hint: true, help: ['alternate'] });
+    const midClean = run(2, { first: 'correct', hint: false, help: [] });
+    expect(mid.card.srs.stage).toBe(2);
+    expect(midClean.card.srs.stage).toBe(3);
+    expect(mid.card.srs.due! < midClean.card.srs.due!).toBe(true);
+    // 힌트를 본 뒤의 인정 답, 오답 뒤의 인정 답은 기존 처리(0단계 · 내일 · 묶음 끝에 다시)
+    const hinted = run(4, { first: 'alternate', hint: true, help: ['hint', 'alternate'] });
+    expect([hinted.card.srs.stage, hinted.card.srs.due, hinted.requeue]).toEqual([0, '2026-06-11', true]);
+    const afterWrong = run(4, { first: 'wrong', hint: true, help: ['alternate'] });
+    expect([afterWrong.card.srs.stage, afterWrong.requeue, afterWrong.log?.first]).toEqual([0, true, 'wrong']);
+  });
+  it('새 카드의 인정 답: 첫 복습 일정으로 등록하고 다시 풀기를 강제하지 않는다. 오답 · 힌트가 있었으면 기존대로 다시 낸다', () => {
+    const { card } = cardOf('l29-c1-050');
+    const at = { mode: 'recall', today: '2026-06-10', at: '2026-06-10T01:00:00.000Z' } as const;
+    const alt = gradeCard({ ...card, srs: { stage: -1 } }, { ...at, first: 'alternate', hint: true, help: ['alternate'] } as any);
+    const clean = gradeCard({ ...card, srs: { stage: -1 } }, { ...at, first: 'correct', hint: false, help: [] } as any);
+    expect([alt.card.srs.stage, alt.card.srs.due, alt.requeue]).toEqual([clean.card.srs.stage, clean.card.srs.due, false]);
+    const wrong = gradeCard({ ...card, srs: { stage: -1 } }, { ...at, first: 'wrong', hint: true, help: ['alternate'] } as any);
+    expect(wrong.requeue).toBe(true);
   });
 });

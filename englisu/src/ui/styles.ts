@@ -1134,4 +1134,10 @@ details.ex[open]>summary::after{content:'－'}
 .stamp-note{display:flex;align-items:center;gap:5px;margin-top:7px;font-size:13px;font-weight:700;color:var(--acorn-ink,#8a5a00)}
 .stamp-note img{width:16px;height:16px}
 #saved-count.flash{color:var(--pri);font-weight:800}
+
+.q-alt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px}
+.alt-cell{padding:9px 11px;border-radius:12px;background:rgba(127,127,127,.12);min-width:0}
+.alt-cell.orig{background:var(--surface,#fff);box-shadow:inset 0 0 0 1.5px var(--ok)}
+.alt-text{font-size:17px;font-weight:700;margin-top:2px;overflow-wrap:anywhere;color:var(--ink)}
+.finish-nav{display:grid;gap:8px;margin:12px 0 6px}
 `;

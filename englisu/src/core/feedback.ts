@@ -35,7 +35,7 @@ export function praiseLine(c: SolveCtx): string {
 }
 export const CHOICE_LINE = '보기에서 찾았어요! 이번엔 직접 써 볼까요?';
 export const REVEAL_LINE = '오늘은 이 표현을 익혀 둬요.';
-export const ALTERNATE_LINE = '이 표현도 자연스러워요! 이 장면에서 쓴 표현도 볼까요?';
+export const ALTERNATE_LINE = '✓ 이렇게도 말할 수 있어요!';
 
 /**
  * 지난번과의 비교 한 줄. 같은 카드의 직전 유효 기록(건너뛴 것 제외, 오늘 이전)이 있고, 나아진 것이 분명할 때만 쓴다.
@@ -115,7 +115,7 @@ export function wrongLine(w: WrongInfo): string {
   if (one && maybeInflection(w.input, w.target)) return '문장에 맞게 단어의 형태를 바꿔 볼까요?';
   if (one && nearSpelling(w.input, w.target) && !w.isWord?.(letters(w.input))) return '거의 다 왔어요. 철자를 한 번 살펴볼까요?';
   if (w.wrongs >= 2) return '헷갈릴 수 있어요. 작은 힌트를 볼까요?';
-  return '아쉬워요! 한 번 더 생각해 볼까요?';
+  return '원문과 달라요. 다시 해 볼까요?';
 }
 
 /** 다음 복습일을 말로: 내일 · 3일 뒤 · … */

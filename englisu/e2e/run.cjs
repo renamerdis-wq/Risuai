@@ -126,7 +126,7 @@ async function chooseDevice(page) {
     await shot(p, '02-typed-first');
     await p.locator('input.blank').fill('put down');
     await tap(p, '제출');
-    await text(p, '아쉬워요! 한 번 더 생각해 볼까요?').waitFor();
+    await text(p, '원문과 달라요. 다시 해 볼까요?').waitFor();
     await shot(p, '03-typed-wrong');
     // 보기는 요청했을 때만
     await p.getByLabel('카드 메뉴').click();
@@ -2953,7 +2953,7 @@ async function chooseDevice(page) {
     const t1 = await target();
     await type('zzz');
     let f = await fb();
-    expect(f.head.includes('아쉬워요! 한 번 더 생각해 볼까요?') && f.kind.includes('try') && !f.kind.includes('bad'), '첫 오답: 살구색 안내(빨간 경고 아님): ' + JSON.stringify(f));
+    expect(f.head.includes('원문과 달라요. 다시 해 볼까요?') && f.kind.includes('try') && !f.kind.includes('bad'), '첫 오답: 살구색 안내(빨간 경고 아님): ' + JSON.stringify(f));
     expect((await p.locator('input.blank').inputValue()) === 'zzz', '입력을 지우지 않음');
     await type(t1);
     f = await fb();
@@ -6754,7 +6754,7 @@ async function chooseDevice(page) {
     expect((await p.locator('#lex-ai').count()) === 0 && (await p.locator('#lex-ai-off').innerText()).includes('AI로 더 찾으려면 AI 설정에서'), '사전 전용: AI로 더 찾기 대신 AI 설정으로 가는 설명');
     await dev(p, async () => { const a = window.__dev.app; const s = a.store.data.settings; s.provider = 'risu'; s.aiMode = 'saver'; await a.store.commit('settings'); const sc = a.scratch.find; const found = new Set(sc.scan.candidates.map((c) => c.en)); sc.allCands = sc.cands.filter((c) => found.has(c.en)); sc.cands = sc.allCands.slice(); sc.lexSkip = true; await a.render(); });
     await p.waitForSelector('#ai-none');
-    const none = await dev(p, () => ({ text: document.querySelector('#ai-none').innerText.replace(/\s+/g, ' '), pairs: document.querySelectorAll('.pair').length, guide: document.querySelectorAll('#pick-guide, #pick-row').length, next: document.querySelector('#ai-next').disabled }));
+    const none = await dev(p, () => ({ text: document.querySelector('#ai-none').innerText.replace(/\s+/g, ' '), pairs: document.querySelectorAll('.pair').length, guide: document.querySelectorAll('#pick-guide, #pick-row').length, next: document.querySelectorAll('#ai-next').length === 0 }));
     expect(none.text.startsWith('내장 사전에서 이미 표현을 찾았어요. 같은 문장에서 AI로 다른 표현도 찾아볼까요?') && none.guide === 0 && none.text.includes('같은 문장도 AI로 살펴보기') && none.pairs === 0 && none.next, 'AI 보완 대상이 없을 때: 이미 찾았다고 알리고 범위 넓히기를 따로 권함: ' + JSON.stringify(none));
     await p.locator('#ai-widen').click();
     await p.waitForSelector('.pair');
@@ -6997,6 +6997,8 @@ async function chooseDevice(page) {
       const s1 = await st();
       const card = await dev(p, () => { const d = window.__dev.app.store.data; const c = d.cards[0]; const sn = d.sentences[0]; return { ex: c.exampleId, ans: c.answer, ok: sn.en.slice(c.start, c.end) === c.answer, src: sn.src, work: sn.work, q: d.session.queue.length, shown: document.querySelector('.q-line').innerText.includes('turn off') }; });
       expect(s1.cards === 1 && s1.sents === 1 && s1.reviews === 0 && s1.acorns === 10 && s1.reqs === 0 && s1.reads === readsBase && card.ex === 'ex.a2.0001' && card.ok && card.src === 'example' && card.work === '내장 예문' && card.q === 1 && !card.shown, `${tag} 담고 풀기: 카드 한 장(중복 없음), 출처는 내장 예문, 기록 · 보상은 아직 없고 정답은 보이지 않음: ` + JSON.stringify([s1, card]));
+      const srcLabel = await dev(p, () => ({ src: (document.querySelector('#q-src') || {}).textContent, ko: (document.querySelector('#q-ko-src') || {}).textContent }));
+      expect(srcLabel.src === '출처 · 내장 예문' && srcLabel.ko === '· 예문 번역', `${tag} 내장 카드: 출처와 "예문 번역" 표시: ` + JSON.stringify(srcLabel));
       // 한 장을 풀고 마친다 → 결과를 먼저 읽고, 오늘 화면으로 돌아오면 시즌 배지 알림 한 건
       const ans = await dev(p, () => window.__dev.app.scratch.quiz.q.target);
       await p.locator('input.blank').first().fill(ans);
@@ -7004,7 +7006,16 @@ async function chooseDevice(page) {
       await p.locator('.actionbar .btn.pri').first().click();
       await p.waitForSelector('#finish-title');
       expect((await p.locator('.overlay').count()) === 0 && (await p.locator('#finish-plan').innerText()).includes('1/10장'), `${tag} 완료 화면을 먼저 읽는다(배지 알림이 가리지 않음): ` + (await p.locator('#finish-plan').innerText()));
-      await p.locator('#finish-today').click();
+      // (1.76.0) 완료 화면: 이동 동작이 목표 바로 아래에 모여 있고(320px 에서도 화면 안), 예문 이어 고르기와 채팅 찾기를 구분한다
+      const nav = await dev(p, () => { const r = (id) => { const e = document.querySelector(id); if (!e) return null; const b = e.getBoundingClientRect(); return { t: e.textContent, top: Math.round(b.top), bottom: Math.round(b.bottom) }; }; return { ex: r('#finish-examples'), chat: r('#finish-more'), today: r('#finish-today'), plan: r('#finish-plan'), h: innerHeight, reads: window.__dev.chatReads || 0 }; });
+      expect(nav.ex && nav.ex.t === '내장 예문 더 고르기 · 최대 9장' && nav.chat.t === '채팅에서 표현 찾기' && nav.ex.top > nav.plan.top && nav.ex.top < nav.chat.top && nav.chat.top < nav.today.top && nav.today.bottom <= nav.h, `${tag} 완료 화면: [내장 예문 더 고르기 · 최대 9장] · [채팅에서 표현 찾기] · [오늘 화면으로]가 목표 바로 아래, 스크롤 없이: ` + JSON.stringify(nav));
+      await shot(p, `150-finish-${w}`);
+      // 완료 화면에서 바로 예문으로: 채팅을 읽지 않고 남은 9장이 미선택으로 열린다
+      await p.locator('#finish-examples').click();
+      await p.waitForSelector('#ex-save');
+      const cont = await dev(p, (base) => ({ n: document.querySelectorAll('.urow[data-ex]').length, on: document.querySelectorAll('.urow.on').length, reads: (window.__dev.chatReads || 0) - base, reqs: window.__dev.requests.length }), nav.reads);
+      expect(cont.n === 9 && cont.on === 0 && cont.reads === 0 && cont.reqs === 0, `${tag} 완료 화면에서 예문 이어 고르기: 9장 미선택, 채팅 읽기 · 요청 0: ` + JSON.stringify(cont));
+      await dev(p, () => window.__dev.app.tab('today'));
       await p.waitForSelector('#badge-notice', { timeout: 6000 });
       const badge = await dev(p, () => ({ title: document.querySelector('.sheet h3').textContent, rows: [...document.querySelectorAll('.badge-row')].map((r) => r.innerText.replace(/\s+/g, ' ')), btns: [...document.querySelectorAll('.sheet .row .btn')].map((b) => b.textContent).join('|'), sheets: document.querySelectorAll('.overlay').length, body: document.querySelector('.sheet').innerText }));
       expect(badge.title === '시즌 배지를 받았어요' && badge.rows.length === 1 && badge.rows[0].includes('잉수의 크리스마스') && badge.rows[0].includes('조건 · 겨울 시즌에 잉글리수 홈 방문') && badge.rows[0].includes('+10') && badge.btns === '고마워!|덕질 수첩에서 보기' && badge.sheets === 1 && !badge.body.includes('기념장'), `${tag} 시즌 배지 알림: 이름 · 조건 · 실제 보상, 한 건만: ` + JSON.stringify({ ...badge, body: undefined }));
@@ -7020,6 +7031,8 @@ async function chooseDevice(page) {
       await p.waitForSelector('#goal-text');
       await p.waitForTimeout(800);
       const after = await dev(p, () => { const d = window.__dev.app.store.data; return { goal: document.querySelector('#goal-text').textContent, streak: (document.querySelector('.streak .num') || {}).textContent, acorns: d.acorns.total, notice: (d.settings.badgeNotice || []).length, ov: document.querySelectorAll('.overlay').length, invite: !!document.querySelector('#season-invite') }; });
+      const moreEx = await dev(p, () => ({ t: (document.querySelector('#more-examples') || {}).textContent, first: !!document.querySelector('#first-examples') }));
+      expect(moreEx.t === '내장 예문 더 고르기 · 최대 9장' && !moreEx.first, `${tag} 오늘 화면: 한 장 푼 뒤에도 예문 입구가 남아 있음: ` + JSON.stringify(moreEx));
       expect(after.goal === '1 / 10장' && after.streak === '1일' && after.acorns === aBefore && after.notice === 0 && after.ov === 0 && after.invite, `${tag} 한 장 뒤: 1 / 10장 · 연속 1일, 배지 알림은 다시 뜨지 않고(지급 한 번) 시즌 초대는 이제 보임: ` + JSON.stringify(after));
       await p.reload();
       await p.waitForSelector('#goal-text');
@@ -7060,6 +7073,13 @@ async function chooseDevice(page) {
         expect(q.n === 1 && q.ok && q.ex === v.ids[0] && q.lv === lv && q.inAnswer && q.fits && q.rebuilt.replace(/\s*＿＿\s*/, '＿＿').replace(/\s+/g, ' ') === listGap.replace(/\s*＿＿\s*/, '＿＿').replace(/\s+/g, ' '), `${w}px 실제 자료 ${lv}: 담으면 카드 한 장과 첫 문제, 목록과 같은 빈칸: ` + JSON.stringify({ ...q, listGap }));
         await wipe();
       }
+      // 예문을 다 담았을 때와 자료가 없을 때를 구분한다(실제 수준과 수량)
+      await dev(r, () => { const a = window.__dev.app; const d = a.store.data; a.store.data.level.expression.manual = 'C2'; for (let i = 1; i <= 50; i++) d.cards.push({ id: 'cx' + i, sentenceId: 'none', start: 0, end: 1, answer: 'x', meaningKo: 'x', source: 'manual', active: false, known: false, createdAt: '2026-06-01T00:00:00.000Z', srs: { stage: -1 }, exampleId: 'l29-c2-' + String(i).padStart(3, '0') }); delete a.scratch.examples; a.stack = [{ name: 'today' }]; a.go('examples'); });
+      await r.waitForSelector('#ex-none');
+      const gone = await dev(r, () => ({ why: document.querySelector('#ex-none').dataset.why, text: document.querySelector('#ex-none').innerText.replace(/\s+/g, ' '), head: !!document.querySelector('#ex-head'), save: !!document.querySelector('#ex-save') }));
+      expect(gone.why === 'done' && gone.text.startsWith('C2 예문 50장을 모두 담았어요!') && !gone.head && !gone.save, `${w}px 예문 소진: 실제 수준과 수량, 고르기 안내 없음: ` + JSON.stringify(gone));
+      if (w === 390) await shot(r, '150-done');
+      await wipe();
       // 목적어가 끼는 표현 · 형태가 바뀐 예문: 목적어는 보이고 핵심 낱말만 묻는다
       await dev(r, () => { const a = window.__dev.app; a.store.data.level.expression.manual = 'B2'; a.scratch.examples = { sel: new Set(), ids: ['l29-b2-030', 'l29-b2-012', 'l29-b2-019'] }; a.stack = [{ name: 'today' }]; a.go('examples'); });
       await r.waitForSelector('.urow[data-ex="l29-b2-030"]');
@@ -7115,7 +7135,7 @@ async function chooseDevice(page) {
       expect(s.target === alt[0] && !s.body.includes(alt[1]), `${tag} 풀기 전에는 원문도 대안도 보이지 않음: ` + JSON.stringify({ target: s.target }));
       await answer('zzzz');
       s = await state();
-      expect(!s.body.includes('이렇게도 말할 수 있어요') && !s.body.includes('조금 다른 뜻이에요') && /한 번 더 생각해 볼까요|살펴볼까요/.test(s.body) && !s.finished && s.first === 'wrong', `${tag} 미등록 답: 기존 오답 안내 그대로(다시 풀기, 영어 전체의 적절성은 판정하지 않음): ` + JSON.stringify({ first: s.first, finished: s.finished }));
+      expect(!s.body.includes('이렇게도 말할 수 있어요') && !s.body.includes('조금 다른 뜻이에요') && s.body.includes('원문과 달라요. 다시 해 볼까요?') && !s.finished && s.first === 'wrong', `${tag} 미등록 답: 기존 오답 안내 그대로(다시 풀기, 영어 전체의 적절성은 판정하지 않음): ` + JSON.stringify({ first: s.first, finished: s.finished }));
       await answer(alt[1]);
       s = await state();
       expect(s.finished && s.first === 'wrong' && s.help.includes('alternate') && s.body.includes('이렇게도 말할 수 있어요') && s.body.includes(alt[0]) && s.body.includes(alt[2]) && s.fits && s.reqs === 0, `${tag} 첫 오답 뒤의 인정 대안: 받아 주고 원문과 차이를 설명, 첫 기록은 오답 그대로: ` + JSON.stringify({ first: s.first, help: s.help, fits: s.fits }));
@@ -7130,12 +7150,48 @@ async function chooseDevice(page) {
       const alt2 = s.target === 'verge' ? 'brink' : 'irrespective';
       await answer(alt2);
       s = await state();
-      expect(s.finished && s.first === 'alternate' && s.help.includes('alternate') && s.body.includes('이렇게도 말할 수 있어요'), `${tag} 첫 답이 인정 대안: alternate 로 기록하고 마침: ` + JSON.stringify({ first: s.first, help: s.help }));
+      const cmp = await dev(p, () => { const a = document.querySelector('#q-alt'); const r = a.getBoundingClientRect(); return { text: a.innerText.replace(/\s+/g, ' '), head: document.querySelector('#q-fb-head').innerText, heads: (document.querySelector('main').innerText.match(/이렇게도 말할 수 있어요/g) || []).length, green: document.querySelector('.fb').classList.contains('ok'), order: [...document.querySelectorAll('#q-alt, #q-fb-sub, #q-explain, #q-fb-next')].map((e) => e.id).join('>'), next: document.querySelector('#q-fb-next').innerText, inW: r.right <= innerWidth && r.left >= 0, again: !!document.querySelector('#q-retry') }; });
+      expect(s.finished && s.first === 'alternate' && s.help.includes('alternate') && cmp.text === `내가 쓴 답 ${alt2} 원문 표현 ${alt2 === 'brink' ? 'verge' : 'regardless'}` && cmp.head === '✓ 이렇게도 말할 수 있어요!' && cmp.heads === 1 && cmp.green && cmp.order === 'q-alt>q-fb-sub>q-explain>q-fb-next' && cmp.inW && cmp.again && !/한 번 더/.test(cmp.next), `${tag} 첫 답이 인정 대안: 초록 안내 한 번 → [내가 쓴 답 / 원문 표현] → 차이 → 학습 뜻 → 다음 복습(다시 풀기는 선택, 강제 재출제 없음): ` + JSON.stringify({ first: s.first, cmp }));
+      if (w === 390) await shot(p, '151-compare-390'); else await shot(p, '151-compare-320');
+      // 새 카드의 인정 답: 묶음 끝에 다시 나오지 않는다
+      await p.locator('.actionbar .btn.pri').first().click();
+      await p.waitForTimeout(500);
+      const afterNew = await dev(p, () => { const d = window.__dev.app.store.data; return { logs: d.reviews.map((r) => r.first).join(), queue: (d.session ? d.session.queue.length : 0), goal: new Set(d.reviews.map((r) => r.cardId)).size }; });
+      expect(afterNew.logs === 'wrong,alternate' && afterNew.queue === 1 && afterNew.goal === 2, `${tag} 새 카드: 오답 뒤 대안 카드만 한 번 더 나오고, 첫 시도 인정 답 카드는 다시 내지 않음(기록 두 건): ` + JSON.stringify(afterNew));
+      // 복습 카드(4단계)의 인정 답: 단계 유지 · 그 간격 뒤 · 당일 재출제 없음 · 선택 재풀이와 연타에도 기록 · 도토리 한 번
+      await dev(p, () => { const a = window.__dev.app; const d = a.store.data; delete d.session; d.reviews.length = 0; const c = d.cards.find((x) => x.exampleId === 'l29-c1-050'); c.srs = { stage: 4, due: '2026-06-10', learnedOn: '2026-05-01', lastGradedOn: '2026-05-20' }; c.blankLevel = 0; delete a.scratch.quiz; window.__dev.sessionOf(a, [c.id]); a.stack = [{ name: 'today' }]; a.go('quiz'); });
+      await p.waitForSelector('input.blank');
+      const acornsBefore = await dev(p, () => window.__dev.app.store.data.acorns.total);
+      await answer('brink');
+      const keep = await dev(p, () => ({ next: document.querySelector('#q-fb-next').innerText, alt: !!document.querySelector('#q-alt') }));
+      expect(keep.alt && /^복습 단계 유지 · 다음 복습은 /.test(keep.next) && !/한 번 더/.test(keep.next), `${tag} 복습 카드의 인정 답: "복습 단계 유지"와 실제 다음 복습일: ` + JSON.stringify(keep));
+      await shot(p, `151-keep-${w}`);
+      // 선택 재풀이: 원문을 다시 써도 첫 기록은 그대로
+      await p.locator('#q-retry').click();
+      await answer('verge');
+      await dev(p, () => { const b = document.querySelector('.actionbar .btn.pri'); b.click(); b.click(); });
+      await p.waitForSelector('#finish-title');
+      const kept = await dev(p, () => { const d = window.__dev.app.store.data; const c = d.cards.find((x) => x.exampleId === 'l29-c1-050'); return { stage: c.srs.stage, due: c.srs.due, logs: d.reviews.map((r) => [r.first, r.stage, r.nextDue]), acorns: d.acorns.total, queue: d.session ? d.session.queue.length : 0 }; });
+      expect(kept.stage === 4 && kept.due === '2026-07-10' && kept.logs.length === 1 && kept.logs[0][0] === 'alternate' && kept.queue === 0, `${tag} 4단계 6월 10일 → 4단계 7월 10일, 당일 재출제 없음, 재풀이 · 연타에도 기록 한 건: ` + JSON.stringify(kept));
+      // 당일 재진입: 다시 풀어도 기록 · 도토리가 늘지 않는다
+      await dev(p, () => { const a = window.__dev.app; const c = a.store.data.cards.find((x) => x.exampleId === 'l29-c1-050'); delete a.scratch.quiz; window.__dev.sessionOf(a, [c.id]); a.stack = [{ name: 'today' }]; a.go('quiz'); });
+      const reentry = await dev(p, () => ({ route: window.__dev.app.route.name, input: !!document.querySelector('input.blank') }));
+      if (reentry.input) { await answer('verge'); await p.locator('.actionbar .btn.pri').first().click(); await p.waitForTimeout(400); }
+      const again = await dev(p, () => { const d = window.__dev.app.store.data; const c = d.cards.find((x) => x.exampleId === 'l29-c1-050'); return { stage: c.srs.stage, due: c.srs.due, logs: d.reviews.length, acorns: d.acorns.total }; });
+      expect(again.stage === 4 && again.due === '2026-07-10' && again.logs === 1 && again.acorns === kept.acorns, `${tag} 당일 재진입: 단계 · 예정일 · 기록 · 도토리 그대로: ` + JSON.stringify({ again, acornsBefore }));
+      // 편집 화면에서 원문을 바꾸면 규칙에서 빠진다
+      await dev(p, () => { const a = window.__dev.app; const d = a.store.data; delete d.session; d.reviews.length = 0; const c = d.cards.find((x) => x.exampleId === 'l29-c1-050'); const sn = d.sentences.find((x) => x.id === c.sentenceId); sn.en = sn.en.replace('repair', 'rebuild'); c.srs = { stage: -1 }; delete a.scratch.quiz; window.__dev.sessionOf(a, [c.id]); a.stack = [{ name: 'today' }]; a.go('quiz'); });
+      await p.waitForSelector('input.blank');
+      await answer('brink');
+      s = await state();
+      expect(!s.finished && !s.body.includes('이렇게도 말할 수 있어요') && s.body.includes('원문과 달라요'), `${tag} 원문을 고친 카드: 규칙에서 빠져 오답 안내: ` + JSON.stringify({ finished: s.finished }));
       // 3) 뜻이 다른 답: evasive ↔ vague
       await dev(p, () => { const a = window.__dev.app; const d = a.store.data; delete d.session; d.cards.length = 0; d.sentences.length = 0; d.reviews.length = 0; });
       await start('C2', ['l29-c2-037']);
       await answer('vague');
       s = await state();
+      const warn = await dev(p, () => ({ yellow: document.querySelector('.fb').classList.contains('info'), alt: !!document.querySelector('#q-alt'), btns: [...document.querySelectorAll('.actionbar .btn')].map((b) => b.textContent.trim()).join('|') }));
+      expect(warn.yellow && !warn.alt && warn.btns === '힌트|다시 제출', `${tag} 뜻이 다른 답: 노란 안내, 비교 칸은 열지 않고 [힌트] [다시 제출]만: ` + JSON.stringify(warn));
       expect(!s.finished && s.first === 'wrong' && s.body.includes('조금 다른 뜻이에요') && s.body.includes('모호') && !/\bevasive\b/.test(s.body) && s.fits, `${tag} 뜻이 다른 답: 차이를 설명하고 다시 풀기, 원문은 아직 보이지 않음: ` + JSON.stringify({ first: s.first, finished: s.finished }));
       await shot(p, `151-contrast-${w}`);
       await answer('evasive');
@@ -7872,10 +7928,11 @@ async function chooseDevice(page) {
     await p.waitForSelector('input.blank');
     await p.locator('input.blank').fill('gave a sigh');
     await p.keyboard.press('Enter');
-    await text(p, '이렇게도 말할 수 있어요. 원문은 let out a sigh였어요.').waitFor();
+    await p.waitForSelector('#q-alt');
+    expect((await p.locator('#q-alt').innerText()).replace(/\s+/g, ' ') === '내가 쓴 답 gave a sigh 원문 표현 let out a sigh' && (await p.locator('#q-fb-head').innerText()).includes('이렇게도 말할 수 있어요!'), '직접 적어 둔 대안: 내가 쓴 답과 원문을 나란히');
     await tap(p, '다음 문제');
-    // 도움·오답 카드는 끝에 한 번씩만 더
-    for (const ans of ['was a third gone', 'was', 'let out a sigh']) {
+    // 도움·오답 카드는 끝에 한 번씩만 더. (L30) 도움 없이 첫 시도에 쓴 인정 답은 다시 내지 않는다.
+    for (const ans of ['was a third gone', 'was']) {
       await p.waitForSelector('input.blank');
       await p.locator('input.blank').fill(ans);
       await p.keyboard.press('Enter');

@@ -20,7 +20,7 @@ import { PLAN, planSetting } from '../../core/plan';
 import type { CardKind } from '../../core/cards';
 import { DOMAIN_LABEL } from '../../core/types';
 import type { App } from '../app';
-import { exampleCandidates, exampleRoom } from '../../core/examples';
+import { exampleOffer } from '../../core/examples';
 import { learnerLevel } from '../flows';
 import { levelDone, resumeSetup, setupDone } from '../setup';
 import { btn, chip, h } from '../dom';
@@ -1357,7 +1357,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   }
   const findIsPrimary = primary.textContent === '오늘의 표현 담기' || pending;
   // (L29) 내장 예문을 권할 수 있는지: 내 수준의 예문이 남아 있고 오늘 목표에 빈자리가 있을 때
-  const canExamples = exampleRoom(data, day) > 0 && exampleCandidates(data, learnerLevel(app)).length > 0;
+  const exOffer = exampleOffer(data, day, learnerLevel(app));
+  const canExamples = exOffer > 0;
   // 오늘 풀 카드가 하나도 없고 아직 푼 것도 없는 날: '0 / 10장'과 '연속 0일' 대신 찾기와 체험을 권한다(도장은 없다).
   const emptyDay = !pending && !resume && p.size === 0 && p.goalDone === 0;
 
@@ -1644,6 +1645,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
                   ]),
             ]
           : h('div.row', btn('한영 같이 보기', () => app.go('bilingual'), 'grow'), findIsPrimary ? h('div.grow2', primary) : btn('오늘의 표현 담기', () => app.go('find'), 'grow', { id: 'open-collect' })),
+        // (1.76.0) 한 장이라도 푼 뒤에도: 목표에 빈자리가 있고 담지 않은 예문이 남아 있으면 예문으로 이어 갈 수 있다(채팅을 읽지 않는다).
+        !newcomer && !pending && canExamples ? btn(`내장 예문 더 고르기 · 최대 ${exOffer}장`, () => (delete app.scratch.examples, app.go('examples')), 'block', { id: 'more-examples' }) : null,
       ),
     ),
   );
