@@ -46,6 +46,8 @@ const dev = ((window as any).__dev = {
   /** 시험용: 내장 예문 묶음을 바꾼다(L29. 앱에 들어 있는 예문은 examples.json 하나다) */
   setExamples,
   /** 시험용: 예문 카드 한 장으로 학습을 연다(L23부터 앱의 첫 화면은 일반 학습에 예문을 넣지 않는다) */
+  /** 시험용: 지정한 카드만으로 묶음을 시작한다 */
+  sessionOf: (app: any, ids: string[]) => { app.store.data.session = startSession(app.store.data, app.store.today(), { only: ids }); },
   sampleSession: (app: any) => { const card = ensureSample(app.store.data, app.store.now()); app.store.data.session = startSession(app.store.data, app.store.today(), { only: [card.id] }); return card.id; },
   /** 시험용: 승인된 9칸 재생 순서 */
   TRIO: TRIO_SEQUENCE,

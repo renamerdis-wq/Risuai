@@ -25,6 +25,7 @@ import { grammarView } from '../grammarView';
 import { cardGrammar } from '../../core/cardBase';
 import { scopeOfChat } from '../../core/lexUser';
 import type { App } from '../app';
+import { exampleAltFor } from '../../core/examples';
 import { cardEntry } from './book';
 import { analysisReady, translateConsent } from '../flows';
 import { btn, chip, h, icon } from '../dom';
@@ -254,7 +255,14 @@ export function quiz(app: App): HTMLElement {
   };
   const submitTyped = (raw: string) => {
     st.value = raw;
-    const v = grade(raw, q.target, { alternates: alternatesFor(card, q.range), feedback: card.feedback });
+    // (L30) 내장 예문에 사람이 확인해 둔 다른 답: 인정 대안은 기존 대안 경로로, 뜻이 다른 답은 설명 뒤 다시 풀기로.
+    // 내가 직접 적어 둔 대안(card.alternates)이 먼저다. AI 요청은 없다.
+    const ex = exampleAltFor(card, sentence, q.range, q.target);
+    const mine = alternatesFor(card, q.range);
+    const v = grade(raw, q.target, {
+      alternates: ex?.kind === 'alternate' && !mine.some((x) => normalizeAnswer(x) === normalizeAnswer(ex.input)) ? [...mine, ex.input] : mine,
+      feedback: ex?.kind === 'contrast' ? [...(card.feedback || []), { target: q.target, answer: ex.input, tipKo: `조금 다른 뜻이에요. ${ex.tip}` }] : card.feedback,
+    });
     if (v.kind === 'empty') return;
     if (v.kind === 'incomplete') {
       // 덜 쓴 답은 채점 기록 없이 안내만 한다.
@@ -280,7 +288,8 @@ export function quiz(app: App): HTMLElement {
       st.restored = false;
       st.mood = 'idle';
       st.message = { kind: 'info', text: ALTERNATE_LINE };
-      st.sub = v.messageKo;
+      // 예문에 적어 둔 차이 설명이 있으면(그 대안을 썼을 때만) 함께 보여 준다.
+      st.sub = ex?.kind === 'alternate' && normalizeAnswer(raw) === normalizeAnswer(ex.input) ? `${v.messageKo} ${ex.tip}` : v.messageKo;
     } else {
       st.first ??= 'wrong';
       st.mood = 'wrong';

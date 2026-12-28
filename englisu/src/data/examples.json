@@ -1361,17 +1361,17 @@
   {
     "id": "l29-c1-032",
     "level": "C1",
-    "en": "You keep saying it was mutual, but that's hardly a fair assessment of what happened.",
-    "ko": "넌 자꾸 서로 합의한 일이었다고 하지만, 그건 당시 상황을 공정하게 평가한 말이라고 보기 어려워.",
-    "meaningKo": "상황에 대한 평가",
+    "en": "You keep saying the breakup was mutual, but I doubt Mina would agree with that assessment.",
+    "ko": "넌 자꾸 두 사람이 합의해서 헤어졌다고 하는데, 미나도 그 말에 동의할지는 모르겠어.",
+    "meaningKo": "상황을 보는 견해나 평가",
     "answer": "assessment",
-    "start": 56
+    "start": 79
   },
   {
     "id": "l29-c1-033",
     "level": "C1",
     "en": "His sudden interest in the guest list aroused my suspicions.",
-    "ko": "그가 하객 명단에 갑자기 관심을 보이자 의심이 들었다.",
+    "ko": "그가 갑자기 초대 명단에 관심을 보이자 의심이 들었다.",
     "meaningKo": "의심을 불러일으켰다",
     "answer": "aroused",
     "start": 38
@@ -1451,11 +1451,11 @@
   {
     "id": "l29-c1-042",
     "level": "C1",
-    "en": "She was the first to acknowledge that our friendship had changed.",
-    "ko": "우리 우정이 달라졌다고 먼저 인정한 사람은 그녀였다.",
+    "en": "Only when she stopped calling did I acknowledge how much our friendship had changed.",
+    "ko": "그녀가 더 이상 전화하지 않자 그제야 나는 우리 우정이 얼마나 달라졌는지 인정했다.",
     "meaningKo": "사실을 인정하다",
     "answer": "acknowledge",
-    "start": 21
+    "start": 36
   },
   {
     "id": "l29-c1-043",
@@ -1470,7 +1470,7 @@
     "id": "l29-c1-044",
     "level": "C1",
     "en": "I won't compromise my principles just to keep the peace at dinner.",
-    "ko": "저녁 식사 분위기를 망치지 않으려고 내 원칙을 저버리진 않을 거야.",
+    "ko": "저녁 식사 자리에서 언쟁을 피하겠다고 내 원칙까지 굽히진 않을 거야.",
     "meaningKo": "원칙을 굽히다",
     "answer": "compromise",
     "start": 8
@@ -1487,11 +1487,11 @@
   {
     "id": "l29-c1-046",
     "level": "C1",
-    "en": "The missing page may account for the gap in the ship's log.",
-    "ko": "항해 일지의 기록이 중간에 끊긴 건 한 페이지가 사라졌기 때문일지도 모른다.",
+    "en": "A change of course alone can't account for the six-hour delay.",
+    "ko": "항로를 바꾼 것만으로는 여섯 시간이나 늦어진 이유를 설명할 수 없다.",
     "meaningKo": "~의 이유를 설명하다",
     "answer": "account for",
-    "start": 21
+    "start": 31
   },
   {
     "id": "l29-c1-047",
@@ -1505,17 +1505,17 @@
   {
     "id": "l29-c1-048",
     "level": "C1",
-    "en": "The spell will backfire if the mirror reflects your own face.",
-    "ko": "거울에 네 얼굴이 비치면 주문이 오히려 역효과를 낼 거야.",
+    "en": "The spell could backfire and trap the very person who cast it.",
+    "ko": "주문이 역효과를 내서 그 주문을 건 사람을 도리어 가둬 버릴 수도 있어.",
     "meaningKo": "의도와 반대되는 결과를 낳다",
     "answer": "backfire",
-    "start": 15
+    "start": 16
   },
   {
     "id": "l29-c1-049",
     "level": "C1",
     "en": "Every favor from the sea queen entails a sacrifice, however small.",
-    "ko": "바다 여왕이 베푸는 호의에는 아무리 작더라도 반드시 희생이 따른다.",
+    "ko": "바다 여왕에게 호의를 받으려면 아무리 작은 희생이라도 반드시 치러야 한다.",
     "meaningKo": "필연적으로 수반한다",
     "answer": "entails",
     "start": 31
@@ -1524,8 +1524,8 @@
     "id": "l29-c1-050",
     "level": "C1",
     "en": "The two kingdoms are on the verge of war over a bridge neither side can afford to repair.",
-    "ko": "두 왕국은 어느 쪽도 수리비를 감당할 수 없는 다리 하나를 두고 전쟁 직전까지 갔다.",
-    "meaningKo": "어떤 일이 벌어지기 직전의 문턱",
+    "ko": "어느 쪽도 수리비를 감당할 수 없는 다리 하나를 두고 두 왕국이 전쟁을 벌이기 직전이다.",
+    "meaningKo": "~하기 직전의 상태",
     "answer": "verge",
     "start": 28
   },
@@ -1821,8 +1821,8 @@
     "id": "l29-c2-033",
     "level": "C2",
     "en": "The tremor in her hands belied her apparent composure.",
-    "ko": "그녀는 침착해 보였지만 떨리는 손이 실은 그렇지 않음을 드러냈다.",
-    "meaningKo": "겉모습이 사실과 다름을 드러냈다",
+    "ko": "겉보기에는 침착했지만 손이 떨리는 걸 보면 실은 그렇지 않았다.",
+    "meaningKo": "겉으로 보이는 모습이 사실과 다름을 드러냈다",
     "answer": "belied",
     "start": 24
   },
@@ -1848,7 +1848,7 @@
     "id": "l29-c2-036",
     "level": "C2",
     "en": "The barrister tried to impugn the witness's credibility by bringing up a debt settled years ago.",
-    "ko": "변호사는 몇 년 전에 이미 갚은 빚을 들춰내 증인의 신빙성에 의문을 제기하려 했다.",
+    "ko": "변호사는 몇 년 전에 이미 갚은 빚을 들춰내 증인의 신뢰성을 공격하려 했다.",
     "meaningKo": "신빙성이나 진실성에 이의를 제기하다",
     "answer": "impugn",
     "start": 23
@@ -1856,17 +1856,17 @@
   {
     "id": "l29-c2-037",
     "level": "C2",
-    "en": "The inspector's report is evasive about who authorized the search.",
-    "ko": "조사관의 보고서는 수색을 승인한 사람이 누구인지에 관해서는 명확한 답변을 피하고 있다.",
+    "en": "The inspector was precise about when the search began but evasive about who had authorized it.",
+    "ko": "조사관은 수색이 언제 시작됐는지는 정확히 밝혔지만 누가 승인했는지에 대해서는 얼버무렸다.",
     "meaningKo": "직접적인 답변을 회피하는",
     "answer": "evasive",
-    "start": 26
+    "start": 58
   },
   {
     "id": "l29-c2-038",
     "level": "C2",
     "en": "The prosecution's case rests on the tenuous premise that only the killer knew about the second key.",
-    "ko": "검찰의 주장은 두 번째 열쇠의 존재를 아는 사람은 범인뿐이었다는 근거가 빈약한 전제에 기초한다.",
+    "ko": "검찰은 범인만 두 번째 열쇠의 존재를 알았다고 전제하지만, 그 근거는 빈약하다.",
     "meaningKo": "근거가 빈약한",
     "answer": "tenuous",
     "start": 36
@@ -1901,8 +1901,8 @@
   {
     "id": "l29-c2-042",
     "level": "C2",
-    "en": "The prince had no qualms about breaking an oath sworn by his father.",
-    "ko": "왕자는 아버지가 한 맹세를 어기는 데 조금도 양심의 가책을 느끼지 않았다.",
+    "en": "The prince had no qualms about urging his father to break a solemn oath.",
+    "ko": "왕자는 아버지에게 엄숙한 맹세를 어기라고 부추기면서도 조금도 양심의 가책을 느끼지 않았다.",
     "meaningKo": "도덕적 거리낌",
     "answer": "qualms",
     "start": 18
@@ -1911,7 +1911,7 @@
     "id": "l29-c2-043",
     "level": "C2",
     "en": "The council voted to rescind the decree before a single prisoner could be released.",
-    "ko": "평의회는 죄수가 단 한 명도 풀려나기 전에 그 칙령을 철회하기로 표결했다.",
+    "ko": "죄수들이 한 명도 풀려나기 전에 평의회는 표결로 칙령 철회를 결정했다.",
     "meaningKo": "공식 결정을 철회하다",
     "answer": "rescind",
     "start": 21
@@ -1937,11 +1937,11 @@
   {
     "id": "l29-c2-046",
     "level": "C2",
-    "en": "She offered the duke a title as a sop to his wounded pride.",
-    "ko": "그녀는 자존심이 상한 공작을 달래려고 작위 하나를 제안했다.",
-    "meaningKo": "불만을 달래려고 던져 주는 작은 보상",
+    "en": "She offered the duke a title with no real authority as a sop to his wounded pride.",
+    "ko": "그녀는 자존심이 상한 공작을 달래려고 실권이 없는 작위를 제안했다.",
+    "meaningKo": "불만을 무마하려고 주는 보상",
     "answer": "sop",
-    "start": 34
+    "start": 57
   },
   {
     "id": "l29-c2-047",

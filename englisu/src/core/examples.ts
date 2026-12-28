@@ -13,9 +13,10 @@
  * 진단 문항 · 독립 검수 자료는 여기에 넣지 않는다.
  */
 import raw from '../data/examples.json';
+import rawAlts from '../data/exampleAlts.json';
 import { buildQuestion, makeManualCard } from './cards';
 import { dayPlan, planSetting } from './plan';
-import { LEVELS, type AppData, type Cefr, type LocalDate, type Sentence } from './types';
+import { LEVELS, type AppData, type Card, type Cefr, type LocalDate, type Sentence } from './types';
 
 export interface Example {
   id: string;
@@ -74,4 +75,43 @@ export function exampleCandidates(data: Pick<AppData, 'cards'>, level: Cefr): Ex
   const have = new Set(data.cards.map((c) => c.exampleId).filter(Boolean));
   const mine = list.filter((e) => e.level === level && !have.has(e.id));
   return [...mine.filter((e) => !LATE.has(e.id)), ...mine.filter((e) => LATE.has(e.id))];
+}
+
+/* ───────── L30 · 같은 문장에 다른 답을 썼을 때 ───────── */
+
+/**
+ * 내장 예문 한 장에 대해 사람이 확인한 다른 답. 문장마다 따로 적는다(동의어를 일괄로 바꾸거나 비슷한 정도를 추정하지 않는다).
+ * - alternate: 이 문장에서 자연스러운 다른 답. 기존 '이렇게도 말할 수 있어요' 경로로 인정한다.
+ * - contrast: 뜻이 조금 다른 답. 차이를 설명하고 다시 풀게 한다(정답으로 치지 않는다).
+ * firstTarget/firstInput: 표현의 첫 낱말만 가린 빈칸일 때의 짝(regardless → irrespective). 전체 빈칸은 answer ↔ alternative.
+ */
+export interface ExampleAlt {
+  id: string;
+  en: string;
+  answer: string;
+  start: number;
+  kind: 'alternate' | 'contrast';
+  alternative: string;
+  tip: string;
+  firstTarget: string;
+  firstInput: string;
+}
+let alts: ExampleAlt[] = rawAlts as ExampleAlt[];
+/** 시험용 */
+export function setExampleAlts(next: ExampleAlt[]): void {
+  alts = next;
+}
+
+/**
+ * 이 문제에 쓸 다른 답. 내장 예문에서 담은 그대로의 카드에만 적용한다:
+ * 예문 ID · 원문 · 정답 표현 · 범위가 모두 규칙과 같아야 한다(사용자가 고친 카드, 예전 문장, 채팅 · 붙여넣기 문장에는 쓰지 않는다).
+ * 빈칸이 표현 전체면 전체 대안을, 규칙이 적은 첫 낱말과 정확히 같으면 그 낱말의 대안을 돌려준다. 그 밖의 빈칸에는 없다.
+ */
+export function exampleAltFor(card: Pick<Card, 'exampleId' | 'start' | 'end' | 'answer'>, sentence: Pick<Sentence, 'en'>, range: { start: number; end: number }, target: string): { kind: ExampleAlt['kind']; input: string; tip: string } | null {
+  if (!card.exampleId) return null;
+  const r = alts.find((x) => x.id === card.exampleId);
+  if (!r || sentence.en !== r.en || card.answer !== r.answer || card.start !== r.start || card.end !== r.start + r.answer.length) return null;
+  if (range.start === card.start && range.end === card.end && target === r.answer) return { kind: r.kind, input: r.alternative, tip: r.tip };
+  if (range.start === r.start && range.end === r.start + r.firstTarget.length && target === r.firstTarget) return { kind: r.kind, input: r.firstInput, tip: r.tip };
+  return null;
 }

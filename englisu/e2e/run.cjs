@@ -7093,6 +7093,70 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
+  await test('L30 같은 문장에 다른 답: 내장 예문에 적어 둔 인정 대안은 "이렇게도 말할 수 있어요"로 받아 주고 차이를 설명하며, 뜻이 다른 답은 원문을 보이지 않고 설명한 뒤 다시 풀게 하고, 미등록 답은 기존 오답 안내 그대로이고, 첫 응답 기록과 목표 집계는 한 번뿐이고 모델 요청이 없다', async () => {
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}×${hgt}`;
+      const p = await open('date=2026-06-10&chat=empty&examples=on', undefined, { viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; });
+      const start = async (lv, ids) => {
+        await dev(p, ({ lv, ids }) => { const a = window.__dev.app; a.store.data.level.expression.manual = lv; a.scratch.examples = { sel: new Set(ids), ids }; a.stack = [{ name: 'today' }]; a.go('examples'); }, { lv, ids });
+        await p.waitForSelector('#ex-save:not([disabled])');
+        await p.locator('#ex-save').click();
+        await p.waitForSelector('.q-line');
+      };
+      const state = () => dev(p, () => { const a = window.__dev.app; const q = a.scratch.quiz; const d = a.store.data; return { target: q.q.target, first: q.first, finished: !!q.finished, help: [...q.help], msg: (document.querySelector('.q-msg, .feedback, [role="status"]') || {}).innerText || '', body: document.querySelector('main').innerText.replace(/\s+/g, ' '), reviews: d.reviews.length, reqs: window.__dev.requests.length, fits: document.documentElement.scrollWidth <= innerWidth }; });
+      const answer = async (v) => { await p.locator('input.blank').first().fill(v); await p.keyboard.press('Enter'); await p.waitForTimeout(250); };
+      // 1) 인정 대안(첫 낱말 빈칸): verge ↔ brink
+      await start('C1', ['l29-c1-050', 'l29-c1-037']);
+      let s = await state();
+      const firstId = await dev(p, () => { const a = window.__dev.app; return a.store.data.cards.find((c) => c.id === a.scratch.quiz.cardId).exampleId; });
+      const alt = firstId === 'l29-c1-050' ? ['verge', 'brink', 'brink는 특히 위험한 상황'] : ['regardless', 'irrespective', '격식'];
+      expect(s.target === alt[0] && !s.body.includes(alt[1]), `${tag} 풀기 전에는 원문도 대안도 보이지 않음: ` + JSON.stringify({ target: s.target }));
+      await answer('zzzz');
+      s = await state();
+      expect(!s.body.includes('이렇게도 말할 수 있어요') && !s.body.includes('조금 다른 뜻이에요') && /한 번 더 생각해 볼까요|살펴볼까요/.test(s.body) && !s.finished && s.first === 'wrong', `${tag} 미등록 답: 기존 오답 안내 그대로(다시 풀기, 영어 전체의 적절성은 판정하지 않음): ` + JSON.stringify({ first: s.first, finished: s.finished }));
+      await answer(alt[1]);
+      s = await state();
+      expect(s.finished && s.first === 'wrong' && s.help.includes('alternate') && s.body.includes('이렇게도 말할 수 있어요') && s.body.includes(alt[0]) && s.body.includes(alt[2]) && s.fits && s.reqs === 0, `${tag} 첫 오답 뒤의 인정 대안: 받아 주고 원문과 차이를 설명, 첫 기록은 오답 그대로: ` + JSON.stringify({ first: s.first, help: s.help, fits: s.fits }));
+      await shot(p, `151-alternate-${w}`);
+      await dev(p, () => { const b = document.querySelector('.actionbar .btn.pri'); b.click(); b.click(); });
+      await p.waitForTimeout(700);
+      const logs = await dev(p, () => { const d = window.__dev.app.store.data; return { n: d.reviews.length, first: d.reviews[0].first, help: d.reviews[0].help || null }; });
+      expect(logs.n === 1 && logs.first === 'wrong', `${tag} 연타해도 기록은 한 번, 첫 응답은 오답(대안을 새 오답으로 더하지 않음): ` + JSON.stringify(logs));
+      // 2) 두 번째 카드: 첫 답이 바로 인정 대안
+      await p.waitForSelector('input.blank');
+      s = await state();
+      const alt2 = s.target === 'verge' ? 'brink' : 'irrespective';
+      await answer(alt2);
+      s = await state();
+      expect(s.finished && s.first === 'alternate' && s.help.includes('alternate') && s.body.includes('이렇게도 말할 수 있어요'), `${tag} 첫 답이 인정 대안: alternate 로 기록하고 마침: ` + JSON.stringify({ first: s.first, help: s.help }));
+      // 3) 뜻이 다른 답: evasive ↔ vague
+      await dev(p, () => { const a = window.__dev.app; const d = a.store.data; delete d.session; d.cards.length = 0; d.sentences.length = 0; d.reviews.length = 0; });
+      await start('C2', ['l29-c2-037']);
+      await answer('vague');
+      s = await state();
+      expect(!s.finished && s.first === 'wrong' && s.body.includes('조금 다른 뜻이에요') && s.body.includes('모호') && !/\bevasive\b/.test(s.body) && s.fits, `${tag} 뜻이 다른 답: 차이를 설명하고 다시 풀기, 원문은 아직 보이지 않음: ` + JSON.stringify({ first: s.first, finished: s.finished }));
+      await shot(p, `151-contrast-${w}`);
+      await answer('evasive');
+      s = await state();
+      expect(s.finished && s.first === 'wrong' && s.reqs === 0, `${tag} 다시 풀어 원문을 맞힘(첫 기록은 그대로, 모델 요청 0): ` + JSON.stringify({ first: s.first, reqs: s.reqs }));
+      // 4) 내가 적어 둔 대안이 뜻 차이 설명보다 먼저다 · 예문 표시가 없는 카드에는 규칙을 쓰지 않는다
+      await dev(p, () => { const a = window.__dev.app; const d = a.store.data; delete d.session; d.reviews.length = 0; const c = d.cards[0]; c.srs = { stage: -1 }; c.alternates = ['vague']; c.blank = { start: c.start, end: c.end }; delete a.scratch.quiz; window.__dev.sessionOf(a, [c.id]); a.stack = [{ name: 'today' }]; a.go('quiz'); });
+      await p.waitForSelector('input.blank');
+      await answer('vague');
+      s = await state();
+      expect(s.finished && s.first === 'alternate', `${tag} 내가 적어 둔 대안은 그대로 인정(뜻 차이 설명보다 먼저): ` + JSON.stringify({ first: s.first, target: s.target }));
+      await dev(p, () => { const a = window.__dev.app; const d = a.store.data; delete d.session; d.reviews.length = 0; const c = d.cards[0]; c.srs = { stage: -1 }; delete c.alternates; delete c.blank; delete c.exampleId; delete a.scratch.quiz; window.__dev.sessionOf(a, [c.id]); a.stack = [{ name: 'today' }]; a.go('quiz'); });
+      await p.waitForSelector('input.blank');
+      await answer('vague');
+      s = await state();
+      expect(!s.finished && !s.body.includes('조금 다른 뜻이에요') && !s.body.includes('이렇게도 말할 수 있어요'), `${tag} 예문 표시가 없는 카드: 규칙을 쓰지 않고 기존 오답 안내: ` + JSON.stringify({ finished: s.finished }));
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
   await test('탐정단 기념사진: 시즌의 여섯 편을 다 푼 순간 결말 아래에 사진이 한 번 도착하고, 우리의 추억의 앨범에서 잠금 진행도 · 크게 보기 · 사진 저장을 할 수 있으며, 기존 기록과 복원에도 소급된다', async () => {
     const CASES = require('../src/data/detective.json');
     const S1 = CASES.slice(0, 6).map((c) => c.id);
