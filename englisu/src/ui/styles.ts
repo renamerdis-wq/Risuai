@@ -1146,4 +1146,6 @@ details.ex[open]>summary::after{content:'－'}
 .alt-btn{display:inline-block;min-height:44px;line-height:1.35;padding:6px 12px;border-radius:12px;border:1.5px solid var(--line,rgba(127,127,127,.35));background:transparent;color:var(--pri);font:inherit;font-size:13.5px;font-weight:700;text-align:left;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
 .alt-btn:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
 .swap-note{margin-top:6px;color:var(--ink2)}
+
+@media (max-width:350px){#more-examples,#more-examples+.grow .btn{font-size:14px;letter-spacing:-.03em;padding-left:6px;padding-right:6px;white-space:nowrap}}
 `;
