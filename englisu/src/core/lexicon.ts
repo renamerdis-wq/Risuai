@@ -672,6 +672,8 @@ export interface WordPick {
 }
 export interface WordPickOptions {
   level: Cefr;
+  /** (L28-1) 표현이 잡힌 문장도 본다: 그 표현의 범위와 겹치지 않는 낱말만(같은 문장의 다른 후보를 찾을 때) */
+  besidePhrases?: boolean;
   /** 보충 표현 사전: 여기 든 표현의 일치 범위 안에 있는 낱말은 단독으로 권하지 않는다(at the mercy of 의 mercy). 표현이 학습자 수준 밖이어도 같다 */
   cover?: LexIndex;
   /** 이미 카드가 있는 낱말의 ID(w.…) */
@@ -713,9 +715,10 @@ export function chooseWords(answers: ExtractedAnswer[], phrases: LexIndex, words
       const key = normalizeAnswer(en);
       if (seen.has(key)) continue;
       seen.add(key);
-      if (opt.takenSentences?.has(en) || matchSentence(en, phrases).length) continue;
+      const inPhrase = matchSentence(en, phrases);
+      if (opt.takenSentences?.has(en) || (inPhrase.length && !opt.besidePhrases)) continue;
       if (opt.cap && wordCount(en) > opt.cap) continue;
-      for (const m of matchWords(en, words)) {
+      for (const m of matchWords(en, words, inPhrase)) {
         const up = LEVELS.indexOf(m.level) - me;
         if (up < 0 || up > 1 || opt.known?.has(m.exprId)) continue;
         if (opt.guard && !opt.guard(en, m)) continue;

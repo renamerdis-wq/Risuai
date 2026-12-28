@@ -46,6 +46,13 @@ export const FIXTURES: Record<string, ChatSnapshot> = {
     streaming: false,
     messages: [u('창밖을 본다.'), c(EN_3, 'm1'), u('지도를 건넨다.'), c(EN_2, 'm2'), u(`이건 비밀이야: ${SECRET}`), c(EN_4, 'm3'), u('커피를 찾는다.'), c(EN_1, 'm4')],
   },
+  /** (L28-1) 한 문장에 표현과 고급 낱말이 함께 든 영문 답변(가상): 같은 문장의 다른 후보 시험용 */
+  alt: {
+    key: 'alt',
+    title: '가상 채팅 · 같은 문장의 두 후보',
+    streaming: false,
+    messages: [u('차양을 올려다본다.'), c('"The awning sagged for a moment." Nobody moved. Mara counted the coins twice.', 'y1'), u('문을 두드린다.'), c('"Take a look at the spangled curtain," he said. The street was empty.', 'y2')],
+  },
   /** 내장 사전의 표현이 든 영문 답변(가상). 자동 후보 · 뜻 확인 후보 · 아무것도 없는 문장이 섞여 있다 */
   lex: {
     key: 'lex',

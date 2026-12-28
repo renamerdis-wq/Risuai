@@ -23,7 +23,7 @@ const judge = (card: Card, sentence: Sentence, range: { start: number; end: numb
   const target = sentence.en.slice(range.start, range.end);
   const ex = exampleAltFor(card, sentence, range, target);
   const mine = alternatesFor(card, range);
-  return grade(input, target, { alternates: ex?.kind === 'alternate' ? [...mine, ex.input] : mine, feedback: ex?.kind === 'contrast' ? [{ target, answer: ex.input, tipKo: '조금 다른 뜻이에요. ' + ex.tip }] : undefined });
+  return grade(input, target, { alternates: ex?.kind === 'alternate' ? [...mine, ex.input] : mine, feedback: ex?.kind === 'contrast' ? [{ target, answer: ex.input, tipKo: '이번엔 이 뜻까지 살려 볼까요?' }] : undefined });
 };
 
 describe('L30 문장별 다른 답', () => {
@@ -47,7 +47,7 @@ describe('L30 문장별 다른 답', () => {
       if (r.kind === 'alternate') expect(v.kind, r.id).toBe('alternate');
       else {
         expect(v.kind, r.id).toBe('wrong');
-        expect((v as any).tip && (v as any).messageKo.startsWith('조금 다른 뜻이에요. '), r.id).toBe(true);
+        expect((v as any).tip && (v as any).messageKo.startsWith('이번엔 이 뜻까지 살려 볼까요?'), r.id).toBe(true);
       }
       const other = judge(card, sentence, q.range, 'zzzz');
       expect(other.kind === 'wrong' && (other as any).messageKo === '원문과 달라요.' && !(other as any).tip, r.id).toBe(true);

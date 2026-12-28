@@ -1140,4 +1140,6 @@ details.ex[open]>summary::after{content:'－'}
 .alt-cell.orig{background:var(--surface,#fff);box-shadow:inset 0 0 0 1.5px var(--ok)}
 .alt-text{font-size:17px;font-weight:700;margin-top:2px;overflow-wrap:anywhere;color:var(--ink)}
 .finish-nav{display:grid;gap:8px;margin:12px 0 6px}
+
+.alt-btn{font-size:12.5px;padding:2px 2px;min-height:28px;text-decoration:underline;text-underline-offset:2px}
 `;

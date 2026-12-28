@@ -61,6 +61,8 @@ interface QState {
   mine?: string;
   /** (L30) 인정 답으로 받아 준 내 입력(비교 칸에 보여 준다) */
   altMine?: string;
+  /** (L30) 뜻 구별 안내의 본문(다시 풀기 전까지) */
+  contrast?: string;
   select?: [number, number];
   showOptions: boolean;
   picked?: string;
@@ -265,7 +267,7 @@ export function quiz(app: App): HTMLElement {
     const mine = alternatesFor(card, q.range);
     const v = grade(raw, q.target, {
       alternates: ex?.kind === 'alternate' && !mine.some((x) => normalizeAnswer(x) === normalizeAnswer(ex.input)) ? [...mine, ex.input] : mine,
-      feedback: ex?.kind === 'contrast' ? [...(card.feedback || []), { target: q.target, answer: ex.input, tipKo: `조금 다른 뜻이에요. ${ex.tip}` }] : card.feedback,
+      feedback: ex?.kind === 'contrast' ? [...(card.feedback || []), { target: q.target, answer: ex.input, tipKo: CONTRAST_TITLE }] : card.feedback,
     });
     if (v.kind === 'empty') return;
     if (v.kind === 'incomplete') {
@@ -300,6 +302,8 @@ export function quiz(app: App): HTMLElement {
       st.first ??= 'wrong';
       st.mood = 'wrong';
       st.wrongs++;
+      // (L30) 뜻 구별: 자연스러운 영어지만 이 문제의 뜻까지는 담지 못한 답. 제목 아래에 차이를 짚어 준다(원문과 비교 칸은 보이지 않는다).
+      st.contrast = ex?.kind === 'contrast' && normalizeAnswer(raw) === normalizeAnswer(ex.input) ? ex.tip : undefined;
       // 입력은 지우지 않고 고칠 곳을 골라 준다. 철자·형태 안내는 근거가 있을 때만 하고, 정답으로 치지 않는다.
       st.select = v.select;
       const words = wordIndex();
@@ -582,6 +586,7 @@ export function quiz(app: App): HTMLElement {
           ? h('div.q-diff', { id: 'q-diff', 'aria-hidden': 'true' }, st.diff.tokens.map((t) => (t.kind === 'miss' ? h('span.d-miss', '＋') : t.kind === 'extra' ? h('s.d-extra', t.text!) : t.kind === 'swap' ? h('span.d-swap', '↔') : t.kind === 'spell' ? h('span.d-spell', t.text!) : h('span', t.text!))))
           : null,
         h('div.fb-head', { id: 'q-fb-head' }, st.message.kind === 'try' ? h('span.fb-ic', { 'aria-hidden': 'true' }, '✎ ') : null, st.message.text),
+        !st.finished && st.contrast ? h('div.fb-sub', { id: 'q-contrast' }, st.contrast) : null,
         // (L30) 인정 답: [내가 쓴 답 / 원문 표현] 두 칸 → 차이 설명. 긴 답은 줄바꿈한다.
         st.finished && st.altMine && st.help.has('alternate') && !st.restored
           ? h('div.q-alt', { id: 'q-alt', role: 'group', 'aria-label': `내가 쓴 답 ${st.altMine}, 원문 표현 ${q.target}` }, h('div.alt-cell', h('div.tiny', '내가 쓴 답'), h('div.en.alt-text', { lang: 'en' }, st.altMine)), h('div.alt-cell.orig', h('div.tiny', '원문 표현'), h('div.en.alt-text', { lang: 'en' }, q.target)))
@@ -1003,6 +1008,8 @@ function finish(app: App): HTMLElement {
     ),
   );
 }
+
+const CONTRAST_TITLE = '이번엔 이 뜻까지 살려 볼까요?';
 
 /** 카드 수정: 뜻·힌트·보기. 복수 정답이 의심되면 보기를 고치거나 원문 복원형으로 바꾼다. */
 export function editCard(app: App, card: Card, sentence: Sentence, after: () => void): void {

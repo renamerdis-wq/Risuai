@@ -7135,7 +7135,7 @@ async function chooseDevice(page) {
       expect(s.target === alt[0] && !s.body.includes(alt[1]), `${tag} 풀기 전에는 원문도 대안도 보이지 않음: ` + JSON.stringify({ target: s.target }));
       await answer('zzzz');
       s = await state();
-      expect(!s.body.includes('이렇게도 말할 수 있어요') && !s.body.includes('조금 다른 뜻이에요') && s.body.includes('원문과 달라요. 다시 해 볼까요?') && !s.finished && s.first === 'wrong', `${tag} 미등록 답: 기존 오답 안내 그대로(다시 풀기, 영어 전체의 적절성은 판정하지 않음): ` + JSON.stringify({ first: s.first, finished: s.finished }));
+      expect(!s.body.includes('이렇게도 말할 수 있어요') && !s.body.includes('이번엔 이 뜻까지 살려 볼까요?') && s.body.includes('원문과 달라요. 다시 해 볼까요?') && !s.finished && s.first === 'wrong', `${tag} 미등록 답: 기존 오답 안내 그대로(다시 풀기, 영어 전체의 적절성은 판정하지 않음): ` + JSON.stringify({ first: s.first, finished: s.finished }));
       await answer(alt[1]);
       s = await state();
       expect(s.finished && s.first === 'wrong' && s.help.includes('alternate') && s.body.includes('이렇게도 말할 수 있어요') && s.body.includes(alt[0]) && s.body.includes(alt[2]) && s.fits && s.reqs === 0, `${tag} 첫 오답 뒤의 인정 대안: 받아 주고 원문과 차이를 설명, 첫 기록은 오답 그대로: ` + JSON.stringify({ first: s.first, help: s.help, fits: s.fits }));
@@ -7192,11 +7192,21 @@ async function chooseDevice(page) {
       s = await state();
       const warn = await dev(p, () => ({ yellow: document.querySelector('.fb').classList.contains('info'), alt: !!document.querySelector('#q-alt'), btns: [...document.querySelectorAll('.actionbar .btn')].map((b) => b.textContent.trim()).join('|') }));
       expect(warn.yellow && !warn.alt && warn.btns === '힌트|다시 제출', `${tag} 뜻이 다른 답: 노란 안내, 비교 칸은 열지 않고 [힌트] [다시 제출]만: ` + JSON.stringify(warn));
-      expect(!s.finished && s.first === 'wrong' && s.body.includes('조금 다른 뜻이에요') && s.body.includes('모호') && !/\bevasive\b/.test(s.body) && s.fits, `${tag} 뜻이 다른 답: 차이를 설명하고 다시 풀기, 원문은 아직 보이지 않음: ` + JSON.stringify({ first: s.first, finished: s.finished }));
+      expect(!s.finished && s.first === 'wrong' && s.body.includes('이번엔 이 뜻까지 살려 볼까요?') && s.body.includes('모호') && !/\bevasive\b/.test(s.body) && s.fits, `${tag} 뜻이 다른 답: 차이를 설명하고 다시 풀기, 원문은 아직 보이지 않음: ` + JSON.stringify({ first: s.first, finished: s.finished }));
       await shot(p, `151-contrast-${w}`);
       await answer('evasive');
       s = await state();
       expect(s.finished && s.first === 'wrong' && s.reqs === 0, `${tag} 다시 풀어 원문을 맞힘(첫 기록은 그대로, 모델 요청 0): ` + JSON.stringify({ first: s.first, reqs: s.reqs }));
+      // 3-2) C2-035 respect: 긴 안내가 잘리지 않고, 번역이 원문의 뜻(자기 의견을 내세우지 않음)을 담는다
+      await dev(p, () => { const a = window.__dev.app; const d = a.store.data; delete d.session; d.cards.length = 0; d.sentences.length = 0; d.reviews.length = 0; });
+      await start('C2', ['l29-c2-035']);
+      await answer('respect');
+      const r35 = await dev(p, () => { const c = document.querySelector('#q-contrast'); const b = c.getBoundingClientRect(); return { head: document.querySelector('#q-fb-head').innerText.trim(), tip: c.innerText, cut: c.scrollWidth > c.clientWidth + 1 || b.right > innerWidth || b.left < 0, alt: !!document.querySelector('#q-alt'), leak: /\bdeference\b/.test(document.querySelector('main').innerText), ko: document.querySelector('#q-ko').innerText, finished: !!window.__dev.app.scratch.quiz.finished, fits: document.documentElement.scrollWidth <= innerWidth, btns: [...document.querySelectorAll('.actionbar .btn')].map((b) => b.textContent.trim()).join('|') }; });
+      expect(r35.head.endsWith('이번엔 이 뜻까지 살려 볼까요?') && r35.tip === 'respect도 문맥에 자연스러워요. 이번에는 상대를 존중해서 자기 의견을 내세우지 않는 태도까지 담은 말을 찾아볼까요?' && !r35.cut && !r35.alt && !r35.leak && !r35.finished && r35.fits && r35.ko.includes('자기 의견을 내세우지 않는 태도') && r35.btns === '힌트|다시 제출', `${tag} C2-035 respect: 제목과 긴 해설이 잘리지 않고, 원문 · 비교 칸 비노출, 번역 보완: ` + JSON.stringify(r35));
+      await shot(p, `151-c2035-${w}`);
+      await answer('deference');
+      s = await state();
+      expect(s.finished && s.first === 'wrong', `${tag} C2-035: 다시 풀어 원문으로 마침(첫 기록은 그대로)`);
       // 4) 내가 적어 둔 대안이 뜻 차이 설명보다 먼저다 · 예문 표시가 없는 카드에는 규칙을 쓰지 않는다
       await dev(p, () => { const a = window.__dev.app; const d = a.store.data; delete d.session; d.reviews.length = 0; const c = d.cards[0]; c.srs = { stage: -1 }; c.alternates = ['vague']; c.blank = { start: c.start, end: c.end }; delete a.scratch.quiz; window.__dev.sessionOf(a, [c.id]); a.stack = [{ name: 'today' }]; a.go('quiz'); });
       await p.waitForSelector('input.blank');
@@ -7207,7 +7217,68 @@ async function chooseDevice(page) {
       await p.waitForSelector('input.blank');
       await answer('vague');
       s = await state();
-      expect(!s.finished && !s.body.includes('조금 다른 뜻이에요') && !s.body.includes('이렇게도 말할 수 있어요'), `${tag} 예문 표시가 없는 카드: 규칙을 쓰지 않고 기존 오답 안내: ` + JSON.stringify({ finished: s.finished }));
+      expect(!s.finished && !s.body.includes('이번엔 이 뜻까지 살려 볼까요?') && !s.body.includes('이렇게도 말할 수 있어요'), `${tag} 예문 표시가 없는 카드: 규칙을 쓰지 않고 기존 오답 안내: ` + JSON.stringify({ finished: s.finished }));
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
+  await test('L28-1 같은 문장 안의 두 후보: C2 · C1 학습자에게는 그 문장의 고급 낱말을 먼저 보이고 [이 문장의 다른 표현]으로 표현과 바꿔 볼 수 있으며, 바꾸면 앞선 선택과 고른 뜻이 지워져 한 문장에서 한 장만 담기고, 담은 문장에는 단추가 없고, B1 학습자의 화면은 그대로다', async () => {
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}×${hgt}`;
+      const p = await open('date=2026-06-10&chat=alt&lex=on', undefined, { viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      const enter = async (lv) => {
+        await dev(p, (lv) => { const a = window.__dev.app; a.store.data.level.expression.manual = lv; delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find'); }, lv);
+        await p.waitForSelector('#lex-head');
+      };
+      const view = () => dev(p, () => ({ dict: [...document.querySelectorAll('.urow[data-kind="d"] .uterm')].map((e) => e.textContent), cf: [...document.querySelectorAll('.urow[data-kind="c"]')].map((e) => ({ term: e.querySelector('.uterm').textContent, tags: e.querySelector('.utags') ? e.querySelector('.utags').innerText.replace(/\s+/g, ' ') : '', alt: !!e.querySelector('.alt-btn') })), alts: document.querySelectorAll('.alt-btn').length, sel: document.querySelector('#sel-count').textContent, fits: document.documentElement.scrollWidth <= innerWidth, cards: window.__dev.app.store.data.cards.length, sents: window.__dev.app.store.data.sentences.length, reqs: window.__dev.requests.length }));
+      // B1: 기존 그대로(for a moment 가 자동 추천, 같은 문장의 C2 낱말은 수준 밖이라 권하지 않는다)
+      await enter('B1');
+      let v = await view();
+      expect(v.dict.join() === 'for a moment' && !v.cf.some((c) => c.term === 'awning') && v.cf.length === 2 && v.alts === 0, `${tag} B1: 순서와 수량 그대로, 다른 표현 단추 없음: ` + JSON.stringify(v));
+      // C2: awning(내 수준)을 먼저, for a moment 는 [이 문장의 다른 표현]으로
+      await enter('C2');
+      v = await view();
+      const aw = v.cf.find((c) => c.term === 'awning');
+      expect(aw && aw.tags.includes('내 수준 C2') && aw.alt && !v.dict.includes('for a moment') && v.sel === '0장 선택' && v.fits && v.cf.filter((c) => /낱말/.test(c.tags)).length <= 3, `${tag} C2: 같은 문장에서 awning 을 먼저 보이고 for a moment 는 숨김(한 문장에 한 줄), 낱말은 세 개 이내: ` + JSON.stringify(v));
+      await shot(p, `152-word-${w}`);
+      // 뜻을 골라 선택 → 다른 표현으로 바꾸면 앞선 선택과 고른 뜻이 지워진다
+      await p.locator('.urow[data-kind="c"]', { hasText: 'awning' }).locator('.sense-btn').click();
+      await p.locator('#cf-keep').click();
+      await p.waitForSelector('#lex-head');
+      v = await view();
+      expect(v.sel === '1장 선택', `${tag} awning 의 뜻을 골라 선택(1장): ` + v.sel);
+      await p.locator('.urow[data-kind="c"]', { hasText: 'awning' }).locator('.alt-btn').click();
+      v = await view();
+      expect(v.dict.includes('for a moment') && !v.cf.some((c) => c.term === 'awning') && v.sel === '0장 선택' && v.cards === 0 && v.fits, `${tag} 다른 표현으로 바꾸면 for a moment 가 나오고 awning 과 그 선택은 사라짐(두 장으로 세지 않음): ` + JSON.stringify(v));
+      await shot(p, `152-phrase-${w}`);
+      // 다시 누르면 돌아오고, 고른 뜻은 남아 있지 않다
+      await p.locator('.urow[data-kind="d"]', { hasText: 'for a moment' }).locator('.ucheck').click();
+      expect((await view()).sel === '1장 선택', `${tag} for a moment 선택(1장)`);
+      await p.locator('.urow[data-kind="d"]', { hasText: 'for a moment' }).locator('.alt-btn').click();
+      v = await view();
+      const back = await p.locator('.urow[data-kind="c"]', { hasText: 'awning' }).locator('.sense-btn').innerText();
+      expect(v.cf.some((c) => c.term === 'awning') && !v.dict.includes('for a moment') && v.sel === '0장 선택' && back === '뜻 고르기', `${tag} 다시 누르면 awning 으로 돌아오고 앞선 선택 · 고른 뜻은 없음: ` + JSON.stringify({ sel: v.sel, back }));
+      // 표현 쪽으로 바꿔 담는다 → 그 문장에서 카드 한 장, 담은 뒤에는 단추가 없다
+      await p.locator('.urow[data-kind="c"]', { hasText: 'awning' }).locator('.alt-btn').click();
+      await p.locator('.urow[data-kind="d"]', { hasText: 'for a moment' }).locator('.ucheck').click();
+      await p.locator('#lex-save').click();
+      if (await p.locator('.sheet').count().then((n) => n > 0).catch(() => false)) await chooseDevice(p);
+      await p.waitForFunction(() => /담음 1장|1장 담았어요/.test(document.querySelector('#saved-count').textContent));
+      v = await view();
+      const one = await dev(p, () => { const d = window.__dev.app.store.data; return { cards: d.cards.map((c) => c.answer), sents: d.sentences.length, btn: !!document.querySelector('.urow[data-saved] .alt-btn') }; });
+      expect(one.cards.length === 1 && one.cards[0] === 'for a moment' && one.sents === 1 && !one.btn && v.reqs === 0, `${tag} 한 문장에서 한 장만 담김, 담은 문장에는 단추 없음, 모델 요청 0: ` + JSON.stringify(one));
+      // 다시 찾기: 담은 문장은 두 후보 모두 다시 나오지 않는다
+      await enter('C2');
+      v = await view();
+      expect(!v.dict.includes('for a moment') && !v.cf.some((c) => c.term === 'awning'), `${tag} 재검색: 담은 문장의 두 후보 모두 다시 권하지 않음: ` + JSON.stringify(v));
+      // C1: 한 단계 위(awning C2)도 먼저 보인다
+      await dev(p, () => { const d = window.__dev.app.store.data; d.cards.length = 0; d.sentences.length = 0; });
+      await enter('C1');
+      v = await view();
+      const aw1 = v.cf.find((c) => c.term === 'awning');
+      expect(aw1 && aw1.tags.includes('한 단계 위') && aw1.alt && !v.dict.includes('for a moment'), `${tag} C1: 한 단계 위의 awning 을 먼저: ` + JSON.stringify(v));
       expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
       await p.context().close();
     }

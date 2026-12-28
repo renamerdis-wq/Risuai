@@ -39,7 +39,7 @@
     "start": 38,
     "kind": "alternate",
     "alternative": "raised",
-    "tip": "둘 다 의심을 불러일으켰다는 뜻이에요. suspicions와 함께 쓰면 누군가의 행동이 수상하게 느껴졌다는 말이에요.",
+    "tip": "aroused my suspicions와 raised my suspicions는 둘 다 ‘의심이 들게 했다’는 뜻이에요. 두 표현 모두 my suspicions와 함께 익혀 두세요.",
     "firstTarget": "aroused",
     "firstInput": "raised"
   },
@@ -72,7 +72,7 @@
     "start": 13,
     "kind": "alternate",
     "alternative": "take",
-    "tip": "둘 다 참고 있는 걸 허락으로 받아들인다는 뜻이에요. take A as B는 일상 대화에서도 자주 써요.",
+    "tip": "둘 다 ‘내가 참는다고 해서 허락한 걸로 받아들이지 마’라는 말이에요. 일상 대화에서는 take A as B도 자주 써요.",
     "firstTarget": "interpret",
     "firstInput": "take"
   },
@@ -83,7 +83,7 @@
     "start": 27,
     "kind": "alternate",
     "alternative": "caveats",
-    "tip": "둘 다 사과에 붙인 단서를 가리켜요. 여기서 qualifications는 앞서 한 말을 제한하는 조건들이에요.",
+    "tip": "여기서 qualifications는 ‘자격’이 아니라 사과의 범위를 좁히는 말이에요. caveats도 여기서는 ‘다만 …’ 하고 덧붙인 조건을 가리켜요.",
     "firstTarget": "qualifications",
     "firstInput": "caveats"
   },
@@ -127,7 +127,7 @@
     "start": 62,
     "kind": "alternate",
     "alternative": "ease",
-    "tip": "둘 다 불안을 누그러뜨린다는 뜻이에요. assuage는 글에서 쓰기 좋은 격식 있는 말이에요.",
+    "tip": "둘 다 불안을 덜어 준다는 뜻이에요. assuage는 격식 있는 말이고, ease는 일상에서도 흔히 써요.",
     "firstTarget": "assuage",
     "firstInput": "ease"
   },
@@ -138,7 +138,7 @@
     "start": 58,
     "kind": "contrast",
     "alternative": "vague",
-    "tip": "vague는 말이 모호하다는 뜻이에요. 원문은 답변을 일부러 피하는 태도까지 담고 있어요.",
+    "tip": "vague도 이 문장에 잘 어울려요. 다만 답이 모호하다는 뜻만으로는 일부러 대답을 피했는지 알 수 없어요. 그 태도까지 나타내는 말을 찾아볼까요?",
     "firstTarget": "evasive",
     "firstInput": "vague"
   },
@@ -149,7 +149,7 @@
     "start": 59,
     "kind": "contrast",
     "alternative": "rehearsed",
-    "tip": "rehearsed는 미리 연습한 듯하다는 뜻이에요. 원문은 꾸며 낸 것처럼 부자연스럽다는 느낌에 초점을 둬요.",
+    "tip": "rehearsed는 미리 연습한 듯하다는 뜻이에요. 이번에는 표현이 너무 매끈해서 오히려 부자연스럽다는 느낌을 살려 볼까요?",
     "firstTarget": "contrived",
     "firstInput": "rehearsed"
   },
@@ -160,7 +160,7 @@
     "start": 46,
     "kind": "contrast",
     "alternative": "respect",
-    "tip": "respect는 존중을 넓게 가리켜요. 원문은 상대를 존중해 자기 의견을 내세우지 않는 태도까지 담아요.",
+    "tip": "respect도 문맥에 자연스러워요. 이번에는 상대를 존중해서 자기 의견을 내세우지 않는 태도까지 담은 말을 찾아볼까요?",
     "firstTarget": "deference",
     "firstInput": "respect"
   }

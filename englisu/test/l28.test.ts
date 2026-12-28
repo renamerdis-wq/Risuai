@@ -92,3 +92,22 @@ describe('1.74.0 L28 독립 검수 뒤 보완', () => {
   });
 });
 
+
+describe('1.77.0 L28-1 같은 문장 안의 두 후보', () => {
+  it('표현이 잡힌 문장에서도, 그 표현과 겹치지 않는 낱말은 따로 찾을 수 있다(besidePhrases). 표현 안의 낱말은 쪼개지 않는다', async () => {
+    const { extractAnswer } = await import('../src/core/extract');
+    const { planWords } = await import('../src/core/lexContext');
+    const { advIndex, BASIC_VERBS, commonIndex, rpIndex, wordIndex } = await import('../src/core/lexiconData');
+    const a = [{ ...extractAnswer('“The awning sagged for a moment.”'), recency: 0, msgId: 'm1' }];
+    const base = { level: 'C2' as const, cover: commonIndex(), takenSentences: new Set<string>(), max: 60 };
+    // 기존: 표현(for a moment)이 잡힌 문장은 낱말을 권하지 않는다
+    expect(planWords(a, rpIndex(), wordIndex(), advIndex(), BASIC_VERBS, base).own).toHaveLength(0);
+    const beside = planWords(a, rpIndex(), wordIndex(), advIndex(), BASIC_VERBS, { ...base, besidePhrases: true }).own;
+    expect(beside.map((w) => w.match.lemma)).toEqual(['awning']);
+    // 표현 안에 든 낱말(moment)은 어느 수준에서도 따로 나오지 않는다
+    for (const level of ['A2', 'B1', 'B2', 'C1', 'C2'] as const) {
+      const all = planWords(a, rpIndex(), wordIndex(), advIndex(), BASIC_VERBS, { ...base, level, besidePhrases: true }).own;
+      expect(all.some((w) => w.match.lemma === 'moment')).toBe(false);
+    }
+  });
+});

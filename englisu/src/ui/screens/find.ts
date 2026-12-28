@@ -59,6 +59,11 @@ interface FindState {
   cf?: { i: number; key?: string; seq?: boolean; pick?: string; text: string; koOpen?: boolean; at?: number; moreOpen?: boolean; ai?: { res?: SenseCheck; fail?: string; asked: string[] } };
   /** 이번 찾기에서 건너뛴 후보(문장) */
   cfSkip: Set<string>;
+  /** (L28-1) 같은 문장의 다른 후보: 표현이 잡힌 문장에서 밀려난 낱말(문장 → 낱말). 한 문장에는 하나만 보여 준다 */
+  alts?: Record<string, LexPick>;
+  /** 다른 후보 쪽을 보여 주고 있는 문장 */
+  altOn?: Set<string>;
+  altInit?: boolean;
   /** 뜻을 확인해 담은 카드 */
   cfMade: string[];
   /** '필요한 문장만 AI'에서 후보를 모두 꺼 둔 채로 시작했는지 */
@@ -147,6 +152,18 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         st.words = plan.own.map(asPick);
         // C2 낱말이 하나도 없고 C1 낱말이 실제로 있을 때만 권한다. 누르기 전에는 섞지 않는다.
         st.lower = plan.lower.map(asPick);
+        // (L28-1) 같은 문장 안의 두 후보: 표현이 차지한 문장에도 서로 겹치지 않는 낱말 후보가 있으면 '이 문장의 다른 표현'으로 남겨 둔다.
+        // 문장을 통째로 빼기 전에 견주는 것이다. 표현 안에 든 낱말은 쪼개지 않는다(사전 표현의 범위 · 보충 표현의 범위 밖만). 저장 · 숨김 · 길이 · 문맥 조건은 그대로다.
+        const primaries = [...st.scan.picks, ...st.scan.confirm, ...st.fills];
+        const shownWords = new Set(st.words.map((w) => w.match.exprId));
+        const every = planWords(r.recent.answers, rpIndex(), wordIndex(), advIndex(), BASIC_VERBS, { ...wopt, cover: commonIndex(), besidePhrases: true, takenSentences: new Set(), max: 60 });
+        st.alts = {};
+        for (const w of every.own.map(asPick)) {
+          const first = primaries.find((c) => c.en === w.en);
+          if (!first || st.alts[w.en] || shownWords.has(w.match.exprId)) continue;
+          if (primaries.some((c) => c.en === w.en && w.match.start < c.match.end && c.match.start < w.match.end)) continue;
+          st.alts[w.en] = w;
+        }
       }
     }
   }
@@ -176,14 +193,24 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
   };
   /** 뜻 확인 후보의 열쇠(선택 · 고른 뜻 · 담음 표시에 쓴다) */
   const cKey = (c: LexPick) => 'c:' + c.en + '|' + c.match.exprId;
+  /* (L28-1) 같은 문장의 다른 후보 */
+  const alts = st.alts || {};
+  const altOn = (st.altOn ??= new Set<string>());
+  // C1 · C2 학습자에게만 권한다. A1~B2는 거의 모든 표현 문장에 자기 수준의 낱말이 있어(가상 대화 530묶음 중 482묶음) 단추가 줄마다 붙는다: 그 수준의 화면은 그대로 둔다.
+  const altOf = (en: string): LexPick | undefined => (hiLearner && alts[en] && !isMuted(data, alts[en].match.exprId, scope) ? alts[en] : undefined);
+  /** 자동 추천 가운데 지금 보여 줄 것(다른 후보 쪽을 보고 있는 문장은 뺀다) */
+  const autoPicks = (): LexPick[] => (scan ? scan.picks.filter((p) => !(altOn.has(p.en) && altOf(p.en))) : []);
+  const WORD_MAX = 3;
   // 뜻 확인 후보: 자동 추천과 섞지 않는다. 문장당 하나, 같은 표현은 한 번, 자동 추천이 잡은 문장과 다시 묻지 않기로 한 표현은 뺀다.
   const confirmList = (): LexPick[] => {
     if (!scan) return [];
-    const taken = new Set(scan.picks.map((p) => p.en));
+    const taken = new Set(autoPicks().map((p) => p.en));
     const seenEn = new Set<string>();
     const seenExpr = new Set<string>();
     // 표현이 먼저, 낱말은 그 뒤에 둔다.
-    const list = [...scan.confirm, ...(st.fills || []), ...(st.words || [])].filter((c) => {
+    // 다른 후보 쪽을 보고 있는 문장: 표현 대신 그 문장의 낱말을 넣는다(한 문장에 하나, 두 장으로 세지 않는다).
+    const swapped = [...altOn].map((en) => altOf(en)).filter(Boolean) as LexPick[];
+    const list = [...[...scan.confirm, ...(st.fills || [])].filter((c) => !(altOn.has(c.en) && altOf(c.en))), ...swapped, ...(st.words || [])].filter((c) => {
       if (taken.has(c.en) || st.cfSkip.has(c.en) || seenEn.has(c.en) || seenExpr.has(c.match.exprId) || isMuted(data, c.match.exprId, scope)) return false;
       seenEn.add(c.en);
       seenExpr.add(c.match.exprId);
@@ -209,6 +236,18 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
   };
   // 누른 뒤 보탠 C1 낱말에만 'C1 낱말' 표시를 붙인다.
   const isLower = (c: LexPick) => !!st.lowerShown && !!c.match.word && (st.lower || []).some((x) => x.match.exprId === c.match.exprId && x.en === c.en);
+  if (scan && !st.altInit) {
+    st.altInit = true;
+    if (hiLearner) {
+      let words = (st.words || []).length;
+      for (const en of Object.keys(alts)) {
+        const alt = altOf(en);
+        const first = [...scan.picks, ...scan.confirm, ...(st.fills || [])].find((c) => c.en === en);
+        if (!alt || !first || words >= WORD_MAX) continue;
+        if (tierOf(alt) < 2 && tierOf(first) === 2) (altOn.add(en), words++);
+      }
+    }
+  }
   /**
    * (L25) 담은 뒤 오늘 학습으로: 풀던 묶음이 있으면 그대로 잇고, 없으면 오늘의 남은 계획을 시작한다.
    * 오늘 계획이 이미 끝났으면(또는 계획에 방금 담은 카드가 하나도 들지 않으면) 방금 담은 카드만으로 묶음을 만든다.
@@ -413,8 +452,8 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
   }
 
   /* ----- (L25) 오늘의 표현 담기: 내장 사전 · 뜻 확인 · AI 추천을 한 목록에서 고르고, 아래 단추로 한 번에 담는다 ----- */
-  if (scan && (scan.picks.length || confirmList().length || (st.recs || []).length || (st.savedKeys?.size || 0) > 0) && !st.lexSkip) {
-    const picks = scan.picks;
+  if (scan && (autoPicks().length || confirmList().length || (st.recs || []).length || (st.savedKeys?.size || 0) > 0) && !st.lexSkip) {
+    const picks = autoPicks();
     const confirms = confirmList();
     const recs = st.recs || [];
     const sel = (st.sel ??= new Set<string>());
@@ -438,6 +477,24 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     const foldLower = hiLearner && upper.length > 0;
     const tierTag = (c: LexPick) => (!hiLearner ? null : tierOf(c) === 0 ? chip(`내 수준 ${myLevel}`, 'pri') : tierOf(c) === 1 ? chip(isLower(c) ? 'C1 낱말' : '한 단계 위') : null);
 
+    /**
+     * (L28-1) '이 문장의 다른 표현': 이 문장의 다른 후보로 바꿔 보여 준다. 바꾸면 앞서 한 선택과 고른 뜻은 지운다(한 문장에서 두 장을 담지 않는다).
+     * 다시 누르면 돌아온다. 이미 담은 문장에는 없다. 낱말 쪽으로 바꾸는 것은 낱말 후보가 세 개 미만일 때만이다.
+     */
+    const wordsShown = confirms.filter((c) => c.match.word).length;
+    const swapAlt = (en: string) => {
+      for (const k of [...sel]) if (k.slice(2).startsWith(en + '|')) sel.delete(k);
+      for (const k of Object.keys(picked)) if (k.slice(2).startsWith(en + '|')) delete picked[k];
+      // 표현 쪽으로 돌아가면, 그 줄이 접혀 있는 '함께 익힐 표현' 안에 들어갈 수 있으므로 펼쳐 둔다(누른 결과가 바로 보이게).
+      if (altOn.has(en)) (altOn.delete(en), (st.lowerOpen = true));
+      else altOn.add(en);
+      rerender();
+    };
+    const altBtn = (en: string): HTMLElement | null => {
+      if (!altOf(en) || [...saved].some((k) => k.slice(2).startsWith(en + '|'))) return null;
+      if (!altOn.has(en) && wordsShown >= WORD_MAX) return null;
+      return h('button.linkbtn.alt-btn', { type: 'button', 'data-alt': altOn.has(en) ? 'back' : 'word', onclick: (e: Event) => (e.stopPropagation(), swapAlt(en)) }, '이 문장의 다른 표현');
+    };
     /** 한 줄: 체크 · 표현과 뜻 · (뜻 고르기 / 담음) · 예문 펼치기 */
     const line = (o: { key: string; kind: 'd' | 'c' | 'a'; hint?: string; term: string; ko: string; en: any; koLine?: string; tags?: any[]; act?: HTMLElement | null; need?: () => void }) => {
       const done = saved.has(o.key);
@@ -463,7 +520,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         h('button.uexp', { type: 'button', 'aria-expanded': String(open), 'aria-label': `${o.term} 예문 ${open ? '접기' : '보기'}`, onclick: () => ((open ? openSet.delete(o.key) : openSet.add(o.key)), rerender()) }, open ? '⌃' : '⌄'),
       );
     };
-    const dictRow = (p: LexPick) => line({ key: dKey(p), kind: 'd', term: p.match.display, ko: p.match.ko, en: markExpr(p.en, p.match.start, p.match.end, p.match.word ? undefined : p.match.exprId), koLine: p.ko, tags: [p.match.levelHint ? chip(`추정 ${p.match.levelHint}`) : null].filter(Boolean) });
+    const dictRow = (p: LexPick) => line({ key: dKey(p), kind: 'd', term: p.match.display, ko: p.match.ko, en: markExpr(p.en, p.match.start, p.match.end, p.match.word ? undefined : p.match.exprId), koLine: p.ko, tags: [p.match.levelHint ? chip(`추정 ${p.match.levelHint}`) : null, altBtn(p.en)].filter(Boolean) });
     const cfRow = (c: LexPick) => {
       const k = cKey(c);
       const mine = picked[k];
@@ -478,7 +535,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         ko,
         en: markExpr(c.en, c.match.start, c.match.end, c.match.word ? undefined : c.match.exprId),
         koLine: c.ko,
-        tags: [tierTag(c), c.match.word ? chip(isLower(c) ? 'C1 낱말' : '낱말') : null, c.match.levelHint ? chip(`추정 ${c.match.levelHint}`) : null].filter(Boolean),
+        tags: [tierTag(c), c.match.word ? chip(isLower(c) ? 'C1 낱말' : '낱말') : null, c.match.levelHint ? chip(`추정 ${c.match.levelHint}`) : null, altBtn(c.en)].filter(Boolean),
         act: btn(mine ? '뜻 변경' : '뜻 고르기', () => chooseSense(c), 'sm sense-btn', { 'data-cf': k }),
         // 뜻을 고르기 전에는 고를 수 없다: 누르면 뜻 고르기가 열린다.
         need: mine ? undefined : () => chooseSense(c),
@@ -705,7 +762,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
   const saveItem = (c: Candidate) => ({ en: c.en, ko: c.ko, koSource: 'existing' as const, link: c.ko ? (c.approx ? ('unconfirmed' as const) : ('confirmed' as const)) : ('none' as const) });
 
   /* ----- AI 추천 결과(사전 결과가 없는 경우에만 따로 보여 준다. 있으면 위의 통합 목록에 이어 붙는다) ----- */
-  if (st.recs && (!scan || (!scan.picks.length && !confirmList().length && !st.recs.length && !st.savedKeys?.size))) {
+  if (st.recs && (!scan || (!autoPicks().length && !confirmList().length && !st.recs.length && !st.savedKeys?.size))) {
     const recs = st.recs;
     /** 추천받은 표현을 서재에 담고 카드를 만든다(학습은 시작하지 않는다) */
     const saveRecs = async (): Promise<Card[] | null> => {
@@ -820,7 +877,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
   const bar = h('div.actionbar');
   const draw = () => {
     const n = approved().length;
-    const lexNote = !scan ? null : scan.picks.length || confirmList().length ? h('p.tiny', { id: 'lex-back' }, btn(`내장 사전 결과 보기 · ${scan.picks.length + confirmList().length}개`, () => ((st.lexSkip = false), rerender()), 'sm')) : h('p.tiny', { id: 'lex-none' }, scan.confirm.length ? `${scan.scanned}문장을 살폈지만 새로 풀 표현은 못 찾았어.` : `${scan.scanned}문장을 살폈지만 이번 장면에선 아직 아는 표현을 못 찾았어.`);
+    const lexNote = !scan ? null : autoPicks().length || confirmList().length ? h('p.tiny', { id: 'lex-back' }, btn(`내장 사전 결과 보기 · ${autoPicks().length + confirmList().length}개`, () => ((st.lexSkip = false), rerender()), 'sm')) : h('p.tiny', { id: 'lex-none' }, scan.confirm.length ? `${scan.scanned}문장을 살폈지만 새로 풀 표현은 못 찾았어.` : `${scan.scanned}문장을 살폈지만 이번 장면에선 아직 아는 표현을 못 찾았어.`);
     // 전체 선택 · 전체 해제: 직접 누를 때만 바뀐다(미리 골라 두지 않는 것은 그대로다). 보내기 전의 확인도 그대로 거친다.
     const all = n === st.cands.length;
     const pickAll = btn(
@@ -890,7 +947,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
               const got = res.cands.map((cand) => ({ cand, source: allCands.find((c) => c.n === cand.sentenceN)! })).filter((x) => x.source);
               st.cached = res.cached;
               // (L25) 사전 결과가 있으면 같은 목록에 'AI 추천'으로 이어 붙인다: 이미 있는 것은 다시 넣지 않고, 사전 쪽의 선택과 고른 뜻은 그대로다.
-              if (scan && (scan.picks.length || confirmList().length || (st.savedKeys?.size || 0) > 0 || (st.recs || []).length)) {
+              if (scan && (autoPicks().length || confirmList().length || (st.savedKeys?.size || 0) > 0 || (st.recs || []).length)) {
                 const have = new Set((st.recs || []).map((r) => r.source.n + '|' + r.cand.quote));
                 st.recs = [...(st.recs || []), ...got.filter((r) => !have.has(r.source.n + '|' + r.cand.quote))];
                 st.aiEmpty = !got.length;
