@@ -5375,7 +5375,7 @@ async function chooseDevice(page) {
     // 설정의 사전 안내에 합친 개수가 보인다
     await toSettings(p);
     const info = await p.locator('#lex-info').innerText();
-    expect(info.includes('표현 436개') && info.includes('낱말 1749개'), '사전 개수: ' + info.slice(0, 60));
+    expect(info.includes('표현 437개') && info.includes('낱말 1749개'), '사전 개수: ' + info.slice(0, 60));
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
