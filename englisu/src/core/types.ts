@@ -94,6 +94,8 @@ export interface Card {
   /** 내장·개인 사전의 표현 ID와 의미 ID, 만들 당시의 사전 개정 번호(선택. 이전 카드에는 없다) */
   exprId?: string;
   senseId?: string;
+  /** (L34) 내장 낱말의 품사별 풀이 가운데 고른 선택지 ID(뜻 단위로 중복을 가리는 데 쓴다. 이전 카드에는 없다) */
+  optId?: string;
   dictRev?: number;
   analysisVersion?: string;
   /** AI가 추정한 난도. 출제 배분 참고용이며 실력 측정에는 쓰지 않는다. */

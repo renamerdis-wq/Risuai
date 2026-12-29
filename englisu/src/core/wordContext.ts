@@ -91,6 +91,20 @@ const RULES: Record<string, Rule> = {
   },
 };
 
+// (L34) wound: 감는 장면(wound + 목적어 + around · round · about …, have/had wound)이면 동사 wind 의 '감다'를 먼저. 그 밖에는 품사 근거(the wound → 상처)를 쓴다.
+// wind: 목적어 + around … 이면 감다, 관사 뒤면 품사 근거로 명사(바람).
+const WIND: Rule = (form, pre, post) => {
+  if (form !== 'wound' && form !== 'wind' && form !== 'winds') return undefined;
+  const w = lastWords(pre, 2);
+  if (form === 'wound' && (['have', 'has', 'had', "hadn't", "haven't", "hasn't", 'having'].includes(w[w.length - 1] || '') || ['have', 'has', 'had'].includes(w[w.length - 2] || ''))) return ['w.wind:o1'];
+  if (re(`^${SP}(?:(?:the|a|an|his|her|its|my|your|their|our|some)${SP}(?:[a-z]+${SP}){1,3}?|(?:it|them|itself|himself|herself)${SP})(?:around|round|about|through|up|into|onto|across|along|down|back|tight|tightly|together)\\b`).test(post)) return ['w.wind:o1'];
+  // 목적어 없이 방향이 바로 오는 경우(The path wound through the trees). 관사 · 소유격 뒤의 wound 는 명사(상처)다.
+  if (form === 'wound' && re(`^${SP}(?:around|round|through|up|down|along)${SP}`).test(post) && !/(?:the|a|an|his|her|my|your|their|its|our|this|that)\s+$/i.test(pre)) return ['w.wind:o1'];
+  return undefined;
+};
+RULES['w.wind'] = WIND;
+RULES['w.wound'] = WIND;
+
 export function contextLead(exprId: string, form: string, pre: string, post: string): string[] | null | undefined {
   return RULES[exprId]?.(form, pre, post);
 }

@@ -4,15 +4,15 @@ import { buildIndex, buildWordIndex, lintLexicon, matchSentence, matchWords, val
 
 const rp = buildIndex(rp306);
 const words = buildWordIndex(words1560);
-const extra = words1560.slice(1500);
+const extra = words1560.slice(1500).filter(e => e.id !== 'w.wind'); // (L34) 뒤에 더한 동사 wind 는 L10 선별분이 아니다
 it('L10 사전 형식, 난도, 활용형 중복', () => {
   expect(rp306).toHaveLength(306);
-  expect(words1560).toHaveLength(1560);
+  expect(words1560).toHaveLength(1561); // (L34) 동사 wind 1개 추가
   expect(validateLexicon(rp306)).toEqual([]);
   expect(lintLexicon(rp306)).toEqual([]);
   expect(validateWords(words1560)).toEqual([]);
   // (L33) strained 만 두 낱말(형용사 strained · 동사 strain)에 함께 속한다: 뜻 고르기에서 양쪽 풀이를 모아 보인다
-  expect([...words.byForm].filter(([, list]) => list.length !== 1).map(([f]) => f)).toEqual(['strained']);
+  expect([...words.byForm].filter(([, list]) => list.length !== 1).map(([f]) => f).sort()).toEqual(['strained', 'wound']);
   for (const [level, count] of Object.entries({ B2: 8, C1: 25, C2: 27 })) {
     expect(extra.filter(e => e.level === level)).toHaveLength(count);
   }
@@ -23,7 +23,8 @@ it.each(extra)('$lemma 모든 활용형은 뜻 확인 전용', e => {
   expect(e.auto).toBe(false);
   for (const form of e.forms) {
     const m = matchWords(form, words);
-    expect(m.map(x=>x.exprId)).toEqual([e.id]);
+    // 함께 속한 형태(wound)는 먼저 등록된 낱말로 잡히고, 다른 쪽 풀이는 그 안에 모인다
+    expect(m.map(x=>x.exprId)).toEqual([words.byForm.get(form)![0].id]);
     expect(m[0].answer).toBe(form);
   }
 });

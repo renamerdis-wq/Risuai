@@ -40797,5 +40797,43 @@
     "source": "original",
     "review": "draft",
     "auto": false
+  },
+  {
+    "id": "w.wind",
+    "revision": 1,
+    "lemma": "wind",
+    "pos": "verb",
+    "level": "B2",
+    "forms": [
+      "wind",
+      "winds",
+      "wound"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "감다, 두르다 / 바람",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "감다, 두르다"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "바람",
+            "onlyForms": [
+              "wind",
+              "winds"
+            ]
+          }
+        ],
+        "note": "wound는 wind(감다)의 과거형·과거분사예요. 명사 wound(상처)와 철자가 같아요."
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
   }
 ]

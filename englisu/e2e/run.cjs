@@ -29,7 +29,9 @@ async function open(query, storage, contextOptions) {
   // 선물 도착 알림 창은 자동으로 뜨면 다른 단추를 가리므로 기본으로 끈다. 알림 창 시험은 giftpop=on.
   // 첫 학습 안내(말풍선 · 빛)는 평소 모습을 보는 다른 시험과 섞이지 않게 기본으로 끈다. 그 시험은 firstguide=on.
   const q4 = /giftpop=/.test(q3) ? q3 : q3 + '&giftpop=off';
-  await page.goto(`${PAGE}?${/firstguide=/.test(q4) ? q4 : q4 + '&firstguide=off'}`);
+  // (L34) 뜻 확인 구역은 바로 담을 표현이 있으면 접혀 있다. 그 구역의 줄을 바로 누르는 예전 시험은 편 채로 시작한다(cffold=on 이 실제 기본 동작).
+  const q5 = /firstguide=/.test(q4) ? q4 : q4 + '&firstguide=off';
+  await page.goto(`${PAGE}?${/cffold=/.test(q5) ? q5 : q5 + '&cffold=off'}`);
   await page.waitForSelector('#app main');
   return page;
 }
@@ -8178,6 +8180,141 @@ async function chooseDevice(page) {
       await p.waitForFunction(() => !window.__dev.app.aiJob);
       const v = await state(p);
       expect(v.recs === 0 && v.cache === 1 && v.toast.includes('다른 화면에서 보낸 추천이에요') && v.reqs === 1, '다시 연 찾기에는 결과를 끼워 넣지 않고(저장된 분석에는 남음) 알림: ' + JSON.stringify(v));
+      await p.context().close();
+    }
+  });
+
+  await test('L34 바로 담기 우선 · 뜻 단위 중복 · wound · AI 단추: C1에서도 바로 담을 표현을 먼저 펼치고 뜻 확인은 접으며(바로 담을 것이 없으면 펼침), 전체 선택은 바로 담을 것에만 걸리고, 같은 뜻은 활용형이 달라도 다시 권하지 않되 다른 뜻은 "새로운 뜻"으로 남고, wound 는 감다와 상처를 서로 막지 않으며, AI 단추는 요약 아래 전체 폭이고 누르는 것만으로는 보내지 않는다', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    const setChat = (p, lv, text) => dev(p, ([lv, text]) => { const a = window.__dev.app; let n = 0; for (const m of window.__liveChat.messages) if (m.role !== 'user') m.data = n++ === 0 ? text : ''; a.store.data.level.expression.manual = lv; delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find'); }, [lv, text]);
+    const view = (p) => dev(p, () => { const q = (s) => document.querySelector(s); const r = (e) => e.getBoundingClientRect(); const d = q('#lex-confirm'); const ai = q('#lex-ai'); const first = q('#sec-dict .urow'); const bar = q('.actionbar.ubar'); const mr = r(q('main')); return { dict: [...document.querySelectorAll('#sec-dict .urow[data-key] .uterm')].map((e) => e.textContent), dictTitle: q('#sec-dict h3') ? q('#sec-dict h3').textContent.replace(/\s+/g, ' ').trim() : '', cf: [...document.querySelectorAll('#lex-confirm .urow[data-key]')].map((e) => e.querySelector('.uterm').textContent + '|' + (e.querySelector('.utags') ? e.querySelector('.utags').innerText.replace(/\s+/g, ' ') : '')), cfTitle: q('#lex-confirm-title') ? q('#lex-confirm-title').textContent.trim() : '', cfOpen: d ? d.open : null, on: document.querySelectorAll('.urow.on').length, sel: q('#sel-count') ? q('#sel-count').textContent : '', ai: ai ? ai.textContent.trim() : '', aiW: ai ? Math.round(r(ai).width) : 0, aiH: ai ? Math.round(r(ai).height) : 0, mainW: Math.round(mr.width), aiOff: !!q('#lex-ai-off'), headBtns: q('#lex-head').querySelectorAll('button.btn').length, firstIn: first ? r(first).top >= mr.top && r(first).bottom <= Math.min(mr.bottom, r(bar).top) + 0.5 : null, top: q('main').scrollTop, fits: document.documentElement.scrollWidth <= innerWidth, reqs: window.__dev.requests.length, lower: !!q('#lex-lower'), empty: (q('main').innerText || '').slice(0, 60) }; });
+    for (const [w, hgt] of [[320, 568], [390, 844], [768, 1024]]) {
+      const tag = `${w}px`;
+      const p = await open('date=2026-06-10&chat=lex&cffold=on&ai=ok', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); const s = a.store.data.settings; s.savedNoticeShown = true; s.provider = 'risu'; s.aiMode = 'saver'; await a.store.commit('settings'); a.store.data.level.expression.manual = 'C1'; a.stack = [{ name: 'today' }]; a.go('find'); });
+      await p.waitForSelector('#lex-head');
+      // ── 1) C1: 바로 담기 펼침 · 뜻 확인 접힘 · 미선택 ──
+      let v = await view(p);
+      expect(v.dict.length >= 3 && v.dictTitle.startsWith('바로 담기') && v.cf.length >= 1 && v.cfOpen === false && /^(추가 낱말 \d+개 · 뜻 고르기|뜻 확인 \d+개)$/.test(v.cfTitle) && v.on === 0 && !v.lower, `${tag} C1: 바로 담기 ${v.dict.length}개가 펼쳐져 먼저, 뜻 확인은 접힘, 미선택(예전의 '함께 익힐 표현' 접기는 없음): ` + JSON.stringify(v));
+      expect(v.ai.startsWith('✦ AI로 표현 더 찾기') && v.aiW >= v.mainW - 64 && v.aiH >= 48 && v.aiH <= 54 && v.headBtns === 0 && v.firstIn && v.top === 0 && v.fits && v.reqs === 0, `${tag} AI 단추: 요약 아래 전체 폭 · 48~52px, 요약 카드 안에는 단추 없음, 첫 표현이 스크롤 없이 보임: ` + JSON.stringify(v));
+      await shot(p, `184-l34-list-${w}`);
+      // 전체 선택: 바로 담을 것에만
+      await p.locator('#sel-all').click();
+      v = await view(p);
+      expect(v.on === v.dict.length && v.sel === `${v.dict.length}장 선택`, `${tag} 전체 선택: 바로 담을 ${v.dict.length}개만 선택(뜻 확인은 뜻을 정해야 선택): ` + JSON.stringify([v.on, v.sel]));
+      // 뜻 확인을 펼쳐 하나를 고르면 접어도 고른 수가 보이고, 보기 전환 · AI 화면 왕복에도 남는다
+      await p.locator('#lex-confirm-title').click();
+      await p.locator('#lex-confirm .sense-btn').first().click();
+      await p.waitForSelector('#cf-keep');
+      await p.locator('.cf-opt:not([data-sense="__custom"]):not([disabled])').first().click();
+      await p.locator('#cf-keep').click();
+      await p.waitForSelector('#lex-head');
+      const n1 = v.dict.length + 1;
+      v = await view(p);
+      expect(v.cfOpen === true && v.sel === `${n1}장 선택` && v.cfTitle.endsWith('· 1개 선택'), `${tag} 뜻을 정하면 선택되고 구역 제목에 고른 수: ` + JSON.stringify([v.sel, v.cfTitle]));
+      await p.locator('#lex-confirm-title').click();
+      await p.locator('#view-toggle').click();
+      await p.waitForSelector('#view-toggle[data-view="sentence"]');
+      await p.locator('#view-toggle').click();
+      await p.waitForSelector('#view-toggle[data-view="term"]');
+      // AI 단추: 첫 탭으로는 보내지 않는다 → 문장 고르는 화면 → 되돌아와도 선택 유지
+      await p.locator('#lex-ai').click();
+      await p.waitForSelector('#ai-next');
+      expect((await dev(p, () => window.__dev.requests.length)) === 0, `${tag} AI 단추 첫 탭: 문장 고르는 화면으로만 가고 요청 0회`);
+      await dev(p, () => { const a = window.__dev.app; a.scratch.find.lexSkip = false; return a.render(); });
+      await p.waitForSelector('#lex-head');
+      v = await view(p);
+      expect(v.sel === `${n1}장 선택` && v.cfTitle.includes('1개 선택') && v.reqs === 0, `${tag} 접기 · 보기 전환 · AI 화면 왕복 뒤에도 선택과 고른 뜻 유지: ` + JSON.stringify([v.sel, v.cfTitle, v.cfOpen]));
+      // ── 바로 담을 것이 없으면 뜻 확인이 펼쳐진다 ──
+      await setChat(p, 'C1', 'A lorry hauling cabbages passed us.');
+      await p.waitForSelector('#lex-head');
+      v = await view(p);
+      expect(v.dict.length === 0 && v.cfOpen === true && v.cf.length === 1 && v.on === 0 && v.cfTitle === '추가 낱말 1개 · 뜻 고르기' && v.dictTitle === '', `${tag} 바로 담을 것이 없을 때: 뜻 확인이 저절로 펼쳐지고 미선택, 빈 구역 제목은 숨김: ` + JSON.stringify(v));
+      if (w !== 390) { expect(p.errors.length === 0, `${tag} 오류 없음: ` + p.errors.join(' | ')); await p.context().close(); continue; }
+      // ── 2) 뜻 단위 중복 · wound (390에서) ──
+      const rowOf = (form) => p.locator('#lex-confirm .urow[data-key]', { has: p.locator('.uterm', { hasText: new RegExp('^' + form + '$') }) });
+      const pickAndSave = async (form, ko) => { await rowOf(form).locator('.sense-btn').click(); await p.waitForSelector('#cf-keep'); const more = p.locator('#cf-more'); if ((await more.count()) && !(await more.evaluate((d) => d.open))) await more.locator('summary').click(); await p.locator('.cf-opt', { has: p.locator('.ko', { hasText: new RegExp('^' + ko.replace(/[()]/g, '\\$&') + '$') }) }).click(); await p.locator('#cf-keep').click(); await p.waitForSelector('#lex-head'); await p.locator('#lex-save').click(); await p.waitForSelector('.urow.saved'); };
+      const cardsOf = () => dev(p, () => window.__dev.app.store.data.cards.map((c) => c.answer + '=' + c.meaningKo + '@' + c.exprId + '#' + (c.optId || '')).sort());
+      await dev(p, () => { const d = window.__dev.app.store.data; d.cards = []; d.sentences = []; if (d.lexUser) d.lexUser.senses = []; });
+      // 상처를 담는다
+      await setChat(p, 'C1', 'The wound on his hand healed.');
+      await p.waitForSelector('#lex-head');
+      await rowOf('wound').locator('.sense-btn').click();
+      await p.waitForSelector('#cf-keep');
+      let cf = await dev(p, () => ({ lead: [...document.querySelectorAll('#cf-lead > .cf-opt:not([data-sense="__custom"]) .ko')].map((e) => e.textContent), all: [...document.querySelectorAll('.cf-opt[data-sense]:not([data-sense="__custom"]) .ko')].map((e) => e.textContent), on: document.querySelectorAll('.cf-opt.on').length }));
+      expect(cf.lead.join() === '상처' && cf.all.includes('감다, 두르다') && cf.on === 0, 'The wound on his hand: 명사 상처가 첫 줄(감다도 고를 수 있음, 자동 선택 없음): ' + JSON.stringify(cf));
+      await p.locator('#cf-close').click();
+      await pickAndSave('wound', '상처');
+      // 목도리 문장: 감다가 새로운 뜻으로 뜨고, 상처는 '이미 담음'으로 구분된다
+      await setChat(p, 'C1', 'She wound the scarf around her neck.');
+      await p.waitForSelector('#lex-head');
+      v = await view(p);
+      expect(v.cf.length === 1 && v.cf[0].startsWith('wound|') && v.cf[0].includes('새로운 뜻'), '상처를 담은 뒤 목도리 문장: wound 가 "새로운 뜻"으로 남음: ' + JSON.stringify(v.cf));
+      await rowOf('wound').locator('.sense-btn').click();
+      await p.waitForSelector('#cf-keep');
+      cf = await dev(p, () => ({ lead: [...document.querySelectorAll('#cf-lead > .cf-opt:not([data-sense="__custom"]) .ko')].map((e) => e.textContent), held: [...document.querySelectorAll('.cf-opt.held')].map((e) => e.querySelector('.ko').textContent + ':' + e.disabled + ':' + e.querySelector('.tiny').textContent.includes('이미 담음')), known: (document.querySelector('#cf-known') || {}).textContent || '', on: document.querySelectorAll('.cf-opt.on').length, mark: document.querySelector('#cf-en mark').textContent }));
+      expect(cf.lead.join() === '감다, 두르다' && cf.held.join() === '상처:true:true' && cf.known.includes('이미 담은 뜻: 상처') && cf.on === 0 && cf.mark === 'wound', '목도리 문장의 뜻 고르기: 감다, 두르다가 첫 줄 · 상처는 "이미 담음"(고를 수 없음) · 자동 선택 없음: ' + JSON.stringify(cf));
+      await shot(p, '184-l34-wound-390');
+      await p.locator('#cf-close').click();
+      await pickAndSave('wound', '감다, 두르다');
+      let cards = await cardsOf();
+      expect(cards.join() === 'wound=감다, 두르다@w.wind#o1,wound=상처@w.wound#o1', '두 카드: 같은 철자 wound 의 두 뜻이 서로 막지 않고 낱말 ID · 선택지 ID와 함께 남음: ' + JSON.stringify(cards));
+      // 과거분사 문장(had wound): 이미 담은 감다와 같은 뜻 → 다시 권하지 않는다. 다른 상처 문장도 마찬가지
+      await setChat(p, 'C1', 'He had wound the rope around the post.');
+      await p.waitForTimeout(700);
+      expect((await p.locator('.urow[data-key] .uterm', { hasText: /^wound$/ }).count()) === 0, 'He had wound the rope …: 같은 뜻(감다)이라 다시 권하지 않음');
+      await setChat(p, 'C1', 'Her wound was slow to close.');
+      await p.waitForTimeout(700);
+      expect((await p.locator('.urow[data-key] .uterm', { hasText: /^wound$/ }).count()) === 0, 'Her wound was slow …: 같은 뜻(상처)이라 다시 권하지 않음');
+      // brace: 대비하다를 담은 뒤 같은 뜻의 다른 활용형은 빼고, 명사는 사라지지 않는다
+      await setChat(p, 'C1', 'She braced herself for the storm.');
+      await p.waitForSelector('#lex-head');
+      await pickAndSave('braced', '대비하다');
+      await setChat(p, 'C1', 'They brace themselves for the storm.');
+      await p.waitForTimeout(700);
+      expect((await p.locator('.urow[data-key] .uterm', { hasText: /^brace$/ }).count()) === 0, 'They brace themselves …: 같은 뜻(대비하다)이라 활용형이 달라도 제외');
+      await setChat(p, 'C1', 'He needed a brace for his knee.');
+      await p.waitForSelector('#lex-head');
+      v = await view(p);
+      expect(v.cf.length === 1 && v.cf[0].startsWith('brace|') && v.cf[0].includes('새로운 뜻'), 'He needed a brace …: 명사 후보가 동사 카드 때문에 사라지지 않고 "새로운 뜻"으로 남음: ' + JSON.stringify(v.cf));
+      await rowOf('brace').locator('.sense-btn').click();
+      await p.waitForSelector('#cf-keep');
+      cf = await dev(p, () => ({ lead: [...document.querySelectorAll('#cf-lead > .cf-opt:not([data-sense="__custom"]) .ko')].map((e) => e.textContent), held: [...document.querySelectorAll('.cf-opt.held .ko')].map((e) => e.textContent), custom: !!document.querySelector('#cf-text') }));
+      expect(cf.lead.join() === '버팀대' && cf.held.join() === '대비하다' && cf.custom, 'brace 의 뜻 고르기: 명사 풀이가 첫 줄, 대비하다는 이미 담음, 직접 입력 가능: ' + JSON.stringify(cf));
+      await p.locator('#cf-close').click();
+      // 저장 연타: 같은 카드가 두 장 생기지 않는다. 다시 찾으면 중복 0
+      const before = (await cardsOf()).length;
+      await rowOf('brace').locator('.sense-btn').click();
+      await p.waitForSelector('#cf-keep');
+      await p.locator('.cf-opt', { has: p.locator('.ko', { hasText: /^버팀대$/ }) }).click();
+      await p.locator('#cf-keep').click();
+      await p.waitForSelector('#lex-head');
+      await dev(p, () => { const b = document.querySelector('#lex-save'); b.click(); b.click(); b.click(); });
+      await p.waitForSelector('.urow.saved');
+      await p.waitForTimeout(400);
+      cards = await cardsOf();
+      expect(cards.length === before + 1 && cards.includes('brace=버팀대@w.brace#o3'), '저장 연타: 한 장만 생김: ' + JSON.stringify(cards));
+      await setChat(p, 'C1', 'He needed a brace for his knee.');
+      await p.waitForTimeout(700);
+      expect((await cardsOf()).length === before + 1 && (await p.locator('.urow[data-key]:not(.saved) .uterm', { hasText: /^brace$/ }).count()) === 0, '저장 뒤 다시 찾으면 중복 카드 0개');
+      // 재실행(새로 고침) 뒤에도 뜻 단위 키가 유지된다
+      await closeUnlocks(p);
+      await p.reload();
+      await p.waitForSelector('nav.tabs');
+      await closeUnlocks(p);
+      expect(JSON.stringify(await cardsOf()) === JSON.stringify(cards), '재실행 뒤: 카드의 낱말 ID · 선택지 ID 그대로');
+      expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, 'AI 요청 0회, 오류 없음: ' + p.errors.join(' | '));
+      await p.context().close();
+    }
+    {
+      // 내장 사전 전용: AI 단추를 두지 않고 설정 안내만
+      const p = await open('date=2026-06-10&chat=lex&cffold=on', undefined, mob(390, 844));
+      await skipOnboarding(p);
+      await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; a.go('find'); });
+      await p.waitForSelector('#lex-head');
+      const v = await view(p);
+      expect(v.ai === '' && v.aiOff && v.reqs === 0, '내장 사전 전용: AI 단추 없음 · 설정 안내만: ' + JSON.stringify([v.ai, v.aiOff]));
       await p.context().close();
     }
   });

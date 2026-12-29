@@ -20,7 +20,7 @@ describe('보충 사전: 자료', () => {
     const all = [...words, ...basic, ...adv] as WordEntry[];
     expect(validateWords(all)).toEqual([]);
     // (L33) strained 만 두 낱말(형용사 strained · 동사 strain)에 함께 속한다: 뜻 고르기에서 양쪽 풀이를 모아 보인다
-    expect(buildWordIndex(all).shared).toEqual(['strained']);
+    expect(buildWordIndex(all).shared.sort()).toEqual(['strained', 'wound']);
     expect((common as LexEntry[]).every((e) => e.patterns.every((p) => p.auto === false))).toBe(true);
     expect([...basic, ...adv].every((w: any) => w.auto === false)).toBe(true);
   });

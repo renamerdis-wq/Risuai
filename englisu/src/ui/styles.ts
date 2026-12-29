@@ -835,6 +835,14 @@ header.top.fit.fit4 h1 .logo{display:none}
 .urow.sview .uex{margin-top:0;padding-top:0;border-top:0;margin-bottom:8px}
 .urow.sview .uex .en{font-size:15.5px;line-height:1.5}
 .urow.sview .uterm{font-size:14.5px}
+/* (L34) AI 진입점: 요약 아래 전체 폭의 연보라 단추(아래 담기 단추만 진한 단색으로 남긴다). 깜빡이지 않는다 */
+.btn.ai-entry{min-height:50px;margin:8px 0 2px;background:var(--pri-soft,rgba(120,90,220,.12));border:1.5px solid var(--pri);color:var(--pri-d,var(--pri));font-weight:800}
+.btn.ai-entry.ready{background:var(--pri);color:var(--pri-ink,#fff)}
+[data-theme=dark] .btn.ai-entry{color:var(--ink)}
+/* (L34) 접어 두는 뜻 확인 구역 */
+.ufold{margin-top:12px}
+.ufold>summary{min-height:44px;display:flex;align-items:center;gap:4px;cursor:pointer}
+.cf-opt.held{opacity:.55}
 /* (1.83.1) 뜻 고르기: 질문 옆에 사전 찾기, 바로 아래 선택지 */
 .cf-askrow{align-items:center;gap:8px;margin:10px 0 6px}
 .cf-askrow p{margin:0;min-width:0}

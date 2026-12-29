@@ -226,6 +226,7 @@ export interface LexMatch {
   optsCut?: number;
   lead?: string[];
   note?: string;
+  again?: 'new' | 'compare';
 }
 
 const HSPACE = /^[ \t\u00A0]+$/;
@@ -646,6 +647,8 @@ export interface WordMatch {
   optsCut?: number;
   lead?: string[];
   note?: string;
+  /** (L34) 이미 담은 낱말의 다른 뜻으로 다시 권하는 후보: new(새로운 뜻) · compare(예전 카드와 비교해 정한다) */
+  again?: 'new' | 'compare';
 }
 /** (L33) expr: 같은 형태가 다른 낱말에도 속할 때 그쪽 풀이(고르면 그 낱말 ID · 뜻 ID로 카드가 남는다) */
 export interface WordOpt {
@@ -762,6 +765,8 @@ export interface WordPickOptions {
   cover?: LexIndex;
   /** 이미 카드가 있는 낱말의 ID(w.…) */
   known?: Set<string>;
+  /** (L34) 이미 담은 낱말을 뜻 단위로 다시 본다: 'new' · 'compare' 면 문맥상 다른 뜻이라 다시 권한다. 없으면 낱말 전체를 뺀다(예전과 같다) */
+  judge?: (m: WordMatch) => 'fresh' | 'same' | 'new' | 'compare';
   /** 이미 담은 문장(영어 원문) */
   saved?: string[];
   /** 이번에 다른 후보가 차지한 문장(표현 추천·뜻 확인 후보) */
@@ -804,7 +809,14 @@ export function chooseWords(answers: ExtractedAnswer[], phrases: LexIndex, words
       if (opt.cap && wordCount(en) > opt.cap) continue;
       for (const m of matchWords(en, words, inPhrase)) {
         const up = LEVELS.indexOf(m.level) - me;
-        if (up < 0 || up > 1 || opt.known?.has(m.exprId)) continue;
+        if (up < 0 || up > 1) continue;
+        // (L34) 이미 담은 낱말: 같은 뜻이면 뺀다. 문맥상 분명히 다른 뜻이면 '새로운 뜻'으로 남긴다.
+        const owners = [m.exprId, ...(m.opts || []).map((o) => o.expr?.id).filter(Boolean)] as string[];
+        if (owners.some((id) => opt.known?.has(id))) {
+          const j = opt.judge?.(m);
+          if (j !== 'new' && j !== 'compare') continue;
+          m.again = j;
+        }
         if (opt.guard && !opt.guard(en, m)) continue;
         pool.push({ p: { en, msgId: a.msgId, ko: koOf.get(en)?.ko, approx: koOf.get(en)?.approx || undefined, koPara: koOf.has(en) ? undefined : para.get(en), match: m }, up, order: order++ });
       }
@@ -866,6 +878,6 @@ export function knownWordIds(cards: Card[]): Set<string> {
 
 /** 낱말 후보를 표현 후보와 같은 모양으로 바꾼다(뜻 확인 화면과 카드 만들기를 함께 쓰기 위해). 늘 뜻 확인용이다. */
 export function wordAsMatch(w: WordMatch): LexMatch {
-  return { exprId: w.exprId, senseId: w.senseId, dictRev: w.dictRev, display: w.lemma, ko: w.ko, levelHint: w.level, pattern: -1, auto: false, why: 'pattern', start: w.start, end: w.end, mask: { start: w.start, end: w.end }, answer: w.answer, ctx: { start: w.start, end: w.end }, tokens: 1, spanTokens: 1, word: true, particle: w.particle, opts: w.opts, optsCut: w.optsCut, lead: w.lead, note: w.note };
+  return { exprId: w.exprId, senseId: w.senseId, dictRev: w.dictRev, display: w.lemma, ko: w.ko, levelHint: w.level, pattern: -1, auto: false, why: 'pattern', start: w.start, end: w.end, mask: { start: w.start, end: w.end }, answer: w.answer, ctx: { start: w.start, end: w.end }, tokens: 1, spanTokens: 1, word: true, particle: w.particle, opts: w.opts, optsCut: w.optsCut, lead: w.lead, note: w.note, again: w.again };
 }
 

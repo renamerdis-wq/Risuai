@@ -9,11 +9,13 @@ const index = buildWordIndex(entries);
 
 it('Words1500의 모든 표기는 한 항목에만 연결되고 뜻 확인이 필요하다', () => {
   // Words1500 + L10 시험판에서 12·13차에서 확인한 낱말 16개
-  expect(entries).toHaveLength(1516);
+  // (L34) 1,516개 + 동사 wind(감다) 1개
+  expect(entries).toHaveLength(1517);
   expect(entries.slice(0, 1000).map((e) => e.id)).toEqual(old.map((e) => e.id));
   expect(validateWords(entries)).toEqual([]);
   // (L33) strained 만 두 낱말(형용사 strained · 동사 strain)에 함께 속한다: 뜻 고르기에서 양쪽 풀이를 모아 보인다
-  expect(index.shared).toEqual(['strained']);
+  // (L34) wound 도 두 낱말(명사 wound · 동사 wind)에 함께 속한다
+  expect(index.shared.sort()).toEqual(['strained', 'wound']);
   for (const e of entries) {
     expect(e.auto).toBe(false);
     expect(e.skipBeforeParticle).toBeUndefined();
@@ -87,7 +89,7 @@ it('L10 시험판에서 넣은 낱말 9개: B2 여섯, C1 둘, C2 하나. 모두
 
 
 it('13차 선별 7개와 기존 4개는 뜻 확인 전용이며 명사 뜻도 보인다', () => {
-  expect(entries.slice(1509).map(e => e.lemma).sort()).toEqual(['compartment','dent','gruffly','grumble','haul','hunched','unhurried']);
+  expect(entries.slice(1509, 1516).map(e => e.lemma).sort()).toEqual(['compartment','dent','gruffly','grumble','haul','hunched','unhurried']);
   for (const [form, level, gloss] of [
     ['hauled','C1','끌다'], ['grumbled','B2','우르릉'], ['unhurried','C1','느긋'],
     ['dents','C1','자국'], ['compartments','B2','칸막이 객실'], ['gruffly','C1','퉁명'],

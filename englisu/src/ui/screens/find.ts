@@ -10,6 +10,7 @@ import { newId } from '../../core/dates';
 import { cardFromMatch, knownKeys, knownWordIds, matchSentence, POS_KO, scanAll, wordAsMatch, type LexPick, type ScanResult } from '../../core/lexicon';
 import { advIndex, BASIC_VERBS, commonIndex, RP_LEXICON, rpEntry, rpIndex, WORD_LEXICON, wordEntry, wordIndex } from '../../core/lexiconData';
 import { fillPhrases, planWords } from '../../core/lexContext';
+import { judgeWord, knownWordSenses, optionKnown } from '../../core/wordKnown';
 import { pairedKo, suggestSenses, type SenseHint } from '../../core/senseHint';
 import { cleanMeaning, isMuted, MEANING_MAX, mute, rememberSense, scopeOfChat, userSenses } from '../../core/lexUser';
 import { pickCandidates, type Candidate } from '../../core/extract';
@@ -82,7 +83,8 @@ interface FindState {
   /** (L28-1) 고급 학습자의 낮은 수준 추천을 한 번 접어 두었는지 */
   hiInit?: boolean;
   /** '함께 익힐 표현'을 펼쳐 두었는지 */
-  lowerOpen?: boolean;
+  /** (L34) 뜻 확인 구역을 펼쳤는가(바로 담을 것이 없으면 처음부터 펼친다) */
+  cfOpen?: boolean;
   /** (L25 통합 화면) 채팅을 읽기로 했는지(첫 안내에서 [채팅에서 표현 찾기]를 눌렀는지) */
   started?: boolean;
   /** 고른 항목(아직 담지 않은 것): 'd:문장|표현' · 'c:문장|표현' · 'a:문장번호|구절' */
@@ -154,7 +156,9 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       if (CONFIG.features.localLexicon) st.scan = scanAll(r.recent.answers, rpIndex(), { level: learnerLevel(app), saved: data.sentences.map((s) => s.en), known: knownKeys(data.cards), block: blockedPhrase });
       // 낱말은 표현이 잡히지 않은 문장에서만, 학습자 수준과 같거나 한 단계 위인 것을 최대 세 개 고른다. 전부 뜻 확인을 거친다.
       if (st.scan && CONFIG.features.localWords) {
-        const wopt = { level: learnerLevel(app), saved: data.sentences.map((s) => s.en), known: knownWordIds(data.cards), takenSentences: new Set(st.scan.candidates.map((c) => c.en)), max: 3 };
+        // (L34) 이미 담은 낱말은 뜻 단위로 본다: 같은 뜻이면 빼고, 문맥상 분명히 다른 뜻이면 '새로운 뜻'으로 남긴다. 사전 연결이 없는 카드(AI · 직접 입력 · 예문)도 함께 견준다.
+        const kn = knownWordSenses(data.cards, wordEntry, (f) => [...(wordIndex().byForm.get(f) || []), ...(advIndex().byForm.get(f) || [])]);
+        const wopt = { level: learnerLevel(app), saved: data.sentences.map((s) => s.en), known: new Set([...knownWordIds(data.cards), ...kn.keys()]), judge: (m: Parameters<typeof judgeWord>[0]) => judgeWord(m, kn), takenSentences: new Set(st.scan.candidates.map((c) => c.en)), max: 3 };
         const asPick = (w: { en: string; msgId?: string; ko?: string; approx?: boolean; koPara?: string; match: any }): LexPick => ({ en: w.en, msgId: w.msgId, ko: w.ko, approx: w.approx, koPara: w.koPara, match: wordAsMatch(w.match) }) as LexPick;
         // 자주 쓰는 표현 보충을 낱말보다 먼저 고른다: 표현이 잡힌 문장은 표현으로 배우는 편이 낫다(16차 검수).
         st.fills = fillPhrases(r.recent.answers, commonIndex(), { level: learnerLevel(app), have: st.scan.candidates.length, taken: wopt.takenSentences, saved: data.sentences.map((s) => s.en), known: knownKeys(data.cards) });
@@ -338,6 +342,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     return { hints: suggestSenses({ exprId: c.match.exprId, paired: true, ko, options: [...new Set(ids)], previous: userSenses(data, c.match.exprId, scope)[0]?.senseId }), ko };
   };
 
+  const SEP2 = '\u0001';
   /* ----- 뜻 확인 한 건 ----- */
   if (scan && st.cf && !st.recs) {
     const list = confirmList();
@@ -389,7 +394,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       if (at > 0) options.unshift(...options.splice(at, 1));
     }
     // (L31) 품사별 풀이는 하나만 남아도 미리 고르지 않는다(지난번에 직접 고른 풀이만 미리 표시한다).
-    if (cf.pick === undefined) cf.pick = wordOpts ? (prefAt >= 0 ? options[0].id : '') : clash ? '' : prefAt >= 0 ? pref!.senseId : m.why === 'tie' || unsure ? '' : m.senseId;
+    if (cf.pick === undefined) cf.pick = wordOpts ? (prefAt >= 0 && !(m as any).again ? options[0].id : '') : clash ? '' : prefAt >= 0 ? pref!.senseId : m.why === 'tie' || unsure ? '' : m.senseId;
     // 지금 고른 뜻. 적는 동안에는 화면을 다시 그리지 않으므로 누르는 순간의 값으로 읽는다.
     const pickNow = (): { id: string | undefined; ko: string } | null => {
       const custom = cleanMeaning(cf.text);
@@ -423,12 +428,16 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       (st.sel ??= new Set()).add(cKey(cur));
       nextInSeq();
     };
+    // (L34) 이미 담은 풀이: '이미 담음'으로 보이고 다시 고를 수 없다(같은 뜻의 카드를 또 만들지 않는다). 다른 풀이와 직접 적기는 그대로다.
+    const knownNow = wordOpts ? knownWordSenses(data.cards, wordEntry, (f) => [...(wordIndex().byForm.get(f) || []), ...(advIndex().byForm.get(f) || [])]) : null;
+    const heldIds = new Set(knownNow ? wordOpts!.filter((o) => optionKnown(m as any, o, knownNow)).map((o) => m.senseId + SEP + o.id) : []);
+    const heldKos = knownNow ? [...new Set([m.exprId, ...wordOpts!.map((o) => o.expr?.id).filter(Boolean) as string[]].flatMap((id) => knownNow.get(id)?.kos || []))] : [];
     const radio = (id: string, label: any, from?: string) =>
       h(
-        'button.pair.cf-opt' + (cf.pick === id ? '.on' : ''),
-        { type: 'button', role: 'radio', 'aria-checked': String(cf.pick === id), 'data-sense': id, onclick: () => ((cf.pick = id), rerender()) },
+        'button.pair.cf-opt' + (cf.pick === id ? '.on' : '') + (heldIds.has(id) ? '.held' : ''),
+        { type: 'button', role: 'radio', 'aria-checked': String(cf.pick === id), 'data-sense': id, disabled: heldIds.has(id) ? true : undefined, onclick: () => ((cf.pick = id), rerender()) },
         h('span.check', { html: ICON.check }),
-        h('div.grow', label, from ? h('div.tiny', from) : null),
+        h('div.grow', label, from || heldIds.has(id) ? h('div.tiny', [from, heldIds.has(id) ? '이미 담음' : ''].filter(Boolean).join(' · ')) : null),
       );
     const input = h('input.field', { id: 'cf-text', value: cf.text, maxlength: MEANING_MAX, placeholder: wordOpts ? '맞는 풀이가 없으면 직접 적어요' : '이 문장에서의 뜻을 직접 적어요', 'aria-label': '내가 적는 뜻' }) as HTMLInputElement;
     input.addEventListener('input', () => {
@@ -445,7 +454,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     // 번역 단서가 있을 때의 선택지: 단서가 가리키는 뜻(과 지난번에 고른 뜻)을 위에, 나머지는 접어 둔다. 직접 적기는 늘 보인다.
     const noteOf = (x: SenseHint) => [x.translation ? '번역에 비슷한 말이 있어요' : '', x.previous ? '지난번에 고름' : ''].filter(Boolean).join(' · ');
     // (L31) 앞 낱말로 품사가 분명하면 그쪽 풀이를 먼저 보이고 나머지는 접는다(접힌 것이 있다는 것을 늘 알린다). 지난번에 고른 풀이도 위에 둔다.
-    const leadIds = wordOpts && m.lead ? new Set([...m.lead.map((id) => m.senseId + SEP + id), ...(prefAt >= 0 ? [options[0].id] : [])]) : null;
+    const leadIds = wordOpts && m.lead ? new Set([...m.lead.map((id) => m.senseId + SEP + id), ...(prefAt >= 0 && !heldIds.has(options[0].id) ? [options[0].id] : [])]) : null; // 이미 담은 풀이는 '지난번에 고름'이라도 앞에 세우지 않는다
     const topIds = leadIds || new Set(hint.hints.map((x) => x.id));
     const rest = options.filter((o) => !topIds.has(o.id));
     const more = h(
@@ -532,6 +541,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       wordOpts && !wordOpts.length ? h('p.tiny', { id: 'cf-opts-guide' }, `사전의 풀이 가운데 ${en.slice(m.start, m.end)}에 맞는 것이 없어요. 문장을 보고 뜻을 직접 적어 주세요.`) : null,
       choices,
       // 뺀 풀이 안내와 참고 설명은 선택지 아래에 둔다.
+      heldKos.length ? h('p.tiny', { id: 'cf-known' }, `이미 담은 뜻: ${heldKos.join(' · ')}. 이 문장에서 뜻이 다르면 새 카드로 담을 수 있어요.`) : null,
       wordOpts && wordOpts.length && m.optsCut ? h('p.tiny', { id: 'cf-opts-cut' }, `${en.slice(m.start, m.end)}에는 쓰이지 않는 풀이 ${m.optsCut}개를 뺐어요. 전체는 [🔎 사전]에 있어요.`) : null,
       wordOpts && m.note ? h('p.tiny', { id: 'cf-note' }, '참고 · ' + m.note) : null,
       // 뜻 확인(AI): 사전의 뜻이 이상해 보일 때 누른다. 누르기 전에는 보내지 않고, 보낼 내용을 보여 준 뒤 한 번만 보낸다.
@@ -618,8 +628,6 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     };
     const chooseSense = (c: LexPick) => openSense({ i: 0, key: cKey(c), text: picked[cKey(c)] && !picked[cKey(c)].id ? picked[cKey(c)].ko : '', pick: picked[cKey(c)] ? picked[cKey(c)].opt || picked[cKey(c)].id || '__custom' : undefined });
     // 고급 학습자(L28-1): 내 수준 · 한 단계 위의 뜻 확인 후보가 있으면 그것을 먼저 보여 주고, 낮은 수준의 추천은 '함께 익힐 표현'으로 접는다.
-    const upper = hiLearner ? confirms.filter((c) => tierOf(c) < 2) : [];
-    const foldLower = hiLearner && upper.length > 0;
     const tierTag = (c: LexPick) => (!hiLearner ? null : tierOf(c) === 0 ? chip(`내 수준 ${myLevel}`, 'pri') : tierOf(c) === 1 ? chip(isLower(c) ? 'C1 낱말' : '한 단계 위') : null);
 
     /**
@@ -649,7 +657,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       st.swapNote = cleared ? en : undefined;
       altAt[en] = to;
       // 바뀐 줄이 접혀 있는 '함께 익힐 표현' 안에 들어갈 수 있으므로 펼쳐 둔다.
-      st.lowerOpen = true;
+      st.cfOpen = true;
       const want = dataKey(optsOf(en)[to]);
       void app.render();
       // 화면이 다시 그려진 뒤(그리기는 비동기다): 바뀐 줄이 위쪽 줄과 아래 고정 영역 사이에 보이게 하고, 초점을 새 전환 단추로 되돌린다.
@@ -759,7 +767,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         ko,
         en: markExpr(c.en, c.match.start, c.match.end, c.match.word ? undefined : c.match.exprId),
         koLine: c.ko,
-        tags: [tierTag(c), c.match.word ? chip(isLower(c) ? 'C1 낱말' : '낱말') : null, c.match.levelHint ? chip(`추정 ${c.match.levelHint}`) : null].filter(Boolean),
+        tags: [(c.match as any).again === 'new' ? chip('새로운 뜻', 'pri') : (c.match as any).again === 'compare' ? chip('뜻 비교') : null, tierTag(c), c.match.word ? chip(isLower(c) ? 'C1 낱말' : '낱말') : null, c.match.levelHint ? chip(`추정 ${c.match.levelHint}`) : null].filter(Boolean),
         foot: [altBtn(c.en), swapNote(c.en)],
         act: btn(mine ? '뜻 변경' : '뜻 고르기', () => chooseSense(c), 'sm sense-btn', { 'data-cf': k }),
         // 뜻을 고르기 전에는 고를 수 없다: 누르면 뜻 고르기가 열린다.
@@ -838,6 +846,8 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
           // 고른 뜻을 이 방의 개인 뜻으로 남긴다(다음에 같은 표현을 만나면 먼저 제안한다). 사전은 바뀌지 않는다.
           // (L33) 같은 형태의 다른 낱말에서 고른 풀이면 그 낱말 ID · 개정 번호로 남긴다(strained 에서 strain 의 동사 풀이를 고른 경우).
           if (chosen.expr) ((card.exprId = chosen.expr.id), (card.dictRev = chosen.expr.rev));
+          // (L34) 고른 선택지 ID를 카드에 남긴다(다음에 같은 낱말을 만났을 때 뜻 단위로 가린다). 순번 · 번역 문구를 키로 쓰지 않는다.
+          if (chosen.opt) card.optId = chosen.opt.slice(Math.max(chosen.opt.lastIndexOf(SEP2), chosen.opt.lastIndexOf(':')) + 1);
           const kept = rememberSense(data, { exprId: card.exprId!, senseId: chosen.id, ko: chosen.ko, scope }, app.store.now());
           card.senseId = kept.senseId;
           const dup = data.cards.find((x) => x.sentenceId === sn.id && x.exprId === card.exprId);
@@ -914,12 +924,25 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
 
     const n = [...sel].filter((k) => !saved.has(k)).length;
     const total = savedN.dict + savedN.ai;
-    const selectable = [...picks.map(dKey), ...confirms.filter((c) => picked[cKey(c)]).map(cKey), ...recs.filter((r) => (r.start ?? r.cand.start) !== undefined).map(aKey)].filter((k) => !saved.has(k));
-    const lowerRows = foldLower ? [...picks.map(dictRow)] : [];
-    const dictSec = section('sec-dict', '내장 사전', picks.length, picks.map(dKey), picks.map(dictRow));
+    // (L34) 전체 선택은 바로 담을 수 있는 것(사전 · 위치가 정해진 AI 추천)에만 적용한다. 뜻 확인은 뜻을 정해야 고른 것이 된다.
+    const selectable = [...picks.map(dKey), ...recs.filter((r) => (r.start ?? r.cand.start) !== undefined).map(aKey)].filter((k) => !saved.has(k));
+    const dictSec = section('sec-dict', '바로 담기', picks.length, picks.map(dKey), picks.map(dictRow));
     const unpicked = confirms.filter((c) => !picked[cKey(c)] && !saved.has(cKey(c)));
     // 뜻을 차례로 고르는 지름길: 아직 고르지 않은 후보를 하나씩 연다(고르기만 한다. 담는 것은 아래 단추다).
-    const cfSec = section('lex-confirm', '뜻 확인', confirms.length, confirms.map(cKey), [...confirms.map(cfRow), unpicked.length ? h('div.urow.useq', btn('하나씩 확인하기', () => openSense({ i: 0, key: cKey(unpicked[0]), seq: true, text: '', at: 0 }), 'block sm', { id: 'cf-start' })) : null], '뜻을 고른 뒤 함께 담아요');
+    // (L34) 뜻 확인: 바로 담을 표현이 있으면 접어 두고(추가 선택), 없으면 처음부터 펼친다. 접혀 있어도 고른 수를 보인다. 수준은 구역 안의 순서에만 쓴다.
+    const cfRows = [...confirms.map(cfRow), unpicked.length ? h('div.urow.useq', btn('하나씩 확인하기', () => openSense({ i: 0, key: cKey(unpicked[0]), seq: true, text: '', at: 0 }), 'block sm', { id: 'cf-start' })) : null];
+    const cfChosen = confirms.filter((c) => sel.has(cKey(c)) && !saved.has(cKey(c))).length;
+    const cfTitle = confirms.every((c) => c.match.word) ? `추가 낱말 ${confirms.length}개 · 뜻 고르기` : `뜻 확인 ${confirms.length}개`;
+    const cfIsOpen = !CONFIG.features.confirmFolded || !picks.length || !!st.cfOpen;
+    const cfSec = confirms.length
+      ? h(
+          'details.fold.usec.ufold',
+          { id: 'lex-confirm', open: cfIsOpen ? true : undefined, ontoggle: (e: Event) => (st.cfOpen = (e.currentTarget as HTMLDetailsElement).open) },
+          h('summary', { id: 'lex-confirm-title' }, h('h3', { style: 'display:inline;margin:0;font-size:15px' }, cfTitle), cfChosen ? h('span.tiny', ` · ${cfChosen}개 선택`) : null),
+          h('p.tiny', { style: 'margin:4px 0 6px' }, '뜻을 고른 뒤 함께 담아요'),
+          h('div.ulist', cfRows),
+        )
+      : null;
     return frame(
       streaming,
       // 요약: 고르기 전에는 찾은 수와 이번 찾기의 실제 AI 요청 횟수, 담은 뒤에는 실제로 담긴 장수(출처별). 실패 · 중복은 더하지 않는다.
@@ -931,29 +954,22 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
           'div.grow',
           h('b', { id: 'find-title' }, total ? `서재에 ${total}장 담았어요!` : '마음에 드는 표현을 골라 봐!'),
           h('div.tiny', { id: 'lex-counts' }, total ? [savedN.dict ? `내장 사전 ${savedN.dict}장` : '', savedN.ai ? `AI 추천 ${savedN.ai}장` : '', `AI 요청 ${aiReqs}회`].filter(Boolean).join(' · ') : [`사전 ${picks.length}`, `뜻 확인 ${confirms.length}`, recs.length || aiReqs ? `AI ${recs.length}` : '', `AI 요청 ${aiReqs}회`].filter(Boolean).join(' · ')),
-          aiOn || jobView
-            ? jobView
-              ? // (L35) 보낸 추천을 기다리는 중 / 도착: 새로 보내지 않고 그 상태로 잇는다
-                btn(jobView.state === 'waiting' ? '✦ AI 추천 기다리는 중' : jobView.state === 'done' ? `✦ 추천 결과 보기 · ${jobView.count}개` : '✦ AI 추천 결과 확인', () => openAiJob(app, st), 'sm' + (jobView.state === 'waiting' ? '' : ' pri'), { id: 'lex-ai', 'data-job': jobView.state, style: 'margin-top:8px' })
-              : btn('✦ AI로 단어·표현 더 찾기', () => ((st.lexSkip = true), rerender()), 'sm', { id: 'lex-ai', style: 'margin-top:8px' })
-            : h('div.tiny', { id: 'lex-ai-off', style: 'margin-top:6px' }, '지금은 내장 사전만 써요. AI로 더 찾으려면 ', h('button.linkbtn', { type: 'button', onclick: () => app.go('settings', { menu: 'ai' }) }, 'AI 설정'), '에서 방식을 바꿔 주세요.'),
+          aiOn || jobView ? null : h('div.tiny', { id: 'lex-ai-off', style: 'margin-top:6px' }, '지금은 내장 사전만 써요. AI로 더 찾으려면 ', h('button.linkbtn', { type: 'button', onclick: () => app.go('settings', { menu: 'ai' }) }, 'AI 설정'), '에서 방식을 바꿔 주세요.'),
         ),
       ),
+      // (L34) AI 진입점: 요약 바로 아래 전체 폭의 연보라 단추 하나. 누르면 문장 고르는 화면으로 갈 뿐 보내지 않는다(전송은 확인 · 승인 뒤).
+      // (L35) 보낸 추천을 기다리는 중 / 도착했으면 새로 보내지 않고 그 상태로 잇는다. 내장 사전 전용이면 단추를 두지 않는다.
+      aiOn || jobView
+        ? jobView
+          ? btn(jobView.state === 'waiting' ? '✦ AI 추천 기다리는 중' : jobView.state === 'done' ? `✦ 추천 결과 보기 · ${jobView.count}개` : '✦ AI 추천 결과 확인', () => openAiJob(app, st), 'block ai-entry' + (jobView.state === 'waiting' ? '' : ' ready'), { id: 'lex-ai', 'data-job': jobView.state })
+          : btn(['✦ AI로 표현 더 찾기 ', h('span', { 'aria-hidden': 'true' }, '›')], () => ((st.lexSkip = true), rerender()), 'block ai-entry', { id: 'lex-ai' })
+        : null,
       app.scratch.findNote ? h('div.banner.warn', { id: 'find-note', role: 'status' }, app.scratch.findNote) : null,
       st.failed ? h('div.banner.bad', { id: 'ai-error' }, `${st.failed} 고른 표현은 그대로예요. 사전에서 찾은 표현은 그대로 담을 수 있어요.`) : null,
       st.aiEmpty ? h('p.tiny', { id: 'ai-empty', role: 'status' }, '이번 문장에서는 AI가 새 표현을 찾지 못했어요.') : null,
       picks.length || confirms.length || recs.length ? viewToggle : null,
-      foldLower
-        ? [
-            cfSec,
-            h(
-              'details.fold.lex-lower',
-              { id: 'lex-lower', open: st.lowerOpen ? true : undefined, ontoggle: (e: Event) => (st.lowerOpen = (e.currentTarget as HTMLDetailsElement).open) },
-              h('summary', { id: 'lex-lower-title' }, `함께 익힐 표현 ${picks.length}개` + (picks.filter((p) => sel.has(dKey(p))).length ? ` · ${picks.filter((p) => sel.has(dKey(p))).length}개 선택` : '')),
-              h('div.ulist', lowerRows),
-            ),
-          ]
-        : [hiLearner && !upper.length && (picks.length || confirms.length) ? h('p.muted', { id: 'lex-no-upper', style: 'margin:10px 0 0' }, `이번엔 ${myLevel} 표현과 낱말을 찾지 못했어요. 아래 표현도 살펴볼까요?`) : null, dictSec, cfSec],
+      dictSec,
+      cfSec,
       section('sec-ai', '✦ AI 추천', recs.length, recs.map(aKey), recs.flatMap((r) => [aiRow(r), posPick(r)])),
       lowerOffer(),
       scan.again.length ? h('p.tiny', { id: 'lex-again' }, `전에 배운 표현 ${new Set(scan.again.map((a) => a.match.exprId)).size}개를 다시 만났어요.`) : null,
