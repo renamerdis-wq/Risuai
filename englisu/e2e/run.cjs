@@ -7019,7 +7019,7 @@ async function chooseDevice(page) {
       await careSet(p, {});
       const home = () => dev(p, () => { const d = window.__dev.app.store.data; return { goal: (document.querySelector('#goal-text') || {}).textContent, more: (document.querySelector('#goal-more') || {}).textContent || null, bar: document.querySelector('.actionbar .btn.pri').textContent, guide: (document.querySelector('#cta-guide') || {}).textContent || '', stamp: (d.acorns.goalDays || []).includes('2026-06-10'), acorns: d.acorns.total, backlog: (document.querySelector('#goal-backlog') || {}).textContent || '' }; });
       let hm = await home();
-      expect(hm.goal === '0 / 10장' && hm.bar === '복습 10장 시작' && hm.backlog.includes('복습 90장'), `${tag} 복습 100 · 새 0: 10장으로 시작(7장에서 멈추지 않음): ` + JSON.stringify(hm));
+      expect(hm.goal === '0 / 10장' && hm.bar === '복습 10장 시작' && hm.backlog === '오늘은 10장만! 나머지 90장은 천천히 해도 괜찮아요.', `${tag} 복습 100 · 새 0: 10장으로 시작(7장에서 멈추지 않음): ` + JSON.stringify(hm));
       await shot(p, `148-l27-start-${w}`);
       const solve = (n) => dev(p, async (n) => { const a = window.__dev.app; const d = a.store.data; const due = d.cards.filter((c) => c.srs.due <= '2026-06-10').sort((x, y) => (x.srs.due < y.srs.due ? -1 : 1)).slice(0, n); for (const c of due) { d.reviews.push({ cardId: c.id, date: '2026-06-10', at: '2026-06-10T03:00:00.000Z', mode: 'recall', first: 'correct', hint: false, stage: 1, fresh: false }); c.srs = { stage: 2, due: '2026-06-20', learnedOn: c.srs.learnedOn }; } delete d.session; await a.store.commit(); a.stack = [{ name: 'today' }]; await a.render(); }, n);
       await solve(7);
