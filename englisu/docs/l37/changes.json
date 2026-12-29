@@ -1,0 +1,154 @@
+[
+ {
+  "id": "l29-a2-010",
+  "en": "How much does a ticket cost?",
+  "answer": "cost",
+  "before": "표 한 장에 얼마예요?",
+  "after": "표 한 장에 얼마가 드나요?",
+  "koQuote": "드나요"
+ },
+ {
+  "id": "l29-b1-004",
+  "en": "I wonder who painted those stars.",
+  "answer": "wonder",
+  "before": "저 별들을 누가 그렸을까?",
+  "after": "저 별들을 누가 그렸는지 궁금해.",
+  "koQuote": "궁금해"
+ },
+ {
+  "id": "l29-b1-009",
+  "en": "She kept walking even though her feet hurt.",
+  "answer": "even though",
+  "before": "그녀는 발이 아픈데도 계속 걸었다.",
+  "after": "그녀는 발이 아팠다. 그런데도 계속 걸었다.",
+  "koQuote": "그런데도"
+ },
+ {
+  "id": "l29-b1-011",
+  "en": "We arrived just in time to catch the last boat.",
+  "answer": "in time",
+  "before": "마지막 배를 탈 수 있게 아슬아슬하게 도착했어.",
+  "after": "우리는 가까스로 제때 도착해 마지막 배를 탔어.",
+  "koQuote": "제때"
+ },
+ {
+  "id": "l29-b1-013",
+  "en": "Could you describe your missing suitcase?",
+  "answer": "describe",
+  "before": "잃어버린 여행 가방이 어떻게 생겼는지 말씀해 주시겠어요?",
+  "after": "잃어버린 여행 가방이 어떻게 생겼는지 설명해 주시겠어요?",
+  "koQuote": "설명해"
+ },
+ {
+  "id": "l29-b1-016",
+  "en": "I'm trying to avoid making the same mistake twice.",
+  "answer": "avoid",
+  "before": "같은 실수를 두 번 하지 않으려고 해.",
+  "after": "같은 실수를 되풀이하는 건 피하려고 해.",
+  "koQuote": "피하려고"
+ },
+ {
+  "id": "l29-b1-024",
+  "en": "We finally managed to fix the printer.",
+  "answer": "managed to",
+  "before": "우리는 마침내 프린터를 고쳐 냈어.",
+  "after": "우리는 마침내 프린터를 고치는 데 성공했어.",
+  "koQuote": "성공했어"
+ },
+ {
+  "id": "l29-b2-017",
+  "en": "I hadn't anticipated that the story would spread beyond our village.",
+  "answer": "anticipated",
+  "before": "그 이야기가 우리 마을 밖까지 퍼질 줄은 몰랐다.",
+  "after": "그 이야기가 우리 마을 밖까지 퍼지리라고는 예상하지 못했다.",
+  "koQuote": "예상하지"
+ },
+ {
+  "id": "l29-b2-029",
+  "en": "The innkeeper offered us a room in exchange for a story.",
+  "answer": "in exchange for",
+  "before": "여관 주인은 이야기 하나를 들려주면 방을 내주겠다고 했다.",
+  "after": "여관 주인은 이야기 한 편을 들려주는 대가로 우리에게 방을 내주겠다고 했다.",
+  "koQuote": "대가로"
+ },
+ {
+  "id": "l29-c1-020",
+  "en": "They offered us safe passage on condition that we surrender our weapons.",
+  "answer": "on condition that",
+  "before": "그들은 우리가 무기를 넘기면 안전하게 지나가게 해 주겠다고 제안했다.",
+  "after": "그들은 우리가 무기를 넘긴다는 조건으로 안전하게 지나가게 해 주겠다고 했다.",
+  "koQuote": "조건으로"
+ },
+ {
+  "id": "l29-c1-030",
+  "en": "We parted on good terms, for all our differences.",
+  "answer": "for all",
+  "before": "서로 다른 점이 그토록 많았지만 우리는 좋게 헤어졌다.",
+  "after": "우리는 서로 다른 점이 많았다. 그럼에도 좋게 헤어졌다.",
+  "koQuote": "그럼에도"
+ },
+ {
+  "id": "l29-c1-031",
+  "en": "I can't reconcile the man in these letters with the father I remember.",
+  "answer": "reconcile",
+  "before": "이 편지들 속 남자와 내가 기억하는 아버지가 같은 사람이라는 게 도무지 이해가 안 돼.",
+  "after": "이 편지들 속 남자와 내 기억 속 아버지가 같은 사람이라는 걸 도무지 받아들일 수가 없어.",
+  "koQuote": "받아들일"
+ },
+ {
+  "id": "l29-c1-032",
+  "en": "You keep saying the breakup was mutual, but I doubt Mina would agree with that assessment.",
+  "answer": "assessment",
+  "before": "넌 자꾸 두 사람이 합의해서 헤어졌다고 하는데, 미나도 그 말에 동의할지는 모르겠어.",
+  "after": "넌 자꾸 두 사람이 합의해서 헤어졌다고 하는데, 미나도 그런 판단에 동의할지는 모르겠어.",
+  "koQuote": "판단"
+ },
+ {
+  "id": "l29-c1-037",
+  "en": "The charm wears off at dawn, regardless of when you cast it.",
+  "answer": "regardless of",
+  "before": "그 주문은 언제 걸든 새벽이 되면 효력이 사라져.",
+  "after": "그 주문은 언제 걸었는지와 관계없이 새벽이면 효력이 사라져.",
+  "koQuote": "관계없이"
+ },
+ {
+  "id": "l29-c2-018",
+  "en": "The forged date was a red herring that kept us from examining the ink.",
+  "answer": "red herring",
+  "before": "위조된 날짜에 주의를 빼앗긴 탓에 우리는 잉크를 조사할 생각을 못 했다.",
+  "after": "위조된 날짜는 우리의 주의를 딴 데로 돌린 단서였다. 그 탓에 우리는 잉크를 살펴볼 생각도 못 했다.",
+  "koQuote": "우리의 주의를 딴 데로 돌린 단서"
+ },
+ {
+  "id": "l29-c2-029",
+  "en": "She let the accusation hang in the air until he could bear the silence no longer.",
+  "answer": "hang in the air",
+  "before": "그녀는 그를 비난한 뒤 그가 침묵을 더는 견디지 못할 때까지 아무 말도 덧붙이지 않았다.",
+  "after": "그녀는 그가 더 이상 침묵을 견딜 수 없을 때까지 비난의 말이 허공에 맴돌게 두었다.",
+  "koQuote": "허공에 맴돌게"
+ },
+ {
+  "id": "l29-c2-033",
+  "en": "The tremor in her hands belied her apparent composure.",
+  "answer": "belied",
+  "before": "겉보기에는 침착했지만 손이 떨리는 걸 보면 실은 그렇지 않았다.",
+  "after": "그녀는 침착해 보였지만 떨리는 손이 실은 그렇지 않음을 드러냈다.",
+  "koQuote": "실은 그렇지 않음을 드러냈다"
+ },
+ {
+  "id": "l29-c2-046",
+  "en": "She offered the duke a title with no real authority as a sop to his wounded pride.",
+  "answer": "sop",
+  "before": "그녀는 자존심이 상한 공작을 달래려고 실권이 없는 작위를 제안했다.",
+  "after": "그녀는 자존심이 상한 공작에게 무마책으로 실권 없는 작위를 제안했다.",
+  "koQuote": "무마책"
+ },
+ {
+  "id": "l29-c2-048",
+  "en": "The general was careful to preserve a semblance of choice while blocking every road but one.",
+  "answer": "semblance",
+  "before": "장군은 길 하나만 남기고 모두 막으면서도 겉보기에는 선택의 여지가 있는 듯 꾸미는 데 신경을 썼다.",
+  "after": "장군은 길 하나만 남기고 모두 막으면서도 선택의 여지가 있는 듯한 모양새를 유지하려 애썼다.",
+  "koQuote": "모양새"
+ }
+]
