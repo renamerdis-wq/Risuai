@@ -5703,8 +5703,8 @@ async function chooseDevice(page) {
       const p = await open('date=2026-12-23&chat=empty', undefined, { viewport: { width, height: 760 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
       await skipOnboarding(p);
       await dev(p, () => { const a = window.__dev.app; a.store.data.settings.palette = 'berry'; a.applyPalette(); return a.render(); });
-      await p.waitForSelector('.actionbar.home .btn.pri.big');
-      const b = await dev(p, () => { const e = document.querySelector('.actionbar.home .btn.pri.big'); const r = document.createRange(); r.selectNodeContents(e); const lines = new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; return { text: e.textContent, lines, h: e.getBoundingClientRect().height, arrow: getComputedStyle(e, '::after').content, wide: document.documentElement.scrollWidth <= innerWidth }; });
+      await p.waitForSelector('.actionbar.home .grow2 .btn.pri.big');
+      const b = await dev(p, () => { const e = document.querySelector('.actionbar.home .grow2 .btn.pri.big'); const r = document.createRange(); r.selectNodeContents(e); const lines = new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; return { text: e.textContent, lines, h: e.getBoundingClientRect().height, arrow: getComputedStyle(e, '::after').content, wide: document.documentElement.scrollWidth <= innerWidth }; });
       expect(b.text === '오늘의 표현 담기' && b.lines === 1 && b.h >= 44 && b.arrow === 'none' && b.wide, `${width}px 딸기: 표현 찾기 버튼이 한 줄: ` + JSON.stringify(b));
       if (width === 320) {
         await shot(p, '103-berry-two-buttons-320');
@@ -6060,7 +6060,7 @@ async function chooseDevice(page) {
       await p.waitForSelector('#setup-card');
       await p.waitForTimeout(300);
       const today = await dev(p, () => { const b = document.querySelector('#setup-resume'); const r = b.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); const c = document.querySelector('#setup-card').getBoundingClientRect(); return { n: document.querySelectorAll('#setup-card').length, guide: document.querySelectorAll('#cta-guide').length, btn: b.textContent, hit: top === b || b.contains(top), inView: r.bottom <= innerHeight && c.top >= 0 && c.bottom <= innerHeight, text: document.querySelector('#setup-card').textContent, tryB: !!document.querySelector('#hello-try'), goal: !!document.querySelector('#goal-text'), first: (document.querySelector('#first-find') || {}).textContent || null, body: document.querySelector('main').innerText.replace(/\s+/g, ' '), find: [...document.querySelectorAll('.actionbar .btn')].some((x) => x.textContent === '오늘의 표현 담기') }; });
-      expect(today.n === 1 && today.guide === 0 && today.btn === '수준 설정하기' && today.hit && today.inView && today.text.startsWith('아직 영어 수준을 설정하지 않았어요.') && today.tryB && !today.find, `${tag} 미룬 뒤의 오늘: 안내 하나(중복 없음) · '수준 설정하기'가 가려지지 않음 · 채팅을 읽는 버튼은 아직 없음: ` + JSON.stringify(today));
+      expect(today.n === 1 && today.guide === 0 && today.btn === '수준 설정하기' && today.hit && today.inView && today.text.startsWith('아직 영어 수준을 설정하지 않았어요.') && !today.tryB && !today.find, `${tag} 미룬 뒤의 오늘: 안내 하나(중복 없음) · '수준 설정하기'가 가려지지 않음 · 채팅을 읽는 버튼과 체험 입구는 없음: ` + JSON.stringify(today));
       expect(!today.goal && today.first === '첫 표현을 찾아볼까요?' && !/0 \/ 10장/.test(today.body) && !today.body.includes('연속 학습 0일'), `${tag} 0장인 날: 0/10 · 연속 0일 대신 '첫 표현을 찾아볼까요?': ` + JSON.stringify([today.first, today.goal]));
       await shot(p, `137-today-${w}`);
       // 임시 저장: 있다가, 저장 위치를 고르면 지워진다

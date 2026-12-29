@@ -1675,7 +1675,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
               // (1.81.4) 기록 없이 하는 체험은 첫인사 화면에서만 제공한다(오늘 화면의 [기록 없이 체험] · [예문으로 체험]은 뺐다).
               ...(newcomer && !pending && canExamples
                 ? [h('div.row', btn('채팅에서 표현 찾기', () => (delete app.scratch.find, app.go('find', { read: true })), 'pri grow big', { id: 'first-find-chat' }), btn('내장 예문으로 공부하기', () => (delete app.scratch.examples, app.go('examples')), 'grow big', { id: 'first-examples' }))]
-                : [primary]),
+                : [h('div.row', h('div.grow2', primary))]), // 주 단추 하나만 남아도 예전의 줄 묶음 안에 둔다(단추 모양 · 화살표 규칙이 그 묶음에 걸려 있다)
               h('div.row.cta-links', h('button.linkbtn.cta-more', { type: 'button', id: 'cta-bilingual', onclick: () => app.go('bilingual') }, '한영 같이 보기')),
             ]
           : twoWays
