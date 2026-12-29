@@ -7456,6 +7456,62 @@ async function chooseDevice(page) {
     await q.context().close();
   });
 
+  await test('한영 같이 보기 재진입(1.81.3): 다른 화면에 다녀오면 채팅과 번역을 새로 읽어 바뀐 번역을 보여 주고, 이미 고른 문장은 지금 번역으로 맞춰(예전 번역을 담지 않는다), 번역 표식만 있고 원문이 없으면 빈 채팅과 구분해 붙여넣기를 권한다', async () => {
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}×${hgt}`;
+      const p = await open('date=2026-06-10&chat=yumi', undefined, { viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; });
+      const enter = async () => { await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; a.go('bilingual'); }); await p.waitForSelector('main .pair, #bi-empty'); await p.waitForTimeout(250); };
+      const leave = async () => { await dev(p, () => window.__dev.app.tab('today')); await p.waitForSelector('#goal-text'); };
+      const pairs = () => dev(p, () => [...document.querySelectorAll('main .pair')].map((b) => ({ t: b.innerText.replace(/\s+/g, ' ').trim(), on: b.classList.contains('on') })));
+      await enter();
+      let list = await pairs();
+      const EN = 'The old clock broke down again.';
+      const first = list.find((x) => x.t.includes(EN));
+      expect(first && first.t.includes('시계가 또 고장 났다.'), `${tag} 처음: 유미 번역과 원문이 짝지어 보임: ` + JSON.stringify(list.slice(0, 2)));
+      await p.locator('main .pair', { hasText: EN }).first().click();
+      const reads0 = await dev(p, () => window.__dev.chatReads || 0);
+      // 다른 화면에 다녀오는 사이 번역이 바뀜
+      await leave();
+      await dev(p, () => { const m = window.__liveChat.messages[5]; m.data = m.data.replace('시계가 또 고장 났다.', '시계가 다시 멈췄다.'); });
+      await enter();
+      list = await pairs();
+      const again = list.find((x) => x.t.includes(EN));
+      const note = await p.locator('#bi-refreshed').innerText().catch(() => '');
+      const reads1 = await dev(p, () => window.__dev.chatReads || 0);
+      expect(again && again.t.includes('시계가 다시 멈췄다.') && !again.t.includes('또 고장 났다') && again.on && note.includes('고른 문장 1개는 지금 번역으로 바꿨어요') && reads1 === reads0 + 1 && (await dev(p, () => document.documentElement.scrollWidth <= innerWidth)), `${tag} 다시 들어오면 [다시 읽기] 없이 새 번역이 보이고, 고른 문장은 그대로 선택된 채 지금 번역으로 바뀜(채팅 읽기 한 번): ` + JSON.stringify({ again, note, reads: [reads0, reads1] }));
+      await shot(p, `158-reenter-${w}`);
+      // 번역이 지워짐(표식 없이 원문만 남음) → 다시 들어오면 영어만 보이고, 고른 문장에 예전 번역이 남지 않는다
+      await leave();
+      await dev(p, (en) => { const m = window.__liveChat.messages[5]; m.data = en; delete m.__yumi_tr; }, EN);
+      await enter();
+      list = await pairs();
+      const clock = list.find((x) => x.t.includes(EN));
+      expect(clock && !/시계가/.test(clock.t) && clock.on, `${tag} 번역이 지워진 뒤 다시 들어오면: 영어만 보이고 선택은 유지: ` + JSON.stringify(clock));
+      await p.locator('.actionbar .btn.pri').first().click();
+      await p.waitForFunction(() => window.__dev.app.store.data.sentences.length === 1, null, { timeout: 8000 });
+      const saved2 = await dev(p, () => { const s = window.__dev.app.store.data.sentences[0]; return { en: s.en, ko: s.ko || null }; });
+      expect(saved2.en === EN && saved2.ko === null, `${tag} 담기면 번역 없이 담김(예전 번역이 저장되지 않음): ` + JSON.stringify(saved2));
+      // 표식만 있고 원문 기록이 없음 → 빈 채팅과 구분
+      await dev(p, () => { const a = window.__dev.app; delete a.scratch.bi; const live = window.__liveChat; live.messages = live.messages.filter((m) => m.role !== 'char' || m.__yumi_tr === 'aa11'); delete live.scriptstate['$__yumi_tr.aa11']; });
+      await enter();
+      const empty = await dev(p, () => ({ why: (document.querySelector('#bi-empty') || { dataset: {} }).dataset.why, text: (document.querySelector('#bi-empty') || {}).innerText || '', paste: [...document.querySelectorAll('main .btn')].some((b) => b.textContent === '영문 직접 붙여넣기'), fits: document.documentElement.scrollWidth <= innerWidth }));
+      expect(empty.why === 'nosource' && empty.text.replace(/\s+/g, ' ').includes('번역된 답변은 있지만 영어 원문을 찾지 못했어요. 원문을 직접 붙여넣어 공부할 수 있어요.') && empty.paste && empty.fits, `${tag} 번역 표식만 있고 원문이 없을 때: 빈 채팅과 다른 안내 + 붙여넣기 단추: ` + JSON.stringify(empty));
+      await shot(p, `158-nosource-${w}`);
+      expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, `${tag}: 모델 요청 0, 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    // 진짜 빈 채팅은 예전 안내 그대로
+    const q = await open('date=2026-06-10&chat=empty');
+    await skipOnboarding(q);
+    await dev(q, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; a.go('bilingual'); });
+    await q.waitForSelector('#bi-empty');
+    const real = await dev(q, () => ({ why: document.querySelector('#bi-empty').dataset.why, text: document.querySelector('#bi-empty').innerText }));
+    expect(real.why === 'empty' && real.text.includes('아직 완료된 캐릭터 답변이 없어요.'), '실제 빈 채팅: 기존 안내 그대로: ' + JSON.stringify(real));
+    await q.context().close();
+  });
+
   await test('L30 같은 문장에 다른 답: 내장 예문에 적어 둔 인정 대안은 "이렇게도 말할 수 있어요"로 받아 주고 차이를 설명하며, 뜻이 다른 답은 원문을 보이지 않고 설명한 뒤 다시 풀게 하고, 미등록 답은 기존 오답 안내 그대로이고, 첫 응답 기록과 목표 집계는 한 번뿐이고 모델 요청이 없다', async () => {
     for (const [w, hgt] of [[320, 568], [390, 844]]) {
       const tag = `${w}×${hgt}`;

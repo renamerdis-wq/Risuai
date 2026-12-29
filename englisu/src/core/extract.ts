@@ -457,6 +457,8 @@ export interface RecentResult {
   /** 마지막 답변을 아직 쓰는 중이라 건너뜀 */
   skippedStreaming: boolean;
   empty: boolean;
+  /** 번역기 표식은 있는데 대응하는 영어 원문을 찾지 못해 뺀 답변 수(빈 채팅과 구분해 안내한다) */
+  noSource: number;
 }
 
 /** 현재 방의 최근 완료된 캐릭터 답변을 최신순으로 읽는다. 사용자 발화는 고르지 않는다. */
@@ -464,6 +466,7 @@ export function recentAnswers(chat: ChatSnapshot, max: number = CONFIG.recent.an
   const out: ExtractedAnswer[] = [];
   let skippedStreaming = false;
   let seen = 0;
+  const noSource = chat.messages.filter((m) => m.role === 'char' && !m.disabled && !m.comment && m.noSource).length;
   for (let i = chat.messages.length - 1; i >= 0 && out.length < max; i--) {
     const m = chat.messages[i];
     if (m.role !== 'char' || m.disabled || m.comment || m.noSource || !m.data || !m.data.trim()) continue;
@@ -478,7 +481,7 @@ export function recentAnswers(chat: ChatSnapshot, max: number = CONFIG.recent.an
       msgId: m.id || `i${i}`,
     });
   }
-  return { answers: out, skippedStreaming, empty: out.length === 0 };
+  return { answers: out, skippedStreaming, empty: out.length === 0, noSource };
 }
 
 /**

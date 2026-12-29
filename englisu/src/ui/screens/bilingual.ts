@@ -15,6 +15,8 @@ interface BiState {
   pasted: SaveItem[];
   /** 답변별 리수 번역 찾기 상태 */
   tr: Record<string, 'finding' | 'none' | 'found'>;
+  /** 다시 들어와 새로 읽었을 때, 달라진 번역 때문에 손본 선택 수(한 번 알린다) */
+  refreshed?: { kept: number; dropped: number };
 }
 
 const CHECK = ICON.check;
@@ -45,6 +47,53 @@ export async function bilingual(app: App, params: Record<string, any> = {}): Pro
     else {
       st.loaded = r;
       st.work ||= data.settings.defaultWork || r.chat.title || '내 작품';
+    }
+  } else if (st.loaded && app.cameFrom !== 'bilingual') {
+    // (1.81.3) 다른 화면에 다녀온 뒤 다시 들어왔다: 채팅과 번역을 새로 읽는다(그 사이 번역이 바뀌거나 지워졌을 수 있다).
+    // 예전에는 처음 읽은 것을 계속 들고 있어 [다시 읽기]를 눌러야 바뀌었다.
+    const r = await loadRecent(app, st.offset);
+    if (!('error' in r)) {
+      const picked = [...st.sel.entries()].filter(([k]) => !k.startsWith('p:'));
+      // 고른 문장이 있는 답변은 리수 번역(채팅에 없는 번역)도 먼저 찾아 둔다: 번역이 그대로면 그대로 이어지게.
+      if (app.host.findTranslation)
+        for (const id of new Set(picked.map(([k]) => k.split(':')[0]))) {
+          const msg = r.chat.messages.find((m, i) => (m.id || `i${i}`) === id);
+          const ans = r.recent.answers.find((a) => a.msgId === id);
+          if (!msg || !ans || ans.noEnglish || ans.koSentences.length) continue;
+          const value = await app.host.findTranslation(msg.data).catch(() => null);
+          if (value) r.chat.translations = { ...(r.chat.translations || {}), [msg.data]: value };
+        }
+      if (picked.length) r.recent = recentAnswers(r.chat, CONFIG.recent.answers, { transTags: data.settings.transTags }, st.offset);
+      // 고른 문장은 새로 읽은 것으로 다시 맞춘다: 같은 답변에 같은 영어 문장이 있으면 그 줄의 지금 번역으로 바꾸고(번역이 없어졌으면 번역 없이),
+      // 문장이 사라졌으면 선택에서 뺀다. 예전 번역을 그대로 담지 않는다.
+      const next = new Map<string, SaveItem>();
+      for (const [k, v] of st.sel) if (k.startsWith('p:')) next.set(k, v);
+      let kept = 0;
+      let dropped = 0;
+      let changed = 0;
+      for (const [k, old] of picked) {
+        const id = k.split(':')[0];
+        const ans = r.recent.answers.find((a) => a.msgId === id);
+        let hit: [string, SaveItem] | undefined;
+        ans?.groups.forEach((g, gi) => {
+          const n = g.kind === 'merged' || g.kind === 'check' ? g.en.length : 1;
+          for (let i = 0; i < n && !hit; i++) {
+            const item = toItem(g, i);
+            if (old.en ? item.en === old.en : !item.en && item.ko === old.ko) hit = [`${id}:${gi}:${i}`, item];
+          }
+        });
+        if (!hit) {
+          dropped++;
+          continue;
+        }
+        if ((hit[1].ko || '') !== (old.ko || '')) changed++;
+        next.set(hit[0], hit[1]);
+        kept++;
+      }
+      st.loaded = r;
+      st.sel = next;
+      st.tr = {};
+      st.refreshed = changed || dropped ? { kept: changed, dropped } : undefined;
     }
   }
   // 좁은 화면에서는 좌우로 나눌 자리가 없으므로 위아래로 보여준다.
@@ -266,7 +315,13 @@ export async function bilingual(app: App, params: Record<string, any> = {}): Pro
     ),
     koOnly ? h('p.tiny', { style: 'margin:8px 2px 0' }, '한국어만 보여요. 눌러서 고르면 연결된 영어 문장이 함께 담겨요.') : null,
     loaded?.recent.skippedStreaming ? h('div.banner.warn', '아직 쓰고 있는 답변이에요. 완료 후 다시 열거나 아래 직전 답변에서 골라 주세요.') : null,
-    loaded && loaded.recent.empty ? h('div.empty', mascot('hungry', 88), h('p', st.offset ? '더 이전 답변이 없어요.' : '아직 완료된 캐릭터 답변이 없어요.')) : null,
+    st.refreshed
+      ? h('div.banner.info', { id: 'bi-refreshed', role: 'status' }, '채팅을 다시 읽었어요. ', st.refreshed.kept ? `고른 문장 ${st.refreshed.kept}개는 지금 번역으로 바꿨어요. ` : '', st.refreshed.dropped ? `문장이 사라진 ${st.refreshed.dropped}개는 선택에서 뺐어요.` : '')
+      : null,
+    // 번역기 표식만 있고 영어 원문을 찾지 못한 답변은 빈 채팅과 구분해 알린다(붙여넣기 단추는 아래에 그대로 있다).
+    loaded && loaded.recent.empty
+      ? h('div.empty', { id: 'bi-empty', 'data-why': !st.offset && loaded.recent.noSource ? 'nosource' : 'empty' }, mascot('hungry', 88), h('p', st.offset ? '더 이전 답변이 없어요.' : loaded.recent.noSource ? '번역된 답변은 있지만 영어 원문을 찾지 못했어요. 원문을 직접 붙여넣어 공부할 수 있어요.' : '아직 완료된 캐릭터 답변이 없어요.'))
+      : null,
     st.pasted.length ? h('section', h('div.ans-head', chip('붙여넣은 문장', 'acorn')), st.pasted.map((p, i) => pairBtn(`p:${i}`, p, p.ko || null, p.en))) : null,
     sections,
     h(

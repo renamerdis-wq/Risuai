@@ -749,9 +749,19 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       const made = await saveSelected();
       if (!made) return;
       st.flash = true;
-      await app.render();
-      const m = document.querySelector('main');
-      if (m) m.scrollTop = top;
+      void app.render();
+      // 그리기는 비동기다: 다 그려진 뒤(느린 기기에서는 조금 뒤) 보던 자리로 되돌린다. 그사이 사용자가 직접 움직였으면 그만둔다.
+      let tries = 0;
+      let last = -1;
+      const restore = () => {
+        const m = document.querySelector('main');
+        if (!m || app.scratch.find !== st) return;
+        if (last >= 0 && Math.abs(m.scrollTop - last) > 2) return;
+        if (document.querySelector('#saved-count.flash, #saved-count')) m.scrollTop = Math.min(top, m.scrollHeight - m.clientHeight);
+        last = m.scrollTop;
+        if (++tries < 8) setTimeout(restore, 70);
+      };
+      setTimeout(restore, 30);
       setTimeout(() => {
         if (app.scratch.find !== st || !st.flash) return;
         delete st.flash;
@@ -838,7 +848,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     const exOk = exampleRoom(data, app.store.today()) > 0 && exampleCandidates(data, learnerLevel(app)).length > 0;
     return frame(
       streaming,
-      h('div.empty', mascot('hungry', 96), h('p', recent.empty ? '아직 영어 답변이 없어요.' : noEn ? '이 답변에는 한국어만 남아 있어요.' : amb ? '담을 부분을 직접 골라 주세요.' : '새로 추천할 만한 영어 문장을 찾지 못했어요.'), h('p.muted', { id: 'find-alt' }, recent.empty ? (exOk ? '잉수가 준비한 예문으로 먼저 공부해 볼까요?' : '영문을 직접 붙여넣어 담을 수 있어요.') : '수량을 맞추려고 문장을 지어내지 않아요.')),
+      h('div.empty', mascot('hungry', 96), h('p', recent.empty ? (recent.noSource ? '번역된 답변은 있지만 영어 원문을 찾지 못했어요.' : '아직 영어 답변이 없어요.') : noEn ? '이 답변에는 한국어만 남아 있어요.' : amb ? '담을 부분을 직접 골라 주세요.' : '새로 추천할 만한 영어 문장을 찾지 못했어요.'), h('p.muted', { id: 'find-alt' }, recent.empty ? (exOk ? '잉수가 준비한 예문으로 먼저 공부해 볼까요?' : '영문을 직접 붙여넣어 담을 수 있어요.') : '수량을 맞추려고 문장을 지어내지 않아요.')),
       lowerOffer(),
       // (L29) 영어 답변이 없을 때의 다른 길: 내장 예문(준비돼 있을 때) · 영문 직접 붙여넣기 · 채팅으로 돌아가기
       h(

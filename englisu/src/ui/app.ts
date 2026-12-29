@@ -48,6 +48,9 @@ export class App {
   analysisRequests = 0;
   rng: Rng;
   private renderSeq = 0;
+  /** 이번에 그리는 화면과, 바로 앞에 그렸던 화면의 이름(다른 화면에서 막 들어왔는지 알 때 쓴다) */
+  shown = '';
+  cameFrom = '';
 
   constructor(readonly host: Host, bankItems: BankItem[], opts: { rng?: Rng; clock?: () => Date } = {}) {
     this.store = new Store(host.adapters, opts.clock);
@@ -138,6 +141,8 @@ export class App {
 
   async render(): Promise<void> {
     const seq = ++this.renderSeq;
+    this.cameFrom = this.shown;
+    this.shown = this.route.name;
     const def = this.screens[this.route.name] || this.screens.today;
     let el: HTMLElement;
     try {
