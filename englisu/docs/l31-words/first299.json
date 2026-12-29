@@ -1,0 +1,8359 @@
+{
+ "version": "1.81.5",
+ "commit": "8fa36016",
+ "scope": "word-sense-review",
+ "proposals": [
+  {
+   "file": "words-1500.json",
+   "id": "w.move",
+   "lemma": "move",
+   "level": "B1",
+   "revision": 4,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "움직이다 / 이동 / 한 수"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "움직이다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "이동"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "한 수"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.turn",
+   "lemma": "turn",
+   "level": "A2",
+   "revision": 5,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "돌리다 / 바뀌다 / 차례"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "돌리다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "바뀌다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "차례"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.sound",
+   "lemma": "sound",
+   "level": "A2",
+   "revision": 5,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "~처럼 들리다 / 소리"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "~처럼 들리다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "소리"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.press",
+   "lemma": "press",
+   "level": "A2",
+   "revision": 5,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "누르다 / 언론"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "누르다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "언론"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.drop",
+   "lemma": "drop",
+   "level": "A2",
+   "revision": 5,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "떨어뜨리다 / 처지다 / 방울"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "떨어뜨리다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "처지다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "방울"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.shift",
+   "lemma": "shift",
+   "level": "B1",
+   "revision": 4,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "옮기다 / 변화 / 교대"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "옮기다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "변화"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "교대"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.step",
+   "lemma": "step",
+   "level": "B1",
+   "revision": 4,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "발을 내딛다 / 걸음 / 계단 한 칸"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "발을 내딛다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "걸음"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "계단 한 칸"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.fold",
+   "lemma": "fold",
+   "level": "B1",
+   "revision": 4,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "접다 / 주름"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "접다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "주름"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.lift",
+   "lemma": "lift",
+   "level": "B1",
+   "revision": 4,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "들어 올리다 / 승강기"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "들어 올리다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "승강기"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.touch",
+   "lemma": "touch",
+   "level": "B1",
+   "revision": 4,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "만지다 / 접촉"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "만지다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "접촉"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.lower",
+   "lemma": "lower",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "낮추다 / 더 낮은"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "낮추다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "adj",
+     "ko": "더 낮은 (low의 비교급)",
+     "onlyForms": [
+      "lower"
+     ]
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.laugh",
+   "lemma": "laugh",
+   "level": "B1",
+   "revision": 4,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "웃다 / 웃음"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "웃다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "웃음"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.return",
+   "lemma": "return",
+   "level": "B1",
+   "revision": 4,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "돌아오다 / 돌려주다 / 귀환"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "돌아오다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "돌려주다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "귀환"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.pause",
+   "lemma": "pause",
+   "level": "B1",
+   "revision": 4,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "잠시 멈추다 / 멈춤"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "잠시 멈추다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "멈춤"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.grip",
+   "lemma": "grip",
+   "level": "B1",
+   "revision": 4,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "꽉 잡다 / 쥐는 힘"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "꽉 잡다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "쥐는 힘"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.offer",
+   "lemma": "offer",
+   "level": "B1",
+   "revision": 4,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "건네다 / 제안하다 / 제안"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "건네다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "제안하다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "제안"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.notice",
+   "lemma": "notice",
+   "level": "B1",
+   "revision": 4,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "알아차리다 / 공지"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "알아차리다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "공지"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.glance",
+   "lemma": "glance",
+   "level": "B1",
+   "revision": 4,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "흘끗 보다 / 눈길"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "흘끗 보다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "눈길"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.smile",
+   "lemma": "smile",
+   "level": "B1",
+   "revision": 4,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "미소 짓다 / 미소"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "미소 짓다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "미소"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.rise",
+   "lemma": "rise",
+   "level": "B1",
+   "revision": 4,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "올라가다 / 상승 / rose는 장미도 가능"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "오르다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "상승"
+    }
+   ],
+   "note": "rose가 명사 ‘장미’이면 rise와 구별하세요."
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.tap",
+   "lemma": "tap",
+   "level": "B1",
+   "revision": 4,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "톡 두드리다 / 가볍게 두드리는 소리"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "톡 두드리다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "가볍게 두드리는 소리"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.bend",
+   "lemma": "bend",
+   "level": "B1",
+   "revision": 4,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "구부리다 / 굽은 곳"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "구부리다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "굽은 곳"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.light",
+   "lemma": "light",
+   "level": "A2",
+   "revision": 2,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "빛 / 가벼운 / 불을 켜다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "빛",
+     "onlyForms": [
+      "light",
+      "lights"
+     ]
+    },
+    {
+     "optionId": "main.2",
+     "pos": "adj",
+     "ko": "가벼운",
+     "onlyForms": [
+      "light",
+      "lighter",
+      "lightest"
+     ]
+    },
+    {
+     "optionId": "main.3",
+     "pos": "verb",
+     "ko": "불을 켜다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.voice",
+   "lemma": "voice",
+   "level": "A2",
+   "revision": 2,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "목소리 / 의견을 말하다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "목소리"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "의견을 말하다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.phone",
+   "lemma": "phone",
+   "level": "A2",
+   "revision": 2,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "전화기 / 전화하다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "전화기"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "전화하다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.close",
+   "lemma": "close",
+   "level": "A2",
+   "revision": 3,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "가까운 / 가까이 / 닫다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "가까운"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "adv",
+     "ko": "가까이"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "verb",
+     "ko": "닫다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.nod",
+   "lemma": "nod",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "고개를 끄덕이다 / 끄덕임"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "고개를 끄덕이다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "끄덕임"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.whisper",
+   "lemma": "whisper",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "속삭이다 / 속삭임"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "속삭이다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "속삭임"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.sigh",
+   "lemma": "sigh",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "한숨을 쉬다 / 한숨"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "한숨을 쉬다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "한숨"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.stare",
+   "lemma": "stare",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "빤히 보다 / 응시"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "빤히 보다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "응시"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.wave",
+   "lemma": "wave",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "손을 흔들다 / 파도"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "손을 흔들다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "파도"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.knock",
+   "lemma": "knock",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "두드리다 / 두드리는 소리"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "두드리다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "두드리는 소리"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.shout",
+   "lemma": "shout",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "외치다 / 외침"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "외치다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "외침"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.tear",
+   "lemma": "tear",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "찢다 / 눈물"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "찢다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "눈물",
+     "onlyForms": [
+      "tear",
+      "tears"
+     ]
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "찢어진 곳",
+     "onlyForms": [
+      "tear",
+      "tears"
+     ]
+    }
+   ],
+   "note": "눈물과 찢다의 발음이 달라요. 찢어진 곳은 동사 쪽 발음이에요."
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.wonder",
+   "lemma": "wonder",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "궁금해하다 / 경이로움"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "궁금해하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "경이로움"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.reply",
+   "lemma": "reply",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "대답하다 / 답변"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "대답하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "답변"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.promise",
+   "lemma": "promise",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "약속하다 / 약속"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "약속하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "약속"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.murmur",
+   "lemma": "murmur",
+   "level": "B2",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "나직이 말하다 / 웅성거림"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "나직이 말하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "웅성거림"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.frown",
+   "lemma": "frown",
+   "level": "B2",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "눈살을 찌푸리다 / 찡그린 표정"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "눈살을 찌푸리다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "찡그린 표정"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.shrug",
+   "lemma": "shrug",
+   "level": "B2",
+   "revision": 4,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "어깨를 으쓱하다 / 으쓱거림 / (shrug off) 뿌리치다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "어깨를 으쓱하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "어깨를 으쓱하는 동작"
+    }
+   ],
+   "note": "shrug off는 ‘떨쳐 버리다, 대수롭지 않게 넘기다’예요."
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.shiver",
+   "lemma": "shiver",
+   "level": "B2",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "몸을 떨다 / 전율"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "몸을 떨다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "전율"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.clutch",
+   "lemma": "clutch",
+   "level": "B2",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "움켜쥐다 / 움켜쥠"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "움켜쥐다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "움켜쥠"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.grasp",
+   "lemma": "grasp",
+   "level": "B2",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "붙잡다 / 이해하다 / 이해"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "붙잡다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "이해하다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "이해"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.brush",
+   "lemma": "brush",
+   "level": "B2",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "스치다 / 솔질하다 / 솔"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "스치다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "솔질하다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "솔"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.trace",
+   "lemma": "trace",
+   "level": "B2",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "자취를 따라가다 / 흔적"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "자취를 따라가다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "흔적"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.approach",
+   "lemma": "approach",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "다가가다 / 접근법"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "다가가다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "접근법"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.retreat",
+   "lemma": "retreat",
+   "level": "B2",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "물러나다 / 후퇴"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "물러나다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "후퇴"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.sink",
+   "lemma": "sink",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "가라앉다 / 싱크대"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "가라앉다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "싱크대"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.swing",
+   "lemma": "swing",
+   "level": "B2",
+   "revision": 4,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "흔들리다 / 휘두르다 / 그네 / 변동 폭"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "흔들리다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "휘두르다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "그네"
+    },
+    {
+     "optionId": "main.4",
+     "pos": "noun",
+     "ko": "변동 폭"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.twist",
+   "lemma": "twist",
+   "level": "B2",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "비틀다 / 반전 / 꼬아 접은 종이 봉지"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "비틀다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "뜻밖의 반전"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "종이를 비틀어 만든 작은 봉지"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.release",
+   "lemma": "release",
+   "level": "B2",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "놓아주다 / 풀다 / 공개"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "놓아주다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "풀다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "공개"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.gaze",
+   "lemma": "gaze",
+   "level": "B2",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "응시하다 / 시선"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "응시하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "시선"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.blink",
+   "lemma": "blink",
+   "level": "B2",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "눈을 깜빡이다 / 깜빡임"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "눈을 깜빡이다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "깜빡임"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.grin",
+   "lemma": "grin",
+   "level": "B2",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "활짝 웃다 / 환한 웃음"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "활짝 웃다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "환한 웃음"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.suspect",
+   "lemma": "suspect",
+   "level": "B2",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "의심하다 / 용의자"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "의심하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "용의자"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.doubt",
+   "lemma": "doubt",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "의심하다 / 의심"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "의심하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "의심"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.regret",
+   "lemma": "regret",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "후회하다 / 유감"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "후회하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "유감"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.comfort",
+   "lemma": "comfort",
+   "level": "B2",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "위로하다 / 위안"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "위로하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "위안"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.attempt",
+   "lemma": "attempt",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "시도하다 / 시도"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "시도하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "시도"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.escape",
+   "lemma": "escape",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "벗어나다 / 탈출"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "벗어나다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "탈출"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.exchange",
+   "lemma": "exchange",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "주고받다 / 교환"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "주고받다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "교환"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.shadow",
+   "lemma": "shadow",
+   "level": "B1",
+   "revision": 2,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "그림자 / 미행하다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "그림자"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "미행하다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.message",
+   "lemma": "message",
+   "level": "B1",
+   "revision": 2,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "메시지 / 메시지를 보내다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "메시지"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "메시지를 보내다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.secret",
+   "lemma": "secret",
+   "level": "B1",
+   "revision": 1,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "비밀 / 비밀의"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "비밀"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "adj",
+     "ko": "비밀의"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.stranger",
+   "lemma": "stranger",
+   "level": "B1",
+   "revision": 1,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "낯선 사람 / strange의 비교급이면 더 이상한"
+   },
+   "action": "주석 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "낯선 사람"
+    }
+   ],
+   "note": "strange의 비교급 stranger는 ‘더 이상한’이에요."
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.mistake",
+   "lemma": "mistake",
+   "level": "B1",
+   "revision": 2,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "실수 / 잘못 짐작하다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "실수"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "잘못 판단하다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "verb",
+     "ko": "다른 것으로 착각하다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.gesture",
+   "lemma": "gesture",
+   "level": "B2",
+   "revision": 2,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "몸짓 / 손짓하다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "몸짓"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "손짓하다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.concern",
+   "lemma": "concern",
+   "level": "B1",
+   "revision": 3,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "걱정 / 관련되다 / 걱정시키다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "걱정"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "관련되다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "verb",
+     "ko": "걱정시키다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.anger",
+   "lemma": "anger",
+   "level": "B1",
+   "revision": 3,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "분노 / 화나게 하다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "분노"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "화나게 하다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.trust",
+   "lemma": "trust",
+   "level": "B1",
+   "revision": 3,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "신뢰 / 믿다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "신뢰"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "믿다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.request",
+   "lemma": "request",
+   "level": "B1",
+   "revision": 3,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "요청 / 요청하다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "요청"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "요청하다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.patient",
+   "lemma": "patient",
+   "level": "B1",
+   "revision": 1,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "참을성 있는 / 환자"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "참을성 있는"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "환자"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.faint",
+   "lemma": "faint",
+   "level": "B2",
+   "revision": 1,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "희미한 / 기절하다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "희미한"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "기절하다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.tense",
+   "lemma": "tense",
+   "level": "B2",
+   "revision": 1,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "긴장한 / 팽팽한 / 시제"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "긴장한"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "adj",
+     "ko": "팽팽한"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "시제"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.narrow",
+   "lemma": "narrow",
+   "level": "B1",
+   "revision": 2,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "좁은 / 좁히다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "좁은"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "좁히다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.guess",
+   "lemma": "guess",
+   "level": "B1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "추측하다 / 추측"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "추측하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "추측"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.mention",
+   "lemma": "mention",
+   "level": "B1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "언급하다 / 언급"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "언급하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "언급"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.support",
+   "lemma": "support",
+   "level": "B1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "지지하다 / 받치다 / 지원"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "지지하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "받치다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "지원"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.envy",
+   "lemma": "envy",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "부러워하다 / 부러움"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "부러워하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "부러움"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.blame",
+   "lemma": "blame",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "탓하다 / 책임"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "탓하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "책임"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.protest",
+   "lemma": "protest",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "항의하다 / 항의"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "항의하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "항의"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.demand",
+   "lemma": "demand",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "요구하다 / 요구 / 수요"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "요구하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "요구"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "수요"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.urge",
+   "lemma": "urge",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "재촉하다 / 충동"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "재촉하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "충동"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.dread",
+   "lemma": "dread",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "몹시 두려워하다 / 두려움"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "몹시 두려워하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "두려움"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.struggle",
+   "lemma": "struggle",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "애쓰다 / 몸부림치다 / 분투"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "애쓰다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "몸부림치다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "분투"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.surrender",
+   "lemma": "surrender",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "항복하다 / 넘겨주다 / 항복"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "항복하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "넘겨주다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "항복"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.retort",
+   "lemma": "retort",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "쏘아붙이다 / 반박"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "쏘아붙이다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "반박"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.remark",
+   "lemma": "remark",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "말하다 / 발언"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "말하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "발언"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.chuckle",
+   "lemma": "chuckle",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "작게 웃다 / 가벼운 웃음"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "작게 웃다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "가벼운 웃음"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.giggle",
+   "lemma": "giggle",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "킥킥거리다 / 킥킥 웃는 소리"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "킥킥거리다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "킥킥 웃는 소리"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.sob",
+   "lemma": "sob",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "흐느끼다 / 흐느낌"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "흐느끼다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "흐느낌"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.gasp",
+   "lemma": "gasp",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "숨을 헉 들이쉬다 / 헉 하는 소리"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "숨을 헉 들이쉬다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "헉 하는 소리"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.groan",
+   "lemma": "groan",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "신음하다 / 신음"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "신음하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "신음"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.stammer",
+   "lemma": "stammer",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "말을 더듬다 / 말더듬"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "말을 더듬다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "말더듬"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.hum",
+   "lemma": "hum",
+   "level": "B2",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "흥얼거리다 / 윙윙거리다 / 윙윙거리는 소리"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "흥얼거리다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "윙윙거리다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "윙윙거리는 소리"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.glare",
+   "lemma": "glare",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "노려보다 / 눈부신 빛"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "노려보다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "눈부신 빛"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.peer",
+   "lemma": "peer",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "유심히 보다 / 또래"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "유심히 보다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "또래"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.blush",
+   "lemma": "blush",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "얼굴을 붉히다 / 홍조"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "얼굴을 붉히다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "홍조"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.flush",
+   "lemma": "flush",
+   "level": "B2",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "붉어지다 / 물을 내리다 / 홍조 / 씻어 내다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "붉어지다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "물을 내리다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "홍조"
+    },
+    {
+     "optionId": "main.4",
+     "pos": "verb",
+     "ko": "씻어 내다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.tilt",
+   "lemma": "tilt",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "기울이다 / 기울기"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "기울이다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "기울기"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.crouch",
+   "lemma": "crouch",
+   "level": "B2",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "웅크리다 / 웅크린 자세"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "웅크리다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "웅크린 자세"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.pace",
+   "lemma": "pace",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "서성이다 / 속도"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "서성이다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "속도"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.embrace",
+   "lemma": "embrace",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "껴안다 / 받아들이다 / 포옹"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "껴안다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "받아들이다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "포옹"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.relative",
+   "lemma": "relative",
+   "level": "B1",
+   "revision": 1,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "친척 / 상대적인"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "친척"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "adj",
+     "ko": "상대적인"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.rival",
+   "lemma": "rival",
+   "level": "B2",
+   "revision": 1,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "경쟁자 / 경쟁하는"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "경쟁자"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "adj",
+     "ko": "경쟁하는"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.conflict",
+   "lemma": "conflict",
+   "level": "B2",
+   "revision": 2,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "갈등 / 충돌하다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "갈등"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "충돌하다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.dispute",
+   "lemma": "dispute",
+   "level": "B2",
+   "revision": 2,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "논쟁 / 이의를 제기하다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "논쟁"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "이의를 제기하다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.pressure",
+   "lemma": "pressure",
+   "level": "B2",
+   "revision": 2,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "압박 / 압력을 가하다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "압박"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "압력을 가하다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.fear",
+   "lemma": "fear",
+   "level": "B2",
+   "revision": 2,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "두려움 / 두려워하다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "두려움"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "두려워하다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.panic",
+   "lemma": "panic",
+   "level": "B2",
+   "revision": 2,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "공황 / 당황하다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "공황"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "당황하다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.shock",
+   "lemma": "shock",
+   "level": "B2",
+   "revision": 2,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "충격 / 충격을 주다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "충격"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "충격을 주다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.grief",
+   "lemma": "grief",
+   "level": "B2",
+   "revision": 2,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "비통함 / Good grief는 아이고, 세상에"
+   },
+   "action": "주석 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "비통함"
+    }
+   ],
+   "note": "Good grief!는 놀람이나 짜증을 나타내는 ‘아이고!’, ‘세상에!’예요."
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.delight",
+   "lemma": "delight",
+   "level": "B2",
+   "revision": 2,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "기쁨 / 기쁘게 하다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "기쁨"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "기쁘게 하다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.forgiving",
+   "lemma": "forgiving",
+   "level": "B1",
+   "revision": 1,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "너그러운 / 실수에 관대한 / 키우기 쉬운 / 용서하는"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "너그러운"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "adj",
+     "ko": "실수해도 문제가 적은"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "adj",
+     "ko": "키우기 쉬운 (식물)"
+    },
+    {
+     "optionId": "main.4",
+     "pos": "verb",
+     "ko": "용서하다 (forgive의 -ing형)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.promising",
+   "lemma": "promising",
+   "level": "B1",
+   "revision": 1,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "유망한 / 희망적인 / 약속하는"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "유망한, 희망적인"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "약속하다 (promise의 -ing형)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.upset",
+   "lemma": "upset",
+   "level": "B1",
+   "revision": 1,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "속상한 / 뒤집다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "속상한"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "뒤집다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.calm",
+   "lemma": "calm",
+   "level": "B1",
+   "revision": 1,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "차분한 / 진정시키다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "차분한"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "진정시키다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.kind",
+   "lemma": "kind",
+   "level": "B1",
+   "revision": 1,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "친절한 / 종류"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "친절한"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "종류"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.public",
+   "lemma": "public",
+   "level": "B1",
+   "revision": 1,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "공공의 / 대중"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "공공의"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "대중"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.local",
+   "lemma": "local",
+   "level": "B1",
+   "revision": 1,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "현지의 / 현지인"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "현지의"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "현지인"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.demanding",
+   "lemma": "demanding",
+   "level": "B2",
+   "revision": 1,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "힘든 / 요구가 많은 / 요구하는"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "힘이 많이 드는"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "adj",
+     "ko": "요구가 많은"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "verb",
+     "ko": "요구하다 (demand의 -ing형)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.alert",
+   "lemma": "alert",
+   "level": "B2",
+   "revision": 1,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "경계하는 / 경보"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "경계하는"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "경보"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.compose",
+   "lemma": "compose",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "구성하다 / 마음을 가다듬다 / composed는 침착한"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "구성하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "작곡하다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "verb",
+     "ko": "마음을 가다듬다 (compose oneself)"
+    },
+    {
+     "optionId": "main.4",
+     "pos": "adj",
+     "ko": "침착한 (composed)",
+     "onlyForms": [
+      "composed"
+     ]
+    }
+   ],
+   "note": "형용사는 composed일 때만 후보예요."
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.dart",
+   "lemma": "dart",
+   "level": "C1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "쏜살같이 움직이다 / 다트"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "쏜살같이 움직이다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "다트"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.flick",
+   "lemma": "flick",
+   "level": "C1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "홱 움직이다 / 가볍게 튕기다 / 가볍게 튕기는 동작"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "홱 움직이다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "가볍게 튕기다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "가볍게 튕기는 동작"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.glimmer",
+   "lemma": "glimmer",
+   "level": "C1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "희미하게 빛나다 / 희미한 기미"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "희미하게 빛나다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "희미한 기미"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.glint",
+   "lemma": "glint",
+   "level": "C1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "반짝이다 / 눈빛"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "반짝이다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "눈빛"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.gleam",
+   "lemma": "gleam",
+   "level": "C1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "빛나다 / 반짝임"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "빛나다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "반짝임"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.echo",
+   "lemma": "echo",
+   "level": "C1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "울려 퍼지다 / 메아리"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "울려 퍼지다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "메아리"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.clatter",
+   "lemma": "clatter",
+   "level": "C1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "달그락거리다 / 달그락 소리"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "달그락거리다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "달그락 소리"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.inch",
+   "lemma": "inch",
+   "level": "B2",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "조금씩 움직이다 / 인치"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "조금씩 움직이다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "인치"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.stride",
+   "lemma": "stride",
+   "level": "C1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "성큼성큼 걷다 / 큰 걸음"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "성큼성큼 걷다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "큰 걸음"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.stroll",
+   "lemma": "stroll",
+   "level": "C1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "느긋하게 걷다 / 산책"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "느긋하게 걷다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "산책"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.wrench",
+   "lemma": "wrench",
+   "level": "C1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "홱 비틀다 / 렌치"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "홱 비틀다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "렌치"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.tug",
+   "lemma": "tug",
+   "level": "C1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "잡아당기다 / 당김"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "잡아당기다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "당김"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.cradle",
+   "lemma": "cradle",
+   "level": "C1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "조심스레 안다 / 요람"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "조심스레 안다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "요람"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.clasp",
+   "lemma": "clasp",
+   "level": "C1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "꽉 잡다 / 걸쇠"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "꽉 잡다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "걸쇠"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.coil",
+   "lemma": "coil",
+   "level": "C1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "돌돌 감다 / 고리"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "돌돌 감다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "둥글게 감은 것, 고리"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.counter",
+   "lemma": "counter",
+   "level": "B1",
+   "revision": 4,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "반박하다 / 계산대, 조리대"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "반박하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "계산대"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "조리대"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.bargain",
+   "lemma": "bargain",
+   "level": "C1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "흥정하다 / 싸게 산 물건"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "흥정하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "싸게 산 물건"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.balance",
+   "lemma": "balance",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "균형을 잡다 / 균형"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "균형을 잡다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "균형"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.block",
+   "lemma": "block",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "막다 / 구역"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "막다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "구역"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.chase",
+   "lemma": "chase",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "뒤쫓다 / 추격"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "뒤쫓다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "추격"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.claim",
+   "lemma": "claim",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "주장하다 / 요구하다 / 주장"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "주장하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "요구하다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "주장"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.cross",
+   "lemma": "cross",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "건너다 / 교차하다 / 십자가"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "건너다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "교차하다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "십자가"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.crush",
+   "lemma": "crush",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "으스러뜨리다 / 짝사랑"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "으스러뜨리다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "짝사랑"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.deal",
+   "lemma": "deal",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "다루다 / 거래"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "다루다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "거래"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.delay",
+   "lemma": "delay",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "늦추다 / 지연"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "늦추다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "지연"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.ease",
+   "lemma": "ease",
+   "level": "B2",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "완화하다 / 편안함 / 살며시 움직이다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "완화하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "편안함"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "verb",
+     "ko": "살며시 움직이다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.flow",
+   "lemma": "flow",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "흐르다 / 흐름"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "흐르다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "흐름"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.focus",
+   "lemma": "focus",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "집중하다 / 초점"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "집중하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "초점"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.force",
+   "lemma": "force",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "강요하다 / 힘"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "강요하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "힘"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.grant",
+   "lemma": "grant",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "허락하다 / 보조금"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "허락하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "보조금"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.guard",
+   "lemma": "guard",
+   "level": "B2",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "지키다 / 경비원 / 방어 자세"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "지키다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "경비원"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "방어 자세"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.handle",
+   "lemma": "handle",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "다루다 / 손잡이"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "다루다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "손잡이"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.judge",
+   "lemma": "judge",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "판단하다 / 판사"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "판단하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "판사"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.limit",
+   "lemma": "limit",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "제한하다 / 한계"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "제한하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "한계"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.mark",
+   "lemma": "mark",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "표시하다 / 흔적"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "표시하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "흔적"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.matter",
+   "lemma": "matter",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "중요하다 / 문제"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "중요하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "문제"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.measure",
+   "lemma": "measure",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "재다 / 조치"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "재다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "조치"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.order",
+   "lemma": "order",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "명령하다 / 주문하다 / 순서"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "명령하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "주문하다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "순서"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.pass",
+   "lemma": "pass",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "지나가다 / 건네다 / 통과하다 / 패스 / 통행증"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "지나가다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "건네다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "verb",
+     "ko": "통과하다"
+    },
+    {
+     "optionId": "main.4",
+     "pos": "noun",
+     "ko": "패스"
+    },
+    {
+     "optionId": "main.5",
+     "pos": "noun",
+     "ko": "통행증"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.place",
+   "lemma": "place",
+   "level": "B1",
+   "revision": 3,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "놓다 / 장소, 가게"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "놓다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "장소"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "가게"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.recall",
+   "lemma": "recall",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "기억해 내다 / 회상"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "기억해 내다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "회상"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.resolve",
+   "lemma": "resolve",
+   "level": "C1",
+   "revision": 1,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "결의 / 해결하다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "결의"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "해결하다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.intent",
+   "lemma": "intent",
+   "level": "C1",
+   "revision": 1,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "의도 / 몰두한"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "의도"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "adj",
+     "ko": "몰두한"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.consent",
+   "lemma": "consent",
+   "level": "C1",
+   "revision": 2,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "동의, 허락 / 동의하다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "동의, 허락"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "동의하다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.witness",
+   "lemma": "witness",
+   "level": "C1",
+   "revision": 1,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "목격자 / 목격하다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "목격자"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "목격하다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.glimpse",
+   "lemma": "glimpse",
+   "level": "C1",
+   "revision": 1,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "언뜻 봄 / 잠깐 보다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "언뜻 봄"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "잠깐 보다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.glow",
+   "lemma": "glow",
+   "level": "B2",
+   "revision": 2,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "은은한 빛 / 빛나다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "은은한 빛"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "빛나다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.trail",
+   "lemma": "trail",
+   "level": "B2",
+   "revision": 2,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "흔적 / 오솔길 / 끌리다 / 뒤따르다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "흔적"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "오솔길"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "verb",
+     "ko": "끌리다"
+    },
+    {
+     "optionId": "main.4",
+     "pos": "verb",
+     "ko": "뒤따르다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.spot",
+   "lemma": "spot",
+   "level": "B2",
+   "revision": 1,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "지점 / 얼룩 / 발견하다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "지점"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "얼룩"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "verb",
+     "ko": "발견하다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.lock",
+   "lemma": "lock",
+   "level": "B2",
+   "revision": 2,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "자물쇠 / 잠그다 / (운하의) 갑문"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "자물쇠"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "잠그다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "(운하의) 갑문"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.utter",
+   "lemma": "utter",
+   "level": "C1",
+   "revision": 1,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "완전한 / 말을 내뱉다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "완전한"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "말을 내뱉다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.stern",
+   "lemma": "stern",
+   "level": "C1",
+   "revision": 2,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "엄한 / 단호한 / 선미"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "엄한"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "adj",
+     "ko": "단호한"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "선미"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.appeal",
+   "lemma": "appeal",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "호소하다 / 호소 / 매력"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "호소하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "호소"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "매력"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.arrest",
+   "lemma": "arrest",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "체포하다 / 체포"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "체포하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "체포"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.challenge",
+   "lemma": "challenge",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "도전하다 / 이의를 제기하다 / 도전"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "도전하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "이의를 제기하다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "도전"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.charge",
+   "lemma": "charge",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "요금 / 혐의 / 청구하다 / 돌진하다 / in charge of는 ~을 맡은"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "요금"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "혐의"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "verb",
+     "ko": "요금을 청구하다"
+    },
+    {
+     "optionId": "main.4",
+     "pos": "verb",
+     "ko": "돌진하다"
+    }
+   ],
+   "note": "in charge of는 ‘~을 맡은’이라는 표현이에요."
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.collapse",
+   "lemma": "collapse",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "무너지다 / 붕괴"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "무너지다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "붕괴"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.command",
+   "lemma": "command",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "명령하다 / 명령"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "명령하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "명령"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.conduct",
+   "lemma": "conduct",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "수행하다 / 행동"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "수행하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "행동"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.contact",
+   "lemma": "contact",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "연락하다 / 연락"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "연락하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "연락"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.crack",
+   "lemma": "crack",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "금이 가다 / 갈라지다 / 금"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "금이 가다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "갈라지다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "금"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.crash",
+   "lemma": "crash",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "충돌하다 / 충돌"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "충돌하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "충돌"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.creep",
+   "lemma": "creep",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "살금살금 움직이다 / 불쾌한 사람"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "살금살금 움직이다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "불쾌한 사람"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.damage",
+   "lemma": "damage",
+   "level": "B1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "손상시키다 / 손상"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "손상시키다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "손상"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.dare",
+   "lemma": "dare",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "감히 하다 / 도전"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "감히 하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "도전"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.decline",
+   "lemma": "decline",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "거절하다 / 감소하다 / 감소"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "거절하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "감소하다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "감소"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.encounter",
+   "lemma": "encounter",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "마주치다 / 만남"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "마주치다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "만남"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.experience",
+   "lemma": "experience",
+   "level": "B1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "겪다 / 경험"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "겪다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "경험"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.express",
+   "lemma": "express",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "표현하다 / 급행"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "표현하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "급행"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.flood",
+   "lemma": "flood",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "범람하다 / 밀려들다 / 홍수"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "범람하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "밀려들다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "홍수"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.gain",
+   "lemma": "gain",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "얻다 / 이득"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "얻다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "이득"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.guarantee",
+   "lemma": "guarantee",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "보장하다 / 보증"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "보장하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "보증"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.harm",
+   "lemma": "harm",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "해치다 / 피해"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "해치다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "피해"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.lack",
+   "lemma": "lack",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "부족하다 / 부족"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "부족하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "부족"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.launch",
+   "lemma": "launch",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "개시하다 / 발사하다 / 발사"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "개시하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "발사하다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "발사"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.lead",
+   "lemma": "lead",
+   "level": "B1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "이끌다 / 단서 / 선두 / 납"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "이끌다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "단서"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "선두"
+    },
+    {
+     "optionId": "main.4",
+     "pos": "noun",
+     "ko": "납 (금속)",
+     "onlyForms": [
+      "lead"
+     ]
+    }
+   ],
+   "note": "금속인 납은 led와 같은 발음이에요."
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.leak",
+   "lemma": "leak",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "새다 / 누출"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "새다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "누출"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.leap",
+   "lemma": "leap",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "뛰어오르다 / 도약"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "뛰어오르다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "도약"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.match",
+   "lemma": "match",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "어울리다 / 일치하다 / 경기 / 성냥"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "어울리다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "일치하다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "경기"
+    },
+    {
+     "optionId": "main.4",
+     "pos": "noun",
+     "ko": "성냥"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.monitor",
+   "lemma": "monitor",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "감시하다 / 화면"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "감시하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "화면"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.mount",
+   "lemma": "mount",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "올라타다 / 증가하다 / 탈것"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "올라타다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "증가하다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "탈것"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.permit",
+   "lemma": "permit",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "허용하다 / 허가증"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "허용하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "허가증"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.process",
+   "lemma": "process",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "처리하다 / 과정"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "처리하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "과정"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.question",
+   "lemma": "question",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "질문하다 / 의심하다 / 질문"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "질문하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "의심하다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "질문"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.record",
+   "lemma": "record",
+   "level": "B1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "기록 / 기록하다 / 음반"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "기록"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "기록하다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "음반"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.repair",
+   "lemma": "repair",
+   "level": "B1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "수리하다 / 수리"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "수리하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "수리"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.report",
+   "lemma": "report",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "보고하다 / 보고서"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "보고하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "보고서"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.rescue",
+   "lemma": "rescue",
+   "level": "B1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "구조하다 / 구조"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "구조하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "구조"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.risk",
+   "lemma": "risk",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "위험을 감수하다 / 위험"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "위험을 감수하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "위험"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.ruin",
+   "lemma": "ruin",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "망치다 / 폐허"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "망치다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "폐허"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.scan",
+   "lemma": "scan",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "훑어보다 / 검사"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "훑어보다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "검사"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.scratch",
+   "lemma": "scratch",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "긁다 / 긁힌 자국"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "긁다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "긁힌 자국"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.shelter",
+   "lemma": "shelter",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "보호하다 / 피난처"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "보호하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "피난처"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.signal",
+   "lemma": "signal",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "신호를 보내다 / 신호"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "신호를 보내다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "신호"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.spill",
+   "lemma": "spill",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "쏟다 / 유출"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "쏟다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "유출"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.split",
+   "lemma": "split",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "나누다 / 갈라지다 / 분열"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "나누다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "갈라지다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "분열"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.stick",
+   "lemma": "stick",
+   "level": "B1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "붙이다 / 찔러 넣다 / 막대기"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "붙이다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "찔러 넣다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "막대기"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.strike",
+   "lemma": "strike",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "치다 / 문득 떠오르다 / 파업 / 타격"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "치다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "문득 떠오르다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "파업"
+    },
+    {
+     "optionId": "main.4",
+     "pos": "noun",
+     "ko": "타격"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.supply",
+   "lemma": "supply",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "공급하다 / 공급"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "공급하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "공급"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.sweep",
+   "lemma": "sweep",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "쓸다 / 휩쓸다 / 휩쓸기"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "쓸다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "휩쓸다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "휩쓸기"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.transfer",
+   "lemma": "transfer",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "옮기다 / 이동"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "옮기다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "이동"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.trap",
+   "lemma": "trap",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "가두다 / 덫"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "가두다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "덫"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.treat",
+   "lemma": "treat",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "대하다 / 치료하다 / 특별한 즐거움"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "대하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "치료하다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "특별한 즐거움"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.trick",
+   "lemma": "trick",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "속이다 / 속임수"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "속이다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "속임수"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.value",
+   "lemma": "value",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "소중히 여기다 / 가치"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "소중히 여기다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "가치"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.smooth",
+   "lemma": "smooth",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "매끄러운 / 매끈하게 펴다"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "매끄러운"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "매끈하게 펴다"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.brace",
+   "lemma": "brace",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "대비하다 / 버티다 / 버팀대"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "대비하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "버티다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "버팀대"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.breach",
+   "lemma": "breach",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "뚫다 / 위반하다 / 위반"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "뚫다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "위반하다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "위반"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.brood",
+   "lemma": "brood",
+   "level": "C1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "골똘히 걱정하다 / 한배의 새끼 / 유충"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "골똘히 걱정하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "한배의 새끼"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "유충"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.buckle",
+   "lemma": "buckle",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "휘다 / 무너지다 / 버클"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "휘다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "무너지다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "버클"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.curl",
+   "lemma": "curl",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "말리다 / 구부리다 / 곱슬머리"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "말리다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "구부리다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "곱슬머리"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.drain",
+   "lemma": "drain",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "빼내다 / 다 마시다 / 기진맥진하게 하다 / 배수구"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "빼내다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "다 마시다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "verb",
+     "ko": "기진맥진하게 하다"
+    },
+    {
+     "optionId": "main.4",
+     "pos": "noun",
+     "ko": "배수구"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.escort",
+   "lemma": "escort",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "호위하다 / 호위"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "호위하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "호위"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.exhaust",
+   "lemma": "exhaust",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "소진하다 / 지치게 하다 / 배기가스"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "소진하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "지치게 하다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "배기가스"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.fracture",
+   "lemma": "fracture",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "금이 가다 / 골절"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "금이 가다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "골절"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.halt",
+   "lemma": "halt",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "멈추다 / 중단"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "멈추다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "중단"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.lodge",
+   "lemma": "lodge",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "박히다 / 묵다 / 산장"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "박히다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "묵다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "산장"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.neglect",
+   "lemma": "neglect",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "소홀히 하다 / 방치"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "소홀히 하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "방치"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.pledge",
+   "lemma": "pledge",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "맹세하다 / 맹세"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "맹세하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "맹세"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.prompt",
+   "lemma": "prompt",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "촉발하다 / 재촉하다 / 신호"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "촉발하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "재촉하다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "신호"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.resort",
+   "lemma": "resort",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "의지하다 / 휴양지"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "의지하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "휴양지"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.ripple",
+   "lemma": "ripple",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "물결치다 / 물결"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "물결치다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "물결"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.scrape",
+   "lemma": "scrape",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "긁다 / 긁히다 / 찰과상"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "긁다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "긁히다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "찰과상"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.shield",
+   "lemma": "shield",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "보호하다 / 방패"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "보호하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "방패"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.slam",
+   "lemma": "slam",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "쾅 닫다 / 쾅 하는 소리"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "쾅 닫다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "쾅 하는 소리"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.smirk",
+   "lemma": "smirk",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "능글맞게 웃다 / 능글맞은 웃음"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "능글맞게 웃다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "능글맞은 웃음"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.strain",
+   "lemma": "strain",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "힘껏 애쓰다 / 긴장시키다 / 부담 / 긴장"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "힘껏 애쓰다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "긴장시키다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "부담"
+    },
+    {
+     "optionId": "main.4",
+     "pos": "noun",
+     "ko": "긴장"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.taunt",
+   "lemma": "taunt",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "조롱하다 / 조롱"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "조롱하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "조롱"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.venture",
+   "lemma": "venture",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "과감히 나서다 / 모험"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "과감히 나서다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "모험"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.yield",
+   "lemma": "yield",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "양보하다 / 산출하다 / 수확량"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "양보하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "산출하다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "수확량"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.wound",
+   "lemma": "wound",
+   "level": "C1",
+   "revision": 2,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "상처 / wound는 wind(감다)의 과거·과거분사"
+   },
+   "action": "주석 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "상처"
+    }
+   ],
+   "note": "wound가 wind의 과거형·과거분사라면 ‘감다’ 등의 뜻이에요."
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.wedge",
+   "lemma": "wedge",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "틈에 끼우다 / 쐐기, 삼각형 조각"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "틈에 끼우다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "쐐기"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "쐐기 모양의 조각"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.wobble",
+   "lemma": "wobble",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "흔들리다, 비틀거리다 / 흔들림"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "흔들리다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "비틀거리다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "흔들림"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.thump",
+   "lemma": "thump",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "쿵 치다, 쿵쿵 뛰다 / 쿵 소리"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "쿵 치다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "심장이 쿵쿵 뛰다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "쿵 하는 소리"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.scribble",
+   "lemma": "scribble",
+   "level": "B2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "휘갈겨 쓰다 / 낙서"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "휘갈겨 쓰다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "낙서"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.crackle",
+   "lemma": "crackle",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "타닥거리다, 지직거리다 / 타닥거리는 소리"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "타닥거리다, 지직거리다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "타닥거리는 소리"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.haul",
+   "lemma": "haul",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "힘껏 끌다, 운반하다 / 한 번에 거둔 양"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "짐을 운반하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "힘껏 끌다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "한 번에 거둔 양",
+     "onlyForms": [
+      "haul",
+      "hauls"
+     ]
+    }
+   ],
+   "note": "a lorry hauling cabbages에서 hauling은 양배추를 운반하는 동작이에요."
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.grumble",
+   "lemma": "grumble",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "투덜거리다, 우르릉거리다 / 투덜거림"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "투덜거리다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "우르릉거리다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "투덜거림"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-1500.json",
+   "id": "w.dent",
+   "lemma": "dent",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "움푹 들어가게 하다 / 움푹 팬 자국"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "움푹 들어가게 하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "움푹 팬 자국"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.person",
+   "lemma": "person",
+   "level": "A1",
+   "revision": 1,
+   "pos": "noun",
+   "original": {
+    "id": "main",
+    "ko": "사람 / 사람들"
+   },
+   "action": "주석 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "noun",
+     "ko": "사람"
+    }
+   ],
+   "note": "people은 person의 일반적인 복수형이에요."
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.long",
+   "lemma": "long",
+   "level": "A1",
+   "revision": 1,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "긴 / 오래"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "긴"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "adv",
+     "ko": "오래"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.red",
+   "lemma": "red",
+   "level": "A1",
+   "revision": 1,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "빨간색의 / 빨간색"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "빨간색의"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "빨간색"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.green",
+   "lemma": "green",
+   "level": "A1",
+   "revision": 1,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "초록색의 / 초록색"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "초록색의"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "초록색"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.blue",
+   "lemma": "blue",
+   "level": "A1",
+   "revision": 1,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "파란색의 / 파란색"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "파란색의"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "파란색"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.white",
+   "lemma": "white",
+   "level": "A1",
+   "revision": 1,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "흰색의 / 흰색"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "흰색의"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "흰색"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.black",
+   "lemma": "black",
+   "level": "A1",
+   "revision": 1,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "검은색의 / 검은색"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "검은색의"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "검은색"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.think",
+   "lemma": "think",
+   "level": "A1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "생각하다 / ~라고 여기다 / 생각"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "생각하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "~라고 여기다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "생각해 보는 시간 (have a think)",
+     "onlyForms": [
+      "think"
+     ]
+    }
+   ],
+   "note": "명사 think는 주로 영국식 구어에서 써요."
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.read",
+   "lemma": "read",
+   "level": "A1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "읽다 / 독서"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "읽다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "읽을거리 (a good read)",
+     "onlyForms": [
+      "read",
+      "reads"
+     ]
+    }
+   ],
+   "note": "독서라는 활동을 나타내는 명사는 보통 reading이에요."
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.sleep",
+   "lemma": "sleep",
+   "level": "A1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "자다 / 잠"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "자다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "잠",
+     "onlyForms": [
+      "sleep",
+      "sleeps"
+     ]
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.walk",
+   "lemma": "walk",
+   "level": "A1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "걷다 / 산책"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "걷다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "산책"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.wait",
+   "lemma": "wait",
+   "level": "A1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "기다리다 / 기다림"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "기다리다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "기다림"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.very",
+   "lemma": "very",
+   "level": "A1",
+   "revision": 1,
+   "pos": "adv",
+   "original": {
+    "id": "main",
+    "ko": "매우 / 바로 그"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adv",
+     "ko": "매우"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "adj",
+     "ko": "바로 그"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.late",
+   "lemma": "late",
+   "level": "A2",
+   "revision": 1,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "늦은 / 늦게"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "늦은"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "adv",
+     "ko": "늦게"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.hard",
+   "lemma": "hard",
+   "level": "A2",
+   "revision": 1,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "단단한 / 어려운 / 세게·열심히"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "단단한"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "adj",
+     "ko": "어려운"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "adv",
+     "ko": "세게"
+    },
+    {
+     "optionId": "main.4",
+     "pos": "adv",
+     "ko": "열심히"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.slow",
+   "lemma": "slow",
+   "level": "A2",
+   "revision": 1,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "느린 / 천천히"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "느린"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "adv",
+     "ko": "천천히"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.grey",
+   "lemma": "grey",
+   "level": "A2",
+   "revision": 1,
+   "pos": "adj",
+   "original": {
+    "id": "main",
+    "ko": "회색의 / 회색"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adj",
+     "ko": "회색의"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "회색"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.begin",
+   "lemma": "begin",
+   "level": "A2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "시작하다 / 시작"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "시작하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "시작 (beginning)",
+     "onlyForms": [
+      "beginning"
+     ]
+    }
+   ],
+   "note": "명사 뜻은 beginning일 때만 후보예요."
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.mean",
+   "lemma": "mean",
+   "level": "A2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "뜻하다 / 의도하다 / 못된 / 수단"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "뜻하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "의도하다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "adj",
+     "ko": "못된"
+    },
+    {
+     "optionId": "main.4",
+     "pos": "noun",
+     "ko": "수단 (means)",
+     "onlyForms": [
+      "means"
+     ]
+    }
+   ],
+   "note": "수단은 단수와 복수 모두 means예요. mean 단독에 이 뜻을 붙이지 않아요."
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.need",
+   "lemma": "need",
+   "level": "A2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "필요하다 / 필요"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "필요하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "필요"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.answer",
+   "lemma": "answer",
+   "level": "A2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "대답하다 / 전화를 받다 / 답"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "대답하다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "전화를 받다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "답"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.open",
+   "lemma": "open",
+   "level": "A2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "열다·열리다 / 열린 / 틈"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "열다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "열리다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "adj",
+     "ko": "열린",
+     "onlyForms": [
+      "open"
+     ]
+    },
+    {
+     "optionId": "main.4",
+     "pos": "noun",
+     "ko": "틈, 구멍 (opening)",
+     "onlyForms": [
+      "opening"
+     ]
+    }
+   ],
+   "note": "명사 뜻은 opening일 때만 후보예요."
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.outside",
+   "lemma": "outside",
+   "level": "A2",
+   "revision": 1,
+   "pos": "adv",
+   "original": {
+    "id": "main",
+    "ko": "밖에 / 바깥쪽 / ~의 밖에"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adv",
+     "ko": "밖에서, 밖으로"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "바깥쪽"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "prep",
+     "ko": "~의 밖에"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.inside",
+   "lemma": "inside",
+   "level": "A2",
+   "revision": 1,
+   "pos": "adv",
+   "original": {
+    "id": "main",
+    "ko": "안에 / 안쪽 / ~의 안에"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adv",
+     "ko": "안에서, 안으로"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "안쪽"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "prep",
+     "ko": "~의 안에"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.above",
+   "lemma": "above",
+   "level": "A2",
+   "revision": 1,
+   "pos": "adv",
+   "original": {
+    "id": "main",
+    "ko": "위에 / ~보다 높은"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adv",
+     "ko": "위에"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "prep",
+     "ko": "~보다 위에"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "prep",
+     "ko": "~을 넘어서 (수치)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-basic.json",
+   "id": "w.below",
+   "lemma": "below",
+   "level": "A2",
+   "revision": 1,
+   "pos": "adv",
+   "original": {
+    "id": "main",
+    "ko": "아래에 / ~보다 낮은"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "adv",
+     "ko": "아래에"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "prep",
+     "ko": "~보다 아래에"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "prep",
+     "ko": "~ 미만으로 (수치)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-adv.json",
+   "id": "w.hiss",
+   "lemma": "hiss",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "쉭 소리를 내다 / 이를 악물고 낮게 말하다 / 쉭 하는 소리"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "쉭 소리를 내다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "이를 악물고 낮게 말하다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "쉭 하는 소리"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-adv.json",
+   "id": "w.sniff",
+   "lemma": "sniff",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "코를 훌쩍이다 / 냄새를 맡다 / 킁킁거림"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "코를 훌쩍이다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "냄새를 맡다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "킁킁거림"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-adv.json",
+   "id": "w.shove",
+   "lemma": "shove",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "거칠게 밀다 / 쑤셔 넣다 / 밀침"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "거칠게 밀다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "쑤셔 넣다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "밀침"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-adv.json",
+   "id": "w.hook",
+   "lemma": "hook",
+   "level": "B2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "갈고리에 걸다 / 구부려 걸다 / 갈고리"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "갈고리에 걸다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "구부려 걸다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "갈고리"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-adv.json",
+   "id": "w.tread",
+   "lemma": "tread",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "밟다 / 걸음을 내딛다 / 발걸음"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "밟다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "걸음을 내딛다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "발걸음"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-adv.json",
+   "id": "w.snort",
+   "lemma": "snort",
+   "level": "C1",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "코웃음을 치다 / 콧김을 내뿜다 / 콧소리"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "코웃음을 치다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "콧김을 내뿜다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "콧소리"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-adv.json",
+   "id": "w.shuffle",
+   "lemma": "shuffle",
+   "level": "C1",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "발을 끌며 걷다 / 조금씩 자리를 옮기다 / 뒤섞다 / 끄는 발소리"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "발을 끌며 걷다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "조금씩 자리를 옮기다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "verb",
+     "ko": "뒤섞다"
+    },
+    {
+     "optionId": "main.4",
+     "pos": "noun",
+     "ko": "끄는 발소리"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-adv.json",
+   "id": "w.bellow",
+   "lemma": "bellow",
+   "level": "C2",
+   "revision": 2,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "우렁차게 외치다 / 짐승이 울부짖다 / 고함"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "우렁차게 외치다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "verb",
+     "ko": "짐승이 울부짖다"
+    },
+    {
+     "optionId": "main.3",
+     "pos": "noun",
+     "ko": "고함"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-adv.json",
+   "id": "w.clink",
+   "lemma": "clink",
+   "level": "C2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "유리나 금속이 맑게 부딪히다 / 짤랑 소리"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "유리나 금속이 맑게 부딪히다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "짤랑 소리"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-l28.json",
+   "id": "w.scowl",
+   "lemma": "scowl",
+   "level": "C2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "눈살을 찌푸리며 노려보다 / 험악한 표정"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "눈살을 찌푸리며 노려보다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "험악한 표정"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "file": "words-l28.json",
+   "id": "w.grimace",
+   "lemma": "grimace",
+   "level": "C2",
+   "revision": 1,
+   "pos": "verb",
+   "original": {
+    "id": "main",
+    "ko": "얼굴을 찡그리다 / 찡그린 표정"
+   },
+   "action": "품사 분리",
+   "options": [
+    {
+     "optionId": "main.1",
+     "pos": "verb",
+     "ko": "얼굴을 찡그리다"
+    },
+    {
+     "optionId": "main.2",
+     "pos": "noun",
+     "ko": "찡그린 표정"
+    }
+   ],
+   "note": ""
+  }
+ ]
+}
