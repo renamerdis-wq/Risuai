@@ -1460,6 +1460,22 @@ async function chooseDevice(page) {
       await p.waitForTimeout(700);
       const after = await careView(p);
       expect(pat.art === 'grin' && patFrames >= 6 && after.art === 'grin', `${tag} 꼬질할 때 쓰다듬기: 웃는 동작이 1.5초 안에 여섯 칸 이상 지나가고, 끝나면 꼬질이 대기로: ` + JSON.stringify({ pat: pat.pos, patFrames, after: after.art }));
+      // (1.80.0) 대기의 서로 다른 시점에 눌러도: 반응이 끝나 첫 자세로 돌아온 뒤에는 한동안(대기의 첫 구간 0.9초) 그 자세로 쉰다. 앞발이 다시 들리지 않는다
+      for (const wait of [350, 1250, 2100]) {
+        await careSet(p, { clean: 30 });
+        await p.waitForTimeout(wait);
+        await p.locator('.study .stage .mascot').click();
+        const t0 = Date.now();
+        const seq = [];
+        while (Date.now() - t0 < 2750) { const f = await frame(); seq.push([Date.now() - t0, f.pos]); await p.waitForTimeout(30); }
+        const zero = (pos) => /^0(px|%)? /.test(pos + ' ');
+        // 반응 끝 무렵(1.6초 뒤)부터 처음 0번 칸이 된 순간 → 그 뒤 0.75초 동안 다른 칸이 나오면 안 된다
+        const back = seq.findIndex(([t, pos]) => t > 1600 && zero(pos));
+        const tail = back < 0 ? [] : seq.slice(back).filter(([t]) => t - seq[back][0] <= 750);
+        const moved = tail.filter(([, pos]) => !zero(pos));
+        const lifted = new Set(seq.filter(([t]) => t < 1600).map(([, pos]) => pos)).size;
+        expect(back >= 0 && tail.length >= 8 && moved.length === 0 && lifted >= 6, `${tag} 대기 ${wait}ms 시점에 쓰다듬기: 웃고(${lifted}칸) 첫 자세로 돌아온 뒤 다시 들리지 않음: ` + JSON.stringify({ backAt: back >= 0 ? seq[back][0] : null, moved: moved.slice(0, 4), tail: tail.length }));
+      }
       // 시무룩한 꼬질이(배고프고 꼬질함)
       await careSet(p, { full: 30, clean: 30 });
       f = await frame();

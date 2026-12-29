@@ -40,7 +40,8 @@ const MORE_REVIEW = 7;
 
 /** 웃는 꼬질이 한 바퀴는 약 2.67초이고 처음 0.9초는 가만히 있는 구간이다: 쓰다듬었을 때는 그 구간을 0.1초만 남기고 나머지(웃고 돌아오기)를 다 보여 준다 */
 const GRIN_SKIP_MS = 800;
-const GRIN_PAT_MS = 1850;
+// 한 바퀴는 80틱(2,667ms)이다: 건너뛴 0.8초와 합쳐 정확히 한 바퀴가 되게 해, 첫 자세로 돌아온 순간에 반응이 끝난다.
+const GRIN_PAT_MS = 1867;
 
 export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   /** 잉수의 방(돌봄 전용 화면)으로 그릴지. 같은 상태와 연출을 쓰고 배치만 다르다 */
@@ -172,7 +173,12 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     void app.save('core');
   }
   if (cst.say && cst.say.until < Date.now()) delete cst.say;
-  if (cst.anim && cst.anim.until < Date.now()) delete cst.anim;
+  if (cst.anim && cst.anim.until < Date.now()) {
+    // (1.80.0) 꼬질할 때 쓰다듬기는 대기와 같은 그림(grin)을 쓴다: 반응이 끝나면 대기 재생을 첫 자세부터 다시 시작한다.
+    // 예전에는 대기의 재생 시점이 반응 전부터 이어져, 복귀 직후 한 바퀴의 중간 칸(앞발을 든 자세)이 잠깐 보였다.
+    if (cst.anim.mood === 'grin' && cst.poseMood === 'grin') cst.poseAt = Date.now();
+    delete cst.anim;
+  }
   if (cst.snack && cst.snack.until < Date.now()) delete cst.snack;
   // 화면을 보고 있는 동안 다음 임계점이 오면 한 번 다시 그린다(백그라운드에서 돌지 않는다).
   const nextIn = nextChangeIn(care, nowMs());
