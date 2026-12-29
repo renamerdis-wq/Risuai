@@ -1360,7 +1360,9 @@ async function chooseDevice(page) {
       await p.waitForTimeout(150);
     }
     const w = await dev(p, () => ({ word: document.querySelector('#cf-en mark').textContent, picked: (document.querySelector('.cf-opt[aria-checked="true"]') || { dataset: {} }).dataset.sense, blank: document.querySelector('#cf-blank').textContent }));
-    expect(w.picked && w.blank.includes('＿＿'), '낱말도 사전의 뜻이 미리 골라지고 빈칸 미리 보기가 있음: ' + JSON.stringify(w));
+    // (L31) 품사별 풀이로 나뉜 낱말(glass: 유리 · 유리잔 · 안경)은 미리 고르지 않는다. 하나를 골라야 단추가 켜진다.
+    expect(!w.picked && (await p.locator('#cf-keep').isDisabled()) && w.blank.includes('＿＿'), '낱말의 풀이는 미리 골라지지 않고(단추 꺼짐) 빈칸 미리 보기가 있음: ' + JSON.stringify(w));
+    await p.locator('.cf-opt:not([data-sense="__custom"])').first().click();
     await p.waitForTimeout(550);
     await p.locator('#cf-keep').click();
     await p.waitForTimeout(500);
