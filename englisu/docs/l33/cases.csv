@@ -1,0 +1,28 @@
+﻿사례,대상,판정,원문,기대 결과
+L33-01,strain / strained,우선,He strained to hear her voice through the door.,힘껏 애쓰다
+L33-01,strain / strained,유지,She gave him a strained smile.,억지로 지은
+L33-01,strain / strained,승격 금지,He strained his ankle on the stairs.,"발목에 무리가 간 뜻으로, 노력으로 유도 금지"
+L33-02,charge,우선,They charged him with theft before dawn.,~을 … 혐의로 기소하다
+L33-02,charge,유지,The guard charged at him with a spear.,돌진하다
+L33-02,charge,승격 금지,They charged her with guarding the gate.,임무를 맡김. 범죄로 유도 금지
+L33-03,strike,우선,The resemblance to his brother was striking.,"눈에 띄는, 두드러진"
+L33-03,strike,유지,He was striking the door with his fist.,치다
+L33-03,strike,승격 금지,The striking workers marched past.,파업 중인 노동자. 두드러진 뜻 유도 금지
+L33-04,open,우선,There was an opening for a cook at the inn.,"일자리, 채용 공석"
+L33-04,open,유지,There was an opening in the wall behind the throne.,"틈, 구멍"
+L33-04,open,승격 금지,She waited for an opening to speak.,말할 기회. 공석 유도 금지
+L33-05,drain,우선,He felt utterly drained after the battle.,"기진맥진한, 기운이 다 빠진"
+L33-05,drain,유지,He drained his glass in one gulp.,다 마시다
+L33-05,drain,승격 금지,The pool was drained overnight.,배수. 탈진으로 유도 금지
+L33-06,wear,우선,She folded the note along its worn creases.,"닳은, 해진"
+L33-06,wear,유지,He had worn that coat for years.,입고 있다
+L33-06,wear,승격 금지,She looked worn after the journey.,지친 기색. 물건의 마모로 유도 금지
+L33-07,strike someone as,우선,Did the driver strike you as nervous?,~에게 …라는 인상을 주다
+L33-07,strike someone as,유지,The thought struck him at dawn.,문득 떠오르다
+L33-07,strike someone as,승격 금지,He struck me as I turned away.,as 뒤에 주어와 동사가 있는 시간절. 구문 추천 금지
+L33-08,keep,우선,Why does the queen keep a human cook?,~을 고용해 두다
+L33-08,keep,유지,She kept the letter in a drawer.,보관하다
+L33-08,keep,승격 금지,The queen kept the cook waiting.,기다리게 함. 고용으로 유도 금지
+L33-09,creep,우선,A hairline crack crept across the shield.,"조금씩 번지다, 서서히 퍼지다"
+L33-09,creep,유지,He crept across the room.,살금살금 움직이다
+L33-09,creep,승격 금지,A creep followed us home.,명사. 동사 추천 금지
