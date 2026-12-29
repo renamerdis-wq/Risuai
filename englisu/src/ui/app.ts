@@ -1,3 +1,4 @@
+import type { AiJob } from '../core/aiJob';
 import { PANTRY_ART } from './mascotAssets';
 import { SingleFlight } from '../core/analysis';
 import { seededRng, type Rng } from '../core/dates';
@@ -40,6 +41,8 @@ export class App {
   stack: Route[] = [{ name: 'today' }];
   screens: Record<string, ScreenDef> = {};
   flight = new SingleFlight();
+  /** (L35) 보낸 뒤 답을 기다리는 AI 추천(메모리에만. 화면을 닫아도 플러그인이 살아 있는 동안 남는다) */
+  aiJob?: AiJob<any, any>;
   /** 화면을 닫으면 버리는 임시 자료(저장하지 않은 후보 등) */
   scratch: Record<string, any> = {};
   /** 마지막으로 그린 화면 이름(같은 화면을 다시 그리는지 알기 위해) */

@@ -2,6 +2,7 @@ import { buildSenseCheckRequest, validateSenseCheck, type SenseCheck } from '../
 import { buildRequest, buildTranslateRequest, cacheKey, detectNames, maskNames, unmaskText, validateResponse, validateTranslation, type AnalysisKind, type ExpressionCandidate, type RequestSentence } from '../core/analysis';
 import { begin, charsOf, checkBudget, classifyError, diagnosticText, ERROR_GUIDE, estimate, finish, fmtMoney, recordLocal, wasSent, type DebugRecord, type ErrorCode, type Estimate, type ModelMode } from '../core/usage';
 import { CONFIG } from '../core/config';
+import { AI_ASK_MS, AI_BACKGROUND_MS, blocksNew, discard, phaseAt, releaseStale, settleOnce, type AiJob } from '../core/aiJob';
 import { newId } from '../core/dates';
 import { recentAnswers, type ChatSnapshot, type RecentResult } from '../core/extract';
 import { effectiveLevel } from '../core/level';
@@ -197,7 +198,117 @@ export function errorDetail(app: App, rec: DebugRecord, actions: { label: string
  * 전송 직전 화면. 사용자가 누른 경우에만, 승인한 문장만 한 번에 보낸다.
  * 보낼 내용(요청 본문 전체)과 예상치, 예산을 보여주고, 요청 한 건의 시작·취소·완료를 한 기록으로 남긴다.
  */
-export function analysisConsent(app: App, kind: AnalysisKind, sentences: RequestSentence[], onDone: (r: AnalysisOutcome) => void, onFail?: (msg: string, rec?: DebugRecord) => void): void {
+/* ───────── (L35) 보낸 AI 추천을 끝까지 받기 ───────── */
+
+type RecJob = AiJob<AnalysisOutcome, { msg: string; rec?: DebugRecord }>;
+
+/** 화면이 쓸 상태: 기다리는 중 / 결과 도착(N개) / 받지 못함. owner 가 다르면(다른 방 · 새로 연 찾기) 결과를 그 화면에 보이지 않는다 */
+export function aiJobView(app: App, owner: unknown): { state: 'waiting' | 'done' | 'failed'; n: number; count: number; mine: boolean } | null {
+  const j = app.aiJob as RecJob | undefined;
+  if (!j) return null;
+  if (blocksNew(j)) return { state: 'waiting', n: j.n, count: 0, mine: j.owner === owner };
+  if (j.state === 'done' || j.state === 'failed') return { state: j.state, n: j.n, count: j.result?.cands.length || 0, mine: j.owner === owner };
+  return null;
+}
+
+/** 목록의 단추가 부른다: 기다리는 중이면 상태 창을 열고, 도착했으면 결과를 그 화면에 넘긴다(다른 화면의 결과면 넘기지 않고 알린다) */
+export function openAiJob(app: App, owner: unknown): void {
+  const j = app.aiJob as RecJob | undefined;
+  if (!j) return;
+  if (blocksNew(j)) return aiJobSheet(app);
+  if (j.owner === owner) return j.deliver?.();
+  app.aiJob = undefined;
+  app.toast('다른 화면에서 보낸 추천이에요. 같은 문장을 다시 고르면 보내지 않고 저장된 결과를 보여 드려요.', 4600);
+  void app.render();
+}
+
+/** 대기 상태 창: 안내만 바꾼다(타이머는 요청을 건드리지 않는다). 창을 닫아도 요청은 그대로다 */
+export function aiJobSheet(app: App, opt: { auto?: boolean } = {}): void {
+  const j = app.aiJob as RecJob | undefined;
+  if (!j || !blocksNew(j)) return;
+  const usage = app.store.usage;
+  app.sheet(
+    (close) => {
+      const box = h('div', { id: 'ai-job', 'data-phase': '' });
+      let timer: ReturnType<typeof setInterval> | undefined;
+      const done = () => {
+        if (timer) clearInterval(timer);
+        if (j.closeView === shut) j.closeView = undefined;
+        close();
+      };
+      const shut = () => done();
+      j.closeView = shut;
+      const later = (msg?: string) => {
+        done();
+        if (msg) app.toast(msg, 4200);
+        void app.render();
+      };
+      const stop = async () => {
+        if (!(await app.confirm('결과를 받지 않을까요?', '전송을 취소하는 것은 아니에요. 보낸 요청에는 요금이 발생할 수 있어요. 받지 않기로 하면 답이 와도 쓰지 않아요.', '결과 받지 않기'))) return;
+        if (discard(j)) {
+          finish(usage, j.id, { status: 'cancelled', ms: Date.now() - j.startedAt });
+          void app.store.commitUsage();
+        }
+        later();
+      };
+      const clearOut = async () => {
+        if (!(await app.confirm('이 요청을 정리할까요?', '전송을 취소하는 것은 아니에요. 보낸 요청에는 요금이 발생할 수 있고, 다시 보내면 한 번 더 들 수 있어요. 정리한 뒤에 답이 와도 결과는 쓰지 않아요.', '정리하기'))) return;
+        if (releaseStale(j, Date.now())) {
+          finish(usage, j.id, { status: 'timeout', ms: Date.now() - j.startedAt, code: 'TIMEOUT' });
+          void app.store.commitUsage();
+          app.aiJob = undefined;
+        }
+        later();
+      };
+      const paint = () => {
+        if (!box.isConnected && box.dataset.phase) return void (timer && clearInterval(timer));
+        if (!blocksNew(j)) return; // 도착했다: announce 가 창을 닫는다
+        const ms = Date.now() - j.startedAt;
+        const phase = phaseAt(ms);
+        // 90초 안내를 보여 준 시점을 요청 기록에 따로 적는다(완료 시간과 구별한다).
+        if (ms >= AI_ASK_MS && j.noticedAt === undefined) {
+          j.noticedAt = Date.now();
+          const e = usage.entries.find((x) => x.id === j.id);
+          if (e) e.noticeMs = ms;
+        }
+        // 180초: 처음 띄운 전면 대기는 끝내고 목록으로 돌려보낸다(요청은 그대로. 오류로 확정하지 않고 다시 보내지도 않는다).
+        if (opt.auto && ms >= AI_BACKGROUND_MS) return later('답이 오면 이 창에서 알려 드릴게요. 다시 보내지 않아도 돼요.');
+        const key = phase + '|' + j.state;
+        if (box.dataset.phase === key) return;
+        box.dataset.phase = key;
+        const gone = j.state === 'discarded';
+        const line = gone
+          ? '결과를 받지 않기로 한 요청이 아직 끝나지 않았어요. 끝나면 새로 보낼 수 있어요.'
+          : phase === 'start'
+            ? `잉수가 ${j.n}문장에서 표현을 찾고 있어요.`
+            : phase === 'slow'
+              ? '조금 더 걸리고 있어요.'
+              : phase === 'ask'
+                ? '아직 답을 기다리고 있어요. 다시 보내지 않아도 돼요.'
+                : '아직 답이 오지 않았어요. 답이 오면 이 창에서 알려 드릴게요.';
+        box.replaceChildren(
+          h('h3', { id: 'ai-job-title' }, 'AI 추천을 기다리는 중'),
+          h('div.center', { style: 'padding:6px 0 2px' }, mascot('reading', 88)),
+          h('p', { id: 'ai-wait', role: 'status' }, line),
+          h('p.tiny', { id: 'ai-job-note' }, '이 창을 닫아도 요청은 그대로예요. 플러그인을 닫거나 새로 고치면 결과를 받지 못할 수 있어요.'),
+          h(
+            'div.stack',
+            phase === 'start' || phase === 'slow' ? null : opt.auto && phase === 'ask' ? btn('계속 기다리기', (e) => ((e.currentTarget as HTMLElement).textContent = '기다리는 중…'), 'pri block', { id: 'ai-job-wait' }) : null,
+            phase === 'start' || phase === 'slow' ? null : btn(gone ? '닫기' : '나중에 확인하기', () => later(gone ? undefined : '답이 오면 이 창에서 알려 드릴게요.'), 'block', { id: 'ai-job-later' }),
+            phase === 'stale' ? btn('이 요청 정리', () => void clearOut(), 'block', { id: 'ai-job-clear' }) : null,
+            gone ? null : h('button.linkbtn', { type: 'button', id: 'ai-job-stop', onclick: () => void stop() }, '결과 받지 않기'),
+          ),
+        );
+      };
+      paint();
+      timer = setInterval(paint, 500);
+      return box;
+    },
+    { dismissable: false },
+  );
+}
+
+export function analysisConsent(app: App, kind: AnalysisKind, sentences: RequestSentence[], onDone: (r: AnalysisOutcome) => void, onFail?: (msg: string, rec?: DebugRecord) => void, opt: { owner?: unknown } = {}): void {
   const data = app.store.data;
   const usage = app.store.usage;
   const ready = analysisReady(app);
@@ -205,6 +316,10 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
     app.sheet((close) => [h('h3', 'AI 분석을 쓸 수 없어요'), h('p.muted', ready.reason!), h('p.muted', '모델 없이도 문장을 담고, 뜻을 직접 적어 빈칸 카드를 만들 수 있어요.'), h('div.row', btn('닫기', close, 'grow'), btn('설정 열기', () => (close(), app.go('settings')), 'grow pri'))]);
     return;
   }
+  // (L35) 앞서 보낸 추천이 아직 끝나지 않았으면 새로 보내지 않고 그 상태로 잇는다(연타 · 다시 들어오기 · 문장 순서 바꾸기로 새 호출을 만들지 않는다).
+  if (blocksNew(app.aiJob)) return aiJobSheet(app);
+  // 넘겨받지 않은 지난 결과는 저장된 분석에 남아 있다: 새 확인 창을 열 때 정리한다.
+  if (app.aiJob && !blocksNew(app.aiJob)) app.aiJob = undefined;
   const level = learnerLevel(app);
   const label = modelLabel(app);
   const mode = modeOf(app);
@@ -379,14 +494,101 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
         send.disabled = true;
         const started = Date.now();
         const inChars = charsOf(req.messages);
+        if (kind === 'recommend') {
+          /**
+           * (L35) 추천은 한 번 보내면 끝까지 받는다. 실제 호출의 완료 처리와 잠금은 화면(대기 창 · 타이머)과 분리한다.
+           * 늦게 온 답도 같은 함수가 한 번만 검증 · 보관하고, 자동으로 다시 보내지 않는다.
+           */
+          let unlock!: () => void;
+          const released = new Promise<void>((r) => (unlock = r));
+          const job: RecJob = { id: b.id, key: keyOf(sentences) + '\u0002' + [...masked].sort().join(',') + '\u0002' + (includeKo ? 'ko' : ''), n: todo.length, owner: opt.owner, startedAt: started, state: 'waiting', release: unlock };
+          app.aiJob = job;
+          job.deliver = () => {
+            if (job.delivered) return;
+            job.delivered = true;
+            if (app.aiJob === job) app.aiJob = undefined;
+            if (job.state === 'done') onDone(job.result!);
+            else if (job.state === 'failed') fail(job.failure!.msg, job.failure!.rec);
+          };
+          const announce = () => {
+            // 대기 창이 열려 있으면 닫고 바로 보여 준다. 다른 곳을 보고 있으면 화면을 옮기지 않고 알리기만 한다(목록의 단추로 연다).
+            if (job.closeView) {
+              job.closeView();
+              return job.deliver!();
+            }
+            app.toast(job.state === 'done' ? 'AI 추천이 도착했어요. [오늘의 표현 담기]에서 볼 수 있어요.' : 'AI 추천을 받지 못했어요. 자동으로 다시 보내지 않아요.', 4600);
+            void app.render();
+          };
+          const work = (async () => {
+            app.analysisRequests++;
+            app.scratch.lastRequest = req.messages; // 검증용: 마지막 전송 본문(메모리에만)
+            begin(usage, { ...b, sentences: todo.length, inChars });
+            void app.store.commitUsage();
+            let text: string | undefined;
+            let err = '';
+            try {
+              text = await app.host.provider!.send(req.messages, { main });
+            } catch (e) {
+              err = (e as Error).message || 'error';
+            }
+            const ms = Date.now() - started;
+            const late = job.noticedAt !== undefined;
+            if (job.state !== 'waiting') {
+              // 받지 않기로 했거나 정리한 요청: 결과는 쓰지 않고 같은 기록의 사용량만 채운다(상태는 그대로 남는다).
+              job.settledAt = Date.now();
+              finish(usage, b.id, text === undefined ? { status: 'fail', ms } : { status: 'ok', ms, outChars: text.length });
+              void app.store.commitUsage();
+              if (app.aiJob === job) app.aiJob = undefined;
+              void app.render();
+              return;
+            }
+            if (text === undefined) {
+              const code = classifyError('call', err);
+              finish(usage, b.id, { status: 'fail', ms, code });
+              const rec = logDebug(app, { requestId: b.id, feature: kind, stage: 'call', code, ms, sentences: todo.length, inChars });
+              void app.store.commitUsage();
+              settleOnce(job, Date.now(), { failure: { msg: ERROR_GUIDE[code].messageKo, rec } });
+              return announce();
+            }
+            let cands: ExpressionCandidate[];
+            try {
+              cands = validateResponse(kind, unmaskText(text, req.restore), todo, { knownQuotes: known() });
+            } catch {
+              finish(usage, b.id, { status: 'fail', ms, code: 'INVALID_RESULT', outChars: text.length });
+              const rec = logDebug(app, { requestId: b.id, feature: kind, stage: 'validate', code: 'INVALID_RESULT', ms, sentences: todo.length, inChars, outChars: text.length });
+              void app.store.commitUsage();
+              settleOnce(job, Date.now(), { failure: { msg: ERROR_GUIDE.INVALID_RESULT.messageKo + ' 문제는 만들지 않았어요.', rec } });
+              return announce();
+            }
+            // 늦게 온 정상 응답도 성공으로 센다(같은 요청 기록 한 건).
+            finish(usage, b.id, { status: 'ok', ms, outChars: text.length });
+            if (late) logDebug(app, { requestId: b.id, feature: kind, stage: 'response', code: 'LATE_OK', ms, sentences: todo.length, inChars, outChars: text.length, valid: cands.length });
+            void app.store.commitUsage();
+            const k = keyOf(sentences);
+            data.cache = data.cache.filter((c) => c.key !== k);
+            data.cache.push({ key: k, at: app.store.now(), result: toCacheShape(kind, cands) });
+            if (!(await app.store.commit('cache')) && app.store.choice !== 'temp') {
+              const rec = logDebug(app, { requestId: b.id, feature: kind, stage: 'save', code: 'SAVE_FAILED', ms, sentences: todo.length });
+              app.toast(ERROR_GUIDE.SAVE_FAILED.messageKo, 4000);
+              app.scratch.saveRetry = rec;
+            }
+            if (!settleOnce(job, Date.now(), { result: { cands: [...cachedCands, ...cands], cached: false } })) return;
+            announce();
+          })();
+          // 잠금은 실제 호출이 끝날 때까지(또는 사용자가 300초 뒤 직접 정리할 때까지) 쥔다. 화면의 타이머로는 풀리지 않는다.
+          void app.flight.run(() => Promise.race([work, released]));
+          close();
+          aiJobSheet(app, { auto: true });
+          return;
+        }
         const wait = h(
           'div.center',
           { style: 'padding:20px 0' },
           mascot('reading', 96),
           // 추천 요청에만 쓰는 문구다(번역 · 해설 같은 다른 요청에는 예전 문구를 쓴다).
-          h('p', { id: 'ai-wait' }, kind === 'recommend' ? '잉수가 공부할 단어와 표현을 찾고 있어요…' : '잉수가 문장을 읽고 있어요…'),
-          h('p.tiny', kind === 'recommend' ? '기다리기를 멈추면 결과를 받지 못해요. 이미 보낸 요청에는 요금이 부과될 수 있어요.' : '취소하면 결과를 받지 않아요. 이미 보낸 요청은 되돌릴 수 없어서 요금이 나갈 수 있어요.'),
-          btn(kind === 'recommend' ? '기다리기 중단' : '취소', () => {
+          h('p', { id: 'ai-wait' }, (kind as AnalysisKind) === 'recommend' ? '잉수가 공부할 단어와 표현을 찾고 있어요…' : '잉수가 문장을 읽고 있어요…'),
+          h('p.tiny', (kind as AnalysisKind) === 'recommend' ? '기다리기를 멈추면 결과를 받지 못해요. 이미 보낸 요청에는 요금이 부과될 수 있어요.' : '취소하면 결과를 받지 않아요. 이미 보낸 요청은 되돌릴 수 없어서 요금이 나갈 수 있어요.'),
+          btn((kind as AnalysisKind) === 'recommend' ? '기다리기 중단' : '취소', () => {
             cancelled = true;
             finish(usage, b.id, { status: 'cancelled', ms: Date.now() - started });
             void app.store.commitUsage();
@@ -487,6 +689,8 @@ function toCacheShape(kind: AnalysisKind, cands: ExpressionCandidate[]): unknown
  * - 거절하거나 실패해도 계속 풀 수 있다. 채점·복습 일정은 바꾸지 않는다.
  */
 export function translateConsent(app: App, sentence: Sentence, onDone: () => void, onFail?: (why: string) => void, cancelNote = '취소해도 문제는 계속 풀 수 있어요.'): void {
+  // (L35) AI 추천의 답을 기다리는 동안에는 다른 요청을 겹쳐 보내지 않는다: 누르면 그 상태를 보여 준다.
+  if (blocksNew(app.aiJob)) return aiJobSheet(app);
   const data = app.store.data;
   const usage = app.store.usage;
   const ready = analysisReady(app);
@@ -581,6 +785,7 @@ export function translateConsent(app: App, sentence: Sentence, onDone: () => voi
  * - 답은 참고용으로 화면에만 보여 준다. 저장하지 않고, 뜻을 대신 고르지 않으며, 채점 · 복습 일정을 바꾸지 않는다.
  */
 export function senseCheckConsent(app: App, ask: { en: string; term: string; senses: string[] }, onDone: (r: SenseCheck) => void, onFail: (why: string) => void): void {
+  if (blocksNew(app.aiJob)) return aiJobSheet(app);
   const data = app.store.data;
   const usage = app.store.usage;
   const ready = analysisReady(app);

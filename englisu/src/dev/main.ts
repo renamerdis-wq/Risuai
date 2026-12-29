@@ -58,6 +58,13 @@ const dev = ((window as any).__dev = {
   ai: params.get('ai') || 'ok',
   nameReads: 0,
   requests: [] as ChatMessage[][],
+  /** ai=hold: 답을 쥐고 있다가 release(방식)로 보낸다(지연 응답 시험. 방식: ok · bad · fail · long) */
+  held: [] as ((how: string) => void)[],
+  release(how = 'ok') {
+    const n = this.held.length;
+    this.held.splice(0).forEach((r: (how: string) => void) => r(how));
+    return n;
+  },
   closed: 0,
   open: true,
   permissionAsked: 0,
@@ -128,8 +135,19 @@ const host: Host = {
     id: 'mock',
     async send(messages) {
       dev.requests.push(messages);
+      // ai=hold: 시험이 release() 할 때까지 답하지 않는다(늦게 오는 답 · 응답 없는 요청)
+      const how = dev.ai === 'hold' ? await new Promise<string>((r) => dev.held.push(r)) : '';
+      if (how === 'fail') throw new Error('network down');
+      if (how === 'bad') return 'Sure! Here are some ideas: 1) let out a sigh';
+      if (how === 'long') {
+        // 합성한 긴 정상 응답(16,850자쯤): 한 후보의 설명이 아주 길다
+        const base = JSON.parse(cannedRecommend(messages[messages.length - 1].content));
+        const list = Array.isArray(base) ? base : base.results || base.candidates || [];
+        if (list[0]) list[0].usageKo = '길게 덧붙인 설명 '.repeat(1700).slice(0, 16500);
+        return JSON.stringify(base);
+      }
       if (dev.ai === 'slow') await new Promise((r) => setTimeout(r, 1500));
-      else await new Promise((r) => setTimeout(r, 120));
+      else if (!how) await new Promise((r) => setTimeout(r, 120));
       if (dev.ai === 'fail') throw new Error('network down');
       if (dev.ai === 'blocked') throw new Error('Plugin calls are blocked by the caller.');
       // 가짜 키와 가상 대사가 든 오류: 어디에도 남지 않아야 한다

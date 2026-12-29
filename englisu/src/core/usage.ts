@@ -61,6 +61,8 @@ export interface UsageEntry {
   /** 오류 분류 코드(원문 오류는 저장하지 않는다) */
   code?: string;
   ms?: number;
+  /** (L35) '아직 기다리고 있어요' 안내를 보여 준 시점(요청 뒤 ms). 실제 완료 시간(ms)과 따로 적는다 */
+  noticeMs?: number;
   sentences: number;
   inChars: number;
   outChars?: number;
@@ -113,6 +115,8 @@ export interface DebugRecord {
   sentences?: number;
   inChars?: number;
   outChars?: number;
+  /** (L35) 검증을 통과한 후보 수 */
+  valid?: number;
 }
 
 export const emptyUsage = (): UsageState => ({ entries: [], months: [], prices: {}, budget: { mode: 'alert' }, debug: false, debugLog: [] });

@@ -20,7 +20,7 @@ import type { App } from '../app';
 import { exampleCandidates, exampleRoom } from '../../core/examples';
 import { levelDone, resumeSetup, setupDone } from '../setup';
 import { btn, chip, h, ICON } from '../dom';
-import { analysisConsent, analysisReady, errorDetail, learnerLevel, loadRecent, sameChat, saveSentences, type Loaded } from '../flows';
+import { aiJobView, analysisConsent, analysisReady, errorDetail, learnerLevel, loadRecent, openAiJob, sameChat, saveSentences, type Loaded } from '../flows';
 import { mascot } from '../mascot';
 
 interface Rec {
@@ -585,6 +585,8 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     );
   }
 
+  // (L35) 이 찾기에서 보낸 추천을 기다리는 중이면 문장 고르는 화면에 머물지 않고 목록으로 돌아온다(목록의 단추가 대기 상태를 보여 준다).
+  if (st.lexSkip && aiJobView(app, st)?.mine && aiJobView(app, st)!.state !== 'failed') st.lexSkip = false;
   /* ----- (L25) 오늘의 표현 담기: 내장 사전 · 뜻 확인 · AI 추천을 한 목록에서 고르고, 아래 단추로 한 번에 담는다 ----- */
   if (scan && (autoPicks().length || confirmList().length || (st.recs || []).length || (st.savedKeys?.size || 0) > 0) && !st.lexSkip) {
     const picks = autoPicks();
@@ -600,6 +602,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     // 이번 찾기에서 실제로 보낸 추천 요청 수(보내기 전에 그만둔 것 · 막힌 것은 세지 않는다)
     const aiReqs = app.store.usage.entries.slice(st.usageMark ?? app.store.usage.entries.length).filter((e) => e.feature === 'recommend' && !['cancelled_before', 'blocked'].includes(e.status as string)).length;
     const aiOn = data.settings.provider === 'risu' && analysisReady(app).ok;
+    const jobView = aiJobView(app, st);
     const toggle = (key: string) => {
       if (saved.has(key)) return;
       st.swapNote = undefined;
@@ -928,8 +931,11 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
           'div.grow',
           h('b', { id: 'find-title' }, total ? `서재에 ${total}장 담았어요!` : '마음에 드는 표현을 골라 봐!'),
           h('div.tiny', { id: 'lex-counts' }, total ? [savedN.dict ? `내장 사전 ${savedN.dict}장` : '', savedN.ai ? `AI 추천 ${savedN.ai}장` : '', `AI 요청 ${aiReqs}회`].filter(Boolean).join(' · ') : [`사전 ${picks.length}`, `뜻 확인 ${confirms.length}`, recs.length || aiReqs ? `AI ${recs.length}` : '', `AI 요청 ${aiReqs}회`].filter(Boolean).join(' · ')),
-          aiOn
-            ? btn('✦ AI로 단어·표현 더 찾기', () => ((st.lexSkip = true), rerender()), 'sm', { id: 'lex-ai', style: 'margin-top:8px' })
+          aiOn || jobView
+            ? jobView
+              ? // (L35) 보낸 추천을 기다리는 중 / 도착: 새로 보내지 않고 그 상태로 잇는다
+                btn(jobView.state === 'waiting' ? '✦ AI 추천 기다리는 중' : jobView.state === 'done' ? `✦ 추천 결과 보기 · ${jobView.count}개` : '✦ AI 추천 결과 확인', () => openAiJob(app, st), 'sm' + (jobView.state === 'waiting' ? '' : ' pri'), { id: 'lex-ai', 'data-job': jobView.state, style: 'margin-top:8px' })
+              : btn('✦ AI로 단어·표현 더 찾기', () => ((st.lexSkip = true), rerender()), 'sm', { id: 'lex-ai', style: 'margin-top:8px' })
             : h('div.tiny', { id: 'lex-ai-off', style: 'margin-top:6px' }, '지금은 내장 사전만 써요. AI로 더 찾으려면 ', h('button.linkbtn', { type: 'button', onclick: () => app.go('settings', { menu: 'ai' }) }, 'AI 설정'), '에서 방식을 바꿔 주세요.'),
         ),
       ),
@@ -1044,7 +1050,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         const add = res.cands.map((cand) => ({ cand, source: st.cands.find((c) => c.n === cand.sentenceN)! })).filter((x) => x.source);
         st.recs = [...(st.recs || []), ...add].slice(0, CONFIG.recommend.max);
         rerender();
-      });
+      }, undefined, { owner: st });
     };
     return frame(
       h('div.row', chip(st.cached ? '저장된 분석 결과' : 'AI 추천', 'pri'), h('span.tiny', `후보 ${approved().length}문장 → 오늘의 표현 ${recs.length}개`)),
@@ -1171,6 +1177,8 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         : btn(
         '보낼 내용 확인하기',
         async () => {
+          // (L35) 앞서 보낸 추천이 있으면(기다리는 중 · 도착) 새로 보내지 않고 그것으로 잇는다.
+          if (aiJobView(app, st)) return openAiJob(app, st);
           if (!n) return;
           if (!(await sameChat(app, st.loaded!.chat.key))) return reset();
           st.failed = undefined;
@@ -1195,10 +1203,11 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
               st.failedRec = rec;
               rerender();
             },
+            { owner: st },
           );
         },
         'pri',
-        { id: 'ai-next', disabled: !n }, // (AI를 쓸 수 없을 때는 누르면 까닭을 알려 준다)
+        { id: 'ai-next', disabled: !n && !aiJobView(app, st) }, // (AI를 쓸 수 없을 때는 누르면 까닭을 알려 준다)
       ),
 
     );

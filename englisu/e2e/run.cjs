@@ -6943,13 +6943,16 @@ async function chooseDevice(page) {
     await aiPick(p);
     await p.locator('.sheet .btn.pri').last().click();
     await p.waitForSelector('#ai-wait');
-    const wait = await dev(p, () => ({ text: document.querySelector('#ai-wait').textContent, note: document.querySelector('#ai-wait').nextElementSibling.textContent, stop: [...document.querySelectorAll('.sheet .btn')].map((b) => b.textContent).join('|') }));
-    expect(wait.text === '잉수가 공부할 단어와 표현을 찾고 있어요…' && wait.note === '기다리기를 멈추면 결과를 받지 못해요. 이미 보낸 요청에는 요금이 부과될 수 있어요.' && wait.stop === '기다리기 중단', '추천 요청 중: 문구와 중단 단추: ' + JSON.stringify(wait));
+    // (L35) 대기 창: 보낸 문장 수를 알리고, 닫아도 요청은 그대로라고 적는다. 그만 받으려면 [결과 받지 않기](요금 안내 뒤 확인)
+    const wait = await dev(p, () => ({ text: document.querySelector('#ai-wait').textContent, note: document.querySelector('#ai-job-note').textContent, stop: !!document.querySelector('#ai-job-stop'), title: document.querySelector('#ai-job-title').textContent }));
+    expect(/^잉수가 \d+문장에서 표현을 찾고 있어요\.$/.test(wait.text) && wait.note.includes('이 창을 닫아도 요청은 그대로예요') && wait.stop && wait.title === 'AI 추천을 기다리는 중', '추천 요청 중: 문구와 [결과 받지 않기]: ' + JSON.stringify(wait));
     const onBefore = await dev(p, () => window.__dev.app.scratch.find.cands.length - window.__dev.app.scratch.find.off.size);
-    await p.locator('.sheet .btn', { hasText: '기다리기 중단' }).click();
+    await p.locator('#ai-job-stop').click();
+    await text(p, '보낸 요청에는 요금이 발생할 수 있어요').waitFor();
+    await p.locator('.sheet').last().getByRole('button', { name: '결과 받지 않기' }).click();
     await p.waitForTimeout(400);
     const stopped = await dev(p, () => ({ recs: !!window.__dev.app.scratch.find.recs, on: document.querySelectorAll('.pair.on').length, cards: window.__dev.app.store.data.cards.length }));
-    expect(!stopped.recs && stopped.on === onBefore && stopped.cards === 0, '기다리기 중단: 결과를 반영하지 않고 고른 문장은 그대로: ' + JSON.stringify(stopped));
+    expect(!stopped.recs && stopped.on === onBefore && stopped.cards === 0, '결과 받지 않기: 결과를 반영하지 않고 고른 문장은 그대로: ' + JSON.stringify(stopped));
     await p.context().close();
     // ── L26: AI가 찾은 표현(사전 연결 없음)의 형태 설명은 정답 공개 뒤에만
     p = await open('date=2026-06-10&chat=empty');
@@ -7983,6 +7986,198 @@ async function chooseDevice(page) {
       v = await view(p);
       expect(!v.lead.some((x) => x.includes('인상을 주다')) && v.all.some((x) => x.includes('인상을 주다')) && v.on === '', `${w}px struck me as I turned away: '인상을 주다'를 앞세우지 않음(펼치면 고를 수는 있음): ` + JSON.stringify(v));
       expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, `${w}px 기본 사전 방식: AI 요청 0회, 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
+  await test('L35 보낸 AI 추천을 끝까지 받기: 90초가 지나도 실패로 끝내지 않고 "다시 보내지 않아도 돼요"라고 알리며, 목록으로 돌아가도 원 요청이 살아 있어 새로 보내지 않고, 늦게 온 답을 한 번만 검증해 [추천 결과 보기]로 보여 주고, 받지 않기 · 300초 뒤 정리는 요금 안내 뒤에만 되며, 사용량은 요청 하나에 한 건이다', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    const state = (p) => dev(p, () => { const a = window.__dev.app; const j = a.aiJob; const box = document.querySelector('#ai-job'); const sheet = box ? box.closest('.sheet').getBoundingClientRect() : null; const ttl = document.querySelector('#ai-job-title'); return { reqs: window.__dev.requests.length, running: a.flight.running, job: j ? j.state : null, phase: box ? box.dataset.phase : null, line: (document.querySelector('#ai-wait') || {}).textContent || '', btns: box ? [...box.querySelectorAll('button')].map((b) => b.textContent).join('|') : '', list: (document.querySelector('#lex-ai') || {}).textContent || '', listJob: (document.querySelector('#lex-ai') || { dataset: {} }).dataset.job || '', usage: a.store.usage.entries.map((e) => e.status + ':' + (e.outChars || 0) + ':' + (e.noticeMs ? 'n' : '')).join(','), recs: ((a.scratch.find || {}).recs || []).length, cache: a.store.data.cache.length, toast: (document.querySelector('.toast') || {}).textContent || '', fits: document.documentElement.scrollWidth <= innerWidth, sheetIn: sheet ? sheet.left >= 0 && sheet.right <= innerWidth + 0.5 && sheet.bottom <= innerHeight + 0.5 && ttl.getBoundingClientRect().top >= 0 : null }; });
+    const age = (p, sec) => dev(p, (s) => { window.__dev.app.aiJob.startedAt = Date.now() - s * 1000; }, sec);
+    const start = async (w, hgt) => {
+      const p = await open('date=2026-06-10&chat=en&lex=on&ai=hold', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); const s = a.store.data.settings; s.savedNoticeShown = true; s.provider = 'risu'; s.aiMode = 'deep'; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find'); });
+      await p.waitForSelector('#lex-ai');
+      await p.locator('#lex-ai').click();
+      await aiPick(p);
+      await p.waitForSelector('.sheet .btn.pri');
+      // 승인 전: 요청 0회
+      expect((await dev(p, () => window.__dev.requests.length)) === 0, `${w}px 승인 전에는 요청 0회`);
+      await p.locator('.sheet .btn.pri').last().click();
+      await p.waitForSelector('#ai-job');
+      await p.waitForTimeout(450); // 창이 올라오는 동작이 끝난 뒤에 잰다
+      return p;
+    };
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}px`;
+      const p = await start(w, hgt);
+      let v = await state(p);
+      expect(v.reqs === 1 && v.running && v.job === 'waiting' && /^잉수가 \d+문장에서 표현을 찾고 있어요\.$/.test(v.line) && v.btns === '결과 받지 않기' && v.usage === 'sent:0:' && v.sheetIn && v.fits, `${tag} 승인 직후: 전송 1회, 실제 문장 수 안내, 창이 화면 안: ` + JSON.stringify(v));
+      // 59초: 그대로 / 60초: 조금 더 / 89초: 그대로
+      for (const [sec, line] of [[59, '찾고 있어요'], [61, '조금 더 걸리고 있어요.'], [89, '조금 더 걸리고 있어요.']]) { await age(p, sec); await p.waitForTimeout(650); v = await state(p); expect(v.line.includes(line) && v.btns === '결과 받지 않기' && v.reqs === 1 && v.job === 'waiting', `${tag} ${sec}초: ${line}: ` + JSON.stringify([v.line, v.btns])); }
+      // 90초: 실패로 끝내지 않는다. 다시 보내지 않아도 된다고 알리고 두 단추를 준다
+      await age(p, 91);
+      await p.waitForTimeout(650);
+      v = await state(p);
+      expect(v.line === '아직 답을 기다리고 있어요. 다시 보내지 않아도 돼요.' && v.btns === '계속 기다리기|나중에 확인하기|결과 받지 않기' && v.job === 'waiting' && v.running && v.reqs === 1 && v.usage === 'sent:0:n' && v.sheetIn, `${tag} 90초: 오류가 아니라 대기 안내 + [계속 기다리기] [나중에 확인하기], 안내 시점을 기록: ` + JSON.stringify(v));
+      if (w === 320 || w === 390) await shot(p, `182-ai-job-ask-${w}`);
+      await p.locator('#ai-job-wait').click();
+      await age(p, 179);
+      await p.waitForTimeout(650);
+      v = await state(p);
+      expect(v.phase && v.phase.startsWith('ask') && v.job === 'waiting' && v.reqs === 1, `${tag} 179초: 계속 기다리는 중(창 유지): ` + JSON.stringify(v.phase));
+      // 180초: 전면 대기를 끝내고 목록으로. 원 요청은 유지, 오류로 확정하지 않고 다시 보내지도 않는다
+      await age(p, 181);
+      await p.waitForSelector('#ai-job', { state: 'detached' });
+      await p.waitForSelector('#lex-ai[data-job="waiting"]');
+      v = await state(p);
+      expect(v.job === 'waiting' && v.running && v.reqs === 1 && v.list === '✦ AI 추천 기다리는 중' && v.toast.includes('답이 오면 이 창에서 알려 드릴게요') && v.usage === 'sent:0:n' && v.recs === 0 && v.fits, `${tag} 180초: 목록으로 돌아오고 단추가 [AI 추천 기다리는 중](요청 1회 그대로, 실패 기록 없음): ` + JSON.stringify(v));
+      await shot(p, `182-ai-job-list-${w}`);
+      // 연타 · 다시 열기 · 문장 고르는 화면에서 다시 보내기: 새 호출 없이 상태 창으로 이어진다
+      await p.locator('#lex-ai').click();
+      await p.waitForSelector('#ai-job');
+      v = await state(p);
+      expect(v.reqs === 1 && v.btns === '나중에 확인하기|결과 받지 않기' && v.line.includes('아직 답이 오지 않았어요'), `${tag} 목록의 단추를 누르면 상태 창(새 전송 없음): ` + JSON.stringify(v));
+      await p.locator('#ai-job-later').click();
+      await p.waitForSelector('#ai-job', { state: 'detached' });
+      // 문장 고르는 화면으로 가려 해도 목록에 머문다(같은 찾기의 요청을 기다리는 중). 연타해도 새 요청은 없다
+      await dev(p, () => { const a = window.__dev.app; a.scratch.find.lexSkip = true; return a.render(); });
+      await p.waitForSelector('#lex-ai[data-job="waiting"]');
+      for (let i = 0; i < 3; i++) { await p.locator('#lex-ai').click(); await p.waitForSelector('#ai-job'); await p.locator('#ai-job-later').click(); await p.waitForSelector('#ai-job', { state: 'detached' }); }
+      expect((await state(p)).reqs === 1, `${tag} 단추를 여러 번 눌러도 새 요청 없음`);
+      // 늦게 온 답(합성한 16,850자쯤의 정상 응답): 화면을 옮기지 않고 알리며, 한 번만 검증 · 보관한다
+      const len = await dev(p, () => { window.__dev.release('long'); return 0; });
+      await p.waitForSelector('#lex-ai[data-job="done"]');
+      v = await state(p);
+      const out = Number(v.usage.split(':')[1]);
+      expect(v.job === 'done' && !v.running && v.reqs === 1 && /^✦ 추천 결과 보기 · \d+개$/.test(v.list) && v.recs === 0 && v.cache === 1 && v.usage.startsWith('ok:') && out > 15000 && v.toast.includes('AI 추천이 도착했어요'), `${tag} 늦은 정상 응답: 성공으로 기록(한 건, 출력 ${out}자), 저장 1건, 화면은 그대로이고 단추가 [추천 결과 보기 · N개]: ` + JSON.stringify(v));
+      await shot(p, `182-ai-job-done-${w}`);
+      await p.locator('#lex-ai').click();
+      await p.waitForSelector('#sec-ai');
+      v = await state(p);
+      expect(v.recs >= 1 && v.job === null && v.reqs === 1 && v.usage.split(',').length === 1, `${tag} [추천 결과 보기]: AI 추천 구역에 표시, 요청 · 사용량 기록 한 건 그대로: ` + JSON.stringify(v));
+      // 진단: 본문 없이 숫자만
+      const dbg = await dev(p, () => JSON.stringify(window.__dev.app.store.usage.debugLog || []));
+      expect(!/harbor|lantern|Mara|길게 덧붙인/.test(dbg), `${tag} 진단 기록에 본문이 없음`);
+      expect(p.errors.length === 0, `${tag} 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    {
+      // 90초 전에 도착: 대기 창이 닫히고 바로 결과 / 무효 형식 / 모델 실패
+      let p = await start(390, 844);
+      await age(p, 30);
+      await dev(p, () => window.__dev.release('ok'));
+      await p.waitForSelector('#ai-job', { state: 'detached' });
+      await p.waitForSelector('#sec-ai');
+      let v = await state(p);
+      expect(v.reqs === 1 && v.job === null && !v.running && v.recs >= 1 && v.usage.startsWith('ok:') && !v.usage.endsWith('n'), '90초 전 도착: 창이 닫히고 바로 결과(안내 시점 기록 없음): ' + JSON.stringify(v));
+      await p.context().close();
+      p = await start(390, 844);
+      await age(p, 100);
+      await p.waitForTimeout(650);
+      await p.locator('#ai-job-later').click();
+      await dev(p, () => window.__dev.release('bad'));
+      await p.waitForSelector('#lex-ai[data-job="failed"]');
+      v = await state(p);
+      expect(v.job === 'failed' && !v.running && v.reqs === 1 && v.usage.startsWith('fail:') && v.cache === 0 && v.toast.includes('자동으로 다시 보내지 않아요'), '늦게 온 무효 형식: 실패로 기록하고 저장하지 않으며 다시 보내지 않음: ' + JSON.stringify(v));
+      await p.locator('#lex-ai').click();
+      await p.waitForFunction(() => !window.__dev.app.aiJob);
+      v = await state(p);
+      expect(v.reqs === 1 && v.recs === 0, '실패 확인 뒤에도 새 전송 없음: ' + JSON.stringify(v));
+      await p.context().close();
+      p = await start(390, 844);
+      await dev(p, () => window.__dev.release('fail'));
+      await p.waitForSelector('#ai-job', { state: 'detached' });
+      await p.waitForTimeout(300);
+      v = await state(p);
+      expect(v.reqs === 1 && !v.running && v.usage.startsWith('fail:') && v.job === null, '모델 실패: 한 번만 처리, 잠금 해제, 재전송 없음: ' + JSON.stringify(v));
+      await p.context().close();
+    }
+    {
+      // 결과 받지 않기: 요금 안내 뒤에만. 원 요청이 끝날 때까지 새 요청을 막고, 늦게 온 답은 사용량만 채운다
+      const p = await start(390, 844);
+      await age(p, 100);
+      await p.waitForTimeout(650);
+      await p.locator('#ai-job-stop').click();
+      await text(p, '보낸 요청에는 요금이 발생할 수 있어요').waitFor();
+      await shot(p, '182-ai-job-stop-390');
+      await p.locator('.sheet').last().getByRole('button', { name: '결과 받지 않기' }).click();
+      await p.waitForSelector('#ai-job', { state: 'detached' });
+      let v = await state(p);
+      expect(v.job === 'discarded' && v.running && v.reqs === 1 && v.usage.startsWith('cancelled:0') && v.listJob === 'waiting', '결과 받지 않기: 취소로 기록하되 원 요청이 끝날 때까지 새 요청을 막음: ' + JSON.stringify(v));
+      await p.locator('#lex-ai').click();
+      await p.waitForSelector('#ai-job');
+      v = await state(p);
+      expect(v.line.includes('결과를 받지 않기로 한 요청이 아직 끝나지 않았어요') && v.reqs === 1 && !v.btns.includes('이 요청 정리'), '받지 않기로 한 뒤 다시 누름: 상태만 알림(300초 전에는 정리 단추 없음): ' + JSON.stringify(v));
+      await p.locator('#ai-job-later').click();
+      await dev(p, () => window.__dev.release('long'));
+      await p.waitForFunction(() => !window.__dev.app.aiJob);
+      await p.waitForTimeout(200);
+      v = await state(p);
+      const out = Number(v.usage.split(':')[1]);
+      expect(v.usage.startsWith('cancelled:') && out > 15000 && v.usage.split(',').length === 1 && v.recs === 0 && v.cache === 0 && !v.running && v.list === '✦ AI로 단어·표현 더 찾기', '받지 않기로 한 뒤 늦은 답: 같은 기록에 사용량만 채우고(취소 상태 유지) 결과는 쓰지 않음, 잠금 해제: ' + JSON.stringify(v));
+      await p.context().close();
+    }
+    {
+      // 응답이 끝내 없을 때: 300초 뒤에만 [이 요청 정리]. 정리 뒤에는 재승인을 거쳐 새로 보낼 수 있고, 뒤늦은 답은 사용량만 채운다
+      const p = await start(390, 844);
+      await age(p, 100);
+      await p.waitForTimeout(650);
+      await p.locator('#ai-job-later').click();
+      await age(p, 299);
+      await p.locator('#lex-ai').click();
+      await p.waitForSelector('#ai-job');
+      expect(!(await state(p)).btns.includes('이 요청 정리'), '299초: 정리 단추 없음');
+      await age(p, 301);
+      await p.waitForSelector('#ai-job-clear');
+      await p.locator('#ai-job-clear').click();
+      await text(p, '다시 보내면 한 번 더 들 수 있어요').waitFor();
+      await p.locator('.sheet').last().getByRole('button', { name: '정리하기' }).click();
+      await p.waitForSelector('#ai-job', { state: 'detached' });
+      await p.waitForFunction(() => !window.__dev.app.flight.running);
+      let v = await state(p);
+      expect(v.job === null && !v.running && v.reqs === 1 && v.usage.startsWith('timeout:0') && v.list === '✦ AI로 단어·표현 더 찾기', '300초 뒤 정리: 시간 초과로 기록하고 잠금 해제(자동 재전송 없음): ' + JSON.stringify(v));
+      // 새 전송은 미리보기와 재승인을 거친다
+      await p.locator('#lex-ai').click();
+      await aiPick(p);
+      await p.waitForSelector('.sheet .btn.pri');
+      expect((await state(p)).reqs === 1, '정리 뒤 다시 누름: 확인 창까지는 요청 없음');
+      await p.locator('.sheet .btn.pri').last().click();
+      await p.waitForSelector('#ai-job');
+      v = await state(p);
+      expect(v.reqs === 2 && v.usage.split(',').length === 2, '재승인 뒤에만 두 번째 전송: ' + JSON.stringify(v.usage));
+      // 첫 요청의 뒤늦은 답 + 두 번째 요청의 답이 함께 온다: 첫 답은 사용량만, 둘째만 결과로
+      await dev(p, () => window.__dev.release('ok'));
+      await p.waitForSelector('#sec-ai');
+      await p.waitForTimeout(250);
+      v = await state(p);
+      const u = v.usage.split(',');
+      expect(u[0].startsWith('timeout:') && Number(u[0].split(':')[1]) > 0 && u[1].startsWith('ok:') && v.recs >= 1 && v.cache === 1 && !v.running, '정리한 요청의 뒤늦은 답은 사용량만(상태 유지), 새 요청만 결과로: ' + JSON.stringify(v));
+      expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+      await p.context().close();
+    }
+    {
+      // 방을 떠났다 다시 연 찾기(다른 화면 상태): 결과를 그 화면에 끼워 넣지 않는다. 번역 · 뜻 확인도 겹쳐 보내지 않는다
+      const p = await start(390, 844);
+      await age(p, 100);
+      await p.waitForTimeout(650);
+      await p.locator('#ai-job-later').click();
+      await dev(p, () => { const a = window.__dev.app; delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find'); });
+      await p.waitForSelector('#lex-ai[data-job="waiting"]');
+      await p.locator('.urow[data-kind="c"] .sense-btn').first().click();
+      await p.waitForSelector('#cf-ai-ask');
+      await p.locator('#cf-ai-ask').click();
+      await p.waitForSelector('#ai-job');
+      expect((await state(p)).reqs === 1, '추천을 기다리는 동안 뜻 확인(AI)을 눌러도 겹쳐 보내지 않고 상태를 알림');
+      await p.locator('#ai-job-later').click();
+      await p.locator('#cf-close').click();
+      await dev(p, () => window.__dev.release('ok'));
+      await p.waitForSelector('#lex-ai[data-job="done"]');
+      await p.locator('#lex-ai').click();
+      await p.waitForFunction(() => !window.__dev.app.aiJob);
+      const v = await state(p);
+      expect(v.recs === 0 && v.cache === 1 && v.toast.includes('다른 화면에서 보낸 추천이에요') && v.reqs === 1, '다시 연 찾기에는 결과를 끼워 넣지 않고(저장된 분석에는 남음) 알림: ' + JSON.stringify(v));
       await p.context().close();
     }
   });
@@ -9167,8 +9362,10 @@ async function chooseDevice(page) {
     await p.locator('#open-collect').first().click();
     await aiPick(p);
     await text(p, '8문장 보내고 추천받기').click();
-    await text(p, '잉수가 공부할 단어와 표현을 찾고 있어요').waitFor();
-    await p.locator('.sheet').last().getByRole('button', { name: '기다리기 중단' }).click();
+    await p.waitForSelector('#ai-job-stop');
+    await p.locator('#ai-job-stop').click();
+    await text(p, '보낸 요청에는 요금이 발생할 수 있어요').waitFor();
+    await p.locator('.sheet').last().getByRole('button', { name: '결과 받지 않기' }).click();
     let e = await dev(p, () => window.__dev.app.store.usage.entries);
     expect(e.length === 1 && e[0].status === 'cancelled' && e[0].outChars === undefined, '보낸 뒤 취소: ' + JSON.stringify(e));
     await p.waitForTimeout(1900);
