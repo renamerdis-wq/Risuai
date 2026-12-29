@@ -368,7 +368,7 @@
   },
   {
     "id": "w.foot",
-    "revision": 2,
+    "revision": 3,
     "lemma": "foot",
     "pos": "noun",
     "level": "A1",
@@ -389,7 +389,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "피트(길이 단위)"
+            "ko": "피트 (길이 단위)"
           }
         ]
       }
@@ -400,7 +400,7 @@
   },
   {
     "id": "w.arm",
-    "revision": 2,
+    "revision": 3,
     "lemma": "arm",
     "pos": "noun",
     "level": "A1",
@@ -424,7 +424,7 @@
             "ko": "무기 (주로 arms)"
           }
         ],
-        "note": "arms는 양팔일 수도 있어요. 무기로 자동 확정하지 않아요."
+        "note": "arms는 문장에 따라 ‘양팔’이나 ‘무기’를 뜻해요."
       }
     ],
     "auto": false,
@@ -663,7 +663,7 @@
   },
   {
     "id": "w.coat",
-    "revision": 2,
+    "revision": 3,
     "lemma": "coat",
     "pos": "noun",
     "level": "A1",
@@ -684,7 +684,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "겉을 덮은 층"
+            "ko": "표면에 입힌 한 겹"
           }
         ]
       }
@@ -1518,7 +1518,7 @@
   },
   {
     "id": "w.red",
-    "revision": 2,
+    "revision": 3,
     "lemma": "red",
     "pos": "adj",
     "level": "A1",
@@ -1533,7 +1533,7 @@
           {
             "id": "o1",
             "pos": "adj",
-            "ko": "빨간색의"
+            "ko": "빨간"
           },
           {
             "id": "o2",
@@ -1549,7 +1549,7 @@
   },
   {
     "id": "w.green",
-    "revision": 2,
+    "revision": 3,
     "lemma": "green",
     "pos": "adj",
     "level": "A1",
@@ -1564,7 +1564,7 @@
           {
             "id": "o1",
             "pos": "adj",
-            "ko": "초록색의"
+            "ko": "초록색인"
           },
           {
             "id": "o2",
@@ -1580,7 +1580,7 @@
   },
   {
     "id": "w.blue",
-    "revision": 2,
+    "revision": 3,
     "lemma": "blue",
     "pos": "adj",
     "level": "A1",
@@ -1595,7 +1595,7 @@
           {
             "id": "o1",
             "pos": "adj",
-            "ko": "파란색의"
+            "ko": "파란"
           },
           {
             "id": "o2",
@@ -1611,7 +1611,7 @@
   },
   {
     "id": "w.white",
-    "revision": 2,
+    "revision": 3,
     "lemma": "white",
     "pos": "adj",
     "level": "A1",
@@ -1626,7 +1626,7 @@
           {
             "id": "o1",
             "pos": "adj",
-            "ko": "흰색의"
+            "ko": "흰"
           },
           {
             "id": "o2",
@@ -1642,7 +1642,7 @@
   },
   {
     "id": "w.black",
-    "revision": 2,
+    "revision": 3,
     "lemma": "black",
     "pos": "adj",
     "level": "A1",
@@ -1657,7 +1657,7 @@
           {
             "id": "o1",
             "pos": "adj",
-            "ko": "검은색의"
+            "ko": "검은"
           },
           {
             "id": "o2",
@@ -2130,7 +2130,7 @@
   },
   {
     "id": "w.give",
-    "revision": 3,
+    "revision": 4,
     "lemma": "give",
     "pos": "verb",
     "level": "A1",
@@ -2154,7 +2154,7 @@
           {
             "id": "o2",
             "pos": "verb",
-            "ko": "웃음·한숨 등을 내다"
+            "ko": "웃다, 한숨을 쉬다 (give a laugh, give a sigh)"
           }
         ]
       }
@@ -3254,7 +3254,7 @@
   },
   {
     "id": "w.grey",
-    "revision": 2,
+    "revision": 3,
     "lemma": "grey",
     "pos": "adj",
     "level": "A2",
@@ -3270,7 +3270,7 @@
           {
             "id": "o1",
             "pos": "adj",
-            "ko": "회색의"
+            "ko": "회색인"
           },
           {
             "id": "o2",
@@ -3525,7 +3525,7 @@
   },
   {
     "id": "w.mean",
-    "revision": 2,
+    "revision": 3,
     "lemma": "mean",
     "pos": "verb",
     "level": "A2",
@@ -3566,7 +3566,7 @@
             ]
           }
         ],
-        "note": "수단은 단수와 복수 모두 means예요. mean 단독에 이 뜻을 붙이지 않아요."
+        "note": "‘수단’이라는 뜻일 때는 하나든 여럿이든 means라고 써요."
       }
     ],
     "auto": false,
@@ -3833,7 +3833,7 @@
   },
   {
     "id": "w.outside",
-    "revision": 2,
+    "revision": 3,
     "lemma": "outside",
     "pos": "adv",
     "level": "A2",
@@ -3858,7 +3858,7 @@
           {
             "id": "o3",
             "pos": "prep",
-            "ko": "~의 밖에"
+            "ko": "~ 밖에, ~ 바깥에"
           }
         ]
       }
@@ -3869,7 +3869,7 @@
   },
   {
     "id": "w.inside",
-    "revision": 2,
+    "revision": 3,
     "lemma": "inside",
     "pos": "adv",
     "level": "A2",
@@ -3894,7 +3894,7 @@
           {
             "id": "o3",
             "pos": "prep",
-            "ko": "~의 안에"
+            "ko": "~ 안에"
           }
         ]
       }

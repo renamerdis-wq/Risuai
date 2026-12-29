@@ -32,6 +32,14 @@ const csv = (path: string): string[][] =>
       return out;
     });
 
+/** (1.84.0) 한국어 교정으로 문구가 바뀐 풀이: 검증 예문은 바뀌기 전 문구로 적혀 있어 새 문구로 읽는다(표제어 + 기존 풀이 → 제안) */
+const reworded = new Map(
+  csv('docs/l31-words/ko183/Review91.csv')
+    .filter((r) => r[0] !== '보류' && r[4])
+    .map((r) => [r[1] + '|' + r[3], r[4]] as [string, string]),
+);
+const now = (lemma: string, ko: string) => reworded.get(lemma + '|' + ko) || ko;
+
 /** 그 문장에서 표제어의 낱말 후보를 찾는다(문장 첫 낱말이 대문자여도 찾는다) */
 const hit = (lemma: string, en: string) => [...matchWords(en, wordIndex()), ...matchWords(en, advIndex())].find((m) => m.lemma === lemma);
 const all = [...(w1500 as WordEntry[]), ...(wBasic as WordEntry[]), ...(wAdv as WordEntry[]), ...(wL28 as WordEntry[])];
@@ -56,7 +64,7 @@ describe('L31 1차 검증 예문 15건', () => {
     expect(m, '낱말 후보').toBeTruthy();
     expect(m.answer.toLowerCase()).toBe(form.toLowerCase());
     expect(m.auto).toBe(false);
-    const o = m.opts!.find((x) => x.ko === want)!;
+    const o = m.opts!.find((x) => x.ko === now(lemma, want))!;
     expect(o, `기대한 풀이가 후보에 남음: ${m.opts!.map((x) => x.ko).join(' | ')}`).toBeTruthy();
     expect(o.pos).toBe(pos);
     if (m.lead) expect(m.lead, '먼저 보이는 풀이에 기대한 풀이가 있음').toContain(o.id);
@@ -77,7 +85,7 @@ describe('L31 2차 검증 예문 30건', () => {
   it.each(csv('docs/l31-words/second/examples.csv'))('%s · %s', (lemma, en, want) => {
     const m = hit(lemma, en)!;
     expect(m, '낱말 후보').toBeTruthy();
-    const o = m.opts!.find((x) => x.ko === want)!;
+    const o = m.opts!.find((x) => x.ko === now(lemma, want))!;
     expect(o, `기대한 풀이가 후보에 남음: ${m.opts!.map((x) => x.ko).join(' | ')}`).toBeTruthy();
     if (m.lead) expect(m.lead, '먼저 보이는 풀이에 기대한 풀이가 있음').toContain(o.id);
   });
@@ -150,5 +158,31 @@ describe('L31 예전 카드와 백업', () => {
     const data = (out as any).data || cur;
     expect(data.cards.find((c: any) => c.id === 'c1')).toMatchObject({ meaningKo: '힘껏 끌다, 운반하다 / 한 번에 거둔 양', senseId: 'main', dictRev: 1, srs: { stage: 2, due: '2026-06-20' } });
     expect(data.reviews.filter((x: any) => x.cardId === 'c1').length).toBe(1);
+  });
+});
+
+describe('1.84.0 한국어 풀이 · 참고 설명 교정(ko183)', () => {
+  const rows = csv('docs/l31-words/ko183/Review91.csv');
+  it('표현 개선 70 · 수정 제안 18건이 그 선택지에 들어갔고(ID · 품사 그대로), 보류 3건은 기존 값이다', () => {
+    let applied = 0;
+    let held = 0;
+    for (const [verdict, , pos, old, next, , wid, , sid, oid] of rows) {
+      const o = wordEntry(wid)!.senses.find((s) => s.id === sid)!.options!.find((x) => x.id === oid)!;
+      expect(o.pos).toBe(pos);
+      if (verdict === '보류') (expect(o.ko).toBe(old), held++);
+      else (expect(o.ko).toBe(next), applied++);
+    }
+    expect([applied, held]).toEqual([88, 3]);
+  });
+  it('참고 설명 8건이 바뀌고 12건은 그대로다. 기존 뜻 ID와 문구는 손대지 않았다', () => {
+    let changed = 0;
+    for (const [verdict, , , old, next, , wid, , sid] of csv('docs/l31-words/ko183/Notes183.csv')) {
+      const s = wordEntry(wid)!.senses.find((x) => x.id === sid)!;
+      if (verdict === '표현 개선') (expect(s.note).toBe(next), changed++);
+      else expect(s.note).toBe(old);
+    }
+    expect(changed).toBe(8);
+    expect(wordEntry('w.haul')!.senses[0].ko).toBe('힘껏 끌다, 운반하다 / 한 번에 거둔 양');
+    expect(wordEntry('w.vision')!.senses[0].options!.map((o) => o.ko)).toContain('눈앞에 보이는 환영');
   });
 });

@@ -88,7 +88,7 @@ it('13차 선별 7개와 기존 4개는 뜻 확인 전용이며 명사 뜻도 �
   expect(entries.slice(1509).map(e => e.lemma).sort()).toEqual(['compartment','dent','gruffly','grumble','haul','hunched','unhurried']);
   for (const [form, level, gloss] of [
     ['hauled','C1','끌다'], ['grumbled','B2','우르릉'], ['unhurried','C1','느긋'],
-    ['dents','C1','자국'], ['compartments','B2','객실 칸'], ['gruffly','C1','퉁명'],
+    ['dents','C1','자국'], ['compartments','B2','칸막이 객실'], ['gruffly','C1','퉁명'],
     ['hunched','C1','웅크린'], ['counter','B1','조리대'], ['place','B1','가게'],
     ['inched','B2','조금씩'], ['properly','B1','충분히'],
   ]) {

@@ -135,7 +135,7 @@
  },
  {
   "id": "w.cuff",
-  "revision": 2,
+  "revision": 3,
   "lemma": "cuff",
   "pos": "noun",
   "level": "C1",
@@ -159,7 +159,7 @@
       "ko": "수갑 (주로 cuffs)"
      }
     ],
-    "note": "cuffs는 소매 끝 여러 개 또는 수갑일 수 있어요."
+    "note": "cuffs는 옷의 ‘소매 끝’이나 ‘수갑’을 뜻할 수 있어요."
    }
   ],
   "auto": false,
@@ -168,7 +168,7 @@
  },
  {
   "id": "w.hiss",
-  "revision": 2,
+  "revision": 3,
   "lemma": "hiss",
   "pos": "verb",
   "level": "C1",
@@ -191,7 +191,7 @@
      {
       "id": "o2",
       "pos": "verb",
-      "ko": "이를 악물고 낮게 말하다"
+      "ko": "낮고 날카롭게 쏘아붙이다"
      },
      {
       "id": "o3",
@@ -380,7 +380,7 @@
  },
  {
   "id": "w.snort",
-  "revision": 3,
+  "revision": 4,
   "lemma": "snort",
   "pos": "verb",
   "level": "C1",
@@ -408,7 +408,7 @@
      {
       "id": "o3",
       "pos": "noun",
-      "ko": "콧소리"
+      "ko": "코웃음 소리, 콧김을 뿜는 소리"
      }
     ]
    }
@@ -514,7 +514,7 @@
  },
  {
   "id": "w.shuffle",
-  "revision": 2,
+  "revision": 3,
   "lemma": "shuffle",
   "pos": "verb",
   "level": "C1",
@@ -547,7 +547,7 @@
      {
       "id": "o4",
       "pos": "noun",
-      "ko": "끄는 발소리",
+      "ko": "발을 끌며 걷는 소리",
       "onlyForms": [
        "shuffle",
        "shuffles"
@@ -639,7 +639,7 @@
  },
  {
   "id": "w.clink",
-  "revision": 2,
+  "revision": 3,
   "lemma": "clink",
   "pos": "verb",
   "level": "C2",
@@ -657,7 +657,7 @@
      {
       "id": "o1",
       "pos": "verb",
-      "ko": "유리나 금속이 맑게 부딪히다"
+      "ko": "유리나 금속이 부딪혀 맑은 소리가 나다"
      },
      {
       "id": "o2",

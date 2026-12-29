@@ -44,7 +44,7 @@
   },
   {
     "id": "w.leave",
-    "revision": 6,
+    "revision": 7,
     "lemma": "leave",
     "pos": "verb",
     "level": "A2",
@@ -70,7 +70,7 @@
             "ko": "남겨 두다"
           }
         ],
-        "note": "left는 leave의 과거형·과거분사이기도 하고 ‘왼쪽’, ‘남은’으로도 쓰여요. 별도 표제어와 구별하세요."
+        "note": "left는 leave의 과거형이나 과거분사예요. 문장에 따라 ‘왼쪽’이나 ‘남은’이라는 뜻도 있어요."
       }
     ],
     "source": "original",
@@ -357,7 +357,7 @@
   },
   {
     "id": "w.drop",
-    "revision": 6,
+    "revision": 7,
     "lemma": "drop",
     "pos": "verb",
     "level": "A2",
@@ -380,7 +380,7 @@
           {
             "id": "o2",
             "pos": "verb",
-            "ko": "처지다"
+            "ko": "아래로 처지다"
           },
           {
             "id": "o3",
@@ -1034,7 +1034,7 @@
   },
   {
     "id": "w.glance",
-    "revision": 5,
+    "revision": 6,
     "lemma": "glance",
     "pos": "verb",
     "level": "B1",
@@ -1057,7 +1057,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "눈길"
+            "ko": "흘끗 보는 눈길"
           }
         ]
       }
@@ -1165,7 +1165,7 @@
   },
   {
     "id": "w.rise",
-    "revision": 5,
+    "revision": 6,
     "lemma": "rise",
     "pos": "verb",
     "level": "B1",
@@ -1192,7 +1192,7 @@
             "ko": "상승"
           }
         ],
-        "note": "rose가 명사 ‘장미’이면 rise와 구별하세요."
+        "note": "rose는 rise의 과거형이에요. 명사로는 ‘장미’라는 뜻도 있어요."
       }
     ],
     "source": "original",
@@ -2298,7 +2298,7 @@
   },
   {
     "id": "w.nod",
-    "revision": 4,
+    "revision": 5,
     "lemma": "nod",
     "pos": "verb",
     "level": "B1",
@@ -2321,7 +2321,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "끄덕임"
+            "ko": "고개를 끄덕이는 동작"
           }
         ]
       }
@@ -2988,7 +2988,7 @@
   },
   {
     "id": "w.admit",
-    "revision": 3,
+    "revision": 4,
     "lemma": "admit",
     "pos": "verb",
     "level": "B1",
@@ -3011,7 +3011,7 @@
           {
             "id": "o2",
             "pos": "verb",
-            "ko": "입장을 허락하다"
+            "ko": "들어오도록 허락하다"
           }
         ]
       }
@@ -3565,7 +3565,7 @@
   },
   {
     "id": "w.shiver",
-    "revision": 4,
+    "revision": 5,
     "lemma": "shiver",
     "pos": "verb",
     "level": "B2",
@@ -3588,7 +3588,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "전율"
+            "ko": "몸의 떨림, 전율"
           }
         ]
       }
@@ -3641,7 +3641,7 @@
   },
   {
     "id": "w.clutch",
-    "revision": 4,
+    "revision": 5,
     "lemma": "clutch",
     "pos": "verb",
     "level": "B2",
@@ -3664,7 +3664,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "움켜쥠"
+            "ko": "꽉 움켜쥐는 동작"
           }
         ]
       }
@@ -3722,7 +3722,7 @@
   },
   {
     "id": "w.drag",
-    "revision": 4,
+    "revision": 5,
     "lemma": "drag",
     "pos": "verb",
     "level": "B1",
@@ -3745,7 +3745,7 @@
           {
             "id": "o2",
             "pos": "verb",
-            "ko": "질질 끌리다"
+            "ko": "질질 끌리다 (옷자락 등)"
           }
         ]
       }
@@ -4120,7 +4120,7 @@
   },
   {
     "id": "w.twist",
-    "revision": 4,
+    "revision": 5,
     "lemma": "twist",
     "pos": "verb",
     "level": "B2",
@@ -4148,7 +4148,7 @@
           {
             "id": "o3",
             "pos": "noun",
-            "ko": "종이를 비틀어 만든 작은 봉지"
+            "ko": "종이를 비틀어 싼 작은 꾸러미"
           }
         ]
       }
@@ -4969,7 +4969,7 @@
   },
   {
     "id": "w.resist",
-    "revision": 3,
+    "revision": 4,
     "lemma": "resist",
     "pos": "verb",
     "level": "B2",
@@ -4992,7 +4992,7 @@
           {
             "id": "o2",
             "pos": "verb",
-            "ko": "참다"
+            "ko": "유혹이나 충동을 참다"
           }
         ]
       }
@@ -5530,7 +5530,7 @@
   },
   {
     "id": "w.throat",
-    "revision": 2,
+    "revision": 3,
     "lemma": "throat",
     "pos": "noun",
     "level": "B1",
@@ -5546,7 +5546,7 @@
           {
             "id": "o1",
             "pos": "noun",
-            "ko": "목구멍 · 목"
+            "ko": "목구멍, 목"
           }
         ]
       }
@@ -5651,7 +5651,7 @@
   },
   {
     "id": "w.entrance",
-    "revision": 2,
+    "revision": 3,
     "lemma": "entrance",
     "pos": "noun",
     "level": "B1",
@@ -5672,7 +5672,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "입장, 들어감"
+            "ko": "입장, 안으로 들어가는 일"
           }
         ]
       }
@@ -6259,7 +6259,7 @@
   },
   {
     "id": "w.collar",
-    "revision": 2,
+    "revision": 3,
     "lemma": "collar",
     "pos": "noun",
     "level": "B2",
@@ -6280,7 +6280,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "동물의 목줄"
+            "ko": "동물의 목에 채우는 띠"
           }
         ]
       }
@@ -6337,7 +6337,7 @@
   },
   {
     "id": "w.reflection",
-    "revision": 2,
+    "revision": 3,
     "lemma": "reflection",
     "pos": "noun",
     "level": "B2",
@@ -6358,7 +6358,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "곰곰이 되돌아봄"
+            "ko": "깊이 생각해 봄, 성찰"
           }
         ]
       }
@@ -6691,7 +6691,7 @@
   },
   {
     "id": "w.guilt",
-    "revision": 2,
+    "revision": 3,
     "lemma": "guilt",
     "pos": "noun",
     "level": "B2",
@@ -6711,7 +6711,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "법적 유죄"
+            "ko": "유죄"
           }
         ]
       }
@@ -7118,7 +7118,7 @@
   },
   {
     "id": "w.soft",
-    "revision": 2,
+    "revision": 3,
     "lemma": "soft",
     "pos": "adj",
     "level": "B1",
@@ -7140,7 +7140,7 @@
           {
             "id": "o2",
             "pos": "adj",
-            "ko": "목소리·소리가 나지막한"
+            "ko": "소리가 나지막한"
           }
         ]
       }
@@ -9242,7 +9242,7 @@
   },
   {
     "id": "w.acknowledge",
-    "revision": 2,
+    "revision": 3,
     "lemma": "acknowledge",
     "pos": "verb",
     "level": "B2",
@@ -9265,7 +9265,7 @@
           {
             "id": "o2",
             "pos": "verb",
-            "ko": "알아봤다는 표시를 하다"
+            "ko": "알아봤다는 뜻으로 눈짓이나 인사를 하다"
           }
         ]
       }
@@ -10123,7 +10123,7 @@
   },
   {
     "id": "w.retort",
-    "revision": 3,
+    "revision": 4,
     "lemma": "retort",
     "pos": "verb",
     "level": "B2",
@@ -10146,7 +10146,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "반박"
+            "ko": "쏘아붙이는 대꾸"
           }
         ]
       }
@@ -10199,7 +10199,7 @@
   },
   {
     "id": "w.tease",
-    "revision": 4,
+    "revision": 5,
     "lemma": "tease",
     "pos": "verb",
     "level": "B2",
@@ -10222,7 +10222,7 @@
           {
             "id": "o2",
             "pos": "verb",
-            "ko": "살살 빼내다, 풀다"
+            "ko": "살살 당겨 빼내거나 풀다"
           }
         ]
       }
@@ -10456,7 +10456,7 @@
   },
   {
     "id": "w.stammer",
-    "revision": 3,
+    "revision": 4,
     "lemma": "stammer",
     "pos": "verb",
     "level": "B2",
@@ -10479,7 +10479,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "말더듬"
+            "ko": "말을 더듬는 증상"
           }
         ]
       }
@@ -10644,7 +10644,7 @@
   },
   {
     "id": "w.peer",
-    "revision": 3,
+    "revision": 4,
     "lemma": "peer",
     "pos": "verb",
     "level": "B2",
@@ -10662,7 +10662,7 @@
           {
             "id": "o1",
             "pos": "verb",
-            "ko": "유심히 보다"
+            "ko": "유심히 들여다보다"
           },
           {
             "id": "o2",
@@ -12041,7 +12041,7 @@
   },
   {
     "id": "w.warmth",
-    "revision": 2,
+    "revision": 3,
     "lemma": "warmth",
     "pos": "noun",
     "level": "B2",
@@ -12056,7 +12056,7 @@
           {
             "id": "o1",
             "pos": "noun",
-            "ko": "따뜻한 온기"
+            "ko": "온기, 따뜻함"
           },
           {
             "id": "o2",
@@ -12104,7 +12104,7 @@
   },
   {
     "id": "w.bond",
-    "revision": 2,
+    "revision": 3,
     "lemma": "bond",
     "pos": "noun",
     "level": "B2",
@@ -12125,7 +12125,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "끈"
+            "ko": "몸을 묶는 끈, 포승 (주로 bonds)"
           }
         ]
       }
@@ -12464,7 +12464,7 @@
   },
   {
     "id": "w.admission",
-    "revision": 2,
+    "revision": 3,
     "lemma": "admission",
     "pos": "noun",
     "level": "B2",
@@ -12485,7 +12485,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "입장"
+            "ko": "입장, 입장 허가"
           }
         ]
       }
@@ -12965,7 +12965,7 @@
   },
   {
     "id": "w.panic",
-    "revision": 3,
+    "revision": 4,
     "lemma": "panic",
     "pos": "noun",
     "level": "B2",
@@ -12983,12 +12983,12 @@
           {
             "id": "o1",
             "pos": "noun",
-            "ko": "공황"
+            "ko": "극심한 공포, 공황"
           },
           {
             "id": "o2",
             "pos": "verb",
-            "ko": "당황하다"
+            "ko": "겁에 질려 어쩔 줄 모르다"
           }
         ]
       }
@@ -13379,7 +13379,7 @@
   },
   {
     "id": "w.forgiving",
-    "revision": 2,
+    "revision": 3,
     "lemma": "forgiving",
     "pos": "adj",
     "level": "B1",
@@ -13399,7 +13399,7 @@
           {
             "id": "o2",
             "pos": "adj",
-            "ko": "실수해도 문제가 적은"
+            "ko": "작은 실수는 쉽게 만회할 수 있는"
           },
           {
             "id": "o3",
@@ -13987,7 +13987,7 @@
   },
   {
     "id": "w.embarrassed",
-    "revision": 2,
+    "revision": 3,
     "lemma": "embarrassed",
     "pos": "adj",
     "level": "B1",
@@ -14002,7 +14002,7 @@
           {
             "id": "o1",
             "pos": "adj",
-            "ko": "당황하고 창피한"
+            "ko": "당황한, 창피한"
           }
         ]
       }
@@ -14427,7 +14427,7 @@
   },
   {
     "id": "w.generous",
-    "revision": 2,
+    "revision": 3,
     "lemma": "generous",
     "pos": "adj",
     "level": "B2",
@@ -14442,7 +14442,7 @@
           {
             "id": "o1",
             "pos": "adj",
-            "ko": "사람에게 후한, 너그러운"
+            "ko": "남에게 후한, 너그러운"
           },
           {
             "id": "o2",
@@ -15166,7 +15166,7 @@
   },
   {
     "id": "w.impatient",
-    "revision": 2,
+    "revision": 3,
     "lemma": "impatient",
     "pos": "adj",
     "level": "B2",
@@ -15186,7 +15186,7 @@
           {
             "id": "o2",
             "pos": "adj",
-            "ko": "몹시 기다리는"
+            "ko": "어서 ~하고 싶어 하는"
           }
         ]
       }
@@ -17028,7 +17028,7 @@
   },
   {
     "id": "w.glimmer",
-    "revision": 3,
+    "revision": 4,
     "lemma": "glimmer",
     "pos": "verb",
     "level": "C1",
@@ -17051,7 +17051,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "희미한 기미"
+            "ko": "희미한 빛, 어렴풋한 기미"
           }
         ]
       }
@@ -17066,7 +17066,7 @@
   },
   {
     "id": "w.glint",
-    "revision": 3,
+    "revision": 4,
     "lemma": "glint",
     "pos": "verb",
     "level": "C1",
@@ -17089,7 +17089,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "눈빛"
+            "ko": "반짝이는 빛, 번뜩이는 눈빛"
           }
         ]
       }
@@ -17400,7 +17400,7 @@
   },
   {
     "id": "w.clatter",
-    "revision": 3,
+    "revision": 4,
     "lemma": "clatter",
     "pos": "verb",
     "level": "C1",
@@ -17418,7 +17418,7 @@
           {
             "id": "o1",
             "pos": "verb",
-            "ko": "달그락거리다"
+            "ko": "덜컹거리다, 달그락거리다"
           },
           {
             "id": "o2",
@@ -17847,7 +17847,7 @@
   },
   {
     "id": "w.tug",
-    "revision": 3,
+    "revision": 4,
     "lemma": "tug",
     "pos": "verb",
     "level": "C1",
@@ -17870,7 +17870,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "당김"
+            "ko": "힘껏 한 번 잡아당김"
           }
         ]
       }
@@ -18255,7 +18255,7 @@
   },
   {
     "id": "w.coil",
-    "revision": 3,
+    "revision": 4,
     "lemma": "coil",
     "pos": "verb",
     "level": "C1",
@@ -18278,7 +18278,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "둥글게 감은 것, 고리"
+            "ko": "고리 모양으로 감은 것"
           }
         ]
       }
@@ -19662,7 +19662,7 @@
   },
   {
     "id": "w.block",
-    "revision": 4,
+    "revision": 5,
     "lemma": "block",
     "pos": "verb",
     "level": "B1",
@@ -19685,7 +19685,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "구역"
+            "ko": "(도로로 둘러싸인) 한 구역"
           }
         ]
       }
@@ -20122,7 +20122,7 @@
   },
   {
     "id": "w.deal",
-    "revision": 4,
+    "revision": 5,
     "lemma": "deal",
     "pos": "verb",
     "level": "B1",
@@ -20140,7 +20140,7 @@
           {
             "id": "o1",
             "pos": "verb",
-            "ko": "다루다"
+            "ko": "~을 다루다 (deal with)"
           },
           {
             "id": "o2",
@@ -20474,7 +20474,7 @@
   },
   {
     "id": "w.fail",
-    "revision": 4,
+    "revision": 5,
     "lemma": "fail",
     "pos": "verb",
     "level": "B1",
@@ -20497,7 +20497,7 @@
           {
             "id": "o2",
             "pos": "verb",
-            "ko": "하지 못하다"
+            "ko": "~하지 못하다 (fail to)"
           }
         ]
       }
@@ -21307,7 +21307,7 @@
   },
   {
     "id": "w.pass",
-    "revision": 4,
+    "revision": 5,
     "lemma": "pass",
     "pos": "verb",
     "level": "B1",
@@ -21340,7 +21340,7 @@
           {
             "id": "o4",
             "pos": "noun",
-            "ko": "공을 동료에게 넘기는 플레이",
+            "ko": "동료에게 공을 넘기는 동작",
             "onlyForms": [
               "pass",
               "passes"
@@ -22317,7 +22317,7 @@
   },
   {
     "id": "w.distress",
-    "revision": 2,
+    "revision": 3,
     "lemma": "distress",
     "pos": "noun",
     "level": "C1",
@@ -22337,7 +22337,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "위난, 조난"
+            "ko": "위급한 상황, 조난"
           }
         ]
       }
@@ -22601,7 +22601,7 @@
   },
   {
     "id": "w.implication",
-    "revision": 2,
+    "revision": 3,
     "lemma": "implication",
     "pos": "noun",
     "level": "C1",
@@ -22617,12 +22617,12 @@
           {
             "id": "o1",
             "pos": "noun",
-            "ko": "함축"
+            "ko": "말에 담긴 숨은 뜻"
           },
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "영향"
+            "ko": "예상되는 영향, 여파"
           }
         ]
       }
@@ -23083,7 +23083,7 @@
   },
   {
     "id": "w.verdict",
-    "revision": 2,
+    "revision": 3,
     "lemma": "verdict",
     "pos": "noun",
     "level": "C1",
@@ -23099,7 +23099,7 @@
           {
             "id": "o1",
             "pos": "noun",
-            "ko": "평결"
+            "ko": "배심원의 평결"
           },
           {
             "id": "o2",
@@ -23166,7 +23166,7 @@
   },
   {
     "id": "w.custody",
-    "revision": 2,
+    "revision": 3,
     "lemma": "custody",
     "pos": "noun",
     "level": "C1",
@@ -23181,7 +23181,7 @@
           {
             "id": "o1",
             "pos": "noun",
-            "ko": "보호·양육권"
+            "ko": "보호, 양육권"
           },
           {
             "id": "o2",
@@ -23374,7 +23374,7 @@
   },
   {
     "id": "w.facade",
-    "revision": 2,
+    "revision": 3,
     "lemma": "facade",
     "pos": "noun",
     "level": "C1",
@@ -23390,7 +23390,7 @@
           {
             "id": "o1",
             "pos": "noun",
-            "ko": "겉모습"
+            "ko": "속내를 감추는 겉모습"
           },
           {
             "id": "o2",
@@ -23467,7 +23467,7 @@
   },
   {
     "id": "w.glimpse",
-    "revision": 2,
+    "revision": 3,
     "lemma": "glimpse",
     "pos": "noun",
     "level": "C1",
@@ -23483,7 +23483,7 @@
           {
             "id": "o1",
             "pos": "noun",
-            "ko": "언뜻 봄"
+            "ko": "언뜻 보는 것"
           },
           {
             "id": "o2",
@@ -24131,7 +24131,7 @@
   },
   {
     "id": "w.feature",
-    "revision": 2,
+    "revision": 3,
     "lemma": "feature",
     "pos": "noun",
     "level": "B2",
@@ -24155,7 +24155,7 @@
             "ko": "얼굴 생김새 (주로 features)"
           }
         ],
-        "note": "features를 이목구비로 단정하지 않아요. 기능이나 특징의 복수도 가능해요."
+        "note": "features는 얼굴을 말할 때는 ‘이목구비’, 사물에 대해서는 ‘특징’이나 ‘기능’을 뜻할 수 있어요."
       }
     ],
     "source": "original",
@@ -24573,7 +24573,7 @@
   },
   {
     "id": "w.trail",
-    "revision": 3,
+    "revision": 4,
     "lemma": "trail",
     "pos": "noun",
     "level": "B2",
@@ -24609,7 +24609,7 @@
           {
             "id": "o3",
             "pos": "verb",
-            "ko": "끌리다"
+            "ko": "뒤로 늘어져 끌리다"
           },
           {
             "id": "o4",
@@ -25043,7 +25043,7 @@
   },
   {
     "id": "w.spark",
-    "revision": 2,
+    "revision": 3,
     "lemma": "spark",
     "pos": "noun",
     "level": "B2",
@@ -25064,7 +25064,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "계기"
+            "ko": "불씨, 계기"
           }
         ]
       }
@@ -25630,7 +25630,7 @@
   },
   {
     "id": "w.muted",
-    "revision": 2,
+    "revision": 3,
     "lemma": "muted",
     "pos": "adj",
     "level": "C1",
@@ -25645,7 +25645,7 @@
           {
             "id": "o1",
             "pos": "adj",
-            "ko": "소리가 죽은, 나지막한"
+            "ko": "소리가 약해진, 나지막한"
           },
           {
             "id": "o2",
@@ -25680,7 +25680,7 @@
   },
   {
     "id": "w.strained",
-    "revision": 2,
+    "revision": 3,
     "lemma": "strained",
     "pos": "adj",
     "level": "C1",
@@ -25700,7 +25700,7 @@
           {
             "id": "o2",
             "pos": "adj",
-            "ko": "억지로 낸"
+            "ko": "억지로 지은 (미소 등), 억지로 낸 (소리 등)"
           }
         ]
       }
@@ -25773,7 +25773,7 @@
   },
   {
     "id": "w.delicate",
-    "revision": 2,
+    "revision": 3,
     "lemma": "delicate",
     "pos": "adj",
     "level": "C1",
@@ -25793,7 +25793,7 @@
           {
             "id": "o2",
             "pos": "adj",
-            "ko": "다루기 힘든"
+            "ko": "조심스럽게 다뤄야 하는"
           }
         ]
       }
@@ -25849,7 +25849,7 @@
   },
   {
     "id": "w.utter",
-    "revision": 2,
+    "revision": 3,
     "lemma": "utter",
     "pos": "adj",
     "level": "C1",
@@ -25869,7 +25869,7 @@
           {
             "id": "o2",
             "pos": "verb",
-            "ko": "말을 내뱉다"
+            "ko": "말을 하다, 소리를 내다"
           }
         ]
       }
@@ -26256,7 +26256,7 @@
   },
   {
     "id": "w.reserved",
-    "revision": 2,
+    "revision": 3,
     "lemma": "reserved",
     "pos": "adj",
     "level": "C1",
@@ -26271,7 +26271,7 @@
           {
             "id": "o1",
             "pos": "adj",
-            "ko": "내성적인"
+            "ko": "감정을 잘 드러내지 않는"
           },
           {
             "id": "o2",
@@ -26313,7 +26313,7 @@
   },
   {
     "id": "w.stern",
-    "revision": 3,
+    "revision": 4,
     "lemma": "stern",
     "pos": "adj",
     "level": "C1",
@@ -26341,7 +26341,7 @@
           {
             "id": "o3",
             "pos": "noun",
-            "ko": "선미"
+            "ko": "배의 뒷부분, 선미"
           }
         ]
       }
@@ -28321,7 +28321,7 @@
   },
   {
     "id": "w.dare",
-    "revision": 2,
+    "revision": 3,
     "lemma": "dare",
     "pos": "verb",
     "level": "B2",
@@ -28339,12 +28339,12 @@
           {
             "id": "o1",
             "pos": "verb",
-            "ko": "감히 하다"
+            "ko": "감히 ~하다"
           },
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "도전"
+            "ko": "해 보라는 도발, 도전"
           }
         ]
       }
@@ -28489,7 +28489,7 @@
   },
   {
     "id": "w.drown",
-    "revision": 2,
+    "revision": 3,
     "lemma": "drown",
     "pos": "verb",
     "level": "B2",
@@ -28520,7 +28520,7 @@
             "ko": "물에 잠기게 하다"
           }
         ],
-        "note": "drown out은 소리에 묻히게 하다. 물에 잠기게 하는 뜻과 구분."
+        "note": "drown out은 ‘더 큰 소리로 다른 소리를 묻히게 하다’라는 뜻이에요."
       }
     ],
     "source": "original",
@@ -29427,7 +29427,7 @@
   },
   {
     "id": "w.monitor",
-    "revision": 2,
+    "revision": 3,
     "lemma": "monitor",
     "pos": "verb",
     "level": "B2",
@@ -29450,7 +29450,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "화면"
+            "ko": "모니터, 화면"
           }
         ]
       }
@@ -30254,7 +30254,7 @@
   },
   {
     "id": "w.ruin",
-    "revision": 2,
+    "revision": 3,
     "lemma": "ruin",
     "pos": "verb",
     "level": "B2",
@@ -30277,7 +30277,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "폐허"
+            "ko": "폐허, 유적 (주로 ruins)"
           }
         ]
       }
@@ -30657,7 +30657,7 @@
   },
   {
     "id": "w.strike",
-    "revision": 2,
+    "revision": 3,
     "lemma": "strike",
     "pos": "verb",
     "level": "B2",
@@ -30707,7 +30707,7 @@
           {
             "id": "o4",
             "pos": "noun",
-            "ko": "타격, 내리침",
+            "ko": "타격, 한 번 치는 동작",
             "onlyForms": [
               "strike",
               "strikes"
@@ -30831,7 +30831,7 @@
   },
   {
     "id": "w.sweep",
-    "revision": 2,
+    "revision": 3,
     "lemma": "sweep",
     "pos": "verb",
     "level": "B2",
@@ -30859,7 +30859,7 @@
           {
             "id": "o3",
             "pos": "noun",
-            "ko": "휩쓸기"
+            "ko": "한 번에 쓸어내는 동작"
           }
         ]
       }
@@ -34211,7 +34211,7 @@
   },
   {
     "id": "w.brood",
-    "revision": 3,
+    "revision": 4,
     "lemma": "brood",
     "pos": "verb",
     "level": "C1",
@@ -34229,12 +34229,12 @@
           {
             "id": "o1",
             "pos": "verb",
-            "ko": "골똘히 걱정하다"
+            "ko": "걱정거리를 곱씹다"
           },
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "한배의 새끼"
+            "ko": "한배에서 난 새끼들, 한 둥지의 새끼들"
           },
           {
             "id": "o3",
@@ -34293,7 +34293,7 @@
   },
   {
     "id": "w.coax",
-    "revision": 2,
+    "revision": 3,
     "lemma": "coax",
     "pos": "verb",
     "level": "C1",
@@ -34311,7 +34311,7 @@
           {
             "id": "o1",
             "pos": "verb",
-            "ko": "달래서 유도하다"
+            "ko": "살살 달래서 ~하게 하다"
           }
         ]
       }
@@ -34466,7 +34466,7 @@
   },
   {
     "id": "w.curl",
-    "revision": 2,
+    "revision": 3,
     "lemma": "curl",
     "pos": "verb",
     "level": "C1",
@@ -34484,7 +34484,7 @@
           {
             "id": "o1",
             "pos": "verb",
-            "ko": "말리다"
+            "ko": "돌돌 말리다, 곱슬거리다"
           },
           {
             "id": "o2",
@@ -34846,7 +34846,7 @@
   },
   {
     "id": "w.dwell",
-    "revision": 2,
+    "revision": 3,
     "lemma": "dwell",
     "pos": "verb",
     "level": "C1",
@@ -34868,7 +34868,7 @@
             "ko": "머무르다, 거주하다"
           }
         ],
-        "note": "dwell on은 ‘오래 생각하다, 곱씹다’로 묶어 제시."
+        "note": "dwell on은 ‘~을 오래 생각하다, 곱씹다’라는 뜻이에요."
       }
     ],
     "source": "original",
@@ -36398,7 +36398,7 @@
   },
   {
     "id": "w.resort",
-    "revision": 2,
+    "revision": 3,
     "lemma": "resort",
     "pos": "verb",
     "level": "C1",
@@ -36416,7 +36416,7 @@
           {
             "id": "o1",
             "pos": "verb",
-            "ko": "의지하다"
+            "ko": "다른 방도가 없어 ~에 의존하다 (resort to)"
           },
           {
             "id": "o2",
@@ -36789,7 +36789,7 @@
   },
   {
     "id": "w.smirk",
-    "revision": 2,
+    "revision": 3,
     "lemma": "smirk",
     "pos": "verb",
     "level": "C1",
@@ -36807,12 +36807,12 @@
           {
             "id": "o1",
             "pos": "verb",
-            "ko": "능글맞게 웃다"
+            "ko": "잘난 듯이 씩 웃다"
           },
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "능글맞은 웃음"
+            "ko": "잘난 듯이 짓는 웃음"
           }
         ]
       }
@@ -37278,7 +37278,7 @@
   },
   {
     "id": "w.weave",
-    "revision": 2,
+    "revision": 3,
     "lemma": "weave",
     "pos": "verb",
     "level": "C1",
@@ -37297,7 +37297,7 @@
           {
             "id": "o1",
             "pos": "verb",
-            "ko": "짜다"
+            "ko": "천이나 바구니를 짜다"
           },
           {
             "id": "o2",
@@ -38733,7 +38733,7 @@
   },
   {
     "id": "w.recognition",
-    "revision": 2,
+    "revision": 3,
     "lemma": "recognition",
     "pos": "noun",
     "level": "C1",
@@ -38748,7 +38748,7 @@
           {
             "id": "o1",
             "pos": "noun",
-            "ko": "알아봄"
+            "ko": "사람이나 사물을 알아보는 것"
           },
           {
             "id": "o2",
@@ -39054,7 +39054,7 @@
   },
   {
     "id": "w.vision",
-    "revision": 2,
+    "revision": 3,
     "lemma": "vision",
     "pos": "noun",
     "level": "C1",
@@ -39075,7 +39075,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "환영"
+            "ko": "눈앞에 보이는 환영"
           }
         ]
       }
@@ -40666,7 +40666,7 @@
   },
   {
     "id": "w.compartment",
-    "revision": 3,
+    "revision": 4,
     "lemma": "compartment",
     "pos": "noun",
     "level": "B2",
@@ -40687,7 +40687,7 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "열차 등의 객실 칸"
+            "ko": "열차 안의 칸막이 객실"
           }
         ]
       }
