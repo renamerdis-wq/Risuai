@@ -1451,9 +1451,13 @@ async function chooseDevice(page) {
       expect(f.art === 'grin' && !f.still && nine(f.size) && f.dust === 0 && f.inStage && grinFrames >= 6 && Math.abs(f.box[3] - idleBox[3]) <= 1 && Math.abs(f.box[1] - idleBox[1]) <= 4, `${tag} 웃는 꼬질이: 9칸 시트가 움직이고(본 칸 ${grinFrames}), 얼룩을 덧얹지 않으며 평소와 같은 자리 · 크기: ` + JSON.stringify({ f, idleBox }));
       await film(2800);
       await shot(p, `153-grin-${w}`);
-      // 쓰다듬기: 웃고 돌아온다(첫 대기 구간을 건너뛴다). 끝나면 다시 꼬질이 대기
-      await p.locator('.study .stage .mascot').click();
+      // 쓰다듬기(잉수의 방에서 잉수를 누른다): 웃고 돌아온다(첫 대기 구간을 건너뛴다). 끝나면 다시 꼬질이 대기
+      await toRoom(p);
+      await careSet(p, { clean: 30 });
+      await patIt(p);
       await p.waitForTimeout(120);
+      const patOn = await dev(p, () => { const c = window.__dev.app.scratch.care; return !!(c && c.anim && c.anim.mood === 'grin'); });
+      expect(patOn, `${tag} 잉수의 방에서 잉수를 누르면 쓰다듬기 반응(grin)이 시작됨`);
       const pat = await frame();
       const patFrames = await watch(1500);
       await film(400);
@@ -1464,8 +1468,10 @@ async function chooseDevice(page) {
       for (const wait of [350, 1250, 2100]) {
         await careSet(p, { clean: 30 });
         await p.waitForTimeout(wait);
-        await p.locator('.study .stage .mascot').click();
+        await patIt(p);
         const t0 = Date.now();
+        await p.waitForTimeout(40);
+        const reacting = await dev(p, () => { const c = window.__dev.app.scratch.care; return !!(c && c.anim && c.anim.mood === 'grin'); });
         const seq = [];
         while (Date.now() - t0 < 2750) { const f = await frame(); seq.push([Date.now() - t0, f.pos]); await p.waitForTimeout(30); }
         const zero = (pos) => /^0(px|%)? /.test(pos + ' ');
@@ -1474,8 +1480,12 @@ async function chooseDevice(page) {
         const tail = back < 0 ? [] : seq.slice(back).filter(([t]) => t - seq[back][0] <= 750);
         const moved = tail.filter(([, pos]) => !zero(pos));
         const lifted = new Set(seq.filter(([t]) => t < 1600).map(([, pos]) => pos)).size;
+        // 반응은 누른 뒤 약 1.87초에 끝난다: 첫 자세로 돌아오는 때가 그 언저리여야 한다(대기가 제 박자대로 돌고 있었다면 시점마다 달라진다)
+        const backAt = back >= 0 ? seq[back][0] : -1;
+        expect(reacting && backAt >= 1600 && backAt <= 2150, `${tag} 대기 ${wait}ms 시점: 쓰다듬기 반응이 시작되고 약 1.87초 뒤 첫 자세로 돌아옴: ` + JSON.stringify({ reacting, backAt }));
         expect(back >= 0 && tail.length >= 8 && moved.length === 0 && lifted >= 6, `${tag} 대기 ${wait}ms 시점에 쓰다듬기: 웃고(${lifted}칸) 첫 자세로 돌아온 뒤 다시 들리지 않음: ` + JSON.stringify({ backAt: back >= 0 ? seq[back][0] : null, moved: moved.slice(0, 4), tail: tail.length }));
       }
+      await toHome(p);
       // 시무룩한 꼬질이(배고프고 꼬질함)
       await careSet(p, { full: 30, clean: 30 });
       f = await frame();
@@ -1510,6 +1520,63 @@ async function chooseDevice(page) {
       expect(a === b.pos && /^0(px|%)? /.test(b.pos + ' ') && (b.art === 'grin' || b.art === 'dirty'), '동작 줄이기: 한 컷(0번)에 머문다: ' + JSON.stringify([a, b]));
     }
     await q.context().close();
+  });
+
+  await test('빨래 중 대사: 옷을 입은 채 꼬질해지면 기본 차림으로 보이는 동안 옷마다 한 줄과 "씻고 나면 다시 입을래!"를 한 번씩 말하고, 옷 선택은 그대로이며 씻으면 그 옷이 다시 보인다. 기본 차림은 기존 대사 그대로이고 쓰다듬기 반응이 밀리지 않는다', async () => {
+    const LINES = { strawberry: '딸기 옷은 지금 빨래 중이야!', bee: '꿀벌 옷에 꿀이 묻었어…', detective: '수사하다가 옷이 더러워졌어!' };
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}×${hgt}`;
+      const p = await careSetup('date=2026-06-10&chat=empty', undefined);
+      await p.setViewportSize({ width: w, height: hgt });
+      const bubble = () => dev(p, () => { const e = document.querySelector('.care-say'); if (!e) return null; const b = e.getBoundingClientRect(); const st = document.querySelector('.study').getBoundingClientRect(); return { text: e.textContent, cut: e.scrollWidth > e.clientWidth + 1 || b.left < 0 || b.right > innerWidth + 0.5, lines: Math.round(b.height / parseFloat(getComputedStyle(e).lineHeight || '20')), inStudy: b.right <= st.right + 1 && b.left >= st.left - 1 }; });
+      const look = () => dev(p, () => { const m = document.querySelector('.study .mascot'); return { outfit: m.getAttribute('data-outfit'), art: m.querySelector('.sprite').dataset.mood, worn: window.__dev.app.store.data.shop.outfit }; });
+      // 기본 차림: 꼬질해져도 빨래 대사가 없다
+      await careSet(p, { clean: 30 });
+      await p.waitForTimeout(300);
+      expect((await bubble()) === null, `${tag} 기본 차림: 빨래 대사 없음: ` + JSON.stringify(await bubble()));
+      for (const outfit of ['strawberry', 'bee', 'detective']) {
+        await dev(p, (id) => { const a = window.__dev.app; a.store.data.shop.outfits = ['bee', 'strawberry', 'detective']; a.store.data.shop.outfit = id; }, outfit);
+        const clean0 = await careSet(p, {});
+        let l = await look();
+        expect(l.outfit === outfit && (await bubble()) === null, `${tag} ${outfit}: 평소에는 그 옷을 입고 있고 말풍선 없음: ` + JSON.stringify(l));
+        // 꼬질해짐: 기본 차림의 꼬질이 + 첫 대사
+        await careSet(p, { clean: 30 });
+        await p.waitForTimeout(150);
+        let b = await bubble();
+        l = await look();
+        expect(l.art === 'grin' && !l.outfit && l.worn === outfit && b && b.text === LINES[outfit] && !b.cut && b.inStudy, `${tag} ${outfit}: 꼬질이 모습(옷은 가려짐, 선택은 그대로)과 첫 대사, 잘림 없음: ` + JSON.stringify({ l, b }));
+        if (outfit === 'detective' || w === 320) await shot(p, `154-laundry-${outfit}-${w}`);
+        // 이어지는 한 줄 → 그 뒤에는 조용하다(다시 그려도 되풀이하지 않는다)
+        await p.waitForFunction(() => (document.querySelector('.care-say') || {}).textContent === '씻고 나면 다시 입을래!', null, { timeout: 6000 });
+        b = await bubble();
+        expect(!b.cut && b.inStudy, `${tag} ${outfit}: 이어지는 대사 "씻고 나면 다시 입을래!", 잘림 없음: ` + JSON.stringify(b));
+        await p.waitForFunction(() => !document.querySelector('.care-say'), null, { timeout: 6000 });
+        await dev(p, () => window.__dev.app.render());
+        await p.waitForTimeout(300);
+        expect((await bubble()) === null, `${tag} ${outfit}: 한 번씩만 말함(다시 그려도 되풀이하지 않음)`);
+        // 쓰다듬기 반응은 그대로 바로 나온다
+        await toRoom(p);
+        await patIt(p);
+        await p.waitForTimeout(200);
+        b = await bubble();
+        expect(b && /헤헤/.test(b.text), `${tag} ${outfit}: 쓰다듬기 반응 대사가 그대로 나옴: ` + JSON.stringify(b));
+        // 씻은 뒤: 선택한 옷이 다시 보인다
+        await p.waitForTimeout(2200);
+        await toHome(p);
+        await careSet(p, { clean: 100 });
+        l = await look();
+        expect(l.outfit === outfit && l.worn === outfit, `${tag} ${outfit}: 씻은 뒤 그 옷이 다시 보임: ` + JSON.stringify(l));
+        if (outfit === 'detective') await shot(p, `154-back-${w}`);
+      }
+      // 배고프고 꼬질함: 시무룩한 꼬질이에서도 같은 대사, 돌봄 안내 한 줄(배고픔)은 그대로 있다
+      await dev(p, () => { const a = window.__dev.app; a.store.data.shop.outfit = 'bee'; });
+      await careSet(p, { full: 30, clean: 30 });
+      await p.waitForTimeout(150);
+      const both = { b: await bubble(), hint: await p.locator('#care-hint').innerText().catch(() => ''), l: await look() };
+      expect(both.l.art === 'dirty' && both.b && both.b.text === LINES.bee && /꼬르륵|배/.test(both.hint), `${tag} 배고프고 꼬질함: 빨래 대사와 배고픔 안내가 함께: ` + JSON.stringify(both));
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
   });
 
   await test('돌봄 2.0 · 오늘 화면: 평소에는 친밀도만, 돌봄이 필요할 때만 한 줄이 뜨고, 방을 누르면 잉수의 방으로 간다', async () => {

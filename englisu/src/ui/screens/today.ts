@@ -39,6 +39,9 @@ import { syncShop } from './shop';
 const MORE_REVIEW = 7;
 
 /** 웃는 꼬질이 한 바퀴는 약 2.67초이고 처음 0.9초는 가만히 있는 구간이다: 쓰다듬었을 때는 그 구간을 0.1초만 남기고 나머지(웃고 돌아오기)를 다 보여 준다 */
+/** 꼬질이 모습에 가려진 옷을 알리는 대사(옷마다 한 줄)와 이어지는 한 줄 */
+const LAUNDRY_LINE: Record<string, string> = { strawberry: '딸기 옷은 지금 빨래 중이야!', bee: '꿀벌 옷에 꿀이 묻었어…', detective: '수사하다가 옷이 더러워졌어!' };
+const LAUNDRY_NEXT = '씻고 나면 다시 입을래!';
 const GRIN_SKIP_MS = 800;
 // 한 바퀴는 80틱(2,667ms)이다: 건너뛴 0.8초와 합쳐 정확히 한 바퀴가 되게 해, 첫 자세로 돌아온 순간에 반응이 끝난다.
 const GRIN_PAT_MS = 1867;
@@ -122,7 +125,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   if (pv && !previewing) delete app.scratch.carePreview;
   const cs = previewing ? pv!.status : statusOf(care, nowMs());
   const pose = poseOf(cs);
-  const cst: { bath?: { n: number; taps?: number; prog?: number; squeezing?: boolean }; snack?: { steps: SnackStep[]; at: number; until: number; help?: boolean; duet?: number }; peek?: MeterId; delta?: { id: MeterId; from: number; to: number }[]; deltaAt?: number; open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; offerAt?: number; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; greeted?: boolean; wakeAt?: number; poseMood?: Mood; poseAt?: number; offerUntil?: number; rollUntil?: number; giftShown?: boolean; touch?: TouchState; press?: { x0: number; y0: number; rx: number; ry: number; at?: number; timer?: ReturnType<typeof setTimeout>; drag?: boolean; done?: boolean } } = (app.scratch.care ??= {});
+  const cst: { bath?: { n: number; taps?: number; prog?: number; squeezing?: boolean }; snack?: { steps: SnackStep[]; at: number; until: number; help?: boolean; duet?: number }; peek?: MeterId; laundry?: { outfit: string; step: number }; delta?: { id: MeterId; from: number; to: number }[]; deltaAt?: number; open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; offerAt?: number; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; greeted?: boolean; wakeAt?: number; poseMood?: Mood; poseAt?: number; offerUntil?: number; rollUntil?: number; giftShown?: boolean; touch?: TouchState; press?: { x0: number; y0: number; rx: number; ry: number; at?: number; timer?: ReturnType<typeof setTimeout>; drag?: boolean; done?: boolean } } = (app.scratch.care ??= {});
   const rerender = () => void app.render();
   // 오늘 화면이나 잉수의 방이 보이는 동안에만 연출이 끝났을 때 다시 그린다.
   const onHome = () => ['today', 'care'].includes(app.stack[app.stack.length - 1]?.name);
@@ -223,6 +226,20 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   if (cst.poseMood !== mood) {
     cst.poseMood = mood;
     cst.poseAt = mood === 'welcome' && cst.wakeAt ? cst.wakeAt : Date.now();
+  }
+  // (1.81.0) 꼬질이 모습에는 옷이 그려지지 않는다(의상별 꼬질이 그림은 두지 않기로 했다). 입고 있던 옷이 잠시 가려지는 동안
+  // 말풍선으로 한 번 알린다: 옷마다 한 줄 → "씻고 나면 다시 입을래!". 옷 선택은 그대로다(씻으면 다시 보인다).
+  // 복귀 인사 · 배고픔 대사 · 쓰다듬기 같은 다른 말풍선과 동작이 먼저다: 비어 있을 때만 말하고, 꼬질한 동안 한 번만 한다.
+  const hiddenOutfit = (pose === 'grin' || pose === 'dirty') && !previewing ? wornOutfit(data.shop) : undefined;
+  if (!hiddenOutfit || !LAUNDRY_LINE[hiddenOutfit]) delete cst.laundry;
+  else if (!cst.say && !cst.anim && !cst.bath && !cst.snack && !cs.asleep) {
+    if (!cst.laundry || cst.laundry.outfit !== hiddenOutfit) {
+      cst.laundry = { outfit: hiddenOutfit, step: 1 };
+      say(LAUNDRY_LINE[hiddenOutfit], 3600);
+    } else if (cst.laundry.step === 1) {
+      cst.laundry.step = 2;
+      say(LAUNDRY_NEXT, 3600);
+    }
   }
   const needs = needsOf(cs);
   // 서재 그림의 설명에는 필요한 것을 모두 적고, 좁은 말풍선 칸에는 한 가지만 짧게 적는다(카드가 길어지지 않게).
