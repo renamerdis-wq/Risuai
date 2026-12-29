@@ -1,0 +1,13 @@
+﻿낱말,반례,풀이,확인 사항
+strain,She strained to hear him.,말을 들으려고 애썼다,동사 과거형 후보 추가. 기존 형용사 strained 보존
+strain,He gave a strained smile.,억지로 지은 미소,형용사 유지
+strike,The town was stricken by drought.,가뭄에 시달렸다,기존 네 보기로 단정 금지
+strike,What a striking contrast!,두드러지는 대조,형용사 후보 검토
+charge,He was charged with theft.,절도 혐의로 기소되었다,동사 기소하다 누락
+charge,She charged her phone.,휴대폰을 충전했다,동사 충전하다 누락
+open,They have a job opening.,채용 공석,틈으로 자동 확정 금지
+mean,It means a lot to me.,내게 큰 의미가 있다,means라도 동사 가능
+mean,I had meant to call.,전화할 생각이었다,과거분사. 단순 과거 안내 금지
+hard,This is hard work.,힘든 일,형용사
+hard,They work hard.,열심히 일하다,부사
+lead,She is a leading expert.,저명한 전문가,leading은 형용사 가능. 동사 유일 후보여도 자동 선택 금지
