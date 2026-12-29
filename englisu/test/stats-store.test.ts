@@ -196,14 +196,14 @@ describe('백업과 복원', () => {
     const target = emptyData();
     const r = inspectBackup(text, target);
     expect(r).toMatchObject({ ok: true, counts: { sentences: 1, cards: 1, reviews: 1 }, duplicates: { sentences: 0, cards: 0 } });
-    expect(mergeBackup(target, r.file!)).toEqual({ sentences: 1, cards: 1, reviews: 1 });
+    expect(mergeBackup(target, r.file!)).toMatchObject({ sentences: 1, cards: 1, reviews: 1 });
   });
   it('중복 건수를 보여주고 두 번 복원해도 늘지 않는다', () => {
     const d = filled();
     const text = exportBackup(d, 'x');
     const r = inspectBackup(text, d);
     expect(r.duplicates).toEqual({ sentences: 1, cards: 1 });
-    expect(mergeBackup(d, r.file!)).toEqual({ sentences: 0, cards: 0, reviews: 0 });
+    expect(mergeBackup(d, r.file!)).toMatchObject({ sentences: 0, cards: 0, reviews: 0 });
     expect([d.sentences.length, d.cards.length, d.reviews.length]).toEqual([1, 1, 1]);
   });
   it('손상된 파일은 기존 자료를 바꾸지 않고 거절한다', () => {

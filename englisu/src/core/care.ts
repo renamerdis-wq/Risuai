@@ -22,6 +22,8 @@ export interface CareState {
   pendingGift?: boolean;
   /** 돌봄 상태를 마지막으로 바꾼 시각(백업을 합칠 때 수동 잠과 선물을 어느 쪽에서 가져올지 정한다) */
   changedAt?: number;
+  /** 이 기기에서 실제로 돌본(먹이 · 목욕 · 쓰다듬기 · 놀이 · 재우기 · 카드 완료) 마지막 시각. 한 번도 없으면 새 기기로 본다(백업을 옮길 때) */
+  actedAt?: number;
   /** 돌봄 2.0: 네 가지 점수. 없으면(1.x 기록) 처음 읽을 때 옛 단계에서 옮긴다 */
   m?: Meters;
   /** 사용자가 마지막으로 서재에 있던 시각. 오래 비우면 잉수가 혼자 잠든다 */
@@ -400,6 +402,7 @@ export type CareAction = 'feed' | 'bathe' | 'pat' | 'play' | 'sleep' | 'wake' | 
 export function act(data: AppData, action: CareAction, now: number, day?: string, food?: { full: number; fun: number }): CareState {
   const c = ensureCare(data, now);
   c.changedAt = now;
+  c.actedAt = now;
   const cur = metersNow(c.m!, now);
   const sleeping = cur.sleepAt !== undefined;
   const up = (m: Meters): Meters => ({ at: now, full: m.full, clean: m.clean, fun: m.fun, energy: m.energy });
@@ -485,6 +488,12 @@ export function nextChangeIn(_c: CareState, _now: number): number | undefined {
   return 5 * 60000;
 }
 
+/** 이 돌봄 기록에 실제로 돌본 흔적이 있는지(처음 열 때 생긴 기본값 · 방문 점수만 있는 것은 아니다) */
+export function hasCareHistory(c: Partial<CareState> | undefined): boolean {
+  if (!c) return false;
+  return !!c.met || (typeof c.actedAt === 'number' && c.actedAt > 0) || !!c.manualSleep || (c.bond?.pts || 0) >= 10;
+}
+
 /** 백업을 합칠 때: 항목마다 더 최근에 돌본 시각을 남긴다(저장된 시각으로 다시 계산된다). */
 export function mergeCare(current: AppData, incoming: (Partial<CareState> & { asleep?: boolean }) | undefined, now: number): void {
   if (!incoming || incoming.schemaVersion !== 1) return;
@@ -502,27 +511,52 @@ export function mergeCare(current: AppData, incoming: (Partial<CareState> & { as
     flags(incoming, made);
     // 네 점수는 한 묶음으로 옮긴다(없으면 다음에 읽을 때 옛 단계에서 옮긴다).
     made.m = cleanMeters(incoming.m, now);
-    if (incoming.bond && okNum(incoming.bond.pts)) made.bond = { pts: Math.max(0, incoming.bond.pts) };
+    if (incoming.bond && okNum(incoming.bond.pts)) made.bond = { pts: Math.max(0, incoming.bond.pts), ...(incoming.bond.day ? { day: incoming.bond.day, n: { ...(incoming.bond.n || {}) } } : {}) };
+    if (incoming.met) made.met = true;
+    if (num(incoming.actedAt)) made.actedAt = num(incoming.actedAt);
     if (incoming.pantry) made.pantry = incoming.pantry;
     if (incoming.gifts) made.gifts = incoming.gifts;
     current.care = made;
     return;
   }
-  // 시간은 정상 범위 안의 최신값
-  c.lastFedAt = Math.max(c.lastFedAt, num(incoming.lastFedAt));
-  c.lastBathAt = Math.max(c.lastBathAt, num(incoming.lastBathAt));
-  c.lastInteractionAt = Math.max(c.lastInteractionAt, num(incoming.lastInteractionAt));
-  if (num(incoming.changedAt) > (c.changedAt || 0)) {
+  // (1.81.2) 이 기기에서 실제로 돌본 적이 없으면 새 기기로 옮기는 것이다: 백업의 돌봄 상태와 저장고를 한 묶음으로 가져온다.
+  // 처음 열 때 생긴 기본값이나 자동으로 준비된 선물 때문에 changedAt 이 백업보다 늦어도, 그것으로 백업을 가리지 않는다.
+  // 점수는 저장된 시각(at)부터 다시 계산되므로 그동안 지난 시간이 그대로 적용된다.
+  const lived = hasCareHistory(c);
+  const theirs = hasCareHistory(incoming as CareState) || !!incoming.pantry || !!incoming.m;
+  const takeBundle = !lived ? theirs : num(incoming.changedAt) > (c.changedAt || 0);
+  if (!lived && theirs) {
+    for (const k of ['lastFedAt', 'lastBathAt', 'lastInteractionAt'] as const) if (num(incoming[k])) c[k] = num(incoming[k]);
+    if (incoming.met) c.met = true;
+    if (num(incoming.actedAt)) c.actedAt = num(incoming.actedAt);
+    if (incoming.greetedForInteractionAt !== undefined) c.greetedForInteractionAt = incoming.greetedForInteractionAt;
+  } else {
+    // 시간은 정상 범위 안의 최신값
+    c.lastFedAt = Math.max(c.lastFedAt, num(incoming.lastFedAt));
+    c.lastBathAt = Math.max(c.lastBathAt, num(incoming.lastBathAt));
+    c.lastInteractionAt = Math.max(c.lastInteractionAt, num(incoming.lastInteractionAt));
+    if (incoming.met) c.met = true;
+  }
+  if (takeBundle) {
     flags(incoming, c);
-    // 점수·수면은 더 늦게 바뀐 쪽의 묶음을 통째로 가져온다(항목별로 섞지 않는다).
+    // 점수·수면은 한쪽의 묶음을 통째로 가져온다(항목별로 섞지 않는다).
     const m = cleanMeters(incoming.m, now);
     if (m) c.m = m;
     // 저장고도 같은 묶음으로 옮긴다(수량을 더하지 않아 같은 간식이 두 번 생기지 않는다).
     if (incoming.pantry) c.pantry = incoming.pantry;
-    c.changedAt = num(incoming.changedAt);
+    if (num(incoming.changedAt)) c.changedAt = num(incoming.changedAt);
   }
   // 추억은 어느 쪽이 늦게 바뀌었든 ID로 모은다(사라지지도, 두 번 생기지도 않는다).
   if (incoming.gifts) c.gifts = mergeGifts(c.gifts, incoming.gifts);
   // 친밀도는 내려가지 않는다: 큰 쪽을 남긴다(더하지 않는다).
-  if (incoming.bond && okNum(incoming.bond.pts) && incoming.bond.pts > (c.bond?.pts || 0)) c.bond = { ...(c.bond || {}), pts: incoming.bond.pts };
+  // 그날의 횟수 기록도 함께 합친다: 같은 날이면 항목별로 큰 쪽, 다른 날이면 더 늦은 날의 것.
+  // (점수만 옮기면 오늘 이미 받은 방문 · 목표 점수를 다시 실행할 때 한 번 더 받게 된다.)
+  if (incoming.bond && okNum(incoming.bond.pts)) {
+    const mine = c.bond || { pts: 0 };
+    const b = incoming.bond;
+    const day = b.day && (!mine.day || b.day > mine.day) ? b.day : mine.day;
+    const n: Record<string, number> = {};
+    for (const src of [mine, b]) if (src.day === day) for (const [k, v] of Object.entries(src.n || {})) if (okNum(v)) n[k] = Math.max(n[k] || 0, v);
+    c.bond = { pts: Math.max(mine.pts || 0, Math.max(0, b.pts)), ...(day ? { day, n } : {}) };
+  }
 }

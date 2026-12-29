@@ -7,7 +7,7 @@ import { unmute } from '../../core/lexUser';
 import { buildRequest } from '../../core/analysis';
 import { CONFIG } from '../../core/config';
 import { firstWeekReport } from '../../core/srs';
-import { exportBackup, inspectBackup, mergeBackup } from '../../core/store';
+import { exportBackup, inspectBackup, mergeBackup, previewRestore } from '../../core/store';
 import type { StorageChoice } from '../../core/types';
 import { metersOf, shown, statusOf, type CareStatus } from '../../core/care';
 import type { App } from '../app';
@@ -208,7 +208,7 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
       const ta = h('textarea.field.sel-user', { readOnly: true, value: text, style: 'min-height:140px;font-size:12px' }) as HTMLTextAreaElement;
       return [
         h('h3', '백업'),
-        h('p.muted', `백업에는 담은 원문과 번역이 그대로 들어가요(문장 ${data.sentences.length}개 · 카드 ${data.cards.length}장). 인증 정보와 분석 캐시는 넣지 않아요. 다른 사람과 공유할 때 주의해 주세요.`),
+        h('p.muted', { id: 'backup-note' }, `백업에는 담은 원문과 번역이 그대로 들어가요(문장 ${data.sentences.length}개 · 카드 ${data.cards.length}장). 가릴 이름 목록, 호칭과 친구 이름, 잉수와 주고받은 편지도 글자 그대로 들어가요. 인증 정보와 분석 캐시는 넣지 않아요. 다른 사람과 공유할 때 주의해 주세요.`),
         h(
           'div.stack',
           btn(
@@ -269,28 +269,48 @@ export async function settings(app: App, params: Record<string, any> = {}): Prom
           out.replaceChildren(h('div.banner.bad', r.error || '읽을 수 없는 파일이에요.', h('div', '기존 자료는 바꾸지 않았어요.')));
           return;
         }
+        // (1.81.2) 미리보기: 실제로 합쳤을 때 달라지는 수를 사본에 합쳐 보고 적는다(지금 자료는 아직 그대로다).
+        const pv = previewRestore(data, r.file);
+        const arrow = ([a, b]: [number, number], unit: string) => (a === b ? `${a}${unit} (그대로)` : `${a}${unit} → ${b}${unit}`);
         out.replaceChildren(
           h(
             'div.card.flat',
+            { id: 'restore-preview', 'data-mode': pv.mode },
+            h('div.kv', h('span', '복원 방식'), h('b', { id: 'rp-mode' }, pv.mode === 'move' ? '새 기기로 옮기기' : '지금 자료에 합치기')),
             h('div.kv', h('span', '형식 버전'), h('b', `v${r.formatVersion}${r.formatVersion! < CONFIG.formatVersion ? ' (이전 형식)' : ''}`)),
-            h('div.kv', h('span', '문장'), h('b', `${r.counts!.sentences}개 · 중복 ${r.duplicates!.sentences}개`)),
-            h('div.kv', h('span', '카드'), h('b', `${r.counts!.cards}장 · 중복 ${r.duplicates!.cards}장`)),
-            h('div.kv', h('span', '복습 기록'), h('b', `${r.counts!.reviews}건`)),
+            h('div.kv', h('span', '문장'), h('b', { id: 'rp-sentences' }, `${pv.sentences}개 추가 · 겹침 ${r.counts!.sentences - pv.sentences}개`)),
+            h('div.kv', h('span', '카드'), h('b', { id: 'rp-cards' }, `${pv.cards}장 추가 · 겹침 ${pv.cardsSame}장`)),
+            h('div.kv', h('span', '복습 기록'), h('b', { id: 'rp-reviews' }, `${pv.reviews}건 추가 · 건너뜀 ${pv.reviewsSkipped}건`)),
+            pv.cardsSame ? h('div.kv', h('span', '겹치는 카드의 일정'), h('b', { id: 'rp-sched' }, pv.schedules ? `${pv.schedules}장은 백업의 일정으로` : '지금 기기의 일정 그대로')) : null,
+            h('div.kv', h('span', '도토리'), h('b', { id: 'rp-acorns' }, arrow(pv.acorns, '알'))),
+            h('div.kv', h('span', '옷'), h('b', { id: 'rp-outfits' }, arrow(pv.outfits, '벌'))),
+            h('div.kv', h('span', '친구'), h('b', { id: 'rp-friends' }, arrow(pv.friends, '명'))),
+            h('div.kv', h('span', '간식'), h('b', { id: 'rp-snacks' }, arrow(pv.snacks, '개'))),
+            h('div.kv', h('span', '추억'), h('b', { id: 'rp-memories' }, arrow(pv.memories, '개'))),
+            h('div.kv', h('span', '친밀도'), h('b', { id: 'rp-bond' }, arrow(pv.bond, '점'))),
+            h('div.kv', h('span', '가릴 이름'), h('b', { id: 'rp-mask' }, pv.maskNames ? `${pv.maskNames}개 추가` : '추가 없음')),
             h('div.kv', h('span', '진단 결과'), h('b', r.hasLevel ? '있음' : '없음 (만들지 않아요)')),
-            h('div.tiny', '중복은 지금 기기의 자료를 남기고 건너뛰어요.'),
+            h(
+              'div.tiny',
+              { id: 'rp-rule', style: 'margin-top:6px' },
+              pv.mode === 'move'
+                ? '이 기기에는 아직 학습 기록이 없어요. 백업의 카드 · 기록 · 잉수의 상태와 간식을 그대로 옮겨요.'
+                : '겹치는 문장과 카드의 내용은 지금 기기의 것을 남겨요. 복습 기록은 빠진 것만 더하고, 겹치는 카드의 복습 일정은 더 최근에 푼 쪽을 남겨요. 도토리와 친밀도는 더하지 않고 큰 쪽을 남겨요.',
+            ),
           ),
           btn(
             '복원하기',
             async () => {
               await app.ensureStorage();
               const n = mergeBackup(data, r.file!);
-              // 설정도 저장한다(비어 있던 호칭 · 친구 이름을 백업에서 채웠을 수 있다).
+              // 설정도 저장한다(비어 있던 호칭 · 친구 이름, 가릴 이름을 백업에서 채웠을 수 있다).
               await app.save('core', 'reviews', 'level', 'settings');
               close();
-              app.toast(`문장 ${n.sentences}개 · 카드 ${n.cards}장을 더했어요.`);
+              app.toast(`문장 ${n.sentences}개 · 카드 ${n.cards}장 · 복습 기록 ${n.reviews}건을 더했어요.${n.maskNames ? ` 가릴 이름 ${n.maskNames}개도 더했어요. 설정에서 확인해 주세요.` : ''}`, 4200);
               rerender();
             },
             'pri block',
+            { id: 'restore-go' },
           ),
         );
       };

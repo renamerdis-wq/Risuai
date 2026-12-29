@@ -90,6 +90,7 @@ describe('작은 저장고', () => {
   it('백업을 합칠 때 수량을 더하지 않는다: 더 늦게 바뀐 쪽의 저장고를 쓴다', () => {
     const d = fresh();
     ensureCare(d, T0).changedAt = T0;
+    d.care!.met = true; // 이 기기에서 실제로 돌본 적이 있다(돌본 적 없는 새 기기는 백업의 저장고를 그대로 받는다: test/restore.test.ts)
     pantryOf(d.care!).stock = { strawberry: 2 };
     mergeCare(d, { ...JSON.parse(JSON.stringify(d.care)), changedAt: T0 - 1000, pantry: { stock: { strawberry: 9 } } }, T0 + 10);
     expect(pantryOf(d.care!).stock).toEqual({ strawberry: 2 });

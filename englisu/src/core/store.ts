@@ -529,7 +529,7 @@ export function inspectBackup(text: string, current: AppData): BackupInspection 
       acorns: d.acorns && isNum(d.acorns.total) && d.acorns.total >= 0 ? { total: Math.floor(d.acorns.total), bonuses: Array.isArray(d.acorns.bonuses) ? d.acorns.bonuses.filter(isStr) : [], lastOn: isStr(d.acorns.lastOn) ? d.acorns.lastOn : undefined, migrated: true, goalDays: Array.isArray(d.acorns.goalDays) ? d.acorns.goalDays.filter(isStr) : undefined } : undefined,
       shop: d.shop && typeof d.shop === 'object' && Array.isArray(d.shop.owned) ? { owned: d.shop.owned.filter(isStr), equipped: d.shop.equipped && typeof d.shop.equipped === 'object' ? d.shop.equipped : emptyShop().equipped, purchases: Array.isArray(d.shop.purchases) ? d.shop.purchases : [], outfits: cleanOutfits(d.shop.outfits), outfit: isStr(d.shop.outfit) ? d.shop.outfit : undefined } : undefined,
       book: d.book && typeof d.book === 'object' && d.book.got && typeof d.book.got === 'object' && d.book.n && typeof d.book.n === 'object' ? { got: d.book.got, n: { shop: 0, rpOpens: 0, ...d.book.n, opens: d.book.n.opens || {} }, title: isStr(d.book.title) ? d.book.title : undefined, pin: isStr(d.book.pin) ? d.book.pin : undefined } : undefined,
-      care: d.care && typeof d.care === 'object' && d.care.schemaVersion === 1 && isNum(d.care.lastFedAt) && isNum(d.care.lastBathAt) && isNum(d.care.lastInteractionAt) ? { schemaVersion: 1, lastFedAt: d.care.lastFedAt, lastBathAt: d.care.lastBathAt, lastInteractionAt: d.care.lastInteractionAt, greetedForInteractionAt: isNum(d.care.greetedForInteractionAt) ? d.care.greetedForInteractionAt : undefined, manualSleep: d.care.manualSleep === true || d.care.asleep === true || undefined, pendingGift: d.care.pendingGift === true || undefined, changedAt: isNum(d.care.changedAt) ? d.care.changedAt : undefined, m: d.care.m && typeof d.care.m === 'object' ? d.care.m : undefined, bond: d.care.bond && isNum(d.care.bond.pts) ? { pts: d.care.bond.pts } : undefined, pantry: cleanPantry(d.care.pantry), gifts: cleanGifts(d.care.gifts) } : undefined,
+      care: d.care && typeof d.care === 'object' && d.care.schemaVersion === 1 && isNum(d.care.lastFedAt) && isNum(d.care.lastBathAt) && isNum(d.care.lastInteractionAt) ? { schemaVersion: 1, lastFedAt: d.care.lastFedAt, lastBathAt: d.care.lastBathAt, lastInteractionAt: d.care.lastInteractionAt, greetedForInteractionAt: isNum(d.care.greetedForInteractionAt) ? d.care.greetedForInteractionAt : undefined, manualSleep: d.care.manualSleep === true || d.care.asleep === true || undefined, pendingGift: d.care.pendingGift === true || undefined, changedAt: isNum(d.care.changedAt) ? d.care.changedAt : undefined, m: d.care.m && typeof d.care.m === 'object' ? d.care.m : undefined, bond: d.care.bond && isNum(d.care.bond.pts) ? { pts: d.care.bond.pts, ...(isStr(d.care.bond.day) ? { day: d.care.bond.day, n: d.care.bond.n && typeof d.care.bond.n === 'object' ? d.care.bond.n : {} } : {}) } : undefined, met: d.care.met === true || undefined, actedAt: isNum(d.care.actedAt) ? d.care.actedAt : undefined, pantry: cleanPantry(d.care.pantry), gifts: cleanGifts(d.care.gifts) } : undefined,
       lexUser: readLexUser(d.lexUser),
       detective: readDetective(d.detective),
     },
@@ -548,8 +548,8 @@ export function inspectBackup(text: string, current: AppData): BackupInspection 
   };
 }
 
-/** 검사를 통과한 백업을 합친다. 중복은 기존 자료를 남긴다. */
-export function mergeBackup(current: AppData, file: BackupFile): { sentences: number; cards: number; reviews: number } {
+/** 검사를 통과한 백업을 합친다. 겹치는 문장 · 카드의 내용은 지금 기기의 것을 남기고, 복습 기록은 빠진 것만 더하며, 일정은 더 최근에 채점한 쪽을 남긴다. */
+export function mergeBackup(current: AppData, file: BackupFile): { sentences: number; cards: number; reviews: number; reviewsSkipped: number; schedules: number; maskNames: number } {
   const remap = new Map<string, string>();
   const curIds = new Set(current.sentences.map((s) => s.id));
   let ns = 0;
@@ -564,22 +564,51 @@ export function mergeBackup(current: AppData, file: BackupFile): { sentences: nu
     ns++;
   }
   const cardIds = new Set(current.cards.map((c) => c.id));
-  const added = new Set<string>();
+  // 백업의 카드 ID → 지금 기기의 카드 ID(새로 더한 카드는 제 ID, 겹치는 카드는 지금 기기의 카드)
+  const cardMap = new Map<string, string>();
   let nc = 0;
+  let schedules = 0;
+  /** 그 카드를 마지막으로 채점한 날(없으면 처음 배운 날). 어느 쪽 일정이 더 최근인지 가릴 때 쓴다 */
+  const gradedOn = (c: Card) => c.srs?.lastGradedOn || c.srs?.learnedOn || '';
   for (const c of file.data.cards) {
     const sid = remap.get(c.sentenceId) || c.sentenceId;
-    if (cardIds.has(c.id) || current.cards.some((x) => x.sentenceId === sid && x.start === c.start && x.end === c.end)) continue;
+    const same = cardIds.has(c.id) ? current.cards.find((x) => x.id === c.id) : current.cards.find((x) => x.sentenceId === sid && x.start === c.start && x.end === c.end);
+    if (same) {
+      cardMap.set(c.id, same.id);
+      // (1.81.2) 겹치는 카드: 카드의 내용(뜻 · 힌트 등)은 지금 기기의 것을 남기고, 복습 일정은 더 최근에 채점한 쪽의 것을 남긴다.
+      // 같은 날이면 지금 기기의 일정을 둔다. 예전에는 겹치는 카드의 백업 쪽 일정과 기록을 통째로 버렸다.
+      if (c.srs && gradedOn(c) > gradedOn(same)) {
+        same.srs = { ...c.srs };
+        if (c.blankLevel !== undefined) same.blankLevel = c.blankLevel;
+        schedules++;
+      }
+      continue;
+    }
     current.cards.push({ ...c, sentenceId: sid });
     cardIds.add(c.id);
-    added.add(c.id);
+    cardMap.set(c.id, c.id);
     nc++;
   }
+  // 복습 기록: 카드와 시각이 같은 기록은 한 번만 둔다(같은 파일을 다시 복원해도 늘지 않는다). 겹치는 카드의 기록도 빠진 것만 더한다.
+  const seenLog = new Set(current.reviews.map((r) => r.cardId + '|' + r.at));
   let nr = 0;
+  let skipped = 0;
   for (const r of file.data.reviews) {
-    if (!added.has(r.cardId)) continue;
-    current.reviews.push(r);
+    const id = cardMap.get(r.cardId);
+    if (!id) {
+      skipped++;
+      continue;
+    }
+    const key = id + '|' + r.at;
+    if (seenLog.has(key)) {
+      skipped++;
+      continue;
+    }
+    seenLog.add(key);
+    current.reviews.push(id === r.cardId ? r : { ...r, cardId: id });
     nr++;
   }
+  if (nr) current.reviews.sort((x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : 0));
   const baseIds = new Set(current.baselines.map((b) => b.id));
   for (const b of file.data.baselines) if (!baseIds.has(b.id) && b.sentenceIds.every((id) => curIds.has(remap.get(id) || id))) current.baselines.push(b);
   // 진단 결과는 지금 기기에 측정값이 없을 때만 가져온다.
@@ -605,6 +634,7 @@ export function mergeBackup(current: AppData, file: BackupFile): { sentences: nu
   mergeCare(current, file.data.care, Number.MAX_SAFE_INTEGER); // 미래 시각 보정은 쓸 때 앱의 시계로 한다
   // 호칭과 친구 이름: 지금 기기에 비어 있을 때만 백업의 것으로 채운다(지금 기기에서 정한 이름은 바꾸지 않는다). 다른 설정은 건드리지 않는다.
   const fs = file.data.settings as Partial<AppData['settings']> | undefined;
+  let masks = 0;
   if (fs) {
     if (!current.settings.nickname?.trim() && typeof fs.nickname === 'string' && fs.nickname.trim()) current.settings.nickname = fs.nickname.trim().slice(0, 20);
     if (fs.friendNames && typeof fs.friendNames === 'object') {
@@ -612,6 +642,61 @@ export function mergeBackup(current: AppData, file: BackupFile): { sentences: nu
       for (const [k, v] of Object.entries(fs.friendNames)) if (!mine[k]?.trim() && typeof v === 'string' && v.trim()) mine[k] = v.trim().slice(0, 20);
       if (Object.keys(mine).length) current.settings.friendNames = mine;
     }
+    // (1.81.2) 가릴 이름: 지금 기기의 목록은 그대로 두고, 백업에만 있는 이름을 뒤에 더한다(대소문자만 다른 것은 하나로 본다).
+    if (Array.isArray(fs.maskNames)) {
+      const mine = current.settings.maskNames || [];
+      const have = new Set(mine.map((x) => x.toLowerCase()));
+      for (const raw of fs.maskNames) {
+        const name = typeof raw === 'string' ? raw.trim().slice(0, 40) : '';
+        if (!name || have.has(name.toLowerCase()) || mine.length + masks >= 50) continue;
+        have.add(name.toLowerCase());
+        current.settings.maskNames = [...(current.settings.maskNames || []), name];
+        masks++;
+      }
+    }
   }
-  return { sentences: ns, cards: nc, reviews: nr };
+  return { sentences: ns, cards: nc, reviews: nr, reviewsSkipped: skipped, schedules, maskNames: masks };
+}
+
+/** 복원 미리보기에 적을 것: 실제로 합쳤을 때 달라지는 수(사본에 합쳐 보고 센다. 지금 자료는 건드리지 않는다) */
+export interface RestorePreview {
+  /** 지금 기기에 카드 · 풀이 기록이 없으면 새 기기로 옮기는 것, 있으면 지금 자료에 합치는 것 */
+  mode: 'move' | 'merge';
+  sentences: number;
+  cards: number;
+  cardsSame: number;
+  reviews: number;
+  reviewsSkipped: number;
+  /** 겹치는 카드 가운데 백업 쪽이 더 최근에 채점돼 백업의 일정으로 바뀌는 수 */
+  schedules: number;
+  acorns: [number, number];
+  outfits: [number, number];
+  friends: [number, number];
+  snacks: [number, number];
+  memories: [number, number];
+  bond: [number, number];
+  maskNames: number;
+}
+export function previewRestore(current: AppData, file: BackupFile): RestorePreview {
+  const copy = JSON.parse(JSON.stringify(current)) as AppData;
+  const r = mergeBackup(copy, JSON.parse(JSON.stringify(file)) as BackupFile);
+  const snacks = (d: AppData) => Object.values(d.care?.pantry?.stock || {}).reduce((a: number, b) => a + (typeof b === 'number' ? b : 0), 0);
+  const mem = (d: AppData) => (d.care?.gifts?.memories || []).length;
+  const friends = (d: AppData) => d.shop.owned.filter((x) => x.startsWith('friend.')).length;
+  return {
+    mode: current.cards.length || current.reviews.length ? 'merge' : 'move',
+    sentences: r.sentences,
+    cards: r.cards,
+    cardsSame: file.data.cards.length - r.cards,
+    reviews: r.reviews,
+    reviewsSkipped: r.reviewsSkipped,
+    schedules: r.schedules,
+    acorns: [current.acorns.total, copy.acorns.total],
+    outfits: [(current.shop.outfits || []).length, (copy.shop.outfits || []).length],
+    friends: [friends(current), friends(copy)],
+    snacks: [snacks(current), snacks(copy)],
+    memories: [mem(current), mem(copy)],
+    bond: [current.care?.bond?.pts || 0, copy.care?.bond?.pts || 0],
+    maskNames: r.maskNames,
+  };
 }

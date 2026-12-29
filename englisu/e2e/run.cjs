@@ -487,11 +487,11 @@ async function chooseDevice(page) {
     await text(p, '기존 자료는 바꾸지 않았어요').waitFor();
     await p.locator('.sheet textarea').fill(text0);
     await tap(p, '검사하기');
-    await text(p, '중복 0개').waitFor();
+    await text(p, '겹침 0개').first().waitFor();
     await shot(p, '25-restore');
     await p.locator('.sheet').getByText('복원하기', { exact: true }).last().click();
     await chooseDevice(p);
-    await text(p, '카드 1장을 더했어요').waitFor();
+    await text(p, '카드 1장 · 복습 기록').waitFor();
     expect(backup === '1', '백업 문장 수');
     const chat = await dev(p, () => window.__dev.app.host.readChat().then((c) => c.messages.length));
     expect(chat === 2, '원본 채팅 그대로');
@@ -7363,6 +7363,97 @@ async function chooseDevice(page) {
       expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, `${tag}: 모델 요청 0, 오류 없음: ` + p.errors.join(' | '));
       await p.context().close();
     }
+  });
+
+  await test('백업으로 이사(1.81.2): 미리보기에 실제로 바뀌는 수가 보이고, 새 기기에는 간식 · 잉수의 상태 · 가릴 이름 · 그날의 보상 기록까지 옮겨져 다시 실행해도 또 받지 않으며, 기존 기기에 합치면 빠진 복습 기록만 더하고 더 최근에 푼 일정을 남긴다', async () => {
+    // 지어낸 자료로 "오래 쓴 기기"를 만들고 백업 글을 얻는다
+    const makeBackup = async () => {
+      const a = await open('date=2026-06-10&chat=empty');
+      await skipOnboarding(a);
+      await dev(a, async () => { const app = window.__dev.app; await app.store.chooseStorage('device'); const d = app.store.data; d.settings.savedNoticeShown = true; d.settings.maskNames = ['Mina', 'Alex']; d.settings.nickname = '가상'; const add = (id, srs) => { d.sentences.push({ id: 's' + id, en: 'The made-up clerk ' + id + ' filed it under tea.', ko: '지어낸 문장', link: 'confirmed', work: '가상', savedAt: '2026-05-01T00:00:00.000Z' }); d.cards.push({ id, sentenceId: 's' + id, start: 4, end: 11, answer: 'made-up', meaningKo: '지어낸', source: 'manual', active: true, known: false, createdAt: '2026-05-01T00:00:00.000Z', srs }); }; for (let i = 0; i < 12; i++) { add('c' + i, { stage: 2, due: '2026-06-20', learnedOn: '2026-06-01', lastGradedOn: '2026-06-09' }); d.reviews.push({ cardId: 'c' + i, date: '2026-06-05', at: '2026-06-05T03:00:00.000Z', mode: 'recall', first: 'correct', hint: false, stage: 1, fresh: true }); d.reviews.push({ cardId: 'c' + i, date: '2026-06-09', at: '2026-06-09T03:00:00.000Z', mode: 'recall', first: 'correct', hint: false, stage: 2, fresh: false }); } d.acorns.total = 315; d.shop.outfits = ['strawberry', 'bee', 'detective']; d.shop.owned.push('friend.hedge'); const now = app.store.clock().getTime(); const c = d.care; c.met = true; c.actedAt = now - 3600000; c.changedAt = now - 3600000; c.pantry = { stock: { strawberry: 12 }, goalDay: '2026-06-10', goalN: 4 }; c.m = { at: now, full: 45, clean: 35, fun: 80, energy: 90 }; c.bond = { pts: 197, day: '2026-06-10', n: { visit: 1, goal: 1 } }; await app.store.commit('core', 'reviews', 'settings'); });
+      await toSettings(a);
+      await tap(a, '백업 만들기');
+      await a.waitForSelector('.sheet textarea');
+      const note = await a.locator('#backup-note').innerText();
+      expect(note.includes('가릴 이름 목록') && note.includes('호칭과 친구 이름') && note.includes('편지'), '백업 안내: 가릴 이름 · 호칭 · 편지가 글자 그대로 들어간다고 알림: ' + note);
+      const text = await a.locator('.sheet textarea').inputValue();
+      await a.context().close();
+      return text;
+    };
+    const backup = await makeBackup();
+    expect(backup.includes('"Mina"') && backup.includes('"strawberry": 12'), '백업에 가릴 이름과 간식 수량이 들어 있음');
+    const care = (p) => dev(p, () => { const d = window.__dev.app.store.data; const c = d.care || {}; return { berry: ((c.pantry || {}).stock || {}).strawberry, bond: (c.bond || {}).pts, mask: (d.settings.maskNames || []).join(), acorns: d.acorns.total, cards: d.cards.length, reviews: d.reviews.length, outfits: (d.shop.outfits || []).length }; });
+    const meters = (p) => dev(p, () => { const rows = Object.fromEntries([...document.querySelectorAll('.care-row')].map((r) => [r.dataset.meter, Number(r.dataset.score)])); return rows; });
+    for (const [w, hgt, date] of [[320, 568, '2026-06-10'], [390, 844, '2026-06-11']]) {
+      const tag = `${w}×${hgt} · ${date === '2026-06-10' ? '같은 날' : '다음 날'}`;
+      const p = await open(`date=${date}&chat=empty`, undefined, { viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      await dev(p, async () => { const app = window.__dev.app; await app.store.chooseStorage('device'); app.store.data.settings.savedNoticeShown = true; await app.store.commit('core', 'settings'); return app.render(); });
+      const before = await care(p);
+      expect(before.berry === 1 && before.cards === 0, `${tag} 새 기기: 딸기 1개, 카드 0장: ` + JSON.stringify(before));
+      await toSettings(p);
+      await tap(p, '복원하기');
+      await p.locator('.sheet textarea').fill(backup);
+      await tap(p, '검사하기');
+      await p.waitForSelector('#restore-preview');
+      const pv = await dev(p, () => { const t = (id) => (document.querySelector(id) || {}).textContent; const b = document.querySelector('#restore-preview').getBoundingClientRect(); return { mode: t('#rp-mode'), cards: t('#rp-cards'), reviews: t('#rp-reviews'), acorns: t('#rp-acorns'), outfits: t('#rp-outfits'), friends: t('#rp-friends'), snacks: t('#rp-snacks'), bond: t('#rp-bond'), mask: t('#rp-mask'), rule: t('#rp-rule'), fits: b.right <= innerWidth + 0.5 && b.left >= 0 && document.documentElement.scrollWidth <= innerWidth }; });
+      expect(pv.mode === '새 기기로 옮기기' && pv.cards === '12장 추가 · 겹침 0장' && pv.reviews === '24건 추가 · 건너뜀 0건' && pv.acorns === '0알 → 315알' && pv.outfits === '0벌 → 3벌' && pv.friends === '0명 → 1명' && pv.snacks === '1개 → 12개' && pv.mask === '2개 추가' && /→ 197점$/.test(pv.bond) && pv.fits, `${tag} 복원 미리보기: 실제 추가 수와 도토리 · 옷 · 친구 · 간식 · 친밀도 · 가릴 이름: ` + JSON.stringify(pv));
+      await shot(p, `157-preview-${w}`);
+      const untouched = await care(p);
+      expect(untouched.cards === 0 && untouched.berry === 1, `${tag} 미리보기만으로는 아무것도 바뀌지 않음`);
+      await p.locator('#restore-go').click();
+      await p.waitForFunction(() => window.__dev.app.store.data.cards.length === 12);
+      await p.waitForTimeout(400);
+      const after = await care(p);
+      expect(after.berry === 12 && after.bond === 197 && after.mask === 'Mina,Alex' && after.acorns === 315 && after.cards === 12 && after.reviews === 24 && after.outfits === 3, `${tag} 복원 직후: 간식 12개 · 친밀도 197 · 가릴 이름 · 도토리 · 카드 · 기록: ` + JSON.stringify(after));
+      // 잉수의 상태: 백업의 점수에서 지난 시간만큼만 줄어든 값(100으로 돌아가지 않는다)
+      await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; a.go('care'); });
+      await p.waitForSelector('.care-row');
+      const m = await meters(p);
+      // 같은 날은 백업 값 그대로(조금 지난 만큼만), 다음 날은 하루가 지난 만큼 더 내려가 있다(100으로 돌아가지 않는다)
+      expect(m.full <= 45 && m.clean <= 35 && (date !== '2026-06-10' || (m.full >= 40 && m.clean >= 30)), `${tag} 포만감 · 청결함이 백업 값(45 · 35)에서 지난 시간만큼 이어짐: ` + JSON.stringify(m));
+      await shot(p, `157-moved-${w}`);
+      // 다시 실행 → 오늘 화면까지 열어도 간식 · 친밀도 · 도토리가 다시 늘지 않는다(같은 날이면 그대로, 다음 날이면 그날의 방문 점수 2점만)
+      await p.reload();
+      await p.waitForSelector('#goal-text');
+      await p.waitForTimeout(700);
+      const re = await care(p);
+      const bondOk = re.bond === 197; // 다음 날이어도 이 기기에서 그날의 방문 점수는 이미 한 번 셌다(큰 쪽을 남기므로 197 그대로)
+      expect(re.berry === 12 && bondOk && re.acorns === 315 && re.mask === 'Mina,Alex' && re.cards === 12 && re.reviews === 24, `${tag} 다시 실행: 간식 · 도토리 그대로, 친밀도 그대로(그날의 방문 · 목표 점수를 다시 받지 않음): ` + JSON.stringify(re));
+      // 같은 파일을 한 번 더 복원: 미리보기는 "추가 0", 복원해도 그대로
+      await toSettings(p);
+      await tap(p, '복원하기');
+      await p.locator('.sheet textarea').fill(backup);
+      await tap(p, '검사하기');
+      await p.waitForSelector('#restore-preview');
+      const pv2 = await dev(p, () => ({ mode: document.querySelector('#rp-mode').textContent, cards: document.querySelector('#rp-cards').textContent, reviews: document.querySelector('#rp-reviews').textContent, sched: (document.querySelector('#rp-sched') || {}).textContent, mask: document.querySelector('#rp-mask').textContent, snacks: document.querySelector('#rp-snacks').textContent }));
+      expect(pv2.mode === '지금 자료에 합치기' && pv2.cards === '0장 추가 · 겹침 12장' && pv2.reviews === '0건 추가 · 건너뜀 24건' && pv2.sched === '지금 기기의 일정 그대로' && pv2.mask === '추가 없음' && pv2.snacks === '12개 (그대로)', `${tag} 같은 파일 재복원 미리보기: 더할 것이 없음: ` + JSON.stringify(pv2));
+      await p.locator('#restore-go').click();
+      await p.waitForTimeout(600);
+      const twice = await care(p);
+      expect(JSON.stringify(twice) === JSON.stringify(re), `${tag} 재복원 뒤에도 그대로: ` + JSON.stringify(twice));
+      expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, `${tag}: 모델 요청 0, 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    // 기존 기기에 합치기: 지금 기기가 한 장을 더 최근에 풀었고, 백업은 다른 두 장을 더 최근에 풀었다
+    const q = await open('date=2026-06-10&chat=empty');
+    await skipOnboarding(q);
+    await dev(q, async (text) => { const app = window.__dev.app; await app.store.chooseStorage('device'); const d = app.store.data; d.settings.savedNoticeShown = true; d.settings.maskNames = ['Robin']; const f = JSON.parse(text).data; d.sentences = JSON.parse(JSON.stringify(f.sentences)); d.cards = JSON.parse(JSON.stringify(f.cards)).slice(0, 11); d.reviews = JSON.parse(JSON.stringify(f.reviews)).filter((r) => r.cardId !== 'c11' && !(r.date === '2026-06-09' && (r.cardId === 'c1' || r.cardId === 'c2'))); for (const id of ['c1', 'c2']) d.cards.find((c) => c.id === id).srs = { stage: 1, due: '2026-06-12', learnedOn: '2026-06-01', lastGradedOn: '2026-06-05' }; d.cards[0].srs = { stage: 3, due: '2026-06-24', learnedOn: '2026-06-01', lastGradedOn: '2026-06-10' }; d.reviews.push({ cardId: 'c0', date: '2026-06-10', at: '2026-06-10T01:00:00.000Z', mode: 'recall', first: 'correct', hint: false, stage: 3, fresh: false }); d.care.met = true; d.care.actedAt = app.store.clock().getTime(); d.care.changedAt = app.store.clock().getTime(); d.care.pantry = { stock: { strawberry: 3 } }; await app.store.commit('core', 'reviews', 'settings'); return app.render(); }, backup);
+    const mine = await care(q);
+    await toSettings(q);
+    await tap(q, '복원하기');
+    await q.locator('.sheet textarea').fill(backup);
+    await tap(q, '검사하기');
+    await q.waitForSelector('#restore-preview');
+    const pm = await dev(q, () => { const t = (id) => (document.querySelector(id) || {}).textContent; return { mode: t('#rp-mode'), cards: t('#rp-cards'), reviews: t('#rp-reviews'), sched: t('#rp-sched'), mask: t('#rp-mask'), snacks: t('#rp-snacks'), rule: t('#rp-rule') }; });
+    expect(mine.cards === 11 && mine.reviews === 21 && pm.mode === '지금 자료에 합치기' && pm.cards === '1장 추가 · 겹침 11장' && pm.reviews === '4건 추가 · 건너뜀 20건' && pm.sched === '2장은 백업의 일정으로' && pm.mask === '2개 추가' && pm.snacks === '3개 (그대로)' && pm.rule.includes('더 최근에 푼 쪽'), '기존 기기에 합치기 미리보기: 빠진 기록 4건 · 백업이 더 최근인 일정 2장 · 지금 기기의 간식은 그대로: ' + JSON.stringify({ mine, pm }));
+    await shot(q, '157-merge');
+    await q.locator('#restore-go').click();
+    await q.waitForFunction(() => window.__dev.app.store.data.cards.length === 12);
+    const merged = await dev(q, () => { const d = window.__dev.app.store.data; const sr = (id) => { const c = d.cards.find((x) => x.id === id); return [c.srs.stage, c.srs.due, c.srs.lastGradedOn].join(); }; return { cards: d.cards.length, reviews: d.reviews.length, c0: sr('c0'), c1: sr('c1'), c0logs: d.reviews.filter((r) => r.cardId === 'c0').length, mask: d.settings.maskNames.join(), berry: d.care.pantry.stock.strawberry }; });
+    expect(merged.cards === 12 && merged.reviews === 25 && merged.c0 === '3,2026-06-24,2026-06-10' && merged.c1 === '2,2026-06-20,2026-06-09' && merged.c0logs === 3 && merged.mask === 'Robin,Mina,Alex' && merged.berry === 3, '합친 뒤: 카드 12장 · 기록 25건, 지금 기기가 더 최근인 카드는 그대로, 백업이 더 최근인 카드는 백업 일정, 가릴 이름은 기존 뒤에 추가, 간식은 지금 기기의 것: ' + JSON.stringify(merged));
+    expect(q.errors.length === 0, '오류 없음: ' + q.errors.join(' | '));
+    await q.context().close();
   });
 
   await test('L30 같은 문장에 다른 답: 내장 예문에 적어 둔 인정 대안은 "이렇게도 말할 수 있어요"로 받아 주고 차이를 설명하며, 뜻이 다른 답은 원문을 보이지 않고 설명한 뒤 다시 풀게 하고, 미등록 답은 기존 오답 안내 그대로이고, 첫 응답 기록과 목표 집계는 한 번뿐이고 모델 요청이 없다', async () => {
