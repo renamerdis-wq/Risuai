@@ -27,7 +27,9 @@ async function open(query, storage, contextOptions) {
   const q2 = (/lex=|chat=lex/.test(q1) ? q1 : q1 + '&lex=off') + (/examples=/.test(q1) ? '' : '&examples=off');
   const q3 = /gifts=/.test(q2) ? q2 : q2 + '&gifts=off';
   // 선물 도착 알림 창은 자동으로 뜨면 다른 단추를 가리므로 기본으로 끈다. 알림 창 시험은 giftpop=on.
-  await page.goto(`${PAGE}?${/giftpop=/.test(q3) ? q3 : q3 + '&giftpop=off'}`);
+  // 첫 학습 안내(말풍선 · 빛)는 평소 모습을 보는 다른 시험과 섞이지 않게 기본으로 끈다. 그 시험은 firstguide=on.
+  const q4 = /giftpop=/.test(q3) ? q3 : q3 + '&giftpop=off';
+  await page.goto(`${PAGE}?${/firstguide=/.test(q4) ? q4 : q4 + '&firstguide=off'}`);
   await page.waitForSelector('#app main');
   return page;
 }
@@ -1156,10 +1158,13 @@ async function chooseDevice(page) {
     expect(!/folded|away|shook|cleared|moment/.test(spoil), '칩에 정답이 드러나지 않음: ' + spoil);
     expect((await p.locator('#lex-confirm h3').innerText()).includes('뜻 확인') && (await p.locator('#lex-confirm .sense-btn').first().innerText()) === '뜻 고르기', '뜻 확인 후보는 따로 표시(뜻을 골라야 고를 수 있음)');
     expect((await dev(p, () => window.__dev.app.store.data.sentences.length)) === 0 && (await p.locator('#lex-save').isDisabled()), '찾았다는 이유로 저장하지 않음(고르기 전에는 담기 단추가 꺼져 있음)');
-    // 예문 보기: 원문에서 그 표현이 강조된다
-    await p.locator('#sec-dict .uall').click();
+    // 문장으로 보기(1.82.0): 원문에서 그 표현이 강조된다. 이후 시험을 위해 표현 목록으로 되돌린다
+    await p.locator('#view-toggle').click();
+    await p.waitForSelector('#view-toggle[data-view="sentence"]');
     expect((await p.locator('.lexpick .uex mark, .lexpick .uex .expr').count()) >= 3, '예문 보기: 원문에 표현이 강조되어 보임');
     await shot(p, 'a0-lex-found');
+    await p.locator('#view-toggle').click();
+    await p.waitForSelector('#view-toggle[data-view="term"]');
     // 모두 고른 뒤 하나를 빼면 두 장
     await p.locator('#sel-all').click();
     expect((await p.locator('#lex-save').innerText()) === '선택한 표현 담기 · 3장', '담을 수 있는 표현 선택: 사전 세 장');
@@ -6528,7 +6533,7 @@ async function chooseDevice(page) {
       if (w === 390) await shot(p, `143-basket-${outfit}-hungry`);
       // 많이 배고픔: 두 장을 번갈아, 같은 순간에는 한 장만
       await careSet(p, { full: 5 });
-      await p.waitForTimeout(300);
+      await p.waitForTimeout(60); // 흔들기의 첫 칸부터 보도록 바로 잰다
       v = await view();
       expect(/starving/.test(v.cls) && v.loop === 'basket' && v.arts === `${outfit}.starving,${outfit}.hungry` && v.n === 1, `${tag} 많이 배고픔: 흔들기와 대기 두 장(한 번에 한 장만 보임): ` + JSON.stringify(v));
       const seen = []; const t0 = Date.now(); let two = 0;
@@ -7559,11 +7564,11 @@ async function chooseDevice(page) {
     // ── 1) 첫 학습 안내 ──
     const guide = (p) => dev(p, () => ({ say: (document.querySelector('.study .care-say') || {}).textContent || '', glow: [...document.querySelectorAll('.btn.first-glow')].map((b) => b.id), seen: !!window.__dev.app.store.data.settings.firstGlow, btns: ['#first-find-chat', '#first-examples'].map((q) => !!document.querySelector(q)), invite: !!document.querySelector('#season-invite, #gift-hint, #badge-notice') }));
     for (const [w, hgt] of [[320, 568], [390, 844], [768, 1024]]) {
-      const p = await open('date=2026-06-10&chat=empty&examples=on', undefined, mob(w, hgt));
+      const p = await open('date=2026-06-10&chat=empty&examples=on&firstguide=on', undefined, mob(w, hgt));
       // 설정을 마치기 전(첫인사 화면 · 미룬 오늘 화면)에는 없다
       let g;
       if (w === 390) {
-        const p0 = await open('date=2026-06-10&chat=empty&examples=on', undefined, mob(w, hgt));
+        const p0 = await open('date=2026-06-10&chat=empty&examples=on&firstguide=on', undefined, mob(w, hgt));
         await p0.waitForSelector('#welcome');
         await p0.locator('#welcome-later').click();
         await p0.waitForSelector('#setup-resume');
@@ -7606,7 +7611,7 @@ async function chooseDevice(page) {
     }
     {
       // 동작 줄이기: 말풍선만 보이고 빛은 없다
-      const p = await open('date=2026-06-10&chat=empty&examples=on', undefined, mob(390, 844, { reducedMotion: 'reduce' }));
+      const p = await open('date=2026-06-10&chat=empty&examples=on&firstguide=on', undefined, mob(390, 844, { reducedMotion: 'reduce' }));
       await skipOnboarding(p);
       await p.waitForSelector('#first-find-chat');
       const g = await guide(p);

@@ -1261,7 +1261,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
    * 첫인사(뛰어올라 인사)가 재생되는 동안에는 미룬다. 다른 말풍선(복귀 인사 · 배고픔 등)이 있으면 그것이 먼저다.
    */
   const helloPlaying = !!(app.scratch.hello && !(app.scratch.hello as any).done) || (CONFIG.features.hello && !!CAST_ART.hello && newcomer && !data.diag && !data.settings.helloSeen);
-  const firstGuide = !room && !!data.settings.onboarded && setupDone(data.settings) && !everStudied && !helloPlaying;
+  const firstGuide = CONFIG.features.firstGuide && !room && !!data.settings.onboarded && setupDone(data.settings) && !everStudied && !helloPlaying;
   const visit = winterVisit(data, SHOP, day);
   if (visit.length) {
     data.settings.badgeNotice = [...(data.settings.badgeNotice || []), ...visit];
@@ -1444,7 +1444,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const held = room && pantry.pouch && !cst.snack && !cst.anim && !cst.bath && !cs.asleep && !previewing;
   // 옷마다 빵빵볼 그림(넣기 · 보관 · 꺼내기)이 있다. 그림이 없는 옷만 입은 모습을 그대로 둔다.
   // (L32) 첫 학습 안내 말풍선: 다른 말 · 동작 · 목욕 · 잠이 없을 때만 보인다. 보이는 동안에는 다른 말풍선처럼 친밀도 표시를 잠깐 숨긴다(겹치지 않게).
-  const guideSay = firstGuide && !cst.bath && !cst.say?.text && !cs.asleep && !cst.anim && !cst.snack && !previewing;
+  // 돌봄이 필요한 모습(배고픔 · 꼬질함 · 졸림 등)일 때는 미룬다: 평소 모습에 돌봄 알림이 없을 때만 말한다.
+  const guideSay = firstGuide && mood === 'idle' && !needs.length && !cst.bath && !cst.say?.text && !cs.asleep && !cst.anim && !cst.snack && !previewing;
   const dressedPouch = held && !!wornOutfit(data.shop) && !SNACK_ART['cheeks-' + wornOutfit(data.shop)];
   const banner = pokeable(studyBanner(dressedPouch ? 'idle' : mood, data.shop.equipped, { nap: cs.asleep && !cst.bath && !cst.snack && !previewing ? (giftsOf(care).bed && ownsPresent(giftsOf(care), giftsOf(care).bed!) ? 'bed' : 'plain') : undefined, outfit: wornOutfit(data.shop), label: `잉수의 서재 · ${saidFull || said}`, glow: data.shop.glow, decorOff: data.shop.decorOff, dirt: cs.dirt, bath: cst.bath ? 0 : undefined, say: cst.bath ? undefined : cst.say?.text || (guideSay ? FIRST_STUDY_LINE : undefined),
         sayFrom: cst.say?.text === GIFT_LINE ? 'friend' : undefined,
