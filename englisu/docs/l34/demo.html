@@ -1,0 +1,24 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>L34 · 오늘의 표현 담기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eeeaf4;color:#2e263a;font:15px/1.5 system-ui;word-break:keep-all}main{max-width:430px;margin:auto;background:#fcf8f3;min-height:100dvh;padding:14px}button,select{font:inherit;font-weight:700;color:#633ac8;background:white;border:1px solid #e4deef;border-radius:14px;min-height:44px;padding:8px 12px;cursor:pointer}nav,header,footer,.bar{display:flex;align-items:center;justify-content:space-between;gap:6px}nav{font-size:13px;color:#6448a1}header{padding:17px 0 10px;font-size:21px;font-weight:800}small,span{font-size:13px;color:#736b7f}aside{border-radius:17px;padding:12px;background:#f0eaff;margin-bottom:10px}aside button{font-size:13px;margin-top:8px}.ai{width:100%;border:1.5px solid #7853db;background:#f1ebff;color:#5425b8;font-size:16px;min-height:50px;box-shadow:0 3px #e6ddfa;margin:3px 0 12px}.ai strong{float:right}section,details{background:white;border-radius:17px;border:1px solid #eee9e3;overflow:hidden;margin:8px 0 14px}label,summary{display:flex;align-items:center;gap:10px;padding:13px;cursor:pointer;font-weight:700;min-height:54px}label+label,details label{border-top:1px solid #efecf2}label:has(:checked){background:#f2edff}input{accent-color:#7144d9;width:19px;height:19px;flex-shrink:0}span{display:block;font-weight:400}summary{justify-content:space-between}summary:after{content:'⌄';color:#6542be}details[open] summary:after{content:'⌃'}footer{position:sticky;bottom:0;background:#fcf8f3;padding:10px 0;box-shadow:0 -7px 10px #fcf8f3}footer button{flex:1;background:#7044d9;color:white}button:disabled{opacity:.43}dialog{width:min(92%,400px);border:none;border-radius:22px;color:inherit}dialog::backdrop{background:#20163377}mark{background:#ece3ff;color:#4826a4}h3{margin:5px 0}#msg{color:#5b388f}</style>
+<main><nav>L34 · 비교 시안<select aria-label="버튼 위치" id="layout"><option>추천 · 독립 버튼</option><option>비교 · 안내 안쪽</option></select></nav>
+<header>오늘의 표현 담기<small>AI 요청 0회</small></header>
+<aside hidden id="banner">🐿️　마음에 드는 표현을 골라 봐!<br><button onclick="ai.showModal()">✦ AI로 표현 더 찾기</button></aside>
+<button class="ai" id="entry" onclick="ai.showModal()">✦　AI로 표현 더 찾기<strong>›</strong></button>
+<div class="bar"><b>바로 담기 · 3</b><button id="switcher">문장으로 보기</button></div>
+<section id="ready"></section>
+<details><summary>추가 낱말 · 3 <small>뜻 고르기</small></summary>
+<label><input type=checkbox disabled><div>braced<span>대비하다 / 버티다</span></div></label>
+<label><input type=checkbox disabled><div>wisdom<span>지혜</span></div></label>
+<label onclick="event.preventDefault();sense.showModal()"><input id="chosen" type=checkbox><div>wound<span id="meaning">새로운 뜻 · 뜻 고르기</span></div></label></details>
+<small>시안에서 wound를 눌러 뜻을 골라 보세요.</small><p id="msg" role=status></p>
+<footer><b id="count">0장 선택</b><button id="save" disabled>선택한 표현 담기</button></footer></main>
+<dialog id="ai"><h3>AI로 표현 더 찾기</h3><p>공부할 표현을 찾을 문장을 골라 주세요.</p><label><input type=checkbox>She slipped out before dawn.</label><p>시안에서는 전송하거나 비용을 청구하지 않아요.</p><button onclick="ai.close()">목록으로 돌아가기</button></dialog>
+<dialog id="sense"><h3>wound · 뜻 고르기</h3><p>She <mark>wound</mark> the scarf around her neck.<span>그녀는 목에 목도리를 둘렀다.</span></p><label><input type=radio name=w value="감다, 두르다">감다, 두르다 <small>wind · 동사</small></label><label><input disabled type=radio name=w value="상처">상처 <small>명사 · 이미 담음</small></label><div class=bar><button onclick="sense.close()">취소</button><button id="apply" disabled>이 뜻 선택</button></div></dialog>
+<script>
+let mode=false;const terms=[['as if','마치 ~인 것처럼','He smiled as if nothing had happened.','그는 아무 일도 없었다는 듯 웃었다.'],['as though','마치 ~인 듯이','She nodded as though she understood.','그녀는 이해했다는 듯 고개를 끄덕였다.'],["press one's lips together",'입술을 꾹 다물다','He pressed his lips together.','그는 입술을 꾹 다물었다.']];
+ready.innerHTML=terms.map(t=>'<label><input type=checkbox><div></div></label>').join('');
+function render(){ready.querySelectorAll('div').forEach((d,i)=>d.innerHTML=terms[i][mode?2:0]+'<span>'+terms[i][mode?3:1]+'</span>');switcher.textContent=mode?'표현으로 보기':'문장으로 보기'}
+function refresh(){let n=document.querySelectorAll('main input:checked').length;count.textContent=n+'장 선택';save.disabled=!n}
+render();ready.onchange=refresh;switcher.onclick=()=>{mode=!mode;render()};layout.onchange=()=>{banner.hidden=!layout.selectedIndex;entry.hidden=!!layout.selectedIndex};sense.onchange=e=>apply.disabled=e.target.value==='상처';apply.onclick=()=>{chosen.checked=true;meaning.textContent='감다, 두르다 · 뜻 변경';sense.close();refresh()};save.onclick=()=>msg.textContent='시안이에요. 실제로 저장하지 않았어요.'
+</script></html>
