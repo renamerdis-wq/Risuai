@@ -2,7 +2,7 @@ import type { ExpressionCandidate } from '../../core/analysis';
 import { openDict } from '../dictSheet';
 import { markExpr } from '../markExpr';
 import { blockedPhrase } from '../../core/lexContext';
-import { senseCheckConsent } from '../flows';
+import { senseCheckConsent, translateConsent } from '../flows';
 import type { SenseCheck } from '../../core/senseCheck';
 import { makeCardFromCandidate } from '../../core/cards';
 import { CONFIG } from '../../core/config';
@@ -15,7 +15,7 @@ import { cleanMeaning, isMuted, MEANING_MAX, mute, rememberSense, scopeOfChat, u
 import { pickCandidates, type Candidate } from '../../core/extract';
 import { rankByDistribution } from '../../core/level';
 import { startSession, resumableSession } from '../../core/store';
-import type { Card, Cefr } from '../../core/types';
+import type { Card, Cefr, Sentence } from '../../core/types';
 import type { App } from '../app';
 import { exampleCandidates, exampleRoom } from '../../core/examples';
 import { levelDone, resumeSetup, setupDone } from '../setup';
@@ -67,6 +67,11 @@ interface FindState {
   altAt?: Record<string, number>;
   /** 방금 바꿔서 선택이 풀린 문장(안내 한 줄) */
   swapNote?: string;
+  /** (L31) 뜻 고르기를 열기 전 목록의 스크롤 위치: 돌아올 때 보던 줄로 되돌린다 */
+  listTop?: number;
+  /** (L31) 이번 찾기에서 받은 AI 번역(문장 → 번역). 담을 때 그 문장에 함께 저장한다 */
+  trs?: Record<string, string>;
+  trFail?: Record<string, string>;
   /** 다른 후보 쪽을 보여 주고 있는 문장 */
   altOn?: Set<string>;
   altInit?: boolean;
@@ -315,7 +320,13 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     app.go('quiz');
   };
   // 길이로 추정해 맞춘 번역은 '확인 필요'로 담는다(확정된 짝으로 저장하지 않는다).
-  const sentenceItem = (p: LexPick) => ({ en: p.en, ko: p.ko, koPara: p.koPara, koSource: 'existing' as const, link: p.ko ? (p.approx ? ('unconfirmed' as const) : ('confirmed' as const)) : ('none' as const) });
+  // (L31) 뜻 고르기에서 받은 AI 번역이 있으면 그 문장에 함께 저장한다(기존 번역이 있으면 그것이 먼저다).
+  const sentenceItem = (p: LexPick) => {
+    const tr = !p.ko ? st.trs?.[p.en] : undefined;
+    return tr
+      ? { en: p.en, ko: tr, koPara: undefined, koSource: 'ai' as const, link: 'confirmed' as const }
+      : { en: p.en, ko: p.ko, koPara: p.koPara, koSource: 'existing' as const, link: p.ko ? (p.approx ? ('unconfirmed' as const) : ('confirmed' as const)) : ('none' as const) };
+  };
 
   // 기존 번역으로 뜻 고르기 돕기(L14): 짝이 확실한 한 문장 번역에서만 단서를 찾는다. 기기 안에서만 보고, 자동으로 고르거나 담지 않는다.
   const hintsOf = (c: LexPick): { hints: SenseHint[]; ko?: string } => {
@@ -371,8 +382,11 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       return cf.pick === '__custom' ? (custom ? { id: undefined, ko: custom } : null) : options.find((o) => o.id === cf.pick) || null;
     };
     const chosen = pickNow();
+    // (L31) 목록으로 돌아갈 때는 뜻 고르기를 열기 전에 보던 자리로 되돌린다(선택 · 고른 뜻은 그대로다).
     const back = () => {
       delete st.cf;
+      if (st.listTop !== undefined) app.scratch.scrollTo = st.listTop;
+      delete st.listTop;
       rerender();
     };
     /** 하나씩 고르기: 아직 뜻을 고르지 않은 다음 후보로 넘어간다. 더 없으면 목록으로 돌아간다 */
@@ -381,6 +395,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       const nx = list.slice(at + 1).find((c) => !(st.cfPick || {})[cKey(c)] && !st.savedKeys?.has(cKey(c)));
       if (!cf.seq || !nx) return back();
       st.cf = { i: cf.i + 1, key: cKey(nx), seq: true, text: '', at: Date.now() };
+      app.scratch.toTop = true; // 다음 항목도 강조한 원문 카드부터 보인다
       rerender();
     };
     /** [이 뜻 선택]: 고른 뜻을 적어 두고 그 항목을 고른 상태로 만든다. 카드도 원문도 아직 저장하지 않는다 */
@@ -438,8 +453,42 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         )
       : h('div', { role: 'radiogroup', 'aria-label': '뜻 고르기' }, options.map((o) => radio(o.id, h('div.ko.lead', { style: 'margin:0' }, o.ko), o.from)), radio('__custom', input, `내가 적은 뜻 · ${MEANING_MAX}자까지`));
     return frame(
-      h('div.row', { id: 'cf-head' }, chip('뜻 확인', 'pri'), m.word ? chip(isLower(cur) ? 'C1 낱말' : '낱말') : null, h('b', '뜻 고르기'), h('span.grow'), btn('닫기', () => (delete st.cf, rerender()), 'sm ghost')),
-      h('div.card', h('div.en', { id: 'cf-en' }, markExpr(en, m.start, m.end, m.word ? undefined : m.exprId)), cur.ko ? h('div', { style: 'margin-top:6px' }, cf.koOpen ? h('div.ko', cur.ko, ' ', h('span.tiny', '· 기존 번역')) : btn('이 대목의 번역 보기', () => ((cf.koOpen = true), rerender()), 'sm ghost')) : null),
+      h('div.row', { id: 'cf-head' }, chip('뜻 확인', 'pri'), m.word ? chip(isLower(cur) ? 'C1 낱말' : '낱말') : null, h('b', '뜻 고르기'), h('span.grow'), btn('닫기', back, 'sm ghost', { id: 'cf-close' })),
+      // (L31) 문맥: 강조한 원문과 번역을 늘 펼쳐 둔다(목록의 보기 방식과 무관). 기존 번역이 없을 때만, AI를 쓰기로 한 사람에게 번역 단추를 보인다.
+      // 번역은 누르기 전에는 보내지 않고, 보낼 내용을 보여 준 뒤 승인을 받아야 보낸다(기존 확인 절차 그대로).
+      h(
+        'div.card.cf-ctx',
+        { id: 'cf-ctx' },
+        h('div.en', { id: 'cf-en' }, markExpr(en, m.start, m.end, m.word ? undefined : m.exprId)),
+        cur.ko
+          ? h('div.ko', { id: 'cf-ko' }, cur.ko, ' ', h('span.tiny', '· 기존 번역'))
+          : st.trs?.[en]
+            ? h('div.ko', { id: 'cf-ko', 'data-from': 'ai' }, st.trs[en], ' ', h('span.tiny', '· AI 번역'))
+            : cur.koPara
+              ? h('div.ko', { id: 'cf-ko-para' }, cur.koPara, h('div.tiny', { style: 'margin-top:4px' }, '이 문장만의 번역이 아니라, 이 문장이 든 문단 전체의 번역이에요.'))
+              : data.settings.provider === 'risu' && analysisReady(app).ok
+                ? h(
+                    'div',
+                    { style: 'margin-top:8px' },
+                    st.trFail?.[en] ? h('div.tiny', { id: 'cf-tr-fail', role: 'status', style: 'margin-bottom:6px' }, '번역을 가져오지 못했어요. ' + st.trFail[en]) : null,
+                    btn(
+                      st.trFail?.[en] ? '다시 번역하기(AI)' : '번역하기(AI)',
+                      () => {
+                        const tmp = { en } as Sentence;
+                        translateConsent(
+                          app,
+                          tmp,
+                          () => (((st.trs ??= {})[en] = tmp.ko || ''), st.trFail && delete st.trFail[en], rerender()),
+                          (why) => (((st.trFail ??= {})[en] = why), rerender()),
+                          '취소해도 뜻은 그대로 고를 수 있어요.',
+                        );
+                      },
+                      'sm ghost',
+                      { id: 'cf-translate' },
+                    ),
+                  )
+                : null,
+      ),
       // 사전에서 찾기: 기기 안의 사전만 연다(이 화면은 모델 요청이 없다는 약속을 지킨다). 적는 칸은 아래의 '직접 적기'가 맡는다.
       h('div.row', { style: 'margin-top:8px' }, h('span.grow'), btn('🔎 사전에서 찾기', () => openDict(app, { query: m.display, scope: st.scope || '', write: false }), 'sm ghost', { id: 'cf-dict' })),
       hinted
@@ -519,7 +568,14 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       sel.has(key) ? sel.delete(key) : sel.add(key);
       rerender();
     };
-    const chooseSense = (c: LexPick) => ((st.cf = { i: 0, key: cKey(c), text: picked[cKey(c)] && !picked[cKey(c)].id ? picked[cKey(c)].ko : '', pick: picked[cKey(c)] ? picked[cKey(c)].id || '__custom' : undefined }), rerender());
+    // (L31) 뜻 고르기를 열 때: 목록에서 보던 자리를 적어 두고, 뜻 고르기는 맨 위(강조한 원문 카드)부터 보인다.
+    const openSense = (cf: NonNullable<FindState['cf']>) => {
+      st.listTop = document.querySelector('main')?.scrollTop || 0;
+      st.cf = cf;
+      app.scratch.toTop = true;
+      rerender();
+    };
+    const chooseSense = (c: LexPick) => openSense({ i: 0, key: cKey(c), text: picked[cKey(c)] && !picked[cKey(c)].id ? picked[cKey(c)].ko : '', pick: picked[cKey(c)] ? picked[cKey(c)].id || '__custom' : undefined });
     // 고급 학습자(L28-1): 내 수준 · 한 단계 위의 뜻 확인 후보가 있으면 그것을 먼저 보여 주고, 낮은 수준의 추천은 '함께 익힐 표현'으로 접는다.
     const upper = hiLearner ? confirms.filter((c) => tierOf(c) < 2) : [];
     const foldLower = hiLearner && upper.length > 0;
@@ -584,13 +640,48 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       return h('button.alt-btn', { type: 'button', 'data-alt': next.match.word ? 'word' : 'phrase', 'data-next': termOf(next), 'aria-label': `이 문장의 다른 표현: ${termOf(next)}로 바꾸기`, onclick: (e: Event) => (e.stopPropagation(), void swapAlt(en)) }, h('span', { 'aria-hidden': 'true' }, '⇄ '), h('span.en', { lang: 'en' }, termOf(next)), '로 바꾸기');
     };
     const swapNote = (en: string) => (st.swapNote === en ? h('div.tiny.swap-note', { id: 'swap-note', role: 'status' }, '표현을 바꿔서 이 문장의 선택을 해제했어요.') : null);
-        /** 한 줄: 체크 · 표현과 뜻 · (뜻 고르기 / 담음) · 예문 펼치기 */
+    /**
+     * (L32) 보기 방식: 표현 목록(기본) ↔ 문장으로 보기. 내장 사전 · 뜻 확인 · AI 추천에 함께 적용하고, 마지막에 고른 것을 기억한다.
+     * 바꿔도 체크 · 고른 뜻 · 담은 상태는 그대로다(화면에 그리는 모양만 바뀐다). 보던 줄이 화면에서 밀려나지 않게 자리를 맞춘다.
+     */
+    const sview = data.settings.findView === 'sentence';
+    const switchView = () => {
+      const main = document.querySelector('main');
+      const rows = [...document.querySelectorAll<HTMLElement>('.urow[data-key]')];
+      const top = main?.getBoundingClientRect().top || 0;
+      const first = rows.find((r) => r.getBoundingClientRect().bottom > top + 4);
+      const anchor = first && main && main.scrollTop > 0 ? { key: first.dataset.key!, off: first.getBoundingClientRect().top - top } : null;
+      data.settings.findView = sview ? 'term' : 'sentence';
+      // 저장 위치를 정한 뒤에만 저장에 남긴다(임시로 쓰는 동안에는 이번에 연 동안만 기억한다).
+      if (app.store.choice !== 'temp') void app.store.commit('settings');
+      void app.render();
+      let tries = 0;
+      const settle = () => {
+        const btnEl = document.querySelector<HTMLElement>('#view-toggle');
+        const m = document.querySelector('main');
+        if (!btnEl || !m || (btnEl.dataset.view === (sview ? 'sentence' : 'term') && ++tries < 40)) return void (tries < 40 && setTimeout(settle, 25));
+        if (anchor) {
+          const row = [...document.querySelectorAll<HTMLElement>('.urow[data-key]')].find((r) => r.dataset.key === anchor.key);
+          if (row) {
+            (m as HTMLElement).style.scrollBehavior = 'auto';
+            m.scrollTop += row.getBoundingClientRect().top - m.getBoundingClientRect().top - anchor.off;
+            (m as HTMLElement).style.scrollBehavior = '';
+          }
+        }
+        btnEl.focus({ preventScroll: true });
+      };
+      settle();
+    };
+    const viewToggle = h('div.uview', btn(sview ? '표현으로 보기' : '문장으로 보기', switchView, 'sm', { id: 'view-toggle', 'data-view': sview ? 'sentence' : 'term', 'aria-label': sview ? '표현 목록으로 보기' : '문장으로 보기(원문과 번역 함께)' }));
+    /** 한 줄: 체크 · 표현과 뜻 · (뜻 고르기 / 담음) · 문장 펼치기 */
     const line = (o: { key: string; kind: 'd' | 'c' | 'a'; hint?: string; term: string; ko: string; en: any; koLine?: string; tags?: any[]; foot?: any[]; act?: HTMLElement | null; need?: () => void }) => {
       const done = saved.has(o.key);
       const on = sel.has(o.key);
-      const open = openSet.has(o.key);
+      // (L32) 문장으로 보기에서는 모든 줄에 원문(활용형 강조, 빈칸 없음)과 기존 번역을 먼저 보인다. 표현으로 보기(기본)에서는 줄마다 펼칠 수 있다.
+      const open = sview || openSet.has(o.key);
+      const ctx = open ? h('div.uex', h('div.en', { lang: 'en' }, o.en), o.koLine ? h('div.ko', o.koLine, ' ', h('span.tiny', '· 기존 번역')) : null) : null;
       return h(
-        'div.urow' + (on ? '.on' : '') + (done ? '.saved' : '') + (o.kind === 'd' ? '.lexpick' : ''),
+        'div.urow' + (on ? '.on' : '') + (done ? '.saved' : '') + (o.kind === 'd' ? '.lexpick' : '') + (sview ? '.sview' : ''),
         { 'data-kind': o.kind, 'data-key': o.key, 'data-saved': done ? '1' : undefined, 'data-hint': o.hint },
         h(
           'button.ucheck',
@@ -600,13 +691,14 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         h(
           'div.grow.umain',
           { onclick: () => (done ? undefined : o.need && !on ? o.need() : toggle(o.key)) },
+          sview ? ctx : null,
           h('b.en.uterm', { lang: 'en' }, o.term),
           h('div.ko.uko', o.ko),
           o.tags?.length ? h('div.row.wrap.utags', o.tags) : null,
-          open ? h('div.uex', h('div.en', o.en), o.koLine ? h('div.ko', o.koLine, ' ', h('span.tiny', '· 기존 번역')) : null) : null,
+          sview ? null : ctx,
         ),
         done ? h('span.chip.acorn.udone', '담음') : o.act || null,
-        h('button.uexp', { type: 'button', 'aria-expanded': String(open), 'aria-label': `${o.term} 예문 ${open ? '접기' : '보기'}`, onclick: () => ((open ? openSet.delete(o.key) : openSet.add(o.key)), rerender()) }, open ? '⌃' : '⌄'),
+        sview ? null : h('button.uexp', { type: 'button', 'aria-expanded': String(open), 'aria-label': `${o.term} 문장 ${open ? '접기' : '보기'}`, onclick: () => ((open ? openSet.delete(o.key) : openSet.add(o.key)), rerender()) }, open ? '⌃' : '⌄'),
         // 전환 단추와 안내는 줄 전체 폭을 쓴다(좁은 화면에서 긴 표현이 여러 줄로 쪼개지지 않게).
         o.foot?.some(Boolean) ? h('div.ufoot', o.foot) : null,
       );
@@ -655,7 +747,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         ? h(
             'section.usec',
             { id },
-            h('div.row.usec-head', h('h3', { style: 'margin:0;font-size:15px' }, title, ' ', h('span.ucount', String(n))), h('span.grow'), note ? h('span.tiny', note) : null, h('button.linkbtn.uall', { type: 'button', onclick: () => (keys.every((k) => openSet.has(k)) ? keys.forEach((k) => openSet.delete(k)) : keys.forEach((k) => openSet.add(k)), rerender()) }, keys.every((k) => openSet.has(k)) ? '예문 접기' : '예문 보기')),
+            h('div.row.usec-head', h('h3', { style: 'margin:0;font-size:15px' }, title, ' ', h('span.ucount', String(n))), h('span.grow'), note ? h('span.tiny', note) : null),
             h('div.ulist', rows),
           )
         : null;
@@ -784,7 +876,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     const dictSec = section('sec-dict', '내장 사전', picks.length, picks.map(dKey), picks.map(dictRow));
     const unpicked = confirms.filter((c) => !picked[cKey(c)] && !saved.has(cKey(c)));
     // 뜻을 차례로 고르는 지름길: 아직 고르지 않은 후보를 하나씩 연다(고르기만 한다. 담는 것은 아래 단추다).
-    const cfSec = section('lex-confirm', '뜻 확인', confirms.length, confirms.map(cKey), [...confirms.map(cfRow), unpicked.length ? h('div.urow.useq', btn('하나씩 확인하기', () => ((st.cf = { i: 0, key: cKey(unpicked[0]), seq: true, text: '', at: 0 }), rerender()), 'block sm', { id: 'cf-start' })) : null], '뜻을 고른 뒤 함께 담아요');
+    const cfSec = section('lex-confirm', '뜻 확인', confirms.length, confirms.map(cKey), [...confirms.map(cfRow), unpicked.length ? h('div.urow.useq', btn('하나씩 확인하기', () => openSense({ i: 0, key: cKey(unpicked[0]), seq: true, text: '', at: 0 }), 'block sm', { id: 'cf-start' })) : null], '뜻을 고른 뒤 함께 담아요');
     return frame(
       streaming,
       // 요약: 고르기 전에는 찾은 수와 이번 찾기의 실제 AI 요청 횟수, 담은 뒤에는 실제로 담긴 장수(출처별). 실패 · 중복은 더하지 않는다.
@@ -804,6 +896,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       app.scratch.findNote ? h('div.banner.warn', { id: 'find-note', role: 'status' }, app.scratch.findNote) : null,
       st.failed ? h('div.banner.bad', { id: 'ai-error' }, `${st.failed} 고른 표현은 그대로예요. 사전에서 찾은 표현은 그대로 담을 수 있어요.`) : null,
       st.aiEmpty ? h('p.tiny', { id: 'ai-empty', role: 'status' }, '이번 문장에서는 AI가 새 표현을 찾지 못했어요.') : null,
+      picks.length || confirms.length || recs.length ? viewToggle : null,
       foldLower
         ? [
             cfSec,

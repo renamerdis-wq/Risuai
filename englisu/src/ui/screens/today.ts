@@ -40,6 +40,9 @@ const MORE_REVIEW = 7;
 
 /** 웃는 꼬질이 한 바퀴는 약 2.67초이고 처음 0.9초는 가만히 있는 구간이다: 쓰다듬었을 때는 그 구간을 0.1초만 남기고 나머지(웃고 돌아오기)를 다 보여 준다 */
 /** 꼬질이 모습에 가려진 옷을 알리는 대사(옷마다 한 줄)와 이어지는 한 줄 */
+/** (L32) 첫 학습 안내: 설정을 마치고 아직 한 장도 풀지 않은 사람에게 */
+const FIRST_STUDY_LINE = '아래 버튼을 눌러서 같이 공부해 볼래?';
+const FIRST_GLOW_MS = 2600;
 const LAUNDRY_LINE: Record<string, string> = { strawberry: '딸기 옷은 지금 빨래 중이야!', bee: '꿀벌 옷에 꿀이 묻었어…', detective: '수사하다가 옷이 더러워졌어!' };
 const LAUNDRY_NEXT = '씻고 나면 다시 입을래!';
 const GRIN_SKIP_MS = 800;
@@ -488,6 +491,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
         say.remove();
         who.classList.remove('greeting');
         stage.closest('.study-wrap')?.classList.remove('greeting');
+        // (L32) 첫인사가 끝나면 첫 학습 안내(말풍선)가 이어진다.
+        setTimeout(() => onHome() && rerender(), 40);
         return;
       }
       requestAnimationFrame(tick);
@@ -1250,6 +1255,13 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   // (L29) 지급은 자격이 생긴 그때 한다(장부는 그대로). 알림만, 첫 실제 학습 묶음을 마칠 때까지 미룬다.
   // 실제 학습 = 건너뛰지 않고 푼 카드가 하나라도 있다(체험 · 담기만 한 것 · 건너뛰기는 아니다).
   const everStudied = data.reviews.some((r) => r.first !== 'skipped');
+  /**
+   * (L32) 첫 학습 안내: 설정을 마쳤지만 아직 실제로 한 장도 풀지 않은 사람에게, 오늘 화면의 잉수 말풍선으로 아래 단추를 알려 준다.
+   * 체험은 학습 기록이 아니므로 세지 않는다. 한 장이라도 풀면 다음 날 · 복귀 뒤에도 다시 띄우지 않는다. 시즌 · 선물과는 무관하다.
+   * 첫인사(뛰어올라 인사)가 재생되는 동안에는 미룬다. 다른 말풍선(복귀 인사 · 배고픔 등)이 있으면 그것이 먼저다.
+   */
+  const helloPlaying = !!(app.scratch.hello && !(app.scratch.hello as any).done) || (CONFIG.features.hello && !!CAST_ART.hello && newcomer && !data.diag && !data.settings.helloSeen);
+  const firstGuide = !room && !!data.settings.onboarded && setupDone(data.settings) && !everStudied && !helloPlaying;
   const visit = winterVisit(data, SHOP, day);
   if (visit.length) {
     data.settings.badgeNotice = [...(data.settings.badgeNotice || []), ...visit];
@@ -1388,6 +1400,19 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const exOffer = exampleOffer(data, day, learnerLevel(app));
   const canExamples = exOffer > 0;
   // 풀 카드가 없어 [오늘의 표현 담기]가 주 단추이고 예문도 고를 수 있는 상태(첫 방문 · 설정 중은 따로 다룬다)
+  // (L32) 첫 학습 안내의 빛: [채팅에서 표현 찾기] · [내장 예문으로 공부하기] 둘레로 두 번 퍼진다. 최초 한 번만이고(다시 들어오면 말풍선만),
+  // 동작 줄이기에서는 보이지 않는다. 다시 그려도 이어서 재생되도록 시작한 시각을 적어 둔다.
+  let glowDelay: number | undefined;
+  if (firstGuide && newcomer && !pending && canExamples && findIsPrimary && !calm) {
+    if (!data.settings.firstGlow && !app.scratch.firstGlow) {
+      data.settings.firstGlow = true;
+      app.scratch.firstGlow = { at: Date.now() };
+      if (app.store.choice !== 'temp') void app.store.commit('settings');
+    }
+    const g = app.scratch.firstGlow as { at: number } | undefined;
+    if (g && Date.now() - g.at < FIRST_GLOW_MS) glowDelay = g.at - Date.now();
+  }
+  const glowAttr = (id: string) => (glowDelay === undefined ? { id } : { id, 'data-glow': '1', style: `--gd:${glowDelay}ms` });
   const twoWays = canExamples && !newcomer && !pending && findIsPrimary;
   // 오늘 풀 카드가 하나도 없고 아직 푼 것도 없는 날: '0 / 10장'과 '연속 0일' 대신 찾기와 체험을 권한다(도장은 없다).
   const emptyDay = !pending && !resume && p.size === 0 && p.goalDone === 0;
@@ -1418,8 +1443,10 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   /* ----- 서재 그림, 친밀도, (필요할 때만) 한마디 ----- */
   const held = room && pantry.pouch && !cst.snack && !cst.anim && !cst.bath && !cs.asleep && !previewing;
   // 옷마다 빵빵볼 그림(넣기 · 보관 · 꺼내기)이 있다. 그림이 없는 옷만 입은 모습을 그대로 둔다.
+  // (L32) 첫 학습 안내 말풍선: 다른 말 · 동작 · 목욕 · 잠이 없을 때만 보인다. 보이는 동안에는 다른 말풍선처럼 친밀도 표시를 잠깐 숨긴다(겹치지 않게).
+  const guideSay = firstGuide && !cst.bath && !cst.say?.text && !cs.asleep && !cst.anim && !cst.snack && !previewing;
   const dressedPouch = held && !!wornOutfit(data.shop) && !SNACK_ART['cheeks-' + wornOutfit(data.shop)];
-  const banner = pokeable(studyBanner(dressedPouch ? 'idle' : mood, data.shop.equipped, { nap: cs.asleep && !cst.bath && !cst.snack && !previewing ? (giftsOf(care).bed && ownsPresent(giftsOf(care), giftsOf(care).bed!) ? 'bed' : 'plain') : undefined, outfit: wornOutfit(data.shop), label: `잉수의 서재 · ${saidFull || said}`, glow: data.shop.glow, decorOff: data.shop.decorOff, dirt: cs.dirt, bath: cst.bath ? 0 : undefined, say: cst.bath ? undefined : cst.say?.text,
+  const banner = pokeable(studyBanner(dressedPouch ? 'idle' : mood, data.shop.equipped, { nap: cs.asleep && !cst.bath && !cst.snack && !previewing ? (giftsOf(care).bed && ownsPresent(giftsOf(care), giftsOf(care).bed!) ? 'bed' : 'plain') : undefined, outfit: wornOutfit(data.shop), label: `잉수의 서재 · ${saidFull || said}`, glow: data.shop.glow, decorOff: data.shop.decorOff, dirt: cs.dirt, bath: cst.bath ? 0 : undefined, say: cst.bath ? undefined : cst.say?.text || (guideSay ? FIRST_STUDY_LINE : undefined),
         sayFrom: cst.say?.text === GIFT_LINE ? 'friend' : undefined,
         // 고슴도치 친구의 도토리: 고슴도치가 장착돼 있을 때만 그림을 보여준다(친구를 빼면 그림만 숨기고 선물은 남는다).
         friendPose: hedge && cst.offerUntil && cst.offerUntil > Date.now() && !cst.bath ? 'offer' : undefined,
@@ -1580,7 +1607,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       app.store.unsaved ? h('div.banner.bad', '아직 저장되지 않았어요. 선택은 그대로 두었어요. 설정에서 백업하고 정리해 주세요.') : null,
       app.store.choice === 'temp' && data.sentences.some((s) => !s.sample) ? h('div.banner.warn', '지금은 임시 보관 중이에요. 화면을 새로 열면 사라져요. 설정 → 저장 위치에서 정해 주세요.') : null,
       previewing ? h('div.banner', { id: 'care-preview' }, h('div.row', h('span.grow', `모습 미리 보기: ${pv!.label}. 실제 돌봄 기록은 그대로예요.`), btn('끝내기', () => (delete app.scratch.carePreview, rerender()), 'sm'))) : null,
-      h('div.study-wrap' + (room ? '.room' : ''), room ? {} : { onclick: (e: Event) => { if (!(e.target as HTMLElement).closest('.gift, .tub-hit, #tub')) app.go('care'); } }, banner, cst.say && cst.say.until > Date.now() ? null : bondChip),
+      h('div.study-wrap' + (room ? '.room' : ''), room ? {} : { onclick: (e: Event) => { if (!(e.target as HTMLElement).closest('.gift, .tub-hit, #tub')) app.go('care'); } }, banner, (cst.say && cst.say.until > Date.now()) || guideSay ? null : bondChip),
       hint,
       // 첫 표현 한 장(아직 담은 것이 없을 때): 실제 찾기는 아래의 [채팅에서 표현 찾기]를 눌러야 시작한다. 예문 체험은 채팅을 읽지 않는 연습이다.
       inviteCard,
@@ -1674,7 +1701,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
               // 예문 자료가 아직 없으면(canExamples 가 거짓) 이전 배치를 그대로 쓴다: [예문으로 체험] + [오늘의 표현 담기].
               // (1.81.4) 기록 없이 하는 체험은 첫인사 화면에서만 제공한다(오늘 화면의 [기록 없이 체험] · [예문으로 체험]은 뺐다).
               ...(newcomer && !pending && canExamples
-                ? [h('div.row', btn('채팅에서 표현 찾기', () => (delete app.scratch.find, app.go('find', { read: true })), 'pri grow big', { id: 'first-find-chat' }), btn('내장 예문으로 공부하기', () => (delete app.scratch.examples, app.go('examples')), 'grow big', { id: 'first-examples' }))]
+                ? [h('div.row', btn('채팅에서 표현 찾기', () => (delete app.scratch.find, app.go('find', { read: true })), 'pri grow big' + (glowDelay === undefined ? '' : ' first-glow'), glowAttr('first-find-chat')), btn('내장 예문으로 공부하기', () => (delete app.scratch.examples, app.go('examples')), 'grow big' + (glowDelay === undefined ? '' : ' first-glow'), glowAttr('first-examples')))]
                 : [h('div.row', h('div.grow2', primary))]), // 주 단추 하나만 남아도 예전의 줄 묶음 안에 둔다(단추 모양 · 화살표 규칙이 그 묶음에 걸려 있다)
               h('div.row.cta-links', h('button.linkbtn.cta-more', { type: 'button', id: 'cta-bilingual', onclick: () => app.go('bilingual') }, '한영 같이 보기')),
             ]

@@ -734,7 +734,6 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .pill.closet-go img{width:28px;height:28px;object-fit:contain}
 .pill.closet-go .dot{position:absolute;right:4px;top:4px;width:9px;height:9px;border-radius:50%;background:var(--bad);border:2px solid var(--card)}
 /* (오늘 화면처럼 상점 단추까지 함께 있을 때만 앱 이름을 접는다. 상점 화면의 위쪽은 제목 · 도토리 · 옷장뿐이라 접지 않는다) */
-@media (max-width:560px){header.top:has(.closet-go):has(.shop-btn) h1 span:not(.logo){display:none}}
 @media (max-width:430px){header.top:has(.closet-go){gap:5px}}
 
 /* 목욕 3단계: 단계 표시와 도구 · 무지개 거품(잉수 그림과 같은 자리의 상자 안에 놓는다) */
@@ -803,6 +802,42 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 /* 옷장 단추의 글자: 자리가 넉넉한 폭에서만 보인다(좁은 화면에서는 그림만. 이름은 접근성 이름으로 읽힌다) */
 .pill.closet-go .lbl{display:none;font-size:13.5px;font-weight:800}
 @media (min-width:440px){.pill.closet-go{width:auto;padding:0 12px 0 8px;gap:4px}.pill.closet-go .lbl{display:inline}.pill.closet-go .dot{right:6px;top:5px}}
+/* (L32) 상단 줄(오늘 화면 · 상점): 넓으면 글자를 모두 보이고, 모자라면 차례로 줄인다(app.fitHeader 가 단계를 붙인다). 이름은 끝까지 남긴다. */
+header.top.fit h1{flex:1 0 auto}
+header.top.fit h1 span:not(.logo){white-space:nowrap}
+header.top.fit .pill.chat{width:auto;padding:0 14px}
+header.top.fit .pill.chat .lbl{display:inline}
+header.top.fit .pill.closet-go{width:auto;padding:0 12px 0 8px;gap:4px}
+header.top.fit .pill.closet-go .lbl{display:inline}
+header.top.fit .pill.closet-go .dot{right:6px;top:5px}
+header.top.fit.fit1 .pill.chat{width:44px;padding:0}
+header.top.fit.fit1 .pill.chat .lbl{display:none}
+header.top.fit.fit2{gap:4px;padding-left:8px;padding-right:8px}
+header.top.fit.fit2 h1{gap:4px;font-size:16px}
+header.top.fit.fit2 .acorn-count{padding:0 8px;gap:3px}
+header.top.fit.fit2 .shop-btn{padding:0 9px 0 4px}
+header.top.fit.fit2 .pill.closet-go{padding:0 9px 0 6px}
+header.top.fit.fit3 .pill.closet-go{width:44px;padding:0}
+header.top.fit.fit3 .pill.closet-go .lbl{display:none}
+header.top.fit.fit3 .pill.closet-go .dot{right:4px;top:4px}
+header.top.fit.fit3 .shop-btn{padding:0 7px;min-width:44px;justify-content:center}
+header.top.fit.fit3 .shop-btn .lbl{display:none}
+/* 그래도 모자라면(도토리가 아주 많은 좁은 화면) 로고 그림만 접는다: 이름은 남긴다 */
+header.top.fit.fit4 h1 .logo{display:none}
+/* (L32) 첫 학습 안내: 두 단추 둘레로 은은한 빛이 두 번 퍼진다(최초 한 번, 동작 줄이기에서는 없음) */
+@keyframes firstGlow{0%{box-shadow:0 0 0 0 var(--pri);opacity:.55}100%{box-shadow:0 0 0 13px var(--pri);opacity:0}}
+.btn.first-glow{position:relative}
+.btn.first-glow::after{content:'';position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;opacity:0;animation:firstGlow 1.25s ease-out 2;animation-delay:var(--gd,0ms)}
+@media (prefers-reduced-motion:reduce){.btn.first-glow::after{animation:none}}
+/* (L32) 오늘의 표현 담기: 보기 전환 · 문장으로 보기 */
+.uview{display:flex;justify-content:flex-end;margin:10px 0 0}
+.uview .btn{min-height:44px}
+.urow.sview .uex{margin-top:0;padding-top:0;border-top:0;margin-bottom:8px}
+.urow.sview .uex .en{font-size:15.5px;line-height:1.5}
+.urow.sview .uterm{font-size:14.5px}
+/* (L31) 뜻 고르기: 원문과 번역을 늘 펼쳐 둔다 */
+.cf-ctx .ko{margin-top:8px}
+
 
 /* 탐정단 배역: 목록은 꼬마 탐정 혼자, 단서 장면은 초상과 글을 한 줄에(좁으면 글이 내려간다) */
 .det-desk{display:flex;flex-direction:column;align-items:center;margin:8px 0 10px}

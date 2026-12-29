@@ -253,6 +253,10 @@ export interface Settings {
   saverAsked?: boolean;
   /** 첫인사를 본 적이 있는지(신규 사용자에게 한 번). 첫 학습을 마쳤는지와는 따로다 */
   helloSeen?: boolean;
+  /** (L32) 첫 학습 안내의 빛은 한 번만 보인다(말풍선은 첫 실제 학습 전까지 남는다) */
+  firstGlow?: boolean;
+  /** (L32) 오늘의 표현 담기의 보기 방식: 표현 목록(기본) · 문장으로 보기. 마지막에 고른 것을 기억한다 */
+  findView?: 'term' | 'sentence';
   /** L23 · 첫 설정의 세 가지를 따로 관리한다. 값이 없으면(이전 판의 자료) 끝낸 것으로 본다. 새 사용자가 첫 화면을 떠날 때 false 로 적는다 */
   levelSet?: boolean;
   methodSet?: boolean;

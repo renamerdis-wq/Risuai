@@ -70,6 +70,8 @@ export class App {
     doc.head.appendChild(h('meta', { name: 'viewport', content: 'width=device-width,initial-scale=1,viewport-fit=cover' }));
     doc.head.appendChild(h("style", CSS + CSS2));
     this.root = h('div#app');
+    // 창 크기가 바뀌면(회전 · 분할 화면) 상단 줄을 다시 맞춘다.
+    doc.defaultView?.addEventListener('resize', () => this.fitHeader());
     // 여는 순간에 따라온 클릭은 화면의 단추에 닿기 전에 버린다(캡처 단계). 그 짧은 시간이 지나면 평소대로다.
     doc.addEventListener(
       'click',
@@ -202,7 +204,10 @@ export class App {
     // 화면이 '이번에는 맨 위부터 보여 달라'고 하면(단계가 바뀐 탐정단 등) 스크롤을 되살리지 않는다.
     const toTop = !!this.scratch.toTop;
     delete this.scratch.toTop;
-    const scroll = same && !toTop ? this.root.querySelector('main')?.scrollTop || 0 : 0;
+    // 화면이 '이 자리로 돌아가 달라'고 하면(뜻을 고르고 목록으로 돌아올 때 등) 그 자리를 쓴다.
+    const wantTop = this.scratch.scrollTo as number | undefined;
+    delete this.scratch.scrollTo;
+    const scroll = wantTop !== undefined ? wantTop : same && !toTop ? this.root.querySelector('main')?.scrollTop || 0 : 0;
     if (same) {
       el.classList.remove('fade');
       el.querySelectorAll('.fade').forEach((n) => n.classList.remove('fade'));
@@ -211,9 +216,15 @@ export class App {
     this.root.classList.toggle('wide', !!def.wide);
     this.root.appendChild(el);
     if (scroll) {
-      const m = this.root.querySelector('main');
-      if (m) m.scrollTop = scroll;
+      // 보던 자리는 바로 되돌린다(부드러운 스크롤로 맨 위에서부터 다시 내려가면 다시 그릴 때마다 화면이 흘러내린다).
+      const m = this.root.querySelector<HTMLElement>('main');
+      if (m) {
+        m.style.scrollBehavior = 'auto';
+        m.scrollTop = scroll;
+        m.style.scrollBehavior = '';
+      }
     }
+    this.fitHeader();
     // 가로로 넘기는 탭 줄(상점 · 수첩): 고른 탭을 화면 안으로 들이고, 더 있는 쪽 가장자리에만 흐림을 준다.
     this.root.querySelectorAll<HTMLElement>('.seg.shop-tabs').forEach((row) => {
       const on = row.querySelector<HTMLElement>('.on');
@@ -240,10 +251,27 @@ export class App {
     }
   }
 
+  /**
+   * (L32) 상단 줄 맞추기: 도토리 · 옷장 · 상점이 함께 있는 머리(오늘 화면 · 상점)는 넓으면 글자를 모두 보이고, 모자라면 차례로 줄인다.
+   * 이름('잉글리수')은 끝까지 남긴다 → ① [채팅으로]의 글자를 숨기고 아이콘만 ② 간격과 안쪽 여백을 줄이고 ③ 옷장 · 상점을 아이콘으로.
+   * 도토리 수 · 이벤트 배지 · 알림 점 · 누르는 넓이(44px) · 접근성 이름은 어느 단계에서도 그대로다.
+   */
+  fitHeader(): void {
+    const top = this.root?.querySelector<HTMLElement>('header.top.fit');
+    if (!top) return;
+    const steps = ['fit1', 'fit2', 'fit3', 'fit4'];
+    top.classList.remove(...steps);
+    const over = () => top.scrollWidth > top.clientWidth + 0.5;
+    for (const c of steps) {
+      if (!over()) break;
+      top.classList.add(c);
+    }
+  }
+
   /** 화면 머리: 제목 + (뒤로) + 채팅으로 돌아가기 */
   header(title: string, opt: { back?: boolean; sub?: string; right?: HTMLElement | null; acorns?: boolean; shop?: boolean; shopBadge?: string; closet?: boolean; closetNew?: boolean } = {}): HTMLElement {
     return h(
-      'header.top',
+      'header.top' + (opt.shop || opt.closet ? '.fit' : ''),
       opt.back ? h('button.iconbtn', { type: 'button', onclick: () => this.back(), 'aria-label': '뒤로' }, icon('back')) : null,
       h('h1', opt.back ? null : h('span.logo', { html: LOGO }), h('span', title), opt.sub ? h('small', opt.sub) : null),
       opt.acorns ? h('span.acorn-count', { role: 'img', 'aria-label': `모은 도토리 ${this.store.data.acorns.total}알`, title: '모은 도토리' }, acornIcon(), String(this.store.data.acorns.total)) : null,
@@ -266,7 +294,7 @@ export class App {
               },
             },
             shopIcon(),
-            h('span', '상점'),
+            h('span.lbl', '상점'),
             opt.shopBadge ? h('i.badge', opt.shopBadge) : null,
           )
         : null,

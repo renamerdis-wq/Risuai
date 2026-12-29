@@ -486,7 +486,7 @@ function toCacheShape(kind: AnalysisKind, cands: ExpressionCandidate[]): unknown
  * - 그 문장 하나만 보낸다(이름을 고른 것이 있으면 가린다). 받은 번역은 그 문장에 저장해 다시 묻지 않는다.
  * - 거절하거나 실패해도 계속 풀 수 있다. 채점·복습 일정은 바꾸지 않는다.
  */
-export function translateConsent(app: App, sentence: Sentence, onDone: () => void, onFail?: (why: string) => void): void {
+export function translateConsent(app: App, sentence: Sentence, onDone: () => void, onFail?: (why: string) => void, cancelNote = '취소해도 문제는 계속 풀 수 있어요.'): void {
   const data = app.store.data;
   const usage = app.store.usage;
   const ready = analysisReady(app);
@@ -512,7 +512,7 @@ export function translateConsent(app: App, sentence: Sentence, onDone: () => voi
         h('p.muted', `이 문장 하나만 리수의 ${main ? '메인' : '보조'} 모델(${modelLabel(app)})로 보내요. 받은 번역은 이 문장에 저장해서 다음에는 묻지 않아요.`),
         h('div.card.flat', h('div.tiny', '보내는 내용'), h('div.pre', { id: 'tr-preview' }, messages.map((m) => `[${m.role}]\n${m.content}`).join('\n\n'))),
         h('div.card.flat', h('p.muted', { id: 'tr-estimate', style: 'margin:0' }, estimateLine(modelLabel(app), est)), ...check.remaining.map((r) => h('div.tiny', '예산 · ' + r)), ...check.warnings.map((w) => h('div.banner.warn', w)), check.block ? h('div.banner.bad', check.block) : null),
-        h('p.tiny', '문장에 민감한 내용이 있으면 취소해 주세요. 취소해도 문제는 계속 풀 수 있어요.'),
+        h('p.tiny', '문장에 민감한 내용이 있으면 취소해 주세요. ' + cancelNote),
         h(
           'div.row',
           btn('취소', () => {

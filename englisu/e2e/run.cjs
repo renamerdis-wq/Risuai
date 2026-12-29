@@ -7533,6 +7533,215 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
+  await test('1.82.0 (L31 · L32 · 첫 학습 안내 · 상단 줄): 오늘 화면 상단에 이름이 남고 모자라면 [채팅으로] 글자 → 간격 → 옷장 · 상점 순으로 줄며, 첫 학습 전에는 잉수 말풍선과 한 번의 빛이 두 단추를 알리고, 표현 담기는 표현 목록 ↔ 문장으로 보기를 기억하며 선택을 지키고, 뜻 고르기는 강조한 원문과 번역부터 보이고 돌아오면 보던 줄이다', async () => {
+    const mob = (w, hgt, extra) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, ...(extra || {}) });
+    // ── 5) 상단 줄 ──
+    const head = (p) => dev(p, () => { const t = document.querySelector('header.top'); const box = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), in: r.left >= -0.5 && r.right <= innerWidth + 0.5 }; }; const shown = (e) => !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0; const name = t.querySelector('h1 span:not(.logo)'); const kids = [...t.children].map((e) => e.getBoundingClientRect()); return { fit: ['fit1', 'fit2', 'fit3', 'fit4'].filter((c) => t.classList.contains(c)).join(' '), over: t.scrollWidth > t.clientWidth, overlap: kids.some((r, i) => i > 0 && r.left < kids[i - 1].right - 0.5), name: shown(name) ? name.textContent : '', nameCut: name.scrollWidth > name.clientWidth + 1, nameIn: box(name) && box(name).in, chatLbl: shown(t.querySelector('.pill.chat .lbl')), closetLbl: shown(t.querySelector('.closet-go .lbl')), shopLbl: shown(t.querySelector('.shop-btn .lbl')), chat: box(t.querySelector('.pill.chat')), closet: box(t.querySelector('.closet-go')), shop: box(t.querySelector('.shop-btn')), acorn: (t.querySelector('.acorn-count') || {}).textContent, acornBox: box(t.querySelector('.acorn-count')), aria: [t.querySelector('.pill.chat').getAttribute('aria-label'), t.querySelector('.closet-go').getAttribute('aria-label'), t.querySelector('.acorn-count').getAttribute('aria-label')], badge: (t.querySelector('.shop-btn .badge') || {}).textContent || '', dot: !!t.querySelector('.closet-go .dot') }; });
+    for (const [w, hgt, acorns] of [[320, 568, 10], [320, 568, 1234], [360, 740, 10], [390, 844, 10], [430, 900, 1234], [768, 1024, 10], [1024, 768, 1234]]) {
+      const p = await open('date=2026-12-23&chat=empty&season=on', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, (n) => { const a = window.__dev.app; a.store.data.acorns.total = n; return a.render(); }, acorns);
+      await p.waitForTimeout(120);
+      const hd = await head(p);
+      const tag = `${w}px · 도토리 ${acorns}`;
+      expect(hd.name === '잉글리수' && !hd.nameCut && hd.nameIn && !hd.over && !hd.overlap, `${tag} 상단: 이름 '잉글리수'가 잘리지 않고 남으며 서로 겹치거나 넘치지 않음: ` + JSON.stringify(hd));
+      expect(hd.chat.h >= 44 && hd.chat.w >= 44 && hd.closet.h >= 44 && hd.closet.w >= 44 && hd.shop.h >= 44 && hd.shop.w >= 44 && hd.chat.in && hd.closet.in && hd.shop.in && hd.acornBox.in && hd.acorn === String(acorns) && hd.aria[0] === '채팅으로 돌아가기' && hd.aria[1].startsWith('옷장') && hd.aria[2] === `모은 도토리 ${acorns}알`, `${tag} 상단: 도토리 수 · 누르는 넓이 44px · 접근성 이름 유지: ` + JSON.stringify(hd));
+      // 줄이는 순서: 채팅 글자가 남아 있는데 옷장 · 상점 글자가 먼저 사라지는 일은 없다
+      expect(!(hd.chatLbl && (!hd.closetLbl || !hd.shopLbl)), `${tag} 상단: [채팅으로]의 글자가 옷장 · 상점 글자보다 먼저 숨음: ` + JSON.stringify(hd));
+      if (w >= 768) expect(hd.fit === '' && hd.chatLbl && hd.closetLbl && hd.shopLbl, `${tag} 넓은 화면: 글자를 모두 보임: ` + JSON.stringify(hd));
+      if (w === 320) expect(!hd.chatLbl, `${tag} 좁은 화면: [채팅으로]는 말풍선 아이콘만: ` + JSON.stringify(hd));
+      if ((w === 320 && acorns === 10) || w === 390 || w === 768) await shot(p, `170-top-${w}`);
+      // 창이 넓어지면 다시 글자를 보인다
+      if (w === 320 && acorns === 10) { await p.setViewportSize({ width: 800, height: 900 }); await p.waitForTimeout(200); const wide = await head(p); expect(wide.chatLbl && wide.closetLbl && wide.shopLbl && wide.name === '잉글리수', '창을 넓히면 글자를 모두 다시 보임: ' + JSON.stringify(wide)); }
+      expect(p.errors.length === 0, `${tag} 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    // ── 1) 첫 학습 안내 ──
+    const guide = (p) => dev(p, () => ({ say: (document.querySelector('.study .care-say') || {}).textContent || '', glow: [...document.querySelectorAll('.btn.first-glow')].map((b) => b.id), seen: !!window.__dev.app.store.data.settings.firstGlow, btns: ['#first-find-chat', '#first-examples'].map((q) => !!document.querySelector(q)), invite: !!document.querySelector('#season-invite, #gift-hint, #badge-notice') }));
+    for (const [w, hgt] of [[320, 568], [390, 844], [768, 1024]]) {
+      const p = await open('date=2026-06-10&chat=empty&examples=on', undefined, mob(w, hgt));
+      // 설정을 마치기 전(첫인사 화면 · 미룬 오늘 화면)에는 없다
+      let g;
+      if (w === 390) {
+        const p0 = await open('date=2026-06-10&chat=empty&examples=on', undefined, mob(w, hgt));
+        await p0.waitForSelector('#welcome');
+        await p0.locator('#welcome-later').click();
+        await p0.waitForSelector('#setup-resume');
+        g = await guide(p0);
+        expect(!g.say.includes('아래 버튼') && g.glow.length === 0 && !g.seen, `${w}px 설정을 마치기 전(미룬 오늘 화면): 안내 없음: ` + JSON.stringify(g));
+        await p0.context().close();
+      }
+      await skipOnboarding(p);
+      await p.waitForSelector('#first-find-chat');
+      g = await guide(p);
+      const anim = await dev(p, () => { const cs = getComputedStyle(document.querySelector('#first-find-chat'), '::after'); return { name: cs.animationName, n: cs.animationIterationCount }; });
+      expect(g.say === '아래 버튼을 눌러서 같이 공부해 볼래?' && g.glow.join() === 'first-find-chat,first-examples' && g.seen && anim.name === 'firstGlow' && anim.n === '2' && !g.invite, `${w}px 첫 설정 뒤: 잉수 말풍선 + 두 단추 둘레의 빛 두 번(시즌 · 선물 안내와 무관): ` + JSON.stringify([g, anim]));
+      const vis = await dev(p, () => { const b = document.querySelector('.study .care-say').getBoundingClientRect(); const top = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); const f = document.querySelector('#first-find-chat').getBoundingClientRect(); const e = document.querySelector('#first-examples').getBoundingClientRect(); return { in: b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth, top: !!top && !!top.closest('.care-say'), btnsIn: f.bottom <= innerHeight && e.bottom <= innerHeight && f.top > b.bottom, scroll: document.querySelector('main').scrollTop }; });
+      expect(vis.in && vis.btnsIn && vis.scroll === 0, `${w}px 말풍선이 가려지지 않고 두 단추가 스크롤 없이 보임: ` + JSON.stringify(vis));
+      await shot(p, `171-first-guide-${w}`);
+      // 빛이 끝난 뒤 · 다시 들어왔을 때: 말풍선만
+      await p.waitForTimeout(2800);
+      await dev(p, () => { const a = window.__dev.app; a.scratch = {}; return a.render(); });
+      g = await guide(p);
+      expect(g.say === '아래 버튼을 눌러서 같이 공부해 볼래?' && g.glow.length === 0, `${w}px 다시 들어오면 말풍선만(빛은 한 번): ` + JSON.stringify(g));
+      // 체험은 학습 기록이 아니다: 다녀와도 말풍선이 남는다
+      if (w === 390) {
+        await dev(p, () => { const a = window.__dev.app; delete a.scratch.tryout; a.go('tryout'); });
+        await p.waitForSelector('#try-input');
+        await p.locator('#try-input').fill('down');
+        await p.locator('#try-submit').click();
+        await p.waitForSelector('#try-done');
+        await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; return a.render(); });
+        g = await guide(p);
+        expect(g.say === '아래 버튼을 눌러서 같이 공부해 볼래?' && g.glow.length === 0, '체험 뒤에도 말풍선은 남음(빛은 다시 없음): ' + JSON.stringify(g));
+        // 실제 한 장을 풀면 사라지고, 다음 날 · 오래 뒤에도 다시 뜨지 않는다
+        await seedStudied(p);
+        await dev(p, () => window.__dev.app.render());
+        g = await guide(p);
+        expect(!g.say.includes('아래 버튼') && g.glow.length === 0, '실제로 한 장을 푼 뒤: 안내 없음: ' + JSON.stringify(g));
+        for (const hrs of [24, 24 * 9]) { await dev(p, (h) => { window.__dev.shiftH = h; window.__dev.date = h > 24 ? '2026-06-19' : '2026-06-11'; const a = window.__dev.app; a.scratch = {}; return a.render(); }, hrs); g = await guide(p); expect(!g.say.includes('아래 버튼') && g.glow.length === 0, `첫 학습 ${hrs}시간 뒤(다음 날 · 복귀): 다시 띄우지 않음: ` + JSON.stringify(g)); }
+      }
+      expect(p.errors.length === 0, `${w}px 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    {
+      // 동작 줄이기: 말풍선만 보이고 빛은 없다
+      const p = await open('date=2026-06-10&chat=empty&examples=on', undefined, mob(390, 844, { reducedMotion: 'reduce' }));
+      await skipOnboarding(p);
+      await p.waitForSelector('#first-find-chat');
+      const g = await guide(p);
+      expect(g.say === '아래 버튼을 눌러서 같이 공부해 볼래?' && g.glow.length === 0, '동작 줄이기: 말풍선만 보임(빛 없음): ' + JSON.stringify(g));
+      await p.context().close();
+    }
+    // ── 3) L32 보기 전환 · 2) L31 뜻 고르기의 문맥 ──
+    for (const [w, hgt] of [[320, 568], [390, 844], [768, 1024]]) {
+      const tag = `${w}×${hgt}`;
+      const p = await open('date=2026-06-10&chat=lex&ai=ok', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; a.store.data.settings.provider = 'risu'; a.store.data.settings.modelMode = 'main'; await a.store.commit('settings'); delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find'); });
+      await p.waitForSelector('#lex-head');
+      const list = () => dev(p, () => ({ view: document.querySelector('#view-toggle').dataset.view, label: document.querySelector('#view-toggle').textContent, h: Math.round(document.querySelector('#view-toggle').getBoundingClientRect().height), rows: document.querySelectorAll('.urow[data-key]').length, ctx: document.querySelectorAll('.urow[data-key] .uex').length, marks: document.querySelectorAll('.urow[data-key] .uex mark').length, blanks: [...document.querySelectorAll('.urow[data-key] .uex')].filter((e) => /＿|_{2,}/.test(e.textContent)).length, first: [...document.querySelectorAll('.urow.sview .umain')].every((m) => m.firstElementChild.classList.contains('uex')), chev: document.querySelectorAll('.uexp').length, old: document.querySelectorAll('.uall').length, sel: document.querySelector('#sel-count').textContent, on: [...document.querySelectorAll('.urow.on .uterm')].map((e) => e.textContent).join('|'), change: [...document.querySelectorAll('.sense-btn')].map((b) => b.textContent).join('|'), saved: document.querySelectorAll('.urow.saved').length, pref: window.__dev.app.store.data.settings.findView || '', fits: document.documentElement.scrollWidth <= innerWidth, reqs: window.__dev.requests.length }));
+      let v = await list();
+      expect(v.view === 'term' && v.label === '문장으로 보기' && v.ctx === 0 && v.chev === v.rows && v.old === 0 && v.h >= 44 && v.fits, `${tag} 기본은 간결한 표현 목록: 문장은 접혀 있고 단추는 [문장으로 보기](구역마다 있던 [예문 보기]는 없음): ` + JSON.stringify(v));
+      // 상태를 만든다: 사전 한 줄 담기 · 다른 한 줄 선택 · 뜻 확인 한 줄의 뜻 고르기
+      await p.locator('.urow[data-kind="d"] .ucheck').first().click();
+      await p.locator('#lex-save').click();
+      await p.waitForSelector('.urow.saved');
+      await p.locator('.urow[data-kind="d"]:not(.saved) .ucheck').first().click();
+      await p.locator('.urow[data-kind="c"] .sense-btn').first().click();
+      await p.waitForSelector('#cf-keep');
+      await p.locator('.cf-opt').first().click();
+      await p.locator('#cf-keep').click();
+      await p.waitForSelector('#lex-head');
+      const before = await list();
+      expect(before.saved === 1 && before.sel === '2장 선택' && before.change.includes('뜻 변경'), `${tag} 준비: 담은 한 줄 · 선택 두 줄 · 고른 뜻 하나: ` + JSON.stringify(before));
+      // 문장으로 보기
+      await p.locator('#view-toggle').click();
+      await p.waitForSelector('#view-toggle[data-view="sentence"]');
+      await p.waitForTimeout(200);
+      v = await list();
+      expect(v.label === '표현으로 보기' && v.ctx === v.rows && v.marks >= v.rows && v.blanks === 0 && v.first && v.chev === 0 && v.pref === 'sentence' && v.fits, `${tag} 문장으로 보기: 세 구역의 모든 줄에 원문(활용형 강조 · 빈칸 없음)이 먼저 보이고 방식이 저장됨: ` + JSON.stringify(v));
+      expect(v.sel === before.sel && v.on === before.on && v.change === before.change && v.saved === before.saved && v.reqs === before.reqs, `${tag} 보기를 바꿔도 체크 · 고른 뜻 · 담은 상태 그대로(요청도 없음): ` + JSON.stringify([before, v]));
+      const hl = await dev(p, () => { const m = document.querySelector('.urow.sview .uex mark'); const cs = getComputedStyle(m); const pri = getComputedStyle(document.documentElement).getPropertyValue('--pri').trim(); return { bg: cs.backgroundColor, shadow: cs.boxShadow, pri, text: m.textContent }; });
+      expect(hl.bg !== 'rgba(0, 0, 0, 0)' && hl.shadow !== 'none' && hl.text.length > 0, `${tag} 문장 속 표현은 테마의 보라색으로 강조: ` + JSON.stringify(hl));
+      await shot(p, `172-sentence-view-${w}`);
+      // 다시 들어와도 기억한다
+      await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; a.go('find'); });
+      await p.waitForSelector('#lex-head');
+      v = await list();
+      expect(v.view === 'sentence' && v.sel === before.sel && v.saved === 1, `${tag} 나갔다 와도 마지막 보기 방식(문장)과 선택이 남음: ` + JSON.stringify(v));
+      // 표현으로 보기로 되돌리기
+      await p.locator('#view-toggle').click();
+      await p.waitForSelector('#view-toggle[data-view="term"]');
+      v = await list();
+      expect(v.ctx === 0 && v.sel === before.sel && v.on === before.on && v.change === before.change && v.saved === 1 && v.pref === 'term', `${tag} 표현으로 보기: 다시 간결한 목록, 상태 그대로: ` + JSON.stringify(v));
+      await shot(p, `172-term-view-${w}`);
+      // ── L31: 아래쪽 줄에서 [뜻 고르기] → 강조한 원문 카드부터, 번역이 없으면 번역 단추 ──
+      const target = p.locator('.urow[data-kind="c"] .sense-btn', { hasText: '뜻 고르기' }).last();
+      await target.scrollIntoViewIfNeeded();
+      await dev(p, () => { const m = document.querySelector('main'); m.style.scrollBehavior = 'auto'; m.scrollTop = m.scrollHeight; m.style.scrollBehavior = ''; });
+      await p.waitForTimeout(120);
+      const at = await dev(p, () => { const b = [...document.querySelectorAll('.urow[data-kind="c"] .sense-btn')].filter((x) => x.textContent === '뜻 고르기').pop(); return { top: document.querySelector('main').scrollTop, key: b.closest('.urow').dataset.key, y: Math.round(b.getBoundingClientRect().top) }; });
+      await target.click();
+      await p.waitForSelector('#cf-keep');
+      await p.waitForTimeout(150);
+      const cf = () => dev(p, () => { const m = document.querySelector('main'); const en = document.querySelector('#cf-en'); const r = en.getBoundingClientRect(); const mr = m.getBoundingClientRect(); return { top: m.scrollTop, enIn: r.top >= mr.top && r.bottom <= mr.bottom, mark: (en.querySelector('mark') || {}).textContent || '', blank: /＿/.test(en.textContent), ko: (document.querySelector('#cf-ko') || {}).textContent || '', from: (document.querySelector('#cf-ko') || { dataset: {} }).dataset.from || '', tr: !!document.querySelector('#cf-translate'), oldBtn: /이 대목의 번역 보기/.test(m.innerText), reqs: window.__dev.requests.length, fits: document.documentElement.scrollWidth <= innerWidth }; });
+      let c = await cf();
+      expect(at.top > 0 && c.top === 0 && c.enIn && c.mark.length > 0 && !c.blank && c.fits, `${tag} 아래쪽 줄의 [뜻 고르기]: 선택지가 아니라 강조한 원문 카드 맨 위부터 보임(목록은 ${at.top}px 내려가 있었음): ` + JSON.stringify(c));
+      expect(!c.ko && c.tr && !c.oldBtn && c.reqs === before.reqs, `${tag} 번역이 없는 문장 · AI 사용 중: [번역하기(AI)] 단추(누르기 전 요청 없음): ` + JSON.stringify(c));
+      await shot(p, `173-sense-context-${w}`);
+      // 번역: 누르면 보낼 내용을 보여 주고, 취소하면 보내지 않는다 → 승인해야 한 번 보낸다
+      await p.locator('#cf-translate').click();
+      await p.waitForSelector('#tr-consent');
+      const sheet = await dev(p, () => ({ text: document.querySelector('#tr-consent').innerText, reqs: window.__dev.requests.length }));
+      expect(sheet.reqs === before.reqs && sheet.text.includes('이 문장 하나만') && sheet.text.includes('취소해도 뜻은 그대로 고를 수 있어요.'), `${tag} 번역: 보내기 전 확인 창(아직 요청 없음): ` + JSON.stringify(sheet.reqs));
+      await p.locator('#tr-cancel').click();
+      await p.waitForSelector('#tr-consent', { state: 'detached' });
+      c = await cf();
+      expect(c.reqs === before.reqs && c.tr && !c.ko, `${tag} 번역 취소: 요청 0건, 단추 그대로: ` + JSON.stringify(c));
+      await p.locator('#cf-translate').click();
+      await p.locator('#tr-send').click();
+      await p.waitForSelector('#cf-ko[data-from="ai"]');
+      c = await cf();
+      expect(c.reqs === before.reqs + 1 && c.ko.includes('AI 번역') && !c.tr && c.top === 0, `${tag} 번역 승인: 한 번만 보내고 원문 아래에 펼쳐 보임: ` + JSON.stringify(c));
+      // 뜻을 고르고 돌아오면 보던 줄 · 선택 상태 그대로
+      await p.locator('.cf-opt').first().click();
+      await p.locator('#cf-keep').click();
+      await p.waitForSelector('#lex-head');
+      await p.waitForTimeout(200);
+      const backAt = await dev(p, (key) => { const m = document.querySelector('main'); const row = [...document.querySelectorAll('.urow[data-key]')].find((r) => r.dataset.key === key); const r = row.getBoundingClientRect(); const mr = m.getBoundingClientRect(); const bar = document.querySelector('.actionbar.ubar').getBoundingClientRect(); return { top: m.scrollTop, max: m.scrollHeight - m.clientHeight, rowIn: r.bottom > mr.top && r.top < Math.min(mr.bottom, bar.top), on: row.classList.contains('on'), btn: row.querySelector('.sense-btn').textContent, sel: document.querySelector('#sel-count').textContent, saved: document.querySelectorAll('.urow.saved').length }; }, at.key);
+      expect((Math.abs(backAt.top - at.top) <= 4 || backAt.top === backAt.max) && backAt.rowIn && backAt.on && backAt.btn === '뜻 변경' && backAt.sel === '3장 선택' && backAt.saved === 1, `${tag} 뜻을 고르고 돌아옴: 보던 줄이 그대로 보이고 선택 · 담은 상태 유지: ` + JSON.stringify([at, backAt]));
+      // 닫기(고르지 않고)로 돌아와도 같은 자리
+      await dev(p, () => { const m = document.querySelector('main'); m.style.scrollBehavior = 'auto'; m.scrollTop = m.scrollHeight; m.style.scrollBehavior = ''; });
+      const top2 = await dev(p, () => document.querySelector('main').scrollTop);
+      await p.locator('.urow[data-kind="c"] .sense-btn').last().click();
+      await p.waitForSelector('#cf-close');
+      expect((await cf()).top === 0, `${tag} 뜻 변경도 원문 카드부터`);
+      await p.locator('#cf-close').click();
+      await p.waitForSelector('#lex-head');
+      await p.waitForTimeout(150);
+      expect(Math.abs((await dev(p, () => document.querySelector('main').scrollTop)) - top2) <= 4, `${tag} 닫기로 돌아와도 보던 자리`);
+      // 담으면 받은 번역이 그 문장에 함께 저장된다(다음에 다시 묻지 않게)
+      await p.locator('#lex-save').click();
+      await p.waitForFunction(() => document.querySelectorAll('.urow.saved').length >= 4);
+      const kept = await dev(p, () => window.__dev.app.store.data.sentences.filter((s) => s.koSource === 'ai').map((s) => ({ ko: !!s.ko, link: s.link })));
+      expect(kept.length === 1 && kept[0].ko && kept[0].link === 'confirmed', `${tag} 담은 문장에 받은 번역이 함께 저장됨: ` + JSON.stringify(kept));
+      expect(p.errors.length === 0, `${tag} 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    {
+      // 기존 번역이 있는 문장: 번역을 펼쳐 두고 번역 단추는 없다 / 하나씩 확인하기의 다음 항목도 원문 카드부터 / 내장 사전 전용이면 번역 단추가 없다
+      const p = await open('date=2026-06-10&chat=yumi&lex=on&ai=ok', undefined, mob(320, 568));
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; a.store.data.settings.provider = 'risu'; a.store.data.settings.modelMode = 'main'; await a.store.commit('settings'); delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find'); });
+      await p.waitForSelector('#cf-start');
+      await dev(p, () => { const m = document.querySelector('main'); m.style.scrollBehavior = 'auto'; m.scrollTop = m.scrollHeight; m.style.scrollBehavior = ''; });
+      await p.locator('#cf-start').click();
+      await p.waitForSelector('#cf-keep');
+      const one = async () => dev(p, () => { const m = document.querySelector('main'); const en = document.querySelector('#cf-en').getBoundingClientRect(); const ko = document.querySelector('#cf-ko'); const kr = ko ? ko.getBoundingClientRect() : null; const mr = m.getBoundingClientRect(); return { top: m.scrollTop, term: document.querySelector('#cf-ask b').textContent, enIn: en.top >= mr.top && en.bottom <= mr.bottom, ko: ko ? ko.textContent : '', koIn: !!kr && kr.top >= mr.top && kr.bottom <= mr.bottom, tr: !!document.querySelector('#cf-translate'), fold: /이 대목의 번역 보기/.test(m.innerText), reqs: window.__dev.requests.length }; });
+      const c1 = await one();
+      expect(c1.top === 0 && c1.enIn && c1.ko.includes('기존 번역') && c1.koIn && !c1.tr && !c1.fold && c1.reqs === 0, '320px 기존 번역이 있는 문장: 원문과 번역이 펼쳐진 채 맨 위부터, 번역 단추 없음, 요청 0건: ' + JSON.stringify(c1));
+      await shot(p, '173-sense-context-ko-320');
+      await dev(p, () => { const m = document.querySelector('main'); m.style.scrollBehavior = 'auto'; m.scrollTop = m.scrollHeight; m.style.scrollBehavior = ''; });
+      await p.locator('.cf-opt').first().click();
+      await p.waitForTimeout(550);
+      await p.locator('#cf-keep').click();
+      await p.waitForFunction((t) => document.querySelector('#cf-ask b') && document.querySelector('#cf-ask b').textContent !== t, c1.term);
+      await p.waitForTimeout(150);
+      const c2 = await one();
+      expect(c2.term !== c1.term && c2.top === 0 && c2.enIn && c2.ko.includes('기존 번역') && c2.reqs === 0, '하나씩 확인하기의 다음 항목도 원문 카드 맨 위부터(번역 펼침): ' + JSON.stringify(c2));
+      await p.context().close();
+      const q = await open('date=2026-06-10&chat=lex', undefined, mob(390, 844));
+      await skipOnboarding(q);
+      await dev(q, () => { const a = window.__dev.app; delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find'); });
+      await q.waitForSelector('#lex-head');
+      await q.locator('.urow[data-kind="c"] .sense-btn').first().click();
+      await q.waitForSelector('#cf-keep');
+      expect((await q.locator('#cf-translate').count()) === 0 && (await q.locator('#cf-en mark').count()) >= 1 && (await dev(q, () => window.__dev.requests.length)) === 0, '내장 사전 전용: 번역 단추를 보이지 않음(원문 강조는 그대로, 요청 0건)');
+      await q.context().close();
+    }
+  });
+
   await test('L30 같은 문장에 다른 답: 내장 예문에 적어 둔 인정 대안은 "이렇게도 말할 수 있어요"로 받아 주고 차이를 설명하며, 뜻이 다른 답은 원문을 보이지 않고 설명한 뒤 다시 풀게 하고, 미등록 답은 기존 오답 안내 그대로이고, 첫 응답 기록과 목표 집계는 한 번뿐이고 모델 요청이 없다', async () => {
     for (const [w, hgt] of [[320, 568], [390, 844]]) {
       const tag = `${w}×${hgt}`;
