@@ -1,7 +1,7 @@
 [
   {
     "id": "w.man",
-    "revision": 1,
+    "revision": 2,
     "lemma": "man",
     "pos": "noun",
     "level": "A1",
@@ -12,7 +12,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "남자 / 사람"
+        "ko": "남자 / 사람",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "남자"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "사람, 인류 (전통적인 용법)"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -21,7 +33,7 @@
   },
   {
     "id": "w.woman",
-    "revision": 1,
+    "revision": 2,
     "lemma": "woman",
     "pos": "noun",
     "level": "A1",
@@ -32,7 +44,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "여자 / 여성"
+        "ko": "여자 / 여성",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "여자, 여성"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -41,7 +60,7 @@
   },
   {
     "id": "w.person",
-    "revision": 1,
+    "revision": 2,
     "lemma": "person",
     "pos": "noun",
     "level": "A1",
@@ -52,7 +71,15 @@
     "senses": [
       {
         "id": "main",
-        "ko": "사람 / 사람들"
+        "ko": "사람 / 사람들",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "사람"
+          }
+        ],
+        "note": "people은 person의 일반적인 복수형이에요."
       }
     ],
     "auto": false,
@@ -61,7 +88,7 @@
   },
   {
     "id": "w.child",
-    "revision": 1,
+    "revision": 2,
     "lemma": "child",
     "pos": "noun",
     "level": "A1",
@@ -72,7 +99,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "아이 / 자녀"
+        "ko": "아이 / 자녀",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "아이"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "자녀"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -81,7 +120,7 @@
   },
   {
     "id": "w.boy",
-    "revision": 1,
+    "revision": 2,
     "lemma": "boy",
     "pos": "noun",
     "level": "A1",
@@ -92,7 +131,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "남자아이 / 소년"
+        "ko": "남자아이 / 소년",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "남자아이, 소년"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -101,7 +147,7 @@
   },
   {
     "id": "w.girl",
-    "revision": 1,
+    "revision": 2,
     "lemma": "girl",
     "pos": "noun",
     "level": "A1",
@@ -112,7 +158,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "여자아이 / 소녀"
+        "ko": "여자아이 / 소녀",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "여자아이, 소녀"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -141,7 +194,7 @@
   },
   {
     "id": "w.mother",
-    "revision": 1,
+    "revision": 2,
     "lemma": "mother",
     "pos": "noun",
     "level": "A1",
@@ -152,7 +205,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "어머니 / 엄마"
+        "ko": "어머니 / 엄마",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "어머니, 엄마"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -161,7 +221,7 @@
   },
   {
     "id": "w.father",
-    "revision": 1,
+    "revision": 2,
     "lemma": "father",
     "pos": "noun",
     "level": "A1",
@@ -172,7 +232,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "아버지 / 아빠"
+        "ko": "아버지 / 아빠",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "아버지, 아빠"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -301,7 +368,7 @@
   },
   {
     "id": "w.foot",
-    "revision": 1,
+    "revision": 2,
     "lemma": "foot",
     "pos": "noun",
     "level": "A1",
@@ -312,7 +379,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "발 / 피트(길이 단위)"
+        "ko": "발 / 피트(길이 단위)",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "발"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "피트(길이 단위)"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -321,7 +400,7 @@
   },
   {
     "id": "w.arm",
-    "revision": 1,
+    "revision": 2,
     "lemma": "arm",
     "pos": "noun",
     "level": "A1",
@@ -332,7 +411,20 @@
     "senses": [
       {
         "id": "main",
-        "ko": "팔 / 무기"
+        "ko": "팔 / 무기",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "팔"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "무기 (주로 arms)"
+          }
+        ],
+        "note": "arms는 양팔일 수도 있어요. 무기로 자동 확정하지 않아요."
       }
     ],
     "auto": false,
@@ -341,7 +433,7 @@
   },
   {
     "id": "w.hair",
-    "revision": 1,
+    "revision": 2,
     "lemma": "hair",
     "pos": "noun",
     "level": "A1",
@@ -352,7 +444,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "머리카락 / 털"
+        "ko": "머리카락 / 털",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "머리카락"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "털"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -361,7 +465,7 @@
   },
   {
     "id": "w.tooth",
-    "revision": 1,
+    "revision": 2,
     "lemma": "tooth",
     "pos": "noun",
     "level": "A1",
@@ -372,7 +476,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "이 / 치아"
+        "ko": "이 / 치아",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "이, 치아"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -401,7 +512,7 @@
   },
   {
     "id": "w.room",
-    "revision": 1,
+    "revision": 2,
     "lemma": "room",
     "pos": "noun",
     "level": "A1",
@@ -412,7 +523,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "방 / 공간"
+        "ko": "방 / 공간",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "방"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "공간, 여유"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -421,7 +544,7 @@
   },
   {
     "id": "w.house",
-    "revision": 1,
+    "revision": 2,
     "lemma": "house",
     "pos": "noun",
     "level": "A1",
@@ -432,7 +555,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "집 / 주택"
+        "ko": "집 / 주택",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "집, 주택"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -481,7 +611,7 @@
   },
   {
     "id": "w.bag",
-    "revision": 1,
+    "revision": 2,
     "lemma": "bag",
     "pos": "noun",
     "level": "A1",
@@ -492,7 +622,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "가방 / 봉지"
+        "ko": "가방 / 봉지",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "가방"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "봉지"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -521,7 +663,7 @@
   },
   {
     "id": "w.coat",
-    "revision": 1,
+    "revision": 2,
     "lemma": "coat",
     "pos": "noun",
     "level": "A1",
@@ -532,7 +674,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "외투 / 겉을 덮은 층"
+        "ko": "외투 / 겉을 덮은 층",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "외투"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "겉을 덮은 층"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -661,7 +815,7 @@
   },
   {
     "id": "w.word",
-    "revision": 1,
+    "revision": 2,
     "lemma": "word",
     "pos": "noun",
     "level": "A1",
@@ -672,7 +826,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "단어 / 말"
+        "ko": "단어 / 말",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "단어"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "말"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -681,7 +847,7 @@
   },
   {
     "id": "w.job",
-    "revision": 1,
+    "revision": 2,
     "lemma": "job",
     "pos": "noun",
     "level": "A1",
@@ -692,7 +858,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "일 / 직업"
+        "ko": "일 / 직업",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "직업"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "할 일"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -701,7 +879,7 @@
   },
   {
     "id": "w.day",
-    "revision": 1,
+    "revision": 2,
     "lemma": "day",
     "pos": "noun",
     "level": "A1",
@@ -712,7 +890,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "날 / 하루"
+        "ko": "날 / 하루",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "날, 하루"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -741,7 +926,7 @@
   },
   {
     "id": "w.morning",
-    "revision": 1,
+    "revision": 2,
     "lemma": "morning",
     "pos": "noun",
     "level": "A1",
@@ -752,7 +937,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "아침 / 오전"
+        "ko": "아침 / 오전",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "아침, 오전"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -781,7 +973,7 @@
   },
   {
     "id": "w.week",
-    "revision": 1,
+    "revision": 2,
     "lemma": "week",
     "pos": "noun",
     "level": "A1",
@@ -792,7 +984,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "주 / 일주일"
+        "ko": "주 / 일주일",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "주, 일주일"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -801,7 +1000,7 @@
   },
   {
     "id": "w.month",
-    "revision": 1,
+    "revision": 2,
     "lemma": "month",
     "pos": "noun",
     "level": "A1",
@@ -812,7 +1011,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "달 / 한 달"
+        "ko": "달 / 한 달",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "달, 한 달"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -821,7 +1027,7 @@
   },
   {
     "id": "w.year",
-    "revision": 1,
+    "revision": 2,
     "lemma": "year",
     "pos": "noun",
     "level": "A1",
@@ -832,7 +1038,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "해 / 일 년"
+        "ko": "해 / 일 년",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "해, 일 년"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -975,7 +1188,7 @@
   },
   {
     "id": "w.cup",
-    "revision": 1,
+    "revision": 2,
     "lemma": "cup",
     "pos": "noun",
     "level": "A1",
@@ -986,7 +1199,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "컵 / 한 잔"
+        "ko": "컵 / 한 잔",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "컵"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "한 잔"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -995,7 +1220,7 @@
   },
   {
     "id": "w.old",
-    "revision": 1,
+    "revision": 2,
     "lemma": "old",
     "pos": "adj",
     "level": "A1",
@@ -1005,7 +1230,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "오래된 / 나이가 든"
+        "ko": "오래된 / 나이가 든",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "오래된"
+          },
+          {
+            "id": "o2",
+            "pos": "adj",
+            "ko": "나이가 많은"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1033,7 +1270,7 @@
   },
   {
     "id": "w.young",
-    "revision": 1,
+    "revision": 2,
     "lemma": "young",
     "pos": "adj",
     "level": "A1",
@@ -1043,7 +1280,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "어린 / 젊은"
+        "ko": "어린 / 젊은",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "어린, 젊은"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1052,7 +1296,7 @@
   },
   {
     "id": "w.good",
-    "revision": 1,
+    "revision": 2,
     "lemma": "good",
     "pos": "adj",
     "level": "A1",
@@ -1062,7 +1306,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "좋은 / 잘하는"
+        "ko": "좋은 / 잘하는",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "좋은"
+          },
+          {
+            "id": "o2",
+            "pos": "adj",
+            "ko": "잘하는 (good at)"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1071,7 +1327,7 @@
   },
   {
     "id": "w.bad",
-    "revision": 1,
+    "revision": 2,
     "lemma": "bad",
     "pos": "adj",
     "level": "A1",
@@ -1081,7 +1337,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "나쁜 / 좋지 않은"
+        "ko": "나쁜 / 좋지 않은",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "나쁜, 좋지 않은"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1132,7 +1395,7 @@
   },
   {
     "id": "w.long",
-    "revision": 1,
+    "revision": 2,
     "lemma": "long",
     "pos": "adj",
     "level": "A1",
@@ -1142,7 +1405,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "긴 / 오래"
+        "ko": "긴 / 오래",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "긴"
+          },
+          {
+            "id": "o2",
+            "pos": "adv",
+            "ko": "오래"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1151,7 +1426,7 @@
   },
   {
     "id": "w.short",
-    "revision": 1,
+    "revision": 2,
     "lemma": "short",
     "pos": "adj",
     "level": "A1",
@@ -1163,7 +1438,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "짧은 / 키가 작은"
+        "ko": "짧은 / 키가 작은",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "짧은"
+          },
+          {
+            "id": "o2",
+            "pos": "adj",
+            "ko": "키가 작은"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1172,7 +1459,7 @@
   },
   {
     "id": "w.hot",
-    "revision": 1,
+    "revision": 2,
     "lemma": "hot",
     "pos": "adj",
     "level": "A1",
@@ -1184,7 +1471,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "뜨거운 / 더운"
+        "ko": "뜨거운 / 더운",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "뜨거운, 더운"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1193,7 +1487,7 @@
   },
   {
     "id": "w.sorry",
-    "revision": 1,
+    "revision": 2,
     "lemma": "sorry",
     "pos": "adj",
     "level": "A1",
@@ -1203,7 +1497,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "미안한 / 안타까운"
+        "ko": "미안한 / 안타까운",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "미안한"
+          },
+          {
+            "id": "o2",
+            "pos": "adj",
+            "ko": "안타까운"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1212,7 +1518,7 @@
   },
   {
     "id": "w.red",
-    "revision": 1,
+    "revision": 2,
     "lemma": "red",
     "pos": "adj",
     "level": "A1",
@@ -1222,7 +1528,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "빨간색의 / 빨간색"
+        "ko": "빨간색의 / 빨간색",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "빨간색의"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "빨간색"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1231,7 +1549,7 @@
   },
   {
     "id": "w.green",
-    "revision": 1,
+    "revision": 2,
     "lemma": "green",
     "pos": "adj",
     "level": "A1",
@@ -1241,7 +1559,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "초록색의 / 초록색"
+        "ko": "초록색의 / 초록색",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "초록색의"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "초록색"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1250,7 +1580,7 @@
   },
   {
     "id": "w.blue",
-    "revision": 1,
+    "revision": 2,
     "lemma": "blue",
     "pos": "adj",
     "level": "A1",
@@ -1260,7 +1590,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "파란색의 / 파란색"
+        "ko": "파란색의 / 파란색",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "파란색의"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "파란색"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1269,7 +1611,7 @@
   },
   {
     "id": "w.white",
-    "revision": 1,
+    "revision": 2,
     "lemma": "white",
     "pos": "adj",
     "level": "A1",
@@ -1279,7 +1621,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "흰색의 / 흰색"
+        "ko": "흰색의 / 흰색",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "흰색의"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "흰색"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1288,7 +1642,7 @@
   },
   {
     "id": "w.black",
-    "revision": 1,
+    "revision": 2,
     "lemma": "black",
     "pos": "adj",
     "level": "A1",
@@ -1298,7 +1652,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "검은색의 / 검은색"
+        "ko": "검은색의 / 검은색",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "검은색의"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "검은색"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1307,7 +1673,7 @@
   },
   {
     "id": "w.happy",
-    "revision": 1,
+    "revision": 2,
     "lemma": "happy",
     "pos": "adj",
     "level": "A1",
@@ -1319,7 +1685,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "행복한 / 기쁜"
+        "ko": "행복한 / 기쁜",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "행복한, 기쁜"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1349,7 +1722,7 @@
   },
   {
     "id": "w.tired",
-    "revision": 1,
+    "revision": 2,
     "lemma": "tired",
     "pos": "adj",
     "level": "A1",
@@ -1359,7 +1732,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "피곤한 / 싫증이 난"
+        "ko": "피곤한 / 싫증이 난",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "피곤한"
+          },
+          {
+            "id": "o2",
+            "pos": "adj",
+            "ko": "싫증이 난"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1387,7 +1772,7 @@
   },
   {
     "id": "w.come",
-    "revision": 1,
+    "revision": 2,
     "lemma": "come",
     "pos": "verb",
     "level": "A1",
@@ -1400,7 +1785,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "오다 / 다가오다"
+        "ko": "오다 / 다가오다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "오다, 다가오다"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1409,7 +1801,7 @@
   },
   {
     "id": "w.go",
-    "revision": 2,
+    "revision": 3,
     "lemma": "go",
     "pos": "verb",
     "level": "A1",
@@ -1422,7 +1814,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "가다 / 움직이다 / ~한 상태가 되다"
+        "ko": "가다 / 움직이다 / ~한 상태가 되다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "가다, 움직이다"
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "~한 상태가 되다"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1431,7 +1835,7 @@
   },
   {
     "id": "w.see",
-    "revision": 2,
+    "revision": 3,
     "lemma": "see",
     "pos": "verb",
     "level": "A1",
@@ -1445,7 +1849,29 @@
     "senses": [
       {
         "id": "main",
-        "ko": "보다 / 알아보다 / 이해하다 / 만나다"
+        "ko": "보다 / 알아보다 / 이해하다 / 만나다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "눈으로 보다"
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "알아보다"
+          },
+          {
+            "id": "o3",
+            "pos": "verb",
+            "ko": "이해하다"
+          },
+          {
+            "id": "o4",
+            "pos": "verb",
+            "ko": "사람을 만나다"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1454,7 +1880,7 @@
   },
   {
     "id": "w.hear",
-    "revision": 1,
+    "revision": 2,
     "lemma": "hear",
     "pos": "verb",
     "level": "A1",
@@ -1466,7 +1892,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "듣다 / 들리다 / 소식을 접하다"
+        "ko": "듣다 / 들리다 / 소식을 접하다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "듣다, 들리다"
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "소식을 접하다"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1475,7 +1913,7 @@
   },
   {
     "id": "w.know",
-    "revision": 1,
+    "revision": 2,
     "lemma": "know",
     "pos": "verb",
     "level": "A1",
@@ -1489,7 +1927,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "알다 / 알고 지내다"
+        "ko": "알다 / 알고 지내다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "사실을 알다"
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "사람과 알고 지내다"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1498,7 +1948,7 @@
   },
   {
     "id": "w.think",
-    "revision": 1,
+    "revision": 2,
     "lemma": "think",
     "pos": "verb",
     "level": "A1",
@@ -1511,7 +1961,28 @@
     "senses": [
       {
         "id": "main",
-        "ko": "생각하다 / ~라고 여기다 / 생각"
+        "ko": "생각하다 / ~라고 여기다 / 생각",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "생각하다"
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "~라고 여기다"
+          },
+          {
+            "id": "o3",
+            "pos": "noun",
+            "ko": "생각해 보는 시간 (have a think)",
+            "onlyForms": [
+              "think"
+            ]
+          }
+        ],
+        "note": "명사 think는 주로 영국식 구어에서 써요."
       }
     ],
     "auto": false,
@@ -1523,7 +1994,7 @@
   },
   {
     "id": "w.want",
-    "revision": 2,
+    "revision": 3,
     "lemma": "want",
     "pos": "verb",
     "level": "A1",
@@ -1536,7 +2007,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "원하다 / ~하고 싶다 / 필요로 하다"
+        "ko": "원하다 / ~하고 싶다 / 필요로 하다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "원하다, ~하고 싶다"
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "필요로 하다"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1545,7 +2028,7 @@
   },
   {
     "id": "w.ask",
-    "revision": 1,
+    "revision": 2,
     "lemma": "ask",
     "pos": "verb",
     "level": "A1",
@@ -1558,7 +2041,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "묻다 / 부탁하다"
+        "ko": "묻다 / 부탁하다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "묻다"
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "부탁하다"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1567,7 +2062,7 @@
   },
   {
     "id": "w.say",
-    "revision": 1,
+    "revision": 2,
     "lemma": "say",
     "pos": "verb",
     "level": "A1",
@@ -1580,7 +2075,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "말하다 / ~라고 쓰여 있다"
+        "ko": "말하다 / ~라고 쓰여 있다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "말하다"
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "~라고 쓰여 있다"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1589,7 +2096,7 @@
   },
   {
     "id": "w.tell",
-    "revision": 1,
+    "revision": 2,
     "lemma": "tell",
     "pos": "verb",
     "level": "A1",
@@ -1602,7 +2109,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "말해 주다 / 구별하다"
+        "ko": "말해 주다 / 구별하다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "말해 주다"
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "구별하다"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1611,7 +2130,7 @@
   },
   {
     "id": "w.give",
-    "revision": 2,
+    "revision": 3,
     "lemma": "give",
     "pos": "verb",
     "level": "A1",
@@ -1625,7 +2144,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "주다 / 건네다 / 웃음·한숨 등을 내다"
+        "ko": "주다 / 건네다 / 웃음·한숨 등을 내다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "주다, 건네다"
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "웃음·한숨 등을 내다"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1634,7 +2165,7 @@
   },
   {
     "id": "w.read",
-    "revision": 1,
+    "revision": 2,
     "lemma": "read",
     "pos": "verb",
     "level": "A1",
@@ -1646,7 +2177,24 @@
     "senses": [
       {
         "id": "main",
-        "ko": "읽다 / 독서"
+        "ko": "읽다 / 독서",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "읽다"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "읽을거리 (a good read)",
+            "onlyForms": [
+              "read",
+              "reads"
+            ]
+          }
+        ],
+        "note": "독서라는 활동을 나타내는 명사는 보통 reading이에요."
       }
     ],
     "auto": false,
@@ -1656,7 +2204,7 @@
   },
   {
     "id": "w.write",
-    "revision": 1,
+    "revision": 2,
     "lemma": "write",
     "pos": "verb",
     "level": "A1",
@@ -1670,7 +2218,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "쓰다 / 글을 적다"
+        "ko": "쓰다 / 글을 적다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "글을 쓰다, 적다"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1683,7 +2238,7 @@
   },
   {
     "id": "w.sit",
-    "revision": 1,
+    "revision": 2,
     "lemma": "sit",
     "pos": "verb",
     "level": "A1",
@@ -1696,7 +2251,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "앉다 / 앉아 있다"
+        "ko": "앉다 / 앉아 있다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "앉다, 앉아 있다"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1728,7 +2290,7 @@
   },
   {
     "id": "w.sleep",
-    "revision": 1,
+    "revision": 2,
     "lemma": "sleep",
     "pos": "verb",
     "level": "A1",
@@ -1741,7 +2303,23 @@
     "senses": [
       {
         "id": "main",
-        "ko": "자다 / 잠"
+        "ko": "자다 / 잠",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "자다"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "잠",
+            "onlyForms": [
+              "sleep",
+              "sleeps"
+            ]
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1753,7 +2331,7 @@
   },
   {
     "id": "w.walk",
-    "revision": 1,
+    "revision": 2,
     "lemma": "walk",
     "pos": "verb",
     "level": "A1",
@@ -1766,7 +2344,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "걷다 / 산책"
+        "ko": "걷다 / 산책",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "걷다"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "산책"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1778,7 +2368,7 @@
   },
   {
     "id": "w.wait",
-    "revision": 1,
+    "revision": 2,
     "lemma": "wait",
     "pos": "verb",
     "level": "A1",
@@ -1791,7 +2381,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "기다리다 / 기다림"
+        "ko": "기다리다 / 기다림",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "기다리다"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "기다림"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1803,7 +2405,7 @@
   },
   {
     "id": "w.learn",
-    "revision": 1,
+    "revision": 2,
     "lemma": "learn",
     "pos": "verb",
     "level": "A1",
@@ -1817,7 +2419,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "배우다 / 알게 되다"
+        "ko": "배우다 / 알게 되다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "배우다"
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "소식을 알게 되다"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1848,7 +2462,7 @@
   },
   {
     "id": "w.here",
-    "revision": 1,
+    "revision": 2,
     "lemma": "here",
     "pos": "adv",
     "level": "A1",
@@ -1858,7 +2472,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "여기에 / 이곳으로"
+        "ko": "여기에 / 이곳으로",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adv",
+            "ko": "여기에서"
+          },
+          {
+            "id": "o2",
+            "pos": "adv",
+            "ko": "이곳으로"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1867,7 +2493,7 @@
   },
   {
     "id": "w.now",
-    "revision": 1,
+    "revision": 2,
     "lemma": "now",
     "pos": "adv",
     "level": "A1",
@@ -1877,7 +2503,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "지금 / 이제"
+        "ko": "지금 / 이제",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adv",
+            "ko": "지금, 이제"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -1962,7 +2595,7 @@
   },
   {
     "id": "w.never",
-    "revision": 1,
+    "revision": 2,
     "lemma": "never",
     "pos": "adv",
     "level": "A1",
@@ -1972,7 +2605,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "한 번도 ~하지 않다 / 절대 ~않다"
+        "ko": "한 번도 ~하지 않다 / 절대 ~않다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adv",
+            "ko": "한 번도 ~하지 않다, 절대 ~하지 않다"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2019,7 +2659,7 @@
   },
   {
     "id": "w.very",
-    "revision": 1,
+    "revision": 2,
     "lemma": "very",
     "pos": "adv",
     "level": "A1",
@@ -2029,7 +2669,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "매우 / 바로 그"
+        "ko": "매우 / 바로 그",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adv",
+            "ko": "매우"
+          },
+          {
+            "id": "o2",
+            "pos": "adj",
+            "ko": "바로 그"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2038,7 +2690,7 @@
   },
   {
     "id": "w.glass",
-    "revision": 1,
+    "revision": 2,
     "lemma": "glass",
     "pos": "noun",
     "level": "A2",
@@ -2049,7 +2701,32 @@
     "senses": [
       {
         "id": "main",
-        "ko": "유리 / 유리잔 / 렌즈·안경"
+        "ko": "유리 / 유리잔 / 렌즈·안경",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "유리"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "유리잔"
+          },
+          {
+            "id": "o3",
+            "pos": "noun",
+            "ko": "안경 (glasses)",
+            "onlyForms": [
+              "glasses"
+            ]
+          },
+          {
+            "id": "o4",
+            "pos": "noun",
+            "ko": "광학 렌즈"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2058,7 +2735,7 @@
   },
   {
     "id": "w.paper",
-    "revision": 1,
+    "revision": 2,
     "lemma": "paper",
     "pos": "noun",
     "level": "A2",
@@ -2069,7 +2746,24 @@
     "senses": [
       {
         "id": "main",
-        "ko": "종이 / 서류 / 신문"
+        "ko": "종이 / 서류 / 신문",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "종이"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "서류"
+          },
+          {
+            "id": "o3",
+            "pos": "noun",
+            "ko": "신문"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2078,7 +2772,7 @@
   },
   {
     "id": "w.lamp",
-    "revision": 1,
+    "revision": 2,
     "lemma": "lamp",
     "pos": "noun",
     "level": "A2",
@@ -2089,7 +2783,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "등 / 램프"
+        "ko": "등 / 램프",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "등, 램프"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2098,7 +2799,7 @@
   },
   {
     "id": "w.boot",
-    "revision": 1,
+    "revision": 2,
     "lemma": "boot",
     "pos": "noun",
     "level": "A2",
@@ -2109,7 +2810,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "부츠 / 장화 / 자동차 트렁크"
+        "ko": "부츠 / 장화 / 자동차 트렁크",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "부츠, 장화"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "자동차 트렁크 (영국식)"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2118,7 +2831,7 @@
   },
   {
     "id": "w.bench",
-    "revision": 1,
+    "revision": 2,
     "lemma": "bench",
     "pos": "noun",
     "level": "A2",
@@ -2129,7 +2842,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "긴 의자 / 작업대"
+        "ko": "긴 의자 / 작업대",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "긴 의자"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "작업대"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2138,7 +2863,7 @@
   },
   {
     "id": "w.page",
-    "revision": 1,
+    "revision": 2,
     "lemma": "page",
     "pos": "noun",
     "level": "A2",
@@ -2149,7 +2874,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "쪽 / 페이지"
+        "ko": "쪽 / 페이지",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "쪽, 페이지"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2198,7 +2930,7 @@
   },
   {
     "id": "w.street",
-    "revision": 1,
+    "revision": 2,
     "lemma": "street",
     "pos": "noun",
     "level": "A2",
@@ -2209,7 +2941,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "거리 / 길"
+        "ko": "거리 / 길",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "거리, 길"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2218,7 +2957,7 @@
   },
   {
     "id": "w.letter",
-    "revision": 1,
+    "revision": 2,
     "lemma": "letter",
     "pos": "noun",
     "level": "A2",
@@ -2229,7 +2968,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "편지 / 글자"
+        "ko": "편지 / 글자",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "편지"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "글자"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2238,7 +2989,7 @@
   },
   {
     "id": "w.wet",
-    "revision": 1,
+    "revision": 2,
     "lemma": "wet",
     "pos": "adj",
     "level": "A2",
@@ -2250,7 +3001,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "젖은 / 비가 오는"
+        "ko": "젖은 / 비가 오는",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "젖은"
+          },
+          {
+            "id": "o2",
+            "pos": "adj",
+            "ko": "비가 오는"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2259,7 +3022,7 @@
   },
   {
     "id": "w.dry",
-    "revision": 1,
+    "revision": 2,
     "lemma": "dry",
     "pos": "adj",
     "level": "A2",
@@ -2271,7 +3034,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "마른 / 건조한"
+        "ko": "마른 / 건조한",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "마른, 건조한"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2280,7 +3050,7 @@
   },
   {
     "id": "w.thin",
-    "revision": 1,
+    "revision": 2,
     "lemma": "thin",
     "pos": "adj",
     "level": "A2",
@@ -2292,7 +3062,24 @@
     "senses": [
       {
         "id": "main",
-        "ko": "얇은 / 가는 / 마른"
+        "ko": "얇은 / 가는 / 마른",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "얇은"
+          },
+          {
+            "id": "o2",
+            "pos": "adj",
+            "ko": "가는"
+          },
+          {
+            "id": "o3",
+            "pos": "adj",
+            "ko": "마른"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2301,7 +3088,7 @@
   },
   {
     "id": "w.full",
-    "revision": 1,
+    "revision": 2,
     "lemma": "full",
     "pos": "adj",
     "level": "A2",
@@ -2313,7 +3100,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "가득 찬 / 배부른"
+        "ko": "가득 찬 / 배부른",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "가득 찬"
+          },
+          {
+            "id": "o2",
+            "pos": "adj",
+            "ko": "배부른"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2322,7 +3121,7 @@
   },
   {
     "id": "w.wrong",
-    "revision": 1,
+    "revision": 2,
     "lemma": "wrong",
     "pos": "adj",
     "level": "A2",
@@ -2332,7 +3131,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "틀린 / 잘못된"
+        "ko": "틀린 / 잘못된",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "틀린, 잘못된"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2341,7 +3147,7 @@
   },
   {
     "id": "w.late",
-    "revision": 1,
+    "revision": 2,
     "lemma": "late",
     "pos": "adj",
     "level": "A2",
@@ -2351,7 +3157,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "늦은 / 늦게"
+        "ko": "늦은 / 늦게",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "늦은"
+          },
+          {
+            "id": "o2",
+            "pos": "adv",
+            "ko": "늦게"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2360,7 +3178,7 @@
   },
   {
     "id": "w.hard",
-    "revision": 1,
+    "revision": 2,
     "lemma": "hard",
     "pos": "adj",
     "level": "A2",
@@ -2372,7 +3190,29 @@
     "senses": [
       {
         "id": "main",
-        "ko": "단단한 / 어려운 / 세게·열심히"
+        "ko": "단단한 / 어려운 / 세게·열심히",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "단단한"
+          },
+          {
+            "id": "o2",
+            "pos": "adj",
+            "ko": "어려운"
+          },
+          {
+            "id": "o3",
+            "pos": "adv",
+            "ko": "세게"
+          },
+          {
+            "id": "o4",
+            "pos": "adv",
+            "ko": "열심히"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2381,7 +3221,7 @@
   },
   {
     "id": "w.slow",
-    "revision": 1,
+    "revision": 2,
     "lemma": "slow",
     "pos": "adj",
     "level": "A2",
@@ -2393,7 +3233,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "느린 / 천천히"
+        "ko": "느린 / 천천히",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "느린"
+          },
+          {
+            "id": "o2",
+            "pos": "adv",
+            "ko": "천천히"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2402,7 +3254,7 @@
   },
   {
     "id": "w.grey",
-    "revision": 1,
+    "revision": 2,
     "lemma": "grey",
     "pos": "adj",
     "level": "A2",
@@ -2413,7 +3265,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "회색의 / 회색"
+        "ko": "회색의 / 회색",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "회색의"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "회색"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2443,7 +3307,7 @@
   },
   {
     "id": "w.remember",
-    "revision": 1,
+    "revision": 2,
     "lemma": "remember",
     "pos": "verb",
     "level": "A2",
@@ -2456,7 +3320,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "기억하다 / 잊지 않고 하다"
+        "ko": "기억하다 / 잊지 않고 하다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "기억하다"
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "잊지 않고 ~하다"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2465,7 +3341,7 @@
   },
   {
     "id": "w.bring",
-    "revision": 1,
+    "revision": 2,
     "lemma": "bring",
     "pos": "verb",
     "level": "A2",
@@ -2478,7 +3354,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "가져오다 / 데려오다"
+        "ko": "가져오다 / 데려오다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "가져오다, 데려오다"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2487,7 +3370,7 @@
   },
   {
     "id": "w.find",
-    "revision": 1,
+    "revision": 2,
     "lemma": "find",
     "pos": "verb",
     "level": "A2",
@@ -2500,7 +3383,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "찾다 / 발견하다 / ~라고 느끼다"
+        "ko": "찾다 / 발견하다 / ~라고 느끼다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "찾다, 발견하다"
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "~라고 느끼다"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2512,7 +3407,7 @@
   },
   {
     "id": "w.keep",
-    "revision": 1,
+    "revision": 2,
     "lemma": "keep",
     "pos": "verb",
     "level": "A2",
@@ -2525,7 +3420,24 @@
     "senses": [
       {
         "id": "main",
-        "ko": "계속하다 / 보관하다 / 유지하다"
+        "ko": "계속하다 / 보관하다 / 유지하다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "계속 ~하다"
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "보관하다"
+          },
+          {
+            "id": "o3",
+            "pos": "verb",
+            "ko": "상태를 유지하다"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2534,7 +3446,7 @@
   },
   {
     "id": "w.stay",
-    "revision": 1,
+    "revision": 2,
     "lemma": "stay",
     "pos": "verb",
     "level": "A2",
@@ -2547,7 +3459,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "머무르다 / 계속 ~인 상태이다"
+        "ko": "머무르다 / 계속 ~인 상태이다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "머무르다"
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "계속 ~인 상태로 있다"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2559,7 +3483,7 @@
   },
   {
     "id": "w.begin",
-    "revision": 1,
+    "revision": 2,
     "lemma": "begin",
     "pos": "verb",
     "level": "A2",
@@ -2573,7 +3497,22 @@
     "senses": [
       {
         "id": "main",
-        "ko": "시작하다 / 시작"
+        "ko": "시작하다 / 시작",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "시작하다"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "시작 (beginning)",
+            "onlyForms": [
+              "beginning"
+            ]
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2586,7 +3525,7 @@
   },
   {
     "id": "w.mean",
-    "revision": 1,
+    "revision": 2,
     "lemma": "mean",
     "pos": "verb",
     "level": "A2",
@@ -2598,7 +3537,36 @@
     "senses": [
       {
         "id": "main",
-        "ko": "뜻하다 / 의도하다 / 못된 / 수단"
+        "ko": "뜻하다 / 의도하다 / 못된 / 수단",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "뜻하다"
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "의도하다"
+          },
+          {
+            "id": "o3",
+            "pos": "adj",
+            "ko": "못된",
+            "onlyForms": [
+              "mean"
+            ]
+          },
+          {
+            "id": "o4",
+            "pos": "noun",
+            "ko": "수단 (means)",
+            "onlyForms": [
+              "means"
+            ]
+          }
+        ],
+        "note": "수단은 단수와 복수 모두 means예요. mean 단독에 이 뜻을 붙이지 않아요."
       }
     ],
     "auto": false,
@@ -2607,7 +3575,7 @@
   },
   {
     "id": "w.need",
-    "revision": 1,
+    "revision": 2,
     "lemma": "need",
     "pos": "verb",
     "level": "A2",
@@ -2620,7 +3588,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "필요하다 / 필요"
+        "ko": "필요하다 / 필요",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "필요하다"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "필요"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2632,7 +3612,7 @@
   },
   {
     "id": "w.answer",
-    "revision": 1,
+    "revision": 2,
     "lemma": "answer",
     "pos": "verb",
     "level": "A2",
@@ -2645,7 +3625,24 @@
     "senses": [
       {
         "id": "main",
-        "ko": "대답하다 / 전화를 받다 / 답"
+        "ko": "대답하다 / 전화를 받다 / 답",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "대답하다"
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "전화를 받다"
+          },
+          {
+            "id": "o3",
+            "pos": "noun",
+            "ko": "답"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2657,7 +3654,7 @@
   },
   {
     "id": "w.open",
-    "revision": 1,
+    "revision": 2,
     "lemma": "open",
     "pos": "verb",
     "level": "A2",
@@ -2670,7 +3667,35 @@
     "senses": [
       {
         "id": "main",
-        "ko": "열다·열리다 / 열린 / 틈"
+        "ko": "열다·열리다 / 열린 / 틈",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "열다"
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "열리다"
+          },
+          {
+            "id": "o3",
+            "pos": "adj",
+            "ko": "열린",
+            "onlyForms": [
+              "open"
+            ]
+          },
+          {
+            "id": "o4",
+            "pos": "noun",
+            "ko": "틈, 구멍 (opening)",
+            "onlyForms": [
+              "opening"
+            ]
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2682,7 +3707,7 @@
   },
   {
     "id": "w.twice",
-    "revision": 1,
+    "revision": 2,
     "lemma": "twice",
     "pos": "adv",
     "level": "A2",
@@ -2692,7 +3717,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "두 번 / 두 배로"
+        "ko": "두 번 / 두 배로",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adv",
+            "ko": "두 번"
+          },
+          {
+            "id": "o2",
+            "pos": "adv",
+            "ko": "두 배로"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2739,7 +3776,7 @@
   },
   {
     "id": "w.somewhere",
-    "revision": 1,
+    "revision": 2,
     "lemma": "somewhere",
     "pos": "adv",
     "level": "A2",
@@ -2749,7 +3786,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "어딘가에 / 어딘가로"
+        "ko": "어딘가에 / 어딘가로",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adv",
+            "ko": "어딘가에, 어딘가로"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2758,7 +3802,7 @@
   },
   {
     "id": "w.anywhere",
-    "revision": 1,
+    "revision": 2,
     "lemma": "anywhere",
     "pos": "adv",
     "level": "A2",
@@ -2768,7 +3812,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "어디든 / 어딘가에"
+        "ko": "어디든 / 어딘가에",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adv",
+            "ko": "어디든"
+          },
+          {
+            "id": "o2",
+            "pos": "adv",
+            "ko": "어딘가에"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2777,7 +3833,7 @@
   },
   {
     "id": "w.outside",
-    "revision": 1,
+    "revision": 2,
     "lemma": "outside",
     "pos": "adv",
     "level": "A2",
@@ -2787,7 +3843,24 @@
     "senses": [
       {
         "id": "main",
-        "ko": "밖에 / 바깥쪽 / ~의 밖에"
+        "ko": "밖에 / 바깥쪽 / ~의 밖에",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adv",
+            "ko": "밖에서, 밖으로"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "바깥쪽"
+          },
+          {
+            "id": "o3",
+            "pos": "prep",
+            "ko": "~의 밖에"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2796,7 +3869,7 @@
   },
   {
     "id": "w.inside",
-    "revision": 1,
+    "revision": 2,
     "lemma": "inside",
     "pos": "adv",
     "level": "A2",
@@ -2806,7 +3879,24 @@
     "senses": [
       {
         "id": "main",
-        "ko": "안에 / 안쪽 / ~의 안에"
+        "ko": "안에 / 안쪽 / ~의 안에",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adv",
+            "ko": "안에서, 안으로"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "안쪽"
+          },
+          {
+            "id": "o3",
+            "pos": "prep",
+            "ko": "~의 안에"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2815,7 +3905,7 @@
   },
   {
     "id": "w.behind",
-    "revision": 1,
+    "revision": 2,
     "lemma": "behind",
     "pos": "adv",
     "level": "A2",
@@ -2825,7 +3915,19 @@
     "senses": [
       {
         "id": "main",
-        "ko": "뒤에 / 뒤처져"
+        "ko": "뒤에 / 뒤처져",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adv",
+            "ko": "뒤에"
+          },
+          {
+            "id": "o2",
+            "pos": "adv",
+            "ko": "뒤처져"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2834,7 +3936,7 @@
   },
   {
     "id": "w.above",
-    "revision": 1,
+    "revision": 2,
     "lemma": "above",
     "pos": "adv",
     "level": "A2",
@@ -2844,7 +3946,24 @@
     "senses": [
       {
         "id": "main",
-        "ko": "위에 / ~보다 높은"
+        "ko": "위에 / ~보다 높은",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adv",
+            "ko": "위에"
+          },
+          {
+            "id": "o2",
+            "pos": "prep",
+            "ko": "~보다 위에"
+          },
+          {
+            "id": "o3",
+            "pos": "prep",
+            "ko": "~을 넘어서 (수치)"
+          }
+        ]
       }
     ],
     "auto": false,
@@ -2853,7 +3972,7 @@
   },
   {
     "id": "w.below",
-    "revision": 1,
+    "revision": 2,
     "lemma": "below",
     "pos": "adv",
     "level": "A2",
@@ -2863,7 +3982,24 @@
     "senses": [
       {
         "id": "main",
-        "ko": "아래에 / ~보다 낮은"
+        "ko": "아래에 / ~보다 낮은",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adv",
+            "ko": "아래에"
+          },
+          {
+            "id": "o2",
+            "pos": "prep",
+            "ko": "~보다 아래에"
+          },
+          {
+            "id": "o3",
+            "pos": "prep",
+            "ko": "~ 미만으로 (수치)"
+          }
+        ]
       }
     ],
     "auto": false,

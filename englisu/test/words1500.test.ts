@@ -55,7 +55,8 @@ it.each([
 ])('9차 낱말 뜻 확인 %s', (form, ko) => {
   const [hit] = matchWords(form, index);
   expect(hit.auto).toBe(false);
-  expect(hit.ko).toContain(ko);
+  // (L31) 형태 · 표현에 딸린 설명(wound = wind 의 과거형, in charge of, for the space of, Good grief!)은 참고 설명으로 옮겨졌다.
+  expect(hit.ko + ' ' + (hit.note || '')).toContain(ko);
 });
 
 it.each([

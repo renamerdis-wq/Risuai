@@ -21,6 +21,10 @@ export interface LookupHit {
   level?: string;
   /** 사전의 뜻(여러 뜻이면 모두) */
   senses: string[];
+  /** (L31) 낱말의 품사별 풀이: senses 와 같은 순서의 품사(없으면 빈 값). 전체 조회에서는 형태 제약 없이 모두 보인다 */
+  poses?: (string | undefined)[];
+  /** (L31) 참고 설명 */
+  notes?: string[];
   /** 이 방에서 내가 적거나 고른 뜻 */
   mine: string[];
 }
@@ -76,8 +80,11 @@ export function lookupLocal(query: string, src: LookupSource, data: AppData, sco
     for (const e of ix.byForm.get(q) || []) {
       if (seen.has(e.id)) continue;
       seen.add(e.id);
-      const dict = e.senses.map((s) => s.ko);
-      out.hits.push({ id: e.id, term: e.lemma, kind: 'word', pos: e.pos, level: e.level, senses: dict, mine: mine(e.id).filter((k) => !dict.includes(k)) });
+      // (L31) 품사별 풀이가 있으면 묶인 문구 대신 풀이를 하나씩 보인다(형태 제약은 문장 속 뜻 고르기에만 쓴다).
+      const flat = e.senses.flatMap((s) => (s.options?.length ? s.options.map((o) => ({ ko: o.ko, pos: o.pos as string | undefined })) : [{ ko: s.ko, pos: undefined as string | undefined }]));
+      const dict = flat.map((x) => x.ko);
+      const notes = e.senses.map((s) => s.note || '').filter(Boolean);
+      out.hits.push({ id: e.id, term: e.lemma, kind: 'word', pos: e.pos, level: e.level, senses: dict, poses: flat.some((x) => x.pos) ? flat.map((x) => x.pos) : undefined, notes: notes.length ? notes : undefined, mine: mine(e.id).filter((k) => !dict.includes(k)) });
     }
   // 표현: 보여 주는 이름이 같은 것(대소문자 무시). 문장 안의 패턴 찾기는 하지 않는다.
   for (const e of src.phrases) {

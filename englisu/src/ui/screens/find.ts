@@ -7,7 +7,7 @@ import type { SenseCheck } from '../../core/senseCheck';
 import { makeCardFromCandidate } from '../../core/cards';
 import { CONFIG } from '../../core/config';
 import { newId } from '../../core/dates';
-import { cardFromMatch, knownKeys, knownWordIds, matchSentence, scanAll, wordAsMatch, type LexPick, type ScanResult } from '../../core/lexicon';
+import { cardFromMatch, knownKeys, knownWordIds, matchSentence, POS_KO, scanAll, wordAsMatch, type LexPick, type ScanResult } from '../../core/lexicon';
 import { advIndex, BASIC_VERBS, commonIndex, RP_LEXICON, rpEntry, rpIndex, WORD_LEXICON, wordEntry, wordIndex } from '../../core/lexiconData';
 import { fillPhrases, planWords } from '../../core/lexContext';
 import { pairedKo, suggestSenses, type SenseHint } from '../../core/senseHint';
@@ -88,7 +88,7 @@ interface FindState {
   /** 고른 항목(아직 담지 않은 것): 'd:문장|표현' · 'c:문장|표현' · 'a:문장번호|구절' */
   sel?: Set<string>;
   /** 뜻 확인에서 고른 뜻(담기 전까지는 여기에만 있다) */
-  cfPick?: Record<string, { id?: string; ko: string }>;
+  cfPick?: Record<string, { id?: string; ko: string; /** (L31) 고른 품사별 풀이(화면에서 다시 표시하는 데만 쓴다) */ opt?: string }>;
   /** 실제로 담긴 항목과 출처별 장수 */
   savedKeys?: Set<string>;
   savedN?: { dict: number; ai: number };
@@ -354,10 +354,23 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     const unsure = /unsure$/.test(m.senseId);
     const dictSenses: { id: string; ko: string }[] = (entry?.senses || []).filter((x) => !/unsure$/.test(x.id));
     const mine = userSenses(data, m.exprId, scope).filter((u) => !dictSenses.some((d) => d.id === u.senseId));
-    const options = [...dictSenses.map((d) => ({ id: d.id, ko: d.ko, from: m.word ? WORD_LEXICON.name : RP_LEXICON.name })), ...mine.map((u) => ({ id: u.senseId, ko: u.ko, from: '내가 적은 뜻' }))].sort((x, y) => (x.id === m.senseId ? -1 : y.id === m.senseId ? 1 : 0));
+    /**
+     * (L31) 낱말의 품사별 풀이: 사전의 한 뜻이 여러 풀이로 나뉘어 있으면, 묶인 문구 대신 이 문장 속 형태에서 가능한 풀이를 하나씩 보인다.
+     * 고른 풀이 하나만 카드에 남는다(뜻 ID는 그대로다). 어느 것도 미리 고르지 않는다. 직접 적기는 늘 있다.
+     */
+    const SEP = '\u0001';
+    const wordOpts = m.word && m.opts ? m.opts : undefined;
+    type Opt = { id: string; ko: string; from: string; sid?: string; pos?: string };
+    const options: Opt[] = [
+      ...(wordOpts
+        ? [...wordOpts.map((o) => ({ id: m.senseId + SEP + o.id, sid: m.senseId, ko: o.ko, pos: o.pos, from: `${POS_KO[o.pos] || o.pos} · ${WORD_LEXICON.name}` })), ...dictSenses.filter((d) => d.id !== m.senseId).map((d) => ({ id: d.id, ko: d.ko, from: WORD_LEXICON.name }))]
+        : dictSenses.map((d) => ({ id: d.id, ko: d.ko, from: m.word ? WORD_LEXICON.name : RP_LEXICON.name }))),
+      ...mine.map((u) => ({ id: u.senseId, ko: u.ko, from: '내가 적은 뜻' })),
+    ].sort((x, y) => (x.id === m.senseId ? -1 : y.id === m.senseId ? 1 : 0));
     // 이 방에서 이 표현에 지난번 고르거나 적은 뜻이 있으면 그것을 맨 앞에 두고 먼저 권한다(개인 사전, L6). 다른 방의 뜻은 쓰지 않는다.
     const pref = userSenses(data, m.exprId, scope)[0];
-    const prefAt = pref ? options.findIndex((o) => o.id === pref.senseId) : -1;
+    // 품사별 풀이에서는 지난번에 고른 풀이의 문구로 찾는다(뜻 ID가 같아서).
+    const prefAt = pref ? options.findIndex((o) => (wordOpts && o.sid ? o.sid === pref.senseId && o.ko === pref.ko : o.id === pref.senseId)) : -1;
     if (prefAt >= 0) {
       const [o] = options.splice(prefAt, 1);
       options.unshift({ ...o, ko: pref!.ko, from: o.from === '내가 적은 뜻' ? '내가 적은 뜻 · 지난번' : `${o.from} · 지난번에 고름` });
@@ -375,7 +388,8 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       const at = options.findIndex((o) => o.id === m.senseId);
       if (at > 0) options.unshift(...options.splice(at, 1));
     }
-    if (cf.pick === undefined) cf.pick = clash ? '' : prefAt >= 0 ? pref!.senseId : m.why === 'tie' || unsure ? '' : m.senseId;
+    // (L31) 품사별 풀이는 하나만 남아도 미리 고르지 않는다(지난번에 직접 고른 풀이만 미리 표시한다).
+    if (cf.pick === undefined) cf.pick = wordOpts ? (prefAt >= 0 ? options[0].id : '') : clash ? '' : prefAt >= 0 ? pref!.senseId : m.why === 'tie' || unsure ? '' : m.senseId;
     // 지금 고른 뜻. 적는 동안에는 화면을 다시 그리지 않으므로 누르는 순간의 값으로 읽는다.
     const pickNow = (): { id: string | undefined; ko: string } | null => {
       const custom = cleanMeaning(cf.text);
@@ -404,7 +418,8 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       if (!chosen) return;
       // 연속 탭은 한 번만 처리한다(다음 후보의 같은 자리에 새 단추가 놓이기 때문).
       if (Date.now() - (cf.at || 0) < 500) return;
-      (st.cfPick ??= {})[cKey(cur)] = { id: chosen.id, ko: chosen.ko };
+      // 품사별 풀이는 뜻 ID(main 등)로 남기고, 어느 풀이였는지는 문구로 기억한다.
+      (st.cfPick ??= {})[cKey(cur)] = { id: (chosen as Opt).sid ?? chosen.id, ko: chosen.ko, opt: (chosen as Opt).sid ? chosen.id : undefined };
       (st.sel ??= new Set()).add(cKey(cur));
       nextInSeq();
     };
@@ -429,13 +444,15 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     const en = cur.en;
     // 번역 단서가 있을 때의 선택지: 단서가 가리키는 뜻(과 지난번에 고른 뜻)을 위에, 나머지는 접어 둔다. 직접 적기는 늘 보인다.
     const noteOf = (x: SenseHint) => [x.translation ? '번역에 비슷한 말이 있어요' : '', x.previous ? '지난번에 고름' : ''].filter(Boolean).join(' · ');
-    const topIds = new Set(hint.hints.map((x) => x.id));
+    // (L31) 앞 낱말로 품사가 분명하면 그쪽 풀이를 먼저 보이고 나머지는 접는다(접힌 것이 있다는 것을 늘 알린다). 지난번에 고른 풀이도 위에 둔다.
+    const leadIds = wordOpts && m.lead ? new Set([...m.lead.map((id) => m.senseId + SEP + id), ...(prefAt >= 0 ? [options[0].id] : [])]) : null;
+    const topIds = leadIds || new Set(hint.hints.map((x) => x.id));
     const rest = options.filter((o) => !topIds.has(o.id));
     const more = h(
       'details',
       { id: 'cf-more', 'data-noscroll': '' },
       h('summary', `다른 뜻 ${rest.length}개 보기`),
-      rest.map((o) => radio(o.id, h('div.ko.lead', { style: 'margin:0' }, o.ko))),
+      rest.map((o) => radio(o.id, h('div.ko.lead', { style: 'margin:0' }, o.ko), wordOpts ? o.from : undefined)),
     ) as HTMLDetailsElement;
     more.open = !!cf.moreOpen || rest.some((o) => o.id === cf.pick);
     more.addEventListener('toggle', () => (cf.moreOpen = more.open));
@@ -451,7 +468,15 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
           rest.length ? more : null,
           radio('__custom', input, `직접 적기 · ${MEANING_MAX}자까지`),
         )
-      : h('div', { role: 'radiogroup', 'aria-label': '뜻 고르기' }, options.map((o) => radio(o.id, h('div.ko.lead', { style: 'margin:0' }, o.ko), o.from)), radio('__custom', input, `내가 적은 뜻 · ${MEANING_MAX}자까지`));
+      : leadIds
+        ? h(
+            'div',
+            { role: 'radiogroup', 'aria-label': '뜻 고르기', id: 'cf-lead' },
+            options.filter((o) => topIds.has(o.id)).map((o) => radio(o.id, h('div.ko.lead', { style: 'margin:0' }, o.ko), o.from)),
+            rest.length ? more : null,
+            radio('__custom', input, `직접 적기 · ${MEANING_MAX}자까지`),
+          )
+        : h('div', { role: 'radiogroup', 'aria-label': '뜻 고르기' }, options.map((o) => radio(o.id, h('div.ko.lead', { style: 'margin:0' }, o.ko), o.from)), radio('__custom', input, `${wordOpts ? '직접 적기' : '내가 적은 뜻'} · ${MEANING_MAX}자까지`));
     return frame(
       h('div.row', { id: 'cf-head' }, chip('뜻 확인', 'pri'), m.word ? chip(isLower(cur) ? 'C1 낱말' : '낱말') : null, h('b', '뜻 고르기'), h('span.grow'), btn('닫기', back, 'sm ghost', { id: 'cf-close' })),
       // (L31) 문맥: 강조한 원문과 번역을 늘 펼쳐 둔다(목록의 보기 방식과 무관). 기존 번역이 없을 때만, AI를 쓰기로 한 사람에게 번역 단추를 보인다.
@@ -493,8 +518,20 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       h('div.row', { style: 'margin-top:8px' }, h('span.grow'), btn('🔎 사전에서 찾기', () => openDict(app, { query: m.display, scope: st.scope || '', write: false }), 'sm ghost', { id: 'cf-dict' })),
       hinted
         ? h('p', { id: 'cf-ask', style: 'margin:12px 0 6px' }, h('b', m.display), ' · 이 문장에서는 어떤 뜻일까요?')
-        : h('p', { id: 'cf-ask', style: 'margin:12px 0 4px' }, h('b', m.display), ' 의 뜻이 이 문장에서 맞는지 봐 주세요.'),
-      hinted ? null : unsure ? h('p.tiny', { id: 'cf-unsure' }, `가능한 뜻: ${m.ko}. 하나를 고르거나 직접 적어 주세요.`) : h('p.tiny', '사전의 대표 뜻이에요. 문장과 다르면 다른 뜻을 고르거나 직접 고쳐 적을 수 있어요.'),
+        : wordOpts
+          ? h('p', { id: 'cf-ask', style: 'margin:12px 0 4px' }, h('b', m.display), ' · 이 문장에서는 어떤 뜻일까요?')
+          : h('p', { id: 'cf-ask', style: 'margin:12px 0 4px' }, h('b', m.display), ' 의 뜻이 이 문장에서 맞는지 봐 주세요.'),
+      hinted
+        ? null
+        : unsure
+          ? h('p.tiny', { id: 'cf-unsure' }, `가능한 뜻: ${m.ko}. 하나를 고르거나 직접 적어 주세요.`)
+          : wordOpts
+            ? [
+                h('p.tiny', { id: 'cf-opts-guide' }, wordOpts.length ? '맞는 풀이가 없으면 직접 적을 수 있어요.' : `사전의 풀이 가운데 ${en.slice(m.start, m.end)}에 맞는 것이 없어요. 문장을 보고 뜻을 직접 적어 주세요.`),
+                m.optsCut && wordOpts.length ? h('p.tiny', { id: 'cf-opts-cut' }, `${en.slice(m.start, m.end)}에는 쓰이지 않는 풀이 ${m.optsCut}개를 뺐어요. 전체는 [사전에서 찾기]에 있어요.`) : null,
+                m.note ? h('p.tiny', { id: 'cf-note' }, '참고 · ' + m.note) : null,
+              ]
+            : h('p.tiny', '사전의 대표 뜻이에요. 문장과 다르면 다른 뜻을 고르거나 직접 고쳐 적을 수 있어요.'),
       choices,
       // 뜻 확인(AI): 사전의 뜻이 이상해 보일 때 누른다. 누르기 전에는 보내지 않고, 보낼 내용을 보여 준 뒤 한 번만 보낸다.
       // 답은 참고용이다: 뜻을 대신 고르지 않는다. 다음 후보로 넘어갔으면 늦게 온 답은 버린다.
@@ -575,7 +612,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       app.scratch.toTop = true;
       rerender();
     };
-    const chooseSense = (c: LexPick) => openSense({ i: 0, key: cKey(c), text: picked[cKey(c)] && !picked[cKey(c)].id ? picked[cKey(c)].ko : '', pick: picked[cKey(c)] ? picked[cKey(c)].id || '__custom' : undefined });
+    const chooseSense = (c: LexPick) => openSense({ i: 0, key: cKey(c), text: picked[cKey(c)] && !picked[cKey(c)].id ? picked[cKey(c)].ko : '', pick: picked[cKey(c)] ? picked[cKey(c)].opt || picked[cKey(c)].id || '__custom' : undefined });
     // 고급 학습자(L28-1): 내 수준 · 한 단계 위의 뜻 확인 후보가 있으면 그것을 먼저 보여 주고, 낮은 수준의 추천은 '함께 익힐 표현'으로 접는다.
     const upper = hiLearner ? confirms.filter((c) => tierOf(c) < 2) : [];
     const foldLower = hiLearner && upper.length > 0;
@@ -709,7 +746,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       const mine = picked[k];
       const hs = hintsOf(c).hints;
       const one = hs.length === 1 && hs[0].translation ? rpEntry(c.match.exprId)?.senses.find((x) => x.id === hs[0].id) || userSenses(data, c.match.exprId, scope).find((u) => u.senseId === hs[0].id) : undefined;
-      const ko = mine ? mine.ko : one ? `${one.ko} · 번역 참고` : /unsure$/.test(c.match.senseId) ? '뜻을 골라야 해요' : `${c.match.ko}?`;
+      const ko = mine ? mine.ko : one ? `${one.ko} · 번역 참고` : /unsure$/.test(c.match.senseId) ? '뜻을 골라야 해요' : c.match.word && c.match.opts && !c.match.opts.length ? '뜻을 직접 적어야 해요' : `${c.match.ko}?`;
       return line({
         key: k,
         kind: 'c',

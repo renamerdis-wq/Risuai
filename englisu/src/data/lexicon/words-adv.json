@@ -1,7 +1,7 @@
 [
  {
   "id": "w.gravely",
-  "revision": 1,
+  "revision": 2,
   "lemma": "gravely",
   "pos": "adv",
   "level": "C1",
@@ -11,7 +11,19 @@
   "senses": [
    {
     "id": "main",
-    "ko": "심각하게 / 엄숙하게"
+    "ko": "심각하게 / 엄숙하게",
+    "options": [
+     {
+      "id": "o1",
+      "pos": "adv",
+      "ko": "심각하게"
+     },
+     {
+      "id": "o2",
+      "pos": "adv",
+      "ko": "엄숙하게"
+     }
+    ]
    }
   ],
   "auto": false,
@@ -20,7 +32,7 @@
  },
  {
   "id": "w.mildly",
-  "revision": 1,
+  "revision": 2,
   "lemma": "mildly",
   "pos": "adv",
   "level": "C1",
@@ -30,7 +42,19 @@
   "senses": [
    {
     "id": "main",
-    "ko": "가볍게 / 온화하게"
+    "ko": "가볍게 / 온화하게",
+    "options": [
+     {
+      "id": "o1",
+      "pos": "adv",
+      "ko": "가볍게"
+     },
+     {
+      "id": "o2",
+      "pos": "adv",
+      "ko": "온화하게"
+     }
+    ]
    }
   ],
   "auto": false,
@@ -39,7 +63,7 @@
  },
  {
   "id": "w.frayed",
-  "revision": 2,
+  "revision": 3,
   "lemma": "frayed",
   "pos": "adj",
   "level": "C1",
@@ -49,7 +73,24 @@
   "senses": [
    {
     "id": "main",
-    "ko": "끝이 닳아 해진 / 신경이 날카로워진 / (소리가) 갈라졌다"
+    "ko": "끝이 닳아 해진 / 신경이 날카로워진 / (소리가) 갈라졌다",
+    "options": [
+     {
+      "id": "o1",
+      "pos": "adj",
+      "ko": "끝이 닳아 해진"
+     },
+     {
+      "id": "o2",
+      "pos": "adj",
+      "ko": "신경이 날카로워진"
+     },
+     {
+      "id": "o3",
+      "pos": "adj",
+      "ko": "목소리가 갈라진"
+     }
+    ]
    }
   ],
   "auto": false,
@@ -58,7 +99,7 @@
  },
  {
   "id": "w.wobbly",
-  "revision": 2,
+  "revision": 3,
   "lemma": "wobbly",
   "pos": "adj",
   "level": "B2",
@@ -68,7 +109,24 @@
   "senses": [
    {
     "id": "main",
-    "ko": "흔들리는 / 목소리가 떨리는 / 다리가 후들거리는"
+    "ko": "흔들리는 / 목소리가 떨리는 / 다리가 후들거리는",
+    "options": [
+     {
+      "id": "o1",
+      "pos": "adj",
+      "ko": "불안정하게 흔들리는"
+     },
+     {
+      "id": "o2",
+      "pos": "adj",
+      "ko": "목소리가 떨리는"
+     },
+     {
+      "id": "o3",
+      "pos": "adj",
+      "ko": "다리가 후들거리는"
+     }
+    ]
    }
   ],
   "auto": false,
@@ -77,7 +135,7 @@
  },
  {
   "id": "w.cuff",
-  "revision": 1,
+  "revision": 2,
   "lemma": "cuff",
   "pos": "noun",
   "level": "C1",
@@ -88,7 +146,20 @@
   "senses": [
    {
     "id": "main",
-    "ko": "소매 끝 / 수갑"
+    "ko": "소매 끝 / 수갑",
+    "options": [
+     {
+      "id": "o1",
+      "pos": "noun",
+      "ko": "소매 끝"
+     },
+     {
+      "id": "o2",
+      "pos": "noun",
+      "ko": "수갑 (주로 cuffs)"
+     }
+    ],
+    "note": "cuffs는 소매 끝 여러 개 또는 수갑일 수 있어요."
    }
   ],
   "auto": false,
@@ -97,7 +168,7 @@
  },
  {
   "id": "w.hiss",
-  "revision": 1,
+  "revision": 2,
   "lemma": "hiss",
   "pos": "verb",
   "level": "C1",
@@ -110,7 +181,24 @@
   "senses": [
    {
     "id": "main",
-    "ko": "쉭 소리를 내다 / 이를 악물고 낮게 말하다 / 쉭 하는 소리"
+    "ko": "쉭 소리를 내다 / 이를 악물고 낮게 말하다 / 쉭 하는 소리",
+    "options": [
+     {
+      "id": "o1",
+      "pos": "verb",
+      "ko": "쉭 소리를 내다"
+     },
+     {
+      "id": "o2",
+      "pos": "verb",
+      "ko": "이를 악물고 낮게 말하다"
+     },
+     {
+      "id": "o3",
+      "pos": "noun",
+      "ko": "쉭 하는 소리"
+     }
+    ]
    }
   ],
   "auto": false,
@@ -123,7 +211,7 @@
  },
  {
   "id": "w.sniff",
-  "revision": 1,
+  "revision": 2,
   "lemma": "sniff",
   "pos": "verb",
   "level": "C1",
@@ -136,7 +224,24 @@
   "senses": [
    {
     "id": "main",
-    "ko": "코를 훌쩍이다 / 냄새를 맡다 / 킁킁거림"
+    "ko": "코를 훌쩍이다 / 냄새를 맡다 / 킁킁거림",
+    "options": [
+     {
+      "id": "o1",
+      "pos": "verb",
+      "ko": "코를 훌쩍이다"
+     },
+     {
+      "id": "o2",
+      "pos": "verb",
+      "ko": "냄새를 맡다"
+     },
+     {
+      "id": "o3",
+      "pos": "noun",
+      "ko": "킁킁거림"
+     }
+    ]
    }
   ],
   "auto": false,
@@ -149,7 +254,7 @@
  },
  {
   "id": "w.shove",
-  "revision": 1,
+  "revision": 2,
   "lemma": "shove",
   "pos": "verb",
   "level": "C1",
@@ -162,7 +267,24 @@
   "senses": [
    {
     "id": "main",
-    "ko": "거칠게 밀다 / 쑤셔 넣다 / 밀침"
+    "ko": "거칠게 밀다 / 쑤셔 넣다 / 밀침",
+    "options": [
+     {
+      "id": "o1",
+      "pos": "verb",
+      "ko": "거칠게 밀다"
+     },
+     {
+      "id": "o2",
+      "pos": "verb",
+      "ko": "쑤셔 넣다"
+     },
+     {
+      "id": "o3",
+      "pos": "noun",
+      "ko": "밀침"
+     }
+    ]
    }
   ],
   "auto": false,
@@ -175,7 +297,7 @@
  },
  {
   "id": "w.hook",
-  "revision": 2,
+  "revision": 3,
   "lemma": "hook",
   "pos": "verb",
   "level": "B2",
@@ -188,7 +310,24 @@
   "senses": [
    {
     "id": "main",
-    "ko": "갈고리에 걸다 / 구부려 걸다 / 갈고리"
+    "ko": "갈고리에 걸다 / 구부려 걸다 / 갈고리",
+    "options": [
+     {
+      "id": "o1",
+      "pos": "verb",
+      "ko": "갈고리에 걸다"
+     },
+     {
+      "id": "o2",
+      "pos": "verb",
+      "ko": "구부려 걸다"
+     },
+     {
+      "id": "o3",
+      "pos": "noun",
+      "ko": "갈고리"
+     }
+    ]
    }
   ],
   "auto": false,
@@ -201,7 +340,7 @@
  },
  {
   "id": "w.tread",
-  "revision": 1,
+  "revision": 2,
   "lemma": "tread",
   "pos": "verb",
   "level": "C1",
@@ -215,7 +354,24 @@
   "senses": [
    {
     "id": "main",
-    "ko": "밟다 / 걸음을 내딛다 / 발걸음"
+    "ko": "밟다 / 걸음을 내딛다 / 발걸음",
+    "options": [
+     {
+      "id": "o1",
+      "pos": "verb",
+      "ko": "밟다"
+     },
+     {
+      "id": "o2",
+      "pos": "verb",
+      "ko": "걸음을 내딛다"
+     },
+     {
+      "id": "o3",
+      "pos": "noun",
+      "ko": "발걸음"
+     }
+    ]
    }
   ],
   "auto": false,
@@ -224,7 +380,7 @@
  },
  {
   "id": "w.snort",
-  "revision": 2,
+  "revision": 3,
   "lemma": "snort",
   "pos": "verb",
   "level": "C1",
@@ -237,7 +393,24 @@
   "senses": [
    {
     "id": "main",
-    "ko": "코웃음을 치다 / 콧김을 내뿜다 / 콧소리"
+    "ko": "코웃음을 치다 / 콧김을 내뿜다 / 콧소리",
+    "options": [
+     {
+      "id": "o1",
+      "pos": "verb",
+      "ko": "코웃음을 치다"
+     },
+     {
+      "id": "o2",
+      "pos": "verb",
+      "ko": "콧김을 내뿜다"
+     },
+     {
+      "id": "o3",
+      "pos": "noun",
+      "ko": "콧소리"
+     }
+    ]
    }
   ],
   "auto": false,
@@ -270,7 +443,7 @@
  },
  {
   "id": "w.battered",
-  "revision": 1,
+  "revision": 2,
   "lemma": "battered",
   "pos": "adj",
   "level": "C1",
@@ -280,7 +453,19 @@
   "senses": [
    {
     "id": "main",
-    "ko": "낡고 찌그러진 / 심하게 두들겨 맞은"
+    "ko": "낡고 찌그러진 / 심하게 두들겨 맞은",
+    "options": [
+     {
+      "id": "o1",
+      "pos": "adj",
+      "ko": "낡고 찌그러진"
+     },
+     {
+      "id": "o2",
+      "pos": "adj",
+      "ko": "심하게 두들겨 맞은"
+     }
+    ]
    }
   ],
   "auto": false,
@@ -329,7 +514,7 @@
  },
  {
   "id": "w.shuffle",
-  "revision": 1,
+  "revision": 2,
   "lemma": "shuffle",
   "pos": "verb",
   "level": "C1",
@@ -342,7 +527,33 @@
   "senses": [
    {
     "id": "main",
-    "ko": "발을 끌며 걷다 / 조금씩 자리를 옮기다 / 뒤섞다 / 끄는 발소리"
+    "ko": "발을 끌며 걷다 / 조금씩 자리를 옮기다 / 뒤섞다 / 끄는 발소리",
+    "options": [
+     {
+      "id": "o1",
+      "pos": "verb",
+      "ko": "발을 끌며 걷다"
+     },
+     {
+      "id": "o2",
+      "pos": "verb",
+      "ko": "조금씩 자리를 옮기다"
+     },
+     {
+      "id": "o3",
+      "pos": "verb",
+      "ko": "뒤섞다"
+     },
+     {
+      "id": "o4",
+      "pos": "noun",
+      "ko": "끄는 발소리",
+      "onlyForms": [
+       "shuffle",
+       "shuffles"
+      ]
+     }
+    ]
    }
   ],
   "auto": false,
@@ -355,7 +566,7 @@
  },
  {
   "id": "w.lopsided",
-  "revision": 1,
+  "revision": 2,
   "lemma": "lopsided",
   "pos": "adj",
   "level": "C2",
@@ -365,7 +576,19 @@
   "senses": [
    {
     "id": "main",
-    "ko": "한쪽으로 기울어진 / 균형이 맞지 않는"
+    "ko": "한쪽으로 기울어진 / 균형이 맞지 않는",
+    "options": [
+     {
+      "id": "o1",
+      "pos": "adj",
+      "ko": "한쪽으로 기울어진"
+     },
+     {
+      "id": "o2",
+      "pos": "adj",
+      "ko": "균형이 맞지 않는"
+     }
+    ]
    }
   ],
   "auto": false,
@@ -374,7 +597,7 @@
  },
  {
   "id": "w.bellow",
-  "revision": 2,
+  "revision": 3,
   "lemma": "bellow",
   "pos": "verb",
   "level": "C2",
@@ -386,7 +609,24 @@
   "senses": [
    {
     "id": "main",
-    "ko": "우렁차게 외치다 / 짐승이 울부짖다 / 고함"
+    "ko": "우렁차게 외치다 / 짐승이 울부짖다 / 고함",
+    "options": [
+     {
+      "id": "o1",
+      "pos": "verb",
+      "ko": "우렁차게 외치다"
+     },
+     {
+      "id": "o2",
+      "pos": "verb",
+      "ko": "짐승이 울부짖다"
+     },
+     {
+      "id": "o3",
+      "pos": "noun",
+      "ko": "고함"
+     }
+    ]
    }
   ],
   "auto": false,
@@ -399,7 +639,7 @@
  },
  {
   "id": "w.clink",
-  "revision": 1,
+  "revision": 2,
   "lemma": "clink",
   "pos": "verb",
   "level": "C2",
@@ -412,7 +652,19 @@
   "senses": [
    {
     "id": "main",
-    "ko": "유리나 금속이 맑게 부딪히다 / 짤랑 소리"
+    "ko": "유리나 금속이 맑게 부딪히다 / 짤랑 소리",
+    "options": [
+     {
+      "id": "o1",
+      "pos": "verb",
+      "ko": "유리나 금속이 맑게 부딪히다"
+     },
+     {
+      "id": "o2",
+      "pos": "noun",
+      "ko": "짤랑 소리"
+     }
+    ]
    }
   ],
   "auto": false,

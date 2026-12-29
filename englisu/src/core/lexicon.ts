@@ -220,6 +220,11 @@ export interface LexMatch {
   word?: boolean;
   /** 낱말 바로 뒤의 부사·전치사. 뜻 확인 화면의 주의 문구에 쓴다 */
   particle?: string;
+  /** (L31) 낱말의 품사별 풀이(이 형태에서 가능한 것) · 형태 때문에 뺀 수 · 먼저 보일 풀이 · 참고 설명. matchWords 가 채운다 */
+  opts?: { id: string; pos: string; ko: string }[];
+  optsCut?: number;
+  lead?: string[];
+  note?: string;
 }
 
 const HSPACE = /^[ \t\u00A0]+$/;
@@ -552,11 +557,25 @@ export interface WordEntry {
   verbOnlyForms?: string[];
   /** near: 이 낱말 바로 앞(네 낱말 안)에 이 가운데 하나가 있으면 그 뜻을 먼저 권한다(예: The fog hung low → hang 의 날씨 뜻). 뜻 확인을 거치는 것은 같다 */
   /** nearAfter: 바로 뒤(두 낱말 안)에 이 가운데 하나가 있으면 그 뜻을 먼저 권한다(예: sullen orange → 빛 · 색의 뜻) */
-  senses: { id: string; ko: string; near?: string[]; nearAfter?: string[] }[];
+  /**
+   * (L31) options: 한 뜻 안의 하위 선택지(품사별 풀이). 뜻 ID와 문구(ko)는 그대로 두고, 문장 속 뜻을 고를 때 이 가운데 하나를 고른다.
+   * - id 는 자료에 한 번 적은 뒤 바꾸지 않는다(배열 순서에 기대지 않는다). 카드에는 고른 풀이의 사본이 남는다.
+   * - onlyForms: 이 형태일 때만 후보다(예: haul 의 명사 뜻은 haul · hauls 에서만). 문장 속 뜻 고르기에만 쓰고, 전체 사전 조회에서는 모두 보인다.
+   * note: 학습자에게 보여 주는 참고 설명.
+   */
+  senses: { id: string; ko: string; near?: string[]; nearAfter?: string[]; options?: WordOption[]; note?: string }[];
   auto?: boolean;
   source?: string;
   review?: string;
 }
+
+export interface WordOption {
+  id: string;
+  pos: 'verb' | 'noun' | 'adj' | 'adv' | 'prep';
+  ko: string;
+  onlyForms?: string[];
+}
+export const POS_KO: Record<string, string> = { verb: '동사', noun: '명사', adj: '형용사', adv: '부사', prep: '전치사' };
 
 export function validateWords(entries: WordEntry[]): string[] {
   const errors: string[] = [];
@@ -578,6 +597,11 @@ export function validateWords(entries: WordEntry[]): string[] {
     else if (!e.forms.includes(e.lemma)) at('forms 에 기본형이 없다');
     if (new Set(e.forms).size !== (e.forms || []).length) at('forms 중복');
     if (!e.senses?.length || !e.senses.every((x) => x.id && x.ko?.trim())) at('senses');
+    for (const x of e.senses || []) {
+      if (x.options === undefined) continue;
+      const oid = new Set(x.options.map((o) => o.id));
+      if (!x.options.length || oid.size !== x.options.length || !x.options.every((o) => o.id && o.ko?.trim() && POS_KO[o.pos] && (o.onlyForms === undefined || (o.onlyForms.every((f) => e.forms?.includes(f)))))) at(`options(${x.id})`);
+    }
   }
   return errors;
 }
@@ -611,7 +635,20 @@ export interface WordMatch {
   start: number;
   end: number;
   answer: string;
+  /**
+   * (L31) 이 문장 속 형태에서 고를 수 있는 풀이(품사별). 형태가 맞지 않는 것은 뺐다(optsCut 개). 비어 있으면 사전의 풀이로는 권하지 않는다(직접 적는다).
+   * lead: 앞 낱말로 보아 먼저 보일 풀이의 id(근거가 분명할 때만. 나머지는 접어 두되 있다는 것을 알린다). 어느 것도 자동으로 고르지 않는다.
+   */
+  opts?: { id: string; pos: string; ko: string }[];
+  optsCut?: number;
+  lead?: string[];
+  note?: string;
 }
+
+/** (L31) 앞 낱말이 관사 · 지시사 · 소유격 · 수량사면 명사 · 형용사 풀이를 먼저 보인다. her 는 목적격일 수 있어 넣지 않는다 */
+const NOMINAL_LEAD = /(?:^|[^A-Za-z'’])(?:the|a|an|this|these|those|my|your|his|its|our|their|no|some|any|every|each|another)[ \t\u00a0]+$/i;
+/** (L31) 앞 낱말이 주격 대명사 · 조동사 · 부정어면 동사 풀이를 먼저 보인다. to 는 전치사일 수 있어 넣지 않는다 */
+const VERBAL_LEAD = /(?:^|[^A-Za-z'’])(?:I|we|they|he|she|it|will|would|can|could|should|must|may|might|shall|cannot|(?:do|does|did|wo|would|ca|could|should|must)n['’]t|never)[ \t\u00a0]+$/i;
 
 /**
  * 바로 앞 낱말이 이것이면 뒤의 낱말을 명사로 본다: 관사·지시사·소유격(my, 's)·수량사.
@@ -654,11 +691,23 @@ export function matchWords(en: string, index: WordIndex, taken: { start: number;
     const before = many && e.senses.some((x) => x.near) ? tokenize(en.slice(0, t.start)).filter((x) => x.word).slice(-4).map((x) => x.text.toLowerCase()) : [];
     const after = many && e.senses.some((x) => x.nearAfter) ? tokenize(en.slice(t.end)).filter((x) => x.word).slice(0, 2).map((x) => x.text.toLowerCase()) : [];
     const sense = e.senses.find((x) => x.near?.some((w) => before.includes(w)) || x.nearAfter?.some((w) => after.includes(w))) || e.senses[0];
+    // (L31) 품사별 풀이: 이 형태에서 가능한 것만 남기고, 앞 낱말로 품사가 분명할 때만 그쪽을 먼저 보인다. 어느 것도 대신 고르지 않는다.
+    const form = t.text.toLowerCase();
+    const opts = sense.options?.filter((o) => !o.onlyForms || o.onlyForms.includes(form));
+    const split = (sense.options?.length || 0) > 1;
+    let lead: string[] | undefined;
+    if (opts && opts.length > 1) {
+      const pre = en.slice(0, t.start);
+      const want = NOMINAL_LEAD.test(pre) ? ['noun', 'adj'] : VERBAL_LEAD.test(pre) ? ['verb'] : null;
+      const hit = want ? opts.filter((o) => want.includes(o.pos)) : [];
+      if (hit.length && hit.length < opts.length) lead = hit.map((o) => o.id);
+    }
     out.push({
-      exprId: e.id, senseId: sense.id, dictRev: e.revision, lemma: e.lemma, ko: sense.ko, level: e.level, particle,
-      auto: e.auto !== false && !tie && !many && !particle,
-      why: tie ? 'tie' : many ? 'senses' : particle ? 'particle' : e.auto === false ? 'entry' : undefined,
+      exprId: e.id, senseId: sense.id, dictRev: e.revision, lemma: e.lemma, ko: opts?.length ? opts.map((o) => o.ko).join(' / ') : sense.ko, level: e.level, particle,
+      auto: e.auto !== false && !tie && !many && !particle && !split,
+      why: tie ? 'tie' : many || split ? 'senses' : particle ? 'particle' : e.auto === false ? 'entry' : undefined,
       start: t.start, end: t.end, answer: en.slice(t.start, t.end),
+      ...(opts ? { opts: opts.map((o) => ({ id: o.id, pos: o.pos, ko: o.ko })), optsCut: sense.options!.length - opts.length, lead, note: sense.note } : {}),
     });
   }
   return out;
@@ -786,6 +835,6 @@ export function knownWordIds(cards: Card[]): Set<string> {
 
 /** 낱말 후보를 표현 후보와 같은 모양으로 바꾼다(뜻 확인 화면과 카드 만들기를 함께 쓰기 위해). 늘 뜻 확인용이다. */
 export function wordAsMatch(w: WordMatch): LexMatch {
-  return { exprId: w.exprId, senseId: w.senseId, dictRev: w.dictRev, display: w.lemma, ko: w.ko, levelHint: w.level, pattern: -1, auto: false, why: 'pattern', start: w.start, end: w.end, mask: { start: w.start, end: w.end }, answer: w.answer, ctx: { start: w.start, end: w.end }, tokens: 1, spanTokens: 1, word: true, particle: w.particle };
+  return { exprId: w.exprId, senseId: w.senseId, dictRev: w.dictRev, display: w.lemma, ko: w.ko, levelHint: w.level, pattern: -1, auto: false, why: 'pattern', start: w.start, end: w.end, mask: { start: w.start, end: w.end }, answer: w.answer, ctx: { start: w.start, end: w.end }, tokens: 1, spanTokens: 1, word: true, particle: w.particle, opts: w.opts, optsCut: w.optsCut, lead: w.lead, note: w.note };
 }
 

@@ -30,6 +30,6 @@ it.each(['A hitchhiker she had picked up waved.', 'The passengers that we picked
 it('사물을 집을 때는 기존 뜻을 유지한다', () => {
   expect(matchSentence('The pen she had picked up broke.', phrases).find(m => m.exprId === 'en.pick_up')?.senseId).toBe('lift');
 });
-it.each([['locks','갑문'],['nudged','슬쩍 밀다']])('낱말 %s', (en, ko) => {
+it.each([['locks','갑문'],['nudged','살짝 찌르거나 밀다']])('낱말 %s', (en, ko) => {
   expect(matchWords(en,vocab)[0]).toMatchObject({auto:false,ko:expect.stringContaining(ko)});
 });

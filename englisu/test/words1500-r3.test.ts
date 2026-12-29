@@ -56,8 +56,9 @@ it('인용문 뜻 ID도 검증', () => {
   expect(validateLexicon([entry])).not.toEqual([]);
 });
 
-it.each([['smoothed', '펴다'], ['smooth', '매끄러운'], ['guard', '방어'], ['plunging', '담그'], ['seizing up', '굳다'], ['brood', '유충'], ['snap it out', '뻗다']])('낱말 %s', (en, meaning) => {
+it.each([['smoothed', '펴다'], ['smooth', '매끄러운'], ['guard', '방어'], ['plunging', '담그'], ['seizing up', '굳어'], ['brood', '유충'], ['snap it out', '홱 움직이다']])('낱말 %s', (en, meaning) => {
   const m = matchWords(en, vocab)[0];
-  expect(m.ko).toContain(meaning);
+  // (L31) 표현에 딸린 뜻(seize up 등)은 품사별 풀이에서 빠져 참고 설명으로 옮겨졌다.
+  expect(m.ko + ' ' + (m.note || '')).toContain(meaning);
   expect(m.auto).toBe(false);
 });

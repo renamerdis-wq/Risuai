@@ -7747,6 +7747,137 @@ async function chooseDevice(page) {
     }
   });
 
+  await test('L31 내장 낱말의 품사별 풀이: 뜻 고르기에 문장 속 형태에서 가능한 풀이만 품사와 함께 보이고(hauling 에 명사 없음) 아무것도 미리 고르지 않으며, 고른 풀이 하나만 카드 · 단어장 · 퀴즈에 남고 복습 기록이 이어지며, 맞는 풀이가 없으면 직접 적고, 전체 사전 조회에는 모든 풀이가 보이고, hang · pull 의 문맥과 예전 카드는 그대로다', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    /** 가상 채팅의 답변을 지어낸 한 문장으로 바꾸고 그 수준의 학습자로 표현 담기를 연다 */
+    const enter = async (p, lv, text) => {
+      await dev(p, ([lv, text]) => { const a = window.__dev.app; let n = 0; for (const m of window.__liveChat.messages) if (m.role !== 'user') m.data = n++ === 0 ? text : ''; a.store.data.level.expression.manual = lv; delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find'); }, [lv, text]);
+      await p.waitForSelector('#lex-head');
+    };
+    const sense = () => dev(null, () => 0);
+    const CASES = [
+      { lv: 'C1', en: 'A lorry hauling cabbages passed us.', form: 'hauling', opts: ['동사|짐을 운반하다', '동사|힘껏 끌다'], none: '한 번에 거둔 양', pick: '짐을 운반하다', cut: 1 },
+      { lv: 'A1', en: 'I need some sleep.', form: 'sleep', has: ['동사|자다', '명사|잠'], pick: '잠' },
+      { lv: 'A2', en: 'It felt light.', form: 'light', has: ['명사|빛', '형용사|가벼운', '동사|불을 켜다'], pick: '가벼운' },
+      { lv: 'A2', en: 'Please close it now.', form: 'close', has: ['형용사|가까운', '부사|가까이', '동사|닫다'], pick: '닫다' },
+    ];
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const p = await open('date=2026-06-10&chat=lex', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; a.stack = [{ name: 'today' }]; a.go('find'); });
+      await p.waitForSelector('#lex-head');
+      for (const c of CASES) {
+        const tag = `${w}px ${c.form}`;
+        await enter(p, c.lv, c.en);
+        const row = p.locator('.urow[data-kind="c"]', { has: p.locator('.uterm', { hasText: new RegExp('^' + c.form + '$') }) });
+        const label = await row.locator('.uko').innerText();
+        expect(!label.includes(c.none || '\u0000') && label.endsWith('?'), `${tag} 목록의 줄: 이 형태에서 가능한 풀이만 적힘: ` + label);
+        await row.locator('.sense-btn').click();
+        await p.waitForSelector('#cf-keep');
+        const v = await dev(p, () => { const m = document.querySelector('main'); const en = document.querySelector('#cf-en'); return { top: m.scrollTop, mark: (en.querySelector('mark') || {}).textContent, en: en.textContent, opts: [...document.querySelectorAll('.cf-opt[data-sense]:not([data-sense="__custom"])')].map((o) => (o.querySelector('.tiny') ? o.querySelector('.tiny').textContent.split(' · ')[0] : '') + '|' + o.querySelector('.ko').textContent), on: document.querySelectorAll('.cf-opt.on').length, keepOff: document.querySelector('#cf-keep').disabled, custom: !!document.querySelector('#cf-text'), cut: (document.querySelector('#cf-opts-cut') || {}).textContent || '', guide: (document.querySelector('#cf-opts-guide') || {}).textContent || '', more: (document.querySelector('#cf-more summary') || {}).textContent || '', dict: !!document.querySelector('#cf-dict'), fits: document.documentElement.scrollWidth <= innerWidth, reqs: window.__dev.requests.length }; });
+        const want = c.opts || c.has;
+        // 접힌 풀이까지 펼쳐서 센다(접힌 것이 있으면 '다른 뜻 N개 보기'로 알린다)
+        expect(v.top === 0 && v.mark === c.form && v.en === c.en && v.fits, `${tag} 원문 카드가 맨 위에 강조되어 보임: ` + JSON.stringify(v));
+        expect(want.every((x) => v.opts.includes(x)) && (!c.opts || v.opts.length === c.opts.length) && !v.opts.some((x) => c.none && x.includes(c.none)), `${tag} 풀이마다 품사가 붙고, 이 형태에서 가능한 것만 보임: ` + JSON.stringify(v.opts));
+        expect(v.on === 0 && v.keepOff && v.custom && v.dict && v.reqs === 0, `${tag} 아무것도 미리 고르지 않음(단추 꺼짐), 직접 적기와 사전 찾기는 늘 있음, 요청 0건: ` + JSON.stringify({ on: v.on, keepOff: v.keepOff }));
+        if (c.cut) expect(v.cut.includes(`${c.form}에는 쓰이지 않는 풀이 ${c.cut}개를 뺐어요`), `${tag} 형태 때문에 뺀 풀이가 있다고 알림: ` + v.cut);
+        if (c.form === 'hauling' || c.form === 'light') await shot(p, `175-word-options-${c.form}-${w}`);
+        // 고른다 → 목록에 그 풀이 하나만 → 담는다
+        const more = p.locator('#cf-more');
+        if ((await more.count()) && !(await more.evaluate((d) => d.open))) await more.locator('summary').click();
+        await p.locator('.cf-opt', { has: p.locator('.ko', { hasText: new RegExp('^' + c.pick.replace(/[()]/g, '\\$&') + '$') }) }).click();
+        await p.locator('#cf-keep').click();
+        await p.waitForSelector('#lex-head');
+        expect((await row.locator('.uko').innerText()) === c.pick && (await row.locator('.sense-btn').innerText()) === '뜻 변경', `${tag} 목록: 고른 풀이 하나만 적힘`);
+        // 다시 열면 고른 풀이가 표시돼 있다
+        await row.locator('.sense-btn').click();
+        await p.waitForSelector('#cf-keep');
+        const again = await dev(p, () => [...document.querySelectorAll('.cf-opt.on .ko')].map((e) => e.textContent).join('|'));
+        expect(again === c.pick, `${tag} 다시 열기: 고른 풀이가 표시됨: ` + again);
+        await p.locator('#cf-close').click();
+        await p.waitForSelector('#lex-head');
+        await p.locator('#lex-save').click();
+        await p.waitForSelector('.urow.saved');
+        const card = await dev(p, (form) => { const d = window.__dev.app.store.data; const c = d.cards.find((x) => x.answer === form); const s = c && d.sentences.find((x) => x.id === c.sentenceId); return c ? { ko: c.meaningKo, sense: c.senseId, expr: c.exprId, rev: c.dictRev, en: s.en, mine: (d.lexUser.senses || []).filter((u) => u.exprId === c.exprId).map((u) => u.senseId + ':' + u.ko) } : null; }, c.form);
+        expect(card && card.ko === c.pick && card.sense === 'main' && card.en === c.en && card.mine.join() === 'main:' + c.pick, `${tag} 카드: 고른 풀이 하나만 · 뜻 ID는 그대로 · 원문 보존: ` + JSON.stringify(card));
+      }
+      // 퀴즈: 담은 네 장을 풀면 고른 풀이가 뜻으로 나오고 복습 기록이 그 카드에 남는다
+      await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; return a.render(); });
+      await p.locator('.actionbar.home .btn.pri').click();
+      const seenKo = [];
+      for (let i = 0; i < 4; i++) {
+        await p.waitForSelector('input.blank');
+        const q = await dev(p, () => { const a = window.__dev.app; const mean = document.querySelector('#q-mean').textContent; const c = a.store.data.cards.find((x) => x.meaningKo === mean); return { ko: mean, answer: c ? c.answer : '' }; });
+        seenKo.push(q.ko);
+        await p.locator('input.blank').fill(q.answer);
+        await p.keyboard.press('Enter');
+        await p.waitForSelector('#q-next');
+        await p.locator('#q-next').click();
+        await p.waitForTimeout(250);
+      }
+      const after = await dev(p, () => { const d = window.__dev.app.store.data; return { cards: d.cards.map((c) => c.answer + '=' + c.meaningKo + '@' + c.srs.stage).sort(), reviews: d.reviews.filter((r) => d.cards.some((c) => c.id === r.cardId)).length }; });
+      expect(CASES.every((c) => seenKo.includes(c.pick)) && after.reviews === 4 && CASES.every((c) => after.cards.some((x) => x.startsWith(c.form + '=' + c.pick + '@'))), `${w}px 퀴즈: 고른 풀이가 뜻으로 나오고 네 장의 복습 기록이 남음: ` + JSON.stringify([seenKo, after]));
+      // 다시 들어와도(저장에서 다시 읽어도) 카드 · 뜻 · 기록이 그대로이고, 단어장에 고른 풀이가 보인다
+      await closeUnlocks(p);
+      await p.reload();
+      await p.waitForSelector('nav.tabs');
+      await closeUnlocks(p);
+      const re = await dev(p, () => { const d = window.__dev.app.store.data; return { cards: d.cards.map((c) => c.answer + '=' + c.meaningKo).sort(), reviews: d.reviews.length }; });
+      expect(re.cards.join() === CASES.map((c) => c.form + '=' + c.pick).sort().join() && re.reviews >= 4, `${w}px 다시 열기: 카드 · 고른 뜻 · 복습 기록 유지: ` + JSON.stringify(re));
+      await p.locator('nav.tabs button', { hasText: '단어장' }).click();
+      await p.waitForTimeout(300);
+      const book = await dev(p, () => document.querySelector('main').innerText);
+      expect(CASES.every((c) => book.includes(c.pick)) && !book.includes('한 번에 거둔 양'), `${w}px 단어장: 고른 풀이만 보임(묶인 문구 아님)`);
+      if (w === 390) await shot(p, '175-word-book-390');
+      // 이미 배운 낱말은 새 후보로 다시 권하지 않는다
+      await enter(p, 'C1', 'They hauled the boat ashore.').catch(() => {});
+      const againRow = await p.locator('.urow[data-kind="c"] .uterm', { hasText: /^hauled$/ }).count();
+      expect(againRow === 0, `${w}px 이미 카드가 있는 haul 은 새 후보로 다시 나오지 않음`);
+      expect(p.errors.length === 0, `${w}px 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    {
+      const p = await open('date=2026-06-10&chat=lex', undefined, mob(390, 844));
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; a.stack = [{ name: 'today' }]; a.go('find'); });
+      await p.waitForSelector('#lex-head');
+      const openRow = async (form) => { await p.locator('.urow[data-kind="c"]', { has: p.locator('.uterm', { hasText: new RegExp('^' + form + '$') }) }).locator('.sense-btn').click(); await p.waitForSelector('#cf-keep'); };
+      const view = () => dev(p, () => ({ top: [...document.querySelectorAll('#cf-lead > .cf-opt:not([data-sense="__custom"]) .ko')].map((e) => e.textContent), all: [...document.querySelectorAll('.cf-opt[data-sense]:not([data-sense="__custom"]) .ko')].map((e) => e.textContent), more: (document.querySelector('#cf-more summary') || {}).textContent || '', open: document.querySelector('#cf-more') ? document.querySelector('#cf-more').open : null, on: document.querySelectorAll('.cf-opt.on').length, guide: (document.querySelector('#cf-opts-guide') || {}).textContent || '', note: (document.querySelector('#cf-note') || {}).textContent || '', keepOff: document.querySelector('#cf-keep').disabled }));
+      // 문맥이 분명할 때: It means … 는 동사 풀이를 먼저, 명사(수단)는 접되 있다는 것을 알린다
+      await enter(p, 'A2', 'It means a lot.');
+      await openRow('means');
+      let v = await view();
+      expect(v.top.join('|') === '뜻하다|의도하다' && v.more === '다른 뜻 1개 보기' && v.open === false && v.all.includes('수단 (means)') && !v.all.includes('못된') && v.on === 0 && v.note.includes('mean 단독에 이 뜻을 붙이지 않아요'), 'It means …: 동사 두 풀이를 먼저, 명사는 [다른 뜻 1개 보기]에 접힘(못된은 형태상 제외), 미리 고르지 않음, 참고 설명: ' + JSON.stringify(v));
+      await shot(p, '175-word-lead-390');
+      await p.locator('#cf-close').click();
+      // 맞는 풀이가 없는 형태: 권하지 않고 직접 적는다
+      await enter(p, 'B2', 'It was stricken.');
+      await openRow('stricken');
+      v = await view();
+      expect(v.all.length === 0 && v.guide.includes('stricken에 맞는 것이 없어요') && v.keepOff, 'stricken: 사전의 풀이를 억지로 권하지 않고 직접 적게 함: ' + JSON.stringify(v));
+      await p.locator('#cf-text').fill('시달리는');
+      await p.locator('#cf-keep').click();
+      await p.waitForSelector('#lex-head');
+      expect((await p.locator('.urow[data-kind="c"] .uko').first().innerText()) === '시달리는', 'stricken: 직접 적은 뜻으로 고름');
+      // 전체 사전 조회: 형태 제약 없이 모든 풀이가 품사와 함께 보인다
+      await enter(p, 'C1', 'A lorry hauling cabbages passed us.');
+      await openRow('hauling');
+      await p.locator('#cf-dict').click();
+      await p.waitForSelector('#dict-out .dict-hit');
+      const dict = await dev(p, () => [...document.querySelectorAll('#dict-out .dict-senses li')].map((li) => li.textContent.replace(/\s+/g, ' ').trim()));
+      expect(dict.join('|') === '동사 짐을 운반하다|동사 힘껏 끌다|명사 한 번에 거둔 양', '전체 사전 조회: haul 의 세 풀이가 모두 품사와 함께 보임: ' + JSON.stringify(dict));
+      await shot(p, '175-word-dict-390');
+      await p.keyboard.press('Escape');
+      await dev(p, () => document.querySelectorAll('.sheet-wrap, .sheet').forEach((e) => e.remove()));
+      // 회귀: hang 의 날씨 뜻과 pull 은 그대로다
+      await enter(p, 'A2', 'The fog hung low. He pulled the rope.');
+      const rows = await dev(p, () => [...document.querySelectorAll('.urow[data-kind="c"]')].map((e) => e.querySelector('.uterm').textContent + '=' + e.querySelector('.uko').textContent));
+      expect(rows.includes('hung=(안개 · 연기가) 낮게 깔리다, 드리우다?') && rows.includes('pulled=당기다, 끌다?'), 'hang 의 날씨 뜻이 먼저, pull 은 한 풀이: ' + JSON.stringify(rows));
+      expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
   await test('L30 같은 문장에 다른 답: 내장 예문에 적어 둔 인정 대안은 "이렇게도 말할 수 있어요"로 받아 주고 차이를 설명하며, 뜻이 다른 답은 원문을 보이지 않고 설명한 뒤 다시 풀게 하고, 미등록 답은 기존 오답 안내 그대로이고, 첫 응답 기록과 목표 집계는 한 번뿐이고 모델 요청이 없다', async () => {
     for (const [w, hgt] of [[320, 568], [390, 844]]) {
       const tag = `${w}×${hgt}`;
