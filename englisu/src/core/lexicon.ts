@@ -11,6 +11,7 @@
  * - 같은 구간에서는 t 가 긴 것, 그다음 강조 범위가 긴 것이 이긴다. 진 후보는 버린다(수동 패턴이 이기면 짧은 자동 패턴으로 돌아가지 않는다).
  *   길이가 같고 뜻이 다르면 뜻 확인으로 보낸다.
  */
+import { contextLead } from './wordContext';
 import { CONFIG } from './config';
 import { koBySentence, type ExtractedAnswer } from './extract';
 import { normalizeAnswer, tokenize, wordCount } from './text';
@@ -221,7 +222,7 @@ export interface LexMatch {
   /** 낱말 바로 뒤의 부사·전치사. 뜻 확인 화면의 주의 문구에 쓴다 */
   particle?: string;
   /** (L31) 낱말의 품사별 풀이(이 형태에서 가능한 것) · 형태 때문에 뺀 수 · 먼저 보일 풀이 · 참고 설명. matchWords 가 채운다 */
-  opts?: { id: string; pos: string; ko: string }[];
+  opts?: WordOpt[];
   optsCut?: number;
   lead?: string[];
   note?: string;
@@ -574,6 +575,8 @@ export interface WordOption {
   pos: 'verb' | 'noun' | 'adj' | 'adv' | 'prep';
   ko: string;
   onlyForms?: string[];
+  /** (L33) 문맥 규칙이 맞을 때만 먼저 보이는 풀이(품사만으로는 앞세우지 않는다) */
+  ctx?: boolean;
 }
 export const POS_KO: Record<string, string> = { verb: '동사', noun: '명사', adj: '형용사', adv: '부사', prep: '전치사' };
 
@@ -639,10 +642,17 @@ export interface WordMatch {
    * (L31) 이 문장 속 형태에서 고를 수 있는 풀이(품사별). 형태가 맞지 않는 것은 뺐다(optsCut 개). 비어 있으면 사전의 풀이로는 권하지 않는다(직접 적는다).
    * lead: 앞 낱말로 보아 먼저 보일 풀이의 id(근거가 분명할 때만. 나머지는 접어 두되 있다는 것을 알린다). 어느 것도 자동으로 고르지 않는다.
    */
-  opts?: { id: string; pos: string; ko: string }[];
+  opts?: WordOpt[];
   optsCut?: number;
   lead?: string[];
   note?: string;
+}
+/** (L33) expr: 같은 형태가 다른 낱말에도 속할 때 그쪽 풀이(고르면 그 낱말 ID · 뜻 ID로 카드가 남는다) */
+export interface WordOpt {
+  id: string;
+  pos: string;
+  ko: string;
+  expr?: { id: string; sense: string; rev: number; lemma: string };
 }
 
 /** (L31) 앞 낱말이 관사 · 지시사 · 소유격 · 수량사면 명사 · 형용사 풀이를 먼저 보인다. her 는 목적격일 수 있어 넣지 않는다 */
@@ -693,21 +703,42 @@ export function matchWords(en: string, index: WordIndex, taken: { start: number;
     const sense = e.senses.find((x) => x.near?.some((w) => before.includes(w)) || x.nearAfter?.some((w) => after.includes(w))) || e.senses[0];
     // (L31) 품사별 풀이: 이 형태에서 가능한 것만 남기고, 앞 낱말로 품사가 분명할 때만 그쪽을 먼저 보인다. 어느 것도 대신 고르지 않는다.
     const form = t.text.toLowerCase();
-    const opts = sense.options?.filter((o) => !o.onlyForms || o.onlyForms.includes(form));
-    const split = (sense.options?.length || 0) > 1;
+    const fits = (o: WordOption) => !o.onlyForms || o.onlyForms.includes(form);
+    const own = sense.options?.filter(fits);
+    // (L33) 같은 형태가 다른 낱말에도 속하면(strained = strain 의 과거형 · 형용사 strained) 양쪽 풀이를 한 자리에 모은다. 낱말 ID와 뜻 ID는 각자 것을 지킨다.
+    const others = sense.options && tie && list.every((x) => x.senses[0].options) ? list.slice(1) : [];
+    const key = new Map<string, string>();
+    const ctxOnly = new Set<string>();
+    const opts: WordOpt[] | undefined = own && [
+      ...own.map((o) => (key.set(o.id, e.id + ':' + o.id), o.ctx && ctxOnly.add(o.id), { id: o.id, pos: o.pos as string, ko: o.ko })),
+      ...others.flatMap((x) => x.senses[0].options!.filter(fits).map((o) => { const id = x.id + ':' + o.id; key.set(id, id); if (o.ctx) ctxOnly.add(id); return { id, pos: o.pos as string, ko: o.ko, expr: { id: x.id, sense: x.senses[0].id, rev: x.revision, lemma: x.lemma } }; })),
+    ];
+    const total = (sense.options?.length || 0) + others.reduce((n, x) => n + x.senses[0].options!.length, 0);
+    const split = total > 1;
+    const merged = others.length > 0;
     let lead: string[] | undefined;
     if (opts && opts.length > 1) {
       const pre = en.slice(0, t.start);
-      const want = NOMINAL_LEAD.test(pre) ? ['noun', 'adj'] : VERBAL_LEAD.test(pre) ? ['verb'] : null;
-      const hit = want ? opts.filter((o) => want.includes(o.pos)) : [];
-      if (hit.length && hit.length < opts.length) lead = hit.map((o) => o.id);
+      const post = en.slice(t.end);
+      // (L33) 구문 근거가 분명하면 그 풀이를 먼저(최대 두 개). 규칙이 '앞세우지 않는다'(null)고 하면 전부 펼친다.
+      let ruled: string[] | null | undefined;
+      for (const x of [e, ...others]) if ((ruled = contextLead(x.id, form, pre, post)) !== undefined) break;
+      if (ruled) {
+        const hit = opts.filter((o) => ruled!.includes(key.get(o.id)!)).slice(0, 2);
+        if (hit.length && hit.length < opts.length) lead = hit.map((o) => o.id);
+      } else if (ruled === undefined) {
+        const want = NOMINAL_LEAD.test(pre) ? ['noun', 'adj'] : VERBAL_LEAD.test(pre) ? ['verb'] : null;
+        // 문맥에서만 권하는 풀이는 품사만으로 앞세우지 않는다.
+        const hit = want ? opts.filter((o) => want.includes(o.pos) && !ctxOnly.has(o.id)) : [];
+        if (hit.length && hit.length < opts.length) lead = hit.map((o) => o.id);
+      }
     }
     out.push({
       exprId: e.id, senseId: sense.id, dictRev: e.revision, lemma: e.lemma, ko: opts?.length ? opts.map((o) => o.ko).join(' / ') : sense.ko, level: e.level, particle,
       auto: e.auto !== false && !tie && !many && !particle && !split,
-      why: tie ? 'tie' : many || split ? 'senses' : particle ? 'particle' : e.auto === false ? 'entry' : undefined,
+      why: tie && !merged ? 'tie' : many || split ? 'senses' : particle ? 'particle' : e.auto === false ? 'entry' : undefined,
       start: t.start, end: t.end, answer: en.slice(t.start, t.end),
-      ...(opts ? { opts: opts.map((o) => ({ id: o.id, pos: o.pos, ko: o.ko })), optsCut: sense.options!.length - opts.length, lead, note: sense.note } : {}),
+      ...(opts ? { opts, optsCut: total - opts.length, lead, note: sense.note } : {}),
     });
   }
   return out;

@@ -868,7 +868,7 @@
   },
   {
     "id": "w.wear",
-    "revision": 6,
+    "revision": 7,
     "lemma": "wear",
     "pos": "verb",
     "level": "A2",
@@ -888,6 +888,15 @@
             "id": "o1",
             "pos": "verb",
             "ko": "옷을 입고 있다, 착용하고 있다"
+          },
+          {
+            "id": "o2",
+            "pos": "adj",
+            "ko": "닳은, 해진",
+            "onlyForms": [
+              "worn"
+            ],
+            "ctx": true
           }
         ]
       }
@@ -27790,7 +27799,7 @@
   },
   {
     "id": "w.charge",
-    "revision": 3,
+    "revision": 4,
     "lemma": "charge",
     "pos": "verb",
     "level": "B2",
@@ -27832,6 +27841,12 @@
             "id": "o4",
             "pos": "verb",
             "ko": "돌진하다"
+          },
+          {
+            "id": "o5",
+            "pos": "verb",
+            "ko": "~을 … 혐의로 기소하다",
+            "ctx": true
           }
         ],
         "note": "in charge of는 ‘~을 맡은’이라는 표현이에요."
@@ -28223,7 +28238,7 @@
   },
   {
     "id": "w.creep",
-    "revision": 2,
+    "revision": 3,
     "lemma": "creep",
     "pos": "verb",
     "level": "B2",
@@ -28247,6 +28262,12 @@
             "id": "o2",
             "pos": "noun",
             "ko": "불쾌한 사람"
+          },
+          {
+            "id": "o3",
+            "pos": "verb",
+            "ko": "조금씩 번지다, 서서히 퍼지다",
+            "ctx": true
           }
         ]
       }
@@ -30657,7 +30678,7 @@
   },
   {
     "id": "w.strike",
-    "revision": 3,
+    "revision": 4,
     "lemma": "strike",
     "pos": "verb",
     "level": "B2",
@@ -30712,6 +30733,27 @@
               "strike",
               "strikes"
             ]
+          },
+          {
+            "id": "o5",
+            "pos": "adj",
+            "ko": "눈에 띄는, 두드러진",
+            "onlyForms": [
+              "striking"
+            ],
+            "ctx": true
+          },
+          {
+            "id": "o6",
+            "pos": "verb",
+            "ko": "~에게 …라는 인상을 주다",
+            "onlyForms": [
+              "strike",
+              "strikes",
+              "struck",
+              "striking"
+            ],
+            "ctx": true
           }
         ]
       }
@@ -34794,7 +34836,7 @@
   },
   {
     "id": "w.drain",
-    "revision": 3,
+    "revision": 4,
     "lemma": "drain",
     "pos": "verb",
     "level": "B2",
@@ -34832,6 +34874,15 @@
               "drain",
               "drains"
             ]
+          },
+          {
+            "id": "o5",
+            "pos": "adj",
+            "ko": "기진맥진한, 기운이 다 빠진",
+            "onlyForms": [
+              "drained"
+            ],
+            "ctx": true
           }
         ]
       }
@@ -36916,14 +36967,15 @@
   },
   {
     "id": "w.strain",
-    "revision": 2,
+    "revision": 3,
     "lemma": "strain",
     "pos": "verb",
     "level": "C1",
     "forms": [
       "strain",
       "strains",
-      "straining"
+      "straining",
+      "strained"
     ],
     "senses": [
       {

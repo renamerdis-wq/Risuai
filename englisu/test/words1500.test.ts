@@ -12,12 +12,14 @@ it('Words1500의 모든 표기는 한 항목에만 연결되고 뜻 확인이 �
   expect(entries).toHaveLength(1516);
   expect(entries.slice(0, 1000).map((e) => e.id)).toEqual(old.map((e) => e.id));
   expect(validateWords(entries)).toEqual([]);
-  expect(index.shared).toEqual([]);
+  // (L33) strained 만 두 낱말(형용사 strained · 동사 strain)에 함께 속한다: 뜻 고르기에서 양쪽 풀이를 모아 보인다
+  expect(index.shared).toEqual(['strained']);
   for (const e of entries) {
     expect(e.auto).toBe(false);
     expect(e.skipBeforeParticle).toBeUndefined();
     for (const form of e.forms) {
-      expect(matchWords(form, index)).toMatchObject([{ answer: form, lemma: e.lemma, auto: false }]);
+      // 함께 속한 형태(strained)는 먼저 등록된 낱말의 이름으로 잡히고, 다른 쪽 풀이는 그 안에 모인다
+      expect(matchWords(form, index)).toMatchObject([{ answer: form, lemma: index.shared.includes(form) ? index.byForm.get(form)![0].lemma : e.lemma, auto: false }]);
     }
   }
 });

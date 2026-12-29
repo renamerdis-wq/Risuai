@@ -7908,6 +7908,85 @@ async function chooseDevice(page) {
     }
   });
 
+  await test('L33 소설체 문맥의 뜻 먼저 보기: strained to hear 는 애쓰다가, strike you as nervous 는 인상을 주다가 첫 줄에 오고(자동 선택 없음 · 직접 입력 유지), 나머지는 펼쳐 볼 수 있으며 접어도 선택이 남고, strained 에서 고른 동사 풀이는 strain 의 카드로 남아 다시 열어도 그대로이고, 반례(strained smile · struck me as I …)에는 새 풀이를 앞세우지 않는다', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    const enter = async (p, lv, text) => {
+      await dev(p, ([lv, text]) => { const a = window.__dev.app; let n = 0; for (const m of window.__liveChat.messages) if (m.role !== 'user') m.data = n++ === 0 ? text : ''; a.store.data.level.expression.manual = lv; delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find'); }, [lv, text]);
+      await p.waitForSelector('#lex-head');
+    };
+    const view = (p) => dev(p, () => { const m = document.querySelector('main'); const first = document.querySelector('.cf-opt[data-sense]:not([data-sense="__custom"])'); const f = first.getBoundingClientRect(); const bar = document.querySelector('.actionbar').getBoundingClientRect(); const mr = m.getBoundingClientRect(); const txt = (o) => (o.querySelector('.tiny') ? o.querySelector('.tiny').textContent.split(' · ')[0] : '') + '|' + o.querySelector('.ko').textContent; return { top: m.scrollTop, mark: (document.querySelector('#cf-en mark') || {}).textContent, ko: (document.querySelector('#cf-ko') || {}).textContent || '', lead: [...document.querySelectorAll('#cf-lead > .cf-opt:not([data-sense="__custom"])')].map(txt), all: [...document.querySelectorAll('.cf-opt[data-sense]:not([data-sense="__custom"])')].map(txt), more: (document.querySelector('#cf-more summary') || {}).textContent || '', open: document.querySelector('#cf-more') ? document.querySelector('#cf-more').open : null, on: [...document.querySelectorAll('.cf-opt.on .ko')].map((e) => e.textContent).join('|'), keepOff: document.querySelector('#cf-keep').disabled, custom: !!document.querySelector('#cf-text'), dict: !!document.querySelector('#cf-dict'), firstIn: f.top >= mr.top && f.bottom <= Math.min(mr.bottom, bar.top) + 0.5, fits: document.documentElement.scrollWidth <= innerWidth, reqs: window.__dev.requests.length }; });
+    const rowOf = (p, form) => p.locator('.urow[data-kind="c"]', { has: p.locator('.uterm', { hasText: new RegExp('^' + form + '$') }) });
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const p = await open('date=2026-06-10&chat=lex', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; a.stack = [{ name: 'today' }]; a.go('find'); });
+      await p.waitForSelector('#lex-head');
+      // ── strained to hear ──
+      const S1 = 'He strained to hear her voice through the door.';
+      await enter(p, 'C1', S1);
+      await rowOf(p, 'strained').locator('.sense-btn').click();
+      await p.waitForSelector('#cf-keep');
+      await dev(p, (en) => { const a = window.__dev.app; (a.scratch.find.trs = a.scratch.find.trs || {})[en] = '그는 문 너머로 그녀의 목소리를 들으려고 애썼다.'; return a.render(); }, S1);
+      await p.waitForSelector('#cf-ko');
+      let v = await view(p);
+      expect(v.top === 0 && v.mark === 'strained' && v.ko.includes('애썼다') && v.lead.join() === '동사|힘껏 애쓰다' && v.firstIn && v.fits, `${w}px strained to hear: 원문 · 번역 아래 첫 줄이 '힘껏 애쓰다'(스크롤 없이 온전히 보임): ` + JSON.stringify(v));
+      expect(v.on === '' && v.keepOff && v.custom && v.dict && v.more === '다른 뜻 3개 보기' && v.open === false && v.all.length === 4 && v.all.includes('형용사|억지로 지은 (미소 등), 억지로 낸 (소리 등)') && v.all.includes('동사|긴장시키다, 무리를 주다') && v.reqs === 0, `${w}px 자동으로 고르지 않고 직접 입력 · 사전이 있으며, 형용사 strained 의 풀이까지 [다른 뜻 3개 보기]에 모임(요청 0건): ` + JSON.stringify(v));
+      await shot(p, `180-l33-strained-${w}`);
+      // 펼쳐서 다른 뜻을 골랐다가 접어도 선택이 남는다 → 다시 펼쳐 첫 줄의 뜻으로 바꾼다
+      await p.locator('#cf-more summary').click();
+      await p.waitForTimeout(120);
+      await p.locator('.cf-opt', { has: p.locator('.ko', { hasText: /^긴장된$/ }) }).click();
+      await p.locator('#cf-more summary').click();
+      await p.waitForTimeout(120);
+      v = await view(p);
+      expect(v.on === '긴장된' && !v.keepOff && v.more === '다른 뜻 3개 보기', `${w}px 접어도 고른 뜻이 남음: ` + JSON.stringify({ on: v.on, more: v.more }));
+      await p.locator('.cf-opt', { has: p.locator('.ko', { hasText: /^힘껏 애쓰다$/ }) }).click();
+      await p.locator('#cf-keep').click();
+      await p.waitForSelector('#lex-head');
+      await p.locator('#lex-save').click();
+      await p.waitForSelector('.urow.saved');
+      // ── strike you as nervous ──
+      const S2 = 'Did the driver strike you as nervous?';
+      await enter(p, 'B2', S2);
+      await rowOf(p, 'strike').locator('.sense-btn').click();
+      await p.waitForSelector('#cf-keep');
+      v = await view(p);
+      expect(v.top === 0 && v.mark === 'strike' && v.lead.join() === '동사|~에게 …라는 인상을 주다' && v.firstIn && v.on === '' && v.keepOff && v.custom && v.more === '다른 뜻 4개 보기' && v.reqs === 0, `${w}px strike you as nervous: 첫 줄이 '인상을 주다'(자동 선택 없음, 나머지 4개는 펼쳐 볼 수 있음): ` + JSON.stringify(v));
+      await shot(p, `180-l33-strike-as-${w}`);
+      await p.locator('.cf-opt', { has: p.locator('.ko', { hasText: '인상을 주다' }) }).click();
+      await p.locator('#cf-keep').click();
+      await p.waitForSelector('#lex-head');
+      await p.locator('#lex-save').click();
+      await p.waitForSelector('.urow.saved');
+      // 카드: strained 에서 고른 동사 풀이는 strain 의 카드(뜻 ID main), strike 는 그대로
+      const cards = () => dev(p, () => { const d = window.__dev.app.store.data; return d.cards.map((c) => ({ a: c.answer, ko: c.meaningKo, expr: c.exprId, sense: c.senseId, en: d.sentences.find((s) => s.id === c.sentenceId).en })).sort((x, y) => x.a.localeCompare(y.a)); });
+      const before = await cards();
+      expect(before.length === 2 && before[0].a === 'strained' && before[0].ko === '힘껏 애쓰다' && before[0].expr === 'w.strain' && before[0].sense === 'main' && before[0].en === S1 && before[1].a === 'strike' && before[1].ko === '~에게 …라는 인상을 주다' && before[1].expr === 'w.strike' && before[1].en === S2, `${w}px 담은 카드: 고른 풀이 하나 · 풀이가 속한 낱말 ID(strained → strain) · 원문 보존: ` + JSON.stringify(before));
+      // 재실행 뒤에도 그대로
+      await closeUnlocks(p);
+      await p.reload();
+      await p.waitForSelector('nav.tabs');
+      await closeUnlocks(p);
+      expect(JSON.stringify(await cards()) === JSON.stringify(before), `${w}px 재실행 뒤: 카드 · 고른 뜻 · 원문 그대로`);
+      // ── 반례: 새 풀이를 앞세우지 않는다 ──
+      await dev(p, () => { const a = window.__dev.app; a.store.data.cards = []; a.store.data.sentences = []; a.store.data.lexUser.senses = []; a.stack = [{ name: 'today' }]; a.go('find'); }); // 지난번에 고른 뜻(개인 사전)도 지운다: 그것은 따로 먼저 권하는 기존 동작이다
+      await p.waitForSelector('#lex-head');
+      await enter(p, 'C1', 'She gave him a strained smile.');
+      await rowOf(p, 'strained').locator('.sense-btn').click();
+      await p.waitForSelector('#cf-keep');
+      v = await view(p);
+      expect(v.lead.join() === '형용사|긴장된,형용사|억지로 지은 (미소 등), 억지로 낸 (소리 등)' && v.on === '' && v.more === '다른 뜻 2개 보기', `${w}px a strained smile: 형용사 두 풀이가 먼저(애쓰다는 접힘): ` + JSON.stringify(v.lead));
+      await p.locator('#cf-close').click();
+      await enter(p, 'B2', 'He struck me as I turned away.');
+      await rowOf(p, 'struck').locator('.sense-btn').click();
+      await p.waitForSelector('#cf-keep');
+      v = await view(p);
+      expect(!v.lead.some((x) => x.includes('인상을 주다')) && v.all.some((x) => x.includes('인상을 주다')) && v.on === '', `${w}px struck me as I turned away: '인상을 주다'를 앞세우지 않음(펼치면 고를 수는 있음): ` + JSON.stringify(v));
+      expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, `${w}px 기본 사전 방식: AI 요청 0회, 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
   await test('L30 같은 문장에 다른 답: 내장 예문에 적어 둔 인정 대안은 "이렇게도 말할 수 있어요"로 받아 주고 차이를 설명하며, 뜻이 다른 답은 원문을 보이지 않고 설명한 뒤 다시 풀게 하고, 미등록 답은 기존 오답 안내 그대로이고, 첫 응답 기록과 목표 집계는 한 번뿐이고 모델 요청이 없다', async () => {
     for (const [w, hgt] of [[320, 568], [390, 844]]) {
       const tag = `${w}×${hgt}`;

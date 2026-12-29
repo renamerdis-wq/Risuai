@@ -11,7 +11,8 @@ it('L10 사전 형식, 난도, 활용형 중복', () => {
   expect(validateLexicon(rp306)).toEqual([]);
   expect(lintLexicon(rp306)).toEqual([]);
   expect(validateWords(words1560)).toEqual([]);
-  expect([...words.byForm.values()].every(list => list.length === 1)).toBe(true);
+  // (L33) strained 만 두 낱말(형용사 strained · 동사 strain)에 함께 속한다: 뜻 고르기에서 양쪽 풀이를 모아 보인다
+  expect([...words.byForm].filter(([, list]) => list.length !== 1).map(([f]) => f)).toEqual(['strained']);
   for (const [level, count] of Object.entries({ B2: 8, C1: 25, C2: 27 })) {
     expect(extra.filter(e => e.level === level)).toHaveLength(count);
   }

@@ -3407,7 +3407,7 @@
   },
   {
     "id": "w.keep",
-    "revision": 2,
+    "revision": 3,
     "lemma": "keep",
     "pos": "verb",
     "level": "A2",
@@ -3436,6 +3436,12 @@
             "id": "o3",
             "pos": "verb",
             "ko": "상태를 유지하다"
+          },
+          {
+            "id": "o4",
+            "pos": "verb",
+            "ko": "~을 고용해 두다",
+            "ctx": true
           }
         ]
       }
@@ -3654,7 +3660,7 @@
   },
   {
     "id": "w.open",
-    "revision": 2,
+    "revision": 3,
     "lemma": "open",
     "pos": "verb",
     "level": "A2",
@@ -3694,6 +3700,15 @@
             "onlyForms": [
               "opening"
             ]
+          },
+          {
+            "id": "o5",
+            "pos": "noun",
+            "ko": "일자리, 채용 공석",
+            "onlyForms": [
+              "opening"
+            ],
+            "ctx": true
           }
         ]
       }

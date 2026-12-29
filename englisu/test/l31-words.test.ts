@@ -122,7 +122,8 @@ describe('L31 문맥과 형태', () => {
     const m = hit('strike', 'The town was stricken by drought.')!;
     expect(m.opts).toEqual([]);
     expect(m.auto).toBe(false);
-    expect(hit('strike', 'It struck me as odd.')!.opts!.length).toBe(2);
+    // (L33) struck 에는 동사 둘과 문맥 풀이(인상을 주다)가 남는다
+    expect(hit('strike', 'It struck me as odd.')!.opts!.map((o) => o.pos)).toEqual(['verb', 'verb', 'verb']);
   });
   it('하나로 묶인 낱말(pull)은 풀이가 하나이고 품사가 붙는다. hang 의 날씨 뜻은 그대로 먼저다', () => {
     const p = hit('pull', 'He pulled the door.')!;
