@@ -4980,8 +4980,8 @@ async function chooseDevice(page) {
       expect(seen.every((v) => v.hid && v.w === 53) && seen.filter((v) => v.frame < 7).every((v) => !v.say) && seen[seen.length - 1].say === '안녕! 난 잉수야.' && seen[seen.length - 1].chipHid, `${width}px 첫인사: 장면 폭의 53%, 그동안 평소 그림은 숨기고, 8번째 칸부터 인사말(친밀도 표시와 겹치지 않음)`);
       if (width === 390) await shot(p, '127-hello');
       await p.waitForTimeout(600);
-      const after = await dev(p, () => ({ sprite: !!document.querySelector('#hello-sprite'), shown: getComputedStyle(document.querySelector('.study .stage .mascot .sprite')).visibility, seen: window.__dev.app.store.data.settings.helloSeen, card: (document.querySelector('#cta-guide') || {}).textContent, tryBtn: !!document.querySelector('#hello-try'), find: [...document.querySelectorAll('.actionbar .btn')].map((b) => b.textContent).join('|'), reqs: window.__dev.requests.length }));
-      expect(!after.sprite && after.shown === 'visible' && after.seen === true && after.card.startsWith('준비 끝! 첫 표현을 같이 찾아볼까?') && after.tryBtn && after.find.includes('예문으로 체험') && after.find.includes('오늘의 표현 담기') && after.reqs === 0, `${width}px 끝나면 평소 모습으로, 첫 표현 안내와 두 시작 경로가 보임(요청 0건): ` + JSON.stringify(after));
+      const after = await dev(p, () => ({ sprite: !!document.querySelector('#hello-sprite'), shown: getComputedStyle(document.querySelector('.study .stage .mascot .sprite')).visibility, seen: window.__dev.app.store.data.settings.helloSeen, card: (document.querySelector('#cta-guide') || {}).textContent || '', tryBtn: !!document.querySelector('#hello-try'), find: [...document.querySelectorAll('.actionbar .btn')].map((b) => b.textContent).join('|'), reqs: window.__dev.requests.length }));
+      expect(!after.sprite && after.shown === 'visible' && after.seen === true && !after.card && !after.tryBtn && !after.find.includes('체험') && after.find.includes('오늘의 표현 담기') && after.reqs === 0, `${width}px 끝나면 평소 모습으로, 첫 표현 안내와 두 시작 경로가 보임(요청 0건): ` + JSON.stringify(after));
       const link = await dev(p, () => { const b = document.querySelector('#room-link').getBoundingClientRect(); const s = document.querySelector('.study').getBoundingClientRect(); return { h: Math.round(b.height), inside: b.right <= s.right && b.bottom <= s.bottom && b.left >= s.left, text: document.querySelector('#room-link').textContent }; });
       expect(link.h >= 44 && link.inside && link.text === '잉수의 방 〉', `${width}px 삽화 오른쪽 아래에 잉수의 방 버튼(44px 이상): ` + JSON.stringify(link));
       await dev(p, () => window.__dev.app.render());
@@ -5017,7 +5017,7 @@ async function chooseDevice(page) {
     const snap = () => dev(p, () => { const a = window.__dev.app; const d = a.store.data; return JSON.stringify({ cards: d.cards.length, sentences: d.sentences.length, reviews: d.reviews.length, acorns: d.acorns, bond: d.care && d.care.bond, session: !!d.session, choice: a.store.choice, reqs: window.__dev.requests.length, overlay: !!document.querySelector('.overlay') }); });
     const before = await snap();
     for (let round = 0; round < 2; round++) {
-      await p.locator('#hello-try').click();
+      await dev(p, () => { const a = window.__dev.app; delete a.scratch.tryout; a.go('tryout'); });
       await p.waitForSelector('#try-input');
       const t0 = await dev(p, () => ({ line: document.querySelector('#try-line').textContent.replace(/\s+/g, ' '), mean: document.querySelector('#try-mean').textContent, chips: [...document.querySelectorAll('main .chip')].map((c) => c.textContent).join('|'), note: document.querySelector('#try-note').textContent }));
       expect(t0.line === 'Come sit by the window.' && t0.mean === '자리에 앉다' && t0.chips.startsWith('연습') && t0.note.includes('풀이 결과는 학습 기록에 남지 않아요'), `체험 ${round + 1}회: 연습임을 처음부터 밝히고 Come sit ___ by the window: ` + JSON.stringify(t0));
@@ -5033,7 +5033,7 @@ async function chooseDevice(page) {
       if (round === 0) await shot(p, '127-tryout');
       expect((await p.locator('#try-done .ex-term').innerText()) === 'sit down', '결과: 표현과 뜻');
       await p.locator('#try-start').click();
-      await p.waitForSelector('#hello-try');
+      await p.waitForSelector('nav.tabs');
       expect((await snap()) === before, `체험 ${round + 1}회 뒤: 카드 · 문장 · 복습 · 도토리 · 친밀도 · 저장 위치 그대로, 요청 0건, 저장 위치를 묻지 않음: ` + (await snap()));
     }
     // 6) 방의 첫 만남: 버튼으로 들어가 안내를 보고, 어디를 눌러도 첫 쓰다듬기
@@ -5733,17 +5733,17 @@ async function chooseDevice(page) {
       let p = await open('date=2026-06-10&chat=empty', undefined, { viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
       await skipOnboarding(p);
       const toast0 = await dev(p, () => (document.querySelector('.toast') || {}).textContent || '');
-      const a1 = await visible(p, '#hello-try');
+      const a1 = await visible(p, '#cta-bilingual');
       const a2 = await visible(p, '.actionbar.home .btn.pri');
-      const guide = await dev(p, () => ({ text: document.querySelector('#cta-guide').textContent, dup: !!document.querySelector('#hello-card'), bi: !!document.querySelector('#cta-bilingual'), scroll: document.querySelector('main').scrollTop, reqs: window.__dev.requests.length }));
-      expect(a1 && a2 && a1.h >= 44 && a2.h >= 44 && a1.inView && a2.inView && a1.hit && a2.hit && guide.scroll === 0, `${tag} 첫 화면: 예문 체험과 채팅에서 표현 찾기가 스크롤 없이 44px 이상으로 보이고 다른 것에 가려지지 않음: ` + JSON.stringify([a1, a2]));
-      expect(guide.text.startsWith('준비 끝! 첫 표현을 같이 찾아볼까?') && !guide.text.includes('지금 풀 카드가 없어요') && !guide.dup && guide.bi && guide.reqs === 0, `${tag} 안내는 한 번만(중복 카드 없음), 한영 같이 보기는 남아 있음: ` + JSON.stringify(guide));
+      const guide = await dev(p, () => ({ text: (document.querySelector('#cta-guide') || {}).textContent || '', dup: !!document.querySelector('#hello-card'), bi: !!document.querySelector('#cta-bilingual'), scroll: document.querySelector('main').scrollTop, reqs: window.__dev.requests.length }));
+      expect(a1 && a2 && a2.h >= 44 && a1.inView && a2.inView && a1.hit && a2.hit && guide.scroll === 0 && (await p.locator('#hello-try').count()) === 0, `${tag} 첫 화면: 표현 찾기 단추(44px 이상)와 한영 같이 보기가 스크롤 없이 보이고, 체험 입구는 없음: ` + JSON.stringify([a1, a2]));
+      expect(!guide.text && !guide.dup && guide.bi && guide.reqs === 0, `${tag} 안내는 한 번만(중복 카드 없음), 한영 같이 보기는 남아 있음: ` + JSON.stringify(guide));
       await shot(p, `131-first-${w}`);
       // 수준 안내는 다른 화면으로 가면 닫힌다(오류 알림은 그대로 둔다)
       // (L23) 첫 설정의 마지막 단계가 찾기 방식이 되어, 오늘 화면에 뜨는 안내는 '설정을 저장했어요'다.
       // (1.69.0) 설정을 마치고 오늘 화면으로 올 때는 알림을 띄우지 않는다(방 그림과 말풍선을 가린다).
       expect(toast0 === '', `${tag} 설정을 마친 뒤 오늘 화면에 알림 없음: ` + toast0);
-      await p.locator('#hello-try').click();
+      await dev(p, () => { const a = window.__dev.app; delete a.scratch.tryout; a.go('tryout'); });
       await p.waitForSelector('#try-input');
       const t1 = await dev(p, () => ({ toast: (document.querySelector('.toast') || {}).textContent || '', reqs: window.__dev.requests.length, cards: window.__dev.app.store.data.cards.length }));
       expect(t1.toast === '' && t1.reqs === 0 && t1.cards === 0, `${tag} 화면을 옮기면 수준 안내가 닫히고, 예문 체험은 요청 · 저장 0건: ` + JSON.stringify(t1));
@@ -6087,7 +6087,7 @@ async function chooseDevice(page) {
     await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; await a.render(); });
     await closeOverlays(p);
     const empty = await dev(p, () => ({ first: (document.querySelector('#first-find') || {}).textContent || null, goal: (document.querySelector('#goal-text') || {}).textContent || null, find: [...document.querySelectorAll('.actionbar .btn')].map((b) => b.textContent).join('|'), setup: !!document.querySelector('#setup-card') }));
-    expect(empty.first === '첫 표현을 찾아볼까요?' && empty.goal === '0 / 10장' && empty.find.includes('예문으로 체험') && empty.find.includes('오늘의 표현 담기') && !empty.setup, '설정을 마친 0장인 날: 찾기와 체험(채팅을 읽는 버튼의 이름은 채팅에서 표현 찾기): ' + JSON.stringify(empty));
+    expect(empty.first === '첫 표현을 찾아볼까요?' && empty.goal === '0 / 10장' && !empty.find.includes('체험') && empty.find.includes('오늘의 표현 담기') && !empty.setup, '설정을 마친 0장인 날: 찾기만(체험은 첫인사에서만. 채팅을 읽는 버튼의 이름은 채팅에서 표현 찾기): ' + JSON.stringify(empty));
     const seed = (due, fresh) => dev(p, async ([due, fresh]) => { const a = window.__dev.app; const d = a.store.data; d.sentences = []; d.cards = []; d.reviews = []; delete d.session; const add = (id, srs) => { d.sentences.push({ id: 's' + id, en: 'A made-up line ' + id + '.', ko: '지어낸 문장', link: 'confirmed', savedAt: '2026-06-01T00:00:00.000Z' }); d.cards.push({ id, sentenceId: 's' + id, start: 0, end: 1, answer: 'A', meaningKo: '뜻', source: 'manual', active: true, known: false, createdAt: '2026-06-01T00:00:00.000Z', srs }); }; for (let i = 0; i < due; i++) add('d' + i, { stage: 1, due: '2026-06-0' + (1 + i), learnedOn: '2026-05-20' }); for (let i = 0; i < fresh; i++) add('f' + i, { stage: -1 }); await a.store.commit('core'); await a.render(); return { text: (document.querySelector('#goal-text') || {}).textContent || null, title: (document.querySelector('#goal-title') || {}).textContent || null, bar: document.querySelector('.actionbar .btn.pri').textContent }; }, [due, fresh]);
     const g3 = await seed(0, 5);
     const g8 = await seed(5, 5);
@@ -7111,9 +7111,10 @@ async function chooseDevice(page) {
       await skipOnboarding(p);
       await p.waitForTimeout(900);
       // 첫 설정 뒤의 오늘 화면: 0/목표, 두 갈래, 시즌 배지 알림 · 초대 · 선물 안내는 아직
-      const home = await dev(p, () => { const inView = (id) => { const e = document.querySelector(id); if (!e) return null; const r = e.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.top >= 0 && r.bottom <= innerHeight && (top === e || e.contains(top)) && r.height >= 44; }; return { goal: (document.querySelector('#goal-text') || {}).textContent, guide: (document.querySelector('#cta-guide') || {}).textContent || '', chat: inView('#first-find-chat'), ex: inView('#first-examples'), chatT: (document.querySelector('#first-find-chat') || {}).textContent, exT: (document.querySelector('#first-examples') || {}).textContent, same: document.querySelector('#first-examples') ? Math.abs(document.querySelector('#first-find-chat').getBoundingClientRect().top - document.querySelector('#first-examples').getBoundingClientRect().top) < 1 : false, invite: !!document.querySelector('#season-invite'), hint: !!document.querySelector('#gift-hint'), fits: document.documentElement.scrollWidth <= innerWidth }; });
+      const home = await dev(p, () => { const inView = (id) => { const e = document.querySelector(id); if (!e) return null; const r = e.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.top >= 0 && r.bottom <= innerHeight && (top === e || e.contains(top)) && r.height >= 44; }; return { goal: (document.querySelector('#goal-text') || {}).textContent, guide: (document.querySelector('#cta-guide') || {}).textContent || '', chat: inView('#first-find-chat'), ex: inView('#first-examples'), chatT: (document.querySelector('#first-find-chat') || {}).textContent, exT: (document.querySelector('#first-examples') || {}).textContent, same: document.querySelector('#first-examples') ? Math.abs(document.querySelector('#first-find-chat').getBoundingClientRect().top - document.querySelector('#first-examples').getBoundingClientRect().top) < 1 : false, invite: !!document.querySelector('#season-invite'), hint: !!document.querySelector('#gift-hint'), try: !!document.querySelector('#hello-try'), first: (document.querySelector('#first-find') || {}).textContent, emptyHint: /오늘 풀 카드가 없어요/.test(document.querySelector('main').innerText), biCenter: (() => { const b = document.querySelector('#cta-bilingual'); if (!b) return false; const r = b.getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - innerWidth / 2) <= 3 && r.top > document.querySelector('#first-find-chat').getBoundingClientRect().bottom; })(), fits: document.documentElement.scrollWidth <= innerWidth }; });
       let s0 = await st();
-      expect(home.goal === '0 / 10장' && home.guide.startsWith('준비 끝! 첫 표현을 같이 찾아볼까?') && home.chat && home.ex && home.same && home.chatT === '채팅에서 표현 찾기' && home.exT === '내장 예문으로 공부하기' && home.fits, `${tag} 첫 설정 뒤: 0 / 10장과 두 갈래가 나란히(스크롤 없이 눌림): ` + JSON.stringify(home));
+      expect(home.first === '첫 표현을 찾아볼까요?' && !home.emptyHint, `${tag} 첫 설정 뒤: "첫 표현을 찾아볼까요?"는 남고 "오늘 풀 카드가 없어요…"는 없음: ` + JSON.stringify({ first: home.first, emptyHint: home.emptyHint }));
+      expect(home.goal === '0 / 10장' && !home.guide && !home.try && home.biCenter && home.chat && home.ex && home.same && home.chatT === '채팅에서 표현 찾기' && home.exT === '내장 예문으로 공부하기' && home.fits, `${tag} 첫 설정 뒤: 0 / 10장과 두 갈래가 나란히(스크롤 없이 눌림), 안내 문장 · 체험 입구 없음, [한영 같이 보기]는 그 아래 가운데: ` + JSON.stringify(home));
       expect(s0.acorns === 10 && s0.notice === 1 && s0.ov === 0 && !home.invite && !home.hint && s0.reads === 0, `${tag} 겨울 첫 방문: 도토리는 바로 지급, 배지 알림 · 시즌 초대 · 선물 안내는 미룸(채팅 읽기 0): ` + JSON.stringify(s0));
       await shot(p, `150-first-${w}`);
       // 빈 채팅: [채팅에서 표현 찾기]를 직접 눌렀으므로 바로 읽는다 → 다른 길 세 가지

@@ -7,7 +7,7 @@ import { btn, chip, h, icon } from '../dom';
 import { acornIcon, mascot } from '../mascot';
 import { afterLevel, leaveWelcome, levelDone, methodDone } from '../setup';
 import { methodCards, type FindMode } from '../methodCards';
-import { DICT_NOTE } from '../dictNote';
+import { DICT_SHORT, MODEL_NOTE } from '../dictNote';
 import { helloStage } from '../helloStage';
 
 const LEVEL_DESC: Record<Cefr, string> = {
@@ -132,9 +132,8 @@ export function welcome(app: App, params: Record<string, any> = {}): HTMLElement
           { id: 'welcome-try' },
         ),
       ),
-      h('p.tiny.center.bal', { id: 'welcome-note', style: 'margin-top:12px' }, '체험에서는 채팅을 읽지 않아요. 풀이 결과는 학습 기록에 남지 않아요.'),
-      h('p.tiny.center.bal', { id: 'welcome-keep', style: 'margin-top:4px' }, '이어서 설정할 수 있도록 첫 설정 진행 상황은 이 기기에 임시 저장해요.'),
-      h('div.center', btn('나중에 할게요', async () => (await leave(), app.tab('today')), 'ghost', { id: 'welcome-later' })),
+      // (1.81.4) 안내 두 문단은 뺐다(체험이 채팅을 읽지 않는다는 말은 체험 화면에, 진행 상황의 임시 저장은 동작 그대로).
+      h('div.center', { style: 'margin-top:8px' }, btn('나중에 할게요', async () => (await leave(), app.tab('today')), 'ghost', { id: 'welcome-later' })),
     ),
   );
 }
@@ -156,7 +155,6 @@ export function setupMethod(app: App): HTMLElement {
       h('h2', { style: 'font-size:21px;margin:6px 0 4px;letter-spacing:-.02em' }, '표현은 어떻게 찾을까요?'),
       // 고른 수준은 알림 대신 본문에 적는다(바꾸려면 수준 단계로 돌아간다).
       h('div.row.setup-level-line', { id: 'setup-level-line' }, h('span.grow', '선택한 수준 ', h('b', [...new Set(DOMAINS.map((d) => effectiveLevel(app.store.data.level[d])))].join(' · '))), h('button.linkbtn', { type: 'button', id: 'setup-level-change', onclick: () => app.go('welcome', { step: 'level' }) }, '변경')),
-      h('p.muted', { id: 'setup-only', style: 'margin:0 0 12px' }, '지금은 설정만 해요. 채팅은 ‘채팅에서 표현 찾기’를 누른 뒤에 읽어요.'),
       methodCards(st.mode, aiReady, (m) => ((st.mode = m), rerender()), 'setup-modes'),
       st.mode === 'local'
         ? null
@@ -165,9 +163,9 @@ export function setupMethod(app: App): HTMLElement {
             { id: 'setup-model', style: 'margin-top:10px' },
             h('div.tiny', 'AI 모델'),
             h('div.seg', { style: 'margin-top:6px' }, h('button' + (st.model === 'sub' ? '.on' : ''), { type: 'button', 'data-model': 'sub', onclick: () => ((st.model = 'sub'), rerender()) }, '리수 보조 모델'), h('button' + (st.model === 'main' ? '.on' : ''), { type: 'button', 'data-model': 'main', onclick: () => ((st.model = 'main'), rerender()) }, '리수 메인 모델')),
-            h('p.muted', { style: 'margin:8px 0 0' }, `리수 설정에서 고른 ${st.model === 'main' ? '‘모델’' : '‘보조 모델’'}을 그대로 써요. 모델에 따라 비용이 들 수 있어요. 보내기 전에 보낼 문장과 함께 보내는 정보를 항상 보여 주고, 승인할 때만 보내요.`),
+            h('p.muted', { id: 'setup-model-note', style: 'margin:8px 0 0' }, MODEL_NOTE),
           ),
-      h('p.dict-note', { id: 'setup-dict-note' }, DICT_NOTE),
+      h('p.dict-note', { id: 'setup-dict-note' }, DICT_SHORT),
       // 확정 버튼은 안내 바로 아래에 둔다(작은 화면에서 안내를 가리지 않게 화면 아래에 띄우지 않는다).
       h(
         'div',

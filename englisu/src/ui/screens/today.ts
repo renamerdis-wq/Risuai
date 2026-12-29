@@ -1612,7 +1612,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
             );
           }),
         ),
-        pending || emptyDay ? h('div.goal' + (emptyDay ? '.goal-hint' : ''), { id: 'goal-empty' }, h('div.muted', pending ? '설정을 마치면 채팅에서 표현을 찾아 한 장씩 담을 수 있어요. 예문 체험은 지금도 할 수 있어요.' : '오늘 풀 카드가 없어요. 채팅에서 새 표현을 찾거나, 기록이 남지 않는 예문 체험을 해 볼 수 있어요.'), data.sentences.length ? h('div.muted', { style: 'margin-top:6px' }, `복습 ${c.due}장 · 새 문장 ${c.fresh}개 · 미분석 ${c.unanalyzed}개`) : null) : null,
+        // (1.81.4) 풀 카드가 없는 날의 '오늘 풀 카드가 없어요…' 안내는 뺐다(아래 단추가 할 일을 말한다). 담아 둔 것이 있으면 그 수만 적는다.
+        pending || (emptyDay && data.sentences.length) ? h('div.goal' + (emptyDay ? '.goal-hint' : ''), { id: 'goal-empty' }, pending ? h('div.muted', '설정을 마치면 채팅에서 표현을 찾아 한 장씩 담을 수 있어요.') : null, data.sentences.length ? h('div.muted', { style: 'margin-top:6px' }, `복습 ${c.due}장 · 새 문장 ${c.fresh}개 · 미분석 ${c.unanalyzed}개`) : null) : null,
         // 설정을 마친 사람에게는 풀 카드가 없는 날에도 설정한 목표(0 / 10장)를 보여 준다. 설정이 남은 동안에만 숨긴다.
         pending ? null : h('div.goal', h('div.row', h('b.grow', { id: 'goal-title' }, goalTitle), h('b', { id: 'goal-text', style: 'color:var(--pri)' }, goalText)), h('div.bar', { style: 'margin-top:6px' }, h('i', { style: `width:${goalPct}%` })), stampNote ? h('div.stamp-note', { id: 'stamp-note', role: 'status' }, acornIcon(), `오늘의 도장을 찍었어요! 도토리 +${stampNote.acorns}`) : null, goalMore ? h('div.goal-more', { id: 'goal-more' }, goalMore) : null,
           // 오늘 계획을 마친 뒤에만 더 하기를 권한다(진도 막대 바로 아래, 실제로 가능한 장수). 새 표현과 복습을 따로 고른다. 목표의 분모는 늘리지 않는다.
@@ -1661,7 +1662,9 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
         // 무엇부터 누르면 되는지 한 줄로 알려 준다.
         pending
           ? h('p.cta-guide', { id: 'setup-card', 'data-step': levelDone(sset) ? 'method' : 'level' }, h('b', levelDone(sset) ? '표현 찾기 방식을 아직 고르지 않았어요. ' : '아직 영어 수준을 설정하지 않았어요. '), levelDone(sset) ? '한 단계만 더 하면 설정이 끝나요.' : '내 수준에 맞는 표현을 추천받아 보세요.')
-          : h('p.cta-guide', { id: 'cta-guide' }, newcomer ? '준비 끝! 첫 표현을 같이 찾아볼까? 버튼을 누르기 전에는 채팅을 읽지 않아요.' : twoWays ? `목표까지 ${p.goalLeft}장 남았어요. 어디서 더 찾아볼까요?` : resume ? (resume.extra ? '목표는 이미 채웠어요. 더 하기로 한 묶음이 남아 있어요.' : '풀던 묶음이 남아 있어요. 이어서 풀어요.') : p.backlog > 0 && p.left > 0 ? (p.reviewLeft > 0 && p.freshLeft > 0 ? `오늘은 복습 ${p.reviewLeft}장 + 새 표현 ${p.freshLeft}장만! 나머지는 천천히 해도 괜찮아요.` : `오늘은 ${p.left}장만! 나머지는 천천히 해도 괜찮아요.`) : p.reviewLeft > 0 && p.freshLeft > 0 ? `오늘은 복습 ${p.reviewLeft}장과 새 표현 ${p.freshLeft}장을 섞어서 풀어요.` : p.reviewLeft > 0 ? `오늘 복습할 카드가 ${p.reviewLeft}장 있어요. 복습부터 하고, 새 표현은 ‘오늘의 표현 담기’에서 담아요.` : p.freshLeft > 0 ? '담아 둔 새 표현을 풀 차례예요.' : p.met ? '오늘 목표를 다 채웠어요. 더 하고 싶으면 아래에서 골라요.' : p.bundleDone ? `이번 묶음을 다 풀었어요. 목표까지 ${p.goalLeft}장 남았어요. ‘오늘의 표현 담기’에서 더 담아 볼까요?` : '지금 풀 카드가 없어요. 채팅에서 새 표현을 찾아 담아 보세요.'),
+          : newcomer
+            ? null // (1.81.4) 첫 설정 뒤의 안내 문장은 뺐다: 위의 '첫 표현을 찾아볼까요?'와 아래 두 단추면 된다
+            : h('p.cta-guide', { id: 'cta-guide' }, twoWays ? `목표까지 ${p.goalLeft}장 남았어요. 어디서 더 찾아볼까요?` : resume ? (resume.extra ? '목표는 이미 채웠어요. 더 하기로 한 묶음이 남아 있어요.' : '풀던 묶음이 남아 있어요. 이어서 풀어요.') : p.backlog > 0 && p.left > 0 ? (p.reviewLeft > 0 && p.freshLeft > 0 ? `오늘은 복습 ${p.reviewLeft}장 + 새 표현 ${p.freshLeft}장만! 나머지는 천천히 해도 괜찮아요.` : `오늘은 ${p.left}장만! 나머지는 천천히 해도 괜찮아요.`) : p.reviewLeft > 0 && p.freshLeft > 0 ? `오늘은 복습 ${p.reviewLeft}장과 새 표현 ${p.freshLeft}장을 섞어서 풀어요.` : p.reviewLeft > 0 ? `오늘 복습할 카드가 ${p.reviewLeft}장 있어요. 복습부터 하고, 새 표현은 ‘오늘의 표현 담기’에서 담아요.` : p.freshLeft > 0 ? '담아 둔 새 표현을 풀 차례예요.' : p.met ? '오늘 목표를 다 채웠어요. 더 하고 싶으면 아래에서 골라요.' : p.bundleDone ? `이번 묶음을 다 풀었어요. 목표까지 ${p.goalLeft}장 남았어요. ‘오늘의 표현 담기’에서 더 담아 볼까요?` : '지금 풀 카드가 없어요. 채팅에서 새 표현을 찾아 담아 보세요.'),
         findIsPrimary ? null : primary,
         // 처음 쓰는 사람(담은 것이 없다): 채팅을 읽지 않는 [예문으로 체험]과 [채팅에서 표현 찾기]를 스크롤 없이 나란히 둔다. 한영 같이 보기는 그 아래의 작은 글자 버튼으로 남긴다.
         (newcomer || pending || emptyDay) && findIsPrimary
@@ -1669,15 +1672,11 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
               // (L29) 첫 설정을 마친 새 사용자: [채팅에서 표현 찾기](명시적으로 누른 뒤에만 채팅을 읽는다)와 [내장 예문으로 공부하기]를 나란히 둔다.
               // 예문이 준비돼 있지 않으면(자료가 없거나 채울 자리가 없으면) 예전처럼 [예문으로 체험]을 그 자리에 둔다.
               // 예문 자료가 아직 없으면(canExamples 가 거짓) 이전 배치를 그대로 쓴다: [예문으로 체험] + [오늘의 표현 담기].
+              // (1.81.4) 기록 없이 하는 체험은 첫인사 화면에서만 제공한다(오늘 화면의 [기록 없이 체험] · [예문으로 체험]은 뺐다).
               ...(newcomer && !pending && canExamples
-                ? [
-                    h('div.row', btn('채팅에서 표현 찾기', () => (delete app.scratch.find, app.go('find', { read: true })), 'pri grow big', { id: 'first-find-chat' }), btn('내장 예문으로 공부하기', () => (delete app.scratch.examples, app.go('examples')), 'grow big', { id: 'first-examples' })),
-                    h('div.row.cta-links', h('button.linkbtn.cta-more', { type: 'button', id: 'hello-try', onclick: () => (delete app.scratch.tryout, app.go('tryout')) }, '기록 없이 체험'), h('button.linkbtn.cta-more', { type: 'button', id: 'cta-bilingual', onclick: () => app.go('bilingual') }, '한영 같이 보기')),
-                  ]
-                : [
-                    h('div.row', btn('예문으로 체험', () => (delete app.scratch.tryout, app.go('tryout')), 'grow', { id: 'hello-try' }), h('div.grow2', primary)),
-                    h('button.linkbtn.cta-more', { type: 'button', id: 'cta-bilingual', onclick: () => app.go('bilingual') }, '한영 같이 보기'),
-                  ]),
+                ? [h('div.row', btn('채팅에서 표현 찾기', () => (delete app.scratch.find, app.go('find', { read: true })), 'pri grow big', { id: 'first-find-chat' }), btn('내장 예문으로 공부하기', () => (delete app.scratch.examples, app.go('examples')), 'grow big', { id: 'first-examples' }))]
+                : [primary]),
+              h('div.row.cta-links', h('button.linkbtn.cta-more', { type: 'button', id: 'cta-bilingual', onclick: () => app.go('bilingual') }, '한영 같이 보기')),
             ]
           : twoWays
             ? // (1.78.0) 풀 카드가 없고 두 길(예문 · 채팅)이 열려 있을 때: 두 단추를 한 줄에 두고 한영 같이 보기는 글자 단추로 내린다(아래 영역이 목표를 가리지 않게).
