@@ -5528,7 +5528,7 @@ async function chooseDevice(page) {
     // 설정의 사전 안내에 합친 개수가 보인다
     await toSettings(p);
     const info = await p.locator('#lex-info').innerText();
-    expect(info.includes('표현 437개') && info.includes('낱말 1749개'), '사전 개수: ' + info.slice(0, 60));
+    expect(info.includes('표현 438개') && info.includes('낱말 1749개'), '사전 개수: ' + info.slice(0, 60));
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
@@ -7157,6 +7157,10 @@ async function chooseDevice(page) {
       const ans = await dev(p, () => window.__dev.app.scratch.quiz.q.target);
       await p.locator('input.blank').first().fill(ans);
       await p.keyboard.press('Enter');
+      await p.waitForTimeout(450);
+      const graded = await dev(p, () => { const m = document.querySelector('main').getBoundingClientRect(); const bar = document.querySelector('.actionbar').getBoundingClientRect(); const line = document.querySelector('.q-line').getBoundingClientRect(); const head = document.querySelector('#q-fb-head').getBoundingClientRect(); const lim = Math.min(m.bottom, bar.top > m.top ? bar.top : m.bottom) + 1; return { lineTop: Math.round(line.top - m.top), headBottom: Math.round(head.bottom), lim: Math.round(lim), ok: line.top >= m.top - 1 && head.bottom <= lim }; });
+      expect(graded.ok, `${tag} Enter 로 제출한 뒤: 문장의 첫 줄과 정답 안내가 함께 보임(문장이 위쪽 고정 줄에 가려지지 않음): ` + JSON.stringify(graded));
+      await shot(p, `150-graded-${w}`);
       await dev(p, () => { const m = document.querySelector('main'); m.scrollTop = m.scrollHeight; });
       await p.locator('.actionbar .btn.pri').first().click();
       await p.waitForSelector('#finish-title');
@@ -7229,7 +7233,8 @@ async function chooseDevice(page) {
         await r.locator('.urow[data-ex] .ucheck').first().click();
         await r.locator('#ex-save').click();
         await r.waitForSelector('.q-line');
-        const q = await dev(r, () => { const d = window.__dev.app.store.data; const c = d.cards[0]; const sn = d.sentences.find((x) => x.id === c.sentenceId); const q = window.__dev.app.scratch.quiz.q; return { n: d.cards.length, ok: sn.en.slice(c.start, c.end) === c.answer, ex: c.exampleId, lv: c.estLevel, rebuilt: q.before + '＿＿' + q.after, target: q.target, inAnswer: c.answer.includes(q.target), fits: document.documentElement.scrollWidth <= innerWidth }; });
+        const q = await dev(r, () => { const d = window.__dev.app.store.data; const c = d.cards[0]; const sn = d.sentences.find((x) => x.id === c.sentenceId); const q = window.__dev.app.scratch.quiz.q; return { chat: [window.__dev.chatReads || 0, window.__dev.chatKeyReads || 0, window.__dev.requests.length].join(), n: d.cards.length, ok: sn.en.slice(c.start, c.end) === c.answer, ex: c.exampleId, lv: c.estLevel, rebuilt: q.before + '＿＿' + q.after, target: q.target, inAnswer: c.answer.includes(q.target), fits: document.documentElement.scrollWidth <= innerWidth }; });
+        expect(q.chat === '0,0,0', `${w}px 실제 자료 ${lv}: 내장 예문만 담고 푸는 길에서 채팅 읽기 · 채팅 확인 · 모델 요청이 모두 0회: ` + q.chat);
         expect(q.n === 1 && q.ok && q.ex === v.ids[0] && q.lv === lv && q.inAnswer && q.fits && q.rebuilt.replace(/\s*＿＿\s*/, '＿＿').replace(/\s+/g, ' ') === listGap.replace(/\s*＿＿\s*/, '＿＿').replace(/\s+/g, ' '), `${w}px 실제 자료 ${lv}: 담으면 카드 한 장과 첫 문제, 목록과 같은 빈칸: ` + JSON.stringify({ ...q, listGap }));
         await wipe();
       }
@@ -7271,6 +7276,39 @@ async function chooseDevice(page) {
     const cancel = await dev(p, () => ({ ov: document.querySelectorAll('.overlay').length, cards: window.__dev.app.store.data.cards.length, route: window.__dev.app.route.name, where: window.__dev.app.store.choice }));
     expect(cancel.ov >= 1 ? cancel.cards === cardsBefore : true, '저장 위치를 고르기 전에는 담기지 않음: ' + JSON.stringify(cancel));
     await p.context().close();
+  });
+
+  await test('체험 뒤 수준 선택(1.81.0): 정답 직후 수준 단추가 정답 바로 아래 화면 안에 있고, [내 수준 직접 선택하기]를 한 번 누르면 A1~C2 목록이 바로 열린다', async () => {
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}×${hgt}`;
+      const ctx = await browser.newContext({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      const p = await ctx.newPage();
+      p.errors = [];
+      p.on('pageerror', (e) => p.errors.push(e.message));
+      await p.goto(`${PAGE}?date=2026-06-10&chat=empty&season=off&gifts=off&giftpop=off&examples=off`);
+      await p.waitForSelector('#app main');
+      await dev(p, () => { const a = window.__dev.app; delete a.scratch.tryout; a.go('tryout'); });
+      await p.waitForSelector('#try-line input');
+      await p.locator('#try-line input').fill('down');
+      await p.keyboard.press('Enter');
+      await p.waitForSelector('#try-next');
+      await p.waitForTimeout(400);
+      const pos = await dev(p, () => { const r = (id) => { const e = document.querySelector(id); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; }; const m = document.querySelector('main').getBoundingClientRect(); return { vh: innerHeight, mainTop: Math.round(m.top), done: r('#try-done'), next: r('#try-next'), diag: r('#try-diag'), pick: r('#try-pick'), later: r('#try-later'), note: r('#try-note'), order: [...document.querySelectorAll('#try-done, #try-next, #try-note')].map((e) => e.id).join('>') }; });
+      expect(pos.order === 'try-done>try-next>try-note' && pos.diag[1] <= pos.vh && pos.pick[1] <= pos.vh && pos.diag[0] >= pos.mainTop - 1 && pos.next[0] >= pos.done[1] - 2, `${tag} 정답 직후: 수준 단추(진단 · 직접 선택)가 정답 바로 아래, 화면 안: ` + JSON.stringify(pos));
+      await shot(p, `155-tryout-${w}`);
+      // 한 번 누르면 목록이 바로 열린다
+      await p.locator('#try-pick').click();
+      await p.waitForSelector('.sheet', { timeout: 4000 });
+      const sheet = await dev(p, () => ({ text: document.querySelector('.sheet').innerText.replace(/\s+/g, ' '), route: window.__dev.app.route.name, sheets: document.querySelectorAll('.overlay').length }));
+      expect(['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].every((l) => sheet.text.includes(l)) && sheet.sheets === 1, `${tag} [내 수준 직접 선택하기] 한 번에 A1~C2 목록: ` + JSON.stringify(sheet));
+      await shot(p, `155-pick-${w}`);
+      await p.locator('.sheet').getByText('A2', { exact: false }).first().click();
+      await p.waitForTimeout(500);
+      const after = await dev(p, () => ({ level: (window.__dev.app.store.data.level.expression || {}).manual, set: window.__dev.app.store.data.settings.levelSet, sheets: document.querySelectorAll('.overlay').length }));
+      expect(after.level === 'A2', `${tag} 고른 수준이 저장됨: ` + JSON.stringify(after));
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await ctx.close();
+    }
   });
 
   await test('L30 같은 문장에 다른 답: 내장 예문에 적어 둔 인정 대안은 "이렇게도 말할 수 있어요"로 받아 주고 차이를 설명하며, 뜻이 다른 답은 원문을 보이지 않고 설명한 뒤 다시 풀게 하고, 미등록 답은 기존 오답 안내 그대로이고, 첫 응답 기록과 목표 집계는 한 번뿐이고 모델 요청이 없다', async () => {

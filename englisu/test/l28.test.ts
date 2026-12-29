@@ -137,3 +137,26 @@ describe('1.78.0 문맥에 맞는 뜻과 덩어리 표현', () => {
     expect(words('“A forlorn child stood by the gate in the rain.”')).toContain('forlorn');
   });
 });
+
+describe('1.81.0 첫인사 문장과 사전', () => {
+  it('Please turn off the light. → turn off "(불 · 기기를) 끄다"를 표현으로 먼저 권하고, turn 단독은 권하지 않는다(A2)', async () => {
+    const { extractAnswer } = await import('../src/core/extract');
+    const { scanAll } = await import('../src/core/lexicon');
+    const { fillPhrases, planWords } = await import('../src/core/lexContext');
+    const { advIndex, BASIC_VERBS, commonIndex, rpIndex, wordIndex } = await import('../src/core/lexiconData');
+    const a = [{ ...extractAnswer('Please sit down by the window. Please turn off the light. Rain tapped on the glass.'), recency: 0, msgId: 'm' }];
+    const scan = scanAll(a, rpIndex(), { level: 'A2' });
+    const taken = new Set(scan.candidates.map((c) => c.en));
+    const fills = fillPhrases(a, commonIndex(), { level: 'A2', have: scan.candidates.length, taken });
+    const off = fills.find((f) => f.match.exprId === 'en.turn_off')!;
+    expect(off.en).toBe('Please turn off the light.');
+    expect(off.match.ko).toBe('(불 · 기기를) 끄다');
+    expect(off.match.auto).toBe(false);
+    const words = planWords(a, rpIndex(), wordIndex(), advIndex(), BASIC_VERBS, { level: 'A2', cover: commonIndex(), takenSentences: new Set([...taken, ...fills.map((f) => f.en)]), max: 3 }).own;
+    expect(words.some((w) => w.match.lemma === 'turn')).toBe(false);
+    // 목적어가 사이에 끼어도 찾는다
+    const { matchSentence } = await import('../src/core/lexicon');
+    expect(matchSentence('She turned the lamp off and sat in the dark.', commonIndex()).some((m) => m.exprId === 'en.turn_off')).toBe(true);
+    expect(matchSentence('Turn it off, please.', commonIndex()).some((m) => m.exprId === 'en.turn_off')).toBe(true);
+  });
+});

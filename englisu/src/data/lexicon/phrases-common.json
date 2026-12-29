@@ -1781,5 +1781,84 @@
     ],
     "source": "original",
     "review": "draft"
+  },
+  {
+    "id": "en.turn_off",
+    "revision": 1,
+    "display": "turn off",
+    "senses": [
+      {
+        "id": "power",
+        "ko": "(불 · 기기를) 끄다",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "turn",
+              "turns",
+              "turned",
+              "turning"
+            ]
+          },
+          "off"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "power",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "turn",
+              "turns",
+              "turned",
+              "turning"
+            ]
+          },
+          {
+            "slot": "obj"
+          },
+          "off"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "power",
+        "auto": false
+      },
+      {
+        "t": [
+          {
+            "oneOf": [
+              "turn",
+              "turns",
+              "turned",
+              "turning"
+            ]
+          },
+          {
+            "slot": "np"
+          },
+          "off"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "power",
+        "auto": false
+      }
+    ],
+    "tags": [
+      "action"
+    ],
+    "source": "original",
+    "review": "draft"
   }
 ]

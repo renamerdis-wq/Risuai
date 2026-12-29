@@ -60,6 +60,21 @@ export function welcome(app: App, params: Record<string, any> = {}): HTMLElement
   };
   const col = (...kids: any[]) => h('div', { style: 'display:flex;flex-direction:column;height:100%' }, ...kids);
   // 수준 고르기 단계: 20문제 진단 또는 직접 선택(직접 골라도 완료로 본다).
+  const openPick = () =>
+              levelPicker(app, '어느 난도부터 볼까요?', undefined, async (l) => {
+                const at = app.store.now();
+                for (const d of DOMAINS) data.level = pinLevel(data.level, d, l, at);
+                await leave();
+                const moved = afterLevel(app);
+                await app.save('settings', 'level');
+                // 찾기 방식 단계로 넘어갈 때는 알림을 띄우지 않는다(다음 화면의 안내를 덮는다). 고른 수준은 그 화면의 본문에 적는다.
+                if (!moved) (app.tab('today'), app.toast(`${l}부터 시작할게요. 설정에서 언제든 바꿀 수 있어요.`, 2600, { nav: true }));
+              });
+  // 체험 뒤 [내 수준 직접 선택하기]로 왔으면 A1~C2 목록을 바로 연다(한 번만. 닫으면 이 화면에 남는다).
+  if (params.step === 'level' && params.pick && !app.scratch.levelPickShown) {
+    app.scratch.levelPickShown = true;
+    setTimeout(() => (document.querySelector('.overlay') ? undefined : openPick()), 150);
+  }
   if (params.step === 'level' || (s.onboarded && !levelDone(s)))
     return col(
       app.header('영어 수준 설정', { back: s.onboarded }),
@@ -85,21 +100,7 @@ export function welcome(app: App, params: Record<string, any> = {}): HTMLElement
             h('span', data.diag ? '진단 이어서 하기' : '영어 수준 진단하기'),
             h('small', '20문제 · 3~5분 · 시간제한 없음'),
           ),
-          btn(
-            '내 수준 직접 선택하기',
-            () =>
-              levelPicker(app, '어느 난도부터 볼까요?', undefined, async (l) => {
-                const at = app.store.now();
-                for (const d of DOMAINS) data.level = pinLevel(data.level, d, l, at);
-                await leave();
-                const moved = afterLevel(app);
-                await app.save('settings', 'level');
-                // 찾기 방식 단계로 넘어갈 때는 알림을 띄우지 않는다(다음 화면의 안내를 덮는다). 고른 수준은 그 화면의 본문에 적는다.
-                if (!moved) (app.tab('today'), app.toast(`${l}부터 시작할게요. 설정에서 언제든 바꿀 수 있어요.`, 2600, { nav: true }));
-              }),
-            'big',
-            { id: 'setup-pick' },
-          ),
+          btn('내 수준 직접 선택하기', openPick, 'big', { id: 'setup-pick' }),
           s.onboarded ? null : btn('처음으로', () => app.replace('welcome'), 'big ghost', { id: 'setup-home' }),
         ),
         h('p.tiny.center.bal', { style: 'margin-top:18px' }, '진단은 중간에 나가도 이어서 할 수 있어요. 수준은 나중에 언제든 바꿀 수 있어요.'),

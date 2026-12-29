@@ -569,9 +569,9 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         else if (r.bottom > bottom) main.scrollTop += Math.min(r.bottom - bottom, r.top - (m.top + 8));
         (row.querySelector('.alt-btn') as HTMLElement | null)?.focus({ preventScroll: true });
         // 그리기가 끝나며 이전 스크롤 위치를 되돌려 놓을 수 있다: 잠시 뒤 한 번 더 맞춘다.
-        if (again-- > 0) setTimeout(settle, 70);
+        if (again-- > 0) setTimeout(settle, 80);
       };
-      let again = 2;
+      let again = 6; // 그리기가 늦게 끝나는 기기에서도 맞도록 0.5초쯤 지켜본다
       settle();
     };
     const dataKey = (c: LexPick) => (c.match.auto && !c.match.word ? dKey(c) : cKey(c));

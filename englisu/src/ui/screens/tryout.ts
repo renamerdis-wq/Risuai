@@ -15,6 +15,17 @@ const PHRASE = 'sit down';
 const MEANING = '자리에 앉다';
 const KO = '창가에 와서 앉아.';
 
+/** 체험 정답 직후: 정답 안내의 윗변은 화면 위쪽에 두면서, 바로 아래의 수준 단추들이 화면 안에 들어오게 한 번 스크롤한다 */
+function showNext(): void {
+  const main = document.querySelector('main');
+  const done = document.getElementById('try-done');
+  const next = document.getElementById('try-next');
+  if (!main || !done || !next) return;
+  const m = main.getBoundingClientRect();
+  const over = next.getBoundingClientRect().bottom - (m.bottom - 8);
+  if (over > 0) main.scrollTop += Math.min(over, Math.max(0, done.getBoundingClientRect().top - (m.top + 8)));
+}
+
 export function tryout(app: App): HTMLElement {
   const st: { value: string; wrongs: number; hint: boolean; done: boolean } = (app.scratch.tryout ??= { value: '', wrongs: 0, hint: false, done: false });
   const rerender = () => void app.render();
@@ -28,6 +39,7 @@ export function tryout(app: App): HTMLElement {
     if (!v) return;
     if (v === ANSWER) {
       st.done = true;
+      for (const ms of [80, 240]) setTimeout(showNext, ms);
       // 체험을 해 봤다는 표시만 남긴다(문제 · 정오답 · 학습 기록은 저장하지 않는다).
       if (!app.store.data.settings.triedSample) ((app.store.data.settings.triedSample = true), void app.save('settings'));
     }
@@ -83,21 +95,22 @@ export function tryout(app: App): HTMLElement {
             ? h('div.fb.try', { id: 'try-wrong' }, h('span.fb-ic', { 'aria-hidden': 'true' }, '✎ '), '아쉬워요! 한 번 더 생각해 볼까요?')
             : null,
       ),
-      h('p.tiny', { id: 'try-note', style: 'margin-top:10px' }, '연습이에요. 체험에서는 채팅을 읽지 않아요. 풀이 결과는 학습 기록에 남지 않아요. 카드 · 복습 · 도토리 · 연속 학습일은 그대로예요.'),
       st.done && !levelDone(app.store.data.settings)
         ? h(
             'div.card',
-            { id: 'try-next', style: 'margin-top:12px' },
+            { id: 'try-next', style: 'margin-top:10px' },
             h('b', '첫 문제를 풀었어요!'),
             h('p.muted', { style: 'margin:4px 0 10px' }, '이제 내 영어 수준에 맞는 표현을 찾아볼까요?'),
             h(
               'div.stack',
               btn('영어 수준 진단하기', () => (delete app.scratch.tryout, (app.stack = [{ name: 'today' }]), app.go('diag')), 'pri big', { id: 'try-diag' }),
-              btn('내 수준 직접 선택하기', () => (delete app.scratch.tryout, (app.stack = [{ name: 'today' }]), app.go('welcome', { step: 'level' })), 'big', { id: 'try-pick' }),
+              // 한 번 누르면 A1~C2 목록이 바로 열린다(수준 설정 화면에서 같은 단추를 다시 누르지 않게).
+              btn('내 수준 직접 선택하기', () => (delete app.scratch.tryout, delete app.scratch.levelPickShown, (app.stack = [{ name: 'today' }]), app.go('welcome', { step: 'level', pick: true })), 'big', { id: 'try-pick' }),
               btn('나중에 할게요', () => (delete app.scratch.tryout, app.tab('today')), 'big ghost', { id: 'try-later' }),
             ),
           )
         : null,
+      h('p.tiny', { id: 'try-note', style: 'margin-top:10px' }, '연습이에요. 체험에서는 채팅을 읽지 않아요. 풀이 결과는 학습 기록에 남지 않아요. 카드 · 복습 · 도토리 · 연속 학습일은 그대로예요.'),
       st.done && !levelDone(app.store.data.settings) ? null : st.done ? h('div.actionbar.inline', btn('한 번 더 해 보기', () => ((app.scratch.tryout = undefined), rerender()), '', { id: 'try-again' }), btn('내 채팅에서 시작하기', back, 'pri grow', { id: 'try-start' })) : h('div.actionbar.inline', btn(st.hint ? '힌트 봤어요' : '힌트', () => ((st.hint = true), rerender()), '', { id: 'try-hint-btn', disabled: st.hint ? true : undefined }), send),
     ),
   );

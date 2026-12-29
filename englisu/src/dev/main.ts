@@ -98,6 +98,7 @@ const host: Host = {
     return FIXTURES[dev.chat]?.translations?.[data] ?? null;
   },
   async chatKey() {
+    (dev as any).chatKeyReads = ((dev as any).chatKeyReads || 0) + 1; // 시험용: 지금 어느 채팅인지 물은 횟수(본문은 읽지 않는다)
     return FIXTURES[dev.chat]?.key ?? null;
   },
   // 출처 이름(가상): 부른 횟수를 세어, '읽어서 적기'가 아닐 때는 부르지 않는지 시험한다

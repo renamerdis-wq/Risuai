@@ -418,7 +418,8 @@ export function quiz(app: App): HTMLElement {
   // 낱말을 누르면 뜻을 본다(기기 사전만). 풀이 중에는 빈칸의 낱말을 누를 수 없고, 채점이 끝나거나 정답을 본 뒤에는 누를 수 있다.
   if (st.scope === undefined) {
     st.scope = '';
-    void app.host.chatKey().then((k) => k && (st.scope = scopeOfChat(k)), () => undefined);
+    // 내장 예문 카드는 채팅과 무관하다: 지금 어느 채팅인지 묻지 않는다(내장 예문만 푸는 길에서는 호스트의 채팅 조회가 0회다).
+    if (sentence.src !== 'example') void app.host.chatKey().then((k) => k && (st.scope = scopeOfChat(k)), () => undefined);
   }
   const tap = makeTapper(app, st, () => st.scope || '', 'q-look');
   if (st.finished && blank instanceof HTMLElement && blank.tagName === 'SPAN') blank.replaceChildren(...tap.words(q.target, q.range.start));
@@ -679,7 +680,16 @@ export function quiz(app: App): HTMLElement {
     setTimeout(() => {
       const fb = document.getElementById('q-feedback');
       const scroller = fb?.closest('main');
-      if (fb && scroller) scroller.scrollTop += fb.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 8;
+      if (!fb || !scroller) return;
+      // (1.81.0) 문장의 첫 줄과 정답 안내(첫 줄)를 함께 보이게 한다. 예전에는 안내를 맨 위로 올려 문장이 고정 줄 뒤로 가려졌다.
+      const m = scroller.getBoundingClientRect();
+      const top = m.top + 8;
+      const bar = document.querySelector('.actionbar')?.getBoundingClientRect();
+      const bottom = Math.min(m.bottom, bar && bar.top > m.top ? bar.top : m.bottom) - 8;
+      const line = (document.querySelector('.q-line') as HTMLElement | null)?.getBoundingClientRect() || fb.getBoundingClientRect();
+      const head = (document.getElementById('q-fb-head') || fb).getBoundingClientRect();
+      if (line.top < top) scroller.scrollTop += line.top - top; // 문장이 위로 가려져 있으면 내린다
+      else if (head.bottom > bottom) scroller.scrollTop += Math.min(head.bottom - bottom, line.top - top); // 안내가 아래로 넘치면 문장이 가려지지 않는 만큼만 올린다
     }, 140);
   }
   const hintLine = st.hintStep > 0 && !st.finished && !st.showOptions ? h('div.hint', '힌트: ', h('span.sel-user', { style: 'letter-spacing:.08em' }, hintText(q.target, 2))) : null;
