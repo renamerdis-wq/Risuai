@@ -1,0 +1,92 @@
+﻿판정,표제어,품사,기존 풀이,제안,이유,낱말 ID,개정,뜻 ID,선택지 ID,예문,번역
+표현 개선,drop,verb,처지다,아래로 처지다,처지는 방향 명시,w.drop,6,main,o2,,
+표현 개선,glance,noun,눈길,흘끗 보는 눈길,짧게 보는 동작을 반영,w.glance,5,main,o2,,
+표현 개선,nod,noun,끄덕임,고개를 끄덕이는 동작,대상 명시,w.nod,4,main,o2,,
+표현 개선,admit,verb,입장을 허락하다,들어오도록 허락하다,입장과 견해의 혼동 방지,w.admit,3,main,o2,,
+표현 개선,shiver,noun,전율,"몸의 떨림, 전율",추위로 떠는 경우도 포함,w.shiver,4,main,o2,,
+표현 개선,clutch,noun,움켜쥠,꽉 움켜쥐는 동작,동작을 풀어 설명,w.clutch,4,main,o2,,
+표현 개선,drag,verb,질질 끌리다,질질 끌리다 (옷자락 등),누가 누구를 끄는지 구분,w.drag,4,main,o2,,
+표현 개선,twist,noun,종이를 비틀어 만든 작은 봉지,종이를 비틀어 싼 작은 꾸러미,내용물을 싼 모양을 설명,w.twist,4,main,o3,,
+표현 개선,resist,verb,참다,유혹이나 충동을 참다,저항하다와 구별,w.resist,3,main,o2,,
+표현 개선,throat,noun,목구멍 · 목,"목구멍, 목",동의어 구분 기호 통일,w.throat,2,main,o1,,
+표현 개선,entrance,noun,"입장, 들어감","입장, 안으로 들어가는 일",입장의 동음이의 구분,w.entrance,2,main,o2,,
+수정 제안,collar,noun,동물의 목줄,동물의 목에 채우는 띠,"leash는 사람이 잡는 줄, collar는 목에 두르는 부분이에요.",w.collar,2,main,o2,She clipped the leash to his collar.,그녀는 개의 목에 채운 띠에 산책줄을 걸었다.
+표현 개선,reflection,noun,곰곰이 되돌아봄,"깊이 생각해 봄, 성찰",명사형을 자연스럽게,w.reflection,2,main,o2,,
+표현 개선,guilt,noun,법적 유죄,유죄,법적 의미의 중복 제거,w.guilt,2,main,o2,,
+표현 개선,soft,adj,목소리·소리가 나지막한,소리가 나지막한,중복 축소,w.soft,2,main,o2,,
+표현 개선,acknowledge,verb,알아봤다는 표시를 하다,알아봤다는 뜻으로 눈짓이나 인사를 하다,고개 인사 등 상대를 알아본 반응을 설명,w.acknowledge,2,main,o2,,
+수정 제안,retort,noun,반박,쏘아붙이는 대꾸,재빠르고 날카로운 응수에 쓰여요.,w.retort,3,main,o2,A sharp retort died on his lips.,그는 날카롭게 쏘아붙이려다 입을 다물었다.
+표현 개선,tease,verb,"살살 빼내다, 풀다",살살 당겨 빼내거나 풀다,손으로 하는 동작임을 명시,w.tease,4,main,o2,,
+표현 개선,stammer,noun,말더듬,말을 더듬는 증상,명사형을 풀어 설명,w.stammer,3,main,o2,,
+표현 개선,peer,verb,유심히 보다,유심히 들여다보다,잘 보려 애쓰는 느낌을 살림,w.peer,3,main,o1,,
+표현 개선,warmth,noun,따뜻한 온기,"온기, 따뜻함",겹말 정리,w.warmth,2,main,o1,,
+수정 제안,bond,noun,끈,"몸을 묶는 끈, 포승 (주로 bonds)",a bond of trust는 기존 ‘유대’로 남겨요.,w.bond,2,main,o2,She slipped free of her bonds.,그녀는 몸을 묶은 끈에서 빠져나왔다.
+표현 개선,admission,noun,입장,"입장, 입장 허가",시설에 들어가는 의미 보강,w.admission,2,main,o2,,
+표현 개선,panic,noun,공황,"극심한 공포, 공황",일상적 감정과 전문 용어 병기,w.panic,3,main,o1,,
+수정 제안,panic,verb,당황하다,겁에 질려 어쩔 줄 모르다,가벼운 당황보다 두려움이 강해요.,w.panic,3,main,o2,He panicked when the door locked behind him.,등 뒤에서 문이 잠기자 그는 겁에 질려 어쩔 줄 몰랐다.
+표현 개선,forgiving,adj,실수해도 문제가 적은,작은 실수는 쉽게 만회할 수 있는,도구나 작업의 허용 범위를 자연스럽게 설명,w.forgiving,2,main,o2,,
+표현 개선,embarrassed,adj,당황하고 창피한,"당황한, 창피한",두 감정이 항상 동시에 있어야 하는 인상 완화,w.embarrassed,2,main,o1,,
+표현 개선,generous,adj,"사람에게 후한, 너그러운","남에게 후한, 너그러운",자연스러운 조사,w.generous,2,main,o1,,
+표현 개선,impatient,adj,몹시 기다리는,어서 ~하고 싶어 하는,기대하며 조바심 내는 뜻을 명시,w.impatient,2,main,o2,,
+표현 개선,glimmer,noun,희미한 기미,"희미한 빛, 어렴풋한 기미",비유의 바탕인 약한 빛도 설명,w.glimmer,3,main,o2,,
+수정 제안,glint,noun,눈빛,"반짝이는 빛, 번뜩이는 눈빛",a mischievous glint in his eye는 ‘장난기 어린 눈빛’이에요.,w.glint,3,main,o2,A glint of silver caught her eye.,은빛이 반짝여 그녀의 눈길을 끌었다.
+표현 개선,clatter,verb,달그락거리다,"덜컹거리다, 달그락거리다",rattle보다 크고 요란한 소리도 포함,w.clatter,3,main,o1,,
+표현 개선,tug,noun,당김,힘껏 한 번 잡아당김,짧은 동작과 근육 당김을 구분,w.tug,3,main,o2,,
+표현 개선,coil,noun,"둥글게 감은 것, 고리",고리 모양으로 감은 것,일반 고리와 구별,w.coil,3,main,o2,,
+표현 개선,block,noun,구역,(도로로 둘러싸인) 한 구역,도시 문맥 표시,w.block,4,main,o2,,
+표현 개선,deal,verb,다루다,~을 다루다 (deal with),전치사 결합 명시,w.deal,4,main,o1,,
+표현 개선,fail,verb,하지 못하다,~하지 못하다 (fail to),결합 구조 표시,w.fail,4,main,o2,,
+표현 개선,pass,noun,공을 동료에게 넘기는 플레이,동료에게 공을 넘기는 동작,외래어 없이 간결하게,w.pass,4,main,o4,,
+표현 개선,distress,noun,"위난, 조난","위급한 상황, 조난",어려운 한자어를 쉽게,w.distress,2,main,o2,,
+표현 개선,implication,noun,함축,말에 담긴 숨은 뜻,함축을 풀어 설명,w.implication,2,main,o1,,
+표현 개선,implication,noun,영향,"예상되는 영향, 여파",직접 영향과 구분,w.implication,2,main,o2,,
+표현 개선,verdict,noun,평결,배심원의 평결,재판 맥락 명시,w.verdict,2,main,o1,,
+표현 개선,custody,noun,보호·양육권,"보호, 양육권",보호권과 양육권의 구분 명료화,w.custody,2,main,o1,,
+수정 제안,facade,noun,겉모습,속내를 감추는 겉모습,the facade of the hotel은 기존 ‘건물 정면’이에요.,w.facade,2,main,o1,"Behind his calm facade, he was terrified.",그는 겉으로는 태연했지만 속으로는 겁에 질려 있었다.
+표현 개선,glimpse,noun,언뜻 봄,언뜻 보는 것,명사형을 풀어 설명,w.glimpse,2,main,o1,,
+수정 제안,trail,verb,끌리다,뒤로 늘어져 끌리다,사람을 뒤쫓을 때는 ‘뒤따르다’예요.,w.trail,3,main,o3,Her cloak trailed in the dust.,그녀의 망토 자락이 흙바닥에 끌렸다.
+표현 개선,spark,noun,계기,"불씨, 계기",비유가 드러나도록,w.spark,2,main,o2,,
+표현 개선,muted,adj,"소리가 죽은, 나지막한","소리가 약해진, 나지막한",중립적인 표현,w.muted,2,main,o1,,
+표현 개선,strained,adj,억지로 낸,"억지로 지은 (미소 등), 억지로 낸 (소리 등)",한국어에서 미소는 짓고 목소리는 냄,w.strained,2,main,o2,,
+수정 제안,delicate,adj,다루기 힘든,조심스럽게 다뤄야 하는,민감한 화제나 신중함이 필요한 상황에 써요.,w.delicate,2,main,o2,May I ask a delicate question?,조심스러운 질문 하나 해도 될까요?
+수정 제안,utter,verb,말을 내뱉다,"말을 하다, 소리를 내다",말투가 반드시 거친 건 아니에요.,w.utter,2,main,o2,She never uttered a word.,그녀는 한마디도 하지 않았다.
+표현 개선,reserved,adj,내성적인,감정을 잘 드러내지 않는,내향적인 성격으로만 한정하지 않음,w.reserved,2,main,o1,,
+표현 개선,stern,noun,선미,"배의 뒷부분, 선미",낯선 용어 설명,w.stern,3,main,o3,,
+표현 개선,dare,verb,감히 하다,감히 ~하다,동사 결합 표시,w.dare,2,main,o1,,
+표현 개선,dare,noun,도전,"해 보라는 도발, 도전",challenge와 구별,w.dare,2,main,o2,,
+표현 개선,monitor,noun,화면,"모니터, 화면",장치임을 명시,w.monitor,2,main,o2,,
+표현 개선,ruin,noun,폐허,"폐허, 유적 (주로 ruins)",복수 용례 명시,w.ruin,2,main,o2,,
+수정 제안,strike,noun,"타격, 내리침","타격, 한 번 치는 동작",방향은 정해져 있지 않아요. 노동자의 파업은 별도 뜻이에요.,w.strike,2,main,o4,He blocked the first strike.,그는 첫 일격을 막았다.
+표현 개선,sweep,noun,휩쓸기,한 번에 쓸어내는 동작,명사형 구체화,w.sweep,2,main,o3,,
+표현 개선,brood,verb,골똘히 걱정하다,걱정거리를 곱씹다,골똘히 걱정하다의 어색한 조합 개선,w.brood,3,main,o1,,
+표현 개선,brood,noun,한배의 새끼,"한배에서 난 새끼들, 한 둥지의 새끼들",무리를 나타내는 명사,w.brood,3,main,o2,,
+보류,brood,noun,유충,,양봉 용어로는 ‘벌의 알·애벌레·번데기’를 제안해요. 다른 곤충의 용례까지 이 뜻으로 고정하지 않도록 분야 표시를 먼저 확인해요.,w.brood,3,main,o3,The beekeeper checked the brood for signs of disease.,"양봉가는 벌의 알과 애벌레, 번데기에 병의 징후가 있는지 살폈다."
+표현 개선,coax,verb,달래서 유도하다,살살 달래서 ~하게 하다,일상적인 표현,w.coax,2,main,o1,,
+수정 제안,curl,verb,말리다,"돌돌 말리다, 곱슬거리다",손가락을 구부릴 때는 기존 ‘구부리다’를 써요.,w.curl,2,main,o1,The edges of the paper curled in the heat.,열기 때문에 종이 가장자리가 돌돌 말렸다.
+수정 제안,resort,verb,의지하다,다른 방도가 없어 ~에 의존하다 (resort to),뒤에 to와 명사 또는 동명사가 와요.,w.resort,2,main,o1,We had to resort to hand signals.,우리는 어쩔 수 없이 손짓으로 뜻을 전해야 했다.
+수정 제안,smirk,verb,능글맞게 웃다,잘난 듯이 씩 웃다,상대가 얄밉게 느낄 만한 웃음이에요.,w.smirk,2,main,o1,He smirked when I got the answer wrong.,내가 답을 틀리자 그는 잘난 듯이 씩 웃었다.
+수정 제안,smirk,noun,능글맞은 웃음,잘난 듯이 짓는 웃음,동사와 같은 어감을 명사로 보여 줘요.,w.smirk,2,main,o2,The smirk vanished from his face.,그의 얼굴에서 잘난 듯한 웃음이 사라졌다.
+표현 개선,weave,verb,짜다,천이나 바구니를 짜다,짜내다와 혼동 방지,w.weave,2,main,o1,,
+표현 개선,recognition,noun,알아봄,사람이나 사물을 알아보는 것,단독 명사형 개선,w.recognition,2,main,o1,,
+보류,vision,noun,시야,,이 문장에는 ‘시야’가 자연스러워요. She has excellent vision.은 ‘시력이 아주 좋다’이므로 시력은 별도 뜻으로 추가해요.,w.vision,2,main,o1,Her vision blurred as tears filled her eyes.,눈물이 고이자 눈앞이 흐려졌다.
+수정 제안,vision,noun,환영,눈앞에 보이는 환영,‘반갑게 맞이함’과 구별해요. 미래상이라는 뜻도 따로 다뤄요.,w.vision,2,main,o2,He saw a vision of his late wife.,그는 세상을 떠난 아내의 환영을 보았다.
+표현 개선,compartment,noun,열차 등의 객실 칸,열차 안의 칸막이 객실,차량 전체와 구분,w.compartment,3,main,o2,,
+표현 개선,foot,noun,피트(길이 단위),피트 (길이 단위),괄호 앞 띄어쓰기 통일,w.foot,2,main,o2,,
+표현 개선,coat,noun,겉을 덮은 층,표면에 입힌 한 겹,도료 등을 한 번 바른 층,w.coat,2,main,o2,,
+표현 개선,red,adj,빨간색의,빨간,관형형을 자연스럽게,w.red,2,main,o1,,
+표현 개선,green,adj,초록색의,초록색인,색상 형용사 표현 다듬기,w.green,2,main,o1,,
+표현 개선,blue,adj,파란색의,파란,관형형을 자연스럽게,w.blue,2,main,o1,,
+표현 개선,white,adj,흰색의,흰,관형형을 자연스럽게,w.white,2,main,o1,,
+표현 개선,black,adj,검은색의,검은,관형형을 자연스럽게,w.black,2,main,o1,,
+수정 제안,give,verb,웃음·한숨 등을 내다,"웃다, 한숨을 쉬다 (give a laugh, give a sigh)",뒤에 오는 명사에 맞춰 우리말 동사를 골라요. 웃음의 크기는 정해져 있지 않아요.,w.give,3,main,o2,She gave a sigh of relief.,그녀는 안도의 한숨을 쉬었다.
+표현 개선,grey,adj,회색의,회색인,색상 형용사 표현 다듬기,w.grey,2,main,o1,,
+표현 개선,outside,prep,~의 밖에,"~ 밖에, ~ 바깥에",불필요한 의 제거,w.outside,2,main,o3,,
+표현 개선,inside,prep,~의 안에,~ 안에,불필요한 의 제거,w.inside,2,main,o3,,
+수정 제안,hiss,verb,이를 악물고 낮게 말하다,낮고 날카롭게 쏘아붙이다,이를 악물었다는 동작까지 덧붙이지 않아요.,w.hiss,2,main,o2,"“Keep quiet,” she hissed.",“조용히 해.” 그녀가 낮고 날카롭게 쏘아붙였다.
+수정 제안,snort,noun,콧소리,"코웃음 소리, 콧김을 뿜는 소리",a snort of disbelief는 ‘못 믿겠다는 듯한 코웃음’이에요.,w.snort,3,main,o3,The horse gave a loud snort.,말이 푸르릉 소리를 내며 콧김을 뿜었다.
+표현 개선,shuffle,noun,끄는 발소리,발을 끌며 걷는 소리,동작의 주체 명시,w.shuffle,2,main,o4,,
+표현 개선,clink,verb,유리나 금속이 맑게 부딪히다,유리나 금속이 부딪혀 맑은 소리가 나다,맑게가 소리를 수식하도록 조정,w.clink,2,main,o1,,
+표현 개선,briskly,adv,사무적으로 딱딱하게,"사무적으로, 딱 부러지게",딱딱한 태도로만 단정하지 않음,w.briskly,2,main,o2,,
+표현 개선,galley,noun,옛날 노를 젓는 배,"노를 저어 움직이던 옛 배, 갤리선",주체가 모호한 표현 개선,w.galley,2,main,o2,,
+보류,parchment,noun,유산지,,요리에서는 ‘제빵용 종이(종이 포일)’를 제안해요. parchment paper가 아닌 단독형도 쓰여요. 문서 문맥의 양피지와 구분해요.,w.parchment,2,main,o2,Line the tray with parchment.,오븐 팬에 종이 포일을 깔아 주세요.
+표현 개선,dubious,adj,의심스러워하는,"의심을 품은, 미심쩍어하는",자연스러운 감정 표현,w.dubious,2,main,o1,,
