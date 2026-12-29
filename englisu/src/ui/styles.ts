@@ -560,7 +560,7 @@ details.fold[open]>summary::after{content:'▴'}
 .card-entry-art img{width:100%;height:100%;object-fit:cover;display:block}
 .card-entry-go{flex:none;font-size:20px;color:var(--pri);padding:0 4px}
 @media (max-width:330px){.card-entry-go{display:none}}
-/* 글꼴: 한국어와 영어 모두 고딕으로 통일한다(쮠 · 찌삐삐 결정, 영어 세리프를 쓰던 것을 바꿈) */
+/* 글꼴: 한국어와 영어 모두 고딕으로 통일한다(영어 세리프를 쓰던 것을 바꿈) */
 .en,.en input,.q-line,.ex-term{font-family:inherit;letter-spacing:0}
 /* 풀이 화면(학습 UX 2.0 ①): 뜻은 제목으로, 단어 수는 다음 줄 */
 .q-mean{margin:0;font-size:23px;line-height:1.35;font-weight:800;word-break:keep-all;overflow-wrap:anywhere}
@@ -756,7 +756,7 @@ input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
 .bath-tools .bath-tool.t1{left:48.9%;top:61.6%;width:33.2%}
 .bath-tools .bath-tool.t2{left:68.3%;top:14%;width:45.3%}
 .bath-tools .bath-tool img{display:block;width:100%}
-/* 샤워기의 물: 방울이 아니라 가는 물줄기 여섯 가닥이 샤워기 아래에서 비스듬히 흘러내린다(쮠 요청). 끝으로 갈수록 옅어진다 */
+/* 샤워기의 물: 방울이 아니라 가는 물줄기 여섯 가닥이 샤워기 아래에서 비스듬히 흘러내린다. 끝으로 갈수록 옅어진다 */
 .bath-tools .bath-drop{position:absolute;top:44%;width:2.6%;height:58%;border-radius:999px;transform-origin:50% 0;transform:rotate(var(--tilt,16deg));background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(190,238,255,.9) 30%,rgba(150,215,245,.75) 70%,rgba(150,215,245,0));opacity:0;pointer-events:none}
 .bath-tools.still.spraying .bath-drop{opacity:.9}
 .bath-tools.still .bath-squirt{opacity:.9;top:44%;left:50%}

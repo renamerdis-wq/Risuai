@@ -179,6 +179,14 @@ if (!dev) {
     console.error('빌드 실패: dist/englisu.js 에 HTML 주석 여는 표기가 들어 있어요. 정규식이나 문자열에서 \\x3C!-- 로 바꿔 주세요.');
     process.exit(1);
   }
+  // 배포 파일에 만든 사람들의 별명이 들어가면 안 된다. 번들은 한글을 \\uXXXX 로 적으므로 풀어서 찾는다(그대로 찾으면 늘 0건으로 보인다).
+  // 별명은 이 파일에 글자로 적지 않고 코드값으로 둔다.
+  const plain = readFileSync(join(root, 'dist/englisu.js'), 'utf8').replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+  const nick = [[0xcba0], [0xcc0c, 0xc090, 0xc090], [0xd074, 0xb85c, 0xca29]].map((c) => String.fromCharCode(...c)).filter((n) => plain.includes(n));
+  if (nick.length) {
+    console.error(`빌드 실패: dist/englisu.js 에 별명 ${nick.length}종이 들어 있어요(문자열 안의 CSS 주석 등). src 에서 지워 주세요.`);
+    process.exit(1);
+  }
   console.log(`dist/englisu.js ${(size / 1024).toFixed(0)} KB · v${pkg.version}`);
 } else {
   mkdirSync(join(root, 'dist-dev'), { recursive: true });

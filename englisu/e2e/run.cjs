@@ -7859,7 +7859,7 @@ async function chooseDevice(page) {
       await enter(p, 'A2', 'It means a lot.');
       await openRow('means');
       let v = await view();
-      expect(v.top.join('|') === '뜻하다|의도하다' && v.more === '다른 뜻 1개 보기' && v.open === false && v.all.includes('수단 (means)') && !v.all.includes('못된') && v.on === 0 && v.note.includes('mean 단독에 이 뜻을 붙이지 않아요'), 'It means …: 동사 두 풀이를 먼저, 명사는 [다른 뜻 1개 보기]에 접힘(못된은 형태상 제외), 미리 고르지 않음, 참고 설명: ' + JSON.stringify(v));
+      expect(v.top.join('|') === '뜻하다|의도하다' && v.more === '다른 뜻 1개 보기' && v.open === false && v.all.includes('수단 (means)') && !v.all.includes('못된') && v.on === 0 && v.note.includes('means라고 써요'), 'It means …: 동사 두 풀이를 먼저, 명사는 [다른 뜻 1개 보기]에 접힘(못된은 형태상 제외), 미리 고르지 않음, 참고 설명: ' + JSON.stringify(v));
       await shot(p, '175-word-lead-390');
       // (1.83.1) 펼치면 '다른 뜻 접기'로 바뀌고, 접힌 쪽을 고른 뒤 접어도 선택이 남는다
       await p.locator('#cf-more summary').click();
