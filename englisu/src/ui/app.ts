@@ -295,7 +295,8 @@ export class App {
             },
             shopIcon(),
             h('span.lbl', '상점'),
-            opt.shopBadge ? h('i.badge', opt.shopBadge) : null,
+            // 배지의 앞말('이벤트 ')은 좁은 화면에서 숨길 수 있게 따로 싼다(접근성 이름은 단추의 글자 전체로 남는다).
+            opt.shopBadge ? h('i.badge', /^(\S+ )(.+)$/.test(opt.shopBadge) ? [h('span.bpre', RegExp.$1), RegExp.$2] : opt.shopBadge) : null,
           )
         : null,
       opt.right === undefined ? h('button.pill.chat', { type: 'button', onclick: () => this.closeToChat(), 'aria-label': '채팅으로 돌아가기' }, icon('chat'), h('span.lbl', '채팅으로')) : opt.right,

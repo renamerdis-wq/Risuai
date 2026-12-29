@@ -835,6 +835,13 @@ header.top.fit.fit4 h1 .logo{display:none}
 .urow.sview .uex{margin-top:0;padding-top:0;border-top:0;margin-bottom:8px}
 .urow.sview .uex .en{font-size:15.5px;line-height:1.5}
 .urow.sview .uterm{font-size:14.5px}
+/* (1.83.1) 뜻 고르기: 질문 옆에 사전 찾기, 바로 아래 선택지 */
+.cf-askrow{align-items:center;gap:8px;margin:10px 0 6px}
+.cf-askrow p{margin:0;min-width:0}
+.cf-askrow .btn{flex:none;white-space:nowrap;padding:0 10px}
+/* (1.83.1) 상점의 이벤트 배지는 한 줄로: 좁아서 상점이 아이콘만 남으면 날짜만 적는다 */
+.shop-btn .badge{white-space:nowrap}
+header.top.fit.fit3 .shop-btn .badge .bpre{display:none}
 /* (L31) 뜻 고르기: 원문과 번역을 늘 펼쳐 둔다 */
 .cf-ctx .ko{margin-top:8px}
 

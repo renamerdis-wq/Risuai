@@ -430,7 +430,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         h('span.check', { html: ICON.check }),
         h('div.grow', label, from ? h('div.tiny', from) : null),
       );
-    const input = h('input.field', { id: 'cf-text', value: cf.text, maxlength: MEANING_MAX, placeholder: '이 문장에서의 뜻을 직접 적어요', 'aria-label': '내가 적는 뜻' }) as HTMLInputElement;
+    const input = h('input.field', { id: 'cf-text', value: cf.text, maxlength: MEANING_MAX, placeholder: wordOpts ? '맞는 풀이가 없으면 직접 적어요' : '이 문장에서의 뜻을 직접 적어요', 'aria-label': '내가 적는 뜻' }) as HTMLInputElement;
     input.addEventListener('input', () => {
       cf.text = input.value;
       cf.pick = '__custom';
@@ -451,11 +451,12 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     const more = h(
       'details',
       { id: 'cf-more', 'data-noscroll': '' },
-      h('summary', `다른 뜻 ${rest.length}개 보기`),
+      h('summary', { id: 'cf-more-sum' }, !!cf.moreOpen || rest.some((o) => o.id === cf.pick) ? '다른 뜻 접기' : `다른 뜻 ${rest.length}개 보기`),
       rest.map((o) => radio(o.id, h('div.ko.lead', { style: 'margin:0' }, o.ko), wordOpts ? o.from : undefined)),
     ) as HTMLDetailsElement;
     more.open = !!cf.moreOpen || rest.some((o) => o.id === cf.pick);
-    more.addEventListener('toggle', () => (cf.moreOpen = more.open));
+    // 펼친 뒤에는 '다른 뜻 접기'로 바뀐다(고른 뜻은 그대로다. 접힌 쪽을 골라 둔 채 접어도 선택은 남는다).
+    more.addEventListener('toggle', () => ((cf.moreOpen = more.open), (more.querySelector('summary')!.textContent = more.open ? '다른 뜻 접기' : `다른 뜻 ${rest.length}개 보기`)));
     const choices = hinted
       ? h(
           'div',
@@ -515,24 +516,24 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
                 : null,
       ),
       // 사전에서 찾기: 기기 안의 사전만 연다(이 화면은 모델 요청이 없다는 약속을 지킨다). 적는 칸은 아래의 '직접 적기'가 맡는다.
-      h('div.row', { style: 'margin-top:8px' }, h('span.grow'), btn('🔎 사전에서 찾기', () => openDict(app, { query: m.display, scope: st.scope || '', write: false }), 'sm ghost', { id: 'cf-dict' })),
-      hinted
-        ? h('p', { id: 'cf-ask', style: 'margin:12px 0 6px' }, h('b', m.display), ' · 이 문장에서는 어떤 뜻일까요?')
-        : wordOpts
-          ? h('p', { id: 'cf-ask', style: 'margin:12px 0 4px' }, h('b', m.display), ' · 이 문장에서는 어떤 뜻일까요?')
-          : h('p', { id: 'cf-ask', style: 'margin:12px 0 4px' }, h('b', m.display), ' 의 뜻이 이 문장에서 맞는지 봐 주세요.'),
-      hinted
+      // (1.83.1) 질문과 사전 찾기를 한 줄에 두고 선택지를 바로 잇는다(320px에서도 첫 풀이가 아래 고정 단추에 가리지 않게).
+      // 사전에서 찾기: 기기 안의 사전만 연다(이 화면은 모델 요청이 없다는 약속을 지킨다). 적는 칸은 아래의 '직접 적기'가 맡는다.
+      h(
+        'div.row.cf-askrow',
+        h('p.grow', { id: 'cf-ask' }, h('b', m.display), hinted || wordOpts ? ' · 이 문장에서는 어떤 뜻일까요?' : ' 의 뜻이 이 문장에서 맞는지 봐 주세요.'),
+        btn('🔎 사전', () => openDict(app, { query: m.display, scope: st.scope || '', write: false }), 'sm ghost', { id: 'cf-dict', 'aria-label': '사전에서 찾기' }),
+      ),
+      hinted || wordOpts
         ? null
         : unsure
           ? h('p.tiny', { id: 'cf-unsure' }, `가능한 뜻: ${m.ko}. 하나를 고르거나 직접 적어 주세요.`)
-          : wordOpts
-            ? [
-                h('p.tiny', { id: 'cf-opts-guide' }, wordOpts.length ? '맞는 풀이가 없으면 직접 적을 수 있어요.' : `사전의 풀이 가운데 ${en.slice(m.start, m.end)}에 맞는 것이 없어요. 문장을 보고 뜻을 직접 적어 주세요.`),
-                m.optsCut && wordOpts.length ? h('p.tiny', { id: 'cf-opts-cut' }, `${en.slice(m.start, m.end)}에는 쓰이지 않는 풀이 ${m.optsCut}개를 뺐어요. 전체는 [사전에서 찾기]에 있어요.`) : null,
-                m.note ? h('p.tiny', { id: 'cf-note' }, '참고 · ' + m.note) : null,
-              ]
-            : h('p.tiny', '사전의 대표 뜻이에요. 문장과 다르면 다른 뜻을 고르거나 직접 고쳐 적을 수 있어요.'),
+          : h('p.tiny', '사전의 대표 뜻이에요. 문장과 다르면 다른 뜻을 고르거나 직접 고쳐 적을 수 있어요.'),
+      // 맞는 풀이가 없는 형태만 선택지 위에서 알린다(직접 적어야 하므로).
+      wordOpts && !wordOpts.length ? h('p.tiny', { id: 'cf-opts-guide' }, `사전의 풀이 가운데 ${en.slice(m.start, m.end)}에 맞는 것이 없어요. 문장을 보고 뜻을 직접 적어 주세요.`) : null,
       choices,
+      // 뺀 풀이 안내와 참고 설명은 선택지 아래에 둔다.
+      wordOpts && wordOpts.length && m.optsCut ? h('p.tiny', { id: 'cf-opts-cut' }, `${en.slice(m.start, m.end)}에는 쓰이지 않는 풀이 ${m.optsCut}개를 뺐어요. 전체는 [🔎 사전]에 있어요.`) : null,
+      wordOpts && m.note ? h('p.tiny', { id: 'cf-note' }, '참고 · ' + m.note) : null,
       // 뜻 확인(AI): 사전의 뜻이 이상해 보일 때 누른다. 누르기 전에는 보내지 않고, 보낼 내용을 보여 준 뒤 한 번만 보낸다.
       // 답은 참고용이다: 뜻을 대신 고르지 않는다. 다음 후보로 넘어갔으면 늦게 온 답은 버린다.
       (() => {

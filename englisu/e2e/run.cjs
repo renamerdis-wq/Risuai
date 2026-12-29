@@ -7557,6 +7557,9 @@ async function chooseDevice(page) {
       expect(!(hd.chatLbl && (!hd.closetLbl || !hd.shopLbl)), `${tag} 상단: [채팅으로]의 글자가 옷장 · 상점 글자보다 먼저 숨음: ` + JSON.stringify(hd));
       if (w >= 768) expect(hd.fit === '' && hd.chatLbl && hd.closetLbl && hd.shopLbl, `${tag} 넓은 화면: 글자를 모두 보임: ` + JSON.stringify(hd));
       if (w === 320) expect(!hd.chatLbl, `${tag} 좁은 화면: [채팅으로]는 말풍선 아이콘만: ` + JSON.stringify(hd));
+      // (1.83.1) 이벤트 배지는 한 줄이다. 상점이 아이콘만 남으면 날짜만 적는다
+      const bd = await dev(p, () => { const b = document.querySelector('.shop-btn .badge'); const r = b.getBoundingClientRect(); const lh = parseFloat(getComputedStyle(b).fontSize); const pre = b.querySelector('.bpre'); return { h: Math.round(r.height), one: r.height < lh * 2.2, shown: (pre && getComputedStyle(pre).display !== 'none' ? pre.textContent : '') + b.lastChild.textContent, in: r.right <= innerWidth + 0.5 && r.left >= 0 }; });
+      expect(bd.one && bd.in && (hd.shopLbl ? bd.shown === '이벤트 ~1/1' : bd.shown === '~1/1'), `${tag} 이벤트 배지: 한 줄(상점이 아이콘만이면 날짜만): ` + JSON.stringify(bd));
       if ((w === 320 && acorns === 10) || w === 390 || w === 768) await shot(p, `170-top-${w}`);
       // 창이 넓어지면 다시 글자를 보인다
       if (w === 320 && acorns === 10) { await p.setViewportSize({ width: 800, height: 900 }); await p.waitForTimeout(200); const wide = await head(p); expect(wide.chatLbl && wide.closetLbl && wide.shopLbl && wide.name === '잉글리수', '창을 넓히면 글자를 모두 다시 보임: ' + JSON.stringify(wide)); }
@@ -7783,6 +7786,13 @@ async function chooseDevice(page) {
         expect(want.every((x) => v.opts.includes(x)) && (!c.opts || v.opts.length === c.opts.length) && !v.opts.some((x) => c.none && x.includes(c.none)), `${tag} 풀이마다 품사가 붙고, 이 형태에서 가능한 것만 보임: ` + JSON.stringify(v.opts));
         expect(v.on === 0 && v.keepOff && v.custom && v.dict && v.reqs === 0, `${tag} 아무것도 미리 고르지 않음(단추 꺼짐), 직접 적기와 사전 찾기는 늘 있음, 요청 0건: ` + JSON.stringify({ on: v.on, keepOff: v.keepOff }));
         if (c.cut) expect(v.cut.includes(`${c.form}에는 쓰이지 않는 풀이 ${c.cut}개를 뺐어요`), `${tag} 형태 때문에 뺀 풀이가 있다고 알림: ` + v.cut);
+        // (1.83.1) 번역이 펼쳐져 있어도 첫 풀이가 아래 고정 단추에 가리지 않고 온전히 보인다. 사전 찾기는 질문 옆, 안내는 선택지 아래
+        if (c.form === 'hauling') {
+          await dev(p, (en) => { const a = window.__dev.app; (a.scratch.find.trs = a.scratch.find.trs || {})[en] = '양배추를 실은 화물차가 우리 곁을 지나갔다.'; return a.render(); }, c.en);
+          await p.waitForSelector('#cf-ko');
+        }
+        const lay = await dev(p, () => { const r = (q) => { const e = typeof q === 'string' ? document.querySelector(q) : q; return e ? e.getBoundingClientRect() : null; }; const first = document.querySelector('.cf-opt[data-sense]:not([data-sense="__custom"])'); const f = r(first); const bar = r('.actionbar'); const mr = r('main'); const ask = r('#cf-ask'); const dict = r('#cf-dict'); const cut = r('#cf-opts-cut'); const last = [...document.querySelectorAll('.cf-opt')].pop().getBoundingClientRect(); const hit = document.elementFromPoint(f.left + f.width / 2, f.top + f.height / 2); return { ko: !!document.querySelector('#cf-ko'), top: document.querySelector('main').scrollTop, firstIn: f.top >= mr.top && f.bottom <= Math.min(mr.bottom, bar.top) + 0.5, firstHit: !!hit && first.contains(hit), sameRow: Math.abs((ask.top + ask.bottom) / 2 - (dict.top + dict.bottom) / 2) < 16 && dict.left > ask.left, dictH: Math.round(dict.height), cutBelow: !cut || cut.top >= last.bottom - 1, guide: !!document.querySelector('#cf-opts-guide'), ph: document.querySelector('#cf-text').placeholder }; });
+        expect(lay.top === 0 && lay.firstIn && lay.firstHit && lay.sameRow && lay.dictH >= 44 && lay.cutBelow && !lay.guide && lay.ph === '맞는 풀이가 없으면 직접 적어요' && (c.form !== 'hauling' || lay.ko), `${tag} 스크롤 없이 첫 풀이가 온전히 보이고 눌림(번역 펼침 포함), 사전 찾기는 질문 옆, 뺀 풀이 안내는 선택지 아래, 직접 입력 안내는 입력칸에: ` + JSON.stringify(lay));
         if (c.form === 'hauling' || c.form === 'light') await shot(p, `175-word-options-${c.form}-${w}`);
         // 고른다 → 목록에 그 풀이 하나만 → 담는다
         const more = p.locator('#cf-more');
@@ -7851,6 +7861,24 @@ async function chooseDevice(page) {
       let v = await view();
       expect(v.top.join('|') === '뜻하다|의도하다' && v.more === '다른 뜻 1개 보기' && v.open === false && v.all.includes('수단 (means)') && !v.all.includes('못된') && v.on === 0 && v.note.includes('mean 단독에 이 뜻을 붙이지 않아요'), 'It means …: 동사 두 풀이를 먼저, 명사는 [다른 뜻 1개 보기]에 접힘(못된은 형태상 제외), 미리 고르지 않음, 참고 설명: ' + JSON.stringify(v));
       await shot(p, '175-word-lead-390');
+      // (1.83.1) 펼치면 '다른 뜻 접기'로 바뀌고, 접힌 쪽을 고른 뒤 접어도 선택이 남는다
+      await p.locator('#cf-more summary').click();
+      await p.waitForTimeout(120);
+      expect((await p.locator('#cf-more summary').innerText()) === '다른 뜻 접기' && (await view()).open === true, '펼친 뒤: [다른 뜻 접기]');
+      await p.locator('.cf-opt', { has: p.locator('.ko', { hasText: '수단 (means)' }) }).click();
+      await p.waitForTimeout(150);
+      v = await view();
+      expect(v.on === 1 && v.open === true && v.more === '다른 뜻 접기' && !v.keepOff, '접힌 쪽의 풀이를 고름: 펼친 채 유지 · 단추 켜짐: ' + JSON.stringify(v));
+      await p.locator('#cf-more summary').click();
+      await p.waitForTimeout(100);
+      v = await view();
+      expect(v.more === '다른 뜻 1개 보기' && v.open === false && !v.keepOff, '접어도 고른 뜻은 유지(단추 켜짐), 문구는 다시 [다른 뜻 1개 보기]: ' + JSON.stringify(v));
+      await p.setViewportSize({ width: 320, height: 568 });
+      await p.waitForTimeout(150);
+      const small = await dev(p, () => { const first = document.querySelector('#cf-lead > .cf-opt'); const f = first.getBoundingClientRect(); const bar = document.querySelector('.actionbar').getBoundingClientRect(); const mr = document.querySelector('main').getBoundingClientRect(); return { top: document.querySelector('main').scrollTop, firstIn: f.top >= mr.top && f.bottom <= Math.min(mr.bottom, bar.top) + 0.5, fits: document.documentElement.scrollWidth <= innerWidth }; });
+      expect(small.top === 0 && small.firstIn && small.fits, '320×568 It means a lot.: 첫 풀이가 스크롤 없이 온전히 보임: ' + JSON.stringify(small));
+      await shot(p, '175-word-lead-320');
+      await p.setViewportSize({ width: 390, height: 844 });
       await p.locator('#cf-close').click();
       // 맞는 풀이가 없는 형태: 권하지 않고 직접 적는다
       await enter(p, 'B2', 'It was stricken.');
