@@ -937,7 +937,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     const cfSec = confirms.length
       ? h(
           'details.fold.usec.ufold',
-          { id: 'lex-confirm', open: cfIsOpen ? true : undefined, ontoggle: (e: Event) => (st.cfOpen = (e.currentTarget as HTMLDetailsElement).open) },
+          { id: 'lex-confirm', 'data-noscroll': '', open: cfIsOpen ? true : undefined, ontoggle: (e: Event) => (st.cfOpen = (e.currentTarget as HTMLDetailsElement).open) },
           h('summary', { id: 'lex-confirm-title' }, h('h3', { style: 'display:inline;margin:0;font-size:15px' }, cfTitle), cfChosen ? h('span.tiny', ` · ${cfChosen}개 선택`) : null),
           h('p.tiny', { style: 'margin:4px 0 6px' }, '뜻을 고른 뒤 함께 담아요'),
           h('div.ulist', cfRows),

@@ -1155,7 +1155,7 @@ async function chooseDevice(page) {
     const counts = await p.locator('#lex-counts').innerText();
     expect(/^사전 3 · 뜻 확인 \d+ · AI 요청 0회$/.test(counts), '실제 수를 구분해 표시: ' + counts);
     const rows = await dev(p, () => [...document.querySelectorAll('.lexpick')].map((r) => ({ term: r.querySelector('.uterm').textContent, ko: r.querySelector('.uko').textContent, on: r.classList.contains('on') })));
-    expect(rows.length === 3 && new Set(rows.map((r) => r.term)).size === 3 && rows.every((r) => r.ko && !r.on) && (await p.locator('#sec-dict h3').innerText()).replace(/\s+/g, ' ') === '내장 사전 3', '서로 다른 표현 세 장(표현과 뜻), 미선택으로 시작: ' + JSON.stringify(rows));
+    expect(rows.length === 3 && new Set(rows.map((r) => r.term)).size === 3 && rows.every((r) => r.ko && !r.on) && (await p.locator('#sec-dict h3').innerText()).replace(/\s+/g, ' ') === '바로 담기 3', '서로 다른 표현 세 장(표현과 뜻), 미선택으로 시작(구역 이름은 바로 담기): ' + JSON.stringify(rows));
     const spoil = await dev(p, () => [...document.querySelectorAll('.lexpick .chip')].map((c) => c.textContent).join('|'));
     expect(!/folded|away|shook|cleared|moment/.test(spoil), '칩에 정답이 드러나지 않음: ' + spoil);
     expect((await p.locator('#lex-confirm h3').innerText()).includes('뜻 확인') && (await p.locator('#lex-confirm .sense-btn').first().innerText()) === '뜻 고르기', '뜻 확인 후보는 따로 표시(뜻을 골라야 고를 수 있음)');
@@ -1236,7 +1236,7 @@ async function chooseDevice(page) {
     await p.waitForSelector('#lex-confirm');
     // (L25 통합 화면) 뜻 확인은 '고르기'까지만 한다: 카드도 원문도 [선택한 표현 담기]를 눌러야 저장된다.
     const title = (await p.locator('#lex-confirm h3').innerText()).replace(/\s+/g, ' ');
-    expect(/^뜻 확인 [3-9]\d*$/.test(title) && (await p.locator('#sec-dict h3').innerText()).includes('내장 사전'), '내장 사전과 뜻 확인을 구역으로 나눠 표시: ' + title);
+    expect(/^(뜻 확인|추가 낱말) [3-9]\d*개/.test(title) && (await p.locator('#sec-dict h3').innerText()).includes('바로 담기'), '바로 담기와 뜻 확인을 구역으로 나눠 표시(L34): ' + title);
     const snap = () => dev(p, () => { const d = window.__dev.app.store.data; const f = window.__dev.app.scratch.find || {}; return { s: d.sentences.length, cards: d.cards.map((c) => ({ expr: c.exprId, sense: c.senseId, ko: c.meaningKo, src: c.source })), lu: d.lexUser || null, sel: f.sel ? f.sel.size : 0, picks: Object.keys(f.cfPick || {}).length, session: !!d.session }; });
     expect((await snap()).s === 0, '확인 전에는 저장 0건');
     await tap(p, '하나씩 확인하기');
@@ -5537,7 +5537,7 @@ async function chooseDevice(page) {
     // 설정의 사전 안내에 합친 개수가 보인다
     await toSettings(p);
     const info = await p.locator('#lex-info').innerText();
-    expect(info.includes('표현 438개') && info.includes('낱말 1749개'), '사전 개수: ' + info.slice(0, 60));
+    expect(info.includes('표현 438개') && info.includes('낱말 1750개'), '사전 개수: ' + info.slice(0, 60));
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
@@ -7000,7 +7000,7 @@ async function chooseDevice(page) {
       await p.locator('#finish-more').click();
       await p.waitForSelector('#lex-head');
       const head = await dev(p, () => ({ sec: (document.querySelector('#sec-dict h3') || {}).textContent || '', body: document.querySelector('main').innerText }));
-      expect(head.sec.startsWith('내장 사전') && !head.body.includes('기기에서 찾') && !head.body.includes('기기 사전'), `${tag} 더 담기로 들어간 찾기 결과: '내장 사전'으로 통일: ` + head.sec);
+      expect(head.sec.startsWith('바로 담기') && !head.body.includes('기기에서 찾') && !head.body.includes('기기 사전'), `${tag} 더 담기로 들어간 찾기 결과: 구역 이름 '바로 담기'(L34), 예전 이름 없음: ` + head.sec);
       await shot(p, `147-more-${w}`);
       await p.locator('#sel-all').click();
       await p.locator('#lex-save').click();
@@ -7079,15 +7079,15 @@ async function chooseDevice(page) {
       // 지어낸 장면에 고급 표현(C1 추정)을 넣고 C1 학습자로 본다
       await setChat(p, ['Mara shook her head and set the lantern on the step. She betrayed no sign of recognition.', 'For a moment nobody spoke. Then Tom cleared his throat and looked away.', 'She folded her arms and waited by the door. I dare say he meant well.']);
       const c1 = await lexView(p, 'C1');
-      expect(c1.order.startsWith('lex-confirm') && c1.lines.length >= 1 && c1.lines[0].includes('내 수준 C1') && c1.lines.some((l) => l.includes('추정 C1')) && c1.fits, `${tag} C1 학습자: 내 수준의 후보(뜻 확인)가 먼저, 수준 표시와 함께: ` + JSON.stringify(c1));
-      expect(c1.lower && /^함께 익힐 표현 \d+개$/.test(c1.lower) && c1.open === false && c1.on === 0 && c1.save === '선택한 표현 담기:true' && c1.reqs === 0 && c1.cards === 0, `${tag} C1 학습자: 낮은 표현은 접혀 있고 선택이 없음(찾기만으로 저장 · 요청 없음): ` + JSON.stringify({ lower: c1.lower, open: c1.open, on: c1.on, save: c1.save }));
+      // (L34) C1 학습자에게도 바로 담을 표현이 먼저 펼쳐진다(예전의 '함께 익힐 표현' 접기는 없다). 수준은 구역 안의 순서에만 쓴다: 뜻 확인 안에서는 내 수준이 먼저
+      expect(c1.order.startsWith('sec-dict') && !c1.lower && c1.picks >= 1 && c1.lines.length >= 1 && c1.lines[0].includes('내 수준 C1') && c1.lines.some((l) => l.includes('추정 C1')) && c1.fits, `${tag} C1 학습자: 바로 담기가 먼저 펼쳐지고, 뜻 확인 안에서는 내 수준의 후보가 먼저(수준 표시와 함께): ` + JSON.stringify(c1));
+      expect(c1.on === 0 && c1.save === '선택한 표현 담기:true' && c1.reqs === 0 && c1.cards === 0, `${tag} C1 학습자: 미선택으로 시작(찾기만으로 저장 · 요청 없음): ` + JSON.stringify({ on: c1.on, save: c1.save }));
       await shot(p, `148-l28-c1-${w}`);
-      // 펼쳐서 하나를 고르면 제목에 선택 수, 접어도 유지
-      await p.locator('#lex-lower-title').click();
-      await p.locator('#lex-lower .lexpick .ucheck').first().click();
+      // 바로 담기에서 하나를 고르면 아래 단추에 선택 수
+      await p.locator('#sec-dict .lexpick .ucheck').first().click();
       await p.waitForTimeout(200);
-      const picked = await dev(p, () => ({ title: document.querySelector('#lex-lower-title').textContent, save: document.querySelector('#lex-save').textContent, open: document.querySelector('#lex-lower').open }));
-      expect(/· 1개 선택$/.test(picked.title) && picked.save === '선택한 표현 담기 · 1장' && picked.open, `${tag} 직접 고르면 제목과 아래 단추에 선택 수: ` + JSON.stringify(picked));
+      const picked = await dev(p, () => ({ save: document.querySelector('#lex-save').textContent }));
+      expect(picked.save === '선택한 표현 담기 · 1장', `${tag} 직접 고르면 아래 단추에 선택 수: ` + JSON.stringify(picked));
       // 뜻 확인은 내 수준의 후보부터
       await p.locator('#cf-start').click();
       await p.waitForSelector('#cf-head');
@@ -7095,7 +7095,7 @@ async function chooseDevice(page) {
       expect(/betrayed no sign of|dare say/.test(cf), `${tag} 뜻 확인은 내 수준의 후보부터 시작: ` + cf.slice(0, 120));
       await p.locator('#cf-head').getByText('닫기').click();
       await p.waitForSelector('#lex-head');
-      expect((await dev(p, () => ({ t: document.querySelector('#lex-lower-title').textContent }))).t.endsWith('1개 선택'), `${tag} 뜻 확인을 닫고 와도 선택 유지`);
+      expect((await dev(p, () => document.querySelector('#lex-save').textContent)) === '선택한 표현 담기 · 1장', `${tag} 뜻 확인을 닫고 와도 선택 유지`);
       expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
       await p.context().close();
     }
@@ -7106,7 +7106,7 @@ async function chooseDevice(page) {
     await setChat(p, ['Mara shook her head and set the lantern on the step.', 'For a moment nobody spoke. Then Tom cleared his throat and looked away.', 'She folded her arms and waited by the door.', 'He stepped back from the window.']);
     const c2 = await lexView(p, 'C2');
     if (c2.lower) expect(c2.open === false, 'C2 학습자(가상 장면에 내 수준 후보가 있을 때): 낮은 표현은 접힘: ' + JSON.stringify(c2));
-    else expect((c2.noUpper && c2.noUpper.startsWith('이번엔 C2 표현과 낱말을 찾지 못했어요.')) || c2.picks === 0, 'C2 학습자(고급 후보 없음): 안내와 함께 낮은 표현을 펼쳐 보여 줌: ' + JSON.stringify(c2));
+    else expect(!c2.noUpper && !c2.lower && c2.order.startsWith('sec-dict') && c2.on === 0, 'C2 학습자(고급 후보 없음): 바로 담을 표현이 그대로 펼쳐져 먼저 보임(L34: 따로 안내 · 접기 없음): ' + JSON.stringify(c2));
     await p.context().close();
   });
 
@@ -8118,7 +8118,7 @@ async function chooseDevice(page) {
       await p.waitForTimeout(200);
       v = await state(p);
       const out = Number(v.usage.split(':')[1]);
-      expect(v.usage.startsWith('cancelled:') && out > 15000 && v.usage.split(',').length === 1 && v.recs === 0 && v.cache === 0 && !v.running && v.list === '✦ AI로 단어·표현 더 찾기', '받지 않기로 한 뒤 늦은 답: 같은 기록에 사용량만 채우고(취소 상태 유지) 결과는 쓰지 않음, 잠금 해제: ' + JSON.stringify(v));
+      expect(v.usage.startsWith('cancelled:') && out > 15000 && v.usage.split(',').length === 1 && v.recs === 0 && v.cache === 0 && !v.running && v.list === '✦ AI로 표현 더 찾기 ›', '받지 않기로 한 뒤 늦은 답: 같은 기록에 사용량만 채우고(취소 상태 유지) 결과는 쓰지 않음, 잠금 해제: ' + JSON.stringify(v));
       await p.context().close();
     }
     {
@@ -8139,7 +8139,7 @@ async function chooseDevice(page) {
       await p.waitForSelector('#ai-job', { state: 'detached' });
       await p.waitForFunction(() => !window.__dev.app.flight.running);
       let v = await state(p);
-      expect(v.job === null && !v.running && v.reqs === 1 && v.usage.startsWith('timeout:0') && v.list === '✦ AI로 단어·표현 더 찾기', '300초 뒤 정리: 시간 초과로 기록하고 잠금 해제(자동 재전송 없음): ' + JSON.stringify(v));
+      expect(v.job === null && !v.running && v.reqs === 1 && v.usage.startsWith('timeout:0') && v.list === '✦ AI로 표현 더 찾기 ›', '300초 뒤 정리: 시간 초과로 기록하고 잠금 해제(자동 재전송 없음): ' + JSON.stringify(v));
       // 새 전송은 미리보기와 재승인을 거친다
       await p.locator('#lex-ai').click();
       await aiPick(p);
