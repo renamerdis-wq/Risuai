@@ -28,7 +28,10 @@ const ICON = '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3.2c.
   let isOpen = false;
   const open = async () => {
     try {
+      // 여는 데 쓴 누름이 새 화면의 단추에 떨어지지 않게 잠깐 막는다(작은 잉수 · 채팅 단추 · 메뉴 어디서 열든).
+      app.guardClicks(500);
       await api.showContainer('fullscreen');
+      app.guardClicks(500);
       isOpen = true;
       if (!mounted) mounted = app.mount();
       else {

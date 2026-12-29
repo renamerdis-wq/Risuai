@@ -7513,6 +7513,26 @@ async function chooseDevice(page) {
     await q.context().close();
   });
 
+  await test('창을 연 직후의 누름(1.81.5): 작은 잉수를 눌러 열 때 따라온 클릭이 오늘 화면의 단추를 누르지 않고, 잠깐 뒤에는 평소대로 눌린다', async () => {
+    const p = await open('date=2026-06-10&chat=empty&examples=on', undefined, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    await skipOnboarding(p);
+    await p.waitForSelector('#first-examples');
+    // 여는 순간: 막는 시간을 걸고, 같은 자리에 클릭이 떨어진다(작은 잉수가 있던 오른쪽 아래의 단추)
+    const stay = await dev(p, () => { const a = window.__dev.app; a.guardClicks(500); const b = document.querySelector('#first-examples'); const r = b.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); hit.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })); return { route: a.route.name, hitIsBtn: hit === b || b.contains(hit) }; });
+    await p.waitForTimeout(200);
+    const still = await dev(p, () => window.__dev.app.route.name);
+    expect(stay.hitIsBtn && stay.route === 'today' && still === 'today', '여는 순간에 따라온 클릭: [내장 예문으로 공부하기]가 눌리지 않고 오늘 화면에 머묾: ' + JSON.stringify([stay, still]));
+    // 다른 단추도 마찬가지(채팅에서 표현 찾기 · 탭)
+    const others = await dev(p, () => { const a = window.__dev.app; a.guardClicks(500); document.querySelector('#first-find-chat').click(); const t = [...document.querySelectorAll('nav.tabs button')].pop(); t.click(); return { route: a.route.name, reads: window.__dev.chatReads || 0 }; });
+    expect(others.route === 'today' && others.reads === 0, '막는 동안에는 어떤 단추도 눌리지 않고 채팅도 읽지 않음: ' + JSON.stringify(others));
+    // 잠깐 뒤: 평소대로 눌린다
+    await p.waitForTimeout(600);
+    await p.locator('#first-examples').click();
+    await p.waitForSelector('#ex-save');
+    expect((await dev(p, () => window.__dev.app.route.name)) === 'examples' && p.errors.length === 0, '0.5초 뒤에는 평소대로 눌림, 오류 없음: ' + p.errors.join(' | '));
+    await p.context().close();
+  });
+
   await test('L30 같은 문장에 다른 답: 내장 예문에 적어 둔 인정 대안은 "이렇게도 말할 수 있어요"로 받아 주고 차이를 설명하며, 뜻이 다른 답은 원문을 보이지 않고 설명한 뒤 다시 풀게 하고, 미등록 답은 기존 오답 안내 그대로이고, 첫 응답 기록과 목표 집계는 한 번뿐이고 모델 요청이 없다', async () => {
     for (const [w, hgt] of [[320, 568], [390, 844]]) {
       const tag = `${w}×${hgt}`;

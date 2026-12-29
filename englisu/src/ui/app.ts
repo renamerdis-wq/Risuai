@@ -48,6 +48,14 @@ export class App {
   analysisRequests = 0;
   rng: Rng;
   private renderSeq = 0;
+  /**
+   * (1.81.5) 창을 막 연 직후의 누름은 받지 않는다. 채팅 위의 작은 잉수를 눌러 열면, 손을 뗀 자리에서 생기는 클릭이
+   * 방금 그려진 오늘 화면의 단추(같은 자리의 [내장 예문으로 공부하기] 등)에 떨어져 그 단추가 저절로 눌렸다.
+   */
+  private clickGuardUntil = 0;
+  guardClicks(ms = 500): void {
+    this.clickGuardUntil = Date.now() + ms;
+  }
   /** 이번에 그리는 화면과, 바로 앞에 그렸던 화면의 이름(다른 화면에서 막 들어왔는지 알 때 쓴다) */
   shown = '';
   cameFrom = '';
@@ -62,6 +70,16 @@ export class App {
     doc.head.appendChild(h('meta', { name: 'viewport', content: 'width=device-width,initial-scale=1,viewport-fit=cover' }));
     doc.head.appendChild(h("style", CSS + CSS2));
     this.root = h('div#app');
+    // 여는 순간에 따라온 클릭은 화면의 단추에 닿기 전에 버린다(캡처 단계). 그 짧은 시간이 지나면 평소대로다.
+    doc.addEventListener(
+      'click',
+      (e) => {
+        if (Date.now() >= this.clickGuardUntil) return;
+        e.stopPropagation();
+        e.preventDefault();
+      },
+      true,
+    );
     doc.body.appendChild(this.root);
     // 저장된 자료를 읽는다. 덕질 수첩은 처음이면 기존 기록으로 확인되는 업적을 보상·알림 없이 옮긴다.
     await this.ensureData();
