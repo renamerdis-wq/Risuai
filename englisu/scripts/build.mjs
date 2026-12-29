@@ -147,7 +147,7 @@ const banner = [
   `//@version ${pkg.version}`,
   meta.updateUrl ? `//@update-url ${meta.updateUrl}` : null,
   meta.homepage ? `//@link ${meta.homepage} 사용 설명서` : null,
-  `// EngliSu ${pkg.version} · MIT License · 이 파일은 빌드 결과물입니다. 소스는 저장소의 englisu/src 를 보세요.`,
+  `// EngliSu ${pkg.version} · MIT License · 이 파일은 빌드 결과물입니다.`,
 ]
   .filter(Boolean)
   .join('\n');
