@@ -5703,8 +5703,8 @@ async function chooseDevice(page) {
       const p = await open('date=2026-12-23&chat=empty', undefined, { viewport: { width, height: 760 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
       await skipOnboarding(p);
       await dev(p, () => { const a = window.__dev.app; a.store.data.settings.palette = 'berry'; a.applyPalette(); return a.render(); });
-      await p.waitForSelector('.actionbar.home .grow2 .btn.pri.big');
-      const b = await dev(p, () => { const e = document.querySelector('.actionbar.home .grow2 .btn.pri.big'); const r = document.createRange(); r.selectNodeContents(e); const lines = new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; return { text: e.textContent, lines, h: e.getBoundingClientRect().height, arrow: getComputedStyle(e, '::after').content, wide: document.documentElement.scrollWidth <= innerWidth }; });
+      await p.waitForSelector('.actionbar.home .btn.pri.big');
+      const b = await dev(p, () => { const e = document.querySelector('.actionbar.home .btn.pri.big'); const r = document.createRange(); r.selectNodeContents(e); const lines = new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; return { text: e.textContent, lines, h: e.getBoundingClientRect().height, arrow: getComputedStyle(e, '::after').content, wide: document.documentElement.scrollWidth <= innerWidth }; });
       expect(b.text === '오늘의 표현 담기' && b.lines === 1 && b.h >= 44 && b.arrow === 'none' && b.wide, `${width}px 딸기: 표현 찾기 버튼이 한 줄: ` + JSON.stringify(b));
       if (width === 320) {
         await shot(p, '103-berry-two-buttons-320');
@@ -5960,7 +5960,7 @@ async function chooseDevice(page) {
       await p.waitForSelector('#setup-method');
       const m0 = await dev(p, () => { const n = document.querySelector('#setup-dict-note'); const b = document.querySelector('#setup-start').getBoundingClientRect(); const r = n.getBoundingClientRect(); return { cards: [...document.querySelectorAll('#setup-modes .mcard')].map((c) => c.dataset.mode + ':' + c.getAttribute('aria-checked') + ':' + c.querySelector('.mcard-note').textContent), note: n.textContent.slice(0, 22), size: getComputedStyle(n).fontSize, above: r.bottom <= b.top + 1, model: !!document.querySelector('#setup-model'), fits: [...document.querySelectorAll('#setup-modes .mcard')].every((c) => c.getBoundingClientRect().right <= innerWidth) }; });
       // (L25) 리수 모델을 쓸 수 있으면 'AI 보완'이 미리 표시된다(저장은 확정할 때). 사전만을 고르면 모델 선택이 사라진다.
-      expect(m0.cards.length === 3 && m0.cards[0] === 'local:false:잉글리수 내장 사전으로 찾아요. 학습용 AI 요청은 보내지 않아요.' && m0.cards[1] === 'saver:true:내장 사전으로 먼저 찾아요. 놓친 문장을 고르면 AI가 공부할 단어와 표현을 더 찾아줘요.' && m0.cards[2].startsWith('deep:false:선택한 장면에서 내장 사전이 이미 표현을 찾은 문장도') && m0.note === '잉글리수 내장 사전은 AI를 활용해 미리' && m0.size === '13px' && m0.above && m0.model && m0.fits, `${w}: 방식 세 카드(설명이 늘 보임, 처음에는 AI 보완이 미리 표시) · 확정 버튼 위의 안내: ` + JSON.stringify(m0));
+      expect(m0.cards.length === 3 && m0.cards[0] === 'local:false:잉글리수 내장 사전에서만 찾아요. AI는 사용하지 않아요.' && m0.cards[1] === 'saver:true:내장 사전에서 찾지 못한 문장 중 직접 고른 문장을 AI가 분석해요.' && m0.cards[2] === 'deep:false:내장 사전에서 이미 표현을 찾은 문장에서도 AI가 새로운 표현을 찾아요.' && m0.note === '내장 사전은 AI로 제작되어 뜻과 설명에' && m0.size === '13px' && m0.above && m0.model && m0.fits, `${w}: 방식 세 카드(설명이 늘 보임, 처음에는 AI 보완이 미리 표시) · 확정 버튼 위의 안내: ` + JSON.stringify(m0));
       expect((await p.locator('#setup-modes .mcard[data-mode="saver"] em').innerText()) === '추천' && (await state(p)).provider === 'off', `${w}: 꼬리표는 '추천', 미리 표시만으로는 설정이 바뀌지 않음`);
       await p.locator('#setup-modes .mcard[data-mode="local"]').click();
       await p.waitForTimeout(150);
@@ -6041,9 +6041,9 @@ async function chooseDevice(page) {
       const tag = `${w}×${hgt}`;
       const p = await open('date=2026-06-10&chat=en&ai=ok', undefined, { viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
       await p.waitForFunction(() => (document.querySelector('#hello-sprite') || { dataset: {} }).dataset.frame === '8', null, { timeout: 6000 });
-      const first = await dev(p, () => { const inView = (e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; }; return { bg: !!document.querySelector('.welcome-stage .study .bg'), say: document.querySelector('#hello-say').textContent, sayOn: getComputedStyle(document.querySelector('#hello-say')).opacity, line: document.querySelector('#welcome-line').textContent, level: inView(document.querySelector('#welcome-level')), tryB: inView(document.querySelector('#welcome-try')), ex: inView(document.querySelector('#welcome-ex')), note: document.querySelector('#welcome-note').textContent, keep: document.querySelector('#welcome-keep').textContent, body: document.querySelector('#welcome').innerText }; });
+      const first = await dev(p, () => { const inView = (e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; }; return { bg: !!document.querySelector('.welcome-stage .study .bg'), say: document.querySelector('#hello-say').textContent, sayOn: getComputedStyle(document.querySelector('#hello-say')).opacity, line: document.querySelector('#welcome-line').textContent, level: inView(document.querySelector('#welcome-level')), tryB: inView(document.querySelector('#welcome-try')), ex: inView(document.querySelector('#welcome-ex')), note: (document.querySelector('#welcome-note') || {}).textContent || '', keep: (document.querySelector('#welcome-keep') || {}).textContent || '', body: document.querySelector('#welcome').innerText }; });
       expect(first.bg && first.say === '안녕! 난 잉수야.' && first.sayOn === '1' && first.line === '채팅에서 영어 표현을 골라 빈칸 문제로 연습해 봐!' && first.level && first.tryB && first.ex, `${tag} 첫 화면: 서재의 첫인사(마지막 칸 · 말풍선)와 두 선택지가 스크롤 없이 보임: ` + JSON.stringify(first));
-      expect(first.note === '체험에서는 채팅을 읽지 않아요. 풀이 결과는 학습 기록에 남지 않아요.' && first.keep === '이어서 설정할 수 있도록 첫 설정 진행 상황은 이 기기에 임시 저장해요.' && !first.body.includes('아무것도 저장하지'), `${tag} 체험 안내와 임시 저장 안내: ` + JSON.stringify([first.note, first.keep]));
+      expect(!first.note && !first.keep && !first.body.includes('체험에서는 채팅을 읽지') && !first.body.includes('임시 저장') && !first.body.includes('아무것도 저장하지'), `${tag} 첫인사: 체험 · 임시 저장 안내 두 문단이 없음(1.81.4): ` + JSON.stringify([first.note, first.keep]));
       await shot(p, `137-welcome-${w}`);
       await p.locator('#welcome-try').click();
       await p.waitForSelector('#try-line input.blank');
@@ -6194,8 +6194,8 @@ async function chooseDevice(page) {
     await p.locator('#setup-pick').click();
     await tap(p, '기초 · 자주 쓰는');
     await p.waitForSelector('#setup-method');
-    const m0 = await dev(p, () => ({ toast: document.querySelectorAll('.toast').length, line: document.querySelector('#setup-level-line').innerText.replace(/\s+/g, ' '), only: document.querySelector('#setup-only').textContent, top: document.querySelector('#setup-only').getBoundingClientRect().top >= 0 }));
-    expect(m0.toast === 0 && m0.line === '선택한 수준 A2 변경' && m0.only.startsWith('지금은 설정만 해요.') && m0.top, '방식 단계: 알림이 안내를 덮지 않고(알림 없음) 본문에 "선택한 수준 A2 · 변경": ' + JSON.stringify(m0));
+    const m0 = await dev(p, () => ({ toast: document.querySelectorAll('.toast').length, line: document.querySelector('#setup-level-line').innerText.replace(/\s+/g, ' '), only: (document.querySelector('#setup-only') || {}).textContent || '', top: document.querySelector('#setup-level-line').getBoundingClientRect().top >= 0, model: (document.querySelector('#setup-model-note') || {}).textContent || '' }));
+    expect(m0.toast === 0 && m0.line === '선택한 수준 A2 변경' && !m0.only && m0.top && (!m0.model || m0.model === '리수에 설정된 모델을 사용해요. 모델에 따라 비용이 발생할 수 있어요. 선택한 문장은 전송 전 확인할 수 있어요.'), '방식 단계: 알림이 안내를 덮지 않고(알림 없음) 본문에 "선택한 수준 A2 · 변경": ' + JSON.stringify(m0));
     await shot(p, '139-method-320');
     await p.locator('#setup-level-change').click();
     await p.waitForSelector('#setup-level');
@@ -6617,8 +6617,8 @@ async function chooseDevice(page) {
     // ── 3 · 5: 320×568 잠자리 창의 두 단추, 첫 화면의 나중에 할게요
     let p = await open('date=2026-06-10&chat=en', undefined, { viewport: { width: 320, height: 568 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     await p.waitForFunction(() => (document.querySelector('#hello-sprite') || { dataset: {} }).dataset.frame === '8', null, { timeout: 6000 });
-    const w1 = await dev(p, () => { const inView = (id) => { const r = document.querySelector(id).getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }; return { level: inView('#welcome-level'), tryB: inView('#welcome-try'), later: inView('#welcome-later'), laterH: Math.round(document.querySelector('#welcome-later').getBoundingClientRect().height), keep: inView('#welcome-keep'), scroll: document.querySelector('main').scrollHeight - document.querySelector('main').clientHeight }; });
-    expect(w1.level && w1.tryB && w1.later && w1.laterH >= 44 && w1.keep, '320×568 첫 화면: 두 선택지 · 임시 저장 안내 · 나중에 할게요가 스크롤 없이 보임: ' + JSON.stringify(w1));
+    const w1 = await dev(p, () => { const inView = (id) => { const r = document.querySelector(id).getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }; return { level: inView('#welcome-level'), tryB: inView('#welcome-try'), later: inView('#welcome-later'), laterH: Math.round(document.querySelector('#welcome-later').getBoundingClientRect().height), keep: !document.querySelector('#welcome-keep') && !document.querySelector('#welcome-note'), scroll: document.querySelector('main').scrollHeight - document.querySelector('main').clientHeight }; });
+    expect(w1.level && w1.tryB && w1.later && w1.laterH >= 44 && w1.keep, '320×568 첫 화면: 두 선택지 · 나중에 할게요가 스크롤 없이 보이고 안내 두 문단은 없음: ' + JSON.stringify(w1));
     await shot(p, '144-welcome-320');
     await p.locator('#welcome-later').click();
     await p.waitForSelector('#setup-card');
@@ -7644,7 +7644,7 @@ async function chooseDevice(page) {
         const before = await btn.evaluate((b) => Math.round(b.getBoundingClientRect().top));
         await btn.click();
         await row(to).waitFor({ state: 'attached' });
-        await p.waitForTimeout(350);
+        await p.waitForTimeout(950);
         const pos = await row(to).evaluate((r) => { const b = r.getBoundingClientRect(); const m = document.querySelector('main').getBoundingClientRect(); const bar = document.querySelector('.actionbar.ubar').getBoundingClientRect(); const a = r.querySelector('.alt-btn'); const ab = a ? a.getBoundingClientRect() : null; return { top: Math.round(b.top), bottom: Math.round(b.bottom), inView: b.top >= m.top && b.bottom <= bar.top + 1, btnInView: !ab || (ab.top >= m.top && ab.bottom <= bar.top + 1), btnH: ab ? Math.round(ab.height) : 0, focused: !!a && document.activeElement === a, hit: !ab || r.contains(document.elementFromPoint(ab.left + 8, ab.top + ab.height / 2)) }; });
         return { label, before, ...pos };
       };
