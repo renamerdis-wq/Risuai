@@ -1426,6 +1426,76 @@ async function chooseDevice(page) {
   /** 저장고를 열고 먹이를 고른다(기본은 도토리) */
   const feedIt = async (p, id = 'acorn') => { await p.locator('#care-feed').click(); await p.locator('.food[data-food="' + id + '"]').click(); };
 
+  await test('꼬질이 잉수 9칸 동작: 웃는 꼬질이(grin)와 시무룩한 꼬질이(dirty)가 정해진 순서로 움직이고, 꼬질할 때 쓰다듬으면 웃고 돌아오며, 얼룩을 겹쳐 얹지 않고, 씻으면 평소 모습으로 돌아오고, 동작 줄이기에서는 한 컷이다', async () => {
+    const fs = require('fs');
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}×${hgt}`;
+      const p = await careSetup('date=2026-06-10&chat=empty', undefined);
+      await p.setViewportSize({ width: w, height: hgt });
+      const frame = () => dev(p, () => { const sp = document.querySelector('.study .mascot .sprite'); const cs = getComputedStyle(sp); const b = sp.getBoundingClientRect(); const st = document.querySelector('.study').getBoundingClientRect(); return { art: sp.dataset.mood, still: sp.classList.contains('still'), size: cs.backgroundSize, pos: sp.style.backgroundPosition, dust: document.querySelectorAll('.study .dust, .study .stain').length, box: [Math.round(b.left - st.left), Math.round(b.top - st.top), Math.round(b.width), Math.round(b.height)], inStage: b.left >= st.left - 1 && b.right <= st.right + 1 && b.bottom <= st.bottom + 1 }; });
+      /** 아홉 칸짜리 시트인지(배경 크기의 가로가 세로의 아홉 배) */
+      const nine = (size) => { if (/^900%/.test(size)) return true; const m = size.match(/([\d.]+)px ([\d.]+)px/); return !!m && Math.abs(Number(m[1]) / Number(m[2]) - 9) < 0.02; };
+      /** 일정 시간 동안 보인 칸(배경 위치)을 모은다 */
+      const watch = async (ms) => { const seen = new Set(); const t0 = Date.now(); while (Date.now() - t0 < ms) { seen.add((await frame()).pos); await p.waitForTimeout(45); } return seen.size; };
+      const clip = async () => { const b = await p.locator('.study').boundingBox(); return { x: Math.max(0, b.x), y: Math.max(0, b.y), width: Math.min(w, b.width), height: Math.min(hgt - Math.max(0, b.y), b.height) }; };
+      const shots = [];
+      const film = async (ms, label) => { const c = await clip(); const t0 = Date.now(); while (Date.now() - t0 < ms) { shots.push(await p.screenshot({ clip: c })); await p.waitForTimeout(70); } };
+      // 평소 → 웃는 꼬질이
+      const idle = await careSet(p, {});
+      const idleBox = (await frame()).box;
+      expect(idle.art === 'idle', `${tag} 평소: ` + JSON.stringify(idle));
+      await film(700);
+      await careSet(p, { clean: 30 });
+      let f = await frame();
+      const grinFrames = await watch(3000);
+      expect(f.art === 'grin' && !f.still && nine(f.size) && f.dust === 0 && f.inStage && grinFrames >= 6 && Math.abs(f.box[3] - idleBox[3]) <= 1 && Math.abs(f.box[1] - idleBox[1]) <= 4, `${tag} 웃는 꼬질이: 9칸 시트가 움직이고(본 칸 ${grinFrames}), 얼룩을 덧얹지 않으며 평소와 같은 자리 · 크기: ` + JSON.stringify({ f, idleBox }));
+      await film(2800);
+      await shot(p, `153-grin-${w}`);
+      // 쓰다듬기: 웃고 돌아온다(첫 대기 구간을 건너뛴다). 끝나면 다시 꼬질이 대기
+      await p.locator('.study .stage .mascot').click();
+      await p.waitForTimeout(120);
+      const pat = await frame();
+      const patFrames = await watch(1500);
+      await film(400);
+      await p.waitForTimeout(700);
+      const after = await careView(p);
+      expect(pat.art === 'grin' && patFrames >= 6 && after.art === 'grin', `${tag} 꼬질할 때 쓰다듬기: 웃는 동작이 1.5초 안에 여섯 칸 이상 지나가고, 끝나면 꼬질이 대기로: ` + JSON.stringify({ pat: pat.pos, patFrames, after: after.art }));
+      // 시무룩한 꼬질이(배고프고 꼬질함)
+      await careSet(p, { full: 30, clean: 30 });
+      f = await frame();
+      const dirtyFrames = await watch(4200);
+      expect(f.art === 'dirty' && !f.still && nine(f.size) && f.dust === 0 && f.inStage && dirtyFrames >= 6, `${tag} 시무룩한 꼬질이: 9칸 시트가 움직이고(본 칸 ${dirtyFrames}) 얼룩을 덧얹지 않음: ` + JSON.stringify(f));
+      await film(4000);
+      await shot(p, `153-dirty-${w}`);
+      // 잉수의 방에서도 같은 그림
+      await toRoom(p);
+      const room = await dev(p, () => { const sp = document.querySelector('.mascot .sprite'); return { art: sp && sp.dataset.mood, still: sp && sp.classList.contains('still') }; });
+      expect(room.art === 'dirty' && !room.still, `${tag} 잉수의 방: 같은 동작: ` + JSON.stringify(room));
+      await shot(p, `153-room-${w}`);
+      await toHome(p);
+      // 씻은 뒤: 얼룩 그림이 사라지고 평소 모습
+      const clean = await careSet(p, { full: 100, clean: 100 });
+      f = await frame();
+      expect(clean.art === 'idle' && f.dust === 0, `${tag} 씻은 뒤: 평소 모습, 얼룩 없음: ` + JSON.stringify(clean));
+      await film(600);
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      fs.mkdirSync(SHOTS + '/dust-' + w, { recursive: true });
+      shots.forEach((b, i) => fs.writeFileSync(`${SHOTS}/dust-${w}/${String(i).padStart(3, '0')}.png`, b));
+      await p.context().close();
+    }
+    // 동작 줄이기: 한 컷(0번)
+    const q = await open('date=2026-06-10&chat=empty', undefined, { reducedMotion: 'reduce' });
+    await skipOnboarding(q);
+    for (const m of [{ clean: 30 }, { full: 30, clean: 30 }]) {
+      await careSet(q, m);
+      const a = await dev(q, () => document.querySelector('.study .mascot .sprite').style.backgroundPosition);
+      await q.waitForTimeout(1300);
+      const b = await dev(q, () => { const sp = document.querySelector('.study .mascot .sprite'); return { pos: sp.style.backgroundPosition, art: sp.dataset.mood }; });
+      expect(a === b.pos && /^0(px|%)? /.test(b.pos + ' ') && (b.art === 'grin' || b.art === 'dirty'), '동작 줄이기: 한 컷(0번)에 머문다: ' + JSON.stringify([a, b]));
+    }
+    await q.context().close();
+  });
+
   await test('돌봄 2.0 · 오늘 화면: 평소에는 친밀도만, 돌봄이 필요할 때만 한 줄이 뜨고, 방을 누르면 잉수의 방으로 간다', async () => {
     const p = await careSetup('date=2026-06-10&chat=empty');
     let v = await careAt(p, 0);
@@ -1440,7 +1510,7 @@ async function chooseDevice(page) {
     // 점수에 따른 모습(얼룩 그림은 더러울 때만)과 한 줄
     expect((await careSet(p, { full: 30, clean: 30 })).art === 'dirty', '꼬질하고 배고픔 → dirty');
     v = await careSet(p, { clean: 30 });
-    expect(v.art === 'grin' && v.still && (await p.locator('#care-hint').getAttribute('data-need')) === 'clean', '꼬질하기만 함 → grin, 한 줄은 씻기 ' + JSON.stringify(v));
+    expect(v.art === 'grin' && !v.still && (await p.locator('#care-hint').getAttribute('data-need')) === 'clean', '꼬질하기만 함 → grin(9칸 동작), 한 줄은 씻기 ' + JSON.stringify(v));
     expect((await careSet(p, { energy: 30 })).art === 'drowsy' && (await p.locator('#care-hint').innerText()).includes('눈이 스르르'), '졸림 → drowsy');
     expect((await careSet(p, { fun: 30 })).mood === 'idle' && (await p.locator('#care-hint').innerText()).includes('같이 놀아 줄래요?'), '심심함: 모습은 그대로, 한 줄만');
     v = await careSet(p, { energy: 10, clean: 30 });

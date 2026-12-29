@@ -6,24 +6,6 @@
   396
  ],
  "poses": {
-  "dirty": {
-   "file": "dirty.webp",
-   "contact": [
-    220,
-    399
-   ],
-   "subject": "ingsu",
-   "dirty": true
-  },
-  "grin": {
-   "file": "grin.webp",
-   "contact": [
-    203,
-    400
-   ],
-   "subject": "ingsu",
-   "dirty": true
-  },
   "towel": {
    "file": "towel.webp",
    "contact": [

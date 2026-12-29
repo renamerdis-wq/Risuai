@@ -38,6 +38,10 @@ import { syncShop } from './shop';
 /** '복습 더 하기' 한 번에 담는 장수 */
 const MORE_REVIEW = 7;
 
+/** 웃는 꼬질이 한 바퀴는 약 2.67초이고 처음 0.9초는 가만히 있는 구간이다: 쓰다듬었을 때는 그 구간을 0.1초만 남기고 나머지(웃고 돌아오기)를 다 보여 준다 */
+const GRIN_SKIP_MS = 800;
+const GRIN_PAT_MS = 1850;
+
 export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   /** 잉수의 방(돌봄 전용 화면)으로 그릴지. 같은 상태와 연출을 쓰고 배치만 다르다 */
   const room = !!params.room;
@@ -262,7 +266,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       delete cst.anim;
       later(ms + 60);
     } else if (anim) {
-      cst.anim = { mood: anim, until: Date.now() + animMs, at: Date.now() };
+      // 꼬질할 때 쓰다듬기(웃는 꼬질이): 반응 시간이 짧으므로 첫 대기 구간을 거의 건너뛰고, 웃고 돌아오는 부분까지 보여 준다.
+      cst.anim = { mood: anim, until: Date.now() + animMs, at: Date.now() - (anim === 'grin' ? GRIN_SKIP_MS : 0) };
       later(animMs + 60);
     }
     if (line) say(line, 3200);
@@ -479,7 +484,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       void app.store.commit('settings');
     }
     // 깨끗하면 쓰다듬기 모션(컷별 시간 합계 약 1.9초), 더러우면 꼬질한 채 웃는 그림
-    return doCare('pat', cs.dirt ? 'grin' : 'pat', first ? '헤헤… 기분 좋아!' : cs.tired >= 2 ? '헤헤… 기다렸어.' : '헤헤, 좋아.', cs.dirt ? 1700 : 1950);
+    return doCare('pat', cs.dirt ? 'grin' : 'pat', first ? '헤헤… 기분 좋아!' : cs.tired >= 2 ? '헤헤… 기다렸어.' : '헤헤, 좋아.', cs.dirt ? GRIN_PAT_MS : 1950);
   };
   // 놀아주기: 아직 놀이가 없어서 바로 놀아 준다(성공·실패가 없다).
   const play = () => doCare('play', 'correct', '같이 노니까 신나!', 1700);
