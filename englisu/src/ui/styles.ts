@@ -1148,4 +1148,6 @@ details.ex[open]>summary::after{content:'－'}
 .swap-note{margin-top:6px;color:var(--ink2)}
 
 @media (max-width:350px){#more-examples,#more-examples+.grow .btn{font-size:14px;letter-spacing:-.03em;padding-left:6px;padding-right:6px;white-space:nowrap}}
+
+.q-mix{margin:0 0 8px;padding:6px 10px;border-radius:10px;background:rgba(127,127,127,.1);color:var(--ink2);font-weight:700}
 `;

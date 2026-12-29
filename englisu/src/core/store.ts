@@ -425,6 +425,7 @@ export function startSession(data: AppData, today: string, opt: { kind?: CardKin
     skipped: [],
     kind: due.length && fresh.length ? 'mixed' : due.length ? 'review' : 'new',
     plan: more ? undefined : true,
+    extra: more ? (opt.moreReview ? 'review' : 'new') : undefined,
   };
 }
 

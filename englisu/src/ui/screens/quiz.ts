@@ -185,6 +185,13 @@ export function quiz(app: App): HTMLElement {
   }
   const q = st.q;
   const total = session.done.length + session.queue.length;
+  const mixLine = (() => {
+    if (session.done.length || session.retry.length) return '';
+    const cs = session.queue.map((id) => data.cards.find((x) => x.id === id)).filter(Boolean) as Card[];
+    const fresh = cs.filter((x) => x.srs.stage < 0).length;
+    const review = cs.length - fresh;
+    return fresh && review ? `이번 묶음 · 복습 ${review}장 + 새 표현 ${fresh}장 (섞여서 나와요)` : '';
+  })();
   const rerender = () => void app.render();
   const words = q.target.trim().split(/\s+/).length;
 
@@ -828,6 +835,8 @@ export function quiz(app: App): HTMLElement {
 
   const main = h(
     'main.fade',
+    // (1.81.0) 복습과 새 표현이 섞인 묶음의 첫 문제: 실제 구성을 먼저 알린다(첫 문제가 복습이어도 새 표현이 빠진 것이 아니다).
+    mixLine ? h('div.tiny.q-mix', { id: 'q-mix', role: 'note' }, mixLine) : null,
     h('div.row', chip(st.fresh ? '새 학습' : session.retry.includes(card.id) ? '한 번 더' : '복습', st.fresh ? 'acorn' : 'pri'), chip(cardKind(card) === 'vocab' ? '낱말' : '표현'), h('span.grow'), mascot(st.mood, 44)),
     clue,
     sentenceBox,

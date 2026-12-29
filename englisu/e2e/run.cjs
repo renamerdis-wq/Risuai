@@ -6674,7 +6674,7 @@ async function chooseDevice(page) {
     let t = await dev(p, () => ({ said: (document.querySelector('.streak .said') || {}).textContent || '', backlog: (document.querySelector('#goal-backlog') || {}).textContent || '', streak: (document.querySelector('.streak .num') || {}).textContent || '', goal: document.querySelector('#goal-text').textContent }));
     // (어제 푼 두 장도 오늘 복습으로 돌아와 32장 가운데 7장이 계획에 들어간다)
     // (L27) 새 카드가 한 장뿐이라 남은 자리는 복습으로 채운다: 32장 가운데 9장이 계획에 든다
-    expect(t.backlog === '오늘 계획에 없는 복습 23장은 나중에 풀 수 있어요.' && t.said === '오늘도 한 장 풀어 볼까요?' && t.streak === '1일' && t.goal === '0 / 10장', '아직 안 푼 날: 밀린 복습은 실제 수로, 인사는 권유로, 연속 학습은 어제까지 1일: ' + JSON.stringify(t));
+    expect(t.backlog === '오늘은 10장만! 나머지 23장은 천천히 해도 괜찮아요.' && t.said === '오늘도 한 장 풀어 볼까요?' && t.streak === '1일' && t.goal === '0 / 10장', '아직 안 푼 날: 밀린 복습은 실제 수로, 인사는 권유로, 연속 학습은 어제까지 1일: ' + JSON.stringify(t));
     await dev(p, async () => { const a = window.__dev.app; const d = a.store.data; const c = d.cards.find((c) => c.id === 'n0'); d.reviews.push({ cardId: 'n0', date: '2026-06-11', at: '2026-06-11T03:00:00.000Z', mode: 'recall', first: 'correct', hint: false, stage: 0, fresh: true }, { cardId: 'd0', date: '2026-06-11', at: '2026-06-11T03:01:00.000Z', mode: 'recall', first: 'skipped', hint: false, stage: 1, fresh: false }); c.srs = { stage: 1, due: '2026-06-20', learnedOn: '2026-06-11' }; await a.store.commit('core'); await a.render(); });
     await closeOverlays(p);
     await careSet(p, {});
@@ -7311,6 +7311,60 @@ async function chooseDevice(page) {
     }
   });
 
+  await test('쉬다 돌아온 날(1.81.0): 풀기 전에는 "연속 학습 0일" 대신 반기는 말이 있고, 밀린 복습은 오늘 분량만 짧게 알리며, 섞인 묶음의 첫 문제에 실제 구성이 보이고, 목표를 채운 뒤 더 하던 복습은 "추가 복습 이어 풀기"로 구별된다', async () => {
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}×${hgt}`;
+      const p = await open('date=2026-06-10&chat=empty', undefined, { viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      // 지어낸 기록: 복습할 카드 20장(여러 날 공부했고 일주일 넘게 쉼) + 담아 둔 새 표현 2장. 하루 목표 3장(새 표현 1)
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); const d = a.store.data; d.settings.savedNoticeShown = true; d.settings.dailyTotal = 3; d.settings.dailyNew = 1; const add = (id, srs) => { d.sentences.push({ id: 's' + id, en: 'The made-up clerk ' + id + ' filed it under tea.', ko: '지어낸 문장', link: 'confirmed', savedAt: '2026-05-01T00:00:00.000Z' }); d.cards.push({ id, sentenceId: 's' + id, start: 4, end: 11, answer: 'made-up', meaningKo: '지어낸', source: 'manual', active: true, known: false, createdAt: '2026-05-01T00:00:00.000Z', srs }); }; for (let i = 0; i < 20; i++) { add('d' + i, { stage: 1, due: '2026-06-01', learnedOn: '2026-05-20', lastGradedOn: '2026-05-28' }); d.reviews.push({ cardId: 'd' + i, date: '2026-05-' + String(10 + i).padStart(2, '0'), at: '2026-05-' + String(10 + i).padStart(2, '0') + 'T03:00:00.000Z', mode: 'recall', first: 'correct', hint: false, stage: 1, fresh: i < 5 }); } add('f0', { stage: -1 }); add('f1', { stage: -1 }); a.stack = [{ name: 'today' }]; return a.render(); });
+      await p.waitForSelector('#goal-text');
+      const home = await dev(p, () => { const r = (q) => { const e = document.querySelector(q); return e ? e.textContent : null; }; const g = document.querySelector('#cta-guide').getBoundingClientRect(); const b = document.querySelector('.actionbar .btn.pri').getBoundingClientRect(); return { back: r('#welcome-back'), streakRow: (document.querySelector('.card.streak .row') || {}).innerText, backlog: r('#goal-backlog'), guide: r('#cta-guide'), start: r('.actionbar .btn.pri'), seen: g.top >= 0 && b.bottom <= innerHeight, fits: document.documentElement.scrollWidth <= innerWidth }; });
+      expect(home.back === '다시 만나서 반가워요! 오늘 한 장부터 가볍게 시작해 봐요.' && !/0일/.test(home.streakRow) && home.fits, `${tag} 돌아온 첫날: "연속 학습 0일" 대신 반기는 말: ` + JSON.stringify(home));
+      expect(home.backlog === '오늘은 3장만! 나머지 18장은 천천히 해도 괜찮아요.' && home.guide === '오늘은 복습 2장 + 새 표현 1장만! 나머지는 천천히 해도 괜찮아요.' && home.start === '오늘 학습 3장 시작' && home.seen, `${tag} 밀린 복습: 실제 오늘 분량을 짧게 알리고(시작 단추 위에서 스크롤 없이 보임) 나머지는 천천히: ` + JSON.stringify(home));
+      await shot(p, `156-return-${w}`);
+      // 시작: 첫 문제에 실제 구성
+      await p.locator('.actionbar .btn.pri').click();
+      await p.waitForSelector('input.blank');
+      const mix = await dev(p, () => ({ t: (document.querySelector('#q-mix') || {}).textContent, chips: [...document.querySelectorAll('main .row .chip')].slice(0, 2).map((c) => c.textContent).join('|'), q: window.__dev.app.store.data.session.queue.length }));
+      expect(mix.t === '이번 묶음 · 복습 2장 + 새 표현 1장 (섞여서 나와요)' && mix.q === 3, `${tag} 섞인 묶음의 첫 문제: 실제 구성을 알림: ` + JSON.stringify(mix));
+      await shot(p, `156-mix-${w}`);
+      const solve = async () => { const ans = await dev(p, () => window.__dev.app.scratch.quiz.q.target); await p.locator('input.blank').first().fill(ans); await p.keyboard.press('Enter'); await p.waitForTimeout(150); await p.locator('.actionbar .btn.pri').first().click(); await p.waitForTimeout(350); };
+      await solve();
+      expect((await p.locator('#q-mix').count()) === 0, `${tag} 둘째 문제부터는 구성 안내가 없음`);
+      // 한 장 푼 뒤 오늘 화면: 연속 1일로 돌아오고 반기는 말은 없다
+      await dev(p, () => window.__dev.app.tab('today'));
+      await p.waitForSelector('#goal-text');
+      const one = await dev(p, () => ({ back: !!document.querySelector('#welcome-back'), streak: (document.querySelector('.streak .num') || {}).textContent, resume: (document.querySelector('#resume-study') || {}).textContent }));
+      expect(!one.back && one.streak === '1일' && one.resume === '이어 풀기 · 2장 남음', `${tag} 한 장 뒤: 연속 1일, 일반 이어 풀기는 그대로: ` + JSON.stringify(one));
+      // 목표를 채운 뒤 복습 더 하기 → 한 장 풀고 나와 다시 보면 "추가 복습 이어 풀기"
+      await p.locator('#resume-study').click();
+      await p.waitForSelector('input.blank');
+      await solve();
+      await solve();
+      await p.waitForSelector('#finish-title');
+      await p.locator('#finish-today').click();
+      await p.waitForSelector('#goal-extra');
+      const moreBtn = p.locator('#goal-extra .btn', { hasText: '복습 더 하기' });
+      const moreText = await moreBtn.innerText();
+      const moreN = Number((moreText.match(/(\d+)장/) || [])[1]);
+      await moreBtn.click();
+      await p.waitForSelector('input.blank');
+      await solve();
+      await dev(p, () => window.__dev.app.tab('today'));
+      await p.waitForSelector('#resume-study');
+      const extra = await dev(p, () => ({ t: document.querySelector('#resume-study').textContent, guide: document.querySelector('#cta-guide').textContent, goal: document.querySelector('#goal-text').textContent, acorns: window.__dev.app.store.data.acorns.total }));
+      expect(extra.t === `추가 복습 이어 풀기 · ${moreN - 1}장` && extra.guide.startsWith('목표는 이미 채웠어요.') && /완료/.test(extra.goal), `${tag} 추가 복습을 하다 나오면 "추가 복습 이어 풀기 · N장"(일반 이어 풀기와 구별): ` + JSON.stringify({ extra, moreText }));
+      await shot(p, `156-extra-${w}`);
+      await p.reload();
+      await p.waitForSelector('#resume-study');
+      const re = await dev(p, () => ({ t: document.querySelector('#resume-study').textContent, acorns: window.__dev.app.store.data.acorns.total }));
+      expect(re.t === extra.t && re.acorns === extra.acorns, `${tag} 재접속에도 같은 단추, 도토리 그대로: ` + JSON.stringify(re));
+      expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, `${tag}: 모델 요청 0, 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
   await test('L30 같은 문장에 다른 답: 내장 예문에 적어 둔 인정 대안은 "이렇게도 말할 수 있어요"로 받아 주고 차이를 설명하며, 뜻이 다른 답은 원문을 보이지 않고 설명한 뒤 다시 풀게 하고, 미등록 답은 기존 오답 안내 그대로이고, 첫 응답 기록과 목표 집계는 한 번뿐이고 모델 요청이 없다', async () => {
     for (const [w, hgt] of [[320, 568], [390, 844]]) {
       const tag = `${w}×${hgt}`;
@@ -7853,7 +7907,7 @@ async function chooseDevice(page) {
     // 지어낸 문장으로 복습 30장과 새 표현 5장을 만든다
     await dev(p, () => { const a = window.__dev.app; const d = a.store.data; const mk = (id, srs) => { const en = 'The made-up clerk filed card ' + id + ' under the lamp.'; d.sentences.push({ id: 's_' + id, en, ko: '지어낸 점원이 카드를 등불 아래에 정리했다.', koSource: 'existing', link: 'confirmed', work: '가상 작품', savedAt: '2026-12-01T01:00:00.000Z' }); d.cards.push({ id: 'c_' + id, sentenceId: 's_' + id, start: en.indexOf('under'), end: en.indexOf('under') + 5, answer: 'under', meaningKo: '아래에', source: 'manual', active: true, known: false, createdAt: '2026-12-01T01:00:00.000Z', srs }); }; for (let i = 0; i < 30; i++) mk('d' + i, { stage: 1, due: '2026-12-' + String(1 + (i % 20)).padStart(2, '0'), firstOn: '2026-11-01', learnedOn: '2026-11-01' }); for (let i = 0; i < 5; i++) mk('f' + i, { stage: -1 }); return a.store.commit('core').then(() => a.render()); });
     const home = await dev(p, () => ({ goal: document.querySelector('#goal-text').textContent, split: document.querySelector('#goal-split').textContent, backlog: (document.querySelector('#goal-backlog') || {}).textContent, cta: document.querySelector('.actionbar.home .btn.pri').textContent, more: !!document.querySelector('#more-review, #more-new') }));
-    expect(home.goal === '0 / 10장' && home.split === '새 표현 0 / 3장 · 복습 0 / 7장' && home.backlog === '오늘 계획에 없는 복습 23장은 나중에 풀 수 있어요.' && home.cta === '오늘 학습 10장 시작' && !home.more, '오늘 화면: 10장 계획, 밀린 수 표시, 더 하기는 아직 없음: ' + JSON.stringify(home));
+    expect(home.goal === '0 / 10장' && home.split === '새 표현 0 / 3장 · 복습 0 / 7장' && home.backlog === '오늘은 10장만! 나머지 23장은 천천히 해도 괜찮아요.' && home.cta === '오늘 학습 10장 시작' && !home.more, '오늘 화면: 10장 계획, 밀린 수 표시, 더 하기는 아직 없음: ' + JSON.stringify(home));
     await shot(p, '99-plan-home');
     // 카드를 넣자마자 배지 알림이 늦게 뜰 수 있다. 닫고 나서 시작한다.
     await closeOverlays(p);

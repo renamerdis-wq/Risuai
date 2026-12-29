@@ -286,6 +286,8 @@ export interface SessionState {
   kind: 'review' | 'new' | 'mixed';
   /** 하루 계획으로 만든 묶음인지(진행 표시를 하루 계획 기준으로 한다) */
   plan?: boolean;
+  /** 목표를 채운 뒤 더 하기로 시작한 묶음: 추가 복습 · 새 표현 더 배우기(이어 풀 때 구별해 적는다) */
+  extra?: 'review' | 'new';
 }
 
 export interface Acorns {
