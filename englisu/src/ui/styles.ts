@@ -839,6 +839,10 @@ header.top.fit.fit4 h1 .logo{display:none}
 .btn.ai-entry{min-height:50px;margin:8px 0 2px;background:var(--pri-soft,rgba(120,90,220,.12));border:1.5px solid var(--pri);color:var(--pri-d,var(--pri));font-weight:800}
 .btn.ai-entry.ready{background:var(--pri);color:var(--pri-ink,#fff)}
 [data-theme=dark] .btn.ai-entry{color:var(--ink)}
+/* (L36-3) 목표에 모자란 장수 안내 */
+.goal-short{margin-top:6px;font-size:13px;color:var(--ink2);line-height:1.45}
+/* (L36-2) 문장 듣기 · 단어 듣기 */
+.q-listen-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 /* (L34) 접어 두는 뜻 확인 구역 */
 .ufold{margin-top:12px}
 .ufold>summary{min-height:44px;display:flex;align-items:center;gap:4px;cursor:pointer}

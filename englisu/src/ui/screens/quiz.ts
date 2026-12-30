@@ -88,6 +88,17 @@ interface QState {
   /** 결과 화면에서 '이미 알아요'를 눌렀는지. '다음 문제'를 누를 때 반영한다(그 전에는 되돌릴 수 있다) */
   known?: boolean;
   practice?: { v: Variant; value: string; done: boolean; message?: string; look?: { at: number; word: string } };
+  /**
+   * (L36-1) 결과가 확정된 순간에 이미 기록했는가. 기록한 뒤에는 결과 화면을 이 카드에 고정하고,
+   * [다음 문제] · [마무리]는 이동만 한다(다시 채점 · 집계하지 않는다). snap 은 기록하기 직전의 값이다(결과 화면의 진도 · 복습 예고가 흔들리지 않게).
+   */
+  recorded?: boolean;
+  snap?: { isRetry: boolean; prog: { text: string; pct: number; extra: boolean }; due?: string; requeue: boolean; kept: boolean; madeKnown?: boolean };
+  /** 저장이 끝나기를 기다릴 때 쓴다(X · 연타) */
+  saving?: Promise<boolean>;
+  leaving?: boolean;
+  /** 저장하지 못했다: 다시 저장을 권한다 */
+  unsaved?: boolean;
 }
 
 const KO_LABEL = { existing: '기존 번역', ai: 'AI 해석', user: '내 번역' } as const;
@@ -120,6 +131,17 @@ export function locateMeaning(ko: string, meaning: string): [number, number] | u
 }
 
 /** 기기에 영어 음성이 있을 때만 '다시 듣기'를 보여준다. 외부 음성 서비스로 보내지 않는다. */
+/** (L36-2) 철자는 같고 뜻에 따라 발음이 달라지는 낱말: 단독 듣기 옆에 문장 듣기를 권한다 */
+const HETERONYMS = new Set(['wound', 'lead', 'tear', 'tears', 'wind', 'winds', 'read', 'bow', 'bows', 'live', 'lives', 'minute', 'object', 'present', 'record', 'row', 'rows', 'close', 'use', 'dove', 'sow', 'bass']);
+/** 이동 · 종료 때 나던 소리를 멈춘다 */
+function hush(): void {
+  try {
+    if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
+  } catch {
+    /* 음성을 쓸 수 없는 환경 */
+  }
+}
+
 function localVoice(): SpeechSynthesisVoice | undefined {
   try {
     return typeof speechSynthesis === 'undefined' ? undefined : speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith('en') && v.localService);
@@ -175,9 +197,13 @@ export function quiz(app: App): HTMLElement {
     if (c && smap.get(c.sentenceId)?.en) break;
     session.queue.shift();
   }
-  if (!session || !session.queue.length) return finish(app);
+  // (L36-1) 방금 기록한 카드의 결과 화면: 대기열에서 이미 빠졌어도 그 카드에 고정해 보여 준다.
+  const pinnedSt = app.scratch.quiz as QState | undefined;
+  const pinned = session && pinnedSt?.recorded ? data.cards.find((x) => x.id === pinnedSt.cardId && smap.get(x.sentenceId)?.en) : undefined;
+  if (pinnedSt?.recorded && !pinned) delete app.scratch.quiz;
+  if (!session || (!pinned && !session.queue.length)) return finish(app);
 
-  const card = data.cards.find((x) => x.id === session.queue[0])!;
+  const card = pinned || data.cards.find((x) => x.id === session.queue[0])!;
   const sentence = smap.get(card.sentenceId)!;
   let st: QState = app.scratch.quiz;
   if (!st || st.cardId !== card.id) {
@@ -196,8 +222,8 @@ export function quiz(app: App): HTMLElement {
   const words = q.target.trim().split(/\s+/).length;
 
   /** 이번 묶음 끝에 다시 나온 재도전인지 */
-  const isRetry = session.retry.includes(card.id);
-  const prog = (() => {
+  const isRetry = st.snap ? st.snap.isRetry : session.retry.includes(card.id);
+  const prog = st.snap ? st.snap.prog : (() => {
     if (session.plan) {
       const p = dayPlan(data, app.store.today());
       if (isRetry || p.done >= p.size) return { text: '추가 연습', pct: 100, extra: true };
@@ -209,9 +235,32 @@ export function quiz(app: App): HTMLElement {
   const gradeInput = () => ({ first: st.first || ('correct' as FirstResult), hint: st.help.size > 0, mode: 'recall' as const, today: app.store.today(), at: app.store.now(), blankLevel: q.level, blankLevels: q.levels, help: [...st.help] });
 
   /* ----- 결과 처리: 한 카드에 하루 한 번만 진도·보상·간격을 갱신한다 ----- */
-  const complete = async () => {
-    if (st.busy) return; // 연속으로 눌러도 한 번만
-    st.busy = true;
+  /** (L36-1) 이 카드가 묶음 끝에 다시 나와야 하는지에 맞춰 대기열을 맞춘다(결과를 본 뒤 '이미 알아요' · '한 번 더 풀기'를 바꿔도 한 곳에서 정한다) */
+  const syncQueue = () => {
+    const snap = st.snap!;
+    const want = !st.known && (snap.requeue || !!st.again) && !snap.isRetry;
+    const inRetry = session.retry.includes(card.id);
+    if (want) {
+      if (!inRetry) session.retry.push(card.id);
+      if (!session.queue.includes(card.id)) session.queue.push(card.id);
+      session.done = session.done.filter((id) => id !== card.id);
+    } else {
+      // 이번 풀이로 붙인 재도전만 거둔다(앞서 이미 재도전이던 카드는 그대로 끝난다).
+      if (inRetry && !snap.isRetry) {
+        session.retry = session.retry.filter((id) => id !== card.id);
+        session.queue = session.queue.filter((id) => id !== card.id);
+      }
+      if (!session.done.includes(card.id)) session.done.push(card.id);
+    }
+  };
+  /**
+   * (L36-1) 결과가 확정되는 순간(정답 · 인정 답 · 정답 공개)에 한 번만 기록한다: 복습 이력과 일정 · 진도 · 연속 학습 · 도토리 · 도장 · 대기열.
+   * 그 뒤에 X로 나가도 기록이 남는다. [다음 문제] · [마무리]는 이동만 한다. 입력 중 · 힌트만 본 상태 · 다시 쓸 수 있는 오답은 여기 오지 않는다.
+   */
+  const record = () => {
+    if (st.recorded) return;
+    const wasRetry = session.retry.includes(card.id);
+    const progNow = prog;
     const out = gradeCard(card, { first: st.first || 'correct', hint: st.help.size > 0, mode: 'recall', today: app.store.today(), at: app.store.now(), blankLevel: q.level, blankLevels: q.levels, help: [...st.help] });
     // 이미 알아요: 이번 풀이는 한 번 기록하고, 자동 출제만 멈춘다(숙달·도토리를 더 주지 않는다).
     if (st.known) out.card.known = true;
@@ -237,15 +286,54 @@ export function quiz(app: App): HTMLElement {
       const unlocked = [...(gift ? [gift] : []), ...winterCardDone(data, SHOP, app.store.today(), sentence), ...syncBook(data, SHOP, app.store.today())];
       if (unlocked.length) app.scratch.unlocks = [...(app.scratch.unlocks || []), ...unlocked];
     }
-    session.queue.shift();
-    // 도움을 받았거나 틀린 카드는 이번 학습 끝에 한 번만 더 본다(다시 틀려도 더 붙이지 않는다).
-    if (!st.known && (out.requeue || st.again) && !session.retry.includes(card.id)) {
-      session.retry.push(card.id);
-      session.queue.push(card.id);
-    } else if (!session.done.includes(card.id)) session.done.push(card.id);
+    st.snap = { isRetry: wasRetry, prog: progNow, due: out.card.srs.due, requeue: out.requeue, kept: !st.fresh && st.first === 'alternate' && [...st.help].every((x) => x === 'alternate') && out.card.srs.stage === card.srs.stage, madeKnown: !!st.known && !card.known };
+    // 대기열 맨 앞의 이 카드를 뺀다(재도전이 필요하면 끝에 다시 붙는다).
+    if (session.queue[0] === card.id) session.queue.shift();
+    st.recorded = true;
+    syncQueue();
+    st.saving = app.save('core', 'reviews', 'settings').then((ok) => {
+      st.unsaved = !ok;
+      if (!ok && app.scratch.quiz === st) rerender();
+      return ok;
+    });
+  };
+  /** 저장을 다시 시도한다(자료는 이미 메모리에 있다: 보상 · 기록을 다시 만들지 않는다) */
+  const resave = async () => {
+    st.saving = app.save('core', 'reviews', 'settings');
+    st.unsaved = !(await st.saving);
+    if (app.scratch.quiz === st) rerender();
+  };
+  /** [다음 문제] · [마무리]: 기록은 이미 끝났다. 저장이 끝나기를 기다렸다가 넘어간다(연타해도 한 번) */
+  const complete = async () => {
+    if (st.busy) return;
+    st.busy = true;
+    hush();
+    if (!st.recorded) record();
+    await st.saving;
+    if (st.unsaved) {
+      // 저장하지 못했으면 한 번 더 시도한다. 그래도 안 되면 넘어가되 기록은 메모리에 남아 다음 저장 때 함께 간다.
+      st.saving = app.save('core', 'reviews', 'settings');
+      st.unsaved = !(await st.saving);
+    }
     delete app.scratch.quiz;
-    await app.save('core', 'reviews', 'settings');
     rerender();
+  };
+  /** X: 기록한 결과는 남기고 나간다. 저장 중이면 끝날 때까지 기다린다 */
+  const leave = async () => {
+    if (st.leaving) return;
+    st.leaving = true;
+    hush();
+    await st.saving;
+    if (st.unsaved) {
+      st.saving = app.save('core', 'reviews', 'settings');
+      st.unsaved = !(await st.saving);
+      if (st.unsaved && !(await app.confirm('아직 저장하지 못했어요', '나가면 방금 푼 기록이 이 기기에 남지 않을 수 있어요. 잠시 뒤 다시 시도할 수 있어요.', '그래도 나가기'))) {
+        st.leaving = false;
+        return rerender();
+      }
+    }
+    if (st.recorded) delete app.scratch.quiz;
+    app.tab('today');
   };
   const skip = async () => {
     session.queue.shift();
@@ -352,6 +440,8 @@ export function quiz(app: App): HTMLElement {
   };
 
   /* ----- 내 대사로 써보기(연습) ----- */
+  // (L36-1) 결과가 확정됐으면 지금 기록한다(이 그리기에서 한 번). 연습(내 대사로 써보기)은 그 뒤의 일이라 기록에 들지 않는다.
+  if (st.finished && !st.recorded) record();
   if (st.practice) return practiceView(app, st, card, complete);
 
   /* ----- 문장 ----- */
@@ -547,20 +637,32 @@ export function quiz(app: App): HTMLElement {
   /** 복습 예고: gradeCard 를 저장·보상 없이 미리 돌려 본다(실제 반영은 '다음 문제'에서 한 번만). */
   const nextLine = (): string => {
     if (st.known) return KNOWN_LINE;
-    const out = gradeCard(card, gradeInput());
+    // (L36-1) 이미 기록했으면 그때의 결과로 적는다(다시 채점해 보지 않는다).
+    const out = st.snap ? { requeue: st.snap.requeue, card: { srs: { due: st.snap.due, stage: card.srs.stage } } } : gradeCard(card, gradeInput());
     const again = !isRetry && (out.requeue || !!st.again);
     const line = reviewLine({ again, today: app.store.today(), due: out.card.srs.due }) || '오늘 기록은 이미 남겼어요.';
     // (L30) 복습 카드의 인정 답: 단계가 그대로라는 것을 밝힌다.
-    const kept = !st.fresh && st.first === 'alternate' && [...st.help].every((x) => x === 'alternate') && out.card.srs.stage === card.srs.stage;
+    const kept = st.snap ? st.snap.kept : !st.fresh && st.first === 'alternate' && [...st.help].every((x) => x === 'alternate') && out.card.srs.stage === card.srs.stage;
     return kept ? `복습 단계 유지 · ${line}` : line;
   };
-  const canAgain = (): boolean => !st.known && !isRetry && !gradeCard(card, gradeInput()).requeue;
+  /** (L36-1) 결과를 본 뒤 '이미 알아요' · '한 번 더 풀기'를 바꾸면: 그 카드의 자동 출제 여부와 재도전만 고친다(진도 · 보상 · 복습 기록은 그대로) */
+  const afterToggle = () => {
+    if (!st.recorded) return;
+    const cur = data.cards.find((x) => x.id === card.id);
+    if (cur) {
+      if (st.known) (cur.known || (st.snap!.madeKnown = true), (cur.known = true));
+      else if (st.snap!.madeKnown) ((cur.known = false), (st.snap!.madeKnown = false));
+    }
+    syncQueue();
+    st.saving = app.save('core', 'settings').then((ok) => ((st.unsaved = !ok), ok));
+  };
+  const canAgain = (): boolean => !st.known && !isRetry && !(st.snap ? st.snap.requeue : gradeCard(card, gradeInput()).requeue);
 
   // 결과 화면의 보조 동작은 관련 본문 옆에 둔다(아래에는 '다음 문제' 하나만 크게 고정한다).
   const variant = st.finished ? variantFor(card, VARIANTS) : undefined;
   const againBtn = () =>
     canAgain()
-      ? btn(st.again ? '마지막에 다시 나와요 ✓' : '마지막에 한 번 더 풀기', () => ((st.again = true), rerender()), 'sm', { id: 'q-again', disabled: st.again ? true : undefined, title: '이번 묶음의 마지막에 이 카드를 한 번 더 풀어요' })
+      ? btn(st.again ? '마지막에 다시 나와요 ✓' : '마지막에 한 번 더 풀기', () => ((st.again = true), afterToggle(), rerender()), 'sm', { id: 'q-again', disabled: st.again ? true : undefined, title: '이번 묶음의 마지막에 이 카드를 한 번 더 풀어요' })
       : null;
   const retryBtn = () =>
     st.restored
@@ -586,6 +688,14 @@ export function quiz(app: App): HTMLElement {
   const ownLineBtn = () => (variant ? btn('내 대사로 써보기', () => ((st.practice = { v: variant, value: '', done: false }), rerender()), 'sm', { id: 'q-own', style: 'margin-top:8px' }) : null);
   /* ----- 피드백(색과 문구를 함께 쓰고, 화면 낭독기에 알린다) ----- */
   const voice = st.finished ? localVoice() : undefined;
+  const say = (text: string) => {
+    if (!voice) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = voice;
+    u.lang = voice.lang;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  };
   const fbBox = h('div#q-feedback', { role: 'status', 'aria-live': 'polite' });
   if (st.message) {
     fbBox.appendChild(
@@ -650,17 +760,17 @@ export function quiz(app: App): HTMLElement {
               // 예문은 접을 수 있다(기본은 펼침). AI가 지은 예문이면 그렇게 밝힌다.
               card.example ? h('details.ex', { id: 'q-example', open: true }, h('summary', h('span.tiny', '다른 상황에서는'), card.source === 'ai' ? h('span.tiny', { style: 'font-weight:800' }, '· AI 예문') : null), h('div.en', { style: 'font-size:15.5px' }, card.example.en), h('div.ko', card.example.ko)) : null,
               voice
-                ? btn(
-                    '🔈 다시 듣기',
-                    () => {
-                      const u = new SpeechSynthesisUtterance(sentence.en);
-                      u.voice = voice;
-                      u.lang = voice.lang;
-                      speechSynthesis.cancel();
-                      speechSynthesis.speak(u);
-                    },
-                    'sm ghost',
-                    { style: 'margin-top:6px', id: 'q-listen' },
+                ? // (L36-2) 문장 듣기와 낱말 · 표현 듣기를 나눈다. 결과가 공개된 뒤에만 있다(정답이 소리로 새지 않는다). 기기 안의 영어 음성만 쓴다.
+                  // 학습 항목은 원문 속 실제 활용형(전체 표현)을 읽는다: 짧은 빈칸만 읽지 않는다. 다른 듣기를 누르면 먼저 나던 소리를 멈춘다.
+                  h(
+                    'div',
+                    h(
+                      'div.q-listen-row',
+                      btn('🔈 문장 듣기', () => say(sentence.en), 'sm ghost', { id: 'q-listen', 'aria-label': '문장 전체 듣기' }),
+                      btn(/\s/.test(card.answer.trim()) ? '🔈 표현 듣기' : '🔈 단어 듣기', () => say(card.answer), 'sm ghost', { id: 'q-listen-term', 'aria-label': `${card.answer} 듣기` }),
+                    ),
+                    // 철자가 같아도 뜻에 따라 발음이 다른 낱말(wound: 상처 / 감았다): 낱말만 들으면 기기가 어느 쪽으로 읽을지 알 수 없다.
+                    HETERONYMS.has(card.answer.trim().toLowerCase()) ? h('div.tiny', { id: 'q-listen-note', style: 'margin-top:4px' }, '뜻에 따라 발음이 달라지는 낱말이에요. 낱말만 들으면 다르게 읽을 수 있으니 문장 듣기로 확인해 보세요.') : null,
                   )
                 : // 기기 안의 영어 음성만 쓴다. 없거나 기기 음성인지 알 수 없으면 듣기를 끄고 알린다(온라인 음성으로 바꾸지 않는다).
                   voicesKnown()
@@ -675,7 +785,7 @@ export function quiz(app: App): HTMLElement {
           ? h(
               'div.fb-acts',
               againBtn(),
-              btn(st.known ? '이미 알아요 ✓ · 되돌리기' : '이미 알아요', () => ((st.known = !st.known), st.known && (st.again = false), rerender()), 'sm', { id: 'q-known', 'aria-pressed': st.known ? 'true' : 'false' }),
+              btn(st.known ? '이미 알아요 ✓ · 되돌리기' : '이미 알아요', () => ((st.known = !st.known), st.known && (st.again = false), afterToggle(), rerender()), 'sm', { id: 'q-known', 'aria-pressed': st.known ? 'true' : 'false' }),
             )
           : null,
       ),
@@ -865,12 +975,14 @@ export function quiz(app: App): HTMLElement {
     { style: 'display:flex;flex-direction:column;height:100%;min-height:0' },
     h(
       'div.quiz-top',
-      h('button.iconbtn', { type: 'button', 'aria-label': '나가기', onclick: () => app.tab('today') }, icon('close')),
+      h('button.iconbtn', { type: 'button', id: 'q-exit', 'aria-label': '나가기', onclick: () => void leave() }, icon('close')),
       // 하루 계획으로 만든 묶음은 하루 계획 기준으로 센다(예: 7 / 10). 다시 나온 카드는 분모를 늘리지 않고 '추가 연습'이라고 한다.
       h('div.bar', h('i', { style: `width:${prog.pct}%` })),
       h('span.tiny', { id: 'q-prog', class: prog.extra ? 'q-extra' : '', style: 'font-weight:800' }, prog.text),
       h('button.iconbtn', { type: 'button', 'aria-label': '카드 메뉴', onclick: menu }, icon('more')),
     ),
+    // (L36-1) 기록을 저장하지 못했을 때: 미저장을 알리고 저장만 다시 시도한다(보상 · 기록을 다시 만들지 않는다).
+    st.unsaved ? h('div.banner.warn', { id: 'q-unsaved', role: 'status', style: 'margin:8px 16px 0' }, '방금 푼 기록을 아직 저장하지 못했어요. ', btn('다시 저장', () => void resave(), 'sm', { id: 'q-resave' })) : null,
     main,
   );
 }

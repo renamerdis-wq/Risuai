@@ -1427,6 +1427,13 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const goalText = p.met || stampedToday ? `${p.target}/${p.target} 완료${over ? ` · 추가 ${over}장` : ''}` : `${p.goalDone} / ${p.target}장`;
   const goalPct = p.met || stampedToday ? 100 : Math.min(100, (p.goalDone / Math.max(1, p.target)) * 100);
   const goalMore = p.met || stampedToday || !p.goalDone ? '' : p.bundleDone && !resume ? `이번 묶음을 다 풀었어요 · 목표까지 ${p.goalLeft}장` : `목표까지 ${p.goalLeft}장 남았어요`;
+  /**
+   * (L36-3) 목표와 지금 풀 수 있는 수량을 구분한다: 목표에서 오늘 마친 카드와 지금 풀 수 있는 카드를 빼고도 모자라면, 몇 장을 더 담아야 하는지 알린다.
+   * 새 표현을 배우지 않는 설정(복습만)이면 권하지 않는다. 예문은 실제로 남은 수까지만 적고, 고르는 화면(미선택)으로 열 뿐 대신 담지 않는다.
+   */
+  const short = Math.max(0, p.target - p.goalDone - p.left);
+  const shortNote = short > 0 && p.left > 0 && p.freshLimit > 0 && !resume;
+  const shortEx = shortNote ? Math.min(short, exampleOffer(data, day, learnerLevel(app))) : 0;
   const splitLine = [p.freshSize || p.freshLimit ? `새 표현 ${Math.min(p.freshDone, p.freshLimit)} / ${p.freshSize}장` : '', p.reviewSize || p.reviewLimit ? `복습 ${Math.min(p.reviewDone, p.reviewLimit)} / ${p.reviewSize}장` : ''].filter(Boolean).join(' · ');
   // 아직 열지 않은 유형은 기능 플래그(CONFIG.features)가 켜질 때만 보인다.
   const kinds: [string, CardKind | undefined | null][] = [['전체', undefined], ['어휘', 'vocab'], ['표현', 'expression']];
@@ -1646,7 +1653,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
         pending ? null : h('div.goal', h('div.row', h('b.grow', { id: 'goal-title' }, goalTitle), h('b', { id: 'goal-text', style: 'color:var(--pri)' }, goalText)), h('div.bar', { style: 'margin-top:6px' }, h('i', { style: `width:${goalPct}%` })), stampNote ? h('div.stamp-note', { id: 'stamp-note', role: 'status' }, acornIcon(), `오늘의 도장을 찍었어요! 도토리 +${stampNote.acorns}`) : null, goalMore ? h('div.goal-more', { id: 'goal-more' }, goalMore) : null,
           // 오늘 계획을 마친 뒤에만 더 하기를 권한다(진도 막대 바로 아래, 실제로 가능한 장수). 새 표현과 복습을 따로 고른다. 목표의 분모는 늘리지 않는다.
           p.left === 0 && !resume && (p.spareFresh > 0 || p.backlog > 0) ? h('div.row.goal-extra', { id: 'goal-extra' }, p.left === 0 && !resume && p.spareFresh > 0 ? btn(`새 표현 더 배우기 · ${Math.min(p.spareFresh, 3)}장`, () => begin(Math.min(p.spareFresh, 3)), 'sm grow', { id: 'more-new' }) : null, p.left === 0 && !resume && p.backlog > 0 ? btn(`복습 더 하기 · ${Math.min(p.backlog, MORE_REVIEW)}장`, () => begin(0, Math.min(p.backlog, MORE_REVIEW)), 'sm grow', { id: 'more-review' }) : null) : null, // 풀 카드가 하나도 없을 때는 '0 / 0장'을 적지 않는다.
-          p.size > 0 ? h('div.goal-split', { id: 'goal-split' }, splitLine) : null, p.backlog > 0 ? h('div.goal-backlog', { id: 'goal-backlog' }, p.left > 0 ? `오늘은 ${p.left}장만! 나머지 ${p.backlog}장은 천천히 해도 괜찮아요.` : `남은 복습 ${p.backlog}장은 천천히 해도 괜찮아요.`) : null, h('div.muted', { style: 'margin-top:6px' }, `복습 ${c.due}장 · 새 문장 ${c.fresh}개 · 미분석 ${c.unanalyzed}개`)),
+          p.size > 0 ? h('div.goal-split', { id: 'goal-split' }, splitLine) : null,
+          shortNote ? h('div.goal-short', { id: 'goal-short' }, `지금 풀 수 있는 카드 ${p.left}장(새 표현 ${p.freshLeft}장, 복습 ${p.reviewLeft}장). 목표를 채우려면 ${short}장을 더 담아 주세요.`) : null, p.backlog > 0 ? h('div.goal-backlog', { id: 'goal-backlog' }, p.left > 0 ? `오늘은 ${p.left}장만! 나머지 ${p.backlog}장은 천천히 해도 괜찮아요.` : `남은 복습 ${p.backlog}장은 천천히 해도 괜찮아요.`) : null, h('div.muted', { style: 'margin-top:6px' }, `복습 ${c.due}장 · 새 문장 ${c.fresh}개 · 미분석 ${c.unanalyzed}개`)),
         // 자랑 카드로 바로 가기: 진도 바로 아래에 늘 둔다(보조 동작. 학습 시작이 주 동작으로 남는다).
         // 7일·30일째에 오늘 실제로 푼 것이 있을 때만 기념 문구로 바꾼다. 어제까지의 기록은 축하하지 않는다.
         // 학습 이력이 없을 때는 자랑 카드 입구를 첫 실제 학습 뒤로 미룬다(수준 설정과 첫 표현 찾기가 먼저 보이게).
@@ -1692,7 +1700,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
           ? h('p.cta-guide', { id: 'setup-card', 'data-step': levelDone(sset) ? 'method' : 'level' }, h('b', levelDone(sset) ? '표현 찾기 방식을 아직 고르지 않았어요. ' : '아직 영어 수준을 설정하지 않았어요. '), levelDone(sset) ? '한 단계만 더 하면 설정이 끝나요.' : '내 수준에 맞는 표현을 추천받아 보세요.')
           : newcomer
             ? null // (1.81.4) 첫 설정 뒤의 안내 문장은 뺐다: 위의 '첫 표현을 찾아볼까요?'와 아래 두 단추면 된다
-            : h('p.cta-guide', { id: 'cta-guide' }, twoWays ? `목표까지 ${p.goalLeft}장 남았어요. 어디서 더 찾아볼까요?` : resume ? (resume.extra ? '목표는 이미 채웠어요. 더 하기로 한 묶음이 남아 있어요.' : '풀던 묶음이 남아 있어요. 이어서 풀어요.') : p.backlog > 0 && p.left > 0 ? (p.reviewLeft > 0 && p.freshLeft > 0 ? `오늘은 복습 ${p.reviewLeft}장 + 새 표현 ${p.freshLeft}장만! 나머지는 천천히 해도 괜찮아요.` : `오늘은 ${p.left}장만! 나머지는 천천히 해도 괜찮아요.`) : p.reviewLeft > 0 && p.freshLeft > 0 ? `오늘은 복습 ${p.reviewLeft}장과 새 표현 ${p.freshLeft}장을 섞어서 풀어요.` : p.reviewLeft > 0 ? `오늘 복습할 카드가 ${p.reviewLeft}장 있어요. 복습부터 하고, 새 표현은 ‘오늘의 표현 담기’에서 담아요.` : p.freshLeft > 0 ? '담아 둔 새 표현을 풀 차례예요.' : p.met ? '오늘 목표를 다 채웠어요. 더 하고 싶으면 아래에서 골라요.' : p.bundleDone ? `이번 묶음을 다 풀었어요. 목표까지 ${p.goalLeft}장 남았어요. ‘오늘의 표현 담기’에서 더 담아 볼까요?` : '지금 풀 카드가 없어요. 채팅에서 새 표현을 찾아 담아 보세요.'),
+            : h('p.cta-guide', { id: 'cta-guide' }, shortNote ? `지금 ${p.left}장을 풀 수 있어요. 목표를 채우려면 ${short}장을 더 담아 주세요.` : twoWays ? `목표까지 ${p.goalLeft}장 남았어요. 어디서 더 찾아볼까요?` : resume ? (resume.extra ? '목표는 이미 채웠어요. 더 하기로 한 묶음이 남아 있어요.' : '풀던 묶음이 남아 있어요. 이어서 풀어요.') : p.backlog > 0 && p.left > 0 ? (p.reviewLeft > 0 && p.freshLeft > 0 ? `오늘은 복습 ${p.reviewLeft}장 + 새 표현 ${p.freshLeft}장만! 나머지는 천천히 해도 괜찮아요.` : `오늘은 ${p.left}장만! 나머지는 천천히 해도 괜찮아요.`) : p.reviewLeft > 0 && p.freshLeft > 0 ? `오늘은 복습 ${p.reviewLeft}장과 새 표현 ${p.freshLeft}장을 섞어서 풀어요.` : p.reviewLeft > 0 ? `오늘 복습할 카드가 ${p.reviewLeft}장 있어요. 복습부터 하고, 새 표현은 ‘오늘의 표현 담기’에서 담아요.` : p.freshLeft > 0 ? '담아 둔 새 표현을 풀 차례예요.' : p.met ? '오늘 목표를 다 채웠어요. 더 하고 싶으면 아래에서 골라요.' : p.bundleDone ? `이번 묶음을 다 풀었어요. 목표까지 ${p.goalLeft}장 남았어요. ‘오늘의 표현 담기’에서 더 담아 볼까요?` : '지금 풀 카드가 없어요. 채팅에서 새 표현을 찾아 담아 보세요.'),
         findIsPrimary ? null : primary,
         // 처음 쓰는 사람(담은 것이 없다): 채팅을 읽지 않는 [예문으로 체험]과 [채팅에서 표현 찾기]를 스크롤 없이 나란히 둔다. 한영 같이 보기는 그 아래의 작은 글자 버튼으로 남긴다.
         (newcomer || pending || emptyDay) && findIsPrimary
@@ -1715,7 +1723,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
             : [
                 h('div.row', btn('한영 같이 보기', () => app.go('bilingual'), 'grow'), findIsPrimary ? h('div.grow2', primary) : btn('오늘의 표현 담기', () => app.go('find'), 'grow', { id: 'open-collect' })),
                 // (1.76.0) 풀 카드가 남아 있어도: 목표에 빈자리가 있고 담지 않은 예문이 남아 있으면 예문으로 이어 갈 수 있다(채팅을 읽지 않는다).
-                !newcomer && !pending && canExamples ? btn(`내장 예문 더 고르기 · 최대 ${exOffer}장`, () => (delete app.scratch.examples, app.go('examples')), 'block', { id: 'more-examples' }) : null,
+                !newcomer && !pending && canExamples ? btn(shortEx > 0 ? `내장 예문으로 ${shortEx}장 채우기` : `내장 예문 더 고르기 · 최대 ${exOffer}장`, () => (delete app.scratch.examples, app.go('examples')), 'block', { id: 'more-examples', 'data-short': shortEx > 0 ? String(shortEx) : undefined }) : null,
               ],
       ),
     ),

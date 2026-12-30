@@ -8319,6 +8319,236 @@ async function chooseDevice(page) {
     }
   });
 
+  await test('L36-1 결과를 본 카드까지 바로 저장: 채점 결과를 본 뒤 [다음 문제]를 누르지 않고 X로 나가도 그 카드의 진도 · 복습 기록 · 도토리가 남고(재실행 뒤에도), 이어 풀면 다음 카드부터이며, 다음 문제 · 마무리 · 연타로 두 번 세지 않고, 정답 공개한 카드는 묶음 끝에 다시 나오며, 저장하지 못하면 알리고 다시 저장할 수 있다', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    const snap = (p) => dev(p, () => { const a = window.__dev.app; const d = a.store.data; const s = d.session; const today = a.store.today(); return { reviews: d.reviews.length, mine: d.reviews.filter((r) => r.date === today).map((r) => r.cardId), acorns: d.acorns.total, queue: s ? s.queue.length : -1, done: s ? s.done.length : -1, retry: s ? s.retry.length : -1, graded: d.cards.filter((c) => c.srs.stage >= 0).length, route: a.route.name, pinned: !!(a.scratch.quiz && a.scratch.quiz.recorded) }; });
+    const cur = (p) => dev(p, () => { const a = window.__dev.app; const q = a.scratch.quiz; const c = q && a.store.data.cards.find((x) => x.id === q.cardId); return c ? { id: c.id, answer: c.answer, target: q.q.target } : null; });
+    const goal = (p) => p.locator('#goal-text').innerText();
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}px`;
+      const p = await open('date=2026-06-10&chat=lex', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find'); });
+      await p.waitForSelector('#lex-head');
+      await p.locator('#sel-all').click();
+      await p.locator('#lex-study').click();
+      await p.waitForSelector('input.blank');
+      const s0 = await snap(p);
+      expect(s0.reviews === 0 && s0.queue === 3 && s0.graded === 0, `${tag} 시작: 세 장, 기록 없음: ` + JSON.stringify(s0));
+      // ── 첫 장: 정답 → 결과를 본 그 순간에 기록 ──
+      const c1 = await cur(p);
+      // 입력만 한 상태 · 틀린 답(다시 쓸 수 있음)은 기록하지 않는다
+      await p.locator('input.blank').fill('zzz');
+      await p.keyboard.press('Enter');
+      await p.waitForTimeout(250);
+      let v = await snap(p);
+      expect(v.reviews === 0 && v.queue === 3 && !v.pinned, `${tag} 다시 쓸 수 있는 오답: 아직 기록하지 않음: ` + JSON.stringify(v));
+      await p.locator('input.blank').fill(c1.target);
+      await p.keyboard.press('Enter');
+      await p.waitForSelector('#q-next');
+      await p.waitForTimeout(250);
+      v = await snap(p);
+      const a1 = v.acorns; // 첫 장의 보상(그날 첫 학습의 덤이 있을 수 있다): 이 뒤로 같은 카드에 다시 주지 않는지를 본다
+      const prog = await p.locator('#q-prog').innerText();
+      expect(v.reviews === 1 && v.mine.join() === c1.id && v.graded === 1 && v.queue === 3 && v.retry === 1 && v.pinned && v.acorns > s0.acorns, `${tag} 결과를 본 순간: 복습 기록 1건 · 일정 갱신 · 도토리 지급(틀렸다 맞힌 카드라 묶음 끝에 한 번 더). [다음 문제]는 아직 누르지 않음: ` + JSON.stringify(v));
+      expect(prog.startsWith('1 /'), `${tag} 결과 화면은 방금 푼 카드에 고정(진도 표시가 넘어가지 않음): ` + prog);
+      if (w === 390) await shot(p, '186-l36-result-390');
+      // X로 나간다
+      await p.locator('#q-exit').click();
+      await p.waitForSelector('#goal-text');
+      const g1 = await goal(p);
+      v = await snap(p);
+      expect(g1.startsWith('1 /') && v.reviews === 1 && v.route === 'today' && !v.pinned, `${tag} [다음 문제] 없이 X: 오늘 목표 ${g1}, 기록 유지: ` + JSON.stringify(v));
+      if (w === 390) await shot(p, '186-l36-today-390');
+      // 재실행 뒤에도 그대로
+      await closeUnlocks(p);
+      await p.reload();
+      await p.waitForSelector('nav.tabs');
+      await closeUnlocks(p);
+      v = await snap(p);
+      expect((await goal(p)).startsWith('1 /') && v.reviews === 1 && v.graded === 1 && v.acorns === a1, `${tag} 재실행 뒤: 1장 그대로(기록 · 일정 · 도토리): ` + JSON.stringify(v));
+      // 이어 풀기: 다음 미완료 카드부터
+      await p.locator('.actionbar.home .btn.pri').click();
+      await p.waitForSelector('input.blank');
+      const c2 = await cur(p);
+      expect(c2.id !== c1.id, `${tag} 이어 풀기: 방금 기록한 카드가 아니라 다음 카드부터`);
+      // ── 둘째 장: 힌트 → 정답 보기(공개). 공개한 순간 기록, 도움 · 오답 판정은 기존대로(묶음 끝에 다시) ──
+      await p.locator('#q-hint').click();
+      await p.waitForTimeout(150);
+      v = await snap(p);
+      expect(v.reviews === 1, `${tag} 힌트만 본 상태: 기록하지 않음`);
+      await p.locator('#q-hint').click();
+      await p.waitForSelector('#q-next');
+      await p.waitForTimeout(250);
+      v = await snap(p);
+      const a2 = v.acorns;
+      expect(v.reviews === 2 && v.mine.includes(c2.id) && v.retry === 2 && v.pinned && a2 >= a1, `${tag} 정답 공개: 그 순간 기록하고 묶음 끝에 재도전으로 남김: ` + JSON.stringify(v));
+      // [다음 문제]를 연타해도 한 번만 넘어가고 다시 세지 않는다
+      await dev(p, () => { const b = document.querySelector('#q-next'); b.click(); b.click(); b.click(); });
+      await p.waitForSelector('input.blank');
+      const c3 = await cur(p);
+      v = await snap(p);
+      expect(v.reviews === 2 && c3.id !== c2.id && c3.id !== c1.id && v.acorns === a2, `${tag} [다음 문제] 연타: 한 번만 이동, 기록 · 도토리 그대로: ` + JSON.stringify(v));
+      // ── 셋째 장: 정답 → '이미 알아요' 켰다 끄기(상태만 조정, 기록 · 보상 그대로) ──
+      await p.locator('input.blank').fill(c3.target);
+      await p.keyboard.press('Enter');
+      await p.waitForSelector('#q-next');
+      await p.waitForTimeout(250);
+      const b3 = await snap(p);
+      await p.locator('#q-known').click();
+      await p.waitForTimeout(200);
+      const k1 = await dev(p, (id) => window.__dev.app.store.data.cards.find((c) => c.id === id).known, c3.id);
+      await p.locator('#q-known').click();
+      await p.waitForTimeout(200);
+      const k2 = await dev(p, (id) => window.__dev.app.store.data.cards.find((c) => c.id === id).known, c3.id);
+      v = await snap(p);
+      expect(k1 === true && !k2 && v.reviews === b3.reviews && v.acorns === b3.acorns && v.reviews === 3, `${tag} 이미 알아요 · 되돌리기: 그 카드의 자동 출제만 바뀌고 기록 · 보상은 그대로: ` + JSON.stringify([k1, k2, v.reviews, v.acorns]));
+      await p.locator('#q-next').click();
+      // ── 재도전(앞의 두 장): 다시 풀어도 진도 · 보상을 더 주지 않는다. 마지막 장에서 X ──
+      await p.waitForSelector('input.blank');
+      let r = await cur(p);
+      await p.locator('input.blank').fill(r.target);
+      await p.keyboard.press('Enter');
+      await p.waitForSelector('#q-next');
+      await p.locator('#q-next').click();
+      await p.waitForSelector('input.blank');
+      r = await cur(p);
+      const before = await snap(p);
+      await p.locator('input.blank').fill(r.target);
+      await p.keyboard.press('Enter');
+      await p.waitForSelector('#q-next');
+      await p.waitForTimeout(250);
+      await p.locator('#q-exit').click();
+      await p.waitForSelector('#goal-text');
+      v = await snap(p);
+      const g3 = await goal(p);
+      expect(g3.startsWith('3 /') && v.acorns === b3.acorns && v.queue === 0 && new Set(v.mine).size === 3, `${tag} 마지막 장의 결과에서 X: 묶음이 끝난 것으로 남고 오늘 목표 ${g3}, 서로 다른 세 장(재도전에는 도토리를 더 주지 않음): ` + JSON.stringify(v));
+      expect(before.acorns === b3.acorns, `${tag} 재도전 중에도 보상을 다시 주지 않음`);
+      await closeUnlocks(p);
+      await p.reload();
+      await p.waitForSelector('nav.tabs');
+      await closeUnlocks(p);
+      expect((await goal(p)).startsWith('3 /'), `${tag} 재실행 뒤에도 3장`);
+      expect(p.errors.length === 0, `${tag} 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    {
+      // 저장 실패: 알리고 [다시 저장]. 되살아나면 기록은 한 건만 남는다(보상을 두 번 주지 않는다)
+      const p = await open('date=2026-06-10&chat=lex', undefined, mob(390, 844));
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find'); });
+      await p.waitForSelector('#lex-head');
+      await p.locator('#sel-all').click();
+      await p.locator('#lex-study').click();
+      await p.waitForSelector('input.blank');
+      const a0 = (await snap(p)).acorns;
+      const c1 = await cur(p);
+      await dev(p, () => { window.__dev.quotaFull = true; });
+      await p.locator('input.blank').fill(c1.target);
+      await p.keyboard.press('Enter');
+      await p.waitForSelector('#q-unsaved');
+      let v = await snap(p);
+      const au = v.acorns;
+      expect(v.reviews === 1 && au > a0 && (await p.locator('#q-unsaved').innerText()).includes('아직 저장하지 못했어요'), '저장 실패: 결과 화면에 미저장 안내와 [다시 저장]: ' + JSON.stringify(v));
+      await shot(p, '186-l36-unsaved-390');
+      await dev(p, () => { window.__dev.quotaFull = false; });
+      await p.locator('#q-resave').click();
+      await p.waitForSelector('#q-unsaved', { state: 'detached' });
+      v = await snap(p);
+      expect(v.reviews === 1 && v.acorns === au, '다시 저장: 기록 한 건 · 도토리 그대로(두 번 주지 않음): ' + JSON.stringify(v));
+      await p.locator('#q-exit').click();
+      await p.waitForSelector('#goal-text');
+      await closeUnlocks(p);
+      await p.reload();
+      await p.waitForSelector('nav.tabs');
+      await closeUnlocks(p);
+      v = await snap(p);
+      expect((await goal(p)).startsWith('1 /') && v.reviews === 1, '다시 저장한 뒤 재실행: 1장 남음: ' + JSON.stringify(v));
+      await p.context().close();
+    }
+  });
+
+  await test('L36-2 · L36-3 문장 듣기와 단어 · 표현 듣기, 목표와 지금 풀 수 있는 수량: 결과 공개 전에는 듣기 단추가 없고, 공개 뒤 문장은 원문 전체를 · 학습 항목은 원문 속 활용형 전체를 기기 음성으로 읽으며 다른 듣기를 누르거나 나가면 먼저 나던 소리를 멈추고, 목표 10장에 3장만 준비됐으면 모자란 7장과 예문으로 채우는 길을 알린다', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}px`;
+      const ctx = await browser.newContext(mob(w, hgt));
+      const p = await ctx.newPage();
+      p.setDefaultTimeout(8000);
+      await p.addInitScript(() => {
+        window.__said = []; window.__cancels = 0;
+        const fake = { getVoices: () => [{ lang: 'en-US', localService: true, name: 'test' }], addEventListener() {}, removeEventListener() {}, speak: (u) => window.__said.push(u.text), cancel: () => { window.__cancels++; } };
+        Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true });
+        window.SpeechSynthesisUtterance = function (text) { this.text = text; };
+      });
+      p.errors = [];
+      p.on('pageerror', (e) => p.errors.push(e.message));
+      await p.goto(`${PAGE}?date=2026-06-10&chat=lex&season=off&gifts=off&giftpop=off&examples=on&firstguide=off&cffold=off`);
+      await p.waitForSelector('#app main');
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find'); });
+      await p.waitForSelector('#lex-head');
+      await p.locator('#sel-all').click();
+      await p.locator('#lex-save').click();
+      await p.waitForSelector('.urow.saved');
+      // ── L36-3: 목표 10장, 준비된 카드 3장 ──
+      await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; return a.render(); });
+      await p.waitForSelector('#goal-short');
+      const t = await dev(p, () => { const q = (s) => document.querySelector(s); const r = (e) => e.getBoundingClientRect(); const ex = q('#more-examples'); const bar = q('.actionbar.home'); const g = q('#goal-short'); const cg = q('#cta-guide'); return { guide: cg ? cg.textContent : '', guideIn: !!cg && r(cg).top >= 0 && r(cg).bottom <= innerHeight, goal: q('#goal-text').textContent, short: g.textContent, pri: q('.actionbar.home .btn.pri').textContent, ex: ex ? ex.textContent : '', exH: ex ? Math.round(r(ex).height) : 0, shortIn: r(g).bottom <= r(bar).top + 0.5 || q('main').scrollHeight > q('main').clientHeight, fits: document.documentElement.scrollWidth <= innerWidth, cards: window.__dev.app.store.data.cards.length }; });
+      expect(t.goal.startsWith('0 / 10') && t.short === '지금 풀 수 있는 카드 3장(새 표현 3장, 복습 0장). 목표를 채우려면 7장을 더 담아 주세요.' && t.pri.includes('새 표현 3장 풀기') && t.guide === '지금 3장을 풀 수 있어요. 목표를 채우려면 7장을 더 담아 주세요.' && t.guideIn && t.ex === '내장 예문으로 7장 채우기' && t.exH >= 44 && t.fits, `${tag} 목표 0/10 · 준비 3장: 모자란 7장을 알리고 [새 표현 3장 풀기] [내장 예문으로 7장 채우기]: ` + JSON.stringify(t));
+      await shot(p, `187-l36-short-${w}`);
+      // 예문은 고르는 화면으로 열릴 뿐, 확인 없이 담지 않는다
+      await p.locator('#more-examples').click();
+      await p.waitForSelector('#ex-save');
+      const ex = await dev(p, () => ({ on: document.querySelectorAll('.urow.on, .pair.on, [aria-checked="true"]').length, cards: window.__dev.app.store.data.cards.length }));
+      expect(ex.on === 0 && ex.cards === t.cards, `${tag} 예문 화면: 미선택으로 열리고 카드 수는 그대로: ` + JSON.stringify(ex));
+      // ── L36-2: 듣기 ──
+      await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; return a.render(); });
+      await p.locator('.actionbar.home .btn.pri').click();
+      await p.waitForSelector('input.blank');
+      const before = await dev(p, () => ({ listen: document.querySelectorAll('#q-listen, #q-listen-term').length, said: window.__said.length }));
+      expect(before.listen === 0 && before.said === 0, `${tag} 결과 공개 전: 듣기 단추가 없고 아무것도 읽지 않음(정답이 소리로 새지 않음)`);
+      const c = await dev(p, () => { const a = window.__dev.app; const q = a.scratch.quiz; const card = a.store.data.cards.find((x) => x.id === q.cardId); return { answer: card.answer, target: q.q.target, en: a.store.data.sentences.find((s) => s.id === card.sentenceId).en }; });
+      await p.locator('input.blank').fill(c.target);
+      await p.keyboard.press('Enter');
+      await p.waitForSelector('#q-listen-term');
+      const b = await dev(p, () => { const r = (q) => { const e = document.querySelector(q); const x = e.getBoundingClientRect(); return { t: e.textContent, h: Math.round(x.height), w: Math.round(x.width), aria: e.getAttribute('aria-label'), in: x.left >= 0 && x.right <= innerWidth }; }; return { s: r('#q-listen'), term: r('#q-listen-term') }; });
+      expect(b.s.t === '🔈 문장 듣기' && b.s.aria === '문장 전체 듣기' && b.s.h >= 44 && b.s.in && /^🔈 (단어|표현) 듣기$/.test(b.term.t) && b.term.aria === `${c.answer} 듣기` && b.term.h >= 44 && b.term.in && (/\s/.test(c.answer) ? b.term.t.includes('표현') : b.term.t.includes('단어')), `${tag} 공개 뒤: [문장 듣기]와 [${/\s/.test(c.answer) ? '표현' : '단어'} 듣기](읽기 이름 · 44px · 화면 안): ` + JSON.stringify(b));
+      if (w === 390) await shot(p, '187-l36-listen-390');
+      await p.locator('#q-listen').click();
+      await p.locator('#q-listen-term').click();
+      const said = await dev(p, () => ({ said: window.__said, cancels: window.__cancels, reqs: window.__dev.requests.length }));
+      expect(said.said.length === 2 && said.said[0] === c.en && said.said[1] === c.answer && said.cancels >= 2 && said.reqs === 0, `${tag} 문장은 원문 전체를, 학습 항목은 원문 속 형태 전체("${c.answer}")를 읽고, 새로 누를 때마다 먼저 나던 소리를 멈춤(외부 요청 0): ` + JSON.stringify(said));
+      // 나가면 소리를 멈춘다
+      const c0 = said.cancels;
+      await p.locator('#q-exit').click();
+      await p.waitForSelector('#goal-text');
+      const after = await dev(p, () => ({ cancels: window.__cancels, goal: document.querySelector('#goal-text').textContent }));
+      expect(after.cancels > c0 && after.goal.startsWith('1 / 10'), `${tag} X로 나가면 소리를 멈추고, 한 장만 풀었으니 목표는 1/10: ` + JSON.stringify(after));
+      expect(p.errors.length === 0, `${tag} 오류 없음: ` + p.errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      // 발음이 뜻에 따라 다른 낱말(wound): 낱말 듣기 옆에 문장 듣기를 권한다. 영어 음성이 없으면 듣기를 끄고 알린다(밖으로 보내지 않는다)
+      const ctx = await browser.newContext(mob(390, 844));
+      const p = await ctx.newPage();
+      p.setDefaultTimeout(8000);
+      await p.addInitScript(() => { const fake = { getVoices: () => [{ lang: 'en-US', localService: true, name: 'test' }], addEventListener() {}, removeEventListener() {}, speak() {}, cancel() {} }; Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true }); window.SpeechSynthesisUtterance = function (text) { this.text = text; }; });
+      await p.goto(`${PAGE}?date=2026-06-10&chat=lex&season=off&gifts=off&giftpop=off&examples=off&firstguide=off&cffold=off`);
+      await p.waitForSelector('#app main');
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); const d = a.store.data; d.settings.savedNoticeShown = true; d.sentences.push({ id: 's-w', en: 'She wound the scarf around her neck.', link: 'none', work: '가상', savedAt: '2026-06-10T00:00:00.000Z' }); d.cards.push({ id: 'c-w', sentenceId: 's-w', start: 4, end: 9, answer: 'wound', meaningKo: '감다, 두르다', source: 'dict', exprId: 'w.wind', senseId: 'main', optId: 'o1', active: true, known: false, createdAt: '2026-06-10T00:00:00.000Z', srs: { stage: -1 } }); await a.store.commit('core', 'settings'); a.stack = [{ name: 'today' }]; return a.render(); });
+      await p.locator('.actionbar.home .btn.pri').click();
+      await p.waitForSelector('input.blank');
+      await p.locator('input.blank').fill('wound');
+      await p.keyboard.press('Enter');
+      await p.waitForSelector('#q-listen-note');
+      expect((await p.locator('#q-listen-note').innerText()).includes('문장 듣기로 확인해 보세요') && (await p.locator('#q-listen-term').innerText()) === '🔈 단어 듣기', 'wound: 낱말만 들으면 다르게 읽을 수 있다고 알리고 문장 듣기를 권함');
+      await shot(p, '187-l36-wound-390');
+      await ctx.close();
+    }
+  });
+
   await test('L30 같은 문장에 다른 답: 내장 예문에 적어 둔 인정 대안은 "이렇게도 말할 수 있어요"로 받아 주고 차이를 설명하며, 뜻이 다른 답은 원문을 보이지 않고 설명한 뒤 다시 풀게 하고, 미등록 답은 기존 오답 안내 그대로이고, 첫 응답 기록과 목표 집계는 한 번뿐이고 모델 요청이 없다', async () => {
     for (const [w, hgt] of [[320, 568], [390, 844]]) {
       const tag = `${w}×${hgt}`;
