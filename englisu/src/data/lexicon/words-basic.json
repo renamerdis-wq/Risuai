@@ -1880,14 +1880,15 @@
   },
   {
     "id": "w.hear",
-    "revision": 2,
+    "revision": 3,
     "lemma": "hear",
     "pos": "verb",
     "level": "A1",
     "forms": [
       "hear",
       "hears",
-      "heard"
+      "heard",
+      "hearing"
     ],
     "senses": [
       {

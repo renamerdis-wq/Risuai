@@ -72,7 +72,8 @@ describe('L33 낱말 ID와 풀이', () => {
     const owner = (o: typeof verb) => o.expr?.id || m.exprId;
     expect(owner(verb)).toBe('w.strain');
     expect(owner(adj)).toBe('w.strained');
-    expect(m.opts!.map((o) => o.pos).sort()).toEqual(['adj', 'adj', 'verb', 'verb']);
+    // (사전 3차) strain 에 동사 '체에 거르다'가 더해졌다
+    expect(m.opts!.map((o) => o.pos).sort()).toEqual(['adj', 'adj', 'verb', 'verb', 'verb']);
     // 명사 풀이(부담 · 긴장)는 strained 형태에 없다
     expect(m.opts!.some((o) => o.pos === 'noun')).toBe(false);
   });

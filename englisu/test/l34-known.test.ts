@@ -3,7 +3,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { matchWords, type WordMatch } from '../src/core/lexicon';
-import { wordEntry, wordIndex } from '../src/core/lexiconData';
+import { advIndex, wordEntry, wordIndex } from '../src/core/lexiconData';
 import { judgeWord, knownWordSenses, optionKnown } from '../src/core/wordKnown';
 import type { Card } from '../src/core/types';
 
@@ -17,7 +17,10 @@ describe('L34 wound', () => {
   it('목도리를 두르는 문장: wind 의 과거형 "감다, 두르다"가 첫 줄이고 상처도 고를 수 있다(강요하지 않는다)', () => {
     const m = hit(['wound', 'wind'], 'She wound the scarf around her neck.');
     expect(leadKo(m)).toEqual(['감다, 두르다']);
-    expect(m.opts!.map((o) => o.ko).sort()).toEqual(['감다, 두르다', '상처']);
+    // (사전 3차) wind · wound 의 풀이가 늘었다: 감다와 상처가 모두 후보에 있고, 형태가 맞지 않는 것(바람 · 부상당한 · 구불구불한)은 없다
+    const kos = m.opts!.map((o) => o.ko);
+    expect(kos).toEqual(expect.arrayContaining(['감다, 두르다', '상처']));
+    expect(kos.some((k) => ['바람', '부상당한', '구불구불한'].includes(k))).toBe(false);
     expect(m.auto).toBe(false);
   });
   it('과거분사(had wound)도 같은 동사 뜻이다', () => {
@@ -76,5 +79,39 @@ describe('L34 뜻 단위 중복', () => {
   it('비활성 카드만으로는 막지 않는다', () => {
     const k = known([card({ exprId: 'w.wound', senseId: 'main', optId: 'o1', answer: 'wound', meaningKo: '상처', active: false })]);
     expect(k.size).toBe(0);
+  });
+});
+
+describe('사전 3차: 예문 62건의 선택지 노출(cases.json)', () => {
+  // 검수 자료는 ZIP 안에 있다: 풀어 둔 사본이 없으면 건너뛴다(자료 자체는 번들에 넣지 않는다)
+  const cases: any[] = (() => {
+    try {
+      return JSON.parse(require('node:child_process').execFileSync('python3', ['-I', '-c', "import zipfile,sys;sys.stdout.write(zipfile.ZipFile('docs/lex3/Lex3-draft.zip').read('cases.json').decode('utf-8'))"], { encoding: 'utf8', maxBuffer: 1 << 24 }));
+    } catch {
+      return [];
+    }
+  })();
+  const at = (s: string) => ({ en: s.replace(/[\[\]]/g, ''), i: s.indexOf('[') });
+  const has = (row: any, s: string) => {
+    const { en, i } = at(s);
+    const m = [...matchWords(en, wordIndex()), ...matchWords(en, advIndex())].find((x) => x.start === i);
+    return { m, ok: !!m?.opts?.some((o) => (o.expr?.id || m.exprId) === row.id && o.id.split(':').pop() === row.option) };
+  };
+  it('62건 모두 기대한 풀이가 선택지에 있고, 어느 것도 자동으로 확정하지 않는다', () => {
+    expect(cases.length).toBe(62);
+    for (const row of cases) {
+      const y = has(row, row.yes);
+      expect(y.ok, row.yes + ' → ' + row.ko).toBe(true);
+      expect(y.m!.auto).toBe(false);
+    }
+  });
+  it('대조 문장: 자료가 적은 대로다(52건에는 그 풀이가 여전히 선택지에 남고, 10건에는 없다)', () => {
+    let kept = 0;
+    for (const row of cases) {
+      const n = has(row, row.no);
+      expect(n.ok, row.no).toBe(!!row.negativeCandidate);
+      if (n.ok) kept++;
+    }
+    expect(kept).toBe(52);
   });
 });

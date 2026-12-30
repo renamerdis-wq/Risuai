@@ -5540,7 +5540,7 @@ async function chooseDevice(page) {
     // 설정의 사전 안내에 합친 개수가 보인다
     await toSettings(p);
     const info = await p.locator('#lex-info').innerText();
-    expect(info.includes('표현 438개') && info.includes('낱말 1750개'), '사전 개수: ' + info.slice(0, 60));
+    expect(info.includes('표현 438개') && info.includes('낱말 1767개'), '사전 개수: ' + info.slice(0, 60));
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
@@ -7938,7 +7938,7 @@ async function chooseDevice(page) {
       await p.waitForSelector('#cf-ko');
       let v = await view(p);
       expect(v.top === 0 && v.mark === 'strained' && v.ko.includes('애썼다') && v.lead.join() === '동사|힘껏 애쓰다' && v.firstIn && v.fits, `${w}px strained to hear: 원문 · 번역 아래 첫 줄이 '힘껏 애쓰다'(스크롤 없이 온전히 보임): ` + JSON.stringify(v));
-      expect(v.on === '' && v.keepOff && v.custom && v.dict && v.more === '다른 뜻 3개 보기' && v.open === false && v.all.length === 4 && v.all.includes('형용사|억지로 지은 (미소 등), 억지로 낸 (소리 등)') && v.all.includes('동사|긴장시키다, 무리를 주다') && v.reqs === 0, `${w}px 자동으로 고르지 않고 직접 입력 · 사전이 있으며, 형용사 strained 의 풀이까지 [다른 뜻 3개 보기]에 모임(요청 0건): ` + JSON.stringify(v));
+      expect(v.on === '' && v.keepOff && v.custom && v.dict && v.more === '다른 뜻 4개 보기' && v.open === false && v.all.length === 5 && v.all.includes('형용사|억지로 지은 (미소 등), 억지로 낸 (소리 등)') && v.all.includes('동사|긴장시키다, 무리를 주다') && v.reqs === 0, `${w}px 자동으로 고르지 않고 직접 입력 · 사전이 있으며, 형용사 strained 의 풀이까지 [다른 뜻 4개 보기]에 모임(요청 0건): ` + JSON.stringify(v));
       await shot(p, `180-l33-strained-${w}`);
       // 펼쳐서 다른 뜻을 골랐다가 접어도 선택이 남는다 → 다시 펼쳐 첫 줄의 뜻으로 바꾼다
       await p.locator('#cf-more summary').click();
@@ -7947,7 +7947,7 @@ async function chooseDevice(page) {
       await p.locator('#cf-more summary').click();
       await p.waitForTimeout(120);
       v = await view(p);
-      expect(v.on === '긴장된' && !v.keepOff && v.more === '다른 뜻 3개 보기', `${w}px 접어도 고른 뜻이 남음: ` + JSON.stringify({ on: v.on, more: v.more }));
+      expect(v.on === '긴장된' && !v.keepOff && v.more === '다른 뜻 4개 보기', `${w}px 접어도 고른 뜻이 남음: ` + JSON.stringify({ on: v.on, more: v.more }));
       await p.locator('.cf-opt', { has: p.locator('.ko', { hasText: /^힘껏 애쓰다$/ }) }).click();
       await p.locator('#cf-keep').click();
       await p.waitForSelector('#lex-head');
@@ -7983,7 +7983,7 @@ async function chooseDevice(page) {
       await rowOf(p, 'strained').locator('.sense-btn').click();
       await p.waitForSelector('#cf-keep');
       v = await view(p);
-      expect(v.lead.join() === '형용사|긴장된,형용사|억지로 지은 (미소 등), 억지로 낸 (소리 등)' && v.on === '' && v.more === '다른 뜻 2개 보기', `${w}px a strained smile: 형용사 두 풀이가 먼저(애쓰다는 접힘): ` + JSON.stringify(v.lead));
+      expect(v.lead.join() === '형용사|긴장된,형용사|억지로 지은 (미소 등), 억지로 낸 (소리 등)' && v.on === '' && v.more === '다른 뜻 3개 보기', `${w}px a strained smile: 형용사 두 풀이가 먼저(애쓰다는 접힘): ` + JSON.stringify(v.lead));
       await p.locator('#cf-close').click();
       await enter(p, 'B2', 'He struck me as I turned away.');
       await rowOf(p, 'struck').locator('.sense-btn').click();
@@ -8090,6 +8090,22 @@ async function chooseDevice(page) {
       await p.waitForFunction(() => !window.__dev.app.aiJob);
       v = await state(p);
       expect(v.reqs === 1 && v.recs === 0, '실패 확인 뒤에도 새 전송 없음: ' + JSON.stringify(v));
+      await p.context().close();
+      // (L35 후속) 전부 무효인 답(단독 대명사 · 문장 전체 · 원문에 없는 인용): 정상 0건과 구분해 실패로 알리고 저장하지 않는다
+      p = await start(390, 844);
+      await dev(p, () => window.__dev.release('junk'));
+      await p.waitForSelector('#ai-job', { state: 'detached' });
+      await p.waitForTimeout(300);
+      v = await state(p);
+      expect(v.reqs === 1 && !v.running && v.usage.startsWith('fail:') && v.cache === 0 && v.recs === 0, '전부 무효인 답: 실패로 기록, 정상 결과로 저장하지 않음, 재전송 없음: ' + JSON.stringify(v));
+      await p.context().close();
+      // 정상 빈 배열([]): 성공한 0건으로 저장하고 "새 표현을 찾지 못했어요"라고 알린다
+      p = await start(390, 844);
+      await dev(p, () => window.__dev.release('empty'));
+      await p.waitForSelector('#ai-job', { state: 'detached' });
+      await p.waitForSelector('#ai-empty');
+      v = await state(p);
+      expect(v.reqs === 1 && v.usage.startsWith('ok:') && v.cache === 1 && (await p.locator('#ai-empty').innerText()) === '이번 문장에서는 AI가 새 표현을 찾지 못했어요.', '정상 빈 배열: 성공한 0건(저장 1건)과 안내: ' + JSON.stringify(v));
       await p.context().close();
       p = await start(390, 844);
       await dev(p, () => window.__dev.release('fail'));

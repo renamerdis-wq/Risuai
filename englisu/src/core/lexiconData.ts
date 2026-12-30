@@ -40,7 +40,7 @@ export function rpEntry(id: string): LexEntry | undefined {
 const rawAdv: WordEntry[] = [...(rawAdvBase as WordEntry[]), ...(rawWordsL28 as WordEntry[])];
 const mainWords = [...(rawWords as WordEntry[]), ...(rawBasic as WordEntry[])];
 let cachedWords: WordIndex | undefined;
-/** 내장 낱말 사전(일반 낱말 1,517개 + 초급 낱말 140개, 전부 뜻 확인용)의 색인 */
+/** 내장 낱말 사전(일반 낱말 1,534개 + 초급 낱말 140개, 전부 뜻 확인용)의 색인 */
 export function wordIndex(): WordIndex {
   return (cachedWords ??= buildWordIndex(mainWords));
 }

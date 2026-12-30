@@ -13479,27 +13479,45 @@
   },
   {
     "id": "w.upset",
-    "revision": 2,
+    "revision": 3,
     "lemma": "upset",
     "pos": "adj",
     "level": "B1",
     "forms": [
-      "upset"
+      "upset",
+      "upsets",
+      "upsetting"
     ],
     "senses": [
       {
         "id": "main",
-        "ko": "속상한 / 뒤집다",
+        "ko": "속상한 / 뒤집다 / 마음을 상하게 하다, 속상하게 하다 / 속상하게 하는",
         "options": [
           {
             "id": "o1",
             "pos": "adj",
-            "ko": "속상한"
+            "ko": "속상한",
+            "onlyForms": [
+              "upset"
+            ]
           },
           {
             "id": "o2",
             "pos": "verb",
             "ko": "뒤집다"
+          },
+          {
+            "id": "o3",
+            "pos": "verb",
+            "ko": "마음을 상하게 하다, 속상하게 하다"
+          },
+          {
+            "id": "o4",
+            "pos": "adj",
+            "ko": "속상하게 하는",
+            "onlyForms": [
+              "upsetting"
+            ]
           }
         ]
       }
@@ -13958,7 +13976,7 @@
   },
   {
     "id": "w.bored",
-    "revision": 1,
+    "revision": 2,
     "lemma": "bored",
     "pos": "adj",
     "level": "B1",
@@ -13968,7 +13986,14 @@
     "senses": [
       {
         "id": "main",
-        "ko": "지루해하는"
+        "ko": "지루해하는",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "지루해하는"
+          }
+        ]
       }
     ],
     "source": "original",
@@ -24634,33 +24659,51 @@
   },
   {
     "id": "w.spot",
-    "revision": 2,
+    "revision": 3,
     "lemma": "spot",
     "pos": "noun",
     "level": "B2",
     "forms": [
       "spot",
-      "spots"
+      "spots",
+      "spotted",
+      "spotting"
     ],
     "senses": [
       {
         "id": "main",
-        "ko": "지점 / 얼룩 / 발견하다",
+        "ko": "지점 / 얼룩 / 발견하다 / 점박이의, 반점이 있는",
         "options": [
           {
             "id": "o1",
             "pos": "noun",
-            "ko": "지점"
+            "ko": "지점",
+            "onlyForms": [
+              "spot",
+              "spots"
+            ]
           },
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "얼룩"
+            "ko": "얼룩",
+            "onlyForms": [
+              "spot",
+              "spots"
+            ]
           },
           {
             "id": "o3",
             "pos": "verb",
             "ko": "발견하다"
+          },
+          {
+            "id": "o4",
+            "pos": "adj",
+            "ko": "점박이의, 반점이 있는",
+            "onlyForms": [
+              "spotted"
+            ]
           }
         ]
       }
@@ -30493,7 +30536,7 @@
   },
   {
     "id": "w.signal",
-    "revision": 2,
+    "revision": 3,
     "lemma": "signal",
     "pos": "verb",
     "level": "B2",
@@ -30501,7 +30544,9 @@
       "signal",
       "signals",
       "signaled",
-      "signaling"
+      "signaling",
+      "signalled",
+      "signalling"
     ],
     "senses": [
       {
@@ -30516,7 +30561,13 @@
           {
             "id": "o2",
             "pos": "noun",
-            "ko": "신호"
+            "ko": "신호",
+            "onlyForms": [
+              "signal",
+              "signals",
+              "signaled",
+              "signaling"
+            ]
           }
         ]
       }
@@ -30526,7 +30577,9 @@
     "auto": false,
     "verbOnlyForms": [
       "signaled",
-      "signaling"
+      "signaling",
+      "signalled",
+      "signalling"
     ]
   },
   {
@@ -36967,7 +37020,7 @@
   },
   {
     "id": "w.strain",
-    "revision": 3,
+    "revision": 4,
     "lemma": "strain",
     "pos": "verb",
     "level": "C1",
@@ -36980,7 +37033,7 @@
     "senses": [
       {
         "id": "main",
-        "ko": "힘껏 애쓰다 / 긴장시키다 / 부담 / 긴장",
+        "ko": "힘껏 애쓰다 / 긴장시키다, 무리를 주다 / 부담 / 긴장 / 체에 거르다",
         "options": [
           {
             "id": "o1",
@@ -37009,6 +37062,11 @@
               "strain",
               "strains"
             ]
+          },
+          {
+            "id": "o5",
+            "pos": "verb",
+            "ko": "체에 거르다"
           }
         ]
       }
@@ -39177,23 +39235,42 @@
   },
   {
     "id": "w.wound",
-    "revision": 3,
+    "revision": 4,
     "lemma": "wound",
     "pos": "noun",
     "level": "C1",
     "forms": [
       "wound",
-      "wounds"
+      "wounds",
+      "wounded",
+      "wounding"
     ],
     "senses": [
       {
         "id": "main",
-        "ko": "상처 / wound는 wind(감다)의 과거·과거분사",
+        "ko": "상처 / 다치게 하다, 마음에 상처를 주다 / 부상당한",
         "options": [
           {
             "id": "o1",
             "pos": "noun",
-            "ko": "상처"
+            "ko": "상처",
+            "onlyForms": [
+              "wound",
+              "wounds"
+            ]
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "다치게 하다, 마음에 상처를 주다"
+          },
+          {
+            "id": "o3",
+            "pos": "adj",
+            "ko": "부상당한",
+            "onlyForms": [
+              "wounded"
+            ]
           }
         ],
         "note": "wound가 wind의 과거형·과거분사라면 ‘감다’ 등의 뜻이에요."
@@ -40800,19 +40877,20 @@
   },
   {
     "id": "w.wind",
-    "revision": 1,
+    "revision": 2,
     "lemma": "wind",
     "pos": "verb",
     "level": "B2",
     "forms": [
       "wind",
       "winds",
-      "wound"
+      "wound",
+      "winding"
     ],
     "senses": [
       {
         "id": "main",
-        "ko": "감다, 두르다 / 바람",
+        "ko": "감다, 두르다 / 바람 / 구불구불 이어지다 / 구불구불한 / 시계 등의 태엽을 감다",
         "options": [
           {
             "id": "o1",
@@ -40827,6 +40905,24 @@
               "wind",
               "winds"
             ]
+          },
+          {
+            "id": "o3",
+            "pos": "verb",
+            "ko": "구불구불 이어지다"
+          },
+          {
+            "id": "o4",
+            "pos": "adj",
+            "ko": "구불구불한",
+            "onlyForms": [
+              "winding"
+            ]
+          },
+          {
+            "id": "o5",
+            "ko": "시계 등의 태엽을 감다",
+            "pos": "verb"
           }
         ],
         "note": "wound는 wind(감다)의 과거형·과거분사예요. 명사 wound(상처)와 철자가 같아요."
@@ -40835,5 +40931,722 @@
     "source": "original",
     "review": "draft",
     "auto": false
+  },
+  {
+    "id": "w.left",
+    "lemma": "left",
+    "forms": [
+      "left"
+    ],
+    "level": "A2",
+    "pos": "adj",
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "auto": false,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "왼쪽의 / 왼쪽 / 왼쪽으로 / 남아 있는",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "왼쪽의"
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "왼쪽"
+          },
+          {
+            "id": "o3",
+            "pos": "adv",
+            "ko": "왼쪽으로"
+          },
+          {
+            "id": "o4",
+            "pos": "adj",
+            "ko": "남아 있는"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "w.rose",
+    "lemma": "rose",
+    "forms": [
+      "rose",
+      "roses"
+    ],
+    "level": "A2",
+    "pos": "noun",
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "auto": false,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "장미",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "장미"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "w.grind",
+    "lemma": "grind",
+    "forms": [
+      "grind",
+      "grinds",
+      "ground",
+      "grinding"
+    ],
+    "level": "B2",
+    "pos": "verb",
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "auto": false,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "잘게 갈다, 빻다 / 이를 갈다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "잘게 갈다, 빻다"
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "이를 갈다"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "w.saw",
+    "lemma": "saw",
+    "forms": [
+      "saw",
+      "saws",
+      "sawed",
+      "sawn",
+      "sawing"
+    ],
+    "level": "B2",
+    "pos": "noun",
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "auto": false,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "톱 / 톱으로 자르다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "톱",
+            "onlyForms": [
+              "saw",
+              "saws"
+            ]
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "톱으로 자르다"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "w.found",
+    "lemma": "found",
+    "forms": [
+      "found",
+      "founds",
+      "founded",
+      "founding"
+    ],
+    "level": "B2",
+    "pos": "verb",
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "auto": false,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "설립하다, 세우다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "설립하다, 세우다"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "w.bear",
+    "lemma": "bear",
+    "forms": [
+      "bear",
+      "bears",
+      "bore",
+      "borne",
+      "born",
+      "bearing"
+    ],
+    "level": "B2",
+    "pos": "verb",
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "auto": false,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "견디다, 감당하다 / 이름·흔적 등을 지니다 / 곰 / 태어나다 (be born) / 아이를 낳다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "견디다, 감당하다",
+            "onlyForms": [
+              "bear",
+              "bears",
+              "bore",
+              "borne",
+              "bearing"
+            ]
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "이름·흔적 등을 지니다",
+            "onlyForms": [
+              "bear",
+              "bears",
+              "bore",
+              "borne",
+              "bearing"
+            ]
+          },
+          {
+            "id": "o3",
+            "pos": "noun",
+            "ko": "곰",
+            "onlyForms": [
+              "bear",
+              "bears"
+            ]
+          },
+          {
+            "id": "o4",
+            "pos": "verb",
+            "ko": "태어나다 (be born)",
+            "onlyForms": [
+              "born"
+            ]
+          },
+          {
+            "id": "o5",
+            "pos": "verb",
+            "ko": "아이를 낳다",
+            "onlyForms": [
+              "bear",
+              "bears",
+              "bore",
+              "borne",
+              "bearing"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "w.bore",
+    "lemma": "bore",
+    "forms": [
+      "bore",
+      "bores",
+      "bored",
+      "boring"
+    ],
+    "level": "B2",
+    "pos": "verb",
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "auto": false,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "지루하게 하다 / 구멍을 뚫다 / 따분한 사람이나 일 / 지루한",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "지루하게 하다"
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "구멍을 뚫다"
+          },
+          {
+            "id": "o3",
+            "pos": "noun",
+            "ko": "따분한 사람이나 일",
+            "onlyForms": [
+              "bore",
+              "bores"
+            ]
+          },
+          {
+            "id": "o4",
+            "pos": "adj",
+            "ko": "지루한",
+            "onlyForms": [
+              "boring"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "w.lie",
+    "lemma": "lie",
+    "forms": [
+      "lie",
+      "lies",
+      "lay",
+      "lain",
+      "lying",
+      "lied"
+    ],
+    "level": "A2",
+    "pos": "verb",
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "auto": false,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "눕다, 누워 있다 / 위치하다, 놓여 있다 / 거짓말하다 / 거짓말",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "눕다, 누워 있다",
+            "onlyForms": [
+              "lie",
+              "lies",
+              "lay",
+              "lain",
+              "lying"
+            ]
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "위치하다, 놓여 있다",
+            "onlyForms": [
+              "lie",
+              "lies",
+              "lay",
+              "lain",
+              "lying"
+            ]
+          },
+          {
+            "id": "o3",
+            "pos": "verb",
+            "ko": "거짓말하다",
+            "onlyForms": [
+              "lie",
+              "lies",
+              "lied",
+              "lying"
+            ]
+          },
+          {
+            "id": "o4",
+            "pos": "noun",
+            "ko": "거짓말",
+            "onlyForms": [
+              "lie",
+              "lies"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "w.lay",
+    "lemma": "lay",
+    "forms": [
+      "lay",
+      "lays",
+      "laid",
+      "laying"
+    ],
+    "level": "B1",
+    "pos": "verb",
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "auto": false,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "내려놓다, 펼쳐 놓다 / 알을 낳다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "내려놓다, 펼쳐 놓다"
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "알을 낳다"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "w.fall",
+    "lemma": "fall",
+    "forms": [
+      "fall",
+      "falls",
+      "fell",
+      "fallen",
+      "falling"
+    ],
+    "level": "A2",
+    "pos": "verb",
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "auto": false,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "떨어지다, 넘어지다 / 어떤 상태가 되다 / 추락, 하락 / 가을 / 떨어진, 쓰러진",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "떨어지다, 넘어지다"
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "어떤 상태가 되다"
+          },
+          {
+            "id": "o3",
+            "pos": "noun",
+            "ko": "추락, 하락",
+            "onlyForms": [
+              "fall",
+              "falls"
+            ]
+          },
+          {
+            "id": "o4",
+            "pos": "noun",
+            "ko": "가을",
+            "onlyForms": [
+              "fall"
+            ]
+          },
+          {
+            "id": "o5",
+            "pos": "adj",
+            "ko": "떨어진, 쓰러진",
+            "onlyForms": [
+              "fallen"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "w.fell",
+    "lemma": "fell",
+    "forms": [
+      "fell",
+      "fells",
+      "felled",
+      "felling"
+    ],
+    "level": "C1",
+    "pos": "verb",
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "auto": false,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "나무를 베어 쓰러뜨리다 / 사람을 쓰러뜨리다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "나무를 베어 쓰러뜨리다"
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "사람을 쓰러뜨리다"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "w.bind",
+    "lemma": "bind",
+    "forms": [
+      "bind",
+      "binds",
+      "bound",
+      "binding"
+    ],
+    "level": "B2",
+    "pos": "verb",
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "auto": false,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "묶다, 감다 / 의무를 지우다, 구속하다 / 제본하다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "verb",
+            "ko": "묶다, 감다"
+          },
+          {
+            "id": "o2",
+            "pos": "verb",
+            "ko": "의무를 지우다, 구속하다"
+          },
+          {
+            "id": "o3",
+            "pos": "verb",
+            "ko": "제본하다"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "w.bound",
+    "lemma": "bound",
+    "forms": [
+      "bound",
+      "bounds",
+      "bounded",
+      "bounding"
+    ],
+    "level": "B2",
+    "pos": "adj",
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "auto": false,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~로 향하는 / 틀림없이 ~할 / 껑충 뛰다 / 큰 뜀, 도약 / 한계, 범위",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "~로 향하는",
+            "onlyForms": [
+              "bound"
+            ]
+          },
+          {
+            "id": "o2",
+            "pos": "adj",
+            "ko": "틀림없이 ~할",
+            "onlyForms": [
+              "bound"
+            ]
+          },
+          {
+            "id": "o3",
+            "pos": "verb",
+            "ko": "껑충 뛰다"
+          },
+          {
+            "id": "o4",
+            "pos": "noun",
+            "ko": "큰 뜀, 도약",
+            "onlyForms": [
+              "bound",
+              "bounds"
+            ]
+          },
+          {
+            "id": "o5",
+            "pos": "noun",
+            "ko": "한계, 범위",
+            "onlyForms": [
+              "bounds"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "w.hearing",
+    "lemma": "hearing",
+    "forms": [
+      "hearing",
+      "hearings"
+    ],
+    "level": "B2",
+    "pos": "noun",
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "auto": false,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "청력 / 청문회, 심리",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "noun",
+            "ko": "청력",
+            "onlyForms": [
+              "hearing"
+            ]
+          },
+          {
+            "id": "o2",
+            "pos": "noun",
+            "ko": "청문회, 심리"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "w.sunken",
+    "lemma": "sunken",
+    "forms": [
+      "sunken"
+    ],
+    "level": "B2",
+    "pos": "adj",
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "auto": false,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "물에 가라앉은 / 눈·볼 등이 움푹 들어간",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "물에 가라앉은"
+          },
+          {
+            "id": "o2",
+            "pos": "adj",
+            "ko": "눈·볼 등이 움푹 들어간"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "w.shrunken",
+    "lemma": "shrunken",
+    "forms": [
+      "shrunken"
+    ],
+    "level": "C1",
+    "pos": "adj",
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "auto": false,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "쪼그라든, 줄어든",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "쪼그라든, 줄어든"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "w.molten",
+    "lemma": "molten",
+    "forms": [
+      "molten"
+    ],
+    "level": "C1",
+    "pos": "adj",
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "auto": false,
+    "senses": [
+      {
+        "id": "main",
+        "ko": "열에 녹아 액체가 된",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adj",
+            "ko": "열에 녹아 액체가 된"
+          }
+        ]
+      }
+    ]
   }
 ]

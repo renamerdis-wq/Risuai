@@ -201,6 +201,54 @@ function validateOne(raw: any, sentence: RequestSentence): ExpressionCandidate |
 export interface ValidateOptions {
   /** 이미 아는 표현·이미 카드가 있는 표현(기기에서 대조) */
   knownQuotes?: string[];
+  /**
+   * (L35 후속) 이미 담은 카드와 뜻 단위로 견준다: 기본형과 뜻이 모두 같을 때만 뺀다(give up 을 담았으면 같은 뜻의 gave up 은 빼고,
+   * 뜻이 다른 give up 은 남긴다). lemmaOf 는 활용형을 기본형으로 바꾼다(없으면 소문자 그대로 견준다).
+   */
+  known?: { answer: string; meaningKo: string }[];
+  lemmaOf?: (word: string) => string;
+  /** 검증 결과의 수: 빈 응답과 '전부 무효'를 가르는 데 쓴다 */
+  stats?: ValidateStats;
+}
+export interface ValidateStats {
+  /** 응답에 든 후보 수 */
+  raw: number;
+  /** 형식 · 인용이 맞지 않아 버린 수(요청에 없는 번호, 원문에 없는 인용, 뜻 없음, 단독 인칭대명사, 긴 문장 전체 인용, 다섯 낱말 초과) */
+  invalid: number;
+  /** 이미 담은 표현이라 뺀 수 */
+  known: number;
+  /** 같은 표현 중복 · 문장당 한도 · 전체 한도로 뺀 수 */
+  over: number;
+}
+
+const PRONOUNS = new Set('i you he she it we they me him her us them my your his its our their mine yours hers ours theirs this that these those'.split(' '));
+const wordsOf = (s: string): string[] => (s.toLowerCase().match(/[a-z]+(?:['’][a-z]+)?/g) || []).map((w) => w.replace('’', "'"));
+/** 뜻 문구를 견주기 좋게: 괄호 설명 · 물결표 · 공백을 떼고 갈래로 나눈다 */
+const meaningParts = (ko: string): string[] =>
+  ko
+    .replace(/\([^)]*\)/g, ' ')
+    .split(/[,;\/·]/)
+    .map((p) => p.replace(/[~…\s]/g, ''))
+    .filter(Boolean);
+/** 기본형과 뜻이 모두 같은가(뜻은 갈래 가운데 하나라도 글자 그대로 같으면 같다고 본다) */
+export function sameLearned(quote: string, meaningKo: string, card: { answer: string; meaningKo: string }, lemmaOf: (w: string) => string = (w) => w): boolean {
+  const a = wordsOf(quote).map(lemmaOf).join(' ');
+  const b = wordsOf(card.answer).map(lemmaOf).join(' ');
+  if (!a || a !== b) return false;
+  const pa = meaningParts(meaningKo);
+  const pb = new Set(meaningParts(card.meaningKo));
+  return pa.some((p) => pb.has(p));
+}
+/**
+ * (L35 후속) 형식은 맞아도 학습 후보로 쓸 수 없는 인용: 단독 인칭대명사 · 지시어, 다섯 낱말을 넘는 인용,
+ * 네 낱말 이상인 문장을 통째로 옮긴 인용. 세 낱말 이하의 문장 전체(Give up!)는 그 자체가 표현일 수 있어 남긴다.
+ */
+export function unusableQuote(quote: string, sentence: string): boolean {
+  const q = wordsOf(quote);
+  if (!q.length || q.length > 5) return true;
+  if (q.length === 1 && PRONOUNS.has(q[0])) return true;
+  const s = wordsOf(sentence);
+  return s.length >= 4 && q.length === s.length && q.join(' ') === s.join(' ');
 }
 
 /**
@@ -213,20 +261,26 @@ export function validateResponse(kind: AnalysisKind, raw: string, sentences: Req
   if (!Array.isArray(data) && !list.length) throw new Error('형식이 맞지 않는 응답');
   const byN = new Map(sentences.map((s) => [s.n, s]));
   const known = new Set((opt.knownQuotes || []).map(normalizeAnswer));
+  const stats = opt.stats;
+  if (stats) stats.raw = stats.invalid = stats.known = stats.over = 0;
   const seenQuote = new Set<string>();
   const perSentence = new Map<string, number>();
   const out: ExpressionCandidate[] = [];
   const limitPer = kind === 'recommend' ? 1 : CONFIG.analyze.perSentence;
   const take = (item: any, sid: unknown) => {
+    if (stats) stats.raw++;
     const sentence = typeof sid === 'string' ? byN.get(sid) : undefined;
-    if (!sentence) return; // 요청에 없는 번호
+    if (!sentence) return void (stats && stats.invalid++); // 요청에 없는 번호
     const c = validateOne(item, sentence);
-    if (!c) return;
+    if (!c) return void (stats && stats.invalid++);
+    // (L35 후속) 추천: 단독 인칭대명사 · 긴 문장 전체 인용 · 다섯 낱말 초과는 후보로 쓰지 않는다.
+    if (kind === 'recommend' && unusableQuote(c.quote, sentence.en)) return void (stats && stats.invalid++);
     const q = normalizeAnswer(c.quote);
-    if (seenQuote.has(q) || known.has(q)) return; // 같은 표현은 하나만
+    if (seenQuote.has(q)) return void (stats && stats.over++); // 같은 표현은 하나만
+    if (known.has(q) || opt.known?.some((k) => sameLearned(c.quote, c.meaningKo, k, opt.lemmaOf))) return void (stats && stats.known++);
     const n = perSentence.get(sentence.n) || 0;
-    if (n >= limitPer) return;
-    if (kind === 'recommend' && out.length >= CONFIG.recommend.max) return;
+    if (n >= limitPer) return void (stats && stats.over++);
+    if (kind === 'recommend' && out.length >= CONFIG.recommend.max) return void (stats && stats.over++);
     seenQuote.add(q);
     perSentence.set(sentence.n, n + 1);
     out.push(c);

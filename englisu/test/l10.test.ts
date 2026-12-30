@@ -4,15 +4,17 @@ import { buildIndex, buildWordIndex, lintLexicon, matchSentence, matchWords, val
 
 const rp = buildIndex(rp306);
 const words = buildWordIndex(words1560);
-const extra = words1560.slice(1500).filter(e => e.id !== 'w.wind'); // (L34) 뒤에 더한 동사 wind 는 L10 선별분이 아니다
+// (L34 · 사전 3차) 뒤에 더한 낱말 18개는 L10 선별분이 아니다
+const LATER = new Set(['w.wind', 'w.left', 'w.rose', 'w.grind', 'w.saw', 'w.found', 'w.bear', 'w.bore', 'w.lie', 'w.lay', 'w.fall', 'w.fell', 'w.bind', 'w.bound', 'w.hearing', 'w.sunken', 'w.shrunken', 'w.molten']);
+const extra = words1560.slice(1500).filter(e => !LATER.has(e.id)); // (L34) 뒤에 더한 동사 wind 는 L10 선별분이 아니다
 it('L10 사전 형식, 난도, 활용형 중복', () => {
   expect(rp306).toHaveLength(306);
-  expect(words1560).toHaveLength(1561); // (L34) 동사 wind 1개 추가
+  expect(words1560).toHaveLength(1578); // (L34) 동사 wind 1개 + (사전 3차) 17개
   expect(validateLexicon(rp306)).toEqual([]);
   expect(lintLexicon(rp306)).toEqual([]);
   expect(validateWords(words1560)).toEqual([]);
   // (L33) strained 만 두 낱말(형용사 strained · 동사 strain)에 함께 속한다: 뜻 고르기에서 양쪽 풀이를 모아 보인다
-  expect([...words.byForm].filter(([, list]) => list.length !== 1).map(([f]) => f).sort()).toEqual(['strained', 'wound']);
+  expect([...words.byForm].filter(([, list]) => list.length !== 1).map(([f]) => f).sort()).toEqual(['bore', 'bored', 'bound', 'fell', 'ground', 'lay', 'left', 'rose', 'strained', 'wound']);
   for (const [level, count] of Object.entries({ B2: 8, C1: 25, C2: 27 })) {
     expect(extra.filter(e => e.level === level)).toHaveLength(count);
   }

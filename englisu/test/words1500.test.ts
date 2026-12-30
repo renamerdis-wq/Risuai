@@ -9,13 +9,15 @@ const index = buildWordIndex(entries);
 
 it('Words1500의 모든 표기는 한 항목에만 연결되고 뜻 확인이 필요하다', () => {
   // Words1500 + L10 시험판에서 12·13차에서 확인한 낱말 16개
-  // (L34) 1,516개 + 동사 wind(감다) 1개
-  expect(entries).toHaveLength(1517);
+  // (L34) 1,516개 + 동사 wind(감다) 1개 + (사전 3차) 17개
+  expect(entries).toHaveLength(1534);
   expect(entries.slice(0, 1000).map((e) => e.id)).toEqual(old.map((e) => e.id));
   expect(validateWords(entries)).toEqual([]);
   // (L33) strained 만 두 낱말(형용사 strained · 동사 strain)에 함께 속한다: 뜻 고르기에서 양쪽 풀이를 모아 보인다
   // (L34) wound 도 두 낱말(명사 wound · 동사 wind)에 함께 속한다
-  expect(index.shared.sort()).toEqual(['strained', 'wound']);
+  // (사전 3차) 동형어: left · rose · saw · found · lay · fell · bore · bound 등도 두 낱말에 함께 속한다
+  // 이 시험은 words-1500 만 본다: saw · found · hearing 은 초급 낱말(see · find · hear)과 합쳤을 때 겹친다
+  expect(index.shared.sort()).toEqual(['bore', 'bored', 'bound', 'fell', 'ground', 'lay', 'left', 'rose', 'strained', 'wound']);
   for (const e of entries) {
     expect(e.auto).toBe(false);
     expect(e.skipBeforeParticle).toBeUndefined();

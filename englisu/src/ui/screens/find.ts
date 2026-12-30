@@ -102,6 +102,8 @@ interface FindState {
   open?: Set<string>;
   /** AI가 추천을 하나도 돌려주지 않았는지 */
   aiEmpty?: boolean;
+  /** (L35 후속) AI가 고른 것이 모두 이미 담은 표현이었다 */
+  aiKnown?: boolean;
   /** (L25) 이번 찾기에서 이미 담은 사전 추천(문장) */
   savedEn?: Set<string>;
   /** (L25) AI 보완에서 '같은 문장도 AI로 살펴보기'를 눌렀는지(이번 요청의 범위만 넓힌다) */
@@ -966,7 +968,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         : null,
       app.scratch.findNote ? h('div.banner.warn', { id: 'find-note', role: 'status' }, app.scratch.findNote) : null,
       st.failed ? h('div.banner.bad', { id: 'ai-error' }, `${st.failed} 고른 표현은 그대로예요. 사전에서 찾은 표현은 그대로 담을 수 있어요.`) : null,
-      st.aiEmpty ? h('p.tiny', { id: 'ai-empty', role: 'status' }, '이번 문장에서는 AI가 새 표현을 찾지 못했어요.') : null,
+      st.aiEmpty ? h('p.tiny', { id: 'ai-empty', role: 'status', 'data-why': st.aiKnown ? 'known' : 'none' }, st.aiKnown ? 'AI가 고른 표현은 이미 담은 표현이에요.' : '이번 문장에서는 AI가 새 표현을 찾지 못했어요.') : null,
       picks.length || confirms.length || recs.length ? viewToggle : null,
       dictSec,
       cfSec,
@@ -1210,6 +1212,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
                 const have = new Set((st.recs || []).map((r) => r.source.n + '|' + r.cand.quote));
                 st.recs = [...(st.recs || []), ...got.filter((r) => !have.has(r.source.n + '|' + r.cand.quote))];
                 st.aiEmpty = !got.length;
+                st.aiKnown = res.note === 'known';
                 st.lexSkip = false;
               } else st.recs = got;
               rerender();

@@ -597,19 +597,20 @@
  },
  {
   "id": "w.bellow",
-  "revision": 3,
+  "revision": 4,
   "lemma": "bellow",
   "pos": "verb",
   "level": "C2",
   "forms": [
    "bellow",
    "bellowed",
-   "bellowing"
+   "bellowing",
+   "bellows"
   ],
   "senses": [
    {
     "id": "main",
-    "ko": "우렁차게 외치다 / 짐승이 울부짖다 / 고함",
+    "ko": "우렁차게 외치다 / 짐승이 울부짖다 / 고함 / 풀무",
     "options": [
      {
       "id": "o1",
@@ -624,7 +625,19 @@
      {
       "id": "o3",
       "pos": "noun",
-      "ko": "고함"
+      "ko": "고함",
+      "onlyForms": [
+       "bellow",
+       "bellows"
+      ]
+     },
+     {
+      "id": "o4",
+      "ko": "풀무",
+      "pos": "noun",
+      "onlyForms": [
+       "bellows"
+      ]
      }
     ]
    }

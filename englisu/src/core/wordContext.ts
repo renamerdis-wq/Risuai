@@ -99,7 +99,7 @@ const WIND: Rule = (form, pre, post) => {
   if (form === 'wound' && (['have', 'has', 'had', "hadn't", "haven't", "hasn't", 'having'].includes(w[w.length - 1] || '') || ['have', 'has', 'had'].includes(w[w.length - 2] || ''))) return ['w.wind:o1'];
   if (re(`^${SP}(?:(?:the|a|an|his|her|its|my|your|their|our|some)${SP}(?:[a-z]+${SP}){1,3}?|(?:it|them|itself|himself|herself)${SP})(?:around|round|about|through|up|into|onto|across|along|down|back|tight|tightly|together)\\b`).test(post)) return ['w.wind:o1'];
   // 목적어 없이 방향이 바로 오는 경우(The path wound through the trees). 관사 · 소유격 뒤의 wound 는 명사(상처)다.
-  if (form === 'wound' && re(`^${SP}(?:around|round|through|up|down|along)${SP}`).test(post) && !/(?:the|a|an|his|her|my|your|their|its|our|this|that)\s+$/i.test(pre)) return ['w.wind:o1'];
+  if (form === 'wound' && re(`^${SP}(?:around|round|through|up|down|along)${SP}`).test(post) && !/(?:the|a|an|his|her|my|your|their|its|our|this|that)\s+$/i.test(pre)) return ['w.wind:o3', 'w.wind:o1']; // (사전 3차) 길 · 강이 구불구불 이어지다
   return undefined;
 };
 RULES['w.wind'] = WIND;

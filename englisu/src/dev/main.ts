@@ -139,6 +139,14 @@ const host: Host = {
       const how = dev.ai === 'hold' ? await new Promise<string>((r) => dev.held.push(r)) : '';
       if (how === 'fail') throw new Error('network down');
       if (how === 'bad') return 'Sure! Here are some ideas: 1) let out a sigh';
+      if (how === 'junk') {
+        // 형식은 JSON이지만 쓸 수 없는 후보뿐인 답: 단독 대명사 · 문장 전체 인용 · 원문에 없는 인용
+        const ss = JSON.parse(messages[messages.length - 1].content.slice(messages[messages.length - 1].content.lastIndexOf('\n') + 1)).sentences as { id: string; en: string }[];
+        const long = ss.find((x) => x.en.split(/\s+/).length >= 4) || ss[0];
+        const pro = ss.map((x) => ({ x, w: (x.en.match(/\b(?:She|He|It|They|We|I|You|him|her|them|it)\b/) || [])[0] })).find((y) => y.w);
+        return JSON.stringify([...(pro ? [{ sentenceId: pro.x.id, quote: pro.w, meaningKo: '그' }] : []), { sentenceId: long.id, quote: long.en, meaningKo: '문장 전체' }, { sentenceId: ss[0].id, quote: 'not in the text at all', meaningKo: '없음' }]);
+      }
+      if (how === 'empty') return '[]';
       if (how === 'long') {
         // 합성한 긴 정상 응답(16,850자쯤): 한 후보의 설명이 아주 길다
         const base = JSON.parse(cannedRecommend(messages[messages.length - 1].content));

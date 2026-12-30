@@ -1,6 +1,7 @@
 import { buildSenseCheckRequest, validateSenseCheck, type SenseCheck } from '../core/senseCheck';
-import { buildRequest, buildTranslateRequest, cacheKey, detectNames, maskNames, unmaskText, validateResponse, validateTranslation, type AnalysisKind, type ExpressionCandidate, type RequestSentence } from '../core/analysis';
+import { buildRequest, buildTranslateRequest, cacheKey, detectNames, maskNames, unmaskText, validateResponse, validateTranslation, type AnalysisKind, type ExpressionCandidate, type RequestSentence, type ValidateStats } from '../core/analysis';
 import { begin, charsOf, checkBudget, classifyError, diagnosticText, ERROR_GUIDE, estimate, finish, fmtMoney, recordLocal, wasSent, type DebugRecord, type ErrorCode, type Estimate, type ModelMode } from '../core/usage';
+import { wordIndex } from '../core/lexiconData';
 import { CONFIG } from '../core/config';
 import { AI_ASK_MS, AI_BACKGROUND_MS, blocksNew, discard, phaseAt, releaseStale, settleOnce, type AiJob } from '../core/aiJob';
 import { newId } from '../core/dates';
@@ -135,6 +136,8 @@ export function learnerLevel(app: App): Cefr {
 export interface AnalysisOutcome {
   cands: ExpressionCandidate[];
   cached: boolean;
+  /** (L35 후속) 후보가 0개인 까닭: AI가 고른 것이 모두 이미 담은 표현이었다 */
+  note?: 'known';
 }
 
 declare const __VERSION__: string;
@@ -551,8 +554,12 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
               return announce();
             }
             let cands: ExpressionCandidate[];
+            // (L35 후속) 이미 담은 것과는 기본형 + 뜻으로 견준다. 빈 응답([])과 '전부 무효'를 가른다: 무효는 정상 결과로 저장하지 않는다.
+            const stats: ValidateStats = { raw: 0, invalid: 0, known: 0, over: 0 };
+            const lemmaOf = (w: string) => wordIndex().byForm.get(w)?.[0]?.lemma || w;
             try {
-              cands = validateResponse(kind, unmaskText(text, req.restore), todo, { knownQuotes: known() });
+              cands = validateResponse(kind, unmaskText(text, req.restore), todo, { known: data.cards.filter((c) => c.active).map((c) => ({ answer: c.answer, meaningKo: c.meaningKo })), lemmaOf, stats });
+              if (!cands.length && stats.raw > 0 && stats.invalid === stats.raw) throw new Error('전부 무효');
             } catch {
               finish(usage, b.id, { status: 'fail', ms, code: 'INVALID_RESULT', outChars: text.length });
               const rec = logDebug(app, { requestId: b.id, feature: kind, stage: 'validate', code: 'INVALID_RESULT', ms, sentences: todo.length, inChars, outChars: text.length });
@@ -572,7 +579,7 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
               app.toast(ERROR_GUIDE.SAVE_FAILED.messageKo, 4000);
               app.scratch.saveRetry = rec;
             }
-            if (!settleOnce(job, Date.now(), { result: { cands: [...cachedCands, ...cands], cached: false } })) return;
+            if (!settleOnce(job, Date.now(), { result: { cands: [...cachedCands, ...cands], cached: false, note: !cands.length && stats.known > 0 ? 'known' : undefined } })) return;
             announce();
           })();
           // 잠금은 실제 호출이 끝날 때까지(또는 사용자가 300초 뒤 직접 정리할 때까지) 쥔다. 화면의 타이머로는 풀리지 않는다.
