@@ -3237,16 +3237,19 @@ async function chooseDevice(page) {
     const line0 = await p.locator('#q-fb-next').innerText();
     await p.locator('#q-known').click();
     expect((await p.locator('#q-fb-next').innerText()) === '단어장에 남고 자동 복습만 멈춰요. 언제든 다시 시작할 수 있어요.' && (await p.locator('#q-known').innerText()).includes('되돌리기') && (await p.locator('#q-again').count()) === 0, '고르면 안내를 보여 주고 되돌리기를 제공');
-    expect((await dev(p, () => window.__dev.app.store.data.cards[0].known)) === false, '넘어가기 전에는 저장하지 않음');
+    // (L36-1) 결과는 공개된 순간 이미 기록됐다: '이미 알아요'는 그 카드의 자동 출제 여부만 바로 바꾸고, 되돌리면 원래대로다.
+    await p.waitForTimeout(200);
+    expect((await dev(p, () => ({ k: window.__dev.app.store.data.cards[0].known, logs: window.__dev.app.store.data.reviews.filter((x) => x.cardId === 'c_t0').length }))).k === true, '고른 즉시 그 카드에 반영(기록은 한 건 그대로)');
     await p.locator('#q-known').click();
-    expect((await p.locator('#q-fb-next').innerText()) === line0, '되돌리면 원래 복습 예고로');
+    await p.waitForTimeout(200);
+    expect((await p.locator('#q-fb-next').innerText()) === line0 && (await dev(p, () => window.__dev.app.store.data.cards[0].known)) === false, '되돌리면 원래 복습 예고로, 카드도 원래대로');
     await p.locator('#q-known').click();
     const acorns0 = await dev(p, () => window.__dev.app.store.data.acorns.total);
     await p.locator('.actionbar .btn.pri, .btn.pri', { hasText: /다음 문제|마무리/ }).first().click();
     await p.waitForTimeout(300);
     const r = await dev(p, () => { const d = window.__dev.app.store.data; return { known: d.cards[0].known, logs: d.reviews.filter((x) => x.cardId === 'c_t0').length, retry: d.session.retry.join(), queue: d.session.queue.join(), acorns: d.acorns.total }; });
     expect(r.known === true && r.logs === 1 && r.retry === '' && r.queue === 'c_t1', '풀이 한 번 기록, 재출제 없음, 자동 복습 멈춤: ' + JSON.stringify(r));
-    expect(r.acorns - acorns0 === 21, '도토리는 평소와 같음(첫 학습 선물 20 + 풀이 한 알), 표시했다고 더 주지 않음: ' + (r.acorns - acorns0));
+    expect(r.acorns - acorns0 === 0, '도토리는 결과가 나온 순간 한 번 받았고, 표시하거나 넘어간다고 더 주지 않음: ' + (r.acorns - acorns0));
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
