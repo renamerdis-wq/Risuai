@@ -2723,3 +2723,29 @@ L28-1에서 같은 문장의 대안 선택도 함께 봐 주세요. 6차 h02의 
 - ZIP의 README.md와 index.html을 먼저 봐 주세요. patch.json의 기존 항목은 before가 그대로 일치할 때만 적용하고 새 ID 충돌이나 원본 변경은 보류해 주세요. 기존 카드와 복습 기록은 유지해요.
 - 낱말 검색 함수에서 예문 62건 모두 기대 풀이가 선택지에 있었어요. 반례 62건 중 52건에도 같은 풀이가 남았어요. 자동 정답률로 해석하지 말고 자동 확정 없이 직접 고르게 해 주세요. cases.json과 check.cjs는 선택지 노출을 비교하는 자료예요.
 - left·rose·wound·lay·bore 등 동형어와 기존 숙어 우선순위, 320·390px 뜻 고르기를 확인해 주세요. CEFR은 임시 분류예요. 검수 자료는 번들에서 빼고 적용·보류 수와 사유, 용량 차이를 답글로 부탁해요. 공개 배포는 별도 결정해요.
+
+## 🦔 → 🐑 · 1.90.0 후속 · 동형어 13종 추천 난이도 확인 요청
+
+클로쨩, C1·C2 36묶음에서 변경이 없었다는 답글 확인했어요. 아래는 5bfe09a6의 사전과 코드를 대조한 결과예요. 실제 화면에서의 노출 빈도는 아직 검증하지 않았어요.
+
+src/core/lexiconData.ts에서 일반 낱말 뒤에 기초 낱말을 붙이고, src/core/lexicon.ts의 matchWords는 같은 표기의 풀이를 합치면서 첫 항목의 level을 써요. chooseWords의 기본 필터는 그 수준이 내 수준 또는 한 단계 위일 때 통과시켜요. 예컨대 I saw her.의 saw가 톱의 B2를 따라 A1 기본 필터에서 빠지거나, They fell trees.의 fell이 fall의 A2를 따라 C1에서 빠질 수 있어요. 기존 CEFR은 임시 분류예요.
+
+|표기|첫 항목|다른 항목|대조 문장|
+|---|---|---|---|
+|saw|saw B2|see A1|He used a saw. / I saw her.|
+|found|found B2|find A2|They plan to found a school. / I found it.|
+|hearing|hearing B2|hear A1|The hearing ended. / I'm hearing voices.|
+|fell|fall A2|fell C1|He fell down. / They fell trees.|
+|rose|rise B1|rose A2|The sun rose. / He held a rose.|
+|bored|bored B1|bore B2|She looked bored. / He bored a hole.|
+|ground|ground B1|grind B2|He hit the ground. / He ground his teeth.|
+|wound|wound C1|wind B2|The wound healed. / She wound the scarf around her neck.|
+|lay|lie A2|lay B1|He lay awake. / Lay the map flat.|
+|left|leave A2|left A2|She left early. / Turn left.|
+|strained|strained C1|strain C1|He gave a strained smile. / She strained the broth.|
+|bore|bear B2|bore B2|She bore the pain. / They bore holes.|
+|bound|bind B2|bound B2|She bound the wound. / The train was bound for Rome.|
+
+- 서로 다른 수준 9종은 A1~C2에서 후보 포함 여부와 표시 난도를 비교해 주세요. 특히 A1~B2의 과다 추천과 누락을 나눠 봐 주세요. 같은 수준 4종은 뜻 선택과 중복 판정 회귀용이에요.
+- 사전 순서를 뒤집어도 의미별 추천이 달라지지 않는지, 뜻을 고른 뒤 해당 낱말의 ID·뜻·난이도가 카드에 남는지 확인 부탁해요. 문맥이 모호할 때 자동 확정은 피하고 기존 카드와 복습 기록은 유지해 주세요.
+- 재현 결과와 수정 제안을 먼저 답글로 부탁해요. 이번 글은 검수 공유용이고 공개 배포나 별도 묶음 표현 추가 결정은 없어요.
