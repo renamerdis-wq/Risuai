@@ -31,7 +31,8 @@ import { dailyGoalGift, winterVisit, snowProgress, WINTER } from '../../core/rew
 import { showUnlocks, cardEntry } from './book';
 import { activeSeasons, dayLabel } from '../../core/season';
 import { itemOf, owns } from '../../core/shop';
-import { acornIcon, mascot, studyBanner, type Mood, badgeIcon } from '../mascot';
+import { acornIcon, dustReady, mascot, studyBanner, type Mood, badgeIcon } from '../mascot';
+import { dustFed, dustHungry, dustLoop, dustPat, type DustRun } from '../dustMotion';
 import { SHOP, SPRITES } from '../mascotAssets';
 import { syncShop } from './shop';
 
@@ -128,7 +129,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   if (pv && !previewing) delete app.scratch.carePreview;
   const cs = previewing ? pv!.status : statusOf(care, nowMs());
   const pose = poseOf(cs);
-  const cst: { bath?: { n: number; taps?: number; prog?: number; squeezing?: boolean }; snack?: { steps: SnackStep[]; at: number; until: number; help?: boolean; duet?: number }; peek?: MeterId; laundry?: { outfit: string; step: number }; delta?: { id: MeterId; from: number; to: number }[]; deltaAt?: number; open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; offerAt?: number; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; greeted?: boolean; wakeAt?: number; poseMood?: Mood; poseAt?: number; offerUntil?: number; rollUntil?: number; giftShown?: boolean; touch?: TouchState; press?: { x0: number; y0: number; rx: number; ry: number; at?: number; timer?: ReturnType<typeof setTimeout>; drag?: boolean; done?: boolean } } = (app.scratch.care ??= {});
+  const cst: { bath?: { n: number; taps?: number; prog?: number; squeezing?: boolean }; snack?: { steps: SnackStep[]; at: number; until: number; help?: boolean; duet?: number }; peek?: MeterId; laundry?: { outfit: string; step: number }; delta?: { id: MeterId; from: number; to: number }[]; deltaAt?: number; open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; dust?: { run: DustRun; want: 'idle' | 'sad'; room: boolean }; dustBox?: Element | null; offerAt?: number; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; greeted?: boolean; wakeAt?: number; poseMood?: Mood; poseAt?: number; offerUntil?: number; rollUntil?: number; giftShown?: boolean; touch?: TouchState; press?: { x0: number; y0: number; rx: number; ry: number; at?: number; timer?: ReturnType<typeof setTimeout>; drag?: boolean; done?: boolean } } = (app.scratch.care ??= {});
   const rerender = () => void app.render();
   // 오늘 화면이나 잉수의 방이 보이는 동안에만 연출이 끝났을 때 다시 그린다.
   const onHome = () => ['today', 'care'].includes(app.stack[app.stack.length - 1]?.name);
@@ -217,6 +218,17 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     cst.anim = { mood: 'reward', until: Date.now() + 1700 };
     later(1760);
   }
+  // (1.91.0) 꼬질이 세 동작: 꼬질하기만 하면 대기(눈을 깜빡이며 갸웃), 배고프고 꼬질하면 시무룩. 상태가 바뀌면 이어지는 동작을 한 번 거친다.
+  // 화면을 새로 열었거나(앞서 그린 그림이 화면에 없다) 씻는 중이면 남은 재생을 버리고 지금 상태의 되풀이부터 보여 준다.
+  if ((pose !== 'grin' && pose !== 'dirty') || !dustReady()) {
+    delete cst.dust;
+    delete cst.dustBox;
+  } else {
+    const want = pose === 'dirty' ? 'sad' : 'idle';
+    // 오늘 화면과 잉수의 방을 오갈 때도 새로 연 것으로 본다.
+    if (!cst.dust || !cst.dustBox?.isConnected || cst.dust.room !== room || cst.bath) cst.dust = { run: dustLoop(want, Date.now()), want, room };
+    else if (cst.dust.want !== want) cst.dust = { run: want === 'sad' ? dustHungry(cst.dust.run, Date.now()) : dustFed(cst.dust.run, Date.now()), want, room };
+  }
   // 몸동작 하나를 고른다(v0.6.1 연결표): 돌봄 동작 → 직접 재운 잠 → 72시간 → 48시간 → 꼬질하고 배고픔 → 배고픔 → 졸림 → 꼬질 → 평소.
   // 학습 전이라고 배고파하지 않고, 학습을 마쳤다고 잠들지 않는다.
   // 24시간 넘게 굶었으면 한 번 축 처진 뒤 그 모습으로 머문다(starving). 12시간에는 기존 빈 바구니.
@@ -300,7 +312,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     rerender();
   };
   // 먹기: 더러우면 bite, 깨끗하면 eat. 쓰다듬기: 더러우면 grin, 깨끗하면 pat. 끝나면 필요한 상태를 다시 판정한다.
-  const feed = () => doCare('feed', cs.dirt ? 'bite' : 'eat', cs.hunger ? '냠냠… 살 것 같아!' : '한 입만 맛볼게. 냠!');
+  // (1.91.0) 배고프고 꼬질한 채 먹이면 먹는 그림을 끼우지 않고 시무룩에서 대기로 바로 이어진다(허기가 남으면 시무룩 그대로).
+  const feed = () => doCare('feed', cst.dust && pose === 'dirty' ? undefined : cs.dirt ? 'bite' : 'eat', cs.hunger ? '냠냠… 살 것 같아!' : '한 입만 맛볼게. 냠!');
   // 비밀 업적의 횟수: 잉수를 직접 누른 것과 쓰다듬기를 함께 센다(기존 카운터와 스무 번 기준 그대로). 스무 번째면 true.
   const countPoke = (): boolean => {
     const n = (app.scratch.pokes = (app.scratch.pokes || 0) + 1);
@@ -512,6 +525,11 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       void app.store.commit('settings');
     }
     // 깨끗하면 쓰다듬기 모션(컷별 시간 합계 약 1.9초), 더러우면 꼬질한 채 웃는 그림
+    // (1.91.0) 꼬질할 때: 대기 중이면 웃음을 한 번만 보이고 대기로 돌아온다. 웃는 도중이나 시무룩일 때 다시 눌러도 동작은 겹치지 않는다(돌봄은 기존 규칙대로 센다).
+    if (cst.dust) {
+      if (!cst.busy) cst.dust.run = dustPat(cst.dust.run, Date.now());
+      return doCare('pat', undefined, first ? '헤헤… 기분 좋아!' : cs.tired >= 2 ? '헤헤… 기다렸어.' : '헤헤, 좋아.');
+    }
     return doCare('pat', cs.dirt ? 'grin' : 'pat', first ? '헤헤… 기분 좋아!' : cs.tired >= 2 ? '헤헤… 기다렸어.' : '헤헤, 좋아.', cs.dirt ? GRIN_PAT_MS : 1950);
   };
   // 놀아주기: 아직 놀이가 없어서 바로 놀아 준다(성공·실패가 없다).
@@ -684,7 +702,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const eatWith = (id: FoodId, run: () => boolean, pre: SnackStep[] = []) => {
     const f = foodOf(id)!;
     // 도토리는 기존 먹기 그림을 쓴다. 볼에서 꺼낼 때는 꺼내는 동작만 겹쳐 보여 준다.
-    if (id === 'acorn') return pre.length ? doCare('feed', undefined, f.line, 0, { run, steps: pre }) : doCare('feed', cs.dirt ? 'bite' : 'eat', f.line, 1700, { run });
+    if (id === 'acorn') return pre.length ? doCare('feed', undefined, f.line, 0, { run, steps: pre }) : doCare('feed', cst.dust && pose === 'dirty' ? undefined : cs.dirt ? 'bite' : 'eat', f.line, 1700, { run });
     if (id === 'walnut') return doCare('feed', undefined, '으으으… 딱딱해!', 0, { run, steps: [...pre, ...strainSteps(), ...crackSteps()], help: true });
     return doCare('feed', undefined, pre.length ? '여기 숨겨 뒀지! ' + f.line : f.line, 0, { run, steps: [...pre, ...eatSteps(id)] });
   };
@@ -1462,9 +1480,12 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
         giftDelay: cst.offerAt ? cst.offerAt + GIFT_RELEASE_MS - Date.now() : 0,
         friendSince: cst.offerAt,
         since: cst.bath ? undefined : cst.anim ? cst.anim.at : cst.poseAt,
+        dust: cst.bath || cst.anim ? undefined : cst.dust?.run,
         onGift: feed,
         friendNames: data.settings.friendNames,
       }));
+  // 꼬질이 동작을 그린 자리를 기억한다: 다음에 그릴 때 이 그림이 화면에 없으면 새로 연 것이므로 지금 상태부터 다시 보여 준다.
+  cst.dustBox = banner.querySelector('.mascot[data-loop="dust"]');
   // 간식 동작과 볼 빵빵: 잉수 그림 위에 같은 크기로 겹친다(방에서만). 씻는 중·자는 중·다른 동작 중에는 볼 빵빵을 그리지 않는다.
   {
     const who = banner.querySelector('.stage .mascot') as HTMLElement | null;

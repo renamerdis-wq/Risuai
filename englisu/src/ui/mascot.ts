@@ -5,6 +5,7 @@ import { DEFAULT_LOOK, itemOf, type Look, type ShopCatalog, type ShopItem } from
 import { BADGES, CAST_ART, POSES, SHOP, SPRITES, type SpriteDef } from './mascotAssets';
 import { frameAt, play } from './spritePlayer';
 import { playBasket, HUNGRY_DROP } from './basketLoop';
+import { DUST_SHEETS, dustAt, dustCell, dustStill, playDust, type DustRun } from './dustMotion';
 
 export type Mood =
   | 'idle' | 'hungry' | 'reading' | 'thinking' | 'correct' | 'wrong' | 'reward' | 'complete' | 'sleep'
@@ -21,6 +22,8 @@ const FALLBACK: Record<Mood, Mood[]> = {
 
 /** 이 상태에 실제로 쓰이는 그림의 이름: 움직이는 스프라이트 → 정지 포즈 → 대신할 기존 모션 순으로 찾는다. */
 export const spriteKey = (mood: Mood): string | undefined => [mood, ...FALLBACK[mood]].find((k) => SPRITES[k] || POSES[k]);
+/** 꼬질이 세 동작을 이어 재생할 그림(대기 · 웃음 · 시무룩 시트)이 모두 있는지 */
+export const dustReady = (): boolean => DUST_SHEETS.every((k) => !!SPRITES[k]);
 /** 지금 그려지는 그림에 얼룩이 그려져 있는지(그렇다면 먼지 같은 임시 표시를 겹치지 않는다) */
 export const drawnDirty = (mood: Mood): boolean => { const k = spriteKey(mood); return !!k && !!(SPRITES[k] ? SPRITES[k].dirty : POSES[k]?.dirty); };
 const PROP: Partial<Record<Mood, string>> = { idle: '', hungry: '🧺', reading: '📖', thinking: '💭', correct: '✨', wrong: '❔', reward: '🌰', complete: '🌰', sleep: '💤', tired: '💤', deepSleep: '💤' };
@@ -29,8 +32,25 @@ const CROWN_SVG =
   '<svg viewBox="0 0 100 70"><defs><linearGradient id="egold"><stop stop-color="#c86a10"/><stop offset=".3" stop-color="#ffe890"/><stop offset=".55" stop-color="#ffb526"/><stop offset=".8" stop-color="#fff2a5"/><stop offset="1" stop-color="#ce7013"/></linearGradient></defs><g stroke="#c4701f" stroke-width="2" fill="url(#egold)"><path d="M17 56L9 17Q33 49 50 9Q65 46 91 17L83 56Q50 65 17 56"/><circle cx="9" cy="17" r="6"/><circle cx="50" cy="9" r="7"/><circle cx="91" cy="17" r="6"/><rect x="14" y="52" width="72" height="11" rx="5"/></g><path d="M50 28l9 11-9 11-9-11Z" fill="#ab67e9" stroke="#fff5c8" stroke-width="3"/></svg>';
 
 /** 잉수. size 는 px. 0 이면 크기를 정하지 않는다(부모의 CSS 가 정함). */
-export function mascot(mood: Mood, size = 72, opt: { crown?: boolean; crownWidth?: number; since?: number; outfit?: string } = {}): HTMLElement {
+export function mascot(mood: Mood, size = 72, opt: { crown?: boolean; crownWidth?: number; since?: number; outfit?: string; dust?: DustRun } = {}): HTMLElement {
   const key = spriteKey(mood);
+  // 꼬질이 세 동작(대기 · 쓰다듬기 웃음 · 시무룩): 세 시트를 겹쳐 두고 지금 컷의 것 하나만 보인다. 얼룩은 그림에 들어 있다.
+  if (opt.dust && (key === 'grin' || key === 'dirty') && DUST_SHEETS.every((k) => SPRITES[k])) {
+    const box = h('div.mascot.' + mood, { style: size ? `width:${size}px;height:${size}px` : undefined, role: 'img', 'aria-label': '잉수', 'data-loop': 'dust' });
+    const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at = calm ? { frame: dustStill(opt.dust), mode: opt.dust.then } : dustAt(opt.dust, Date.now());
+    const now = dustCell(at.frame);
+    box.dataset.dustFrame = String(at.frame);
+    box.dataset.dustMode = at.mode;
+    const els = Object.fromEntries(DUST_SHEETS.map((k, i) => {
+      const d = SPRITES[k];
+      const cell = k === now.sheet ? now.cell : 0;
+      return [k, h('div.sprite' + (i ? '.alt' : '') + (k === now.sheet ? '' : '.off'), { 'data-mood': k, style: `background-image:url(${d.uri});background-size:${d.frames * 100}% 100%;background-position:${cell ? ((cell / (d.frames - 1)) * 100).toFixed(4) + '%' : '0'} 0` })];
+    })) as Record<(typeof DUST_SHEETS)[number], HTMLElement>;
+    box.append(...DUST_SHEETS.map((k) => els[k]));
+    playDust(els, { dustIdle: SPRITES.dustIdle, grin: SPRITES.grin, dirty: SPRITES.dirty }, opt.dust);
+    return box;
+  }
   // 옷: 평소 대기 동작에만 입힌다(먹기 · 목욕 · 잠 같은 전용 동작은 기존 그림을 쓰고, 끝나면 다시 옷으로 돌아온다).
   // 옷 시트는 대기 그림과 같은 416px 아홉 칸이다. 모자가 옷에 들어 있어 왕관은 얹지 않는다.
   if (key === 'idle' && opt.outfit && CAST_ART[opt.outfit]) {
@@ -285,7 +305,7 @@ export const activeLook = (look?: Partial<Look>): Look => ({ ...DEFAULT_LOOK, ..
  * 잉수와 친구는 각자 자기 속도로 움직인다.
  * 배경이 없으면(그림을 빼고 빌드한 경우) 잉수만 가운데에 보여준다.
  */
-export function studyBanner(mood: Mood, look?: Partial<Look>, opt: { nap?: 'bed' | 'plain'; outfit?: string; label?: string; action?: HTMLElement | null; glow?: boolean; decorOff?: string[]; dirt?: number; bath?: number; say?: string; sayFrom?: 'friend'; friendPose?: string; since?: number; friendSince?: number; gift?: 'roll' | 'rest'; friendNames?: Record<string, string>; giftDelay?: number; onGift?: () => void } = {}): HTMLElement {
+export function studyBanner(mood: Mood, look?: Partial<Look>, opt: { nap?: 'bed' | 'plain'; outfit?: string; label?: string; action?: HTMLElement | null; glow?: boolean; decorOff?: string[]; dirt?: number; bath?: number; say?: string; sayFrom?: 'friend'; dust?: DustRun; friendPose?: string; since?: number; friendSince?: number; gift?: 'roll' | 'rest'; friendNames?: Record<string, string>; giftDelay?: number; onGift?: () => void } = {}): HTMLElement {
   const catalog: ShopCatalog | null = SHOP;
   const pick = activeLook(look);
   const theme = catalog ? itemOf(catalog, pick.theme) || itemOf(catalog, catalog.defaults.theme) : undefined;
@@ -296,7 +316,7 @@ export function studyBanner(mood: Mood, look?: Partial<Look>, opt: { nap?: 'bed'
   const friend = baseFriend && namedFriend(baseFriend, opt.friendNames);
   const effect = itemOf(catalog, pick.effect)?.effect;
   const hasFriend = !!friend?.uri;
-  const who = mascot(mood, 0, { crown: effect === 'crown', crownWidth: L.crown?.width, since: opt.since, outfit: opt.outfit });
+  const who = mascot(mood, 0, { crown: effect === 'crown', crownWidth: L.crown?.width, since: opt.since, outfit: opt.outfit, dust: opt.dust });
   // 서재마다 책상 높이가 다르다: 기존 서재를 기준으로 잉수·친구·그림자를 같은 만큼 올리거나 내린다.
   const lift = (((L.base?.petOffsetY ?? ROOM.offsetY) - R.offsetY) / H) * 100;
   const bottom = (L.mascot.bottomByMood?.[spriteKey(mood) || mood] ?? L.mascot.bottom) + lift;

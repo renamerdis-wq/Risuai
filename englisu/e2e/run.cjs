@@ -1409,7 +1409,7 @@ async function chooseDevice(page) {
 
   /* ===================== 1.3.0 돌봄(v0.6.1): 정지 포즈 · 찌삐삐의 도토리 ===================== */
 
-  const careView = (p) => dev(p, () => { const m = document.querySelector('.study .mascot'); const sp = m.querySelector('.sprite'); const fr = document.querySelector('.study .friend'); const g = document.querySelector('.study .gift'); return { mood: m.className.replace('mascot ', ''), art: sp.dataset.mood, still: sp.classList.contains('still'), dust: !!document.querySelector('.study .dust'), say: (document.querySelector('.care-say') || {}).textContent || null, pill: (document.querySelector('.streak .said') || { textContent: '' }).textContent, friend: fr ? (fr.dataset.pose || 'normal') : null, gift: g ? (g.classList.contains('roll') ? 'roll' : 'rest') : null }; });
+  const careView = (p) => dev(p, () => { const m = document.querySelector('.study .mascot'); const sp = m.querySelector('.sprite'); const fr = document.querySelector('.study .friend'); const g = document.querySelector('.study .gift'); return { mood: m.className.replace('mascot ', ''), art: m.dataset.loop === 'dust' ? (m.classList.contains('dirty') ? 'dirty' : 'grin') : sp.dataset.mood, still: sp.classList.contains('still'), dust: !!document.querySelector('.study .dust'), say: (document.querySelector('.care-say') || {}).textContent || null, pill: (document.querySelector('.streak .said') || { textContent: '' }).textContent, friend: fr ? (fr.dataset.pose || 'normal') : null, gift: g ? (g.classList.contains('roll') ? 'roll' : 'rest') : null }; });
   const careAt = async (p, h) => { await dev(p, (v) => { window.__dev.shiftH = v; const a = window.__dev.app; delete a.scratch.care; return a.render(); }, h); await p.waitForTimeout(120); return careView(p); };
   const careSetup = async (query, friend) => {
     const p = await open(query);
@@ -1435,98 +1435,131 @@ async function chooseDevice(page) {
   /** 저장고를 열고 먹이를 고른다(기본은 도토리) */
   const feedIt = async (p, id = 'acorn') => { await p.locator('#care-feed').click(); await p.locator('.food[data-food="' + id + '"]').click(); };
 
-  await test('꼬질이 잉수 9칸 동작: 웃는 꼬질이(grin)와 시무룩한 꼬질이(dirty)가 정해진 순서로 움직이고, 꼬질할 때 쓰다듬으면 웃고 돌아오며, 얼룩을 겹쳐 얹지 않고, 씻으면 평소 모습으로 돌아오고, 동작 줄이기에서는 한 컷이다', async () => {
+  await test('꼬질이 세 동작(1.91.0): 꼬질하기만 하면 대기(눈 깜빡 · 갸웃)를 되풀이하고 웃음 컷은 섞이지 않으며, 쓰다듬으면 웃음을 한 번만 보이고 대기로 돌아오고(연타해도 겹치지 않음), 배고파지면 진입 뒤 시무룩, 먹이면 시무룩에서 대기로 이어지고, 다시 열면 지금 상태부터이며, 얼룩을 덧얹지 않고 씻으면 평소 모습, 동작 줄이기에서는 대표 컷이다', async () => {
     const fs = require('fs');
     for (const [w, hgt] of [[320, 568], [390, 844]]) {
       const tag = `${w}×${hgt}`;
       const p = await careSetup('date=2026-06-10&chat=empty', undefined);
       await p.setViewportSize({ width: w, height: hgt });
-      const frame = () => dev(p, () => { const sp = document.querySelector('.study .mascot .sprite'); const cs = getComputedStyle(sp); const b = sp.getBoundingClientRect(); const st = document.querySelector('.study').getBoundingClientRect(); return { art: sp.dataset.mood, still: sp.classList.contains('still'), size: cs.backgroundSize, pos: sp.style.backgroundPosition, dust: document.querySelectorAll('.study .dust, .study .stain').length, box: [Math.round(b.left - st.left), Math.round(b.top - st.top), Math.round(b.width), Math.round(b.height)], inStage: b.left >= st.left - 1 && b.right <= st.right + 1 && b.bottom <= st.bottom + 1 }; });
-      /** 아홉 칸짜리 시트인지(배경 크기의 가로가 세로의 아홉 배) */
-      const nine = (size) => { if (/^900%/.test(size)) return true; const m = size.match(/([\d.]+)px ([\d.]+)px/); return !!m && Math.abs(Number(m[1]) / Number(m[2]) - 9) < 0.02; };
-      /** 일정 시간 동안 보인 칸(배경 위치)을 모은다 */
-      const watch = async (ms) => { const seen = new Set(); const t0 = Date.now(); while (Date.now() - t0 < ms) { seen.add((await frame()).pos); await p.waitForTimeout(45); } return seen.size; };
+      const view = () => dev(p, () => { const m = document.querySelector('.study .mascot'); const on = [...m.querySelectorAll('.sprite')].filter((x) => !x.classList.contains('off')); const sp = on[0]; const b = sp.getBoundingClientRect(); const st = document.querySelector('.study').getBoundingClientRect(); return { loop: m.dataset.loop, frame: Number(m.dataset.dustFrame), mode: m.dataset.dustMode, shown: on.map((x) => x.dataset.mood), dust: document.querySelectorAll('.study .dust, .study .stain').length, box: [Math.round(b.left - st.left), Math.round(b.top - st.top), Math.round(b.width), Math.round(b.height)], inStage: b.left >= st.left - 1 && b.right <= st.right + 1 && b.bottom <= st.bottom + 1 }; });
+      /** ms 동안 지나간 컷을 차례로(이어진 같은 컷은 하나로) */
+      const watch = async (ms) => { const seq = []; const t0 = Date.now(); while (Date.now() - t0 < ms) { const v = await view(); if (seq[seq.length - 1] !== v.frame) seq.push(v.frame); await p.waitForTimeout(16); } return seq; };
       const clip = async () => { const b = await p.locator('.study').boundingBox(); return { x: Math.max(0, b.x), y: Math.max(0, b.y), width: Math.min(w, b.width), height: Math.min(hgt - Math.max(0, b.y), b.height) }; };
       const shots = [];
-      const film = async (ms, label) => { const c = await clip(); const t0 = Date.now(); while (Date.now() - t0 < ms) { shots.push(await p.screenshot({ clip: c })); await p.waitForTimeout(70); } };
-      // 평소 → 웃는 꼬질이
+      const film = async (ms) => { const c = await clip(); const t0 = Date.now(); while (Date.now() - t0 < ms) { shots.push(await p.screenshot({ clip: c })); await p.waitForTimeout(50); } };
+      /** 점수만 바꾸고 다시 그린다(화면을 새로 연 것으로 치지 않는다: 보고 있는 동안 상태가 바뀐 경우) */
+      const drift = async (_p, m) => { await dev(p, (m) => { const a = window.__dev.app; const c = a.store.data.care; const now = a.store.clock().getTime(); c.m = { at: now, full: 100, clean: 100, fun: 100, energy: 100, ...m }; a.render(); }, m); await p.waitForTimeout(60); };
       const idle = await careSet(p, {});
-      const idleBox = (await frame()).box;
+      const idleBox = await dev(p, () => { const sp = document.querySelector('.study .mascot .sprite'); const b = sp.getBoundingClientRect(); const st = document.querySelector('.study').getBoundingClientRect(); return [Math.round(b.left - st.left), Math.round(b.top - st.top), Math.round(b.width), Math.round(b.height)]; });
       expect(idle.art === 'idle', `${tag} 평소: ` + JSON.stringify(idle));
-      await film(700);
+      await film(500);
+      // ── 꼬질하기만 함: 대기 ──
       await careSet(p, { clean: 30 });
-      let f = await frame();
-      const grinFrames = await watch(3000);
-      expect(f.art === 'grin' && !f.still && nine(f.size) && f.dust === 0 && f.inStage && grinFrames >= 6 && Math.abs(f.box[3] - idleBox[3]) <= 1 && Math.abs(f.box[1] - idleBox[1]) <= 4, `${tag} 웃는 꼬질이: 9칸 시트가 움직이고(본 칸 ${grinFrames}), 얼룩을 덧얹지 않으며 평소와 같은 자리 · 크기: ` + JSON.stringify({ f, idleBox }));
-      await film(2800);
-      await shot(p, `153-grin-${w}`);
-      // 쓰다듬기(잉수의 방에서 잉수를 누른다): 웃고 돌아온다(첫 대기 구간을 건너뛴다). 끝나면 다시 꼬질이 대기
+      let v = await view();
+      const idleSeq = await watch(2700);
+      expect(v.loop === 'dust' && v.mode === 'idle' && v.shown.join() === 'dustIdle' && v.dust === 0 && v.inStage && Math.abs(v.box[3] - idleBox[3]) <= 1 && Math.abs(v.box[1] - idleBox[1]) <= 4, `${tag} 꼬질이 대기: 대기 시트 한 장만 보이고 얼룩을 덧얹지 않으며 평소와 같은 자리 · 크기: ` + JSON.stringify({ v, idleBox }));
+      expect(idleSeq.every((f) => f <= 7) && new Set(idleSeq).size >= 5 && idleSeq.includes(4) && idleSeq.includes(7), `${tag} 대기: 눈을 깜빡이고(4번) 갸웃하며(7번) 웃음 · 시무룩 컷은 섞이지 않음: ` + JSON.stringify(idleSeq));
+      await film(2400);
+      await shot(p, `191-dust-idle-${w}`);
+      // ── 쓰다듬기(잉수의 방): 한 번만 웃고 돌아온다. 도중에 연타해도 겹치지 않는다 ──
+      await toRoom(p);
+      await careSet(p, { clean: 30 });
+      await p.waitForTimeout(900);
+      const before = (await view()).frame;
+      await patIt(p);
+      const t0 = Date.now();
+      const patSeq = [];
+      let tapped = 0;
+      while (Date.now() - t0 < 3300) {
+        const x = await view();
+        if (patSeq[patSeq.length - 1] !== x.frame) patSeq.push(x.frame);
+        // 웃는 도중 두 번 더 누른다
+        if (tapped < 2 && Date.now() - t0 > 500 + tapped * 500) { tapped++; await patIt(p); }
+        await p.waitForTimeout(16);
+      }
+      const peak = patSeq.filter((f) => f === 17).length;
+      const firstGrin = patSeq.findIndex((f) => f >= 9);
+      const lastGrin = patSeq.length - 1 - [...patSeq].reverse().findIndex((f) => f >= 9);
+      const tail = patSeq.slice(lastGrin + 1);
+      expect(before <= 7 && firstGrin >= 0 && peak === 1 && patSeq.every((f) => f <= 17) && patSeq.slice(firstGrin, lastGrin + 1).every((f) => f >= 9) && patSeq[firstGrin - 1] === 8 && tail[0] === 8 && tail[1] === 0 && tail.every((f) => f <= 8), `${tag} 쓰다듬기: 웃음을 한 번만(17번 컷 ${peak}회) 보이고 대기로 돌아옴. 도중에 두 번 더 눌러도 겹치지 않음: ` + JSON.stringify(patSeq));
+      expect((await view()).mode === 'idle', `${tag} 쓰다듬기 뒤: 대기`);
+      // 대기로 돌아온 뒤 다시 누르면 다시 웃는다(영상용으로도 찍는다)
+      await p.waitForTimeout(300);
+      await patIt(p);
+      await film(2600);
+      expect((await watch(300)).every((f) => f <= 8), `${tag} 다시 쓰다듬은 뒤에도 대기로 돌아옴`);
+      await toHome(p);
+      // ── 보고 있는 동안 배고파짐: 진입 한 번 → 시무룩 ──
+      await careSet(p, { clean: 30 });
+      await p.waitForTimeout(400);
+      await drift(p, { full: 30, clean: 30 });
+      const enterSeq = await watch(3300);
+      const firstSad = enterSeq.findIndex((f) => f >= 18);
+      expect(firstSad > 0 && enterSeq.slice(0, firstSad).every((f) => f <= 3) && enterSeq[firstSad] === 20 && enterSeq.slice(firstSad).every((f) => f >= 18) && enterSeq.every((f) => f < 9 || f >= 18), `${tag} 배고파짐: 대기 컷(1 · 2 · 3)을 거쳐 시무룩(20번부터)으로 들어가고 웃음 컷은 없음: ` + JSON.stringify(enterSeq));
+      v = await view();
+      expect(v.mode === 'sad' && v.shown.join() === 'dirty' && v.dust === 0 && v.inStage, `${tag} 시무룩: 시무룩 시트 한 장만: ` + JSON.stringify(v));
+      await film(2600);
+      await shot(p, `191-dust-sad-${w}`);
+      // ── 먹이기(허기가 풀림 · 여전히 꼬질함): 시무룩 → 20번 → 복귀 한 번 → 대기. 먹는 그림을 끼우지 않는다 ──
+      const sadAt = (await view()).frame;
+      await drift(p, { full: 100, clean: 30 });
+      const feedSeq = await watch(2300);
+      const firstIdle = feedSeq.findIndex((f) => f < 9);
+      expect(firstIdle > 0 && feedSeq.slice(0, firstIdle).every((f) => f >= 18) && feedSeq[firstIdle - 1] === 20 && feedSeq.slice(0, firstIdle).filter((f) => f === 20).length === 1 && feedSeq.slice(firstIdle).every((f) => f <= 7) && feedSeq[firstIdle] === 3, `${tag} 허기가 풀림(시무룩 ${sadAt}번에서): 20번까지 한 칸씩 간 뒤(20번은 한 번) 대기 3번부터 돌아옴: ` + JSON.stringify(feedSeq));
+      expect((await view()).mode === 'idle', `${tag} 먹은 뒤: 대기`);
+      await film(1500);
+      // 실제 먹이기 단추(저장고의 도토리)로도: 먹는 그림(bite) 없이 이어진다
+      await toRoom(p);
+      await careSet(p, { full: 30, clean: 30 });
+      await p.waitForTimeout(500);
+      const hasFeed = await p.locator('#care-feed').count();
+      if (hasFeed) {
+        await feedIt(p);
+        await p.waitForTimeout(250);
+        const fed = await dev(p, () => { const c = window.__dev.app.scratch.care; const m = document.querySelector('.study .mascot'); return { anim: c && c.anim ? c.anim.mood : null, loop: m.dataset.loop || null, snack: !!(c && c.snack) }; });
+        expect(fed.anim !== 'bite', `${tag} 배고프고 꼬질할 때 먹이기: 먹는 그림(bite)을 끼우지 않음: ` + JSON.stringify(fed));
+      }
+      await toHome(p);
+      // ── 이미 배고프고 꼬질한 채로 화면을 열면 바로 시무룩부터 ──
+      await careSet(p, { full: 30, clean: 30 });
+      const open18 = await watch(500);
+      expect(open18[0] === 18 && open18.every((f) => f >= 18), `${tag} 배고프고 꼬질한 채로 열면 시무룩 첫 컷(18번)부터: ` + JSON.stringify(open18));
+      // 웃는 도중 방을 나갔다 오면 남은 웃음을 잇지 않고 지금 상태(대기)부터
+      await careSet(p, { clean: 30 });
       await toRoom(p);
       await careSet(p, { clean: 30 });
       await patIt(p);
-      await p.waitForTimeout(120);
-      const patOn = await dev(p, () => { const c = window.__dev.app.scratch.care; return !!(c && c.anim && c.anim.mood === 'grin'); });
-      expect(patOn, `${tag} 잉수의 방에서 잉수를 누르면 쓰다듬기 반응(grin)이 시작됨`);
-      const pat = await frame();
-      const patFrames = await watch(1500);
-      await film(400);
-      await p.waitForTimeout(700);
-      const after = await careView(p);
-      expect(pat.art === 'grin' && patFrames >= 6 && after.art === 'grin', `${tag} 꼬질할 때 쓰다듬기: 웃는 동작이 1.5초 안에 여섯 칸 이상 지나가고, 끝나면 꼬질이 대기로: ` + JSON.stringify({ pat: pat.pos, patFrames, after: after.art }));
-      // (1.80.0) 대기의 서로 다른 시점에 눌러도: 반응이 끝나 첫 자세로 돌아온 뒤에는 한동안(대기의 첫 구간 0.9초) 그 자세로 쉰다. 앞발이 다시 들리지 않는다
-      for (const wait of [350, 1250, 2100]) {
-        await careSet(p, { clean: 30 });
-        await p.waitForTimeout(wait);
-        await patIt(p);
-        const t0 = Date.now();
-        await p.waitForTimeout(40);
-        const reacting = await dev(p, () => { const c = window.__dev.app.scratch.care; return !!(c && c.anim && c.anim.mood === 'grin'); });
-        const seq = [];
-        while (Date.now() - t0 < 2750) { const f = await frame(); seq.push([Date.now() - t0, f.pos]); await p.waitForTimeout(30); }
-        const zero = (pos) => /^0(px|%)? /.test(pos + ' ');
-        // 반응 끝 무렵(1.6초 뒤)부터 처음 0번 칸이 된 순간 → 그 뒤 0.75초 동안 다른 칸이 나오면 안 된다
-        const back = seq.findIndex(([t, pos]) => t > 1600 && zero(pos));
-        const tail = back < 0 ? [] : seq.slice(back).filter(([t]) => t - seq[back][0] <= 750);
-        const moved = tail.filter(([, pos]) => !zero(pos));
-        const lifted = new Set(seq.filter(([t]) => t < 1600).map(([, pos]) => pos)).size;
-        // 반응은 누른 뒤 약 1.87초에 끝난다: 첫 자세로 돌아오는 때가 그 언저리여야 한다(대기가 제 박자대로 돌고 있었다면 시점마다 달라진다)
-        const backAt = back >= 0 ? seq[back][0] : -1;
-        expect(reacting && backAt >= 1600 && backAt <= 2150, `${tag} 대기 ${wait}ms 시점: 쓰다듬기 반응이 시작되고 약 1.87초 뒤 첫 자세로 돌아옴: ` + JSON.stringify({ reacting, backAt }));
-        expect(back >= 0 && tail.length >= 8 && moved.length === 0 && lifted >= 6, `${tag} 대기 ${wait}ms 시점에 쓰다듬기: 웃고(${lifted}칸) 첫 자세로 돌아온 뒤 다시 들리지 않음: ` + JSON.stringify({ backAt: back >= 0 ? seq[back][0] : null, moved: moved.slice(0, 4), tail: tail.length }));
-      }
+      await p.waitForTimeout(450);
       await toHome(p);
-      // 시무룩한 꼬질이(배고프고 꼬질함)
-      await careSet(p, { full: 30, clean: 30 });
-      f = await frame();
-      const dirtyFrames = await watch(4200);
-      expect(f.art === 'dirty' && !f.still && nine(f.size) && f.dust === 0 && f.inStage && dirtyFrames >= 6, `${tag} 시무룩한 꼬질이: 9칸 시트가 움직이고(본 칸 ${dirtyFrames}) 얼룩을 덧얹지 않음: ` + JSON.stringify(f));
-      await film(4000);
-      await shot(p, `153-dirty-${w}`);
+      const reSeq = await watch(600);
+      expect(reSeq[0] === 0 && reSeq.every((f) => f <= 7), `${tag} 웃는 도중 화면을 옮기면 남은 재생을 버리고 대기 0번부터: ` + JSON.stringify(reSeq));
       // 잉수의 방에서도 같은 그림
       await toRoom(p);
-      const room = await dev(p, () => { const sp = document.querySelector('.mascot .sprite'); return { art: sp && sp.dataset.mood, still: sp && sp.classList.contains('still') }; });
-      expect(room.art === 'dirty' && !room.still, `${tag} 잉수의 방: 같은 동작: ` + JSON.stringify(room));
-      await shot(p, `153-room-${w}`);
+      const room = await dev(p, () => { const m = document.querySelector('.mascot[data-loop="dust"]'); return { loop: !!m, mode: m && m.dataset.dustMode }; });
+      expect(room.loop && room.mode === 'idle', `${tag} 잉수의 방: 같은 동작: ` + JSON.stringify(room));
+      await shot(p, `191-dust-room-${w}`);
       await toHome(p);
-      // 씻은 뒤: 얼룩 그림이 사라지고 평소 모습
+      // ── 씻은 뒤: 평소 모습 ──
       const clean = await careSet(p, { full: 100, clean: 100 });
-      f = await frame();
-      expect(clean.art === 'idle' && f.dust === 0, `${tag} 씻은 뒤: 평소 모습, 얼룩 없음: ` + JSON.stringify(clean));
-      await film(600);
+      const left = await dev(p, () => ({ dust: document.querySelectorAll('.study .dust, .study .stain').length, loop: document.querySelector('.study .mascot').dataset.loop || null, state: !!window.__dev.app.scratch.care.dust }));
+      expect(clean.art === 'idle' && left.dust === 0 && !left.loop && !left.state, `${tag} 씻은 뒤: 평소 모습, 얼룩 없음, 남은 재생 없음: ` + JSON.stringify({ clean, left }));
+      await film(500);
       expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
       fs.mkdirSync(SHOTS + '/dust-' + w, { recursive: true });
+      for (const f of fs.readdirSync(SHOTS + '/dust-' + w)) fs.unlinkSync(`${SHOTS}/dust-${w}/${f}`);
       shots.forEach((b, i) => fs.writeFileSync(`${SHOTS}/dust-${w}/${String(i).padStart(3, '0')}.png`, b));
       await p.context().close();
     }
-    // 동작 줄이기: 한 컷(0번)
+    // 동작 줄이기: 상태마다 대표 컷 하나(대기 0번 · 시무룩 18번). 쓰다듬어도 그대로다
     const q = await open('date=2026-06-10&chat=empty', undefined, { reducedMotion: 'reduce' });
     await skipOnboarding(q);
-    for (const m of [{ clean: 30 }, { full: 30, clean: 30 }]) {
+    for (const [m, want] of [[{ clean: 30 }, 0], [{ full: 30, clean: 30 }, 18]]) {
       await careSet(q, m);
-      const a = await dev(q, () => document.querySelector('.study .mascot .sprite').style.backgroundPosition);
+      const read = () => dev(q, () => { const b = document.querySelector('.study .mascot'); return { frame: Number(b.dataset.dustFrame), shown: [...b.querySelectorAll('.sprite')].filter((x) => !x.classList.contains('off')).map((x) => x.dataset.mood + '@' + x.style.backgroundPosition) }; });
+      const a = await read();
       await q.waitForTimeout(1300);
-      const b = await dev(q, () => { const sp = document.querySelector('.study .mascot .sprite'); return { pos: sp.style.backgroundPosition, art: sp.dataset.mood }; });
-      expect(a === b.pos && /^0(px|%)? /.test(b.pos + ' ') && (b.art === 'grin' || b.art === 'dirty'), '동작 줄이기: 한 컷(0번)에 머문다: ' + JSON.stringify([a, b]));
+      const b = await read();
+      expect(a.frame === want && b.frame === want && a.shown.length === 1 && JSON.stringify(a) === JSON.stringify(b), `동작 줄이기: 대표 컷(${want}번)에 머문다: ` + JSON.stringify([a, b]));
     }
     await q.context().close();
   });
