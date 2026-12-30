@@ -6,7 +6,9 @@
     "ko": "내 이름은 미나야.",
     "meaningKo": "이름",
     "answer": "name",
-    "start": 3
+    "start": 3,
+    "koStart": 2,
+    "koEnd": 4
   },
   {
     "id": "l29-a1-002",
@@ -15,7 +17,9 @@
     "ko": "이쪽은 내 친구 레오야.",
     "meaningKo": "친구",
     "answer": "friend",
-    "start": 11
+    "start": 11,
+    "koStart": 6,
+    "koEnd": 8
   },
   {
     "id": "l29-a1-003",
@@ -24,7 +28,9 @@
     "ko": "우리는 작은 집에 살아.",
     "meaningKo": "집",
     "answer": "house",
-    "start": 19
+    "start": 19,
+    "koStart": 7,
+    "koEnd": 8
   },
   {
     "id": "l29-a1-004",
@@ -33,7 +39,9 @@
     "ko": "내 방에는 창문이 두 개 있어.",
     "meaningKo": "창문",
     "answer": "windows",
-    "start": 16
+    "start": 16,
+    "koStart": 6,
+    "koEnd": 8
   },
   {
     "id": "l29-a1-005",
@@ -42,7 +50,9 @@
     "ko": "문 좀 열어 줄래?",
     "meaningKo": "열다",
     "answer": "open",
-    "start": 8
+    "start": 8,
+    "koStart": 4,
+    "koEnd": 6
   },
   {
     "id": "l29-a1-006",
@@ -51,7 +61,9 @@
     "ko": "네 모자는 의자 아래에 있어.",
     "meaningKo": "~ 아래에",
     "answer": "under",
-    "start": 12
+    "start": 12,
+    "koStart": 9,
+    "koEnd": 12
   },
   {
     "id": "l29-a1-007",
@@ -60,7 +72,9 @@
     "ko": "이거 네 가방이야?",
     "meaningKo": "너의",
     "answer": "your",
-    "start": 8
+    "start": 8,
+    "koStart": 3,
+    "koEnd": 4
   },
   {
     "id": "l29-a1-008",
@@ -69,7 +83,9 @@
     "ko": "나한테 빨간 펜이 있어.",
     "meaningKo": "빨간",
     "answer": "red",
-    "start": 9
+    "start": 9,
+    "koStart": 4,
+    "koEnd": 6
   },
   {
     "id": "l29-a1-009",
@@ -78,7 +94,9 @@
     "ko": "여기에 이름을 써 주세요.",
     "meaningKo": "쓰다",
     "answer": "write",
-    "start": 7
+    "start": 7,
+    "koStart": 8,
+    "koEnd": 9
   },
   {
     "id": "l29-a1-010",
@@ -87,7 +105,9 @@
     "ko": "우리 이 책 같이 읽자.",
     "meaningKo": "읽다",
     "answer": "read",
-    "start": 6
+    "start": 6,
+    "koStart": 10,
+    "koEnd": 12
   },
   {
     "id": "l29-a1-011",
@@ -96,7 +116,9 @@
     "ko": "배고파?",
     "meaningKo": "배고픈",
     "answer": "hungry",
-    "start": 8
+    "start": 8,
+    "koStart": 0,
+    "koEnd": 3
   },
   {
     "id": "l29-a1-012",
@@ -105,7 +127,9 @@
     "ko": "사과 하나 먹고 싶어.",
     "meaningKo": "사과",
     "answer": "apple",
-    "start": 10
+    "start": 10,
+    "koStart": 0,
+    "koEnd": 2
   },
   {
     "id": "l29-a1-013",
@@ -114,7 +138,9 @@
     "ko": "우리는 아침으로 밥을 먹어.",
     "meaningKo": "아침 식사",
     "answer": "breakfast",
-    "start": 17
+    "start": 17,
+    "koStart": 4,
+    "koEnd": 6
   },
   {
     "id": "l29-a1-014",
@@ -123,7 +149,9 @@
     "ko": "물 좀 주실래요?",
     "meaningKo": "물",
     "answer": "water",
-    "start": 16
+    "start": 16,
+    "koStart": 0,
+    "koEnd": 1
   },
   {
     "id": "l29-a1-015",
@@ -132,7 +160,9 @@
     "ko": "이 수프는 너무 뜨거워.",
     "meaningKo": "뜨거운",
     "answer": "hot",
-    "start": 17
+    "start": 17,
+    "koStart": 9,
+    "koEnd": 12
   },
   {
     "id": "l29-a1-016",
@@ -141,7 +171,9 @@
     "ko": "네 새 컵이 마음에 들어.",
     "meaningKo": "좋아하다",
     "answer": "like",
-    "start": 2
+    "start": 2,
+    "koStart": 7,
+    "koEnd": 13
   },
   {
     "id": "l29-a1-017",
@@ -150,7 +182,9 @@
     "ko": "가게는 공원 가까이에 있어.",
     "meaningKo": "~ 가까이에",
     "answer": "near",
-    "start": 12
+    "start": 12,
+    "koStart": 7,
+    "koEnd": 11
   },
   {
     "id": "l29-a1-018",
@@ -159,7 +193,9 @@
     "ko": "나는 버스로 학교에 가.",
     "meaningKo": "버스",
     "answer": "bus",
-    "start": 18
+    "start": 18,
+    "koStart": 3,
+    "koEnd": 5
   },
   {
     "id": "l29-a1-019",
@@ -168,7 +204,9 @@
     "ko": "우리는 아홉 시에 시작해.",
     "meaningKo": "아홉",
     "answer": "nine",
-    "start": 12
+    "start": 12,
+    "koStart": 4,
+    "koEnd": 6
   },
   {
     "id": "l29-a1-020",
@@ -177,7 +215,9 @@
     "ko": "지금 몇 시야?",
     "meaningKo": "시각",
     "answer": "time",
-    "start": 5
+    "start": 5,
+    "koStart": 5,
+    "koEnd": 6
   },
   {
     "id": "l29-a1-021",
@@ -186,7 +226,9 @@
     "ko": "밖이 추워.",
     "meaningKo": "추운",
     "answer": "cold",
-    "start": 5
+    "start": 5,
+    "koStart": 3,
+    "koEnd": 5
   },
   {
     "id": "l29-a1-022",
@@ -195,7 +237,9 @@
     "ko": "내 외투 어디 있어?",
     "meaningKo": "외투",
     "answer": "coat",
-    "start": 12
+    "start": 12,
+    "koStart": 2,
+    "koEnd": 4
   },
   {
     "id": "l29-a1-023",
@@ -204,7 +248,9 @@
     "ko": "달이 보여.",
     "meaningKo": "보다",
     "answer": "see",
-    "start": 6
+    "start": 6,
+    "koStart": 3,
+    "koEnd": 5
   },
   {
     "id": "l29-a1-024",
@@ -213,7 +259,9 @@
     "ko": "저 개는 정말 커.",
     "meaningKo": "큰",
     "answer": "big",
-    "start": 17
+    "start": 17,
+    "koStart": 8,
+    "koEnd": 9
   },
   {
     "id": "l29-a1-025",
@@ -222,7 +270,9 @@
     "ko": "우리 고양이는 뛰어오를 수 있어.",
     "meaningKo": "뛰어오르다",
     "answer": "jump",
-    "start": 11
+    "start": 11,
+    "koStart": 8,
+    "koEnd": 12
   },
   {
     "id": "l29-a1-026",
@@ -231,7 +281,9 @@
     "ko": "너 테니스 쳐?",
     "meaningKo": "테니스 같은 운동을 하다",
     "answer": "play",
-    "start": 7
+    "start": 7,
+    "koStart": 6,
+    "koEnd": 7
   },
   {
     "id": "l29-a1-027",
@@ -240,7 +292,9 @@
     "ko": "집까지 걸어가자.",
     "meaningKo": "걷다",
     "answer": "walk",
-    "start": 6
+    "start": 6,
+    "koStart": 4,
+    "koEnd": 8
   },
   {
     "id": "l29-a1-028",
@@ -249,7 +303,9 @@
     "ko": "나 오늘 피곤해.",
     "meaningKo": "피곤한",
     "answer": "tired",
-    "start": 4
+    "start": 4,
+    "koStart": 5,
+    "koEnd": 8
   },
   {
     "id": "l29-a1-029",
@@ -258,7 +314,9 @@
     "ko": "창문을 닫아 주세요.",
     "meaningKo": "닫다",
     "answer": "close",
-    "start": 7
+    "start": 7,
+    "koStart": 4,
+    "koEnd": 6
   },
   {
     "id": "l29-a1-030",
@@ -267,7 +325,9 @@
     "ko": "내일 봐!",
     "meaningKo": "내일",
     "answer": "tomorrow",
-    "start": 8
+    "start": 8,
+    "koStart": 0,
+    "koEnd": 2
   },
   {
     "id": "l29-a2-001",
@@ -276,7 +336,9 @@
     "ko": "나는 보통 일곱 시 전에 잠에서 깨.",
     "meaningKo": "잠에서 깨다",
     "answer": "wake up",
-    "start": 10
+    "start": 10,
+    "koStart": 14,
+    "koEnd": 19
   },
   {
     "id": "l29-a2-002",
@@ -285,7 +347,9 @@
     "ko": "저녁 먹기 전에 TV를 꺼 줘.",
     "meaningKo": "끄다",
     "answer": "turn off",
-    "start": 7
+    "start": 7,
+    "koStart": 13,
+    "koEnd": 14
   },
   {
     "id": "l29-a2-003",
@@ -294,7 +358,9 @@
     "ko": "부엌에서 내 열쇠를 찾아보자.",
     "meaningKo": "~을 찾다",
     "answer": "look for",
-    "start": 6
+    "start": 6,
+    "koStart": 11,
+    "koEnd": 15
   },
   {
     "id": "l29-a2-004",
@@ -303,7 +369,9 @@
     "ko": "금요일까지 네 우산을 빌려도 될까?",
     "meaningKo": "빌리다",
     "answer": "borrow",
-    "start": 6
+    "start": 6,
+    "koStart": 12,
+    "koEnd": 15
   },
   {
     "id": "l29-a2-005",
@@ -312,7 +380,9 @@
     "ko": "이번엔 도시락 잊지 마.",
     "meaningKo": "잊다",
     "answer": "forget",
-    "start": 6
+    "start": 6,
+    "koStart": 8,
+    "koEnd": 10
   },
   {
     "id": "l29-a2-006",
@@ -321,7 +391,9 @@
     "ko": "우리 다음 기차를 기다려도 돼.",
     "meaningKo": "~을 기다리다",
     "answer": "wait for",
-    "start": 7
+    "start": 7,
+    "koStart": 10,
+    "koEnd": 14
   },
   {
     "id": "l29-a2-007",
@@ -330,7 +402,9 @@
     "ko": "박물관에서 내리자.",
     "meaningKo": "내리다",
     "answer": "get off",
-    "start": 6
+    "start": 6,
+    "koStart": 6,
+    "koEnd": 9
   },
   {
     "id": "l29-a2-008",
@@ -339,7 +413,9 @@
     "ko": "빵집은 은행 맞은편에 있어.",
     "meaningKo": "~ 맞은편에",
     "answer": "opposite",
-    "start": 14
+    "start": 14,
+    "koStart": 7,
+    "koEnd": 11
   },
   {
     "id": "l29-a2-009",
@@ -348,16 +424,20 @@
     "ko": "학교 앞을 지나 곧장 가세요.",
     "meaningKo": "똑바로",
     "answer": "straight",
-    "start": 3
+    "start": 3,
+    "koStart": 9,
+    "koEnd": 11
   },
   {
     "id": "l29-a2-010",
     "level": "A2",
     "en": "How much does a ticket cost?",
-    "ko": "표 한 장에 얼마예요?",
+    "ko": "표 한 장에 얼마가 드나요?",
     "meaningKo": "값이 ~이다",
     "answer": "cost",
-    "start": 23
+    "start": 23,
+    "koStart": 11,
+    "koEnd": 14
   },
   {
     "id": "l29-a2-011",
@@ -366,7 +446,9 @@
     "ko": "이 신발은 온라인에서 더 싸.",
     "meaningKo": "더 싼",
     "answer": "cheaper",
-    "start": 16
+    "start": 16,
+    "koStart": 12,
+    "koEnd": 15
   },
   {
     "id": "l29-a2-012",
@@ -375,7 +457,9 @@
     "ko": "이 재킷 입어 봐도 될까요?",
     "meaningKo": "입어 보다",
     "answer": "try on",
-    "start": 6
+    "start": 6,
+    "koStart": 5,
+    "koEnd": 10
   },
   {
     "id": "l29-a2-013",
@@ -384,7 +468,9 @@
     "ko": "음료는 내가 살게.",
     "meaningKo": "~의 값을 내다",
     "answer": "pay for",
-    "start": 5
+    "start": 5,
+    "koStart": 7,
+    "koEnd": 9
   },
   {
     "id": "l29-a2-014",
@@ -393,7 +479,9 @@
     "ko": "계산서 좀 주시겠어요?",
     "meaningKo": "계산서",
     "answer": "bill",
-    "start": 18
+    "start": 18,
+    "koStart": 0,
+    "koEnd": 3
   },
   {
     "id": "l29-a2-015",
@@ -402,7 +490,9 @@
     "ko": "우리 둘이 먹을 빵이 충분해.",
     "meaningKo": "충분한",
     "answer": "enough",
-    "start": 8
+    "start": 8,
+    "koStart": 12,
+    "koEnd": 15
   },
   {
     "id": "l29-a2-016",
@@ -411,7 +501,9 @@
     "ko": "나는 커피보다 차를 더 좋아해.",
     "meaningKo": "더 좋아하다",
     "answer": "prefer",
-    "start": 2
+    "start": 2,
+    "koStart": 11,
+    "koEnd": 16
   },
   {
     "id": "l29-a2-017",
@@ -420,7 +512,9 @@
     "ko": "마지막 케이크 한 조각은 나눠 먹자.",
     "meaningKo": "나눠 먹다",
     "answer": "share",
-    "start": 6
+    "start": 6,
+    "koStart": 14,
+    "koEnd": 19
   },
   {
     "id": "l29-a2-018",
@@ -429,7 +523,9 @@
     "ko": "잠깐 걸으니 기분이 한결 나아졌어.",
     "meaningKo": "몸이나 기분이 더 나은",
     "answer": "better",
-    "start": 7
+    "start": 7,
+    "koStart": 11,
+    "koEnd": 18
   },
   {
     "id": "l29-a2-019",
@@ -438,7 +534,9 @@
     "ko": "오늘 밤 우리 개 좀 돌봐 줄래?",
     "meaningKo": "돌보다",
     "answer": "look after",
-    "start": 8
+    "start": 8,
+    "koStart": 12,
+    "koEnd": 14
   },
   {
     "id": "l29-a2-020",
@@ -447,7 +545,9 @@
     "ko": "우리는 번갈아 물고기에게 먹이를 줘.",
     "meaningKo": "번갈아 하다",
     "answer": "take turns",
-    "start": 3
+    "start": 3,
+    "koStart": 4,
+    "koEnd": 7
   },
   {
     "id": "l29-a2-021",
@@ -456,7 +556,9 @@
     "ko": "나는 어릴 때 개를 무서워했어.",
     "meaningKo": "무서워하는",
     "answer": "afraid",
-    "start": 6
+    "start": 6,
+    "koStart": 11,
+    "koEnd": 16
   },
   {
     "id": "l29-a2-022",
@@ -465,7 +567,9 @@
     "ko": "내 여동생은 수영을 배우고 싶어 해.",
     "meaningKo": "배우다",
     "answer": "learn",
-    "start": 19
+    "start": 19,
+    "koStart": 11,
+    "koEnd": 14
   },
   {
     "id": "l29-a2-023",
@@ -474,7 +578,9 @@
     "ko": "우리는 일주일에 두 번 같이 연습해.",
     "meaningKo": "연습하다",
     "answer": "practice",
-    "start": 3
+    "start": 3,
+    "koStart": 16,
+    "koEnd": 19
   },
   {
     "id": "l29-a2-024",
@@ -483,7 +589,9 @@
     "ko": "네 말이 또렷하게 들리지 않아.",
     "meaningKo": "또렷하게",
     "answer": "clearly",
-    "start": 17
+    "start": 17,
+    "koStart": 5,
+    "koEnd": 9
   },
   {
     "id": "l29-a2-025",
@@ -492,7 +600,9 @@
     "ko": "마지막 단어를 다시 말해 줄래?",
     "meaningKo": "다시 말하다",
     "answer": "repeat",
-    "start": 8
+    "start": 8,
+    "koStart": 8,
+    "koEnd": 13
   },
   {
     "id": "l29-a2-026",
@@ -501,7 +611,9 @@
     "ko": "지도 사진을 보내 줘.",
     "meaningKo": "보내다",
     "answer": "send",
-    "start": 7
+    "start": 7,
+    "koStart": 7,
+    "koEnd": 9
   },
   {
     "id": "l29-a2-027",
@@ -510,7 +622,9 @@
     "ko": "토요일 점심 먹고 나서 시간 돼.",
     "meaningKo": "시간이 있는",
     "answer": "free",
-    "start": 4
+    "start": 4,
+    "koStart": 13,
+    "koEnd": 17
   },
   {
     "id": "l29-a2-028",
@@ -519,7 +633,9 @@
     "ko": "파티에 제이를 초대하자.",
     "meaningKo": "초대하다",
     "answer": "invite",
-    "start": 6
+    "start": 6,
+    "koStart": 8,
+    "koEnd": 12
   },
   {
     "id": "l29-a2-029",
@@ -528,7 +644,9 @@
     "ko": "날씨가 맑으면 밖에서 먹어도 돼.",
     "meaningKo": "야외에서",
     "answer": "outside",
-    "start": 11
+    "start": 11,
+    "koStart": 8,
+    "koEnd": 11
   },
   {
     "id": "l29-a2-030",
@@ -537,7 +655,9 @@
     "ko": "소풍에 쓸 담요는 내가 가져올게.",
     "meaningKo": "가져오다",
     "answer": "bring",
-    "start": 5
+    "start": 5,
+    "koStart": 13,
+    "koEnd": 17
   },
   {
     "id": "l29-b1-001",
@@ -546,7 +666,9 @@
     "ko": "우리는 예전에 옛 오락장에서 같이 놀곤 했어.",
     "meaningKo": "어울려 시간을 보내다",
     "answer": "hang out",
-    "start": 11
+    "start": 11,
+    "koStart": 16,
+    "koEnd": 24
   },
   {
     "id": "l29-b1-002",
@@ -555,7 +677,9 @@
     "ko": "머리가 짧아져서 못 알아봤어.",
     "meaningKo": "알아보다",
     "answer": "recognize",
-    "start": 9
+    "start": 9,
+    "koStart": 11,
+    "koEnd": 15
   },
   {
     "id": "l29-b1-003",
@@ -564,16 +688,20 @@
     "ko": "문 위에 새 간판이 달린 거 봤어?",
     "meaningKo": "알아차리다",
     "answer": "notice",
-    "start": 8
+    "start": 8,
+    "koStart": 16,
+    "koEnd": 18
   },
   {
     "id": "l29-b1-004",
     "level": "B1",
     "en": "I wonder who painted those stars.",
-    "ko": "저 별들을 누가 그렸을까?",
+    "ko": "저 별들을 누가 그렸는지 궁금해.",
     "meaningKo": "궁금하다",
     "answer": "wonder",
-    "start": 2
+    "start": 2,
+    "koStart": 14,
+    "koEnd": 17
   },
   {
     "id": "l29-b1-005",
@@ -582,7 +710,9 @@
     "ko": "미술관이 언제 여는지 알아보자.",
     "meaningKo": "알아내다",
     "answer": "find out",
-    "start": 10
+    "start": 10,
+    "koStart": 12,
+    "koEnd": 16
   },
   {
     "id": "l29-b1-006",
@@ -591,7 +721,9 @@
     "ko": "역에서 내 남동생을 데려올 수 있어?",
     "meaningKo": "~을 데리러 가다",
     "answer": "pick up",
-    "start": 8
+    "start": 8,
+    "koStart": 11,
+    "koEnd": 14
   },
   {
     "id": "l29-b1-007",
@@ -600,7 +732,9 @@
     "ko": "도착하기 전에 기름이 떨어질지도 몰라.",
     "meaningKo": "~이 다 떨어지다",
     "answer": "run out of",
-    "start": 9
+    "start": 9,
+    "koStart": 12,
+    "koEnd": 17
   },
   {
     "id": "l29-b1-008",
@@ -609,16 +743,20 @@
     "ko": "다음 언덕을 오르기 전에 잠깐 쉬자.",
     "meaningKo": "잠깐 쉬다",
     "answer": "take a break",
-    "start": 6
+    "start": 6,
+    "koStart": 14,
+    "koEnd": 19
   },
   {
     "id": "l29-b1-009",
     "level": "B1",
     "en": "She kept walking even though her feet hurt.",
-    "ko": "그녀는 발이 아픈데도 계속 걸었다.",
+    "ko": "그녀는 발이 아팠다. 그런데도 계속 걸었다.",
     "meaningKo": "~인데도",
     "answer": "even though",
-    "start": 17
+    "start": 17,
+    "koStart": 12,
+    "koEnd": 16
   },
   {
     "id": "l29-b1-010",
@@ -627,16 +765,20 @@
     "ko": "길이 젖어서 속도를 줄여야 했어.",
     "meaningKo": "속도를 줄이다",
     "answer": "slow down",
-    "start": 9
+    "start": 9,
+    "koStart": 7,
+    "koEnd": 14
   },
   {
     "id": "l29-b1-011",
     "level": "B1",
     "en": "We arrived just in time to catch the last boat.",
-    "ko": "마지막 배를 탈 수 있게 아슬아슬하게 도착했어.",
+    "ko": "우리는 가까스로 제때 도착해 마지막 배를 탔어.",
     "meaningKo": "늦지 않게",
     "answer": "in time",
-    "start": 16
+    "start": 16,
+    "koStart": 9,
+    "koEnd": 11
   },
   {
     "id": "l29-b1-012",
@@ -645,16 +787,20 @@
     "ko": "실수로 네 여행 가방을 가져갔어.",
     "meaningKo": "실수로",
     "answer": "by mistake",
-    "start": 21
+    "start": 21,
+    "koStart": 0,
+    "koEnd": 3
   },
   {
     "id": "l29-b1-013",
     "level": "B1",
     "en": "Could you describe your missing suitcase?",
-    "ko": "잃어버린 여행 가방이 어떻게 생겼는지 말씀해 주시겠어요?",
+    "ko": "잃어버린 여행 가방이 어떻게 생겼는지 설명해 주시겠어요?",
     "meaningKo": "묘사하다",
     "answer": "describe",
-    "start": 10
+    "start": 10,
+    "koStart": 21,
+    "koEnd": 24
   },
   {
     "id": "l29-b1-014",
@@ -663,7 +809,9 @@
     "ko": "네 책은 최대한 빨리 돌려줄게.",
     "meaningKo": "돌려주다",
     "answer": "return",
-    "start": 5
+    "start": 5,
+    "koStart": 12,
+    "koEnd": 16
   },
   {
     "id": "l29-b1-015",
@@ -672,16 +820,20 @@
     "ko": "아기를 깨울 생각은 없었어.",
     "meaningKo": "~할 의도이다",
     "answer": "mean to",
-    "start": 9
+    "start": 9,
+    "koStart": 7,
+    "koEnd": 14
   },
   {
     "id": "l29-b1-016",
     "level": "B1",
     "en": "I'm trying to avoid making the same mistake twice.",
-    "ko": "같은 실수를 두 번 하지 않으려고 해.",
+    "ko": "같은 실수를 되풀이하는 건 피하려고 해.",
     "meaningKo": "피하다",
     "answer": "avoid",
-    "start": 14
+    "start": 14,
+    "koStart": 15,
+    "koEnd": 19
   },
   {
     "id": "l29-b1-017",
@@ -690,7 +842,9 @@
     "ko": "내가 병원에 전화하는 걸 잊지 않게 알려 줄래?",
     "meaningKo": "잊지 않도록 알려 주다",
     "answer": "remind",
-    "start": 8
+    "start": 8,
+    "koStart": 14,
+    "koEnd": 22
   },
   {
     "id": "l29-b1-018",
@@ -699,7 +853,9 @@
     "ko": "여행을 5월까지 미뤄야 했어.",
     "meaningKo": "미루다",
     "answer": "put off",
-    "start": 10
+    "start": 10,
+    "koStart": 9,
+    "koEnd": 12
   },
   {
     "id": "l29-b1-019",
@@ -708,7 +864,9 @@
     "ko": "전부 우리에게 시간이 얼마나 있느냐에 달렸어.",
     "meaningKo": "~에 달려 있다",
     "answer": "depends on",
-    "start": 7
+    "start": 7,
+    "koStart": 21,
+    "koEnd": 24
   },
   {
     "id": "l29-b1-020",
@@ -717,7 +875,9 @@
     "ko": "아직 더 큰 아파트를 살 형편은 안 돼.",
     "meaningKo": "~할 경제적 여유가 있다",
     "answer": "afford",
-    "start": 8
+    "start": 8,
+    "koStart": 14,
+    "koEnd": 21
   },
   {
     "id": "l29-b1-021",
@@ -726,7 +886,9 @@
     "ko": "카메라를 사려고 주말에 일하면서 돈을 모아.",
     "meaningKo": "돈을 모으다",
     "answer": "save up",
-    "start": 19
+    "start": 19,
+    "koStart": 18,
+    "koEnd": 23
   },
   {
     "id": "l29-b1-022",
@@ -735,7 +897,9 @@
     "ko": "밤에 일하는 데 익숙해지기까지 시간이 좀 걸렸어.",
     "meaningKo": "~에 익숙해지다",
     "answer": "get used to",
-    "start": 19
+    "start": 19,
+    "koStart": 9,
+    "koEnd": 16
   },
   {
     "id": "l29-b1-023",
@@ -744,16 +908,20 @@
     "ko": "네가 전화를 받으면 주문은 내가 처리할게.",
     "meaningKo": "처리하다",
     "answer": "deal with",
-    "start": 6
+    "start": 6,
+    "koStart": 18,
+    "koEnd": 22
   },
   {
     "id": "l29-b1-024",
     "level": "B1",
     "en": "We finally managed to fix the printer.",
-    "ko": "우리는 마침내 프린터를 고쳐 냈어.",
+    "ko": "우리는 마침내 프린터를 고치는 데 성공했어.",
     "meaningKo": "애써 ~해 내다",
     "answer": "managed to",
-    "start": 11
+    "start": 11,
+    "koStart": 19,
+    "koEnd": 23
   },
   {
     "id": "l29-b1-025",
@@ -762,7 +930,9 @@
     "ko": "다들 무사하다는 말을 듣고 안심했어.",
     "meaningKo": "안도한",
     "answer": "relieved",
-    "start": 6
+    "start": 6,
+    "koStart": 15,
+    "koEnd": 19
   },
   {
     "id": "l29-b1-026",
@@ -771,7 +941,9 @@
     "ko": "그녀는 마음을 가라앉히려고 깊게 숨을 들이쉬었다.",
     "meaningKo": "진정하다",
     "answer": "calm down",
-    "start": 26
+    "start": 26,
+    "koStart": 4,
+    "koEnd": 14
   },
   {
     "id": "l29-b1-027",
@@ -780,7 +952,9 @@
     "ko": "경주 도중에 하마터면 포기할 뻔했어.",
     "meaningKo": "포기하다 (여기서는 포기할 뻔했다)",
     "answer": "gave up",
-    "start": 9
+    "start": 9,
+    "koStart": 12,
+    "koEnd": 15
   },
   {
     "id": "l29-b1-028",
@@ -789,7 +963,9 @@
     "ko": "팬들은 선수들을 응원하려고 길을 따라 늘어섰다.",
     "meaningKo": "~을 응원하다",
     "answer": "cheer on",
-    "start": 25
+    "start": 25,
+    "koStart": 9,
+    "koEnd": 14
   },
   {
     "id": "l29-b1-029",
@@ -798,7 +974,9 @@
     "ko": "여기까지 온 걸 자랑스럽게 여겨도 돼.",
     "meaningKo": "~을 자랑스럽게 여기다",
     "answer": "proud of",
-    "start": 14
+    "start": 14,
+    "koStart": 9,
+    "koEnd": 18
   },
   {
     "id": "l29-b1-030",
@@ -807,7 +985,9 @@
     "ko": "네가 다시 무대에 서는 모습을 기대할게.",
     "meaningKo": "~을 기대하다",
     "answer": "look forward to",
-    "start": 2
+    "start": 2,
+    "koStart": 17,
+    "koEnd": 21
   },
   {
     "id": "l29-b2-001",
@@ -816,7 +996,9 @@
     "ko": "쪽지를 읽는 동안 그의 미소가 서서히 사라졌다.",
     "meaningKo": "서서히 사라지다",
     "answer": "fade",
-    "start": 19
+    "start": 19,
+    "koStart": 17,
+    "koEnd": 25
   },
   {
     "id": "l29-b2-002",
@@ -825,7 +1007,9 @@
     "ko": "그녀는 농담으로 실망감을 감추려 했다.",
     "meaningKo": "감추다",
     "answer": "mask",
-    "start": 13
+    "start": 13,
+    "koStart": 14,
+    "koEnd": 17
   },
   {
     "id": "l29-b2-003",
@@ -834,7 +1018,9 @@
     "ko": "빛이 어두워서 서명을 알아볼 수 없었다.",
     "meaningKo": "희미한 것을 알아보다",
     "answer": "make out",
-    "start": 11
+    "start": 11,
+    "koStart": 12,
+    "koEnd": 15
   },
   {
     "id": "l29-b2-004",
@@ -843,7 +1029,9 @@
     "ko": "그의 목소리는 귀에 익었지만 어디서 들었는지 떠오르지 않았다.",
     "meaningKo": "어딘가 익숙하게 느껴졌다",
     "answer": "rang a bell",
-    "start": 10
+    "start": 10,
+    "koStart": 8,
+    "koEnd": 15
   },
   {
     "id": "l29-b2-005",
@@ -852,7 +1040,9 @@
     "ko": "그녀의 이야기도 듣기 전에 속단하고 싶지 않았다.",
     "meaningKo": "성급히 결론을 내리다",
     "answer": "jump to conclusions",
-    "start": 17
+    "start": 17,
+    "koStart": 15,
+    "koEnd": 19
   },
   {
     "id": "l29-b2-006",
@@ -861,7 +1051,9 @@
     "ko": "기록된 시각들이 사고에 관한 운전자의 진술과 맞지 않는다.",
     "meaningKo": "일치하다",
     "answer": "match",
-    "start": 21
+    "start": 21,
+    "koStart": 25,
+    "koEnd": 31
   },
   {
     "id": "l29-b2-007",
@@ -870,7 +1062,9 @@
     "ko": "실험실에서 실수가 있었을 가능성도 배제할 수 없다.",
     "meaningKo": "가능성을 배제하다",
     "answer": "rule out",
-    "start": 9
+    "start": 9,
+    "koStart": 19,
+    "koEnd": 22
   },
   {
     "id": "l29-b2-008",
@@ -879,7 +1073,9 @@
     "ko": "방 안에 정적이 흘러도 그녀는 물러서지 않았다.",
     "meaningKo": "물러서다",
     "answer": "back down",
-    "start": 15
+    "start": 15,
+    "koStart": 17,
+    "koEnd": 21
   },
   {
     "id": "l29-b2-009",
@@ -888,7 +1084,9 @@
     "ko": "임대료 인상 얘기는 우리 둘만 있을 때 꺼내고 싶어.",
     "meaningKo": "~을 화제로 꺼내다",
     "answer": "bring up",
-    "start": 11
+    "start": 11,
+    "koStart": 22,
+    "koEnd": 25
   },
   {
     "id": "l29-b2-010",
@@ -897,7 +1095,9 @@
     "ko": "바뀐 내용을 빠짐없이 파악하기가 어렵다.",
     "meaningKo": "계속 파악하다",
     "answer": "keep track of",
-    "start": 13
+    "start": 13,
+    "koStart": 7,
+    "koEnd": 17
   },
   {
     "id": "l29-b2-011",
@@ -906,7 +1106,9 @@
     "ko": "서명하기 전에 위험을 따져 봐야 한다.",
     "meaningKo": "신중히 따져 보다",
     "answer": "weigh",
-    "start": 11
+    "start": 11,
+    "koStart": 12,
+    "koEnd": 17
   },
   {
     "id": "l29-b2-012",
@@ -915,7 +1117,9 @@
     "ko": "수리비가 얼마나 들지도 고려했어?",
     "meaningKo": "~을 고려하다",
     "answer": "take into account",
-    "start": 8
+    "start": 8,
+    "koStart": 13,
+    "koEnd": 17
   },
   {
     "id": "l29-b2-013",
@@ -924,7 +1128,9 @@
     "ko": "그 낡은 다리는 홍수가 또 나면 버티기 어려울 것이다.",
     "meaningKo": "~할 가능성이 낮은",
     "answer": "unlikely",
-    "start": 18
+    "start": 18,
+    "koStart": 22,
+    "koEnd": 29
   },
   {
     "id": "l29-b2-014",
@@ -933,7 +1139,9 @@
     "ko": "의회는 수리비를 따로 마련하기로 했다.",
     "meaningKo": "따로 마련하다",
     "answer": "set aside",
-    "start": 22
+    "start": 22,
+    "koStart": 9,
+    "koEnd": 17
   },
   {
     "id": "l29-b2-015",
@@ -942,7 +1150,9 @@
     "ko": "바람이 잦아들지 않으면 공연을 취소해야 해.",
     "meaningKo": "취소하다",
     "answer": "call off",
-    "start": 41
+    "start": 41,
+    "koStart": 17,
+    "koEnd": 21
   },
   {
     "id": "l29-b2-016",
@@ -951,16 +1161,20 @@
     "ko": "경고에도 팬 수백 명이 찾아왔다.",
     "meaningKo": "~에도 불구하고",
     "answer": "despite",
-    "start": 27
+    "start": 27,
+    "koStart": 2,
+    "koEnd": 4
   },
   {
     "id": "l29-b2-017",
     "level": "B2",
     "en": "I hadn't anticipated that the story would spread beyond our village.",
-    "ko": "그 이야기가 우리 마을 밖까지 퍼질 줄은 몰랐다.",
+    "ko": "그 이야기가 우리 마을 밖까지 퍼지리라고는 예상하지 못했다.",
     "meaningKo": "예상하다",
     "answer": "anticipated",
-    "start": 9
+    "start": 9,
+    "koStart": 24,
+    "koEnd": 28
   },
   {
     "id": "l29-b2-018",
@@ -969,7 +1183,9 @@
     "ko": "그는 낯선 사람에게 자기 편지를 보여 주기가 내키지 않았다.",
     "meaningKo": "내키지 않는",
     "answer": "reluctant",
-    "start": 7
+    "start": 7,
+    "koStart": 25,
+    "koEnd": 32
   },
   {
     "id": "l29-b2-019",
@@ -978,7 +1194,9 @@
     "ko": "팀원들은 감독이 침묵을 지킨 데 실망했다.",
     "meaningKo": "기대가 어긋나 실망한",
     "answer": "let down",
-    "start": 14
+    "start": 14,
+    "koStart": 18,
+    "koEnd": 22
   },
   {
     "id": "l29-b2-020",
@@ -987,7 +1205,9 @@
     "ko": "나는 그녀가 언제나 내 편이 되어 줄 거라고 당연하게 여겼다.",
     "meaningKo": "~을 당연하게 여겼다",
     "answer": "took it for granted",
-    "start": 2
+    "start": 2,
+    "koStart": 25,
+    "koEnd": 33
   },
   {
     "id": "l29-b2-021",
@@ -996,7 +1216,9 @@
     "ko": "솔깃한 제안이었지만 다시 생각하니 망설여졌다.",
     "meaningKo": "다시 생각해 보니 드는 망설임",
     "answer": "second thoughts",
-    "start": 38
+    "start": 38,
+    "koStart": 11,
+    "koEnd": 24
   },
   {
     "id": "l29-b2-022",
@@ -1005,7 +1227,9 @@
     "ko": "하룻밤 정도는 그 소음을 더 참을 수 있어.",
     "meaningKo": "참고 견디다",
     "answer": "put up with",
-    "start": 6
+    "start": 6,
+    "koStart": 16,
+    "koEnd": 18
   },
   {
     "id": "l29-b2-023",
@@ -1014,7 +1238,9 @@
     "ko": "그녀는 왜 문이 안에서 잠겨 있는지 알아낼 수 없었다.",
     "meaningKo": "이유를 알아내다",
     "answer": "figure out",
-    "start": 13
+    "start": 13,
+    "koStart": 20,
+    "koEnd": 23
   },
   {
     "id": "l29-b2-024",
@@ -1023,7 +1249,9 @@
     "ko": "오솔길이 거의 보이지 않아 눈 위에 난 발자국을 따라갔다.",
     "meaningKo": "눈에 보이는",
     "answer": "visible",
-    "start": 21
+    "start": 21,
+    "koStart": 8,
+    "koEnd": 11
   },
   {
     "id": "l29-b2-025",
@@ -1032,7 +1260,9 @@
     "ko": "갑작스러운 외침이 안뜰의 정적을 깼다.",
     "meaningKo": "정적을 깼다",
     "answer": "broke the silence",
-    "start": 13
+    "start": 13,
+    "koStart": 14,
+    "koEnd": 20
   },
   {
     "id": "l29-b2-026",
@@ -1041,7 +1271,9 @@
     "ko": "그는 마치 사고를 직접 목격한 것처럼 말했다.",
     "meaningKo": "마치 ~인 것처럼",
     "answer": "as if",
-    "start": 9
+    "start": 9,
+    "koStart": 17,
+    "koEnd": 20
   },
   {
     "id": "l29-b2-027",
@@ -1050,7 +1282,9 @@
     "ko": "이번만큼은 내 직감을 믿기로 했다.",
     "meaningKo": "내 직감을 믿다",
     "answer": "trust my instincts",
-    "start": 23
+    "start": 23,
+    "koStart": 6,
+    "koEnd": 15
   },
   {
     "id": "l29-b2-028",
@@ -1059,16 +1293,20 @@
     "ko": "다른 길로 갔는데 결국 다시 여관으로 돌아왔다.",
     "meaningKo": "결국 ~하게 되었다",
     "answer": "ended up",
-    "start": 29
+    "start": 29,
+    "koStart": 10,
+    "koEnd": 12
   },
   {
     "id": "l29-b2-029",
     "level": "B2",
     "en": "The innkeeper offered us a room in exchange for a story.",
-    "ko": "여관 주인은 이야기 하나를 들려주면 방을 내주겠다고 했다.",
+    "ko": "여관 주인은 이야기 한 편을 들려주는 대가로 우리에게 방을 내주겠다고 했다.",
     "meaningKo": "~의 대가로",
     "answer": "in exchange for",
-    "start": 32
+    "start": 32,
+    "koStart": 21,
+    "koEnd": 24
   },
   {
     "id": "l29-b2-030",
@@ -1077,7 +1315,9 @@
     "ko": "쌍둥이가 어찌나 닮았던지 코치조차 둘을 구별하는 데 애를 먹었다.",
     "meaningKo": "둘을 구별하다",
     "answer": "tell them apart",
-    "start": 61
+    "start": 61,
+    "koStart": 19,
+    "koEnd": 26
   },
   {
     "id": "l29-c1-001",
@@ -1086,7 +1326,9 @@
     "ko": "여행 경비를 누가 냈느냐는 질문에 시장은 답을 피했다.",
     "meaningKo": "질문에 답하기를 피했다",
     "answer": "dodged the question",
-    "start": 43
+    "start": 43,
+    "koStart": 23,
+    "koEnd": 29
   },
   {
     "id": "l29-c1-002",
@@ -1095,7 +1337,9 @@
     "ko": "그녀는 가까운 친구들 앞에서도 계획에 관해서는 말을 아꼈다.",
     "meaningKo": "말을 아끼는",
     "answer": "guarded",
-    "start": 13
+    "start": 13,
+    "koStart": 26,
+    "koEnd": 32
   },
   {
     "id": "l29-c1-003",
@@ -1104,7 +1348,9 @@
     "ko": "그의 사과는 마지막에 내쉰 짧은 한숨까지 미리 연습한 것처럼 들렸다.",
     "meaningKo": "미리 연습한 듯한",
     "answer": "rehearsed",
-    "start": 20
+    "start": 20,
+    "koStart": 23,
+    "koEnd": 29
   },
   {
     "id": "l29-c1-004",
@@ -1113,7 +1359,9 @@
     "ko": "목소리의 미세한 떨림에서 그녀의 설렘이 드러났다.",
     "meaningKo": "감정을 드러냈다",
     "answer": "betrayed",
-    "start": 31
+    "start": 31,
+    "koStart": 22,
+    "koEnd": 26
   },
   {
     "id": "l29-c1-005",
@@ -1122,7 +1370,9 @@
     "ko": "그가 편지를 외투에 넣기 직전 봉인이 잠깐 눈에 들어왔다.",
     "meaningKo": "언뜻 봄 (catch a glimpse of는 ~을 언뜻 보다)",
     "answer": "glimpse",
-    "start": 11
+    "start": 11,
+    "koStart": 21,
+    "koEnd": 31
   },
   {
     "id": "l29-c1-006",
@@ -1131,7 +1381,9 @@
     "ko": "그는 내 반응을 가늠하려는 듯 잠시 말을 멈췄다.",
     "meaningKo": "가늠하다",
     "answer": "gauge",
-    "start": 32
+    "start": 32,
+    "koStart": 9,
+    "koEnd": 14
   },
   {
     "id": "l29-c1-007",
@@ -1140,7 +1392,9 @@
     "ko": "그녀가 무심코 던진 말이 평소 좀처럼 동요하지 않던 판사의 심기를 건드렸다.",
     "meaningKo": "민감한 부분을 건드렸다",
     "answer": "struck a nerve",
-    "start": 18
+    "start": 18,
+    "koStart": 33,
+    "koEnd": 41
   },
   {
     "id": "l29-c1-008",
@@ -1149,7 +1403,9 @@
     "ko": "그는 웃었지만 농담에는 씁쓸한 기색이 배어 있었다.",
     "meaningKo": "은근히 깔린 기색",
     "answer": "undertone",
-    "start": 38
+    "start": 38,
+    "koStart": 17,
+    "koEnd": 27
   },
   {
     "id": "l29-c1-009",
@@ -1158,7 +1414,9 @@
     "ko": "누군가 방에 다녀갔다는 느낌을 떨칠 수 없었다.",
     "meaningKo": "느낌을 떨치다",
     "answer": "shake the feeling",
-    "start": 11
+    "start": 11,
+    "koStart": 13,
+    "koEnd": 19
   },
   {
     "id": "l29-c1-010",
@@ -1167,7 +1425,9 @@
     "ko": "그제야 지도가 거꾸로 놓여 있다는 걸 깨달았다.",
     "meaningKo": "뒤늦게 깨달았다",
     "answer": "dawned on me",
-    "start": 11
+    "start": 11,
+    "koStart": 21,
+    "koEnd": 25
   },
   {
     "id": "l29-c1-011",
@@ -1176,7 +1436,9 @@
     "ko": "돌이켜 보고서야 사라진 초상화가 중요한 단서로 보였다.",
     "meaningKo": "돌이켜 보면",
     "answer": "in hindsight",
-    "start": 5
+    "start": 5,
+    "koStart": 0,
+    "koEnd": 8
   },
   {
     "id": "l29-c1-012",
@@ -1185,7 +1447,9 @@
     "ko": "그녀가 설명한 사건 경위는 남아 있는 기록과 맞지 않는다.",
     "meaningKo": "~와 상충하는",
     "answer": "at odds with",
-    "start": 25
+    "start": 25,
+    "koStart": 25,
+    "koEnd": 31
   },
   {
     "id": "l29-c1-013",
@@ -1194,7 +1458,9 @@
     "ko": "기록은 대금 지급에 관한 직원의 진술을 뒷받침하지만, 그 지급이 적법했는지에는 의문을 남긴다.",
     "meaningKo": "뒷받침하다",
     "answer": "back up",
-    "start": 12
+    "start": 12,
+    "koStart": 22,
+    "koEnd": 28
   },
   {
     "id": "l29-c1-014",
@@ -1203,7 +1469,9 @@
     "ko": "증거가 너무 단편적이어서 사건의 시간 순서를 정확히 정하기 어렵다.",
     "meaningKo": "단편적인",
     "answer": "fragmentary",
-    "start": 20
+    "start": 20,
+    "koStart": 7,
+    "koEnd": 13
   },
   {
     "id": "l29-c1-015",
@@ -1212,7 +1480,9 @@
     "ko": "조사를 통해 길드가 오랫동안 부인해 온 관행의 실상이 밝혀졌다.",
     "meaningKo": "실상을 밝혔다",
     "answer": "shed light on",
-    "start": 12
+    "start": 12,
+    "koStart": 26,
+    "koEnd": 34
   },
   {
     "id": "l29-c1-016",
@@ -1221,7 +1491,9 @@
     "ko": "위조된 영수증 한 장만으로도 청구 전체를 의심할 만했다.",
     "meaningKo": "~을 의심하게 만들다",
     "answer": "cast doubt on",
-    "start": 33
+    "start": 33,
+    "koStart": 23,
+    "koEnd": 30
   },
   {
     "id": "l29-c1-017",
@@ -1230,7 +1502,9 @@
     "ko": "공익을 위해 편지를 공개해도 되는지를 두고 위원회의 의견이 갈렸다.",
     "meaningKo": "~을 두고 의견이 갈린",
     "answer": "divided over",
-    "start": 18
+    "start": 18,
+    "koStart": 29,
+    "koEnd": 36
   },
   {
     "id": "l29-c1-018",
@@ -1239,7 +1513,9 @@
     "ko": "우리는 협상이 진행되는 동안 잠정 휴전에 합의했다.",
     "meaningKo": "잠정적인",
     "answer": "tentative",
-    "start": 15
+    "start": 15,
+    "koStart": 16,
+    "koEnd": 18
   },
   {
     "id": "l29-c1-019",
@@ -1248,16 +1524,20 @@
     "ko": "여왕은 상당한 우려를 안고 조약에 서명했다.",
     "meaningKo": "선뜻 동의하기 어렵게 하는 우려",
     "answer": "reservations",
-    "start": 46
+    "start": 46,
+    "koStart": 8,
+    "koEnd": 10
   },
   {
     "id": "l29-c1-020",
     "level": "C1",
     "en": "They offered us safe passage on condition that we surrender our weapons.",
-    "ko": "그들은 우리가 무기를 넘기면 안전하게 지나가게 해 주겠다고 제안했다.",
+    "ko": "그들은 우리가 무기를 넘긴다는 조건으로 안전하게 지나가게 해 주겠다고 했다.",
     "meaningKo": "~한다는 조건으로",
     "answer": "on condition that",
-    "start": 29
+    "start": 29,
+    "koStart": 17,
+    "koEnd": 21
   },
   {
     "id": "l29-c1-021",
@@ -1266,7 +1546,9 @@
     "ko": "이렇게 지체하다가는 겨울 전에 고갯길에 도착하기 어려워질 수 있다.",
     "meaningKo": "위태롭게 하다",
     "answer": "jeopardize",
-    "start": 16
+    "start": 16,
+    "koStart": 27,
+    "koEnd": 36
   },
   {
     "id": "l29-c1-022",
@@ -1275,7 +1557,9 @@
     "ko": "보급품이 점점 줄어들자 선장은 하루 배급량을 절반으로 줄였다.",
     "meaningKo": "점점 줄어드는",
     "answer": "dwindling",
-    "start": 14
+    "start": 14,
+    "koStart": 5,
+    "koEnd": 12
   },
   {
     "id": "l29-c1-023",
@@ -1284,7 +1568,9 @@
     "ko": "우리는 찢어진 돛과 노 한 자루로 어떻게든 버텨야 했다.",
     "meaningKo": "~만으로 그럭저럭 버티다",
     "answer": "make do with",
-    "start": 10
+    "start": 10,
+    "koStart": 19,
+    "koEnd": 27
   },
   {
     "id": "l29-c1-024",
@@ -1293,7 +1579,9 @@
     "ko": "긴 항해로 가장 어린 선원들은 기력이 많이 쇠했다.",
     "meaningKo": "누적된 부담으로 타격을 주었다",
     "answer": "taken its toll",
-    "start": 22
+    "start": 22,
+    "koStart": 17,
+    "koEnd": 27
   },
   {
     "id": "l29-c1-025",
@@ -1302,7 +1590,9 @@
     "ko": "그녀는 공포를 억누르려고 익숙한 곡을 흥얼거렸다.",
     "meaningKo": "공포를 억누르다",
     "answer": "keep panic at bay",
-    "start": 30
+    "start": 30,
+    "koStart": 4,
+    "koEnd": 13
   },
   {
     "id": "l29-c1-026",
@@ -1311,7 +1601,9 @@
     "ko": "그녀가 내 동기를 의심하는데도 솔직하게 말해 주니 마음이 놓였다.",
     "meaningKo": "나를 안심시키다",
     "answer": "put me at ease",
-    "start": 11
+    "start": 11,
+    "koStart": 28,
+    "koEnd": 35
   },
   {
     "id": "l29-c1-027",
@@ -1320,7 +1612,9 @@
     "ko": "오빠에게 의리를 지키는 일과 진실을 말할 의무 사이에서 갈등했다.",
     "meaningKo": "~ 사이에서 갈등하는",
     "answer": "torn between",
-    "start": 6
+    "start": 6,
+    "koStart": 26,
+    "koEnd": 35
   },
   {
     "id": "l29-c1-028",
@@ -1329,7 +1623,9 @@
     "ko": "그는 구조 과정에서 자신의 역할을 축소해 말하며 모든 공을 대원들에게 돌렸다.",
     "meaningKo": "축소해서 말하다",
     "answer": "play down",
-    "start": 12
+    "start": 12,
+    "koStart": 19,
+    "koEnd": 26
   },
   {
     "id": "l29-c1-029",
@@ -1338,34 +1634,42 @@
     "ko": "그녀가 떠나기 전에 속을 터놓고 앙금을 풀 시간이 있었다면 좋았을 텐데.",
     "meaningKo": "터놓고 이야기해 앙금을 풀다",
     "answer": "clear the air",
-    "start": 24
+    "start": 24,
+    "koStart": 11,
+    "koEnd": 23
   },
   {
     "id": "l29-c1-030",
     "level": "C1",
     "en": "We parted on good terms, for all our differences.",
-    "ko": "서로 다른 점이 그토록 많았지만 우리는 좋게 헤어졌다.",
+    "ko": "우리는 서로 다른 점이 많았다. 그럼에도 좋게 헤어졌다.",
     "meaningKo": "~에도 불구하고",
     "answer": "for all",
-    "start": 25
+    "start": 25,
+    "koStart": 18,
+    "koEnd": 22
   },
   {
     "id": "l29-c1-031",
     "level": "C1",
     "en": "I can't reconcile the man in these letters with the father I remember.",
-    "ko": "이 편지들 속 남자와 내가 기억하는 아버지가 같은 사람이라는 게 도무지 이해가 안 돼.",
+    "ko": "이 편지들 속 남자와 내 기억 속 아버지가 같은 사람이라는 걸 도무지 받아들일 수가 없어.",
     "meaningKo": "서로 다른 두 모습을 모순 없이 받아들이다",
     "answer": "reconcile",
-    "start": 8
+    "start": 8,
+    "koStart": 39,
+    "koEnd": 43
   },
   {
     "id": "l29-c1-032",
     "level": "C1",
     "en": "You keep saying the breakup was mutual, but I doubt Mina would agree with that assessment.",
-    "ko": "넌 자꾸 두 사람이 합의해서 헤어졌다고 하는데, 미나도 그 말에 동의할지는 모르겠어.",
+    "ko": "넌 자꾸 두 사람이 합의해서 헤어졌다고 하는데, 미나도 그런 판단에 동의할지는 모르겠어.",
     "meaningKo": "상황을 보는 견해나 평가",
     "answer": "assessment",
-    "start": 79
+    "start": 79,
+    "koStart": 34,
+    "koEnd": 36
   },
   {
     "id": "l29-c1-033",
@@ -1374,7 +1678,9 @@
     "ko": "그가 갑자기 초대 명단에 관심을 보이자 의심이 들었다.",
     "meaningKo": "의심을 불러일으켰다",
     "answer": "aroused",
-    "start": 38
+    "start": 38,
+    "koStart": 22,
+    "koEnd": 29
   },
   {
     "id": "l29-c1-034",
@@ -1383,7 +1689,9 @@
     "ko": "그녀의 주장을 입증할 증거라곤 여객선 표 한 장뿐이었다.",
     "meaningKo": "증거로 입증하다",
     "answer": "substantiate",
-    "start": 47
+    "start": 47,
+    "koStart": 8,
+    "koEnd": 11
   },
   {
     "id": "l29-c1-035",
@@ -1392,7 +1700,9 @@
     "ko": "영수증에 찍힌 시각과 보안 영상에 표시된 시각이 서로 달랐다.",
     "meaningKo": "두 기록 사이의 불일치",
     "answer": "discrepancy",
-    "start": 11
+    "start": 11,
+    "koStart": 27,
+    "koEnd": 33
   },
   {
     "id": "l29-c1-036",
@@ -1401,16 +1711,20 @@
     "ko": "형사는 검사 결과가 나올 때까지 화재 원인에 대한 추측을 삼갔다.",
     "meaningKo": "근거가 부족한 상태에서 추측하다",
     "answer": "speculate",
-    "start": 25
+    "start": 25,
+    "koStart": 28,
+    "koEnd": 30
   },
   {
     "id": "l29-c1-037",
     "level": "C1",
     "en": "The charm wears off at dawn, regardless of when you cast it.",
-    "ko": "그 주문은 언제 걸든 새벽이 되면 효력이 사라져.",
+    "ko": "그 주문은 언제 걸었는지와 관계없이 새벽이면 효력이 사라져.",
     "meaningKo": "~와 관계없이",
     "answer": "regardless of",
-    "start": 29
+    "start": 29,
+    "koStart": 15,
+    "koEnd": 19
   },
   {
     "id": "l29-c1-038",
@@ -1419,7 +1733,9 @@
     "ko": "평의회는 청문회 없이도 네 마법 사용 면허를 취소할 수 있어.",
     "meaningKo": "공식적으로 부여한 권한을 취소하다",
     "answer": "revoke",
-    "start": 16
+    "start": 16,
+    "koStart": 25,
+    "koEnd": 28
   },
   {
     "id": "l29-c1-039",
@@ -1428,7 +1744,9 @@
     "ko": "치유사의 증언이 없으면 우리 주장의 성패는 왕의 일기에 적힌 한 줄에 달려 있다.",
     "meaningKo": "~에 결정적으로 달려 있다",
     "answer": "hinges on",
-    "start": 41
+    "start": 41,
+    "koStart": 39,
+    "koEnd": 44
   },
   {
     "id": "l29-c1-040",
@@ -1437,7 +1755,9 @@
     "ko": "조금만 지체해도 새 섭정에 대한 백성의 신뢰가 흔들릴 수 있다.",
     "meaningKo": "신뢰 등을 약화시키다",
     "answer": "undermine",
-    "start": 25
+    "start": 25,
+    "koStart": 26,
+    "koEnd": 34
   },
   {
     "id": "l29-c1-041",
@@ -1446,7 +1766,9 @@
     "ko": "꽃과 함께 온 쪽지에는 잘못을 뉘우치는 기색이 전혀 없었다.",
     "meaningKo": "~이 전혀 없는",
     "answer": "devoid of",
-    "start": 40
+    "start": 40,
+    "koStart": 26,
+    "koEnd": 32
   },
   {
     "id": "l29-c1-042",
@@ -1455,7 +1777,9 @@
     "ko": "그녀가 더 이상 전화하지 않자 그제야 나는 우리 우정이 얼마나 달라졌는지 인정했다.",
     "meaningKo": "사실을 인정하다",
     "answer": "acknowledge",
-    "start": 36
+    "start": 36,
+    "koStart": 41,
+    "koEnd": 45
   },
   {
     "id": "l29-c1-043",
@@ -1464,7 +1788,9 @@
     "ko": "내가 참고 있다고 해서 계속 전화해도 된다는 뜻으로 받아들이진 마.",
     "meaningKo": "~을 특정한 의미로 해석하다",
     "answer": "interpret",
-    "start": 13
+    "start": 13,
+    "koStart": 29,
+    "koEnd": 34
   },
   {
     "id": "l29-c1-044",
@@ -1473,7 +1799,9 @@
     "ko": "저녁 식사 자리에서 언쟁을 피하겠다고 내 원칙까지 굽히진 않을 거야.",
     "meaningKo": "원칙을 굽히다",
     "answer": "compromise",
-    "start": 8
+    "start": 8,
+    "koStart": 28,
+    "koEnd": 31
   },
   {
     "id": "l29-c1-045",
@@ -1482,7 +1810,9 @@
     "ko": "집주인은 복사본을 임대차 계약서 원본인 것처럼 속여 넘기려 했다.",
     "meaningKo": "다른 것으로 속여 내놓다",
     "answer": "pass off",
-    "start": 22
+    "start": 22,
+    "koStart": 26,
+    "koEnd": 32
   },
   {
     "id": "l29-c1-046",
@@ -1491,7 +1821,9 @@
     "ko": "항로를 바꾼 것만으로는 여섯 시간이나 늦어진 이유를 설명할 수 없다.",
     "meaningKo": "~의 이유를 설명하다",
     "answer": "account for",
-    "start": 31
+    "start": 31,
+    "koStart": 25,
+    "koEnd": 32
   },
   {
     "id": "l29-c1-047",
@@ -1500,7 +1832,9 @@
     "ko": "재판이 끝나고 나서야 사기의 규모가 드러났다.",
     "meaningKo": "숨겨진 사실이 드러나다",
     "answer": "emerge",
-    "start": 49
+    "start": 49,
+    "koStart": 20,
+    "koEnd": 24
   },
   {
     "id": "l29-c1-048",
@@ -1509,7 +1843,9 @@
     "ko": "주문이 역효과를 내서 그 주문을 건 사람을 도리어 가둬 버릴 수도 있어.",
     "meaningKo": "의도와 반대되는 결과를 낳다",
     "answer": "backfire",
-    "start": 16
+    "start": 16,
+    "koStart": 4,
+    "koEnd": 11
   },
   {
     "id": "l29-c1-049",
@@ -1518,7 +1854,9 @@
     "ko": "바다 여왕에게 호의를 받으려면 아무리 작은 희생이라도 반드시 치러야 한다.",
     "meaningKo": "필연적으로 수반한다",
     "answer": "entails",
-    "start": 31
+    "start": 31,
+    "koStart": 30,
+    "koEnd": 40
   },
   {
     "id": "l29-c1-050",
@@ -1527,7 +1865,9 @@
     "ko": "어느 쪽도 수리비를 감당할 수 없는 다리 하나를 두고 두 왕국이 전쟁을 벌이기 직전이다.",
     "meaningKo": "~하기 직전의 상태",
     "answer": "verge",
-    "start": 28
+    "start": 28,
+    "koStart": 44,
+    "koEnd": 46
   },
   {
     "id": "l29-c2-001",
@@ -1536,7 +1876,9 @@
     "ko": "그는 어느 쪽도 약속하지 않은 채 절묘하게 얼버무렸다.",
     "meaningKo": "의도적으로 모호하게 말하기",
     "answer": "equivocation",
-    "start": 31
+    "start": 31,
+    "koStart": 24,
+    "koEnd": 29
   },
   {
     "id": "l29-c2-002",
@@ -1545,7 +1887,9 @@
     "ko": "그녀가 형식적으로 슬쩍 미소만 짓자 그는 그만 가라는 뜻으로 받아들였다.",
     "meaningKo": "성의 없이 형식만 갖춘",
     "answer": "perfunctory",
-    "start": 24
+    "start": 24,
+    "koStart": 4,
+    "koEnd": 9
   },
   {
     "id": "l29-c2-003",
@@ -1554,7 +1898,9 @@
     "ko": "그가 내세운 방문 이유는 빌린 적도 없는 책을 돌려주겠다는 것이었다.",
     "meaningKo": "표면상 내세운",
     "answer": "ostensible",
-    "start": 4
+    "start": 4,
+    "koStart": 3,
+    "koEnd": 6
   },
   {
     "id": "l29-c2-004",
@@ -1563,7 +1909,9 @@
     "ko": "그 칭찬에는 비꼬는 뜻이 배어 있어 고맙다고 해야 할지 알 수 없었다.",
     "meaningKo": "칭찬 속에 비꼼이 담긴",
     "answer": "backhanded",
-    "start": 22
+    "start": 22,
+    "koStart": 7,
+    "koEnd": 19
   },
   {
     "id": "l29-c2-005",
@@ -1572,7 +1920,9 @@
     "ko": "막 고친 지붕으로 비가 쏟아지자 그녀는 쓴웃음을 지으며 그에게 감사를 표했다.",
     "meaningKo": "씁쓸한 유머가 묻어나는",
     "answer": "wry",
-    "start": 23
+    "start": 23,
+    "koStart": 22,
+    "koEnd": 25
   },
   {
     "id": "l29-c2-006",
@@ -1581,7 +1931,9 @@
     "ko": "그가 유산 이야기를 꺼내는 순간 나를 걱정한다던 말이 공허하게 들렸다.",
     "meaningKo": "공허한, 진정성 없는 (여기서는 진심으로 들리지 않는)",
     "answer": "hollow",
-    "start": 32
+    "start": 32,
+    "koStart": 30,
+    "koEnd": 34
   },
   {
     "id": "l29-c2-007",
@@ -1590,7 +1942,9 @@
     "ko": "공작은 상인보다 아랫자리에 배정된 데 모욕감을 느꼈다.",
     "meaningKo": "모욕감 (take umbrage at은 ~에 발끈하다)",
     "answer": "umbrage",
-    "start": 14
+    "start": 14,
+    "koStart": 21,
+    "koEnd": 24
   },
   {
     "id": "l29-c2-008",
@@ -1599,7 +1953,9 @@
     "ko": "그녀는 그가 주도권을 쥐고 있다는 착각을 깨지 않도록 늘 조심했다.",
     "meaningKo": "잘못된 믿음을 깨다",
     "answer": "disabuse",
-    "start": 25
+    "start": 25,
+    "koStart": 19,
+    "koEnd": 25
   },
   {
     "id": "l29-c2-009",
@@ -1608,7 +1964,9 @@
     "ko": "그가 애써 무심한 척한 탓에 그 판결이 그에게 얼마나 중요한지가 오히려 더 분명해졌다.",
     "meaningKo": "더욱 두드러지게 하다",
     "answer": "underscore",
-    "start": 40
+    "start": 40,
+    "koStart": 40,
+    "koEnd": 47
   },
   {
     "id": "l29-c2-010",
@@ -1617,7 +1975,9 @@
     "ko": "장관이 암묵적으로 승인하자 검열관들은 그걸로 충분하다는 듯 행동에 나섰다.",
     "meaningKo": "말로 표현하지 않은",
     "answer": "tacit",
-    "start": 15
+    "start": 15,
+    "koStart": 4,
+    "koEnd": 9
   },
   {
     "id": "l29-c2-011",
@@ -1626,7 +1986,9 @@
     "ko": "그녀가 자리 배치에서 양보한 건 후계 문제를 의제에서 빼려는 계책이었다.",
     "meaningKo": "목적을 이루기 위한 계책",
     "answer": "ploy",
-    "start": 32
+    "start": 32,
+    "koStart": 34,
+    "koEnd": 36
   },
   {
     "id": "l29-c2-012",
@@ -1635,7 +1997,9 @@
     "ko": "특사의 권한은 조약의 비밀 조항에 따라 매우 좁게 제한돼 있었다.",
     "meaningKo": "범위가 엄격히 제한된",
     "answer": "circumscribed",
-    "start": 33
+    "start": 33,
+    "koStart": 22,
+    "koEnd": 35
   },
   {
     "id": "l29-c2-013",
@@ -1644,7 +2008,9 @@
     "ko": "그는 그냥 들어서는 믿기 힘든 주장에 신빙성을 더하려고 잘 알려지지 않은 선례를 끌어왔다.",
     "meaningKo": "신빙성을 더하다",
     "answer": "lend credence to",
-    "start": 35
+    "start": 35,
+    "koStart": 21,
+    "koEnd": 30
   },
   {
     "id": "l29-c2-014",
@@ -1653,7 +2019,9 @@
     "ko": "기록관리사의 발견으로 그 왕조가 과연 존재했는지조차 의문이 됐다.",
     "meaningKo": "근본적인 의문을 불러일으켰다",
     "answer": "called into question",
-    "start": 26
+    "start": 26,
+    "koStart": 29,
+    "koEnd": 35
   },
   {
     "id": "l29-c2-015",
@@ -1662,7 +2030,9 @@
     "ko": "두 기록은 사소해 보이지만 판결을 뒤집을 수도 있는 한 가지 세부 사항에서 엇갈린다.",
     "meaningKo": "서로 엇갈리다",
     "answer": "diverge",
-    "start": 13
+    "start": 13,
+    "koStart": 42,
+    "koEnd": 46
   },
   {
     "id": "l29-c2-016",
@@ -1671,7 +2041,9 @@
     "ko": "그 회고록은 저자가 망명 생활을 한 시절에 관해 이상하리만치 말을 아낀다.",
     "meaningKo": "언급을 삼가는",
     "answer": "reticent",
-    "start": 24
+    "start": 24,
+    "koStart": 34,
+    "koEnd": 40
   },
   {
     "id": "l29-c2-017",
@@ -1680,16 +2052,20 @@
     "ko": "침묵을 동의로 해석한다면 체념과 찬성을 혼동하는 셈이다.",
     "meaningKo": "서로 다른 것을 혼동하다",
     "answer": "conflate",
-    "start": 42
+    "start": 42,
+    "koStart": 22,
+    "koEnd": 26
   },
   {
     "id": "l29-c2-018",
     "level": "C2",
     "en": "The forged date was a red herring that kept us from examining the ink.",
-    "ko": "위조된 날짜에 주의를 빼앗긴 탓에 우리는 잉크를 조사할 생각을 못 했다.",
+    "ko": "위조된 날짜는 우리의 주의를 딴 데로 돌린 단서였다. 그 탓에 우리는 잉크를 살펴볼 생각도 못 했다.",
     "meaningKo": "주의를 딴 데로 돌리는 단서",
     "answer": "red herring",
-    "start": 22
+    "start": 22,
+    "koStart": 8,
+    "koEnd": 26
   },
   {
     "id": "l29-c2-019",
@@ -1698,7 +2074,9 @@
     "ko": "뱃사공이 승객 명단을 내놓자 그의 알리바이가 무너지기 시작했다.",
     "meaningKo": "허점이 드러나며 무너지다",
     "answer": "unravel",
-    "start": 19
+    "start": 19,
+    "koStart": 25,
+    "koEnd": 29
   },
   {
     "id": "l29-c2-020",
@@ -1707,7 +2085,9 @@
     "ko": "진술에 앞뒤가 맞지 않는 대목이 있었지만 목격자는 종이 먼저 울렸다는 주장을 굽히지 않았다.",
     "meaningKo": "주장을 굽히지 않는",
     "answer": "adamant",
-    "start": 61
+    "start": 61,
+    "koStart": 39,
+    "koEnd": 50
   },
   {
     "id": "l29-c2-021",
@@ -1716,7 +2096,9 @@
     "ko": "판사의 경고에 그때까지도 증언할 의사가 있던 사람들마저 위축됐다.",
     "meaningKo": "발언이나 행동을 위축시키는 영향",
     "answer": "chilling effect",
-    "start": 26
+    "start": 26,
+    "koStart": 31,
+    "koEnd": 35
   },
   {
     "id": "l29-c2-022",
@@ -1725,7 +2107,9 @@
     "ko": "겉으로는 휴전이 이뤄졌지만 보복을 두려워하는 주민들의 마음은 좀처럼 가라앉지 않았다.",
     "meaningKo": "불안 등을 누그러뜨리다",
     "answer": "allay",
-    "start": 33
+    "start": 33,
+    "koStart": 38,
+    "koEnd": 42
   },
   {
     "id": "l29-c2-023",
@@ -1734,7 +2118,9 @@
     "ko": "장군은 자비를 베푸는 일을 승자의 의무가 아니라 특권으로 여겼다.",
     "meaningKo": "특정 지위에 따르는 특권",
     "answer": "prerogative",
-    "start": 27
+    "start": 27,
+    "koStart": 27,
+    "koEnd": 29
   },
   {
     "id": "l29-c2-024",
@@ -1743,7 +2129,9 @@
     "ko": "그가 무릎 꿇기를 거부한 것은 사실상 선전포고나 다름없었다.",
     "meaningKo": "사실상 ~과 다름없는",
     "answer": "tantamount to",
-    "start": 25
+    "start": 25,
+    "koStart": 27,
+    "koEnd": 32
   },
   {
     "id": "l29-c2-025",
@@ -1752,7 +2140,9 @@
     "ko": "맹세에 묶인 그녀에게는 소꿉친구조차 살려 줄 재량이 없었다.",
     "meaningKo": "재량을 발휘할 여지",
     "answer": "leeway",
-    "start": 21
+    "start": 21,
+    "koStart": 25,
+    "koEnd": 27
   },
   {
     "id": "l29-c2-026",
@@ -1761,7 +2151,9 @@
     "ko": "그의 얼굴에 나를 알아본 기색이 잠깐 스쳤다가 정중한 인사 뒤로 사라졌다.",
     "meaningKo": "상대를 알아보는 찰나의 표정",
     "answer": "flicker of recognition",
-    "start": 2
+    "start": 2,
+    "koStart": 7,
+    "koEnd": 25
   },
   {
     "id": "l29-c2-027",
@@ -1770,7 +2162,9 @@
     "ko": "두 사람이 반지를 묻은 정원 얘기가 나오기만 해도 그녀의 목소리는 흔들렸다.",
     "meaningKo": "단순한 언급 (여기서는 얘기가 나오기만 해도)",
     "answer": "mere mention",
-    "start": 26
+    "start": 26,
+    "koStart": 16,
+    "koEnd": 27
   },
   {
     "id": "l29-c2-028",
@@ -1779,16 +2173,20 @@
     "ko": "정적에게 빚을 지게 될지도 모르는 선물을 받아도 될지 마음에 걸렸다.",
     "meaningKo": "선뜻 내키지 않게 하는 의구심",
     "answer": "misgivings",
-    "start": 6
+    "start": 6,
+    "koStart": 30,
+    "koEnd": 37
   },
   {
     "id": "l29-c2-029",
     "level": "C2",
     "en": "She let the accusation hang in the air until he could bear the silence no longer.",
-    "ko": "그녀는 그를 비난한 뒤 그가 침묵을 더는 견디지 못할 때까지 아무 말도 덧붙이지 않았다.",
+    "ko": "그녀는 그가 더 이상 침묵을 견딜 수 없을 때까지 비난의 말이 허공에 맴돌게 두었다.",
     "meaningKo": "말을 던진 뒤 대답 없이 여운을 남기다",
     "answer": "hang in the air",
-    "start": 23
+    "start": 23,
+    "koStart": 35,
+    "koEnd": 42
   },
   {
     "id": "l29-c2-030",
@@ -1797,7 +2195,9 @@
     "ko": "그가 사과를 가장해 건넨 말은 협박이나 다름없었다.",
     "meaningKo": "~을 가장해",
     "answer": "in the guise of",
-    "start": 17
+    "start": 17,
+    "koStart": 7,
+    "koEnd": 10
   },
   {
     "id": "l29-c2-031",
@@ -1806,7 +2206,9 @@
     "ko": "그는 사과하면서 어찌나 단서를 많이 붙이던지, 끝에 가서는 오히려 내가 그에게 사과해야 할 것 같았다.",
     "meaningKo": "앞서 한 말의 범위를 제한하는 단서들",
     "answer": "qualifications",
-    "start": 27
+    "start": 27,
+    "koStart": 13,
+    "koEnd": 15
   },
   {
     "id": "l29-c2-032",
@@ -1815,16 +2217,20 @@
     "ko": "넌 협박도 마치 호의를 베푸는 것처럼 들리게 하는 재주가 참 대단해.",
     "meaningKo": "예의상 베푸는 호의",
     "answer": "courtesy",
-    "start": 62
+    "start": 62,
+    "koStart": 9,
+    "koEnd": 11
   },
   {
     "id": "l29-c2-033",
     "level": "C2",
     "en": "The tremor in her hands belied her apparent composure.",
-    "ko": "겉보기에는 침착했지만 손이 떨리는 걸 보면 실은 그렇지 않았다.",
+    "ko": "그녀는 침착해 보였지만 떨리는 손이 실은 그렇지 않음을 드러냈다.",
     "meaningKo": "겉으로 보이는 모습이 사실과 다름을 드러냈다",
     "answer": "belied",
-    "start": 24
+    "start": 24,
+    "koStart": 20,
+    "koEnd": 35
   },
   {
     "id": "l29-c2-034",
@@ -1833,7 +2239,9 @@
     "ko": "그는 배우들에게는 칭찬을 아낌없이 쏟아 내면서도 감독에 관해서는 눈에 띌 만큼 말을 아꼈다.",
     "meaningKo": "감정을 넘칠 만큼 열렬히 표현하는",
     "answer": "effusive",
-    "start": 7
+    "start": 7,
+    "koStart": 14,
+    "koEnd": 26
   },
   {
     "id": "l29-c2-035",
@@ -1842,7 +2250,9 @@
     "ko": "그의 눈에 어린 연민을 보기 전까지는, 그가 내게 반박하기를 꺼리는 걸 나를 존중해 자기 의견을 내세우지 않는 태도로 오해했다.",
     "meaningKo": "상대의 뜻을 존중해 한발 물러서는 태도",
     "answer": "deference",
-    "start": 46
+    "start": 46,
+    "koStart": 43,
+    "koEnd": 64
   },
   {
     "id": "l29-c2-036",
@@ -1851,7 +2261,9 @@
     "ko": "변호사는 몇 년 전에 이미 갚은 빚을 들춰내 증인의 신뢰성을 공격하려 했다.",
     "meaningKo": "신빙성이나 진실성에 이의를 제기하다",
     "answer": "impugn",
-    "start": 23
+    "start": 23,
+    "koStart": 29,
+    "koEnd": 38
   },
   {
     "id": "l29-c2-037",
@@ -1860,7 +2272,9 @@
     "ko": "조사관은 수색이 언제 시작됐는지는 정확히 밝혔지만 누가 승인했는지에 대해서는 얼버무렸다.",
     "meaningKo": "직접적인 답변을 회피하는",
     "answer": "evasive",
-    "start": 58
+    "start": 58,
+    "koStart": 43,
+    "koEnd": 48
   },
   {
     "id": "l29-c2-038",
@@ -1869,7 +2283,9 @@
     "ko": "검찰은 범인만 두 번째 열쇠의 존재를 알았다고 전제하지만, 그 근거는 빈약하다.",
     "meaningKo": "근거가 빈약한",
     "answer": "tenuous",
-    "start": 36
+    "start": 36,
+    "koStart": 39,
+    "koEnd": 43
   },
   {
     "id": "l29-c2-039",
@@ -1878,7 +2294,9 @@
     "ko": "그 사진은 정원사의 침묵을 거의 설명해 주지 못했지만 그의 누명을 벗기기에는 충분했다.",
     "meaningKo": "혐의가 없음을 밝혀 누명을 벗기다",
     "answer": "exonerate",
-    "start": 29
+    "start": 29,
+    "koStart": 33,
+    "koEnd": 42
   },
   {
     "id": "l29-c2-040",
@@ -1887,7 +2305,9 @@
     "ko": "자백의 표현이 어찌나 매끄러운지, 일부러 꾸민 듯 어색하게 느껴질 정도였다.",
     "meaningKo": "일부러 꾸민 듯 부자연스러운",
     "answer": "contrived",
-    "start": 59
+    "start": 59,
+    "koStart": 19,
+    "koEnd": 32
   },
   {
     "id": "l29-c2-041",
@@ -1896,7 +2316,9 @@
     "ko": "조약은 섬의 영유권 문제를 일부러 피해 가서 양쪽 왕실이 모두 승리를 주장할 수 있게 했다.",
     "meaningKo": "까다로운 쟁점을 교묘하게 피했다",
     "answer": "sidestepped",
-    "start": 24
+    "start": 24,
+    "koStart": 19,
+    "koEnd": 24
   },
   {
     "id": "l29-c2-042",
@@ -1905,7 +2327,9 @@
     "ko": "왕자는 아버지에게 엄숙한 맹세를 어기라고 부추기면서도 조금도 양심의 가책을 느끼지 않았다.",
     "meaningKo": "도덕적 거리낌",
     "answer": "qualms",
-    "start": 18
+    "start": 18,
+    "koStart": 34,
+    "koEnd": 40
   },
   {
     "id": "l29-c2-043",
@@ -1914,7 +2338,9 @@
     "ko": "죄수들이 한 명도 풀려나기 전에 평의회는 표결로 칙령 철회를 결정했다.",
     "meaningKo": "공식 결정을 철회하다",
     "answer": "rescind",
-    "start": 21
+    "start": 21,
+    "koStart": 30,
+    "koEnd": 32
   },
   {
     "id": "l29-c2-044",
@@ -1923,7 +2349,9 @@
     "ko": "산 너머에서는 왕실에 세금을 바친 적이 한 번도 없었고 왕권은 명목상으로만 존재했다.",
     "meaningKo": "이름뿐인",
     "answer": "nominal",
-    "start": 33
+    "start": 33,
+    "koStart": 35,
+    "koEnd": 41
   },
   {
     "id": "l29-c2-045",
@@ -1932,16 +2360,20 @@
     "ko": "예언자가 내건 유일한 조건은 누구도 아이의 이름을 소리 내어 말해서는 안 된다는 것이었다.",
     "meaningKo": "명시적으로 내건 조건",
     "answer": "stipulation",
-    "start": 17
+    "start": 17,
+    "koStart": 12,
+    "koEnd": 14
   },
   {
     "id": "l29-c2-046",
     "level": "C2",
     "en": "She offered the duke a title with no real authority as a sop to his wounded pride.",
-    "ko": "그녀는 자존심이 상한 공작을 달래려고 실권이 없는 작위를 제안했다.",
+    "ko": "그녀는 자존심이 상한 공작에게 무마책으로 실권 없는 작위를 제안했다.",
     "meaningKo": "불만을 무마하려고 주는 보상",
     "answer": "sop",
-    "start": 57
+    "start": 57,
+    "koStart": 17,
+    "koEnd": 20
   },
   {
     "id": "l29-c2-047",
@@ -1950,16 +2382,20 @@
     "ko": "왕이 죽자 그의 퇴위를 둘러싼 논쟁은 전부 의미를 잃었다.",
     "meaningKo": "상황이 바뀌어 논할 실익이 없는",
     "answer": "moot",
-    "start": 64
+    "start": 64,
+    "koStart": 24,
+    "koEnd": 31
   },
   {
     "id": "l29-c2-048",
     "level": "C2",
     "en": "The general was careful to preserve a semblance of choice while blocking every road but one.",
-    "ko": "장군은 길 하나만 남기고 모두 막으면서도 겉보기에는 선택의 여지가 있는 듯 꾸미는 데 신경을 썼다.",
+    "ko": "장군은 길 하나만 남기고 모두 막으면서도 선택의 여지가 있는 듯한 모양새를 유지하려 애썼다.",
     "meaningKo": "실제와 달리 겉으로만 그럴듯한 모습",
     "answer": "semblance",
-    "start": 38
+    "start": 38,
+    "koStart": 37,
+    "koEnd": 40
   },
   {
     "id": "l29-c2-049",
@@ -1968,7 +2404,9 @@
     "ko": "그의 장부는 완벽하게 정리돼 있었지만 감사 담당자의 불안은 좀처럼 가시지 않았다.",
     "meaningKo": "불안이나 괴로움을 누그러뜨리다",
     "answer": "assuage",
-    "start": 62
+    "start": 62,
+    "koStart": 37,
+    "koEnd": 40
   },
   {
     "id": "l29-c2-050",
@@ -1977,6 +2415,8 @@
     "ko": "편지의 마지막 줄은 뒤늦게 덧붙인 말처럼 보였지만 그 앞의 내용을 모조리 뒤집었다.",
     "meaningKo": "나중에 생각나 덧붙인 말",
     "answer": "afterthought",
-    "start": 45
+    "start": 45,
+    "koStart": 11,
+    "koEnd": 20
   }
 ]

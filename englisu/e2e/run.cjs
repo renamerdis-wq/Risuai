@@ -8552,6 +8552,81 @@ async function chooseDevice(page) {
     }
   });
 
+  await test('L37 내장 예문의 영한 강조: 풀 때는 해석에서 학습 표현에 대응하는 부분만 칠하고(영어 정답은 가려 둠) 정답 공개 뒤에는 영어 표현도 같은 색이며, 바꾼 번역 19장은 새 번역과 구간으로 보이고, 예전 번역으로 담아 둔 카드나 고친 번역에는 강조를 생략하고, 요청은 없다', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    const look = (p) => dev(p, () => { const q = (s) => document.querySelector(s); const ko = q('#q-ko'); const m = q('#q-ko-mark'); const ex = q('.q-line .expr'); const cs = m ? getComputedStyle(m) : null; const es = ex ? getComputedStyle(ex) : null; const line = q('.q-line'); return { ko: ko ? ko.childNodes[0].textContent + (m ? '' : '') : '', full: ko ? ko.innerText.split(' · ')[0].replace(/\s+/g, ' ').trim() : '', mark: m ? m.textContent : '', bg: cs ? cs.backgroundColor : '', color: cs ? cs.color : '', weight: cs ? cs.fontWeight : '', exDone: !!ex && ex.classList.contains('done'), exColor: es ? es.color : '', exBg: es ? es.backgroundColor : '', lineText: line ? line.innerText.replace(/\s+/g, ' ') : '', fits: document.documentElement.scrollWidth <= innerWidth, koIn: ko ? ko.getBoundingClientRect().right <= innerWidth : null, reqs: window.__dev.requests.length }; });
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}px`;
+      const p = await open('date=2026-06-10&chat=empty&examples=on', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      // 지어낸 학습 상태: 예문 세 장을 담는다 — 번역을 바꾼 예문(cost), 그대로인 예문(name), 긴 문장의 고급 예문 하나
+      const ids = await dev(p, async () => {
+        const a = window.__dev.app; await a.store.chooseStorage('device'); const d = a.store.data; d.settings.savedNoticeShown = true;
+        return 0;
+      });
+      const seed = (list) => dev(p, async (list) => { const a = window.__dev.app; const d = a.store.data; d.cards = []; d.sentences = []; d.session = undefined; let n = 0; for (const e of list) { const sid = 's-x' + n; d.sentences.push({ id: sid, en: e.en, ko: e.ko, koSource: 'existing', link: 'confirmed', work: '내장 예문', src: 'example', savedAt: '2026-06-10T00:00:00.000Z' }); d.cards.push({ id: 'c-x' + n, sentenceId: sid, start: e.start, end: e.start + e.answer.length, answer: e.answer, meaningKo: e.meaningKo, source: 'sample', exampleId: e.id, active: true, known: false, createdAt: '2026-06-10T00:00:00.000Z', srs: { stage: -1 } }); n++; } await a.store.commit('core', 'settings'); a.stack = [{ name: 'today' }]; await a.render(); }, list);
+      const EX = { cost: { id: 'l29-a2-010', en: 'How much does a ticket cost?', ko: '표 한 장에 얼마가 드나요?', answer: 'cost', start: 23, meaningKo: '', quote: '드나요' }, name: { id: 'l29-a1-001', en: 'My name is Mina.', ko: '내 이름은 미나야.', answer: 'name', start: 3, meaningKo: '이름', quote: '이름' } };
+      EX.cost.meaningKo = await dev(p, () => 0).then(() => '값이 ~이다');
+      const solve = async (answer) => { await p.locator('input.blank').fill(answer); await p.keyboard.press('Enter'); await p.waitForSelector('#q-next'); await p.waitForTimeout(200); };
+      // ── 지금 번역 그대로인 두 장 ──
+      await seed([EX.cost, EX.name]);
+      await p.locator('.actionbar.home .btn.pri').click();
+      await p.waitForSelector('input.blank');
+      for (let i = 0; i < 2; i++) {
+        const cur = await dev(p, () => { const a = window.__dev.app; return a.store.data.cards.find((c) => c.id === a.scratch.quiz.cardId).answer; });
+        const e = cur === 'cost' ? EX.cost : EX.name;
+        let v = await look(p);
+        expect(v.full === e.ko && v.mark === e.quote && v.weight >= '700' && v.bg !== 'rgba(0, 0, 0, 0)' && !v.lineText.includes(e.answer) && !v.exDone && v.fits && v.koIn && v.reqs === 0, `${tag} ${e.answer} 풀 때: 해석에서 "${e.quote}"만 강조(연보라 배경 · 굵게), 영어 정답은 가려 둠: ` + JSON.stringify(v));
+        if (e === EX.cost) await shot(p, `188-l37-ask-${w}`);
+        await solve(e.answer);
+        v = await look(p);
+        expect(v.mark === e.quote && v.exDone && v.lineText.includes(e.answer) && v.exColor === v.color && v.exBg === v.bg && v.reqs === 0, `${tag} ${e.answer} 정답 공개 뒤: 영어 표현과 해석의 대응 부분이 같은 색: ` + JSON.stringify({ mark: v.mark, color: v.color, exColor: v.exColor, bg: v.bg, exBg: v.exBg }));
+        if (e === EX.cost) await shot(p, `188-l37-reveal-${w}`);
+        await p.locator('#q-next').click();
+        if (i === 0) await p.waitForSelector('input.blank');
+      }
+      // ── 예전 번역으로 담아 둔 카드 · 사용자가 고친 번역: 강조를 생략한다(번역 원문은 그대로 보인다) ──
+      await seed([{ ...EX.cost, ko: '표 한 장에 얼마예요?' }, { ...EX.name, ko: '내 이름은 미나라고 해.' }]);
+      await p.locator('.actionbar.home .btn.pri').click();
+      await p.waitForSelector('input.blank');
+      for (let i = 0; i < 2; i++) {
+        const cur = await dev(p, () => { const a = window.__dev.app; return a.store.data.cards.find((c) => c.id === a.scratch.quiz.cardId).answer; });
+        let v = await look(p);
+        expect(v.mark === '' && (v.full === '표 한 장에 얼마예요?' || v.full === '내 이름은 미나라고 해.'), `${tag} ${cur}(번역이 지금 예문과 다름): 번역은 그대로 보이고 강조는 생략: ` + JSON.stringify({ full: v.full, mark: v.mark }));
+        await solve(cur);
+        v = await look(p);
+        expect(v.mark === '' && v.exDone, `${tag} ${cur} 공개 뒤에도 해석 강조 없음(영어 표현 표시는 기존대로)`);
+        await p.locator('#q-next').click();
+        if (i === 0) await p.waitForSelector('input.blank');
+      }
+      expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, `${tag} 추가 AI 호출 0회, 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    {
+      // 실제 예문 고르기 화면을 거쳐 담은 카드에도 구간이 따라온다 · 어두운 테마에서도 구분된다
+      const p = await open('date=2026-06-10&chat=empty&examples=on', undefined, mob(390, 844));
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; a.store.data.level.expression.manual = 'A1'; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('examples'); });
+      await p.waitForSelector('#ex-save');
+      await p.locator('.urow .ucheck, .pair').first().click();
+      await p.locator('#ex-save').click();
+      await p.waitForTimeout(500);
+      const made = await dev(p, () => { const d = window.__dev.app.store.data; const c = d.cards[0]; const s = c && d.sentences.find((x) => x.id === c.sentenceId); return c ? { ex: c.exampleId, ko: s.ko } : null; });
+      expect(made && made.ex && made.ko, '예문 화면에서 담은 카드: 예문 ID와 번역이 남음: ' + JSON.stringify(made));
+      await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; return a.render(); });
+      await p.locator('.actionbar.home .btn.pri').click();
+      await p.waitForSelector('input.blank');
+      const v = await look(p);
+      expect(v.mark.length > 0 && made.ko.includes(v.mark), '담은 예문 카드: 지정한 구간이 해석에 강조됨: ' + JSON.stringify({ ko: made.ko, mark: v.mark }));
+      await dev(p, () => { const a = window.__dev.app; a.store.data.settings.theme = 'dark'; return a.applyTheme().then(() => a.render()); });
+      await p.waitForTimeout(200);
+      const dark = await look(p);
+      expect(dark.mark === v.mark && dark.bg !== 'rgba(0, 0, 0, 0)' && dark.weight >= '700', '어두운 테마: 강조가 배경 · 굵기로 구분됨: ' + JSON.stringify({ bg: dark.bg, color: dark.color }));
+      await shot(p, '188-l37-dark-390');
+      await p.context().close();
+    }
+  });
+
   await test('L30 같은 문장에 다른 답: 내장 예문에 적어 둔 인정 대안은 "이렇게도 말할 수 있어요"로 받아 주고 차이를 설명하며, 뜻이 다른 답은 원문을 보이지 않고 설명한 뒤 다시 풀게 하고, 미등록 답은 기존 오답 안내 그대로이고, 첫 응답 기록과 목표 집계는 한 번뿐이고 모델 요청이 없다', async () => {
     for (const [w, hgt] of [[320, 568], [390, 844]]) {
       const tag = `${w}×${hgt}`;

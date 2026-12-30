@@ -25,7 +25,7 @@ import { grammarView } from '../grammarView';
 import { cardGrammar } from '../../core/cardBase';
 import { scopeOfChat } from '../../core/lexUser';
 import type { App } from '../app';
-import { exampleOffer } from '../../core/examples';
+import { exampleKoSpan, exampleOffer } from '../../core/examples';
 import { learnerLevel } from '../flows';
 import { exampleAltFor } from '../../core/examples';
 import { cardEntry } from './book';
@@ -537,7 +537,9 @@ export function quiz(app: App): HTMLElement {
       ]
     : [h(exprCls, { 'data-expr': card.answer }, tap.words(en.slice(es, q.range.start), es), blank, tap.words(en.slice(q.range.end, ee), q.range.end))];
   // 번역은 영문 카드 아래에서 펼친다. 기본은 접힘이고, 펼쳐도 힌트나 오답으로 치지 않는다.
-  const koMark = hasKo ? locateMeaning(sentence.ko!, card.meaningKo) : undefined;
+  // (L37) 내장 예문 카드는 사람이 지정한 구간만 쓴다(번역이 바뀌었으면 생략). 그 밖의 카드는 기존처럼 확실히 찾았을 때만 칠한다.
+  const exSpan = hasKo ? exampleKoSpan(card, sentence) : undefined;
+  const koMark = hasKo ? (exSpan === undefined ? locateMeaning(sentence.ko!, card.meaningKo) : exSpan || undefined) : undefined;
   const sentenceBox = h(
     'div.card',
     { onkeydown: tap.onKey },
@@ -564,7 +566,7 @@ export function quiz(app: App): HTMLElement {
           h(
             'div.ko.q-context',
             { id: 'q-ko' },
-            koMark ? [sentence.ko!.slice(0, koMark[0]), h('mark', sentence.ko!.slice(koMark[0], koMark[1])), sentence.ko!.slice(koMark[1])] : sentence.ko!,
+            koMark ? [sentence.ko!.slice(0, koMark[0]), h('mark.pairmark', { id: 'q-ko-mark' }, sentence.ko!.slice(koMark[0], koMark[1])), sentence.ko!.slice(koMark[1])] : sentence.ko!,
             ' ',
             h('span.tiny', { id: 'q-ko-src' }, `· ${sentence.src === 'example' ? '예문 번역' : KO_LABEL[sentence.koSource || 'existing']}`),
             sentence.src === 'example' ? h('div.tiny', { id: 'q-src', style: 'margin-top:4px' }, '출처 · 내장 예문') : null,

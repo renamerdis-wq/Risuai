@@ -26,6 +26,9 @@ export interface Example {
   answer: string;
   start?: number;
   meaningKo: string;
+  /** (L37) 한국어 번역에서 학습 표현에 대응하는 구간(UTF-16, 끝 제외). 사람이 지정한 값이다 */
+  koStart?: number;
+  koEnd?: number;
 }
 export const EXAMPLE_WORK = '내장 예문';
 export const EXAMPLE_MAX = 10;
@@ -44,6 +47,19 @@ export function setExamples(next: Example[]): void {
   list = next.filter((e) => exampleStart(e) >= 0);
 }
 export const exampleCount = (): number => list.length;
+/**
+ * (L37) 내장 예문 카드의 한국어 강조 구간. 그 카드의 번역이 지금 예문의 번역과 글자 그대로 같을 때만 돌려준다.
+ * 번역이 바뀌었거나(예전 번역 · 사용자가 고친 번역) 구간이 맞지 않으면 null: 강조를 생략한다(짐작해서 칠하지 않는다).
+ * 예문 카드가 아니면 undefined.
+ */
+export function exampleKoSpan(card: Pick<Card, 'exampleId'>, sentence: Pick<Sentence, 'en' | 'ko'>): [number, number] | null | undefined {
+  if (!card.exampleId) return undefined;
+  const e = list.find((x) => x.id === card.exampleId);
+  if (!e || typeof e.koStart !== 'number' || typeof e.koEnd !== 'number') return null;
+  if (!sentence.ko || sentence.ko !== e.ko || sentence.en !== e.en) return null;
+  if (!(e.koStart >= 0 && e.koStart < e.koEnd && e.koEnd <= e.ko.length)) return null;
+  return [e.koStart, e.koEnd];
+}
 /** 이 수준에 준비된 예문 수(담은 것 포함) */
 export const exampleTotal = (level: Cefr): number => list.filter((e) => e.level === level).length;
 /** 지금 더 고를 수 있는 예문 수: 목표의 빈자리 · 남은 예문 · 10 가운데 가장 작은 수 */

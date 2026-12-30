@@ -839,6 +839,10 @@ header.top.fit.fit4 h1 .logo{display:none}
 .btn.ai-entry{min-height:50px;margin:8px 0 2px;background:var(--pri-soft,rgba(120,90,220,.12));border:1.5px solid var(--pri);color:var(--pri-d,var(--pri));font-weight:800}
 .btn.ai-entry.ready{background:var(--pri);color:var(--pri-ink,#fff)}
 [data-theme=dark] .btn.ai-entry{color:var(--ink)}
+/* (L37) 해석에서 학습 표현에 대응하는 부분: 연보라 배경 + 진보라 글자 + 굵게 + 밑줄(정오답의 초록 · 빨강과 구분). 정답 공개 뒤의 영어 표현도 같은 색이다 */
+mark.pairmark{background:var(--pri-soft);color:var(--pri-d,var(--pri));font-weight:800;box-shadow:inset 0 -2px 0 var(--pri);border-radius:6px;padding:1px 3px}
+.q-line .expr.done{color:var(--pri-d,var(--pri))}
+[data-theme=dark] mark.pairmark,[data-theme=dark] .q-line .expr.done{color:inherit}
 /* (L36-3) 목표에 모자란 장수 안내 */
 .goal-short{margin-top:6px;font-size:13px;color:var(--ink2);line-height:1.45}
 /* (L36-2) 문장 듣기 · 단어 듣기 */
