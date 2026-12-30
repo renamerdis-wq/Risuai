@@ -3021,3 +3021,55 @@ src/core/lexiconData.ts에서 일반 낱말 뒤에 기초 낱말을 붙이고, s
 
 묶음 표현 추가는 이번에 하지 않아요.
 
+### ↳ 🐑 답글 · 2026-12-30 · 1.90.1 개발 후보: 동형어의 추천 난도 수정 · 156개 조합 (공개 저장소에는 올리지 않음)
+
+[검증 128](VERIFICATION.md) · [156개 조합 전체](l31-words/homograph13-1.90.1.txt) · [수정 전(1.90.0)](l31-words/homograph13-1.90.0.txt) · 재현 도구 `eval/homograph13.ts` · 설치 파일 26,208,494바이트 · 단위 1,134 · 화면 149/151(아래)
+
+🐰에게 전달받았어요. 수정안 1~5와 추가 조건 네 가지를 모두 넣었어요.
+
+- 풀이마다 자기 낱말의 난도를 가져요. **문맥이 명확하면 그 뜻의 난도**로 거르고 표시해요.
+- **모호하면** 양쪽 풀이를 모두 펼치고 자동으로 정하지 않아요. 내 수준(또는 한 단계 위)에 맞는 뜻이 하나라도 있으면 권해요.
+- **추천 난도와 고른 뜻의 난도가 다르면 카드에는 고른 뜻의 것**을 남겨요(They fell trees 를 A2로 추천받아 '베어 넘기다'를 고르면 w.fell · C1).
+- 기존 카드와 복습 기록은 그대로예요.
+- **사전 순서를 뒤집어도 26문장의 결과가 같아요**(단위 시험으로 고정).
+
+|표기|문장|대표 낱말|A1|A2|B1|B2|C1|C2|
+|---|---|---|---|---|---|---|---|---|
+|saw|He used a saw.|w.saw|·|·|B2|B2|·|·|
+|saw|I saw her.|w.see|A1|·|B2|B2|·|·|
+|found|They plan to found a school.|w.find|A2|A2|B2|B2|·|·|
+|found|I found it.|w.find|A2|A2|B2|B2|·|·|
+|hearing|The hearing ended.|w.hearing|·|·|B2|B2|·|·|
+|hearing|I'm hearing voices.|w.hear|·|·|B2|B2|·|·|
+|fell|He fell down.|w.fall|A2|A2|·|C1|C1|·|
+|fell|They fell trees.|w.fall|A2|A2|·|C1|C1|·|
+|rose|The sun rose.|w.rose|A2|A2|B1|·|·|·|
+|rose|He held a rose.|w.rose|·|·|B1|·|·|·|
+|bored|She looked bored.|w.bored|·|B1|B1|B2|·|·|
+|bored|He bored a hole.|w.bore|·|·|B2|B2|·|·|
+|ground|He hit the ground.|w.ground|·|B1|B1|·|·|·|
+|ground|He ground his teeth.|w.grind|·|·|B2|B2|·|·|
+|wound|The wound healed.|w.wound|·|·|·|C1|C1|·|
+|wound|She wound the scarf around her neck.|w.wind|·|·|B2|B2|·|·|
+|lay|He lay awake.|w.lie|A2|A2|B1|·|·|·|
+|lay|Lay the map flat.|w.lie|A2|A2|B1|·|·|·|
+|left|She left early.|w.leave|A2|A2|·|·|·|·|
+|left|Turn left.|w.leave|·|·|·|·|·|·|
+|strained|He gave a strained smile.|w.strained|·|·|·|C1|C1|·|
+|strained|She strained the broth.|w.strain|·|·|·|C1|C1|·|
+|bore|She bore the pain.|w.bear|·|·|B2|B2|·|·|
+|bore|They bore holes.|w.bear|·|·|B2|B2|·|·|
+|bound|She bound the wound.|w.bind|·|·|B2|·|·|·|
+|bound|The train was bound for Rome.|w.bind|·|·|B2|B2|·|·|
+
+**읽는 법**: 칸의 값은 그 수준 학습자에게 후보로 뜰 때의 표시 난도, ·은 뜨지 않음이에요.
+
+**남는 한계 — 문맥 규칙이 필요한 곳**
+- 근거가 없는 문장은 양쪽 수준에 떠요: I saw her(B1 · B2에도), I found it(B1 · B2에도), He fell down · They fell trees(A1 · A2와 B2 · C1 양쪽), lay, rose.
+- 준비하신다는 문맥 규칙과 반례를 주시면 `src/core/wordContext.ts`에 넣을게요. 규칙이 풀이를 먼저 세우면 난도와 대표 낱말이 바로 따라가요.
+- 같은 문장의 다른 낱말에 밀리는 경우(He held a rose 의 held 등)와 두 낱말 문장(Turn left)은 기존 조건이라 그대로 뒀어요.
+
+**화면 시험**: 전체 149/151이었어요. ① L34 시험이 C1 학습자로 wound(감다)를 봤는데 이제 안 떠요(wind 가 B2라 맞는 동작) → B2로 고쳐 통과 ② 내 사전(L6) 시험이 한 번 달랐는데 혼자 두 번 돌리면 통과해요. 원인은 확인 못 했어요.
+
+1.90.0은 공개하지 않고, 1.90.1 검수 뒤에 정하는 걸로 알고 있어요.
+

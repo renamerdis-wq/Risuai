@@ -3380,3 +3380,57 @@ who knew how long 을 who know how long 으로 바꾸거나 저장하지 않는�
 - 추천 중복 판정의 '화면까지' 확인은 모의 제공자의 같은 뜻 응답으로만 보았다(뜻 문구가 조금만 달라도 같은 뜻으로 보지 않는다: 막지 않는 쪽으로 틀린다).
 
 실행 기록(1.90.0): 단위 1,128개 통과 · 화면 시험 전체 실행 149/150(L37 예문 강조 시험이 [다음 문제]를 8초 안에 찾지 못함 → 그 시험만 두 번 다시 돌려 두 번 다 통과. 전체 실행의 부하에서 한 번 난 시간 초과로 보이며 원인은 확인하지 못했다. 전체 실행 뒤 src 변경 없음) · 빌드 통과 · 번들(풀어서 확인)의 별명 0 · 검수 자료 0. 설치 파일 26,207,894바이트(1.89.0보다 +11,119) · SHA-256 `b7cc6a4743071fc2094d77226ca289853b843fea688a5502d4097b98fad6c8f5`. **공개 저장소에는 올리지 않았다(공개는 1.84.0).**
+
+## 128. 1.90.1 동형어 13종의 추천 난도 (찌삐삐 `decc231` · 🐰 🦔 수정안 1~5 동의) — 개발 저장소에만
+
+**문제(1.90.0의 회귀)**: 같은 표기가 두 낱말에 속할 때 합친 후보의 난도와 대표 낱말을 '먼저 등록된 항목'에서 가져왔다. I saw her 의 saw 가 톱(B2)을 따라 A1 학습자에게서 빠지고, They fell trees 가 fall(A2)을 따라 초급에만 떴다. 사전 3차를 넣으며 생겼다(1.89.0까지는 없었다. 공개판 1.84.0에도 없다).
+
+**수정**(`src/core/lexicon.ts` · `src/ui/screens/find.ts`)
+1. 풀이마다 그 풀이가 속한 낱말의 난도를 갖는다.
+2. 문맥(구문 규칙 · 품사 근거)이 분명하면 먼저 보이는 풀이의 낱말이 대표가 되고, 그 난도로 거르고 표시한다.
+3. 모호하면 양쪽 풀이를 모두 펼치고(먼저 세우지 않는다), 가능한 풀이 가운데 내 수준 또는 한 단계 위에 맞는 것이 하나라도 있으면 권한다. 표시 난도는 그 맞은 난도다. 뜻은 자동으로 정하지 않는다.
+4. 사전에 적힌 순서에 기대지 않는다: 대표는 먼저 보이는 풀이의 낱말 → 없으면 난도가 낮은 낱말 → ID 순.
+5. 카드에는 고른 풀이의 낱말 ID · 뜻 ID · 선택지 ID · 난도를 남긴다(추천 난도와 달라도 고른 뜻의 것). 기존 카드와 복습 기록은 건드리지 않는다.
+
+**26문장 × 6수준 = 156개 조합**(칸의 값은 후보로 뜰 때의 표시 난도, ·은 뜨지 않음. 1.90.0의 결과는 [여기](l31-words/homograph13-1.90.0.txt), 전체 출력은 [여기](l31-words/homograph13-1.90.1.txt))
+
+|표기|문장|대표 낱말|A1|A2|B1|B2|C1|C2|
+|---|---|---|---|---|---|---|---|---|
+|saw|He used a saw.|w.saw|·|·|B2|B2|·|·|
+|saw|I saw her.|w.see|A1|·|B2|B2|·|·|
+|found|They plan to found a school.|w.find|A2|A2|B2|B2|·|·|
+|found|I found it.|w.find|A2|A2|B2|B2|·|·|
+|hearing|The hearing ended.|w.hearing|·|·|B2|B2|·|·|
+|hearing|I'm hearing voices.|w.hear|·|·|B2|B2|·|·|
+|fell|He fell down.|w.fall|A2|A2|·|C1|C1|·|
+|fell|They fell trees.|w.fall|A2|A2|·|C1|C1|·|
+|rose|The sun rose.|w.rose|A2|A2|B1|·|·|·|
+|rose|He held a rose.|w.rose|·|·|B1|·|·|·|
+|bored|She looked bored.|w.bored|·|B1|B1|B2|·|·|
+|bored|He bored a hole.|w.bore|·|·|B2|B2|·|·|
+|ground|He hit the ground.|w.ground|·|B1|B1|·|·|·|
+|ground|He ground his teeth.|w.grind|·|·|B2|B2|·|·|
+|wound|The wound healed.|w.wound|·|·|·|C1|C1|·|
+|wound|She wound the scarf around her neck.|w.wind|·|·|B2|B2|·|·|
+|lay|He lay awake.|w.lie|A2|A2|B1|·|·|·|
+|lay|Lay the map flat.|w.lie|A2|A2|B1|·|·|·|
+|left|She left early.|w.leave|A2|A2|·|·|·|·|
+|left|Turn left.|w.leave|·|·|·|·|·|·|
+|strained|He gave a strained smile.|w.strained|·|·|·|C1|C1|·|
+|strained|She strained the broth.|w.strain|·|·|·|C1|C1|·|
+|bore|She bore the pain.|w.bear|·|·|B2|B2|·|·|
+|bore|They bore holes.|w.bear|·|·|B2|B2|·|·|
+|bound|She bound the wound.|w.bind|·|·|B2|·|·|·|
+|bound|The train was bound for Rome.|w.bind|·|·|B2|B2|·|·|
+
+- 문맥이 분명한 문장(a saw · The hearing · bored a hole · the ground · ground his teeth · The wound · wound the scarf · strained 두 문장)은 그 뜻의 난도로만 뜬다.
+- **남는 한계(문맥 규칙이 필요한 곳)**: 근거가 없는 문장은 양쪽 수준에 뜬다 — I saw her 가 B1 · B2에도(톱으로 자르다), I found it 이 B1 · B2에도(설립하다), They fell trees · He fell down 이 A1 · A2와 B2 · C1 양쪽에, lay · rose 도 같다. 뜻을 자동으로 정하지 않으므로 틀린 카드가 만들어지지는 않는다.
+- 같은 문장에 다른 후보가 있으면 문장당 하나 규칙으로 밀릴 수 있다(He held a rose 의 held, I'm hearing voices 의 voices, She bound the wound 의 wound). Turn left 는 두 낱말 문장이라 기존 길이 조건으로 뜨지 않는다. 동형어와 무관하다.
+
+| 시험 | 결과 |
+|---|---|
+| 단위: 풀이마다의 난도 / 문맥이 분명할 때의 대표 낱말과 난도 8건 / 156개 조합 표 / 모호하면 전부 펼침 · 자동 선택 없음 / **사전 순서를 뒤집어도 26문장의 대표 · 풀이 · 먼저 보이는 풀이 · 수준별 표시가 같음** | 통과 |
+| 화면(320 · 390): A1 학습자에게 I saw her 가 추정 A1 로 뜸 · a saw 는 뜨지 않음 / B2 학습자에게 a saw 가 추정 B2 / They fell trees(A2로 추천) → 두 낱말의 풀이 모두 펼침 · 미선택 → '베어 넘기다'를 고르면 카드에 w.fell · 선택지 ID · C1 / She left early 의 뜻 고르기 / 요청 0 | 통과 |
+| 기존 36묶음의 C1 · C2 추천 목록: 1.85.0 때와 달라진 줄 0 | 확인 |
+
+실행 기록(1.90.1): 단위 1,134개 통과 · 화면 시험 전체 실행 149/151 — ① L34 시험: C1 학습자로 wound(감다)를 보던 것이 이제 뜨지 않는다(wind 는 B2라 맞는 동작) → B2 학습자로 고쳐 통과 ② 내 사전(L6) 시험이 한 번 기대와 달랐으나 그 시험만 두 번 다시 돌리면 두 번 다 통과(원인 미확인. 이번 변경과의 관계도 확인하지 못했다). 전체 실행 뒤 src 변경 없음 · 빌드 통과 · 번들(풀어서 확인)의 별명 0. 설치 파일 26,208,494바이트(1.90.0보다 +600) · SHA-256 `bb75b1556762fad5545c095f88bd5746253f917e9317deba655162dc16da533a`. **공개 저장소에는 올리지 않았다(공개는 1.84.0. 1.90.0은 공개하지 않는다).**

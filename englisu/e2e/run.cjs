@@ -8251,13 +8251,13 @@ async function chooseDevice(page) {
       v = await view(p);
       expect(v.dict.length === 0 && v.cfOpen === true && v.cf.length === 1 && v.on === 0 && v.cfTitle === '추가 낱말 1개 · 뜻 고르기' && v.dictTitle === '', `${tag} 바로 담을 것이 없을 때: 뜻 확인이 저절로 펼쳐지고 미선택, 빈 구역 제목은 숨김: ` + JSON.stringify(v));
       if (w !== 390) { expect(p.errors.length === 0, `${tag} 오류 없음: ` + p.errors.join(' | ')); await p.context().close(); continue; }
-      // ── 2) 뜻 단위 중복 · wound (390에서) ──
+      // ── 2) 뜻 단위 중복 · wound (390에서) ── (1.90.1) 감다(wind)는 B2 낱말이라 B2 학습자로 본다: 상처(wound C1)는 한 단계 위로 함께 뜬다
       const rowOf = (form) => p.locator('#lex-confirm .urow[data-key]', { has: p.locator('.uterm', { hasText: new RegExp('^' + form + '$') }) });
       const pickAndSave = async (form, ko) => { await rowOf(form).locator('.sense-btn').click(); await p.waitForSelector('#cf-keep'); const more = p.locator('#cf-more'); if ((await more.count()) && !(await more.evaluate((d) => d.open))) await more.locator('summary').click(); await p.locator('.cf-opt', { has: p.locator('.ko', { hasText: new RegExp('^' + ko.replace(/[()]/g, '\\$&') + '$') }) }).click(); await p.locator('#cf-keep').click(); await p.waitForSelector('#lex-head'); await p.locator('#lex-save').click(); await p.waitForSelector('.urow.saved'); };
       const cardsOf = () => dev(p, () => window.__dev.app.store.data.cards.map((c) => c.answer + '=' + c.meaningKo + '@' + c.exprId + '#' + (c.optId || '')).sort());
       await dev(p, () => { const d = window.__dev.app.store.data; d.cards = []; d.sentences = []; if (d.lexUser) d.lexUser.senses = []; });
       // 상처를 담는다
-      await setChat(p, 'C1', 'The wound on his hand healed.');
+      await setChat(p, 'B2', 'The wound on his hand healed.');
       await p.waitForSelector('#lex-head');
       await rowOf('wound').locator('.sense-btn').click();
       await p.waitForSelector('#cf-keep');
@@ -8266,7 +8266,7 @@ async function chooseDevice(page) {
       await p.locator('#cf-close').click();
       await pickAndSave('wound', '상처');
       // 목도리 문장: 감다가 새로운 뜻으로 뜨고, 상처는 '이미 담음'으로 구분된다
-      await setChat(p, 'C1', 'She wound the scarf around her neck.');
+      await setChat(p, 'B2', 'She wound the scarf around her neck.');
       await p.waitForSelector('#lex-head');
       v = await view(p);
       expect(v.cf.length === 1 && v.cf[0].startsWith('wound|') && v.cf[0].includes('새로운 뜻'), '상처를 담은 뒤 목도리 문장: wound 가 "새로운 뜻"으로 남음: ' + JSON.stringify(v.cf));
@@ -8280,20 +8280,20 @@ async function chooseDevice(page) {
       let cards = await cardsOf();
       expect(cards.join() === 'wound=감다, 두르다@w.wind#o1,wound=상처@w.wound#o1', '두 카드: 같은 철자 wound 의 두 뜻이 서로 막지 않고 낱말 ID · 선택지 ID와 함께 남음: ' + JSON.stringify(cards));
       // 과거분사 문장(had wound): 이미 담은 감다와 같은 뜻 → 다시 권하지 않는다. 다른 상처 문장도 마찬가지
-      await setChat(p, 'C1', 'He had wound the rope around the post.');
+      await setChat(p, 'B2', 'He had wound the rope around the post.');
       await p.waitForTimeout(700);
       expect((await p.locator('.urow[data-key] .uterm', { hasText: /^wound$/ }).count()) === 0, 'He had wound the rope …: 같은 뜻(감다)이라 다시 권하지 않음');
-      await setChat(p, 'C1', 'Her wound was slow to close.');
+      await setChat(p, 'B2', 'Her wound was slow to close.');
       await p.waitForTimeout(700);
       expect((await p.locator('.urow[data-key] .uterm', { hasText: /^wound$/ }).count()) === 0, 'Her wound was slow …: 같은 뜻(상처)이라 다시 권하지 않음');
       // brace: 대비하다를 담은 뒤 같은 뜻의 다른 활용형은 빼고, 명사는 사라지지 않는다
-      await setChat(p, 'C1', 'She braced herself for the storm.');
+      await setChat(p, 'B2', 'She braced herself for the storm.');
       await p.waitForSelector('#lex-head');
       await pickAndSave('braced', '대비하다');
-      await setChat(p, 'C1', 'They brace themselves for the storm.');
+      await setChat(p, 'B2', 'They brace themselves for the storm.');
       await p.waitForTimeout(700);
       expect((await p.locator('.urow[data-key] .uterm', { hasText: /^brace$/ }).count()) === 0, 'They brace themselves …: 같은 뜻(대비하다)이라 활용형이 달라도 제외');
-      await setChat(p, 'C1', 'He needed a brace for his knee.');
+      await setChat(p, 'B2', 'He needed a brace for his knee.');
       await p.waitForSelector('#lex-head');
       v = await view(p);
       expect(v.cf.length === 1 && v.cf[0].startsWith('brace|') && v.cf[0].includes('새로운 뜻'), 'He needed a brace …: 명사 후보가 동사 카드 때문에 사라지지 않고 "새로운 뜻"으로 남음: ' + JSON.stringify(v.cf));
@@ -8314,7 +8314,7 @@ async function chooseDevice(page) {
       await p.waitForTimeout(400);
       cards = await cardsOf();
       expect(cards.length === before + 1 && cards.includes('brace=버팀대@w.brace#o3'), '저장 연타: 한 장만 생김: ' + JSON.stringify(cards));
-      await setChat(p, 'C1', 'He needed a brace for his knee.');
+      await setChat(p, 'B2', 'He needed a brace for his knee.');
       await p.waitForTimeout(700);
       expect((await cardsOf()).length === before + 1 && (await p.locator('.urow[data-key]:not(.saved) .uterm', { hasText: /^brace$/ }).count()) === 0, '저장 뒤 다시 찾으면 중복 카드 0개');
       // 재실행(새로 고침) 뒤에도 뜻 단위 키가 유지된다
