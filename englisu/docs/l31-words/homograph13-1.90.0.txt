@@ -1,0 +1,26 @@
+saw | He used a saw. | 표시 난도 B2 | w.saw B2 + w.see A1 | 먼저: 톱<w.saw> | 후보로 뜨는 수준: B1 B2
+saw | I saw her. | 표시 난도 B2 | w.saw B2 + w.see A1 | 먼저: 톱으로 자르다<w.saw> / 눈으로 보다<w.see> / 알아보다<w.see> / 이해하다<w.see> / 사람을 만나다<w.see> | 후보로 뜨는 수준: B1 B2
+found | They plan to found a school. | 표시 난도 B2 | w.found B2 + w.find A2 | 먼저: (없음) | 후보로 뜨는 수준: B1 B2
+found | I found it. | 표시 난도 B2 | w.found B2 + w.find A2 | 먼저: (없음) | 후보로 뜨는 수준: B1 B2
+hearing | The hearing ended. | 표시 난도 B2 | w.hearing B2 + w.hear A1 | 먼저: 청력<w.hearing> / 청문회, 심리<w.hearing> | 후보로 뜨는 수준: B1 B2
+hearing | I'm hearing voices. | 표시 난도 B2 | w.hearing B2 + w.hear A1 | 먼저: (없음) | 후보로 뜨는 수준: B1 B2
+fell | He fell down. | 표시 난도 A2 | w.fall A2 + w.fell C1 | 먼저: (없음) | 후보로 뜨는 수준: A1 A2
+fell | They fell trees. | 표시 난도 A2 | w.fall A2 + w.fell C1 | 먼저: (없음) | 후보로 뜨는 수준: A1 A2
+rose | The sun rose. | 표시 난도 B1 | w.rise B1 + w.rose A2 | 먼저: (없음) | 후보로 뜨는 수준: A2 B1
+rose | He held a rose. | 표시 난도 B1 | w.rise B1 + w.rose A2 | 먼저: 상승<w.rise> / 장미<w.rose> | 후보로 뜨는 수준: A2 B1
+bored | She looked bored. | 표시 난도 B1 | w.bored B1 + w.bore B2 | 먼저: (없음) | 후보로 뜨는 수준: A2 B1
+bored | He bored a hole. | 표시 난도 B1 | w.bored B1 + w.bore B2 | 먼저: 지루하게 하다<w.bore> / 구멍을 뚫다<w.bore> | 후보로 뜨는 수준: A2 B1
+ground | He hit the ground. | 표시 난도 B1 | w.ground B1 + w.grind B2 | 먼저: 땅<w.ground> / 근거<w.ground> | 후보로 뜨는 수준: A2 B1
+ground | He ground his teeth. | 표시 난도 B1 | w.ground B1 + w.grind B2 | 먼저: 잘게 갈다, 빻다<w.grind> / 이를 갈다<w.grind> | 후보로 뜨는 수준: A2 B1
+wound | The wound healed. | 표시 난도 C1 | w.wound C1 + w.wind B2 | 먼저: 상처<w.wound> | 후보로 뜨는 수준: B2 C1
+wound | She wound the scarf around her neck. | 표시 난도 C1 | w.wound C1 + w.wind B2 | 먼저: 감다, 두르다<w.wind> | 후보로 뜨는 수준: B2 C1
+lay | He lay awake. | 표시 난도 A2 | w.lie A2 + w.lay B1 | 먼저: (없음) | 후보로 뜨는 수준: A1 A2
+lay | Lay the map flat. | 표시 난도 A2 | w.lie A2 + w.lay B1 | 먼저: (없음) | 후보로 뜨는 수준: A1 A2
+left | She left early. | 표시 난도 A2 | w.leave A2 + w.left A2 | 먼저: 떠나다<w.leave> / 남겨 두다<w.leave> | 후보로 뜨는 수준: A1 A2
+left | Turn left. | 표시 난도 A2 | w.leave A2 + w.left A2 | 먼저: (없음) | 후보로 뜨는 수준: 없음
+strained | He gave a strained smile. | 표시 난도 C1 | w.strained C1 + w.strain C1 | 먼저: 긴장된<w.strained> / 억지로 지은 (미소 등), 억지로 낸 (소리 등)<w.strained> | 후보로 뜨는 수준: B2 C1
+strained | She strained the broth. | 표시 난도 C1 | w.strained C1 + w.strain C1 | 먼저: 긴장시키다, 무리를 주다<w.strain> | 후보로 뜨는 수준: B2 C1
+bore | She bore the pain. | 표시 난도 B2 | w.bear B2 + w.bore B2 | 먼저: 견디다, 감당하다<w.bear> / 이름·흔적 등을 지니다<w.bear> / 아이를 낳다<w.bear> / 지루하게 하다<w.bore> / 구멍을 뚫다<w.bore> | 후보로 뜨는 수준: B1 B2
+bore | They bore holes. | 표시 난도 B2 | w.bear B2 + w.bore B2 | 먼저: 견디다, 감당하다<w.bear> / 이름·흔적 등을 지니다<w.bear> / 아이를 낳다<w.bear> / 지루하게 하다<w.bore> / 구멍을 뚫다<w.bore> | 후보로 뜨는 수준: B1 B2
+bound | She bound the wound. | 표시 난도 B2 | w.bind B2 + w.bound B2 | 먼저: 묶다, 감다<w.bind> / 의무를 지우다, 구속하다<w.bind> / 제본하다<w.bind> / 껑충 뛰다<w.bound> | 후보로 뜨는 수준: B1
+bound | The train was bound for Rome. | 표시 난도 B2 | w.bind B2 + w.bound B2 | 먼저: (없음) | 후보로 뜨는 수준: B1 B2
