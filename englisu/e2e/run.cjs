@@ -8643,6 +8643,58 @@ async function chooseDevice(page) {
     }
   });
 
+  await test('1.90.1 동형어의 추천 난도: I saw her 의 saw 는 A1 학습자에게 see(A1)로 뜨고, 문맥이 분명한 a saw 는 B2로만 뜨며, 모호한 문장은 양쪽 풀이를 펼쳐 자동으로 정하지 않고, 추천 난도와 다른 뜻을 고르면 카드에는 고른 뜻의 낱말 ID와 난도가 남는다', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    const enter = async (p, lv, text) => { await dev(p, ([lv, text]) => { const a = window.__dev.app; let n = 0; for (const m of window.__liveChat.messages) if (m.role !== 'user') m.data = n++ === 0 ? text : ''; a.store.data.level.expression.manual = lv; delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find'); }, [lv, text]); await p.waitForTimeout(700); };
+    const rows = (p) => dev(p, () => [...document.querySelectorAll('.urow[data-key]')].map((e) => e.querySelector('.uterm').textContent + '|' + (e.querySelector('.utags') ? e.querySelector('.utags').innerText.replace(/\s+/g, ' ') : '')));
+    const cfView = (p) => dev(p, () => ({ all: [...document.querySelectorAll('.cf-opt[data-sense]:not([data-sense="__custom"])')].map((o) => o.querySelector('.ko').textContent), lead: [...document.querySelectorAll('#cf-lead > .cf-opt:not([data-sense="__custom"]) .ko')].map((e) => e.textContent), on: document.querySelectorAll('.cf-opt.on').length, keepOff: document.querySelector('#cf-keep').disabled, custom: !!document.querySelector('#cf-text') }));
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}px`;
+      const p = await open('date=2026-06-10&chat=lex', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find'); });
+      await p.waitForSelector('#lex-head');
+      // A1 학습자: I saw her → see 의 난도(A1)로 뜬다
+      await enter(p, 'A1', 'I saw her.');
+      let r = await rows(p);
+      expect(r.some((x) => x.startsWith('saw|') && x.includes('추정 A1')), `${tag} A1 학습자 · I saw her: saw 가 추정 A1 로 뜸: ` + JSON.stringify(r));
+      // A1 학습자: He used a saw(톱, B2)는 뜨지 않는다
+      await enter(p, 'A1', 'He used a saw.');
+      r = await rows(p);
+      expect(!r.some((x) => x.startsWith('saw|')), `${tag} A1 학습자 · He used a saw: 톱(B2)은 권하지 않음: ` + JSON.stringify(r));
+      // B2 학습자: 톱은 B2로 뜨고, 뜻 고르기에서 톱이 첫 줄
+      await enter(p, 'B2', 'He used a saw.');
+      r = await rows(p);
+      expect(r.some((x) => x.startsWith('saw|') && x.includes('추정 B2')), `${tag} B2 학습자 · He used a saw: 추정 B2: ` + JSON.stringify(r));
+      // 모호한 문장(They fell trees): 양쪽 풀이를 모두 펼치고 아무것도 고르지 않는다. 추천 난도는 A2(fall)지만 C1 뜻을 고르면 카드에는 C1
+      await enter(p, 'A2', 'They fell trees.');
+      r = await rows(p);
+      expect(r.some((x) => x.startsWith('fell|') && x.includes('추정 A2')), `${tag} A2 학습자 · They fell trees: fall 의 난도(A2)로 뜸: ` + JSON.stringify(r));
+      await p.locator('.urow[data-key]', { has: p.locator('.uterm', { hasText: /^fell$/ }) }).locator('.sense-btn').click();
+      await p.waitForSelector('#cf-keep');
+      const v = await cfView(p);
+      const hard = v.all.find((k) => /베|쓰러뜨/.test(k));
+      expect(v.lead.length === 0 && v.on === 0 && v.keepOff && v.custom && v.all.length >= 2 && !!hard, `${tag} 모호한 문장: 두 낱말의 풀이를 모두 펼치고 자동으로 고르지 않음(직접 입력 유지): ` + JSON.stringify(v));
+      if (w === 390) await shot(p, '190-homograph-fell-390');
+      await p.locator('.cf-opt', { has: p.locator('.ko', { hasText: hard }) }).click();
+      await p.locator('#cf-keep').click();
+      await p.waitForSelector('#lex-head');
+      await p.locator('#lex-save').click();
+      await p.waitForSelector('.urow.saved');
+      const card = await dev(p, () => { const d = window.__dev.app.store.data; const c = d.cards[d.cards.length - 1]; return { answer: c.answer, ko: c.meaningKo, expr: c.exprId, sense: c.senseId, opt: c.optId, level: c.estLevel, en: d.sentences.find((s) => s.id === c.sentenceId).en }; });
+      expect(card.answer === 'fell' && card.ko === hard && card.expr === 'w.fell' && card.sense === 'main' && !!card.opt && card.level === 'C1' && card.en === 'They fell trees.', `${tag} 추천 난도(A2)와 다른 뜻을 고름: 카드에는 고른 뜻의 낱말 ID(w.fell) · 선택지 ID · 난도(C1)가 남음: ` + JSON.stringify(card));
+      // 같은 수준 묶음(She left early): 뜻 고르기와 저장이 그대로다
+      await enter(p, 'A2', 'She left early.');
+      await p.locator('.urow[data-key]', { has: p.locator('.uterm', { hasText: /^left$/ }) }).locator('.sense-btn').click();
+      await p.waitForSelector('#cf-keep');
+      const lv = await cfView(p);
+      expect(lv.lead.join() === '떠나다,남겨 두다' && lv.on === 0 && lv.all.includes('왼쪽으로'), `${tag} She left early: 동사(leave) 두 풀이가 먼저, 왼쪽(left)은 접혀 있되 고를 수 있음: ` + JSON.stringify(lv));
+      await p.locator('#cf-close').click();
+      expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, `${tag} 요청 0회, 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
   await test('L30 같은 문장에 다른 답: 내장 예문에 적어 둔 인정 대안은 "이렇게도 말할 수 있어요"로 받아 주고 차이를 설명하며, 뜻이 다른 답은 원문을 보이지 않고 설명한 뒤 다시 풀게 하고, 미등록 답은 기존 오답 안내 그대로이고, 첫 응답 기록과 목표 집계는 한 번뿐이고 모델 요청이 없다', async () => {
     for (const [w, hgt] of [[320, 568], [390, 844]]) {
       const tag = `${w}×${hgt}`;

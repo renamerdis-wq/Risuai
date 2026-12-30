@@ -649,13 +649,17 @@ export interface WordMatch {
   note?: string;
   /** (L34) 이미 담은 낱말의 다른 뜻으로 다시 권하는 후보: new(새로운 뜻) · compare(예전 카드와 비교해 정한다) */
   again?: 'new' | 'compare';
+  /** (1.90.1) 여러 낱말의 풀이를 합친 후보: 추천 필터가 볼 난도들(문맥으로 먼저 보이는 풀이의 것, 없으면 가능한 풀이 전부의 것) */
+  levels?: Cefr[];
 }
 /** (L33) expr: 같은 형태가 다른 낱말에도 속할 때 그쪽 풀이(고르면 그 낱말 ID · 뜻 ID로 카드가 남는다) */
 export interface WordOpt {
   id: string;
   pos: string;
   ko: string;
-  expr?: { id: string; sense: string; rev: number; lemma: string };
+  /** (1.90.1) 이 풀이가 속한 낱말의 난도: 고르면 카드에 이 난도를 남긴다 */
+  level?: Cefr;
+  expr?: { id: string; sense: string; rev: number; lemma: string; level?: Cefr };
 }
 
 /** (L31) 앞 낱말이 관사 · 지시사 · 소유격 · 수량사면 명사 · 형용사 풀이를 먼저 보인다. her 는 목적격일 수 있어 넣지 않는다 */
@@ -690,7 +694,9 @@ export function matchWords(en: string, index: WordIndex, taken: { start: number;
     const list = index.byForm.get(t.text.toLowerCase());
     if (!list) continue;
     // 문장 부호, 줄바꿈, 다른 낱말의 일부(outside 등)는 경계로 구분한다.
-    const e = list[0];
+    // (1.90.1) 같은 표기가 여러 낱말에 속할 때 사전에 적힌 순서에 기대지 않는다: 난도가 낮은 낱말 → ID 순으로 세운다.
+    const ranked = list.length > 1 ? [...list].sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) : list;
+    const e = ranked[0];
     let particle = e.pos === 'verb'
       ? /^[ \t\u00a0]+(out|up|off|away|down|back|over|around)(?![a-z0-9_'’‐‑-])/i.exec(en.slice(t.end))?.[1].toLowerCase()
       : undefined;
@@ -707,41 +713,52 @@ export function matchWords(en: string, index: WordIndex, taken: { start: number;
     // (L31) 품사별 풀이: 이 형태에서 가능한 것만 남기고, 앞 낱말로 품사가 분명할 때만 그쪽을 먼저 보인다. 어느 것도 대신 고르지 않는다.
     const form = t.text.toLowerCase();
     const fits = (o: WordOption) => !o.onlyForms || o.onlyForms.includes(form);
-    const own = sense.options?.filter(fits);
     // (L33) 같은 형태가 다른 낱말에도 속하면(strained = strain 의 과거형 · 형용사 strained) 양쪽 풀이를 한 자리에 모은다. 낱말 ID와 뜻 ID는 각자 것을 지킨다.
-    const others = sense.options && tie && list.every((x) => x.senses[0].options) ? list.slice(1) : [];
-    const key = new Map<string, string>();
-    const ctxOnly = new Set<string>();
-    const opts: WordOpt[] | undefined = own && [
-      ...own.map((o) => (key.set(o.id, e.id + ':' + o.id), o.ctx && ctxOnly.add(o.id), { id: o.id, pos: o.pos as string, ko: o.ko })),
-      ...others.flatMap((x) => x.senses[0].options!.filter(fits).map((o) => { const id = x.id + ':' + o.id; key.set(id, id); if (o.ctx) ctxOnly.add(id); return { id, pos: o.pos as string, ko: o.ko, expr: { id: x.id, sense: x.senses[0].id, rev: x.revision, lemma: x.lemma } }; })),
-    ];
+    const others = sense.options && tie && ranked.every((x) => x.senses[0].options) ? ranked.slice(1) : [];
+    type Raw = { owner: WordEntry; o: WordOption };
+    const raws: Raw[] | undefined = sense.options && [...sense.options.filter(fits).map((o) => ({ owner: e, o })), ...others.flatMap((x) => x.senses[0].options!.filter(fits).map((o) => ({ owner: x, o })))];
+    const keyOf = (r: Raw) => r.owner.id + ':' + r.o.id;
     const total = (sense.options?.length || 0) + others.reduce((n, x) => n + x.senses[0].options!.length, 0);
     const split = total > 1;
     const merged = others.length > 0;
-    let lead: string[] | undefined;
-    if (opts && opts.length > 1) {
+    let leadRaw: Raw[] | undefined;
+    if (raws && raws.length > 1) {
       const pre = en.slice(0, t.start);
       const post = en.slice(t.end);
       // (L33) 구문 근거가 분명하면 그 풀이를 먼저(최대 두 개). 규칙이 '앞세우지 않는다'(null)고 하면 전부 펼친다.
       let ruled: string[] | null | undefined;
       for (const x of [e, ...others]) if ((ruled = contextLead(x.id, form, pre, post)) !== undefined) break;
       if (ruled) {
-        const hit = opts.filter((o) => ruled!.includes(key.get(o.id)!)).slice(0, 2);
-        if (hit.length && hit.length < opts.length) lead = hit.map((o) => o.id);
+        const hit = ruled.map((k) => raws.find((r) => keyOf(r) === k)).filter(Boolean).slice(0, 2) as Raw[];
+        if (hit.length && hit.length < raws.length) leadRaw = hit;
       } else if (ruled === undefined) {
         const want = NOMINAL_LEAD.test(pre) ? ['noun', 'adj'] : VERBAL_LEAD.test(pre) ? ['verb'] : null;
         // 문맥에서만 권하는 풀이는 품사만으로 앞세우지 않는다.
-        const hit = want ? opts.filter((o) => want.includes(o.pos) && !ctxOnly.has(o.id)) : [];
-        if (hit.length && hit.length < opts.length) lead = hit.map((o) => o.id);
+        const hit = want ? raws.filter((r) => want.includes(r.o.pos) && !r.o.ctx) : [];
+        if (hit.length && hit.length < raws.length) leadRaw = hit;
       }
     }
+    /**
+     * (1.90.1) 대표 낱말: 문맥으로 먼저 보이는 풀이가 있으면 그 풀이의 낱말, 없으면 난도가 낮은 낱말.
+     * 풀이마다 그 풀이가 속한 낱말의 난도를 붙이고, 추천 필터가 볼 난도(levels)는 먼저 보이는 풀이들의 것(없으면 가능한 풀이 전부의 것)이다.
+     * 합친 후보의 난도를 '먼저 등록된 낱말'에서 가져오지 않는다. 어느 풀이도 대신 고르지 않는다.
+     */
+    const P = leadRaw?.length ? leadRaw[0].owner : e;
+    const pSense = P === e ? sense : P.senses[0];
+    const idOf = (r: Raw) => (r.owner === P ? r.o.id : keyOf(r));
+    const ordered = raws && [...raws.filter((r) => r.owner === P), ...raws.filter((r) => r.owner !== P)];
+    const opts: WordOpt[] | undefined = ordered?.map((r) => ({
+      id: idOf(r), pos: r.o.pos as string, ko: r.o.ko, level: r.owner.level,
+      ...(r.owner === P ? {} : { expr: { id: r.owner.id, sense: r.owner.senses[0].id, rev: r.owner.revision, lemma: r.owner.lemma, level: r.owner.level } }),
+    }));
+    const lead = leadRaw?.map(idOf);
+    const levels = raws && merged ? [...new Set((leadRaw || raws).map((r) => r.owner.level))] : undefined;
     out.push({
-      exprId: e.id, senseId: sense.id, dictRev: e.revision, lemma: e.lemma, ko: opts?.length ? opts.map((o) => o.ko).join(' / ') : sense.ko, level: e.level, particle,
+      exprId: P.id, senseId: pSense.id, dictRev: P.revision, lemma: P.lemma, ko: opts?.length ? opts.map((o) => o.ko).join(' / ') : sense.ko, level: P.level, particle,
       auto: e.auto !== false && !tie && !many && !particle && !split,
       why: tie && !merged ? 'tie' : many || split ? 'senses' : particle ? 'particle' : e.auto === false ? 'entry' : undefined,
       start: t.start, end: t.end, answer: en.slice(t.start, t.end),
-      ...(opts ? { opts, optsCut: total - opts.length, lead, note: sense.note } : {}),
+      ...(opts ? { opts, optsCut: total - opts.length, lead, note: pSense.note, levels } : {}),
     });
   }
   return out;
@@ -808,8 +825,13 @@ export function chooseWords(answers: ExtractedAnswer[], phrases: LexIndex, words
       if (opt.takenSentences?.has(en) || (inPhrase.length && !opt.besidePhrases)) continue;
       if (opt.cap && wordCount(en) > opt.cap) continue;
       for (const m of matchWords(en, words, inPhrase)) {
-        const up = LEVELS.indexOf(m.level) - me;
-        if (up < 0 || up > 1) continue;
+        // (1.90.1) 합친 후보는 '이 문장에서 유력한 풀이'의 난도로 거른다: 문맥이 분명하면 그 풀이의 난도, 모호하면 가능한 풀이 가운데
+        // 내 수준(또는 한 단계 위)에 맞는 것이 하나라도 있으면 통과한다. 표시 난도도 그 난도로 적는다. 뜻은 사용자가 고른다.
+        const ups = (m.levels?.length ? m.levels : [m.level]).map((l) => LEVELS.indexOf(l) - me).filter((u) => u >= 0 && u <= 1);
+        if (!ups.length) continue;
+        const own = LEVELS.indexOf(m.level) - me;
+        const up = ups.includes(own) ? own : opt.ownFirst ? Math.min(...ups) : Math.max(...ups);
+        if (up !== own) m.level = LEVELS[me + up];
         // (L34) 이미 담은 낱말: 같은 뜻이면 뺀다. 문맥상 분명히 다른 뜻이면 '새로운 뜻'으로 남긴다.
         const owners = [m.exprId, ...(m.opts || []).map((o) => o.expr?.id).filter(Boolean)] as string[];
         if (owners.some((id) => opt.known?.has(id))) {

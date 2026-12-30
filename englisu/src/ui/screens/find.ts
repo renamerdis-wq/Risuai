@@ -90,7 +90,7 @@ interface FindState {
   /** 고른 항목(아직 담지 않은 것): 'd:문장|표현' · 'c:문장|표현' · 'a:문장번호|구절' */
   sel?: Set<string>;
   /** 뜻 확인에서 고른 뜻(담기 전까지는 여기에만 있다) */
-  cfPick?: Record<string, { id?: string; ko: string; /** (L31) 고른 품사별 풀이(화면에서 다시 표시하는 데만 쓴다) */ opt?: string; /** (L33) 같은 형태의 다른 낱말에서 고른 풀이: 그 낱말로 카드를 남긴다 */ expr?: { id: string; sense: string; rev: number; lemma: string } }>;
+  cfPick?: Record<string, { id?: string; ko: string; /** (L31) 고른 품사별 풀이(화면에서 다시 표시하는 데만 쓴다) */ opt?: string; /** (L33) 같은 형태의 다른 낱말에서 고른 풀이: 그 낱말로 카드를 남긴다 */ expr?: { id: string; sense: string; rev: number; lemma: string }; /** (1.90.1) 고른 풀이의 난도(카드에 남긴다) */ level?: Cefr }>;
   /** 실제로 담긴 항목과 출처별 장수 */
   savedKeys?: Set<string>;
   savedN?: { dict: number; ai: number };
@@ -367,10 +367,10 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
      */
     const SEP = '\u0001';
     const wordOpts = m.word && m.opts ? m.opts : undefined;
-    type Opt = { id: string; ko: string; from: string; sid?: string; pos?: string; expr?: { id: string; sense: string; rev: number; lemma: string } };
+    type Opt = { id: string; ko: string; from: string; sid?: string; pos?: string; level?: Cefr; expr?: { id: string; sense: string; rev: number; lemma: string } };
     const options: Opt[] = [
       ...(wordOpts
-        ? [...wordOpts.map((o) => ({ id: m.senseId + SEP + o.id, sid: o.expr ? o.expr.sense : m.senseId, ko: o.ko, pos: o.pos, expr: o.expr, from: `${POS_KO[o.pos] || o.pos} · ${WORD_LEXICON.name}` })), ...dictSenses.filter((d) => d.id !== m.senseId).map((d) => ({ id: d.id, ko: d.ko, from: WORD_LEXICON.name }))]
+        ? [...wordOpts.map((o) => ({ id: m.senseId + SEP + o.id, sid: o.expr ? o.expr.sense : m.senseId, ko: o.ko, pos: o.pos, level: o.level, expr: o.expr, from: `${POS_KO[o.pos] || o.pos} · ${WORD_LEXICON.name}` })), ...dictSenses.filter((d) => d.id !== m.senseId).map((d) => ({ id: d.id, ko: d.ko, from: WORD_LEXICON.name }))]
         : dictSenses.map((d) => ({ id: d.id, ko: d.ko, from: m.word ? WORD_LEXICON.name : RP_LEXICON.name }))),
       ...mine.map((u) => ({ id: u.senseId, ko: u.ko, from: '내가 적은 뜻' })),
     ].sort((x, y) => (x.id === m.senseId ? -1 : y.id === m.senseId ? 1 : 0));
@@ -426,7 +426,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       // 연속 탭은 한 번만 처리한다(다음 후보의 같은 자리에 새 단추가 놓이기 때문).
       if (Date.now() - (cf.at || 0) < 500) return;
       // 품사별 풀이는 뜻 ID(main 등)로 남기고, 어느 풀이였는지는 문구로 기억한다.
-      (st.cfPick ??= {})[cKey(cur)] = { id: (chosen as Opt).sid ?? chosen.id, ko: chosen.ko, opt: (chosen as Opt).sid ? chosen.id : undefined, expr: (chosen as Opt).expr };
+      (st.cfPick ??= {})[cKey(cur)] = { id: (chosen as Opt).sid ?? chosen.id, ko: chosen.ko, opt: (chosen as Opt).sid ? chosen.id : undefined, expr: (chosen as Opt).expr, level: (chosen as Opt).level };
       (st.sel ??= new Set()).add(cKey(cur));
       nextInSeq();
     };
@@ -848,6 +848,8 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
           // 고른 뜻을 이 방의 개인 뜻으로 남긴다(다음에 같은 표현을 만나면 먼저 제안한다). 사전은 바뀌지 않는다.
           // (L33) 같은 형태의 다른 낱말에서 고른 풀이면 그 낱말 ID · 개정 번호로 남긴다(strained 에서 strain 의 동사 풀이를 고른 경우).
           if (chosen.expr) ((card.exprId = chosen.expr.id), (card.dictRev = chosen.expr.rev));
+          // (1.90.1) 추천할 때의 난도와 고른 뜻의 난도가 다르면 고른 뜻의 것을 남긴다.
+          if (chosen.level) card.estLevel = chosen.level;
           // (L34) 고른 선택지 ID를 카드에 남긴다(다음에 같은 낱말을 만났을 때 뜻 단위로 가린다). 순번 · 번역 문구를 키로 쓰지 않는다.
           if (chosen.opt) card.optId = chosen.opt.slice(Math.max(chosen.opt.lastIndexOf(SEP2), chosen.opt.lastIndexOf(':')) + 1);
           const kept = rememberSense(data, { exprId: card.exprId!, senseId: chosen.id, ko: chosen.ko, scope }, app.store.now());

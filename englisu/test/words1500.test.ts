@@ -23,7 +23,12 @@ it('Words1500의 모든 표기는 한 항목에만 연결되고 뜻 확인이 �
     expect(e.skipBeforeParticle).toBeUndefined();
     for (const form of e.forms) {
       // 함께 속한 형태(strained)는 먼저 등록된 낱말의 이름으로 잡히고, 다른 쪽 풀이는 그 안에 모인다
-      expect(matchWords(form, index)).toMatchObject([{ answer: form, lemma: index.shared.includes(form) ? index.byForm.get(form)![0].lemma : e.lemma, auto: false }]);
+      const [m] = matchWords(form, index);
+      expect(matchWords(form, index).length).toBe(1);
+      expect(m).toMatchObject({ answer: form, auto: false });
+      // (1.90.1) 함께 속한 형태는 그 낱말들 가운데 하나가 대표가 된다(사전에 적힌 순서와 무관)
+      expect(index.byForm.get(form)!.map((x) => x.lemma)).toContain(m.lemma);
+      if (!index.shared.includes(form)) expect(m.lemma).toBe(e.lemma);
     }
   }
 });
