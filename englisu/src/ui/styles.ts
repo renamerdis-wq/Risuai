@@ -136,6 +136,7 @@ mark{background:var(--pri-soft);color:inherit;border-radius:6px;padding:1px 3px;
 .blank.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
 input.blank{font-family:inherit;font-size:inherit;outline:none;border-top:0;border-left:0;border-right:0;width:8ch;max-width:100%;line-height:1.3;padding:2px 8px}
 .quiz-top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 6px}
+.q-left{padding:0 16px 4px;text-align:right;font-size:12.5px;font-weight:700;color:var(--ink2)}
 .quiz-top .bar{flex:1}
 .opts{display:grid;gap:10px;margin-top:18px}
 .opt{min-height:56px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:17px;padding:10px 16px;text-align:left;display:flex;gap:12px;align-items:center;font-family:ui-serif,Georgia,serif}

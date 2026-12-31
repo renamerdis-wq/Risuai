@@ -1,5 +1,6 @@
 import { needsBlankPick } from '../../core/blank';
 import { CONFIG } from '../../core/config';
+import { addDays } from '../../core/dates';
 import { act } from '../../core/care';
 import { noteCandidate } from '../../core/gifts';
 import { food as foodOf, grantGoalSnack, snackLine, walkStamp, type FoodId } from '../../core/pantry';
@@ -234,6 +235,26 @@ export function quiz(app: App): HTMLElement {
     }
     return { text: `${session.done.length + 1}/${total}`, pct: (session.done.length / Math.max(1, total)) * 100, extra: false };
   })();
+  /**
+   * (1.97.0) 화면 위의 진행 표시: 오늘 목표와 추가 연습을 나눠 적는다(하루 계획 묶음 · 배운 표현 묶음).
+   * - 채점한 직후부터 오늘 목표를 반영한다: 채웠으면 "오늘 목표 10/10장 ✓". 오늘 화면의 숫자와 같은 계산이다.
+   * - 추가 연습(다시 나온 카드)을 푸는 동안에는 목표를 그대로 두고, 남은 연습 장수만 따로 적는다. 0장이면 적지 않는다.
+   * - 자정을 넘긴 추가 연습은 그 묶음을 시작한 날의 목표로 적는다(새날 목표에 넣지 않는다).
+   */
+  const topOf = (): { text: string; pct: number; extra: boolean; left: number } => {
+    const left = session.queue.filter((id) => session.retry.includes(id)).length;
+    if (!session.plan && !session.recall) return { ...prog, left: 0 };
+    const now = app.store.today();
+    const day = isRetry && session.date < now ? session.date : now;
+    const p = dayPlan(data, day);
+    const label = day === now ? '오늘 목표' : '어제 목표';
+    const goal = `${Math.min(p.goalDone, p.target)}/${p.target}장`;
+    if (p.met && (st.recorded || isRetry)) return { text: `${label} ${goal} ✓`, pct: 100, extra: false, left };
+    if (isRetry) return { text: `${label} ${goal}`, pct: (Math.min(p.goalDone, p.target) / Math.max(1, p.target)) * 100, extra: false, left };
+    // 배운 표현 묶음도 오늘 목표로 센다(묶음 안의 순서가 아니다): 풀기 전에는 이번이 몇 번째인지, 채점한 뒤에는 마친 장수.
+    if (session.recall) return { text: `${Math.min(p.goalDone + (st.recorded ? 0 : 1), p.target)} / ${p.target}`, pct: (Math.min(p.goalDone, p.target) / Math.max(1, p.target)) * 100, extra: false, left };
+    return { ...prog, left };
+  };
   const ctx = (): SolveCtx => ({ typed: st.typed, help: [...st.help].filter((x) => x !== 'choice' || !st.choiceSolved), afterChoice: st.choiceSolved, retry: isRetry });
   const gradeInput = () => ({ first: st.first || ('correct' as FirstResult), hint: st.help.size > 0, mode: 'recall' as const, today: app.store.today(), at: app.store.now(), blankLevel: q.level, blankLevels: q.levels, help: [...st.help], keep: !!session.recall });
 
@@ -264,7 +285,10 @@ export function quiz(app: App): HTMLElement {
     if (st.recorded) return;
     const wasRetry = session.retry.includes(card.id);
     const progNow = prog;
-    const out = gradeCard(card, { first: st.first || 'correct', hint: st.help.size > 0, mode: 'recall', today: app.store.today(), at: app.store.now(), blankLevel: q.level, blankLevels: q.levels, help: [...st.help], keep: !!session.recall });
+    // (1.97.0) 추가 연습(이 묶음에서 이미 채점했고 끝에 다시 나온 카드)은 연습일 뿐이다: 날짜가 바뀐 뒤에 풀어도
+    // 풀이 기록 · 목표 · 연속 학습 · 도토리 · 도장에 넣지 않고, 복습 단계 · 예정일 · 마지막 채점일을 바꾸지 않는다.
+    // (예전에는 '오늘 이미 채점했는지'만 보아서, 자정을 넘기면 새날의 정규 풀이로 기록됐다.)
+    const out: ReturnType<typeof gradeCard> = wasRetry ? { card: { ...card }, requeue: false } : gradeCard(card, { first: st.first || 'correct', hint: st.help.size > 0, mode: 'recall', today: app.store.today(), at: app.store.now(), blankLevel: q.level, blankLevels: q.levels, help: [...st.help], keep: !!session.recall });
     // 이미 알아요: 이번 풀이는 한 번 기록하고, 자동 출제만 멈춘다(숙달·도토리를 더 주지 않는다).
     if (st.known) out.card.known = true;
     const idx = data.cards.findIndex((x) => x.id === card.id);
@@ -650,13 +674,15 @@ export function quiz(app: App): HTMLElement {
         )
       : null;
 
+  /** 저장 없이 미리 채점해 본다. 추가 연습은 일정을 바꾸지 않으므로 지금 카드 그대로다 */
+  const preview = () => (isRetry ? { card, requeue: false } : gradeCard(card, gradeInput()));
   /** 이 카드가 이번 묶음 끝에 실제로 다시 나오는지(이미 알아요 · 추가 연습이면 아니다) */
-  const willReturn = (): boolean => !st.known && !isRetry && ((st.snap ? st.snap.requeue : gradeCard(card, gradeInput()).requeue) || !!st.again);
+  const willReturn = (): boolean => !st.known && !isRetry && ((st.snap ? st.snap.requeue : preview().requeue) || !!st.again);
   /** 복습 예고: gradeCard 를 저장·보상 없이 미리 돌려 본다(실제 반영은 '다음 문제'에서 한 번만). */
   const nextLine = (): string => {
     if (st.known) return KNOWN_LINE;
     // (L36-1) 이미 기록했으면 그때의 결과로 적는다(다시 채점해 보지 않는다).
-    const out = st.snap ? { requeue: st.snap.requeue, card: { srs: { due: st.snap.due, stage: card.srs.stage } } } : gradeCard(card, gradeInput());
+    const out = st.snap ? { requeue: st.snap.requeue, card: { srs: { due: st.snap.due, stage: card.srs.stage } } } : preview();
     const again = !isRetry && (out.requeue || !!st.again);
     const line = reviewLine({ again, today: app.store.today(), due: out.card.srs.due }) || '오늘 기록은 이미 남겼어요.';
     // (L30) 복습 카드의 인정 답: 단계가 그대로라는 것을 밝힌다.
@@ -674,7 +700,7 @@ export function quiz(app: App): HTMLElement {
     syncQueue();
     st.saving = app.save('core', 'settings').then((ok) => ((st.unsaved = !ok), ok));
   };
-  const canAgain = (): boolean => !st.known && !isRetry && !(st.snap ? st.snap.requeue : gradeCard(card, gradeInput()).requeue);
+  const canAgain = (): boolean => !st.known && !isRetry && !(st.snap ? st.snap.requeue : preview().requeue);
 
   // 결과 화면의 보조 동작은 관련 본문 옆에 둔다(아래에는 '다음 문제' 하나만 크게 고정한다).
   const variant = st.finished ? variantFor(card, VARIANTS) : undefined;
@@ -991,6 +1017,8 @@ export function quiz(app: App): HTMLElement {
       else if (st.choiceSolved) el.focus({ preventScroll: true });
     }, 60);
   }
+  // 기록(record)이 끝난 뒤의 값으로 그린다: 채점 직후부터 목표와 남은 연습이 맞는다.
+  const top = topOf();
   return h(
     'div',
     { style: 'display:flex;flex-direction:column;height:100%;min-height:0' },
@@ -998,10 +1026,11 @@ export function quiz(app: App): HTMLElement {
       'div.quiz-top',
       h('button.iconbtn', { type: 'button', id: 'q-exit', 'aria-label': '나가기', onclick: () => void leave() }, icon('close')),
       // 하루 계획으로 만든 묶음은 하루 계획 기준으로 센다(예: 7 / 10). 다시 나온 카드는 분모를 늘리지 않고 '추가 연습'이라고 한다.
-      h('div.bar', h('i', { style: `width:${prog.pct}%` })),
-      h('span.tiny', { id: 'q-prog', class: prog.extra ? 'q-extra' : '', style: 'font-weight:800' }, prog.text),
+      h('div.bar', h('i', { style: `width:${top.pct}%` })),
+      h('span.tiny', { id: 'q-prog', class: top.extra ? 'q-extra' : '', style: 'font-weight:800;white-space:nowrap' }, top.text),
       h('button.iconbtn', { type: 'button', 'aria-label': '카드 메뉴', onclick: menu }, icon('more')),
     ),
+    top.left > 0 && (st.recorded || isRetry) ? h('div.q-left', { id: 'q-left', role: 'status' }, `추가 연습 ${top.left}장 남았어요`) : null,
     // (L36-1) 기록을 저장하지 못했을 때: 미저장을 알리고 저장만 다시 시도한다(보상 · 기록을 다시 만들지 않는다).
     st.unsaved ? h('div.banner.warn', { id: 'q-unsaved', role: 'status', style: 'margin:8px 16px 0' }, '방금 푼 기록을 아직 저장하지 못했어요. ', btn('다시 저장', () => void resave(), 'sm', { id: 'q-resave' })) : null,
     main,
@@ -1123,6 +1152,21 @@ function finish(app: App): HTMLElement {
     const top = () => { const m = document.querySelector('main'); if (m) m.scrollTop = 0; (document.activeElement as HTMLElement | null)?.blur?.(); };
     for (const ms of [0, 60, 200]) setTimeout(top, ms);
   }
+  /**
+   * (1.97.0) 완료 화면의 날짜 구분과 도토리.
+   * - 묶음을 시작한 날과 마무리한 날이 다르면(자정을 넘김) 목표를 날짜별로 나눠 적고, 이틀에 걸쳐 풀었으면 날마다 푼 장수를 적는다.
+   * - 도토리는 '이번 접속에서 받은 수'가 아니라 그 날짜의 실제 풀이 기록(카드당 한 번)과 목표 보상 지급 기록으로 적는다:
+   *   도중에 닫았다 다시 열어도 같은 줄이 나온다. 선물 · 업적 같은 다른 보상은 여기 넣지 않는다. 다시 주는 것은 없다(표시만이다).
+   */
+  const today0 = app.store.today();
+  const startDay = s && s.date < today0 ? s.date : today0;
+  const crossed = startDay < today0;
+  const dayName = (d: string) => (d === today0 ? '오늘' : d === addDays(today0, -1) ? '어제' : `${Number(d.slice(5, 7))}월 ${Number(d.slice(8, 10))}일`);
+  const doneOn = (d: string) => new Set(data.reviews.filter((r) => r.date === d && r.first !== 'skipped' && done.includes(r.cardId)).map((r) => r.cardId)).size;
+  const paidOn = (d: string) => ({ study: data.reviews.filter((r) => r.date === d && r.first !== 'skipped').length * CONFIG.acorns.perCard, goal: data.acorns.bonuses.includes(`daily:${d}`) ? CONFIG.rewards.dailyGoal : 0 });
+  const acornLine = (d: string) => { const a = paidOn(d); return a.study || a.goal ? [a.study ? `${dayName(d)} 학습 +${a.study}알` : '', a.goal ? '목표 달성 +' + a.goal + '알' : ''].filter(Boolean).join(' · ') : ''; };
+  const goalLine = (d: string) => { const p = d === today0 ? planNow : dayPlan(data, d); return `${dayName(d)} 목표 ${Math.min(p.goalDone, p.target)}/${p.target}장${p.met ? ' 달성 ✓' : ''}`; };
+  const split = crossed ? [doneOn(startDay), doneOn(today0)] : null;
   const more = !goalMet && done.length > 0 && planNow.left === 0;
   const exLeft = more ? exampleOffer(data, app.store.today(), learnerLevel(app)) : 0;
   return h(
@@ -1133,10 +1177,11 @@ function finish(app: App): HTMLElement {
       'main.fade.center',
       h('div', { id: 'finish-mascot', style: `margin-top:${short ? 8 : 20}px` }, mascot(!done.length ? 'sleep' : goalMet ? 'complete' : 'reward', short ? 96 : 132)),
       // 마무리 인사(내일 다시 만나요)는 목표를 채웠을 때만 쓴다. 못 채웠으면 이번 묶음의 장수만 말한다.
-      h('h2', { id: 'finish-title', style: 'font-size:23px;margin:8px 0 2px' }, !done.length ? '오늘은 여기까지!' : goalMet ? `${NUM[done.length] || done.length} 장 완료 · 내일 다시 만나요` : `이번 묶음 ${done.length}장 완료`),
+      h('h2', { id: 'finish-title', style: 'font-size:23px;margin:8px 0 2px' }, !done.length ? '오늘은 여기까지!' : goalMet && !crossed ? `${NUM[done.length] || done.length} 장 완료 · 내일 다시 만나요` : split && split[0] && split[1] ? `이번 묶음 ${done.length}장 · ${dayName(startDay)} ${split[0]}장, 오늘 ${split[1]}장` : `이번 묶음 ${done.length}장 완료`),
       done.length ? h('div.acorns', Array.from({ length: Math.min(10, Math.max(earned, 1)) }, (_, i) => h('span', { style: `animation-delay:${i * 0.12}s` }, acornIcon()))) : h('p.muted', '건너뛴 카드는 완료 수에 넣지 않았어요.'),
       // 하루 계획에서 어디까지 왔는지: 다 했으면 그렇게, 남았으면 남은 장수를 말한다(더 하기는 오늘 화면에서 직접 고른다).
-      done.length ? h('p', { id: 'finish-plan', style: 'margin:4px 0 0;font-weight:700;color:var(--ink2)' }, goalMet ? `오늘 목표 ${planNow.target}장을 다 채웠어요.` : planNow.left > 0 ? `오늘 계획에서 ${planNow.left}장 남았어요. (${planNow.goalDone}/${planNow.target}장)` : `목표까지 ${planNow.goalLeft}장 남았어요 · ${planNow.goalDone}/${planNow.target}장`) : null,
+      // 자정을 넘겨 마무리했으면 시작한 날과 오늘의 목표를 나눠 적는다(어제 채운 목표가 '0/10장'으로 보이지 않게).
+      done.length ? h('p', { id: 'finish-plan', style: 'margin:4px 0 0;font-weight:700;color:var(--ink2)' }, crossed ? [h('span', { id: 'finish-plan-prev' }, goalLine(startDay)), h('br'), h('span', { id: 'finish-plan-today' }, goalLine(today0))] : goalMet ? `오늘 목표 ${planNow.target}장을 다 채웠어요.` : planNow.left > 0 ? `오늘 계획에서 ${planNow.left}장 남았어요. (${planNow.goalDone}/${planNow.target}장)` : `목표까지 ${planNow.goalLeft}장 남았어요 · ${planNow.goalDone}/${planNow.target}장`) : null,
       // 목표에 못 미쳤고 풀 카드가 더 없으면: 남은 장수 바로 아래에서 표현을 더 담으러 간다(배지 · 익힌 표현 목록보다 위. 작은 화면에서도 스크롤 없이 닿게).
       // (1.76.0) 이동 동작은 목표 바로 아래에 모은다(320px 에서도 스크롤 없이 닿게). 보상 상세는 그 아래다.
       // 목표에 빈자리가 있고 담지 않은 예문이 남아 있으면 [내장 예문 더 고르기]와 [채팅에서 표현 찾기]를 구분해 권한다(예문 쪽은 채팅을 읽지 않는다).
@@ -1150,7 +1195,16 @@ function finish(app: App): HTMLElement {
           )
         : null,
       snackText ? h('p', { id: 'finish-snacks', style: 'margin:6px 0 0;font-weight:800' }, '🧺 ' + snackText) : null,
-      done.length ? h('p.muted', { style: 'margin:0' }, earned ? `도토리 ${earned}알을 받았어요 · 모은 도토리 ${data.acorns.total}알` : `오늘 이미 받은 카드예요 · 모은 도토리 ${data.acorns.total}알`) : null,
+      done.length
+        ? h(
+            'p.muted',
+            { id: 'finish-acorns', style: 'margin:0' },
+            crossed && acornLine(startDay) ? [h('span', { id: 'finish-acorns-prev' }, acornLine(startDay)), h('br')] : null,
+            h('span', { id: 'finish-acorns-today' }, acornLine(today0) || (crossed ? '오늘 학습 +0알' : '오늘 이미 받은 카드예요')),
+            h('br'),
+            h('span', { id: 'finish-acorns-total' }, `모은 도토리 ${data.acorns.total}알`),
+          )
+        : null,
       // 목표를 채운 마무리에서 자랑 카드로 바로 가기(편집기에 다녀와도 이 화면과 기록·보상은 그대로다).
       goalMet && done.length ? h('div', { style: 'margin-top:14px;text-align:left' }, cardEntry(app, 'card-from-finish', '오늘 채운 목표를 기념해요')) : null,
       unlocks.length

@@ -9133,6 +9133,129 @@ async function chooseDevice(page) {
     await q.context().close();
   });
 
+  await test('1.97.0 자정을 넘긴 추가 연습 · 목표와 연습의 분리 · 완료 화면: 추가 연습은 날짜가 바뀐 뒤에 풀어도 풀이 기록 · 도토리 · 도장 · 복습 일정을 바꾸지 않고 그 카드는 새날 정규 복습에서 따로 풀리며, 열 번째 채점 직후부터 "오늘 목표 10/10장 ✓"와 남은 추가 연습을 나눠 적고, 완료 화면은 어제와 오늘의 목표 · 장수 · 도토리를 나눠 적으며 다시 열어도 같은 줄이고, 정규 문제는 실제 채점한 날로 센다', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    const setup = async (w, hgt, kind) => {
+      const p = await open('date=2027-01-02&chat=empty', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, async (kind) => {
+        const a = window.__dev.app; await a.store.chooseStorage('device'); const d = a.store.data; d.settings.savedNoticeShown = true; d.settings.dailyTotal = 10; d.acorns.total = 40; d.acorns.bonuses.push('once:first-study'); d.acorns.goalDays = [];
+        for (let i = 0; i < 10; i++) { d.sentences.push({ id: 'sm' + i, en: `We keep it here number ${i}.`, ko: '지어낸 문장', link: 'confirmed', savedAt: '2026-12-30T00:00:00.000Z' }); d.cards.push({ id: 'm' + i, sentenceId: 'sm' + i, start: 3, end: 7, answer: 'keep', meaningKo: '두다 ' + i, source: 'manual', active: true, known: false, createdAt: '2026-12-30T00:00:0' + i + '.000Z', srs: kind === 'recall' ? { stage: 2, due: '2027-01-07', learnedOn: '2026-12-30', lastGradedOn: '2026-12-31' } : { stage: 0, due: '2027-01-02', learnedOn: '2026-12-30', lastGradedOn: '2026-12-31' } }); d.reviews.push({ cardId: 'm' + i, date: '2026-12-30', at: '2026-12-30T03:00:00.000Z', mode: 'recall', first: 'correct', hint: false, stage: 0, fresh: true }); }
+        if (kind === 'recall') d.session = { date: '2027-01-02', queue: d.cards.map((c) => c.id), done: [], retry: [], skipped: [], kind: 'review', recall: true };
+        await a.store.commit('core', 'settings', 'reviews'); a.stack = [{ name: 'today' }]; await a.render();
+      }, kind);
+      await closeOverlays(p);
+      return p;
+    };
+    const snap = (p) => dev(p, () => { const d = window.__dev.app.store.data; const by = (day) => new Set(d.reviews.filter((r) => r.date === day).map((r) => r.cardId)).size; const c0 = d.cards.find((c) => c.id === 'm0'); return { acorns: d.acorns.total, stamps: (d.acorns.goalDays || []).slice(), daily: d.acorns.bonuses.filter((k) => k.startsWith('daily:')), d2: by('2027-01-02'), d3: by('2027-01-03'), logs: d.reviews.filter((r) => r.date >= '2027-01-02').length, m0: c0.srs.stage + '@' + c0.srs.due + '@' + c0.srs.lastGradedOn, prog: (document.querySelector('#q-prog') || {}).textContent || null, left: (document.querySelector('#q-left') || {}).textContent || null }; });
+    const ok = async (p) => { await p.locator('input.blank').fill('keep'); await p.keyboard.press('Enter'); await p.waitForSelector('#q-next'); };
+    const helped = async (p, how) => { if (how === 'hint') { await p.locator('#q-hint').click(); await p.waitForTimeout(100); await ok(p); } else if (how === 'wrong') { await p.locator('input.blank').fill('kept'); await p.keyboard.press('Enter'); await p.waitForTimeout(250); await ok(p); } else { for (let k = 0; k < 3 && !(await p.locator('#q-next').count()); k++) { await p.locator('#q-hint').click(); await p.waitForTimeout(120); } await p.waitForSelector('#q-next'); } };
+    const next = async (p) => { await p.locator('#q-next').click(); await p.waitForTimeout(250); };
+    const tomorrow = (p) => dev(p, () => { window.__dev.shiftH += 24; });
+    const fin = (p) => dev(p, () => { const t = (id) => (document.querySelector(id) || {}).textContent || null; return { title: t('#finish-title'), plan: t('#finish-plan'), prev: t('#finish-plan-prev'), today: t('#finish-plan-today'), aPrev: t('#finish-acorns-prev'), aToday: t('#finish-acorns-today'), total: t('#finish-acorns-total'), fits: [...document.querySelectorAll('#finish-title, #finish-plan, #finish-acorns')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; }) }; });
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      for (const kind of ['review', 'recall']) {
+        const tag = `${w}px · ${kind === 'recall' ? '배운 표현' : '일반 복습'}`;
+        const p = await setup(w, hgt, kind);
+        if (kind === 'recall') await dev(p, () => window.__dev.app.go('quiz')); else await p.locator('.actionbar .btn.pri').click();
+        await p.waitForSelector('input.blank');
+        // 처음 세 장은 힌트 · 오답 · 정답 보기(셋 다 묶음 끝에 다시 나온다), 나머지는 혼자 맞힌다
+        for (let i = 0; i < 10; i++) {
+          if (i < 3) await helped(p, ['hint', 'wrong', 'reveal'][i]); else await ok(p);
+          if (i === 6) { const v = await snap(p); expect(v.prog === '7 / 10' && v.left === '추가 연습 3장 남았어요', `${tag} 일곱 번째 채점 뒤: 목표 7 / 10 과 추가 연습 3장을 나눠 적음: ` + JSON.stringify({ prog: v.prog, left: v.left })); }
+          if (i < 9) { await next(p); await p.waitForSelector('input.blank'); }
+        }
+        let v = await snap(p);
+        expect(v.prog === '오늘 목표 10/10장 ✓' && v.left === '추가 연습 3장 남았어요' && v.d2 === 10 && v.acorns === 55 && v.stamps.join() === '2027-01-02' && v.daily.join() === 'daily:2027-01-02', `${tag} 열 번째 채점 직후: "오늘 목표 10/10장 ✓" · 추가 연습 3장 · 도장과 55알: ` + JSON.stringify(v));
+        if (kind === 'review') await shot(p, `197-top-met-${w}`);
+        const before = v.m0;
+        // 추가 연습 첫 장(같은 날): 목표는 그대로, 남은 연습만 준다
+        await next(p); await p.waitForSelector('input.blank');
+        v = await snap(p);
+        expect(v.prog === '오늘 목표 10/10장 ✓' && v.left === '추가 연습 3장 남았어요', `${tag} 추가 연습을 푸는 중: 목표는 그대로: ` + JSON.stringify({ prog: v.prog, left: v.left }));
+        await ok(p);
+        v = await snap(p);
+        expect(v.left === '추가 연습 2장 남았어요' && v.acorns === 55 && v.logs === 10 && v.m0 === before, `${tag} 같은 날 추가 연습을 맞힘: 남은 연습 2장 · 55알 · 기록 10건 · 일정 그대로(${before}): ` + JSON.stringify(v));
+        // 둘째 추가 연습을 띄워 둔 채 자정을 넘긴 뒤 맞힌다
+        await next(p); await p.waitForSelector('input.blank');
+        const c1 = await dev(p, () => { const a = window.__dev.app; const c = a.store.data.cards.find((x) => x.id === a.scratch.quiz.cardId); return c.id + ':' + c.srs.stage + '@' + c.srs.due + '@' + c.srs.lastGradedOn; });
+        await tomorrow(p);
+        await ok(p);
+        v = await snap(p);
+        const c1After = await dev(p, (id) => { const c = window.__dev.app.store.data.cards.find((x) => x.id === id); return c.id + ':' + c.srs.stage + '@' + c.srs.due + '@' + c.srs.lastGradedOn; }, c1.split(':')[0]);
+        expect(v.acorns === 55 && v.d3 === 0 && v.logs === 10 && v.stamps.join() === '2027-01-02' && c1After === c1 && v.prog === '어제 목표 10/10장 ✓' && v.left === '추가 연습 1장 남았어요', `${tag} 자정을 넘겨 추가 연습을 맞힘: 55알 · 새날 풀이 0건 · 도장은 어제 하나 · 단계와 예정일 · 마지막 채점일 그대로(${c1}) · 어제 목표로 적음: ` + JSON.stringify({ v, c1After }));
+        if (w === 390 && kind === 'review') await shot(p, '197-retry-midnight-390');
+        await next(p); await p.waitForSelector('input.blank'); await ok(p);
+        v = await snap(p);
+        expect(v.left === null && v.acorns === 55 && v.d3 === 0, `${tag} 마지막 추가 연습(새날): 남은 연습 안내가 사라지고 집계는 그대로: ` + JSON.stringify(v));
+        await next(p);
+        await p.waitForSelector('#finish-title');
+        let f = await fin(p);
+        expect(f.title === '이번 묶음 10장 완료' && f.prev === '어제 목표 10/10장 달성 ✓' && f.today === '오늘 목표 0/10장' && f.aPrev === '어제 학습 +10알 · 목표 달성 +5알' && f.aToday === '오늘 학습 +0알' && f.total === '모은 도토리 55알' && f.fits, `${tag} 자정 넘어 마무리한 완료 화면: 어제와 오늘의 목표 · 도토리를 나눠 적음: ` + JSON.stringify(f));
+        await shot(p, `197-finish-crossed-${kind}-${w}`);
+        // 다시 열어도(새날) 그대로이고, 일반 복습에서는 기한이 된 카드가 새날 정규 복습으로 따로 풀린다
+        await p.goto(p.url().replace('date=2027-01-02', 'date=2027-01-03'));
+        await p.waitForSelector('#goal-text');
+        await closeOverlays(p);
+        v = await snap(p);
+        expect(v.acorns === 55 && v.d3 === 0 && v.stamps.join() === '2027-01-02', `${tag} 새날에 다시 엶: 55알 · 새날 0장 · 도장 하나: ` + JSON.stringify(v));
+        if (kind === 'review') {
+          const bar = await dev(p, () => (document.querySelector('.actionbar .btn.pri') || {}).textContent);
+          await p.locator('.actionbar .btn.pri').click();
+          await p.waitForSelector('input.blank');
+          await ok(p);
+          v = await snap(p);
+          const due3 = await dev(p, () => window.__dev.app.store.data.cards.filter((c) => c.srs.lastGradedOn === '2027-01-03').map((c) => c.srs.stage + '@' + c.srs.due));
+          expect(v.d3 === 1 && v.acorns === 56 && due3.join() === '1@2027-01-06', `${tag} 새날 정규 복습(${bar}): 한 장을 맞히면 그때 한 번 채점 · 보상(56알, 1단계): ` + JSON.stringify({ v, due3 }));
+        }
+        expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+        await p.context().close();
+      }
+      // ── 정규 문제는 실제 채점한 날로 센다: 열 번째를 2일에 열고 3일에 처음 채점 ──
+      {
+        const tag = `${w}px · 정규 문제의 자정 통과`;
+        const p = await setup(w, hgt, 'review');
+        await p.locator('.actionbar .btn.pri').click();
+        await p.waitForSelector('input.blank');
+        for (let i = 0; i < 9; i++) { await ok(p); await next(p); await p.waitForSelector('input.blank'); }
+        await tomorrow(p);
+        await ok(p);
+        const v = await snap(p);
+        expect(v.d2 === 9 && v.d3 === 1 && v.stamps.length === 0 && v.acorns === 50, `${tag}: 2일 9장 · 3일 1장 · 도장 없음 · 50알: ` + JSON.stringify(v));
+        await next(p);
+        await p.waitForSelector('#finish-title');
+        const f = await fin(p);
+        expect(f.title === '이번 묶음 10장 · 어제 9장, 오늘 1장' && f.prev === '어제 목표 9/10장' && f.today === '오늘 목표 1/10장' && f.aPrev === '어제 학습 +9알' && f.aToday === '오늘 학습 +1알' && f.total === '모은 도토리 50알' && f.fits, `${tag} 완료 화면: 날마다 푼 장수와 도토리를 따로: ` + JSON.stringify(f));
+        if (w === 320) await shot(p, '197-finish-split-320');
+        await p.context().close();
+      }
+      // ── 도토리 줄: 한 번에 끝내든 첫 장 뒤에 닫았다 열든 같은 줄 ──
+      const lines = [];
+      for (const reopen of [false, true]) {
+        const p = await setup(w, hgt, 'review');
+        await p.locator('.actionbar .btn.pri').click();
+        await p.waitForSelector('input.blank');
+        for (let i = 0; i < 10; i++) {
+          await ok(p);
+          if (i === 0 && reopen) { await p.reload(); await p.waitForSelector('#resume-study'); await closeOverlays(p); await p.locator('#resume-study').click(); await p.waitForSelector('input.blank'); continue; }
+          await next(p);
+          if (i < 9) await p.waitForSelector('input.blank');
+        }
+        await p.waitForSelector('#finish-title');
+        const f = await fin(p);
+        lines.push(f.aToday + ' / ' + f.total);
+        expect(f.aToday === '오늘 학습 +10알 · 목표 달성 +5알' && f.total === '모은 도토리 55알' && f.aPrev === null, `${w}px 완료 화면의 도토리(${reopen ? '첫 장 뒤 닫았다 다시 엶' : '한 번에'}): 오늘 학습 +10알 · 목표 달성 +5알 / 모은 도토리 55알: ` + JSON.stringify(f));
+        if (reopen) await shot(p, `197-finish-acorns-${w}`);
+        // 완료 화면을 다시 그려도 잔액은 그대로(표시만이다)
+        await dev(p, () => { window.__dev.app.render(); });
+        await p.waitForTimeout(300);
+        expect((await snap(p)).acorns === 55, `${w}px 완료 화면을 다시 그려도 55알`);
+        await p.context().close();
+      }
+      expect(lines[0] === lines[1], `${w}px 재접속 여부와 상관없이 같은 줄: ` + JSON.stringify(lines));
+    }
+  });
+
   await test('L37 내장 예문의 영한 강조: 풀 때는 해석에서 학습 표현에 대응하는 부분만 칠하고(영어 정답은 가려 둠) 정답 공개 뒤에는 영어 표현도 같은 색이며, 바꾼 번역 19장은 새 번역과 구간으로 보이고, 예전 번역으로 담아 둔 카드나 고친 번역에는 강조를 생략하고, 요청은 없다', async () => {
     const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     const look = (p) => dev(p, () => { const q = (s) => document.querySelector(s); const ko = q('#q-ko'); const m = q('#q-ko-mark'); const ex = q('.q-line .expr'); const cs = m ? getComputedStyle(m) : null; const es = ex ? getComputedStyle(ex) : null; const line = q('.q-line'); return { ko: ko ? ko.childNodes[0].textContent + (m ? '' : '') : '', full: ko ? ko.innerText.split(' · ')[0].replace(/\s+/g, ' ').trim() : '', mark: m ? m.textContent : '', bg: cs ? cs.backgroundColor : '', color: cs ? cs.color : '', weight: cs ? cs.fontWeight : '', exDone: !!ex && ex.classList.contains('done'), exColor: es ? es.color : '', exBg: es ? es.backgroundColor : '', lineText: line ? line.innerText.replace(/\s+/g, ' ') : '', fits: document.documentElement.scrollWidth <= innerWidth, koIn: ko ? ko.getBoundingClientRect().right <= innerWidth : null, reqs: window.__dev.requests.length }; });
