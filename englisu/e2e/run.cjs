@@ -7942,10 +7942,10 @@ async function chooseDevice(page) {
       await target.click();
       await p.waitForSelector('#cf-keep');
       await p.waitForTimeout(150);
-      const cf = () => dev(p, () => { const m = document.querySelector('main'); const en = document.querySelector('#cf-en'); const r = en.getBoundingClientRect(); const mr = m.getBoundingClientRect(); return { top: m.scrollTop, enIn: r.top >= mr.top && r.bottom <= mr.bottom, mark: (en.querySelector('mark') || {}).textContent || '', blank: /＿/.test(en.textContent), ko: (document.querySelector('#cf-ko') || {}).textContent || '', from: (document.querySelector('#cf-ko') || { dataset: {} }).dataset.from || '', tr: !!document.querySelector('#cf-translate'), oldBtn: /이 대목의 번역 보기/.test(m.innerText), reqs: window.__dev.requests.length, fits: document.documentElement.scrollWidth <= innerWidth }; });
+      const cf = () => dev(p, () => { const m = document.querySelector('main'); const en = document.querySelector('#cf-en'); const r = en.getBoundingClientRect(); const mr = m.getBoundingClientRect(); return { top: m.scrollTop, enIn: r.top >= mr.top && r.bottom <= mr.bottom, mark: (en.querySelector('mark') || {}).textContent || '', blank: /＿/.test(en.textContent), ko: (document.querySelector('#cf-ko') || {}).textContent || '', from: (document.querySelector('#cf-ko') || { dataset: {} }).dataset.from || '', tr: !!document.querySelector('#cf-translate'), trText: (document.querySelector('#cf-translate') || {}).textContent || '', oldBtn: /이 대목의 번역 보기/.test(m.innerText), reqs: window.__dev.requests.length, fits: document.documentElement.scrollWidth <= innerWidth }; });
       let c = await cf();
       expect(at.top > 0 && c.top === 0 && c.enIn && c.mark.length > 0 && !c.blank && c.fits, `${tag} 아래쪽 줄의 [뜻 고르기]: 선택지가 아니라 강조한 원문 카드 맨 위부터 보임(목록은 ${at.top}px 내려가 있었음): ` + JSON.stringify(c));
-      expect(!c.ko && c.tr && !c.oldBtn && c.reqs === before.reqs, `${tag} 번역이 없는 문장 · AI 사용 중: [번역하기(AI)] 단추(누르기 전 요청 없음): ` + JSON.stringify(c));
+      expect(!c.ko && c.tr && c.trText === '✦ 번역하기' && !c.oldBtn && c.reqs === before.reqs, `${tag} 번역이 없는 문장 · AI 사용 중: [✦ 번역하기] 단추(퀴즈와 같은 이름. 누르기 전 요청 없음): ` + JSON.stringify(c));
       await shot(p, `173-sense-context-${w}`);
       // 번역: 누르면 보낼 내용을 보여 주고, 취소하면 보내지 않는다 → 승인해야 한 번 보낸다
       await p.locator('#cf-translate').click();
@@ -7995,7 +7995,7 @@ async function chooseDevice(page) {
       await dev(p, () => { const m = document.querySelector('main'); m.style.scrollBehavior = 'auto'; m.scrollTop = m.scrollHeight; m.style.scrollBehavior = ''; });
       await p.locator('#cf-start').click();
       await p.waitForSelector('#cf-keep');
-      const one = async () => dev(p, () => { const m = document.querySelector('main'); const en = document.querySelector('#cf-en').getBoundingClientRect(); const ko = document.querySelector('#cf-ko'); const kr = ko ? ko.getBoundingClientRect() : null; const mr = m.getBoundingClientRect(); return { top: m.scrollTop, term: document.querySelector('#cf-ask b').textContent, enIn: en.top >= mr.top && en.bottom <= mr.bottom, ko: ko ? ko.textContent : '', koIn: !!kr && kr.top >= mr.top && kr.bottom <= mr.bottom, tr: !!document.querySelector('#cf-translate'), fold: /이 대목의 번역 보기/.test(m.innerText), reqs: window.__dev.requests.length }; });
+      const one = async () => dev(p, () => { const m = document.querySelector('main'); const en = document.querySelector('#cf-en').getBoundingClientRect(); const ko = document.querySelector('#cf-ko'); const kr = ko ? ko.getBoundingClientRect() : null; const mr = m.getBoundingClientRect(); return { top: m.scrollTop, term: document.querySelector('#cf-ask b').textContent, enIn: en.top >= mr.top && en.bottom <= mr.bottom, ko: ko ? ko.textContent : '', koIn: !!kr && kr.top >= mr.top && kr.bottom <= mr.bottom, tr: !!document.querySelector('#cf-translate'), trText: (document.querySelector('#cf-translate') || {}).textContent || '', fold: /이 대목의 번역 보기/.test(m.innerText), reqs: window.__dev.requests.length }; });
       const c1 = await one();
       expect(c1.top === 0 && c1.enIn && c1.ko.includes('기존 번역') && c1.koIn && !c1.tr && !c1.fold && c1.reqs === 0, '320px 기존 번역이 있는 문장: 원문과 번역이 펼쳐진 채 맨 위부터, 번역 단추 없음, 요청 0건: ' + JSON.stringify(c1));
       await shot(p, '173-sense-context-ko-320');

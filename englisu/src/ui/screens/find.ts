@@ -509,7 +509,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
                     { style: 'margin-top:8px' },
                     st.trFail?.[en] ? h('div.tiny', { id: 'cf-tr-fail', role: 'status', style: 'margin-bottom:6px' }, '번역을 가져오지 못했어요. ' + st.trFail[en]) : null,
                     btn(
-                      st.trFail?.[en] ? '다시 번역하기(AI)' : '번역하기(AI)',
+                      st.trFail?.[en] ? '✦ 다시 번역하기' : '✦ 번역하기',
                       () => {
                         const tmp = { en } as Sentence;
                         translateConsent(
