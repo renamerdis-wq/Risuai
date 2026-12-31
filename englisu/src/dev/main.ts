@@ -147,6 +147,17 @@ const host: Host = {
         return JSON.stringify([...(pro ? [{ sentenceId: pro.x.id, quote: pro.w, meaningKo: '그' }] : []), { sentenceId: long.id, quote: long.en, meaningKo: '문장 전체' }, { sentenceId: ss[0].id, quote: 'not in the text at all', meaningKo: '없음' }]);
       }
       if (how === 'empty') return '[]';
+      if (how === 'trjunk') {
+        // (L41) 추천은 정상이고 번역만 이상한 답: 영어 그대로 · JSON 조각 · 지나치게 긴 글
+        const list = JSON.parse(cannedRecommend(messages[messages.length - 1].content)) as any[];
+        const bad = ['This is not Korean at all.', '{"ko":"조각"}', '길다 '.repeat(400)];
+        return JSON.stringify(list.map((o, i) => ({ ...o, sentenceKo: bad[i % bad.length] })));
+      }
+      if (how === 'trall') {
+        // (L41) 부탁하지 않은 문장에도 번역을 붙여 온 답: 부탁한 것만 받아야 한다
+        const list = JSON.parse(cannedRecommend(messages[messages.length - 1].content)) as any[];
+        return JSON.stringify(list.map((o) => ({ ...o, sentenceKo: '부탁하지 않은 번역일 수 있어요.' })));
+      }
       if (how === 'long') {
         // 합성한 긴 정상 응답(16,850자쯤): 한 후보의 설명이 아주 길다
         const base = JSON.parse(cannedRecommend(messages[messages.length - 1].content));

@@ -30,3 +30,11 @@ row('9문장(보통)', Array(9).fill(MID));
 row('3문장(짧음)', [SHORT, SHORT, SHORT]);
 row('3문장(긺)', [LONG, LONG, LONG]);
 row('9문장(긺)', Array(9).fill(LONG));
+
+// 실제로 구현한 요청의 증가분(지시문과 번호 목록): 어림(220자 + 문장당 6자)과 견준다
+for (const n of [1, 3, 9]) {
+  const sent = Array.from({ length: n }, (_, i) => ({ n: 's' + (i + 1), en: MID }));
+  const before = len(buildRequest('recommend', sent as any, 'B1', false));
+  const after = len(buildRequest('recommend', sent as any, 'B1', false, false, sent.map((s) => s.n)));
+  console.log(`구현한 요청의 증가분 · ${n}문장: +${after - before}자`);
+}

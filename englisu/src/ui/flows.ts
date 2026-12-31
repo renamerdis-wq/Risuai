@@ -345,7 +345,7 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
         if (!hit) throw new Error('miss');
         // 저장할 때의 임시 번호가 지금과 다를 수 있으므로 번호를 지금 것으로 바꿔 검증한다.
         const stored = JSON.parse(JSON.stringify(hit.result).replace(/"sentenceId":"[^"]*"/g, `"sentenceId":${JSON.stringify(s.n)}`));
-        cachedCands.push(...validateResponse(kind, JSON.stringify(stored), [s], { knownQuotes: known() }));
+        cachedCands.push(...validateResponse(kind, JSON.stringify(stored), [s], { knownQuotes: known(), translate: 'any' }));
       } catch {
         todo.push(s);
       }
@@ -354,7 +354,7 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
     const hit = data.cache.find((c) => c.key === keyOf(sentences));
     if (hit) {
       try {
-        cachedCands.push(...validateResponse(kind, JSON.stringify(hit.result), sentences, { knownQuotes: known() }));
+        cachedCands.push(...validateResponse(kind, JSON.stringify(hit.result), sentences, { knownQuotes: known(), translate: 'any' }));
         todo = [];
       } catch {
         /* 맞지 않는 캐시는 쓰지 않는다 */
@@ -370,6 +370,9 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
   }
 
   let includeKo = false;
+  // (L41) 번역이 없는 문장은 추천과 함께 번역을 받는다(추천이 나온 문장만. 호출은 늘지 않는다). 승인 화면에서 끌 수 있다. 기존 번역 포함과는 따로다.
+  const noKo = kind === 'recommend' ? todo.filter((s) => !s.ko).map((s) => s.n) : [];
+  let withTr = noKo.length > 0;
   const detected = [...new Set([...data.settings.maskNames, ...detectNames(todo.map((s) => s.en))])];
   const masked = new Set<string>(data.settings.maskNames);
   let useMask = masked.size > 0;
@@ -383,7 +386,7 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
       const budgetBox = h('div');
       const build = () => {
         const m = useMask ? maskNames(todo, [...masked]) : { sentences: todo, restore: {} as Record<string, string> };
-        return { messages: buildRequest(kind, m.sentences, level, includeKo, lean), restore: m.restore };
+        return { messages: buildRequest(kind, m.sentences, level, includeKo, lean, withTr ? noKo : []), restore: m.restore, translate: new Set(withTr ? noKo : []) };
       };
       const send = btn(kind === 'recommend' ? `${todo.length}문장 보내고 추천받기` : `${todo.length}문장 분석하기`, () => go(), 'pri grow');
       // 문장 제외·번역 포함·이름 가리기를 바꿀 때마다 다시 계산한다.
@@ -460,6 +463,25 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
               },
               h('span.check', { html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' }),
               h('span', '기존 번역 포함'),
+            )
+          : null,
+        noKo.length
+          ? h(
+              'button.row' + (withTr ? '.on' : ''),
+              {
+                type: 'button',
+                id: 'ai-with-tr',
+                'aria-pressed': String(withTr),
+                style: 'padding:8px 0;width:100%;text-align:left',
+                onclick: (e: Event) => {
+                  withTr = !withTr;
+                  (e.currentTarget as HTMLElement).classList.toggle('on', withTr);
+                  (e.currentTarget as HTMLElement).setAttribute('aria-pressed', String(withTr));
+                  refresh();
+                },
+              },
+              h('span.check', { html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' }),
+              h('span', h('span', `번역이 없는 문장도 함께 번역해요 · ${noKo.length}문장`), h('div.tiny', { id: 'ai-with-tr-note' }, '표현을 고른 문장만 번역해요. 응답이 길어져 시간 · 요금이 조금 늘 수 있어요.')),
             )
           : null,
         h('label.lab', '이름 가리기 · 누른 이름은 전송용 사본에서만 가명으로 바꿔요'),
@@ -560,7 +582,7 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
             const stats: ValidateStats = { raw: 0, invalid: 0, known: 0, over: 0 };
             const lemmaOf = (w: string) => wordIndex().byForm.get(w)?.[0]?.lemma || w;
             try {
-              cands = validateResponse(kind, unmaskText(text, req.restore), todo, { known: data.cards.filter((c) => c.active).map((c) => ({ answer: c.answer, meaningKo: c.meaningKo })), lemmaOf, stats });
+              cands = validateResponse(kind, unmaskText(text, req.restore), todo, { known: data.cards.filter((c) => c.active).map((c) => ({ answer: c.answer, meaningKo: c.meaningKo })), lemmaOf, stats, translate: req.translate });
               if (!cands.length && stats.raw > 0 && stats.invalid === stats.raw) throw new Error('전부 무효');
             } catch {
               finish(usage, b.id, { status: 'fail', ms, code: 'INVALID_RESULT', outChars: text.length });
@@ -683,7 +705,7 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
 }
 
 function toCacheShape(kind: AnalysisKind, cands: ExpressionCandidate[]): unknown {
-  const one = (c: ExpressionCandidate) => ({ sentenceId: c.sentenceN, quote: c.quote, meaningKo: c.meaningKo, usageKo: c.usageKo, register: c.register, hintKo: c.hintKo, reasonKo: c.reasonKo, choiceTarget: c.choice?.target, distractors: c.choice?.distractors, level: c.estLevel, alternatives: c.alternates, shortTarget: c.short?.text, feedback: c.feedback, example: c.example, noteKo: c.noteKo });
+  const one = (c: ExpressionCandidate) => ({ sentenceKo: c.sentenceKo, sentenceId: c.sentenceN, quote: c.quote, meaningKo: c.meaningKo, usageKo: c.usageKo, register: c.register, hintKo: c.hintKo, reasonKo: c.reasonKo, choiceTarget: c.choice?.target, distractors: c.choice?.distractors, level: c.estLevel, alternatives: c.alternates, shortTarget: c.short?.text, feedback: c.feedback, example: c.example, noteKo: c.noteKo });
   if (kind === 'recommend') return cands.map(one);
   const by = new Map<string, unknown[]>();
   for (const c of cands) by.set(c.sentenceN, [...(by.get(c.sentenceN) || []), one(c)]);

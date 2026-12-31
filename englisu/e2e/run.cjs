@@ -9440,6 +9440,71 @@ async function chooseDevice(page) {
     }
   });
 
+  await test('L41 추천과 함께 번역: 승인 화면에 "번역이 없는 문장도 함께 번역해요"가 켜진 채 보이고 끌 수 있으며(끄면 요청이 예전 그대로), 호출은 한 번뿐이고, 받은 번역은 추천 줄에 "AI 해석"으로 보이며 담은 문장에만 AI 해석으로 저장되고, 이상한 번역은 번역만 버리고 추천은 남는다', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    const toSheet = async (w, hgt) => {
+      const p = await open('date=2026-06-10&chat=en&lex=on&ai=hold', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); const s = a.store.data.settings; s.savedNoticeShown = true; s.provider = 'risu'; s.aiMode = 'deep'; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find'); });
+      await p.waitForSelector('#lex-ai');
+      await p.locator('#lex-ai').click();
+      await aiPick(p);
+      await p.waitForSelector('.sheet .btn.pri');
+      return p;
+    };
+    const sheet = (p) => dev(p, () => { const b = document.querySelector('#ai-with-tr'); const pre = document.querySelector('.sheet .pre'); const r = b ? b.getBoundingClientRect() : null; return { has: !!b, on: b ? b.classList.contains('on') : null, text: b ? b.innerText.replace(/\s+/g, ' ') : null, fits: r ? r.left >= 0 && r.right <= innerWidth && r.height >= 44 : null, asks: pre ? /"translate":\[/.test(pre.textContent) : null, field: pre ? pre.textContent.includes('"sentenceKo"') : null, reqs: window.__dev.requests.length }; });
+    const send = async (p, how) => { await p.locator('.sheet .btn.pri').last().click(); await p.waitForSelector('#ai-job'); await p.waitForTimeout(350); await dev(p, (how) => window.__dev.release(how), how); await p.waitForSelector('#sec-ai', { timeout: 8000 }).catch(() => {}); if (!(await p.locator('#sec-ai').count()) && (await p.locator('#ai-job .btn.pri').count())) await p.locator('#ai-job .btn.pri').first().click(); await p.waitForSelector('#sec-ai'); await p.waitForTimeout(500); };
+    const recs = (p) => dev(p, () => ({ rows: [...document.querySelectorAll('#sec-ai .urow')].map((r) => ({ term: (r.querySelector('.uterm') || {}).textContent, ko: (r.querySelector('.uko-line, .ko') || {}).textContent || '', chip: /AI 해석/.test(r.innerText), text: r.innerText.replace(/\s+/g, ' ') })), trs: Object.keys(window.__dev.app.scratch.find.trs || {}).length, trText: Object.values(window.__dev.app.scratch.find.trs || {}).join(' | '), reqs: window.__dev.requests.length, body: (window.__dev.requests[0] || []).map((m) => m.content).join('\n') }));
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}px`;
+      // ── 기본(켜짐) ──
+      let p = await toSheet(w, hgt);
+      let v = await sheet(p);
+      expect(v.has && v.on && /^번역이 없는 문장도 함께 번역해요 · \d+문장/.test(v.text) && v.text.includes('표현을 고른 문장만 번역해요') && v.fits && v.asks && v.field && v.reqs === 0, `${tag} 승인 화면: 번역 선택이 켜진 채 보이고(대상 수 · 비용 안내), 보낼 내용에 번역할 문장 번호가 있으며 승인 전 요청 0회: ` + JSON.stringify(v));
+      await shot(p, `200-l41-consent-${w}`);
+      // 끄면 요청이 예전 그대로
+      await p.locator('#ai-with-tr').click();
+      v = await sheet(p);
+      expect(!v.on && !v.asks && !v.field && v.reqs === 0, `${tag} 번역 선택을 끔: 보낼 내용에 번역 부탁이 없음: ` + JSON.stringify(v));
+      await p.locator('#ai-with-tr').click();
+      await send(p, 'ok');
+      let r = await recs(p);
+      const withTr = r.rows.filter((x) => x.chip);
+      expect(r.reqs === 1 && r.rows.length >= 1 && withTr.length === r.rows.length && (r.trText.match(/모의 번역이에요/g) || []).length === r.rows.length && r.trs === r.rows.length && /"translate":\[/.test(r.body), `${tag} 추천 도착: 호출 1회 · 추천마다 문장 번역이 "AI 해석"으로 보임: ` + JSON.stringify({ reqs: r.reqs, rows: r.rows.map((x) => [x.term, x.chip]), trs: r.trs, trText: r.trText, asked: /"translate":\[/.test(r.body) }));
+      if (w === 390) await shot(p, '200-l41-recs-390');
+      // 하나만 골라 담는다: 그 문장에만 AI 해석으로 저장되고, 고르지 않은 추천의 번역은 저장되지 않는다
+      await p.locator('#sec-ai .urow').first().click();
+      await p.waitForTimeout(150);
+      await p.locator('#lex-save').click();
+      await p.waitForSelector('.urow.saved');
+      const saved = await dev(p, () => { const d = window.__dev.app.store.data; return { n: d.sentences.length, s: d.sentences.map((x) => ({ ko: x.ko || null, src: x.koSource || null, link: x.link })), cards: d.cards.length, reqs: window.__dev.requests.length }; });
+      expect(saved.n === 1 && saved.cards === 1 && saved.s[0].src === 'ai' && saved.s[0].link === 'confirmed' && /모의 번역이에요/.test(saved.s[0].ko) && saved.reqs === 1, `${tag} 하나만 담음: 그 문장에만 AI 해석으로 저장(추가 호출 없음), 고르지 않은 추천의 번역은 저장되지 않음: ` + JSON.stringify(saved));
+      // 퀴즈에서 그 번역이 AI 해석으로 보인다
+      await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; a.render(); });
+      await p.waitForTimeout(1400);
+      for (let i = 0; i < 4 && (await p.locator('.overlay button', { hasText: '닫기' }).count()); i++) { await p.locator('.overlay button', { hasText: '닫기' }).first().click(); await p.waitForTimeout(300); }
+      await p.locator('.actionbar .btn.pri').click();
+      await p.waitForSelector('input.blank');
+      const q = await dev(p, () => ({ src: (document.querySelector('#q-ko-src') || {}).textContent || null, ko: (document.querySelector('#q-ko') || {}).textContent || null, tr: !!document.querySelector('#q-translate') }));
+      expect(q.src === '· AI 해석' && /모의 번역이에요/.test(q.ko) && !q.tr, `${tag} 퀴즈: 받은 번역이 AI 해석으로 보이고 따로 번역하기 단추가 없음: ` + JSON.stringify(q));
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+      // ── 번역 선택을 끄고 보냄: 번역 없음 ──
+      p = await toSheet(w, hgt);
+      await p.locator('#ai-with-tr').click();
+      await send(p, 'ok');
+      r = await recs(p);
+      expect(r.reqs === 1 && r.rows.length >= 1 && r.rows.every((x) => !x.chip) && r.trs === 0 && !/"translate":\[/.test(r.body), `${tag} 번역 선택을 끄고 보냄: 추천만 오고 번역은 없음: ` + JSON.stringify({ rows: r.rows.map((x) => [x.term, x.chip]), trs: r.trs }));
+      await p.context().close();
+      // ── 이상한 번역: 번역만 버리고 추천은 남는다 ──
+      p = await toSheet(w, hgt);
+      await send(p, 'trjunk');
+      r = await recs(p);
+      expect(r.reqs === 1 && r.rows.length >= 1 && r.rows.every((x) => !x.chip) && r.trs === 0, `${tag} 이상한 번역(영어 · JSON 조각 · 지나치게 긴 글): 번역만 버리고 추천 ${r.rows.length}개는 그대로: ` + JSON.stringify({ rows: r.rows.map((x) => [x.term, x.chip]), trs: r.trs }));
+      await p.context().close();
+    }
+  });
+
   await test('L37 내장 예문의 영한 강조: 풀 때는 해석에서 학습 표현에 대응하는 부분만 칠하고(영어 정답은 가려 둠) 정답 공개 뒤에는 영어 표현도 같은 색이며, 바꾼 번역 19장은 새 번역과 구간으로 보이고, 예전 번역으로 담아 둔 카드나 고친 번역에는 강조를 생략하고, 요청은 없다', async () => {
     const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     const look = (p) => dev(p, () => { const q = (s) => document.querySelector(s); const ko = q('#q-ko'); const m = q('#q-ko-mark'); const ex = q('.q-line .expr'); const cs = m ? getComputedStyle(m) : null; const es = ex ? getComputedStyle(ex) : null; const line = q('.q-line'); return { ko: ko ? ko.childNodes[0].textContent + (m ? '' : '') : '', full: ko ? ko.innerText.split(' · ')[0].replace(/\s+/g, ' ').trim() : '', mark: m ? m.textContent : '', bg: cs ? cs.backgroundColor : '', color: cs ? cs.color : '', weight: cs ? cs.fontWeight : '', exDone: !!ex && ex.classList.contains('done'), exColor: es ? es.color : '', exBg: es ? es.backgroundColor : '', lineText: line ? line.innerText.replace(/\s+/g, ' ') : '', fits: document.documentElement.scrollWidth <= innerWidth, koIn: ko ? ko.getBoundingClientRect().right <= innerWidth : null, reqs: window.__dev.requests.length }; });

@@ -253,6 +253,18 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     };
     setTimeout(settle, 0);
   };
+  /**
+   * (L41) 추천과 함께 받은 문장 번역을 이번 찾기의 번역으로 받아 둔다: 그 문장에 번역이 없고, 이번 찾기에서 이미 받은 번역도 없을 때만
+   * (기존 번역 · 먼저 받은 번역 · 직접 고친 번역을 늦은 응답이 덮지 않는다). 문장을 담을 때에만 그 문장에 'AI 해석'으로 저장된다.
+   */
+  const keepTr = (got: { cand: ExpressionCandidate; source: { en: string; ko?: string } }[]) => {
+    for (const r of got) if (r.cand.sentenceKo && !r.source.ko && !st.trs?.[r.source.en]) (st.trs ??= {})[r.source.en] = r.cand.sentenceKo;
+  };
+  /** 담을 때의 문장 항목: 이번 찾기에서 받은 AI 번역이 있으면 그것을 'AI 해석'으로, 없으면 기존 번역(길이로 맞춘 것은 미확정) */
+  const itemOf = (c: { en: string; ko?: string; approx?: boolean }) => {
+    const tr = !c.ko ? st.trs?.[c.en] : undefined;
+    return tr ? { en: c.en, ko: tr, koSource: 'ai' as const, link: 'confirmed' as const } : { en: c.en, ko: c.ko, koSource: 'existing' as const, link: c.ko ? (c.approx ? ('unconfirmed' as const) : ('confirmed' as const)) : ('none' as const) };
+  };
   const noFind = (pickEn?: string, why?: string) => {
     const picks = recallPicks(data, app.store.today());
     const startRecall = async () => {
@@ -854,8 +866,8 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         term: r.cand.quote,
         ko: r.cand.meaningKo,
         en: at === undefined ? en : [en.slice(0, at), h('mark', r.cand.quote), en.slice(at + r.cand.quote.length)],
-        koLine: r.source.ko,
-        tags: [r.cand.estLevel ? chip(`AI 추정 ${r.cand.estLevel}`) : null].filter(Boolean),
+        koLine: r.source.ko || st.trs?.[en],
+        tags: [r.cand.estLevel ? chip(`AI 추정 ${r.cand.estLevel}`) : null, !r.source.ko && st.trs?.[en] ? chip('AI 해석') : null].filter(Boolean),
         act: at === undefined ? btn('위치 고르기', () => (openSet.add(k), (app.scratch.findPos = k), rerender()), 'sm sense-btn') : null,
         need: at === undefined ? () => (openSet.add(k), (app.scratch.findPos = k), rerender()) : undefined,
       });
@@ -884,7 +896,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         const before = JSON.stringify({ c: data.cards.length, s: data.sentences.length, lu: data.lexUser });
         const made: Card[] = [];
         const done: { key: string; ai: boolean }[] = [];
-        const items = [...dSel.map(sentenceItem), ...cSel.map(sentenceItem), ...aSel.map((r) => ({ en: r.source.en, ko: r.source.ko, koSource: 'existing' as const, link: r.source.ko ? (r.source.approx ? ('unconfirmed' as const) : ('confirmed' as const)) : ('none' as const) }))];
+        const items = [...dSel.map(sentenceItem), ...cSel.map(sentenceItem), ...aSel.map((r) => itemOf(r.source))];
         const { saved: sents, ok } = await saveSentences(app, items, st.work, st.loaded?.chat.key);
         if (!ok) {
           // 원문을 저장하지 못했다: 만든 것을 남기지 않고, 고른 것은 그대로 둔다.
@@ -1089,7 +1101,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
   }
 
   const approved = () => st.cands.filter((c) => !st.off.has(c.n));
-  const saveItem = (c: Candidate) => ({ en: c.en, ko: c.ko, koSource: 'existing' as const, link: c.ko ? (c.approx ? ('unconfirmed' as const) : ('confirmed' as const)) : ('none' as const) });
+  const saveItem = (c: Candidate) => itemOf(c);
 
   /* ----- AI 추천 결과(사전 결과가 없는 경우에만 따로 보여 준다. 있으면 위의 통합 목록에 이어 붙는다) ----- */
   if (st.recs && (!scan || (!autoPicks().length && !confirmList().length && !st.recs.length && !st.savedKeys?.size))) {
@@ -1137,6 +1149,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       if (!(await app.confirm('다른 문장을 추천받을까요?', `남은 후보 ${rest.length}문장을 한 번 더 보내야 해요. 이용 요금이 발생할 수 있어요.`, '보낼 내용 확인'))) return;
       analysisConsent(app, 'recommend', rest.map((c) => ({ n: c.n, en: c.en, ko: c.ko })), (res) => {
         const add = res.cands.map((cand) => ({ cand, source: st.cands.find((c) => c.n === cand.sentenceN)! })).filter((x) => x.source);
+        keepTr(add);
         st.recs = [...(st.recs || []), ...add].slice(0, CONFIG.recommend.max);
         rerender();
       }, undefined, { owner: st });
@@ -1152,7 +1165,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         return h(
           'div.card',
           h('div.en', at === undefined ? en : [en.slice(0, at), h('mark', r.cand.quote), en.slice(at + r.cand.quote.length)]),
-          r.source.ko ? h('div.ko', { style: 'margin-top:4px' }, r.source.ko, ' ', h('span.tiny', '· 기존 번역')) : null,
+          r.source.ko ? h('div.ko', { style: 'margin-top:4px' }, r.source.ko, ' ', h('span.tiny', '· 기존 번역')) : st.trs?.[en] ? h('div.ko', { style: 'margin-top:4px', 'data-from': 'ai' }, st.trs[en], ' ', h('span.tiny', '· AI 해석')) : null,
           h('div.ko.lead', { style: 'margin-top:10px' }, h('mark', r.cand.quote), ' ', r.cand.meaningKo),
           r.cand.reasonKo ? h('div.muted', { style: 'margin-top:4px' }, r.cand.reasonKo) : null,
           h('div.row.wrap', { style: 'margin-top:8px' }, r.cand.estLevel ? chip(`AI 추정 ${r.cand.estLevel}`) : null, r.cand.register && r.cand.register !== 'neutral' ? chip(r.cand.register, 'warn') : null, chip('직접 입력'), r.cand.choice ? chip('보기 도움 있음') : null),
@@ -1277,6 +1290,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
             approved().map((c) => ({ n: c.n, en: c.en, ko: c.ko })),
             (res) => {
               const got = res.cands.map((cand) => ({ cand, source: allCands.find((c) => c.n === cand.sentenceN)! })).filter((x) => x.source);
+              keepTr(got);
               st.cached = res.cached;
               // (L25) 사전 결과가 있으면 같은 목록에 'AI 추천'으로 이어 붙인다: 이미 있는 것은 다시 넣지 않고, 사전 쪽의 선택과 고른 뜻은 그대로다.
               if (scan && (autoPicks().length || confirmList().length || (st.savedKeys?.size || 0) > 0 || (st.recs || []).length)) {
