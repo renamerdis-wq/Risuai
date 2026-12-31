@@ -268,7 +268,7 @@ export async function bilingual(app: App, params: Record<string, any> = {}): Pro
     const { saved, added, ok } = await saveSentences(app, items, work);
     if (!ok) return; // 저장 실패: 선택은 그대로 둔다
     delete app.scratch.bi;
-    const withEn = saved.filter((s) => s.en && s.link !== 'unconfirmed');
+    const withEn = saved.filter((s) => s.en);
     app.back();
     app.sheet((close) => [
       h('div.center', mascot('reward', 88)),

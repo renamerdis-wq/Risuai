@@ -15,7 +15,7 @@ import { pairedKo, suggestSenses, type SenseHint } from '../../core/senseHint';
 import { cleanMeaning, isMuted, MEANING_MAX, mute, rememberSense, scopeOfChat, userSenses } from '../../core/lexUser';
 import { pickCandidates, type Candidate } from '../../core/extract';
 import { rankByDistribution } from '../../core/level';
-import { recallPicks, startSession, resumableSession } from '../../core/store';
+import { mergeIntoSession, recallPicks, startSession, resumableSession } from '../../core/store';
 import type { Card, Cefr, Sentence } from '../../core/types';
 import type { App } from '../app';
 import { exampleCandidates, exampleRoom } from '../../core/examples';
@@ -381,6 +381,10 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       const recentLv = data.cards.filter((c) => c.srs.stage >= 0 && c.estLevel).map((c) => c.estLevel as Cefr);
       const only = () => startSession(data, today, { only: rankByDistribution(mine, recentLv, learnerLevel(app)).map((c) => c.id) });
       data.session = plan.queue.length && (!mine.length || plan.queue.some((id) => ids.has(id))) ? plan : mine.length ? only() : plan;
+    } else {
+      // (L40-1) 풀던 묶음이 있으면 방금 담은 새 카드를 거기에 한 번 합친다(목표까지 남은 자리만큼. 넘치면 서재에 두고 알린다).
+      const m = mergeIntoSession(data, today, mine.map((c) => c.id));
+      if (m.kept) app.toast(m.added ? `${m.added}장은 오늘 묶음에 넣고, ${m.kept}장은 서재에 담아 뒀어요.` : `오늘 목표가 차서 ${m.kept}장은 서재에 담아 뒀어요.`, 3600);
     }
     await app.save('core', 'settings');
     delete app.scratch.find;

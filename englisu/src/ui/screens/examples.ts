@@ -8,7 +8,7 @@ import { btn, chip, h, ICON } from '../dom';
 import { mascot } from '../mascot';
 import { makeManualCard } from '../../core/cards';
 import { EXAMPLE_WORK, exampleCandidates, exampleBlank, exampleRoom, exampleStart, exampleTotal, type Example } from '../../core/examples';
-import { resumableSession, startSession } from '../../core/store';
+import { mergeIntoSession, resumableSession, startSession } from '../../core/store';
 import { learnerLevel, saveSentences } from '../flows';
 
 export function examples(app: App): HTMLElement {
@@ -62,7 +62,7 @@ export function examples(app: App): HTMLElement {
       if (!resumableSession(data, today)) {
         const plan = startSession(data, today);
         data.session = plan.queue.some((id) => made.includes(id)) ? plan : startSession(data, today, { only: made });
-      }
+      } else mergeIntoSession(data, today, made); // (L40-1) 풀던 묶음에 방금 담은 예문을 합친다
       if (!(await app.save('core', 'settings'))) return undo('저장하지 못했어요. 고른 예문은 그대로 두었어요. 다시 눌러 주세요.');
       delete app.scratch.examples;
       app.stack = [{ name: 'today' }];

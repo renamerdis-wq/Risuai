@@ -75,9 +75,12 @@ export function gradeCard(card: Card, g: GradeInput): GradeOutcome {
   return { card: next, log, requeue };
 }
 
-/** 출제할 수 있는 카드인지: 활성, 아는 표현 아님, 원문 있음, 번역 연결이 확인됨 */
+/**
+ * 출제할 수 있는 카드인지: 활성, 아는 표현 아님, 원문 있음.
+ * (L40) 번역 연결이 미확정(길이로 맞춘 번역)이어도 출제한다: 영어 원문 · 빈칸 · 뜻이 있으면 배울 수 있고, 그 번역은 '참고 번역'으로만 보인다.
+ */
 export function isSchedulable(card: Card, sentence: Sentence | undefined): boolean {
-  return !!sentence && card.active && !card.known && !!sentence.en && sentence.link !== 'unconfirmed';
+  return !!sentence && card.active && !card.known && !!sentence.en;
 }
 
 export function dueCards(cards: Card[], sentences: Map<string, Sentence>, today: LocalDate): Card[] {

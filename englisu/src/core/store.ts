@@ -11,7 +11,7 @@ import { emptyUsage, prune, type UsageState } from './usage';
 import { localDate, type Clock, systemClock } from './dates';
 import { emptyDomainLevel, emptyLevelState } from './level';
 import { cardKind, type CardKind } from './cards';
-import { dueCards, learnedToday, newCards, recallCards } from './srs';
+import { dueCards, isSchedulable, learnedToday, newCards, recallCards } from './srs';
 import { dayPlan, mixCards, type DayPlan } from './plan';
 import { DOMAINS, type AppData, type Card, type Sentence, type SessionState, type Settings, type StorageChoice } from './types';
 import { normalizeAnswer } from './text';
@@ -368,7 +368,7 @@ export type SentenceStatus = 'bookmark' | 'unconfirmed' | 'unanalyzed' | 'learni
 
 export function sentenceStatus(s: Sentence, cards: Card[]): SentenceStatus {
   if (!s.en) return 'bookmark';
-  if (s.link === 'unconfirmed') return 'unconfirmed';
+  // (L40) 번역 연결이 미확정이어도 학습 상태는 그대로 적는다(번역 확인은 원하는 사람만 한다).
   const mine = cards.filter((c) => c.sentenceId === s.id);
   if (!mine.length) return 'unanalyzed';
   return mine.every((c) => c.known) ? 'known' : 'learning';
@@ -438,6 +438,28 @@ export function recallPicks(data: AppData, today: string): Card[] {
   const map = new Map(data.sentences.map((s) => [s.id, s]));
   const done = new Set(data.reviews.filter((r) => r.date === today && r.first !== 'skipped').map((r) => r.cardId));
   return recallCards(data.cards, map, today, done).slice(0, plan.goalLeft);
+}
+
+/**
+ * (L40-1) 풀던 묶음에 방금 담은 새 카드를 한 번 합친다. 지금 문항 · 채점 · 힌트 · 추가 연습과 복습 순서는 건드리지 않는다:
+ * 새 카드는 아직 풀지 않은 정규 카드 뒤, 추가 연습(다시 나오는 카드) 앞에 넣는다.
+ * 넣는 수는 '목표까지 남은 장수 − 이미 기다리는 정규 카드'까지다. 넘치는 것은 서재에 두고 그 수를 돌려준다.
+ */
+export function mergeIntoSession(data: AppData, today: string, ids: string[]): { added: number; kept: number } {
+  const s = data.session;
+  if (!s || s.date !== today) return { added: 0, kept: 0 };
+  const map = new Map(data.sentences.map((x) => [x.id, x]));
+  const have = new Set([...s.queue, ...s.done, ...s.skipped]);
+  const fresh = ids.filter((id, i) => ids.indexOf(id) === i && !have.has(id)).filter((id) => { const c = data.cards.find((x) => x.id === id); return !!c && c.srs.stage < 0 && isSchedulable(c, map.get(c.sentenceId)); });
+  const waiting = s.queue.filter((id) => !s.retry.includes(id)).length;
+  const room = Math.max(0, dayPlan(data, today).goalLeft - waiting);
+  const add = fresh.slice(0, room);
+  if (add.length) {
+    const at = s.queue.findIndex((id) => s.retry.includes(id));
+    s.queue.splice(at < 0 ? s.queue.length : at, 0, ...add);
+    if (s.kind === 'review') s.kind = 'mixed';
+  }
+  return { added: add.length, kept: fresh.length - add.length };
 }
 
 /** 이어 풀 수 있는 묶음이 남아 있는지(날짜가 바뀌면 버린다) */

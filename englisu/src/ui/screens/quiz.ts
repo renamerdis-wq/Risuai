@@ -366,6 +366,9 @@ export function quiz(app: App): HTMLElement {
         return rerender();
       }
     }
+    // (L40-2) 채점 전에 나가면 이 문제의 상태가 남아 다시 들어왔을 때 이어진다: '나가는 중' 표시를 풀어 둔다.
+    // (예전에는 표시가 남아, 다시 들어온 뒤에는 X를 눌러도 나가지지 않았다. 저장을 기다리는 동안의 이중 이탈 방지는 그대로다.)
+    st.leaving = false;
     if (st.recorded) delete app.scratch.quiz;
     app.tab('today');
   };
@@ -541,6 +544,8 @@ export function quiz(app: App): HTMLElement {
   }
   /* ----- 문장: 학습 표현 전체(보라색 덩어리)와 실제로 입력할 빈칸을 구분해 보여준다 ----- */
   const hasKo = !!sentence.ko && sentence.link === 'confirmed';
+  // (L40) 미확정 번역(길이로 맞춘 것): '참고 번역'으로 보여 주기만 한다. 뜻 강조 · 채점의 근거로 쓰지 않고, 확인을 요구하지 않는다.
+  const refKo = !!sentence.ko && sentence.link === 'unconfirmed';
   const en = sentence.en;
   // 화면에 보이는 범위(긴 문장은 절만 먼저 보여준다)
   const vs = !st.full && q.clause ? q.range.start - q.clause.before.length : 0;
@@ -598,7 +603,7 @@ export function quiz(app: App): HTMLElement {
           st.full ? '짧게 보기' : '전체 문장 보기',
         )
       : null,
-    hasKo
+    hasKo || refKo
       ? [
           // 번역은 늘 보인다(접는 버튼은 없앴다). 대응하는 한국어 표현을 찾았을 때만 칠한다(못 찾으면 짐작해서 칠하지 않는다).
           h(
@@ -606,7 +611,7 @@ export function quiz(app: App): HTMLElement {
             { id: 'q-ko' },
             koMark ? [sentence.ko!.slice(0, koMark[0]), h('mark.pairmark', { id: 'q-ko-mark' }, sentence.ko!.slice(koMark[0], koMark[1])), sentence.ko!.slice(koMark[1])] : sentence.ko!,
             ' ',
-            h('span.tiny', { id: 'q-ko-src' }, `· ${sentence.src === 'example' ? '예문 번역' : KO_LABEL[sentence.koSource || 'existing']}`),
+            h('span.tiny', { id: 'q-ko-src', 'data-ref': refKo ? '1' : undefined }, `· ${refKo ? '참고 번역' : sentence.src === 'example' ? '예문 번역' : KO_LABEL[sentence.koSource || 'existing']}`),
             sentence.src === 'example' ? h('div.tiny', { id: 'q-src', style: 'margin-top:4px' }, '출처 · 내장 예문') : null,
           ),
         ]

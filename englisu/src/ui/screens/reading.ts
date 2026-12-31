@@ -126,9 +126,10 @@ export function reading(app: App, params: Record<string, any>): HTMLElement {
   const koBox =
     s.link === 'unconfirmed'
       ? h(
-          'div.banner.warn',
-          h('b', '연결 확인 필요'),
-          h('div', { style: 'margin:6px 0' }, '이 번역이 위 영어 문장의 뜻이 맞는지 확인해 주세요. 확인 전에는 문제로 내지 않아요.'),
+          'div.card.flat',
+          { id: 'ref-ko' },
+          h('b', '참고 번역'),
+          h('div.tiny', { style: 'margin:6px 0' }, '길이로 맞춘 번역이라 이 문장의 뜻과 다를 수 있어요. 확인하지 않아도 학습할 수 있어요.'),
           h('div.ko', { style: 'color:inherit' }, s.ko || ''),
           h(
             'div.row.wrap',
@@ -232,7 +233,7 @@ export function reading(app: App, params: Record<string, any>): HTMLElement {
     h(
       'div.stack',
       { style: 'margin-top:16px' },
-      cards.some((c) => !c.known) && s.link !== 'unconfirmed'
+      cards.some((c) => !c.known)
         ? btn(
             '이 문장 지금 풀기',
             async () => {

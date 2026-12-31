@@ -95,10 +95,11 @@ describe('복습 간격', () => {
     const b = { ...g(manual(), '2026-01-03').card, id: 'b' };
     expect(dueCards([b, a], new Map([[S.id, S]]), '2026-01-10').map((c) => c.id)).toEqual(['a', 'b']);
   });
-  it('아는 표현·연결 미확인 문장·건너뜀은 출제하거나 기록하지 않는다', () => {
+  it('아는 표현·건너뜀은 출제하거나 기록하지 않는다. (L40) 번역 연결이 미확인인 문장의 카드는 출제한다', () => {
     const c = g(manual(), '2026-01-01').card;
     expect(dueCards([{ ...c, known: true }], new Map([[S.id, S]]), '2026-01-09')).toHaveLength(0);
-    expect(dueCards([c], new Map([[S.id, { ...S, link: 'unconfirmed' as const }]]), '2026-01-09')).toHaveLength(0);
+    expect(dueCards([c], new Map([[S.id, { ...S, link: 'unconfirmed' as const }]]), '2026-01-09')).toHaveLength(1);
+    expect(dueCards([c], new Map([[S.id, { ...S, en: '' }]]), '2026-01-09')).toHaveLength(0);
     expect(g(c, '2026-01-09', 'skipped').log).toBeUndefined();
   });
 });

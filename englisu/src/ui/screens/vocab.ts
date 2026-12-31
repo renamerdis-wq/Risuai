@@ -22,7 +22,6 @@ type Filter = 'all' | 'due' | 'new' | 'known';
 function dueLabel(c: Card, s: Sentence | undefined, today: string): [string, string] {
   if (c.known) return ['이미 알아요', 'ok'];
   if (!s || !s.en) return ['보류 · 문장 없음', 'warn'];
-  if (s.link === 'unconfirmed') return ['보류 · 번역 확인 전', 'warn'];
   if (!c.active) return ['보류 · 출제 꺼짐', 'warn'];
   if (c.srs.stage < 0 || !c.srs.due) return ['새 카드', 'acorn'];
   if (c.srs.due <= today) return ['오늘 복습', 'pri'];
@@ -136,15 +135,14 @@ export function vocab(app: App): HTMLElement {
     const cleanDays = new Set(logs.filter((r) => r.first === 'correct' && !r.hint).map((r) => r.date)).size;
     const [label, cls] = dueLabel(c, s, today);
     const src = s ? sourceLine(s, mode) : '';
-    const usable = !!s && !!s.en && s.link !== 'unconfirmed';
+    const usable = !!s && !!s.en;
     app.sheet((close) => [
       h('div.row', chip(cardKind(c) === 'vocab' ? '어휘' : '표현', 'pri'), chip(label, cls), s ? chip(s.work) : null),
       h('h3.en', { style: 'font-size:22px;margin-top:10px' }, c.answer),
       grammarView(cardGrammar(c, s), c.answer, 'v-grammar'),
       h('div.ko.lead', c.meaningKo),
       c.usageKo ? h('p.muted', c.usageKo) : null,
-      s ? h('div.card.flat', h('div.tiny', '예문'), h('div.en', { id: 'v-example', style: 'font-size:16px' }, markExpr(s.en, c.start, c.end, c.exprId)), s.ko && s.link === 'confirmed' ? h('div.ko', s.ko) : null) : null,
-      s?.link === 'unconfirmed' ? h('div.banner.warn', '번역 연결을 확인하기 전이라 출제를 보류했어요.') : null,
+      s ? h('div.card.flat', h('div.tiny', '예문'), h('div.en', { id: 'v-example', style: 'font-size:16px' }, markExpr(s.en, c.start, c.end, c.exprId)), s.ko && s.link !== 'none' ? h('div.ko', s.ko, s.link === 'unconfirmed' ? h('span.tiny', { id: 'v-refko' }, ' · 참고 번역') : null) : null) : null,
       h(
         'div.card.flat',
         { id: 'v-facts' },

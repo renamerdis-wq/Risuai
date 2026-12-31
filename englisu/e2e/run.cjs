@@ -9256,6 +9256,115 @@ async function chooseDevice(page) {
     }
   });
 
+  await test('L40 이어 풀기 합치기 · 다시 들어온 뒤 나가기 · 번역 미확정도 바로 학습: 풀던 묶음이 있을 때 표현을 더 담고 [담고 오늘 학습하기]를 누르면 지금 문항은 그대로이고 새 카드가 같은 묶음에 합쳐져 모두 출제되며, 채점 전에 나갔다 다시 들어와도 X가 매번 듣고, 번역이 미확정 · 없음 · 확정인 카드가 모두 출제되며 미확정 번역은 "참고 번역"으로만 보이고 강조하지 않는다', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}px`;
+      // ── L40-1 · L40-2 ──
+      let p = await open('date=2026-06-10&chat=lex&lex=on', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); const d = a.store.data; d.settings.savedNoticeShown = true; d.settings.dailyTotal = 10; d.sentences.push({ id: 'sa', en: 'They keep it here.', ko: '그들은 그것을 여기에 둔다.', link: 'confirmed', savedAt: '2026-06-01T00:00:00.000Z' }); d.cards.push({ id: 'ca', sentenceId: 'sa', start: 5, end: 9, answer: 'keep', meaningKo: '두다', source: 'manual', active: true, known: false, createdAt: '2026-06-01T00:00:00.000Z', srs: { stage: -1 } }); await a.store.commit('core', 'settings'); a.stack = [{ name: 'today' }]; await a.render(); });
+      await closeOverlays(p);
+      const q = () => dev(p, () => { const a = window.__dev.app; const s = a.store.data.session; const st = a.scratch.quiz; return { route: a.route.name, queue: s ? s.queue.slice() : null, done: s ? s.done.slice() : null, cur: st ? st.cardId : null, cards: a.store.data.cards.length, reviews: a.store.data.reviews.length, acorns: a.store.data.acorns.total }; });
+      await p.locator('.actionbar .btn.pri').click();
+      await p.waitForSelector('input.blank');
+      await p.locator('input.blank').fill('ke');
+      // 채점 전에 X → 오늘 화면
+      await p.locator('#q-exit').click();
+      await p.waitForSelector('#resume-study');
+      let v = await q();
+      expect(v.route === 'today' && v.queue.join() === 'ca', `${tag} 채점 전 X: 오늘 화면으로, 묶음은 그대로: ` + JSON.stringify(v));
+      // 표현을 하나 더 담고 [담고 오늘 학습하기]
+      await dev(p, () => { const a = window.__dev.app; delete a.scratch.find; a.go('find'); });
+      await p.waitForSelector('#lex-head');
+      await p.locator('#sec-dict .urow[data-key]').first().click();
+      await p.waitForTimeout(150);
+      await p.locator('#lex-study').click();
+      await p.waitForSelector('input.blank');
+      v = await q();
+      const added = v.queue.filter((id) => id !== 'ca');
+      expect(v.cur === 'ca' && v.queue[0] === 'ca' && added.length === 1 && v.cards === 2, `${tag} 담고 오늘 학습하기: 지금 문항(ca)은 그대로이고 새 카드 한 장이 같은 묶음에 합쳐짐: ` + JSON.stringify(v));
+      const top = await dev(p, () => document.querySelector('#q-prog').textContent);
+      expect(top === '1 / 2', `${tag} 묶음 진행: 1 / 2(두 장이 한 묶음): ` + top);
+      // 다시 들어온 뒤에도 X가 듣는다: 오늘에서 이어 풀기 3회 · 표현 담기 화면을 거쳐 3회
+      for (let k = 0; k < 3; k++) {
+        await p.locator('#q-exit').click();
+        await p.waitForSelector('#resume-study', { timeout: 4000 });
+        expect((await q()).route === 'today', `${tag} 오늘 → 이어 풀기 → X(${k + 1}번째): 나가짐`);
+        await p.locator('#resume-study').click();
+        await p.waitForSelector('input.blank');
+      }
+      for (let k = 0; k < 3; k++) {
+        await p.locator('input.blank').focus(); // 입력 중(키보드가 열린 상태에 해당)
+        await p.locator('#q-exit').click();
+        await p.waitForSelector('#resume-study', { timeout: 4000 });
+        await dev(p, () => { const a = window.__dev.app; delete a.scratch.find; a.go('find'); });
+        await p.waitForSelector('#lex-head');
+        await p.locator('#lex-study').click();
+        await p.waitForSelector('input.blank');
+        v = await q();
+        expect(v.queue.length === 2 && v.cur === 'ca', `${tag} 표현 담기 화면을 거쳐 다시 들어옴(${k + 1}번째): 묶음 두 장 그대로(다시 합치지 않음): ` + JSON.stringify(v.queue));
+      }
+      // 두 장이 모두 실제로 출제된다: 첫 장을 채점하고 다음을 누르면 완료가 아니라 둘째 장
+      await p.locator('input.blank').fill('keep');
+      await p.keyboard.press('Enter');
+      await p.waitForSelector('#q-next');
+      await p.locator('#q-next').click();
+      await p.waitForTimeout(300);
+      v = await q();
+      expect((await p.locator('#finish-title').count()) === 0 && (await p.locator('input.blank').count()) === 1 && v.cur === added[0] && v.reviews === 1, `${tag} 첫 장 뒤: 완료가 아니라 둘째 장이 나옴: ` + JSON.stringify(v));
+      if (w === 390) await shot(p, '198-merge-second-390');
+      // 채점 직후 다시 열어도 이어진다(기록 · 보상 중복 없음)
+      await p.reload();
+      await p.waitForSelector('#resume-study');
+      await closeOverlays(p);
+      const re = await dev(p, () => ({ btn: document.querySelector('#resume-study').textContent, goal: document.querySelector('#goal-text').textContent, reviews: window.__dev.app.store.data.reviews.length }));
+      expect(re.btn === '이어 풀기 · 1장' && re.goal === '1 / 10장' && re.reviews === 1, `${tag} 다시 열기: [이어 풀기 · 1장] · 1 / 10장 · 기록 1건: ` + JSON.stringify(re));
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+      // ── L40-3(정정): 번역이 미확정 · 없음 · 확정인 카드가 모두 출제된다 ──
+      p = await open('date=2026-06-10&chat=empty', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, async () => {
+        const a = window.__dev.app; await a.store.chooseStorage('device'); const d = a.store.data; d.settings.savedNoticeShown = true; d.settings.dailyTotal = 10;
+        const mk = (id, en, ans, mean, ko, link, src) => { d.sentences.push({ id: 's' + id, en, ko, koSource: ko ? 'existing' : undefined, link, savedAt: '2026-06-01T00:00:00.000Z' }); const at = en.indexOf(ans); d.cards.push({ id, sentenceId: 's' + id, start: at, end: at + ans.length, answer: ans, meaningKo: mean, source: src, active: true, known: false, createdAt: '2026-06-01T00:00:0' + d.cards.length + '.000Z', srs: { stage: -1 } }); };
+        mk('u1', 'She went straight to the door.', 'went straight to', '곧장 ~로 가다', '그녀는 곧장 문으로 갔다. 그리고 웃었다.', 'unconfirmed', 'ai');
+        mk('n1', 'He spoke as though nothing had happened.', 'as though', '마치 ~인 것처럼', undefined, 'none', 'ai');
+        mk('c1', 'They had only just arrived.', 'only just', '이제 막', '그들은 이제 막 도착했다.', 'confirmed', 'ai');
+        mk('u2', 'He shifted his weight and waited.', 'shifted his weight', '몸의 무게 중심을 옮기다', '그는 자세를 고쳐 서서 기다리며 웃었다.', 'unconfirmed', 'lexicon');
+        await a.store.commit('core', 'settings'); a.stack = [{ name: 'today' }]; await a.render();
+      });
+      await closeOverlays(p);
+      const bar = await dev(p, () => document.querySelector('.actionbar .btn.pri').textContent);
+      expect(bar === '새 표현 4장 풀기', `${tag} 번역 상태와 상관없이 네 장 모두 오늘 묶음에: ` + bar);
+      await p.locator('.actionbar .btn.pri').click();
+      const seen = {};
+      for (let i = 0; i < 4; i++) {
+        await p.waitForSelector('input.blank');
+        const c = await dev(p, () => { const a = window.__dev.app; const card = a.store.data.cards.find((x) => x.id === a.scratch.quiz.cardId); const ko = document.querySelector('#q-ko'); return { id: card.id, answer: a.scratch.quiz.q.target, ko: ko ? ko.innerText.replace(/\s+/g, ' ').trim() : null, src: (document.querySelector('#q-ko-src') || {}).textContent || null, mark: !!document.querySelector('#q-ko-mark'), noko: !!document.querySelector('#q-noko'), tr: (document.querySelector('#q-translate') || {}).textContent || null, sheet: document.querySelectorAll('.overlay').length }; });
+        seen[c.id] = c;
+        if (c.id === 'u1' && w === 390) await shot(p, '198-refko-390');
+        await p.locator('input.blank').fill(c.answer);
+        await p.keyboard.press('Enter');
+        await p.waitForSelector('#q-next');
+        await p.locator('#q-next').click();
+        await p.waitForTimeout(250);
+      }
+      expect(Object.keys(seen).sort().join() === 'c1,n1,u1,u2', `${tag} 네 장이 서재를 거치지 않고 모두 출제됨: ` + Object.keys(seen).join());
+      expect(seen.u1.src === '· 참고 번역' && !seen.u1.mark && !seen.u1.noko && seen.u1.sheet === 0 && seen.u2.src === '· 참고 번역' && !seen.u2.mark, `${tag} 미확정 번역: "참고 번역"으로 보이고 강조하지 않으며 확인창이 뜨지 않음: ` + JSON.stringify([seen.u1, seen.u2]));
+      expect(seen.n1.noko && seen.n1.ko === null && seen.c1.src === '· 기존 번역' && !seen.c1.noko, `${tag} 번역 없음은 없다고, 확정 번역은 기존대로: ` + JSON.stringify([seen.n1, seen.c1]));
+      const end = await dev(p, () => { const d = window.__dev.app.store.data; return { reviews: d.reviews.length, links: d.sentences.map((s) => s.link).join(), ko: d.sentences.filter((s) => s.ko).length, reqs: window.__dev.requests.length }; });
+      expect(end.reviews === 4 && end.links === 'unconfirmed,none,confirmed,unconfirmed' && end.ko === 3 && end.reqs === 0, `${tag} 풀어도 번역 연결 상태는 그대로(자동 확정 없음) · 요청 0회: ` + JSON.stringify(end));
+      // 서재의 문장: 학습 상태를 정상으로 적고, 번역 확인은 원하는 사람만
+      await dev(p, () => window.__dev.app.go('reading', { id: 'su1' }));
+      await p.waitForSelector('#ref-ko');
+      const lib = await dev(p, () => ({ box: document.querySelector('#ref-ko').innerText.replace(/\s+/g, ' '), btns: [...document.querySelectorAll('#ref-ko .btn')].map((b) => b.textContent) }));
+      expect(lib.box.includes('참고 번역') && lib.box.includes('확인하지 않아도 학습할 수 있어요') && lib.btns.join('|') === '번역이 맞아요|번역 고치기|번역 떼기', `${tag} 서재: 참고 번역이라고 알리고 확인 · 고치기 · 떼기는 그대로 둠: ` + JSON.stringify(lib));
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
   await test('L37 내장 예문의 영한 강조: 풀 때는 해석에서 학습 표현에 대응하는 부분만 칠하고(영어 정답은 가려 둠) 정답 공개 뒤에는 영어 표현도 같은 색이며, 바꾼 번역 19장은 새 번역과 구간으로 보이고, 예전 번역으로 담아 둔 카드나 고친 번역에는 강조를 생략하고, 요청은 없다', async () => {
     const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     const look = (p) => dev(p, () => { const q = (s) => document.querySelector(s); const ko = q('#q-ko'); const m = q('#q-ko-mark'); const ex = q('.q-line .expr'); const cs = m ? getComputedStyle(m) : null; const es = ex ? getComputedStyle(ex) : null; const line = q('.q-line'); return { ko: ko ? ko.childNodes[0].textContent + (m ? '' : '') : '', full: ko ? ko.innerText.split(' · ')[0].replace(/\s+/g, ' ').trim() : '', mark: m ? m.textContent : '', bg: cs ? cs.backgroundColor : '', color: cs ? cs.color : '', weight: cs ? cs.fontWeight : '', exDone: !!ex && ex.classList.contains('done'), exColor: es ? es.color : '', exBg: es ? es.backgroundColor : '', lineText: line ? line.innerText.replace(/\s+/g, ' ') : '', fits: document.documentElement.scrollWidth <= innerWidth, koIn: ko ? ko.getBoundingClientRect().right <= innerWidth : null, reqs: window.__dev.requests.length }; });
