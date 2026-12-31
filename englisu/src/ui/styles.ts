@@ -154,6 +154,7 @@ input.blank{font-family:inherit;font-size:inherit;outline:none;border-top:0;bord
 .fb-ic{font-weight:900}
 .fb-sub{margin-top:4px;font-weight:600;opacity:.92}
 .fb-next{margin-top:6px;font-size:13.5px;font-weight:700;opacity:.85}
+.fb-cheer{margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--pri-soft,rgba(124,92,214,.12));color:var(--text);font-size:15px;font-weight:800;line-height:1.35}
 .fb .en{color:var(--ink);margin-top:6px;font-size:17px}
 .fb .ko{margin-top:2px}
 .hint{font-size:14px;color:var(--pri);font-weight:800;margin-top:12px;min-height:22px}

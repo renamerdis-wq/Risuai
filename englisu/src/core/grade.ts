@@ -108,6 +108,20 @@ function sameWord(a: string, b: string): boolean {
 }
 
 /** 도움 단계: 단어 수 → 각 단어의 첫 글자와 길이 → 정답 보기. 이미 보여준 정보는 건너뛴다. */
+/**
+ * (L38) 단계별 힌트: 첫 글자 → 앞 절반(홀수는 올림) 순으로 보여 줄 글자 모양들. 여러 단어면 단어마다 같은 규칙이다.
+ * 마지막 글자는 늘 가리고, 새로 보여 줄 글자가 없는 단계는 건너뛴다:
+ * wake → ['w___', 'wa__'] · sit → ['s__', 'si_'] · up → ['u_'] · 한 글자 → [](처음부터 정답 보기)
+ */
+export function hintStages(target: string): string[] {
+  const words = target.trim().split(/\s+/).filter(Boolean);
+  const mask = (shown: (w: string) => number) => words.map((w) => { const n = Math.max(0, Math.min(w.length - 1, shown(w))); return w.slice(0, n) + '_'.repeat(w.length - n); }).join('  ');
+  const blank = mask(() => 0);
+  const out: string[] = [];
+  for (const m of [mask(() => 1), mask((w) => Math.ceil(w.length / 2))]) if (m !== blank && m !== out[out.length - 1]) out.push(m);
+  return out;
+}
+
 export function hintText(target: string, step: number): string {
   const words = target.trim().split(/\s+/);
   if (step <= 1) return countKo(words.length);

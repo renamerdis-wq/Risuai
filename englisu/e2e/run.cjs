@@ -7611,7 +7611,7 @@ async function chooseDevice(page) {
       await dev(p, () => window.__dev.app.tab('today'));
       await p.waitForSelector('#goal-text');
       const one = await dev(p, () => ({ back: !!document.querySelector('#welcome-back'), streak: (document.querySelector('.streak .num') || {}).textContent, resume: (document.querySelector('#resume-study') || {}).textContent }));
-      expect(!one.back && one.streak === '1일' && one.resume === '이어 풀기 · 2장 남음', `${tag} 한 장 뒤: 연속 1일, 일반 이어 풀기는 그대로: ` + JSON.stringify(one));
+      expect(!one.back && one.streak === '1일' && one.resume === '이어 풀기 · 2장', `${tag} 한 장 뒤: 연속 1일, 일반 이어 풀기는 그대로: ` + JSON.stringify(one));
       // 목표를 채운 뒤 복습 더 하기 → 한 장 풀고 나와 다시 보면 "추가 복습 이어 풀기"
       await p.locator('#resume-study').click();
       await p.waitForSelector('input.blank');
@@ -8861,6 +8861,105 @@ async function chooseDevice(page) {
         if (i < CASES.length - 1) await p.waitForSelector('input.blank');
       }
       expect(Object.keys(seen).length === CASES.length && (await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, `${tag} 다섯 장 모두 확인, 요청 0회, 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
+  await test('1.95.0 목표 도장과 +5 · 이어 풀기 수량 · L38 단계별 힌트: 목표를 채운 풀이를 저장하는 순간 그 날짜의 도장과 +5가 한 번 남고(오늘 화면을 거치지 않아도 · 추가 연습이 남아 있어도 · 다시 열어도 · 다음 날에도 그대로), 이어 풀기는 남은 장수와 추가 연습을 나눠 적으며, 힌트는 첫 글자 → 앞 절반 → 정답 보기 순서이고 쓰던 답이 남으며, 정답을 본 카드가 실제로 다시 나올 때만 한마디를 건네고 추가 연습에서는 다시 약속하지 않는다', async () => {
+    const ANS = ['wake', 'hesitate', 'sit', 'up', 'apple', 'river', 'stone', 'cloud', 'bread', 'light'];
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}px`;
+      const p = await open('date=2026-06-10&chat=empty', undefined, { viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      await dev(p, async (ANS) => { const a = window.__dev.app; await a.store.chooseStorage('device'); const d = a.store.data; d.settings.savedNoticeShown = true; ANS.forEach((ans, i) => { const en = `They ${ans} it today number ${i}.`; d.sentences.push({ id: 'sh' + i, en, ko: '지어낸 문장', link: 'confirmed', savedAt: '2026-06-01T00:00:00.000Z' }); d.cards.push({ id: 'h' + i, sentenceId: 'sh' + i, start: 5, end: 5 + ans.length, answer: ans, meaningKo: '뜻 ' + i, source: 'manual', active: true, known: false, createdAt: '2026-06-01T00:00:0' + i + '.000Z', srs: { stage: -1 } }); }); await a.store.commit('core', 'settings'); a.stack = [{ name: 'today' }]; await a.render(); }, ANS);
+      await closeOverlays(p);
+      const st = () => dev(p, () => { const d = window.__dev.app.store.data; return { stamp: (d.acorns.goalDays || []).slice(), daily: d.acorns.bonuses.filter((k) => k.startsWith('daily:')), acorns: d.acorns.total, done: new Set(d.reviews.filter((r) => r.date === '2026-06-10').map((r) => r.cardId)).size, reviews: d.reviews.length, queue: d.session ? d.session.queue.length : 0, retry: d.session ? d.session.retry.length : 0 }; });
+      const cur = () => dev(p, () => { const a = window.__dev.app; const c = a.store.data.cards.find((x) => x.id === a.scratch.quiz.cardId); const hb = document.querySelector('#q-hint'); const ht = document.querySelector('#q-hint-text'); const inp = document.querySelector('input.blank'); return { id: c.id, answer: c.answer, btn: hb ? hb.textContent : null, hint: ht ? ht.textContent : null, value: inp ? inp.value : null, cheer: (document.querySelector('#q-cheer') || {}).textContent || null, next: (document.querySelector('#q-fb-next') || {}).textContent || null, prog: (document.querySelector('#q-prog') || {}).textContent || null }; });
+      const a0 = (await st()).acorns;
+      await p.locator('.actionbar .btn.pri').click();
+      await p.waitForSelector('input.blank');
+      const seenHints = {};
+      let firstReveal = null;
+      for (let i = 0; i < 10; i++) {
+        let c = await cur();
+        const stages = { wake: ['w___', 'wa__'], hesitate: ['h_______', 'hesi____'], sit: ['s__', 'si_'], up: ['u_'] }[c.answer];
+        if (stages) {
+          // 힌트: 쓰던 답을 남긴 채 단계가 넘어간다
+          await p.locator('input.blank').fill('x');
+          expect(c.btn === '힌트', `${tag} ${c.answer}: 처음에는 [힌트]: ` + JSON.stringify(c));
+          const got = [];
+          for (let k = 0; k < stages.length; k++) { await p.locator('#q-hint').click(); await p.waitForTimeout(120); c = await cur(); got.push(c.hint); expect(c.value === 'x', `${tag} ${c.answer}: 힌트를 눌러도 쓰던 답이 남음: ` + JSON.stringify(c)); expect(c.btn === (k === stages.length - 1 ? '정답 보기' : '힌트 더 보기'), `${tag} ${c.answer} ${k + 1}단계 뒤 단추: ` + c.btn); }
+          expect(got.join('|') === stages.join('|'), `${tag} ${c.answer}: 힌트 ${stages.join(' → ')}: ` + JSON.stringify(got));
+          seenHints[c.answer] = got;
+          if (w === 390 && c.answer === 'hesitate') await shot(p, '195-hint-2-390');
+          if (c.answer === 'wake') {
+            // 2차 힌트 뒤 정답 보기 → 이 카드는 묶음 끝에 다시 나온다: 한마디를 건넨다
+            await p.locator('#q-hint').click();
+            await p.waitForSelector('#q-next');
+            c = await cur();
+            firstReveal = c.id;
+            expect(c.cheer === '🐿️ 괜찮아! 마지막에 한 번 더 풀어 보자!' && /다음 복습은/.test(c.next || ''), `${tag} 정답을 본 뒤: 한마디와 다음 복습 날짜: ` + JSON.stringify(c));
+            await shot(p, `195-cheer-${w}`);
+          } else {
+            // 힌트를 본 뒤 직접 맞힌다(기존 힌트 사용 규칙)
+            await p.locator('input.blank').fill(c.answer);
+            await p.keyboard.press('Enter');
+            await p.waitForSelector('#q-next');
+          }
+        } else {
+          await p.locator('input.blank').fill(c.answer);
+          await p.keyboard.press('Enter');
+          await p.waitForSelector('#q-next');
+          expect((await cur()).cheer === null, `${tag} ${c.answer}: 혼자 맞힌 카드에는 한마디가 없음`);
+        }
+        if (i === 3) {
+          // ── 네 장을 채점한 뒤 나간다: 목표까지 6장 + 추가 연습 ──
+          const before = await st();
+          await p.locator('#q-exit').click();
+          await p.waitForSelector('#resume-study');
+          const home = await dev(p, () => ({ btn: document.querySelector('#resume-study').textContent, note: (document.querySelector('#resume-again') || {}).textContent || null, goal: document.querySelector('#goal-text').textContent }));
+          expect(home.btn === '이어 풀기 · 6장' && /^추가 연습 \d+장도 함께 나와요\.$/.test(home.note || '') && home.goal === '4 / 10장' && before.queue === 6 + before.retry, `${tag} 네 장 뒤 나감: [이어 풀기 · 6장]과 추가 연습 안내를 나눠 적음(실제 문제 수 ${before.queue}장은 그대로): ` + JSON.stringify(home));
+          if (w === 390) await shot(p, '195-resume-390');
+          await p.locator('#resume-study').click();
+          await p.waitForSelector('input.blank');
+        } else if (i < 9) {
+          await p.locator('#q-next').click();
+          await p.waitForSelector('input.blank');
+        }
+      }
+      // ── 열 번째 카드를 채점한 직후(다음을 누르지 않음 · 추가 연습이 남아 있음): 도장과 +5가 이미 남았다 ──
+      const s10 = await st();
+      expect(s10.done === 10 && s10.stamp.includes('2026-06-10') && s10.daily.join() === 'daily:2026-06-10' && s10.queue > 0, `${tag} 열 번째 채점 직후(오늘 화면 전 · 추가 연습 ${s10.queue}장 남음): 도장과 daily 보상 키가 남음: ` + JSON.stringify(s10));
+      // 그대로 앱을 닫았다가 같은 날 다시 연다(두 번)
+      for (let k = 0; k < 2; k++) {
+        await p.reload();
+        await p.waitForSelector('#goal-text');
+        await closeOverlays(p);
+        const r = await st();
+        expect(r.stamp.includes('2026-06-10') && r.daily.join() === 'daily:2026-06-10' && r.acorns === s10.acorns && r.reviews === s10.reviews, `${tag} 닫았다가 같은 날 다시 엶(${k + 1}번째): 도장 · 보상 · 잔액이 그대로(다시 주지 않음): ` + JSON.stringify(r));
+      }
+      const home = await dev(p, () => ({ goal: document.querySelector('#goal-text').textContent, btn: (document.querySelector('#resume-study') || {}).textContent || null, note: (document.querySelector('#resume-again') || {}).textContent || null }));
+      expect(/완료/.test(home.goal) && /^추가 연습 이어 풀기 · \d+장$/.test(home.btn || '') && home.note === null, `${tag} 목표를 채우고 추가 연습만 남음: [추가 연습 이어 풀기 · N장]: ` + JSON.stringify(home));
+      // ── 추가 연습: 다시 나온 카드에서는 다시 약속하지 않고, 목표 · 보상은 그대로 ──
+      await p.locator('#resume-study').click();
+      await p.waitForSelector('input.blank');
+      let extra = await cur();
+      for (let k = 0; k < 6 && extra.id !== firstReveal; k++) { await p.locator('input.blank').fill(extra.answer); await p.keyboard.press('Enter'); await p.waitForSelector('#q-next'); await p.locator('#q-next').click(); await p.waitForSelector('input.blank'); extra = await cur(); }
+      expect(extra.id === firstReveal && extra.prog === '추가 연습', `${tag} 정답을 본 카드가 묶음 끝에 다시 나옴: ` + JSON.stringify(extra));
+      await p.locator('input.blank').fill(extra.answer);
+      await p.keyboard.press('Enter');
+      await p.waitForSelector('#q-next');
+      extra = await cur();
+      const sx = await st();
+      expect(extra.cheer === null && !/한 번 더/.test(extra.next || '') && sx.done === 10 && sx.acorns === s10.acorns && sx.daily.length === 1, `${tag} 추가 연습에서 맞힘: 다시 약속하지 않고, 목표 10장 · 잔액 · 보상 키는 그대로: ` + JSON.stringify({ extra, sx }));
+      // ── 다음 날 열어도 어제의 도장과 보상이 남아 있다 ──
+      await p.goto(p.url().replace('date=2026-06-10', 'date=2026-06-11'));
+      await p.waitForSelector('#goal-text');
+      await closeOverlays(p);
+      const next = await st();
+      expect(next.stamp.includes('2026-06-10') && !next.stamp.includes('2026-06-11') && next.daily.join() === 'daily:2026-06-10' && next.acorns === s10.acorns, `${tag} 다음 날: 어제의 도장 · 보상이 남아 있고 오늘 것은 아직 없음: ` + JSON.stringify(next));
+      expect(s10.acorns - a0 === 10 + 5 + (s10.acorns - a0 - 15) && s10.acorns - a0 >= 15, `${tag} 잔액: 카드 10알 + 목표 5알 이상(첫 학습 선물 등 다른 보상은 따로): ` + JSON.stringify({ a0, after: s10.acorns }));
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
       await p.context().close();
     }
   });

@@ -75,13 +75,21 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     app.go('quiz');
   };
 
+  // (1.95.0) 이어 풀 묶음의 장수: 아직 풀지 않은 카드와, 이미 풀었지만 묶음 끝에 한 번 더 나오는 추가 연습을 나눠 센다.
+  // (추가 연습은 목표 장수에 들지 않는다. 문제 수와 순서는 그대로다)
+  const resumeAgain = resume && !resume.extra ? resume.queue.filter((id) => resume.retry.includes(id)).length : 0;
+  const resumeMain = resume ? resume.queue.length - resumeAgain : 0;
   let primary: HTMLElement;
   // 달성: 오늘 가능한 분량(하루 계획)을 다 풀었을 때. 아무것도 풀지 않은 날은 달성이 아니다. 도장 · 간식 · 들꽃 · 친밀도가 모두 이 기준을 쓴다.
   const goalMet = p.met;
   // 도장: 새 표현 목표를 채웠거나, 오늘 학습했고 남은 카드가 없으면 그날 몫을 다 한 것으로 본다(복습만 있는 날).
   // 처음 찍히는 순간에만 콩! 찍히는 효과를 보여준다. 도장은 보상을 주지 않는다.
   const hadDays = Array.isArray(data.acorns.goalDays);
-  const newStamp = stampGoalDay(data, day, goalMet);
+  // (1.95.0) 도장과 +5는 목표를 채운 풀이를 저장할 때 이미 남는다(quiz.ts). 여기서는 그때 찍힌 도장의 효과를 한 번 보여 주고,
+  // 풀이 없이 달성이 되는 경우(목표를 줄였을 때 등)에만 여기서 찍는다. 어느 쪽이든 날짜마다 한 번이다.
+  const stampedInQuiz = app.scratch.stampFresh === day;
+  if (app.scratch.stampFresh) delete app.scratch.stampFresh;
+  const newStamp = stampGoalDay(data, day, goalMet) || stampedInQuiz;
   // 수첩: 처음이면 기존 기록으로 확인되는 업적을 보상 없이 옮기고, 그 뒤로는 새로 달성한 것만 해금한다.
   const firstBook = migrateBook(data, SHOP, day);
   // 일일 목표 보상(+5)은 그날 새로 찍힌 도장에 한 번만. 다시 열거나 목표를 바꿔도 다시 주지 않는다.
@@ -1416,7 +1424,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const sset = data.settings;
   const pending = !room && !setupDone(sset);
   if (pending) primary = btn(levelDone(sset) ? '설정 이어하기' : '수준 설정하기', () => resumeSetup(app), 'pri big', { id: 'setup-resume' });
-  else if (resume) primary = btn(resume.extra === 'review' ? `추가 복습 이어 풀기 · ${resume.queue.length}장` : resume.extra === 'new' ? `추가 학습 이어 풀기 · ${resume.queue.length}장` : `이어 풀기 · ${resume.queue.length}장 남음`, () => app.go('quiz'), 'pri big', { id: 'resume-study', 'data-extra': resume.extra || undefined });
+  else if (resume) primary = btn(resume.extra === 'review' ? `추가 복습 이어 풀기 · ${resume.queue.length}장` : resume.extra === 'new' ? `추가 학습 이어 풀기 · ${resume.queue.length}장` : resumeMain ? `이어 풀기 · ${resumeMain}장` : `추가 연습 이어 풀기 · ${resumeAgain}장`, () => app.go('quiz'), 'pri big', { id: 'resume-study', 'data-extra': resume.extra || undefined });
   else if (p.reviewLeft > 0 && p.freshLeft > 0) primary = btn(`오늘 학습 ${p.left}장 시작`, () => begin(), 'pri big');
   // (L27) 오늘 이미 푼 것이 있고 남은 목표를 복습만으로 채우게 될 때는 그렇게 말한다.
   else if (p.reviewLeft > 0) primary = btn(p.goalDone > 0 && p.reviewLeft === p.goalLeft ? `복습 ${p.reviewLeft}장으로 목표 채우기` : `복습 ${p.reviewLeft}장 시작`, () => begin(), 'pri big', { id: 'start-review' });
@@ -1735,6 +1743,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
             ? null // (1.81.4) 첫 설정 뒤의 안내 문장은 뺐다: 위의 '첫 표현을 찾아볼까요?'와 아래 두 단추면 된다
             : h('p.cta-guide', { id: 'cta-guide' }, shortNote ? `지금 ${p.left}장을 풀 수 있어요. 목표를 채우려면 ${short}장을 더 담아 주세요.` : twoWays ? `목표까지 ${p.goalLeft}장 남았어요. 어디서 더 찾아볼까요?` : resume ? (resume.extra ? '목표는 이미 채웠어요. 더 하기로 한 묶음이 남아 있어요.' : '풀던 묶음이 남아 있어요. 이어서 풀어요.') : p.backlog > 0 && p.left > 0 ? (p.reviewLeft > 0 && p.freshLeft > 0 ? `오늘은 복습 ${p.reviewLeft}장 + 새 표현 ${p.freshLeft}장만! 나머지는 천천히 해도 괜찮아요.` : `오늘은 ${p.left}장만! 나머지는 천천히 해도 괜찮아요.`) : p.reviewLeft > 0 && p.freshLeft > 0 ? `오늘은 복습 ${p.reviewLeft}장과 새 표현 ${p.freshLeft}장을 섞어서 풀어요.` : p.reviewLeft > 0 ? `오늘 복습할 카드가 ${p.reviewLeft}장 있어요. 복습부터 하고, 새 표현은 ‘오늘의 표현 담기’에서 담아요.` : p.freshLeft > 0 ? '담아 둔 새 표현을 풀 차례예요.' : p.met ? '오늘 목표를 다 채웠어요. 더 하고 싶으면 아래에서 골라요.' : p.bundleDone ? `이번 묶음을 다 풀었어요. 목표까지 ${p.goalLeft}장 남았어요. ‘오늘의 표현 담기’에서 더 담아 볼까요?` : '지금 풀 카드가 없어요. 채팅에서 새 표현을 찾아 담아 보세요.'),
         findIsPrimary ? null : primary,
+        !findIsPrimary && resume && resumeMain && resumeAgain ? h('div.tiny.center', { id: 'resume-again', style: 'margin-top:6px' }, `추가 연습 ${resumeAgain}장도 함께 나와요.`) : null,
         // 처음 쓰는 사람(담은 것이 없다): 채팅을 읽지 않는 [예문으로 체험]과 [채팅에서 표현 찾기]를 스크롤 없이 나란히 둔다. 한영 같이 보기는 그 아래의 작은 글자 버튼으로 남긴다.
         (newcomer || pending || emptyDay) && findIsPrimary
           ? [

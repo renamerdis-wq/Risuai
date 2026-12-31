@@ -4,13 +4,14 @@ import { act } from '../../core/care';
 import { noteCandidate } from '../../core/gifts';
 import { food as foodOf, grantGoalSnack, snackLine, walkStamp, type FoodId } from '../../core/pantry';
 import { noteCardDone, syncBook } from '../../core/book';
-import { welcomeGift, winterCardDone, type Unlock } from '../../core/rewards';
+import { dailyGoalGift, welcomeGift, winterCardDone, type Unlock } from '../../core/rewards';
 import { SHOP } from '../mascotAssets';
 import { alternatesFor, buildQuestion, cardKind, gradeChoice, type Question } from '../../core/cards';
-import { countKo, grade, hintText } from '../../core/grade';
+import { countKo, grade, hintStages, hintText } from '../../core/grade';
 import { variantFor, type Variant, type VariantSet } from '../../core/variants';
 import variantSets from '../../data/variants.json';
-import { awardStudy } from '../../core/acorns';
+import { awardStudy, stampGoalDay } from '../../core/acorns';
+import { todayCounts } from '../../core/store';
 import { gradeCard } from '../../core/srs';
 import { dayPlan } from '../../core/plan';
 import { ALTERNATE_LINE, CHOICE_LINE, compareLine, praiseLine, REVEAL_LINE, reviewLine, wrongLine, type SolveCtx } from '../../core/feedback';
@@ -102,6 +103,7 @@ interface QState {
   unsaved?: boolean;
 }
 
+const CHEER_LINE = '🐿️ 괜찮아! 마지막에 한 번 더 풀어 보자!';
 const KO_LABEL = { existing: '기존 번역', ai: 'AI 해석', user: '내 번역' } as const;
 const VARIANTS = variantSets as VariantSet[];
 
@@ -286,6 +288,13 @@ export function quiz(app: App): HTMLElement {
       const gift = welcomeGift(data, app.store.today());
       const unlocked = [...(gift ? [gift] : []), ...winterCardDone(data, SHOP, app.store.today(), sentence), ...syncBook(data, SHOP, app.store.today())];
       if (unlocked.length) app.scratch.unlocks = [...(app.scratch.unlocks || []), ...unlocked];
+      // (1.95.0) 이 풀이로 오늘의 목표를 채웠으면 그 날짜의 도장과 목표 보상(+5)을 지금, 이 기록과 함께 남긴다(날짜마다 한 번).
+      // 예전에는 오늘 화면을 그릴 때만 남겨서, 완료 화면에서 앱을 닫으면 그날 몫이 사라졌다. 오늘 화면은 결과를 보여 주기만 한다.
+      const today = app.store.today();
+      const stamped = stampGoalDay(data, today, todayCounts(data, today).plan.met);
+      const daily = dailyGoalGift(data, today, stamped);
+      if (stamped) app.scratch.stampFresh = today;
+      if (daily) app.scratch.stampNote = { day: today, acorns: daily.acorns };
     }
     st.snap = { isRetry: wasRetry, prog: progNow, due: out.card.srs.due, requeue: out.requeue, kept: !st.fresh && st.first === 'alternate' && [...st.help].every((x) => x === 'alternate') && out.card.srs.stage === card.srs.stage, madeKnown: !!st.known && !card.known };
     // 대기열 맨 앞의 이 카드를 뺀다(재도전이 필요하면 끝에 다시 붙는다).
@@ -432,10 +441,11 @@ export function quiz(app: App): HTMLElement {
     }
     rerender();
   };
+  const stages = hintStages(q.target);
   const useHint = () => {
-    // 단어 수는 이미 화면에 있으므로 건너뛰고, 첫 글자와 길이 → 정답 보기 순서로 간다.
-    if (st.hintStep >= 1) return reveal();
-    st.hintStep = 1;
+    // (L38) 첫 글자 → 앞 절반 → 정답 보기 순서로 간다. 새로 보여 줄 글자가 없는 단계는 없다(짧은 답은 곧바로 정답 보기).
+    if (st.hintStep >= stages.length) return reveal();
+    st.hintStep += 1;
     st.help.add('hint');
     rerender();
   };
@@ -589,8 +599,8 @@ export function quiz(app: App): HTMLElement {
           // AI 분석을 꺼 둔 동안에도 버튼은 보인다: 누르면 보내지 않고, 왜 못 쓰는지와 켜는 곳을 알려 준다(버튼이 말없이 사라지지 않게).
           analysisReady(app).ok
             ? st.trFail
-              ? h('div.tr-fail', { id: 'q-tr-fail', role: 'status' }, h('span', '번역을 가져오지 못했어요. ' + st.trFail), btn('다시 시도', () => ((st.trFail = undefined), translateConsent(app, sentence, rerender, (why) => ((st.trFail = why), rerender()))), 'sm', { id: 'q-tr-retry' }))
-              : h('button.ko-toggle', { type: 'button', id: 'q-translate', onclick: () => translateConsent(app, sentence, rerender, (why) => ((st.trFail = why), rerender())) }, '번역하기(AI)')
+              ? h('div.tr-fail', { id: 'q-tr-fail', role: 'status' }, h('span', '번역을 가져오지 못했어요. ' + st.trFail.replace(/\s*후보는 그대로 있어요\.?/, '').replace(/^모델에 연결하지 못했어요\.\s*/, '').trim()), btn('다시 시도', () => ((st.trFail = undefined), translateConsent(app, sentence, rerender, (why) => ((st.trFail = why), rerender()))), 'sm', { id: 'q-tr-retry' }))
+              : h('button.ko-toggle', { type: 'button', id: 'q-translate', onclick: () => translateConsent(app, sentence, rerender, (why) => ((st.trFail = why), rerender())) }, '✦ 번역하기')
             : h(
                 'button.ko-toggle',
                 {
@@ -600,12 +610,12 @@ export function quiz(app: App): HTMLElement {
                   onclick: () =>
                     app.sheet((close) => [
                       h('h3', { id: 'tr-off' }, 'AI 번역이 꺼져 있어요'),
-                      h('p.muted', analysisReady(app).reason || ''),
-                      h('p.muted', '켜기 전에는 아무것도 보내지 않아요. 번역 없이도 문제는 계속 풀 수 있어요.'),
+                      // 설정에서 켤 수 있을 때는 한 줄로 안내한다. 리수에 쓸 모델이 없으면 그 까닭을 그대로 적는다.
+                      h('p.muted', { id: 'tr-off-body' }, app.host.provider ? '설정에서 AI를 켜면 이 문장을 번역할 수 있어요.' : analysisReady(app).reason || ''),
                       h('div.row', { style: 'margin-top:12px' }, btn('닫기', close, 'grow'), app.host.provider ? btn('AI 설정 열기', () => (close(), app.go('settings', { menu: 'ai' })), 'pri grow', { id: 'tr-off-open' }) : null),
                     ]),
                 },
-                '번역하기(AI)',
+                '🔒 AI 번역 켜기',
               ),
         ],
   );
@@ -640,6 +650,8 @@ export function quiz(app: App): HTMLElement {
         )
       : null;
 
+  /** 이 카드가 이번 묶음 끝에 실제로 다시 나오는지(이미 알아요 · 추가 연습이면 아니다) */
+  const willReturn = (): boolean => !st.known && !isRetry && ((st.snap ? st.snap.requeue : gradeCard(card, gradeInput()).requeue) || !!st.again);
   /** 복습 예고: gradeCard 를 저장·보상 없이 미리 돌려 본다(실제 반영은 '다음 문제'에서 한 번만). */
   const nextLine = (): string => {
     if (st.known) return KNOWN_LINE;
@@ -785,6 +797,9 @@ export function quiz(app: App): HTMLElement {
             ]
           : null,
         // 복습 예고와 선택 버튼은 해설(표현 → 뜻 → 쓰임) 아래에 둔다. 예고는 실제 채점과 같은 계산을 저장 없이 미리 돌린다.
+        // (L38) 정답을 보았고 이 카드가 실제로 이번 묶음 끝에 다시 나올 때만 한마디를 눈에 띄게 건넨다.
+        // 추가 연습(다시 나온 카드)에서는 다시 약속하지 않는다. 다음 복습 날짜는 아래 줄에 그대로 적는다.
+        st.finished && st.help.has('reveal') && willReturn() ? h('div.fb-cheer', { id: 'q-cheer', role: 'status' }, CHEER_LINE) : null,
         st.finished ? h('div.fb-next', { id: 'q-fb-next' }, nextLine()) : null,
         // 복습 예고 바로 아래: 마지막에 한 번 더 풀기 · 이미 알아요('다음 문제'를 누르기 전까지는 되돌릴 수 있다).
         st.finished
@@ -815,7 +830,7 @@ export function quiz(app: App): HTMLElement {
       else if (head.bottom > bottom) scroller.scrollTop += Math.min(head.bottom - bottom, line.top - top); // 안내가 아래로 넘치면 문장이 가려지지 않는 만큼만 올린다
     }, 140);
   }
-  const hintLine = st.hintStep > 0 && !st.finished && !st.showOptions ? h('div.hint', '힌트: ', h('span.sel-user', { style: 'letter-spacing:.08em' }, hintText(q.target, 2))) : null;
+  const hintLine = st.hintStep > 0 && !st.finished && !st.showOptions ? h('div.hint', '힌트: ', h('span.sel-user', { id: 'q-hint-text', style: 'letter-spacing:.08em' }, stages[Math.min(st.hintStep, stages.length) - 1] || hintText(q.target, 2))) : null;
 
   /* ----- 아래 조작부 ----- */
   let bar: HTMLElement;
@@ -837,7 +852,7 @@ export function quiz(app: App): HTMLElement {
     );
   } else {
     // '정답 보기'는 어느 상태에서도 하나뿐이다: 마지막 단계에서 힌트 버튼이 바뀐다.
-    bar = h('div.actionbar.inline', btn(st.hintStep >= 1 ? '정답 보기' : '힌트', useHint, '', { id: 'q-hint' }), submitBtn);
+    bar = h('div.actionbar.inline', btn(st.hintStep >= stages.length ? '정답 보기' : st.hintStep >= 1 ? '힌트 더 보기' : '힌트', useHint, '', { id: 'q-hint' }), submitBtn);
   }
 
   const pickBlank = () =>
