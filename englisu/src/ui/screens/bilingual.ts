@@ -150,6 +150,11 @@ export async function bilingual(app: App, params: Record<string, any> = {}): Pro
   const answers: ExtractedAnswer[] = loaded?.recent.answers || [];
 
   const pairBtn = (key: string, item: SaveItem, ko: string | null, en: string | null, tag?: [string, string]) => {
+    // (L39) 표현 찾기에서 한 문장만 보냈다가 넘어왔으면 그 문장을 미리 골라 둔다(한 번만. 담는 것은 직접 눌러야 한다).
+    if (app.scratch.biPick && en === app.scratch.biPick) {
+      delete app.scratch.biPick;
+      if (!st.sel.has(key)) st.sel.set(key, item);
+    }
     const on = st.sel.has(key);
     return h(
       'button.pair' + (on ? '.on' : '') + (koOnly && ko ? '.hide-en' : ''),

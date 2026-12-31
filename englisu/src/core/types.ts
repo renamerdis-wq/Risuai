@@ -294,6 +294,8 @@ export interface SessionState {
   plan?: boolean;
   /** 목표를 채운 뒤 더 하기로 시작한 묶음: 추가 복습 · 새 표현 더 배우기(이어 풀 때 구별해 적는다) */
   extra?: 'review' | 'new';
+  /** (L39) 배운 표현 떠올리기 묶음: 풀어도 복습 단계 · 예정일을 바꾸지 않는다 */
+  recall?: boolean;
 }
 
 export interface Acorns {

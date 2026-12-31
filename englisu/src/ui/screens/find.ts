@@ -15,7 +15,7 @@ import { pairedKo, suggestSenses, type SenseHint } from '../../core/senseHint';
 import { cleanMeaning, isMuted, MEANING_MAX, mute, rememberSense, scopeOfChat, userSenses } from '../../core/lexUser';
 import { pickCandidates, type Candidate } from '../../core/extract';
 import { rankByDistribution } from '../../core/level';
-import { startSession, resumableSession } from '../../core/store';
+import { recallPicks, startSession, resumableSession } from '../../core/store';
 import type { Card, Cefr, Sentence } from '../../core/types';
 import type { App } from '../app';
 import { exampleCandidates, exampleRoom } from '../../core/examples';
@@ -104,6 +104,8 @@ interface FindState {
   aiEmpty?: boolean;
   /** (L35 후속) AI가 고른 것이 모두 이미 담은 표현이었다 */
   aiKnown?: boolean;
+  /** (L39) AI 결과를 방금 받았다: 다음에 목록을 그린 뒤 그 자리(추천 · 빈 결과 안내 · 실패 안내)를 한 번 보이게 한다 */
+  aiFocus?: 'recs' | 'empty' | 'fail';
   /** (L25) 이번 찾기에서 이미 담은 사전 추천(문장) */
   savedEn?: Set<string>;
   /** (L25) AI 보완에서 '같은 문장도 AI로 살펴보기'를 눌렀는지(이번 요청의 범위만 넓힌다) */
@@ -215,6 +217,66 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     rerender();
   };
   const frame = (...kids: any[]) => h('div', { style: 'display:flex;flex-direction:column;height:100%;min-height:0' }, app.header('오늘의 표현 담기', { back: true }), h('main.fade', kids));
+  /**
+   * (L39) 새 표현을 하나도 찾지 못했을 때의 다음 길(사전 0개 · AI가 꺼져 있거나 AI도 0개).
+   * - 배운 표현으로 공부하기: 기한이 안 된 배운 카드를 목표까지 남은 장수만큼 떠올려 본다(새 카드를 만들지 않고 복습 단계 · 예정일을 바꾸지 않는다). 없으면 숨긴다.
+   * - 원문에서 직접 고르기: 한 문장만 보냈으면 그 문장을 미리 골라 둔다. · 다른 문장 가져오기: 채팅을 다시 읽는다.
+   * 어느 것도 AI로 보내지 않는다.
+   */
+  /**
+   * (L39) AI 결과가 방금 왔으면, 화면을 그린 뒤 그 자리(추천의 제목과 첫 추천 · 빈 결과 안내 · 실패 안내)가
+   * 위쪽 머리와 아래 고정 영역 사이에 보이게 한 번만 옮긴다. 이미 보이면 그대로 둔다. 그 사이 화면을 떠났으면 하지 않는다.
+   */
+  const focusAi = () => {
+    if (!st.aiFocus) return;
+    const what = st.aiFocus;
+    delete st.aiFocus;
+    let again = 6;
+    let tries = 0;
+    const settle = () => {
+      if (app.scratch.find !== st || app.route.name !== 'find') return;
+      const main = document.querySelector('main');
+      const head = document.querySelector<HTMLElement>(what === 'recs' ? '#sec-ai' : what === 'empty' ? '#ai-empty' : '#ai-error');
+      if (!main || !head) return void (++tries < 40 && setTimeout(settle, 25));
+      const first = what === 'recs' ? head.querySelector<HTMLElement>('.urow') : null;
+      const m = main.getBoundingClientRect();
+      const bar = document.querySelector('.actionbar')?.getBoundingClientRect();
+      const bottom = Math.min(m.bottom, bar ? bar.top : m.bottom) - 8;
+      const top = head.getBoundingClientRect().top;
+      const end = (first || head).getBoundingClientRect().bottom;
+      if (top < m.top + 8 || end > bottom) main.scrollTop += top - (m.top + 8);
+      main.dataset.aiFocus = what;
+      // 그리기가 끝나며 이전 스크롤 위치를 되돌려 놓을 수 있다: 잠시 뒤 다시 맞춘다.
+      if (again-- > 0) setTimeout(settle, 80);
+    };
+    setTimeout(settle, 0);
+  };
+  const noFind = (pickEn?: string, why?: string) => {
+    const picks = recallPicks(data, app.store.today());
+    const startRecall = async () => {
+      if (app.scratch.recallBusy) return; // 연타해도 한 번
+      app.scratch.recallBusy = true;
+      data.session = startSession(data, app.store.today(), { recall: true });
+      await app.save('settings');
+      delete app.scratch.recallBusy;
+      delete app.scratch.quiz;
+      if (data.session.queue.length) app.replace('quiz');
+      else rerender();
+    };
+    return h(
+      'div.card',
+      { id: 'nofind', role: 'status', 'data-recall': String(picks.length) },
+      h('div.row', mascot('thinking', 56), h('div.grow', h('b', { id: 'nofind-title' }, why || '오늘은 새 표현을 찾지 못했어.'), h('div', { id: 'nofind-say', style: 'margin-top:2px' }, picks.length ? '전에 배운 표현을 같이 떠올려 볼까?' : '원문에서 직접 골라 보거나 다른 문장을 가져와 볼까?'))),
+      h(
+        'div.stack',
+        { style: 'margin-top:12px' },
+        picks.length ? btn(`배운 표현으로 공부하기 · ${picks.length}장`, () => void startRecall(), 'pri block', { id: 'nofind-recall' }) : null,
+        btn('원문에서 직접 고르기', () => (pickEn ? (app.scratch.biPick = pickEn) : delete app.scratch.biPick, app.replace('bilingual')), picks.length ? 'block' : 'pri block', { id: 'nofind-pick' }),
+        btn('다른 문장 가져오기', reset, 'block ghost', { id: 'nofind-other' }),
+      ),
+      picks.length ? h('p.tiny', { id: 'nofind-note', style: 'margin:10px 0 0' }, '오늘 목표에 들어가요. 다음 복습 날짜는 그대로예요.') : null,
+    );
+  };
 
   if (st.error) return frame(h('div.empty', mascot('hungry', 96), h('p', st.error)), h('div.stack', btn('다시 읽기', reset, 'block'), btn('한영 같이 보기에서 직접 담기', () => app.replace('bilingual'), 'block')));
   const recent = st.loaded!.recent;
@@ -947,6 +1009,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
           h('div.ulist', cfRows),
         )
       : null;
+    focusAi();
     return frame(
       streaming,
       // 요약: 고르기 전에는 찾은 수와 이번 찾기의 실제 AI 요청 횟수, 담은 뒤에는 실제로 담긴 장수(출처별). 실패 · 중복은 더하지 않는다.
@@ -1076,7 +1139,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       h('div.row', chip(st.cached ? '저장된 분석 결과' : 'AI 추천', 'pri'), h('span.tiny', `후보 ${approved().length}문장 → 오늘의 표현 ${recs.length}개`)),
       recs.length
         ? null
-        : h('div.empty', mascot('idle', 88), h('p', '지금 난도에 맞는 표현을 찾지 못했어요.'), h('p.muted', '억지로 수량을 맞추지 않았어요. 문장을 직접 담아 빈칸을 만들 수 있어요.')),
+        : noFind(approved().length === 1 ? approved()[0].en : undefined, st.aiKnown ? 'AI가 고른 표현은 이미 담은 표현이에요.' : undefined),
       recs.map((r) => {
         const en = r.source.en;
         const at = r.start ?? r.cand.start;
@@ -1100,7 +1163,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       h('p.tiny.center', { style: 'margin-top:8px' }, h('button.linkbtn', { type: 'button', id: 'recs-back', onclick: () => ((st.recs = undefined), rerender()) }, '처음으로')),
       recs.length
         ? h('div.actionbar.two', btn(`선택한 표현 담기 · ${recs.length}장`, saveRecsOnly, '', { id: 'recs-save' }), btn('담고 오늘 학습하기', start, 'pri', { id: 'recs-study' }))
-        : h('div.actionbar', btn('직접 담으러 가기', () => app.replace('bilingual'), 'pri')),
+        : null,
     );
   }
 
@@ -1216,12 +1279,18 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
                 st.aiEmpty = !got.length;
                 st.aiKnown = res.note === 'known';
                 st.lexSkip = false;
-              } else st.recs = got;
+                // (L39) 이 화면에 그대로 있을 때만, 결과를 그린 뒤 한 번 그 자리로 옮긴다(떠났거나 다른 찾기로 바뀌었으면 끌어오지 않는다).
+                if (app.scratch.find === st && app.route.name === 'find') st.aiFocus = got.length ? 'recs' : 'empty';
+              } else {
+                st.recs = got;
+                st.aiKnown = res.note === 'known';
+              }
               rerender();
             },
             (msg, rec) => {
               st.failed = msg;
               st.failedRec = rec;
+              if (app.scratch.find === st && app.route.name === 'find') st.aiFocus = 'fail';
               rerender();
             },
             { owner: st },
@@ -1234,6 +1303,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     );
   };
   draw();
+  focusAi();
   return frame(
     streaming,
     head,
@@ -1270,6 +1340,8 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
               )
             : null,
         ),
+    // (L39) 내장 사전이 하나도 못 찾았고 AI도 쓰지 않는 동안: 다음 길을 바로 보여 준다(AI 없이 이어 갈 수 있다).
+    scan && !autoPicks().length && !confirmList().length && !ready.ok ? noFind(st.cands.length === 1 ? st.cands[0].en : undefined) : null,
     list,
     bar,
   );

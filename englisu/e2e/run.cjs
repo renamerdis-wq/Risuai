@@ -8965,6 +8965,174 @@ async function chooseDevice(page) {
     }
   });
 
+  await test('L39-1 AI 결과가 온 자리로 한 번 이동: 긴 목록에서 AI 추천이 붙으면 제목과 첫 추천이 위쪽 머리와 아래 고정 영역 사이에 보이고 첫 추천을 누를 수 있으며, 빈 결과 · 실패는 그 안내가 보이고, 기존 선택은 그대로이고 다시 보내지 않으며, 화면을 떠난 뒤 온 답은 화면을 끌어오지 않는다', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    const start = async (w, hgt) => {
+      const p = await open('date=2026-06-10&chat=en&lex=on&ai=hold', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); const s = a.store.data.settings; s.savedNoticeShown = true; s.provider = 'risu'; s.aiMode = 'deep'; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find'); });
+      await p.waitForSelector('#lex-ai');
+      // 사전 결과 하나를 골라 둔다(결과가 와도 선택이 남는지 본다)
+      const picked = await dev(p, () => { const r = document.querySelector('#sec-dict .urow[data-key] .ucheck, #sec-dict .urow[data-key]'); if (r) r.click(); return document.querySelectorAll('.urow.on').length; });
+      await p.locator('#lex-ai').click();
+      await aiPick(p);
+      await p.waitForSelector('.sheet .btn.pri');
+      await p.locator('.sheet .btn.pri').last().click();
+      await p.waitForSelector('#ai-job');
+      await p.waitForTimeout(450);
+      return { p, picked };
+    };
+    const where = (p, sel, rowSel) => dev(p, ([sel, rowSel]) => { const main = document.querySelector('main'); const head = document.querySelector(sel); const first = head && rowSel ? head.querySelector(rowSel) : null; const m = main.getBoundingClientRect(); const bar = document.querySelector('.actionbar.ubar'); const bt = bar ? bar.getBoundingClientRect().top : m.bottom; const h = head ? head.getBoundingClientRect() : null; const f = first ? first.getBoundingClientRect() : h; const cx = f ? f.left + f.width / 2 : 0; const cy = f ? f.top + Math.min(f.height / 2, 24) : 0; const hit = f ? document.elementFromPoint(cx, cy) : null; return { found: !!head, focus: main.dataset.aiFocus || null, top: main.scrollTop, mTop: Math.round(m.top), barTop: Math.round(bt), headTop: h ? Math.round(h.top) : null, firstBottom: f ? Math.round(f.bottom) : null, visible: !!h && h.top >= m.top && f.bottom <= bt, hit: !!hit && !!first && first.contains(hit), on: document.querySelectorAll('.urow.on').length, reqs: window.__dev.requests.length, sheet: !!document.querySelector('#ai-job') }; }, [sel, rowSel]);
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}px`;
+      // ── 성공: 추천이 목록 아래에 붙는다 ──
+      let { p, picked } = await start(w, hgt);
+      await dev(p, () => window.__dev.release('ok'));
+      await p.waitForSelector('#sec-ai', { timeout: 8000 }).catch(() => {});
+      if (await p.locator('#ai-job .btn.pri, #ai-job-open').count()) await p.locator('#ai-job .btn.pri, #ai-job-open').first().click().catch(() => {});
+      await p.waitForSelector('#sec-ai');
+      await p.waitForTimeout(900);
+      let v = await where(p, '#sec-ai', '.urow');
+      expect(v.found && v.visible && v.hit && v.headTop >= v.mTop && v.firstBottom <= v.barTop, `${tag} 추천 도착: [✦ AI 추천] 제목과 첫 추천이 머리와 아래 고정 영역 사이에 보이고 첫 추천이 눌림: ` + JSON.stringify(v));
+      expect(v.on === picked && v.reqs === 1, `${tag} 기존 선택 ${picked}개 그대로 · 요청 1회(다시 보내지 않음): ` + JSON.stringify({ on: v.on, reqs: v.reqs }));
+      await shot(p, `196-ai-arrive-${w}`);
+      // 사용자가 위로 올린 뒤 다시 그려도 또 끌어오지 않는다(한 번만)
+      await dev(p, () => { document.querySelector('main').scrollTop = 0; });
+      await p.waitForTimeout(700);
+      const noRender = await dev(p, () => document.querySelector('main').scrollTop);
+      await dev(p, () => { window.__dev.app.render(); });
+      await p.waitForTimeout(700);
+      const again = await dev(p, () => document.querySelector('main').scrollTop);
+      expect(again === 0, `${tag} 한 번만 옮김: 위로 올린 뒤 다시 그려도 그대로(${again})`);
+      await p.locator('#sec-ai .urow').first().click();
+      expect((await dev(p, () => document.querySelectorAll('#sec-ai .urow.on').length)) >= 0 && p.errors.length === 0, `${tag} 첫 추천을 누름: 오류 없음`);
+      await p.context().close();
+      // ── 정상 빈 결과: 안내가 보인다 ──
+      ({ p, picked } = await start(w, hgt));
+      await dev(p, () => window.__dev.release('empty'));
+      await p.waitForSelector('#ai-empty', { timeout: 8000 }).catch(() => {});
+      if (!(await p.locator('#ai-empty').count()) && (await p.locator('#ai-job .btn.pri').count())) await p.locator('#ai-job .btn.pri').first().click();
+      await p.waitForSelector('#ai-empty');
+      await p.waitForTimeout(900);
+      v = await where(p, '#ai-empty', null);
+      expect(v.visible && v.on === picked && v.reqs === 1, `${tag} 빈 결과: "새 표현을 찾지 못했어요" 안내가 보이고 선택 · 요청 수는 그대로: ` + JSON.stringify(v));
+      await p.context().close();
+      // ── 실패: 실패 안내가 보인다(자동 재전송 없음) ──
+      ({ p, picked } = await start(w, hgt));
+      await dev(p, () => window.__dev.release('fail'));
+      await p.waitForSelector('#ai-error', { timeout: 8000 }).catch(() => {});
+      if (!(await p.locator('#ai-error').count()) && (await p.locator('#ai-job .btn').count())) await p.locator('#ai-job .btn').last().click();
+      await p.waitForSelector('#ai-error');
+      await p.waitForTimeout(900);
+      v = await where(p, '#ai-error', null);
+      expect(v.visible && v.reqs === 1, `${tag} 실패: 실패 안내가 보이고 다시 보내지 않음: ` + JSON.stringify(v));
+      await p.context().close();
+      // ── 화면을 떠난 뒤 온 답: 다른 화면을 끌어오지 않는다 ──
+      ({ p, picked } = await start(w, hgt));
+      await dev(p, () => { const a = window.__dev.app; document.querySelectorAll('.overlay').forEach((o) => o.remove()); a.tab('vocab'); });
+      await p.waitForTimeout(300);
+      await dev(p, () => window.__dev.release('ok'));
+      await p.waitForTimeout(1200);
+      const away = await dev(p, () => ({ route: window.__dev.app.route.name, focus: (document.querySelector('main') || { dataset: {} }).dataset.aiFocus || null, reqs: window.__dev.requests.length }));
+      expect(away.route !== 'find' && !away.focus && away.reqs === 1, `${tag} 떠난 뒤 온 답: 화면이 바뀌지 않고 끌어오지 않음: ` + JSON.stringify(away));
+      await p.context().close();
+    }
+  });
+
+  await test('L39-2 새 표현이 없을 때의 길: 배운 카드는 있고 사전 · AI가 0개면 [배운 표현으로 공부하기 · N장] [원문에서 직접 고르기] [다른 문장 가져오기]를 보여 주고, 배운 표현은 목표까지 남은 장수만 내며 풀어도 복습 단계 · 예정일이 그대로이고 목표 · 도토리 · 도장 +5는 한 번만 들어가며, 카드가 없으면 첫 단추를 숨기고, 한 문장만 보냈으면 직접 고르기에 그 문장이 골라져 있다', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    const LINE = 'The lilacs shimmered beneath a violet sky.';
+    for (const [w, hgt, have] of [[320, 568, 12], [390, 844, 4], [390, 844, 0]]) {
+      const tag = `${w}px · 배운 카드 ${have}장`;
+      const p = await open('date=2027-01-02&chat=lex&lex=on&ai=hold', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, async ([LINE, have]) => {
+        const a = window.__dev.app; await a.store.chooseStorage('device'); const d = a.store.data; const s = d.settings; s.savedNoticeShown = true; s.provider = 'risu'; s.aiMode = 'saver'; s.saverAsked = true; s.dailyTotal = 10;
+        d.level.expression.manual = 'A2';
+        for (let i = 0; i < have; i++) { d.sentences.push({ id: 'sr' + i, en: `We keep it here number ${i}.`, ko: '지어낸 문장', link: 'confirmed', savedAt: '2026-12-31T00:00:00.000Z' }); d.cards.push({ id: 'r' + i, sentenceId: 'sr' + i, start: 3, end: 7, answer: 'keep', meaningKo: '두다 ' + i, source: 'manual', active: true, known: false, createdAt: '2026-12-31T00:00:' + String(i).padStart(2, '0') + '.000Z', srs: { stage: 1, due: '2027-01-07', learnedOn: '2026-12-31', lastGradedOn: '2026-12-31' } }); d.reviews.push({ cardId: 'r' + i, date: '2026-12-31', at: '2026-12-31T03:00:00.000Z', mode: 'recall', first: 'correct', hint: false, stage: 0, fresh: true }); }
+        d.acorns.goalDays = ['2026-12-31'];
+        if (!d.acorns.bonuses.includes('once:first-study')) d.acorns.bonuses.push('once:first-study'); // 이미 배운 사람: 첫 학습 선물은 받았다
+        await a.store.commit('core', 'settings', 'reviews'); a.stack = [{ name: 'today' }]; a.go('find');
+      }, [LINE, have]);
+      await p.waitForSelector('#ai-next, #lex-ai, #nofind, #lex-head');
+      // 채팅을 한 문장만 남기고 다시 찾는다
+      await dev(p, (LINE) => { const a = window.__dev.app; let n = 0; for (const m of window.__liveChat.messages) if (m.role !== 'user') m.data = n++ === 0 ? LINE : ''; delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find'); }, LINE);
+      await p.waitForTimeout(700);
+      await p.waitForSelector('#ai-next, #nofind');
+      const snap = () => dev(p, () => { const d = window.__dev.app.store.data; return { acorns: d.acorns.total, stamps: (d.acorns.goalDays || []).slice(), daily: d.acorns.bonuses.filter((k) => k.startsWith('daily:')), today: new Set(d.reviews.filter((r) => r.date === '2027-01-02').map((r) => r.cardId)).size, logs: d.reviews.filter((r) => r.date === '2027-01-02').length, cards: d.cards.length, srs: d.cards.filter((c) => c.id.startsWith('r')).map((c) => c.srs.stage + '@' + c.srs.due).filter((x, i, arr) => arr.indexOf(x) === i), queue: d.session ? d.session.queue.length : 0, recall: !!(d.session && d.session.recall), reqs: window.__dev.requests.length }; });
+      const s0 = await snap();
+      // 사전 0개 → 한 문장을 골라 AI로 보낸다 → 정상 빈 배열
+      await aiPick(p);
+      await p.waitForSelector('.sheet .btn.pri');
+      await p.locator('.sheet .btn.pri').last().click();
+      await p.waitForSelector('#ai-job');
+      await dev(p, () => window.__dev.release('empty'));
+      await p.waitForSelector('#nofind', { timeout: 8000 }).catch(() => {});
+      if (!(await p.locator('#nofind').count()) && (await p.locator('#ai-job .btn.pri').count())) await p.locator('#ai-job .btn.pri').first().click();
+      await p.waitForSelector('#nofind');
+      const box = await dev(p, () => ({ title: document.querySelector('#nofind-title').textContent, say: document.querySelector('#nofind-say').textContent, btns: [...document.querySelectorAll('#nofind .btn')].map((b) => b.textContent), fits: [...document.querySelectorAll('#nofind .btn')].every((b) => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.height >= 44; }) }));
+      const n = Math.min(10, have);
+      expect(box.title === '오늘은 새 표현을 찾지 못했어.' && box.fits && (have ? box.say === '전에 배운 표현을 같이 떠올려 볼까?' && box.btns.join('|') === `배운 표현으로 공부하기 · ${n}장|원문에서 직접 고르기|다른 문장 가져오기` : box.say.includes('직접 골라') && box.btns.join('|') === '원문에서 직접 고르기|다른 문장 가져오기'), `${tag} 새 표현 없음: 안내와 다음 길(${have ? '세' : '두'} 단추, 화면 폭 안 · 44px 이상): ` + JSON.stringify(box));
+      await shot(p, `196-nofind-${have}-${w}`);
+      if (!have) {
+        // 직접 고르기: 보낸 한 문장이 미리 골라져 있다
+        await p.locator('#nofind-pick').click();
+        await p.waitForSelector('button.pair');
+        await p.waitForTimeout(400);
+        const pre = await dev(p, () => [...document.querySelectorAll('button.pair.on')].map((b) => b.innerText.split('\n')[0]));
+        expect(pre.length === 1 && pre[0].includes('lilacs shimmered') && (await snap()).reqs === 1, `${tag} 원문에서 직접 고르기: 보낸 문장 하나가 미리 골라져 있음(추가 요청 없음): ` + JSON.stringify(pre));
+        await p.context().close();
+        continue;
+      }
+      // 연타해도 묶음은 하나
+      await p.locator('#nofind-recall').dblclick();
+      await p.waitForSelector('input.blank');
+      let s = await snap();
+      expect(s.recall && s.queue === n && s.cards === s0.cards, `${tag} 배운 표현으로 공부하기: 목표까지 남은 ${n}장만, 새 카드 없음: ` + JSON.stringify(s));
+      for (let i = 0; i < n; i++) {
+        // 한 장은 힌트를 본 뒤 정답 보기(도움을 받아도 단계가 내려가지 않는다)
+        if (i === 1) { for (let k = 0; k < 3 && !(await p.locator('#q-next').count()); k++) { await p.locator('#q-hint').click(); await p.waitForTimeout(120); } }
+        else { await p.locator('input.blank').fill('keep'); await p.keyboard.press('Enter'); }
+        await p.waitForSelector('#q-next');
+        if (i === 0) { const line = await p.locator('#q-fb-next').innerText(); expect(/1월 7일|5일 뒤|다음 복습/.test(line), `${tag} 다음 복습 안내는 원래 날짜 그대로: ` + line); if (w === 320) await shot(p, '196-recall-quiz-320'); }
+        await p.locator('#q-next').click();
+        await p.waitForTimeout(250);
+        if (!(await p.locator('input.blank').count())) break;
+      }
+      // 도움을 받은 한 장이 묶음 끝에 다시 나오면 한 번 더 푼다(두 번 세지 않는다)
+      for (let k = 0; k < 3 && (await p.locator('input.blank').count()); k++) { await p.locator('input.blank').fill('keep'); await p.keyboard.press('Enter'); await p.waitForSelector('#q-next'); await p.locator('#q-next').click(); await p.waitForTimeout(250); }
+      s = await snap();
+      const met = n >= 10;
+      expect(s.today === n && s.logs === n && s.srs.join() === '1@2027-01-07' && s.acorns === s0.acorns + n + (met ? 5 : 0) && s.daily.join() === (met ? 'daily:2027-01-02' : '') && s.stamps.includes('2027-01-02') === met && s.reqs === 1, `${tag} 다 푼 뒤: 오늘 ${n}장 · 기록 ${n}건(중복 없음) · 단계와 예정일 그대로(1@2027-01-07) · 도토리 +${n}${met ? ' · 도장과 +5 한 번' : ' · 목표 미달이라 도장 없음'}: ` + JSON.stringify(s));
+      // 같은 날 다시 들어와도: 푼 카드는 다시 권하지 않고 보상도 그대로
+      await p.reload();
+      await p.waitForSelector('#goal-text');
+      await closeOverlays(p);
+      const re = await snap();
+      const goal = await dev(p, () => document.querySelector('#goal-text').textContent);
+      const left = await dev(p, () => window.__dev.recallLeft ? window.__dev.recallLeft() : null);
+      expect(re.acorns === s.acorns && re.daily.join() === s.daily.join() && re.logs === n && (met ? /완료/.test(goal) : goal === `${n} / 10장`), `${tag} 같은 날 다시 엶: 잔액 · 보상 · 기록 그대로, 목표 ${goal}: ` + JSON.stringify(re));
+      // 다음 날: 원래 복습 일정이 그대로다(기한 전이라 복습 0장)
+      await p.goto(p.url().replace('date=2027-01-02', 'date=2027-01-03'));
+      await p.waitForSelector('#goal-text');
+      await closeOverlays(p);
+      const next = await snap();
+      expect(next.srs.join() === '1@2027-01-07' && next.acorns === s.acorns, `${tag} 다음 날: 복습 예정일이 그대로(1/7) · 잔액 그대로: ` + JSON.stringify(next));
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    // AI가 꺼져 있어도(내장 사전만): 사전이 0개면 같은 길이 바로 보인다
+    const q = await open('date=2027-01-02&chat=lex&lex=on', undefined, mob(390, 844));
+    await skipOnboarding(q);
+    await dev(q, async (LINE) => { const a = window.__dev.app; await a.store.chooseStorage('device'); const d = a.store.data; d.settings.savedNoticeShown = true; d.settings.dailyTotal = 10; d.level.expression.manual = 'A2'; for (let i = 0; i < 3; i++) { d.sentences.push({ id: 'sr' + i, en: `We keep it here number ${i}.`, ko: '지어낸 문장', link: 'confirmed', savedAt: '2026-12-31T00:00:00.000Z' }); d.cards.push({ id: 'r' + i, sentenceId: 'sr' + i, start: 3, end: 7, answer: 'keep', meaningKo: '두다', source: 'manual', active: true, known: false, createdAt: '2026-12-31T00:00:0' + i + '.000Z', srs: { stage: 1, due: '2027-01-07', learnedOn: '2026-12-31', lastGradedOn: '2026-12-31' } }); } await a.store.commit('core', 'settings'); a.stack = [{ name: 'today' }]; a.go('find'); }, LINE);
+    await q.waitForSelector('#lex-head, #nofind, #lex-none');
+    await dev(q, (LINE) => { const a = window.__dev.app; let n = 0; for (const m of window.__liveChat.messages) if (m.role !== 'user') m.data = n++ === 0 ? LINE : ''; delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find'); }, LINE);
+    await q.waitForSelector('#nofind');
+    const off = await dev(q, () => ({ btns: [...document.querySelectorAll('#nofind .btn')].map((b) => b.textContent), reqs: window.__dev.requests.length }));
+    expect(off.btns[0] === '배운 표현으로 공부하기 · 3장' && off.reqs === 0, 'AI가 꺼져 있어도 같은 길이 보임(요청 0회): ' + JSON.stringify(off));
+    await q.context().close();
+  });
+
   await test('L37 내장 예문의 영한 강조: 풀 때는 해석에서 학습 표현에 대응하는 부분만 칠하고(영어 정답은 가려 둠) 정답 공개 뒤에는 영어 표현도 같은 색이며, 바꾼 번역 19장은 새 번역과 구간으로 보이고, 예전 번역으로 담아 둔 카드나 고친 번역에는 강조를 생략하고, 요청은 없다', async () => {
     const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     const look = (p) => dev(p, () => { const q = (s) => document.querySelector(s); const ko = q('#q-ko'); const m = q('#q-ko-mark'); const ex = q('.q-line .expr'); const cs = m ? getComputedStyle(m) : null; const es = ex ? getComputedStyle(ex) : null; const line = q('.q-line'); return { ko: ko ? ko.childNodes[0].textContent + (m ? '' : '') : '', full: ko ? ko.innerText.split(' · ')[0].replace(/\s+/g, ' ').trim() : '', mark: m ? m.textContent : '', bg: cs ? cs.backgroundColor : '', color: cs ? cs.color : '', weight: cs ? cs.fontWeight : '', exDone: !!ex && ex.classList.contains('done'), exColor: es ? es.color : '', exBg: es ? es.backgroundColor : '', lineText: line ? line.innerText.replace(/\s+/g, ' ') : '', fits: document.documentElement.scrollWidth <= innerWidth, koIn: ko ? ko.getBoundingClientRect().right <= innerWidth : null, reqs: window.__dev.requests.length }; });

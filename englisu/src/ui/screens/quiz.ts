@@ -235,7 +235,7 @@ export function quiz(app: App): HTMLElement {
     return { text: `${session.done.length + 1}/${total}`, pct: (session.done.length / Math.max(1, total)) * 100, extra: false };
   })();
   const ctx = (): SolveCtx => ({ typed: st.typed, help: [...st.help].filter((x) => x !== 'choice' || !st.choiceSolved), afterChoice: st.choiceSolved, retry: isRetry });
-  const gradeInput = () => ({ first: st.first || ('correct' as FirstResult), hint: st.help.size > 0, mode: 'recall' as const, today: app.store.today(), at: app.store.now(), blankLevel: q.level, blankLevels: q.levels, help: [...st.help] });
+  const gradeInput = () => ({ first: st.first || ('correct' as FirstResult), hint: st.help.size > 0, mode: 'recall' as const, today: app.store.today(), at: app.store.now(), blankLevel: q.level, blankLevels: q.levels, help: [...st.help], keep: !!session.recall });
 
   /* ----- 결과 처리: 한 카드에 하루 한 번만 진도·보상·간격을 갱신한다 ----- */
   /** (L36-1) 이 카드가 묶음 끝에 다시 나와야 하는지에 맞춰 대기열을 맞춘다(결과를 본 뒤 '이미 알아요' · '한 번 더 풀기'를 바꿔도 한 곳에서 정한다) */
@@ -264,7 +264,7 @@ export function quiz(app: App): HTMLElement {
     if (st.recorded) return;
     const wasRetry = session.retry.includes(card.id);
     const progNow = prog;
-    const out = gradeCard(card, { first: st.first || 'correct', hint: st.help.size > 0, mode: 'recall', today: app.store.today(), at: app.store.now(), blankLevel: q.level, blankLevels: q.levels, help: [...st.help] });
+    const out = gradeCard(card, { first: st.first || 'correct', hint: st.help.size > 0, mode: 'recall', today: app.store.today(), at: app.store.now(), blankLevel: q.level, blankLevels: q.levels, help: [...st.help], keep: !!session.recall });
     // 이미 알아요: 이번 풀이는 한 번 기록하고, 자동 출제만 멈춘다(숙달·도토리를 더 주지 않는다).
     if (st.known) out.card.known = true;
     const idx = data.cards.findIndex((x) => x.id === card.id);

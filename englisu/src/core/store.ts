@@ -11,7 +11,7 @@ import { emptyUsage, prune, type UsageState } from './usage';
 import { localDate, type Clock, systemClock } from './dates';
 import { emptyDomainLevel, emptyLevelState } from './level';
 import { cardKind, type CardKind } from './cards';
-import { dueCards, learnedToday, newCards } from './srs';
+import { dueCards, learnedToday, newCards, recallCards } from './srs';
 import { dayPlan, mixCards, type DayPlan } from './plan';
 import { DOMAINS, type AppData, type Card, type Sentence, type SessionState, type Settings, type StorageChoice } from './types';
 import { normalizeAnswer } from './text';
@@ -406,8 +406,10 @@ export function todayCounts(data: AppData, today: string): TodayCounts {
  * 유형을 골라도, 같은 날 다시 들어와도 한도는 오늘 마친 장수를 뺀 그대로다.
  * extra 는 계획을 넘겨 새 표현을 더, moreReview 는 밀린 복습을 더 담는다(둘 다 직접 고를 때만).
  */
-export function startSession(data: AppData, today: string, opt: { kind?: CardKind; extra?: number; moreReview?: number; only?: string[]; as?: SessionState['kind'] } = {}): SessionState {
+export function startSession(data: AppData, today: string, opt: { kind?: CardKind; extra?: number; moreReview?: number; only?: string[]; as?: SessionState['kind']; recall?: boolean } = {}): SessionState {
   const map = new Map(data.sentences.map((s) => [s.id, s]));
+  // (L39) 배운 표현 떠올리기: 목표까지 남은 장수만큼만, 기한이 안 된 배운 카드로 짠다(새 카드를 만들지 않는다).
+  if (opt.recall) return { date: today, queue: recallPicks(data, today).map((c) => c.id), done: [], retry: [], skipped: [], kind: 'review', recall: true };
   const match = (c: Card) => !opt.kind || cardKind(c) === opt.kind;
   if (opt.only) {
     return { date: today, queue: opt.only.slice(), done: [], retry: [], skipped: [], kind: opt.as || 'new' };
@@ -427,6 +429,15 @@ export function startSession(data: AppData, today: string, opt: { kind?: CardKin
     plan: more ? undefined : true,
     extra: more ? (opt.moreReview ? 'review' : 'new') : undefined,
   };
+}
+
+/** (L39) 오늘 떠올려 볼 배운 카드: 목표까지 남은 장수 안에서. 평소 묶음(기한이 된 복습 · 새 카드)이 남아 있으면 그것이 먼저라 비운다 */
+export function recallPicks(data: AppData, today: string): Card[] {
+  const plan = dayPlan(data, today);
+  if (plan.left > 0 || plan.goalLeft <= 0) return [];
+  const map = new Map(data.sentences.map((s) => [s.id, s]));
+  const done = new Set(data.reviews.filter((r) => r.date === today && r.first !== 'skipped').map((r) => r.cardId));
+  return recallCards(data.cards, map, today, done).slice(0, plan.goalLeft);
 }
 
 /** 이어 풀 수 있는 묶음이 남아 있는지(날짜가 바뀌면 버린다) */

@@ -13,6 +13,8 @@ export interface GradeInput {
   blankLevel?: number;
   blankLevels?: number;
   help?: ('hint' | 'choice' | 'reveal' | 'alternate')[];
+  /** (L39) 배운 표현 떠올리기: 복습 단계와 예정일을 바꾸지 않고 오늘 푼 것으로만 남긴다(기한이 안 된 배운 카드) */
+  keep?: boolean;
 }
 
 export interface GradeOutcome {
@@ -42,6 +44,13 @@ export function gradeCard(card: Card, g: GradeInput): GradeOutcome {
   if (srs.lastGradedOn === g.today && !fresh) {
     // 오늘 이미 채점한 카드: 단계는 그대로 둔다.
     return { card, requeue: false };
+  }
+  if (g.keep && !fresh) {
+    // (L39) 배운 표현 떠올리기: 단계 · 예정일 · 빈칸 길이는 그대로 두고 풀이 기록만 남긴다(오늘의 목표 · 보상에는 다른 풀이처럼 한 번 센다).
+    // 같은 날 다시 풀어도 위의 판정에 걸려 두 번 세지 않는다. 도움을 받았거나 틀렸으면 이번 묶음 끝에 한 번 더 낸다.
+    srs.lastGradedOn = g.today;
+    const log: ReviewLog = { cardId: card.id, at: g.at, date: g.today, mode: g.mode, first: g.first, hint: g.hint, stage: srs.stage, nextDue: srs.due, fresh: false, blankLevel: g.blankLevel, help: g.help && g.help.length ? g.help : undefined };
+    return { card: { ...card, srs }, log, requeue: !clean && !accepted };
   }
   if (fresh) {
     srs.stage = 0;
@@ -75,6 +84,16 @@ export function dueCards(cards: Card[], sentences: Map<string, Sentence>, today:
   return cards
     .filter((c) => c.srs.stage >= 0 && c.srs.due !== undefined && c.srs.due <= today && isSchedulable(c, sentences.get(c.sentenceId)))
     .sort((a, b) => (a.srs.due! < b.srs.due! ? -1 : a.srs.due! > b.srs.due! ? 1 : a.createdAt < b.createdAt ? -1 : 1)); // 밀린 카드부터
+}
+
+/**
+ * (L39) 떠올려 볼 수 있는 배운 카드: 이미 배웠고(단계 0 이상) 아직 복습 기한이 아니며 오늘 풀지 않은 카드.
+ * 기한이 된 카드는 여기 넣지 않는다(그것은 평소 복습으로 푼다). 다음 복습이 가까운 것부터.
+ */
+export function recallCards(cards: Card[], sentences: Map<string, Sentence>, today: LocalDate, doneToday: ReadonlySet<string>): Card[] {
+  return cards
+    .filter((c) => c.srs.stage >= 0 && c.srs.due !== undefined && c.srs.due > today && c.srs.lastGradedOn !== today && !doneToday.has(c.id) && isSchedulable(c, sentences.get(c.sentenceId)))
+    .sort((a, b) => (a.srs.due! < b.srs.due! ? -1 : a.srs.due! > b.srs.due! ? 1 : a.createdAt < b.createdAt ? -1 : 1));
 }
 
 export function newCards(cards: Card[], sentences: Map<string, Sentence>): Card[] {
