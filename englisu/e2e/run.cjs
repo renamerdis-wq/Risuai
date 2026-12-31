@@ -1571,7 +1571,7 @@ async function chooseDevice(page) {
       const p = await careSetup('date=2026-06-10&chat=empty', undefined);
       await p.setViewportSize({ width: w, height: hgt });
       const bubble = () => dev(p, () => { const e = document.querySelector('.care-say'); if (!e) return null; const b = e.getBoundingClientRect(); const st = document.querySelector('.study').getBoundingClientRect(); return { text: e.textContent, cut: e.scrollWidth > e.clientWidth + 1 || b.left < 0 || b.right > innerWidth + 0.5, lines: Math.round(b.height / parseFloat(getComputedStyle(e).lineHeight || '20')), inStudy: b.right <= st.right + 1 && b.left >= st.left - 1 }; });
-      const look = () => dev(p, () => { const m = document.querySelector('.study .mascot'); return { outfit: m.getAttribute('data-outfit'), art: m.querySelector('.sprite').dataset.mood, worn: window.__dev.app.store.data.shop.outfit }; });
+      const look = () => dev(p, () => { const m = document.querySelector('.study .mascot'); return { outfit: m.getAttribute('data-outfit'), art: m.dataset.loop === 'dust' ? (m.classList.contains('dirty') ? 'dirty' : 'grin') : m.querySelector('.sprite').dataset.mood, worn: window.__dev.app.store.data.shop.outfit }; });
       // 기본 차림: 꼬질해져도 빨래 대사가 없다
       await careSet(p, { clean: 30 });
       await p.waitForTimeout(300);
@@ -1690,7 +1690,7 @@ async function chooseDevice(page) {
     await p.waitForTimeout(250);
     let s = await state();
     r = await rows(p);
-    expect(s.art === 'grin' && r.fun.word === '30 → 55' && r.energy.score === 85 && s.acorns === 0 && (await pokes()) === before + 1, '잉수를 누르면 쓰다듬기: 즐거움 30 → 55, 업적 횟수에는 한 번 ' + JSON.stringify([s.art, r.fun, r.energy]));
+    expect(s.art === 'dirty' && r.fun.word === '30 → 55' && r.energy.score === 85 && s.acorns === 0 && (await pokes()) === before + 1, '잉수를 누르면 쓰다듬기: 즐거움 30 → 55, 업적 횟수에는 한 번 ' + JSON.stringify([s.art, r.fun, r.energy]));
     await p.waitForTimeout(1800);
     // 먹이: 더러우면 bite. 연타해도 한 번
     // 저장고에서 도토리를 연타해도 한 번만
@@ -1699,7 +1699,7 @@ async function chooseDevice(page) {
     await p.waitForTimeout(250);
     s = await state();
     r = await rows(p);
-    expect(s.art === 'bite' && r.full.word === '38 → 100' && r.full.score === 100, '먹이: 포만감 38 → 100 ' + JSON.stringify([s.art, r.full]));
+    expect(s.art === 'grin' && r.full.word === '38 → 100' && r.full.score === 100, '먹이(1.91.0: 배고프고 꼬질할 때는 먹는 그림 없이 시무룩에서 대기로 이어진다): 포만감 38 → 100 ' + JSON.stringify([s.art, r.full]));
     await p.waitForTimeout(1800);
     expect((await state()).art === 'grin', '먹은 뒤에도 꼬질하면 grin');
     // 놀아주기: 즐거움이 크게 오르고 배와 기운이 조금 준다
@@ -9355,7 +9355,7 @@ async function chooseDevice(page) {
       await p.locator('#care-preview-btns').getByText(label, { exact: true }).click();
       await p.waitForSelector('#care-preview');
       await p.waitForTimeout(300);
-      return dev(p, () => ({ banner: document.querySelector('#care-preview').innerText, mood: (document.querySelector('.study .mascot .sprite') || { dataset: {} }).dataset.mood }));
+      return dev(p, () => ({ banner: document.querySelector('#care-preview').innerText, mood: (() => { const m = document.querySelector('.study .mascot'); return m && m.dataset.loop === 'dust' ? (m.classList.contains('dirty') ? 'dirty' : 'grin') : ((m && m.querySelector('.sprite')) || { dataset: {} }).dataset.mood; })() }));
     };
     const a = await see('많이 꼬질 (48시간)');
     expect(a.banner.includes('많이 꼬질') && a.mood === 'grin', '꼬질한 모습: ' + JSON.stringify(a));
