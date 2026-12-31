@@ -417,7 +417,7 @@ async function chooseDevice(page) {
     }
   });
 
-  await test('연결이 불확실한 문장은 확인 전 출제하지 않는다', async () => {
+  await test('연결이 불확실한 문장(L40): 확인하지 않아도 바로 학습할 수 있고, 그 번역은 참고 번역으로만 보이며, 확인 · 고치기 · 떼기는 원하는 사람만 한다', async () => {
     const p = await open('date=2026-12-23&chat=uncertain');
     await skipOnboarding(p);
     await tap(p, '한영 같이 보기');
@@ -426,20 +426,34 @@ async function chooseDevice(page) {
     await text(p, 'Then he put the phone down').click();
     await tap(p, '1문장 담고 돌아가기');
     await chooseDevice(p);
-    await tap(p, '리수독해에서 확인하기');
-    await text(p, '확인 전에는 문제로 내지 않아요').waitFor();
+    // 예전에는 [리수독해에서 확인하기]만 있었다: 이제 다른 문장처럼 바로 빈칸을 만들 수 있다
+    await tap(p, '직접 빈칸 만들기');
+    await p.waitForSelector('#ref-ko');
+    const box = await dev(p, () => document.querySelector('#ref-ko').innerText.replace(/\s+/g, ' '));
+    expect(box.includes('참고 번역') && box.includes('확인하지 않아도 학습할 수 있어요') && !box.includes('문제로 내지 않아요'), '서재: 참고 번역이라고 알리고 출제를 막는다고 하지 않음: ' + box);
     await p.locator('.tok.w', { hasText: /^put$/ }).click();
     await p.locator('.tok.w', { hasText: /^down$/ }).click();
     await p.getByPlaceholder('뜻 (예').fill('내려놓다');
     await tap(p, '빈칸 카드 만들기');
-    const before = await dev(p, () => window.__dev.app.store.data.cards.length);
-    expect(before === 1, '카드는 만들어짐');
-    expect((await text(p, '이 문장 지금 풀기').count()) === 0, '확인 전에는 풀기 버튼 없음');
-    await p.locator('button.iconbtn').first().click();
-    await text(p, '새 문장 0개').waitFor();
-    await tap(p, '리수서재');
-    await text(p, 'Then he put the phone down').click();
+    const before = await dev(p, () => ({ cards: window.__dev.app.store.data.cards.length, link: window.__dev.app.store.data.sentences[0].link }));
+    expect(before.cards === 1 && before.link === 'unconfirmed', '카드는 만들어지고 번역 연결은 미확정 그대로: ' + JSON.stringify(before));
+    expect((await text(p, '이 문장 지금 풀기').count()) === 1, '확인하지 않아도 [이 문장 지금 풀기]가 있음');
+    // 오늘 화면의 묶음에도 들어간다
+    await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; a.render(); });
+    await p.waitForTimeout(1400);
+    for (let i = 0; i < 4 && (await p.locator('.overlay button', { hasText: '닫기' }).count()); i++) { await p.locator('.overlay button', { hasText: '닫기' }).first().click(); await p.waitForTimeout(300); }
+    expect((await dev(p, () => document.querySelector('.actionbar .btn.pri').textContent)) === '새 표현 1장 풀기', '오늘 묶음에 바로 들어감');
+    await p.locator('.actionbar .btn.pri').click();
+    await p.waitForSelector('input.blank');
+    const q = await dev(p, () => ({ src: (document.querySelector('#q-ko-src') || {}).textContent || null, mark: !!document.querySelector('#q-ko-mark'), noko: !!document.querySelector('#q-noko') }));
+    expect(q.src === '· 참고 번역' && !q.mark && !q.noko, '퀴즈: 참고 번역으로 보이고 강조하지 않음: ' + JSON.stringify(q));
+    // 번역 떼기는 원하면 그대로 할 수 있다
+    await dev(p, () => { const a = window.__dev.app; a.go('reading', { id: a.store.data.sentences[0].id }); });
+    await p.waitForSelector('#ref-ko');
     await tap(p, '번역 떼기');
+    await p.waitForTimeout(300);
+    const after = await dev(p, () => ({ link: window.__dev.app.store.data.sentences[0].link, box: !!document.querySelector('#ref-ko') }));
+    expect(after.link === 'none' && !after.box, '번역 떼기: 번역 없음으로 바뀌고 안내가 사라짐: ' + JSON.stringify(after));
     await text(p, '이 문장 지금 풀기').waitFor();
     await p.context().close();
   });
@@ -3429,9 +3443,9 @@ async function chooseDevice(page) {
     await tap(p, '단어장');
     await p.waitForSelector('.vtiles');
     const tiles = () => dev(p, () => Object.fromEntries(['due', 'new', 'known'].map((k) => [k, Number(document.querySelector('#v-' + k + ' b').textContent)])));
-    expect(JSON.stringify(await tiles()) === JSON.stringify({ due: 2, new: 1, known: 0 }), '오늘 복습 2 · 새 카드 1 · 이미 알아요 0: ' + JSON.stringify(await tiles()));
+    expect(JSON.stringify(await tiles()) === JSON.stringify({ due: 3, new: 1, known: 0 }), '오늘 복습 3((L40) 번역 연결이 미확정인 문장의 카드도 센다) · 새 카드 1 · 이미 알아요 0: ' + JSON.stringify(await tiles()));
     const chips = await dev(p, () => [...document.querySelectorAll('.vrow')].map((r) => r.querySelector('.t').textContent + '=' + r.querySelector('.chip').textContent));
-    expect(chips.includes('harbor=보류 · 번역 확인 전') && chips.includes('kept his word=새 카드'), '출제할 수 없는 카드는 날짜 대신 이유를 보여 줌: ' + chips.join(' | '));
+    expect(chips.includes('harbor=오늘 복습') && chips.includes('kept his word=새 카드') && !chips.some((c) => c.includes('번역 확인 전')), '(L40) 번역 연결이 미확정이어도 보류로 적지 않고 일정을 그대로 보여 줌: ' + chips.join(' | '));
     // 타일을 누르면 그 목록만, 다시 누르면 전체
     await p.locator('#v-new').click();
     expect((await p.locator('.vrow').count()) === 1 && (await p.locator('#v-list-title').innerText()).startsWith('새 카드 1장'), '새 카드만');
@@ -3459,7 +3473,7 @@ async function chooseDevice(page) {
       await p.locator('#v-known-toggle').click();
       await p.waitForTimeout(150);
     }
-    expect(JSON.stringify(await tiles()) === JSON.stringify({ due: 1, new: 0, known: 2 }), '이미 알아요 2장: ' + JSON.stringify(await tiles()));
+    expect(JSON.stringify(await tiles()) === JSON.stringify({ due: 2, new: 0, known: 2 }), '이미 알아요 2장((L40) 미확정 번역의 카드도 복습에 든다): ' + JSON.stringify(await tiles()));
     await p.locator('#v-known').click();
     for (const name of ['flickered', 'kept his word']) {
       await p.locator('.vrow', { hasText: name }).click();
@@ -3468,13 +3482,13 @@ async function chooseDevice(page) {
       await p.waitForTimeout(150);
     }
     await p.locator('#v-all').click();
-    expect(JSON.stringify(await tiles()) === JSON.stringify({ due: 2, new: 1, known: 0 }), '재개: 풀던 카드는 오늘 복습, 새 카드는 새 카드: ' + JSON.stringify(await tiles()));
+    expect(JSON.stringify(await tiles()) === JSON.stringify({ due: 3, new: 1, known: 0 }), '재개: 풀던 카드는 오늘 복습, 새 카드는 새 카드((L40) 미확정 번역의 카드 포함): ' + JSON.stringify(await tiles()));
     // 오늘 복습 시작: 복습 대상만 연다(새 카드는 넣지 않는다)
     await shot(p, '80-vocab-today');
     await p.locator('#v-start').click();
     await p.waitForSelector('input.blank');
     const sess = await dev(p, () => { const s = window.__dev.app.store.data.session; return s.kind + ':' + s.queue.join(); });
-    expect(sess === 'review:c_t0,c_t1', '복습 대상만: ' + sess);
+    expect(sess === 'review:c_t0,c_t3,c_t1', '복습 대상만((L40) 번역 연결이 미확정인 c_t3 도 복습에 든다. 새 카드는 들지 않는다): ' + sess);
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
