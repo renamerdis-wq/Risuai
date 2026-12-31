@@ -2587,7 +2587,7 @@ async function chooseDevice(page) {
     const un = (await p.locator('#unlocks').innerText()).replace(/\s+/g, ' ');
     expect(un.includes('산타도 영어 공부해') && un.includes('첫 학습 완료') && (await p.locator('#unlocks').count()) === 1 && new Set(await p.locator('#unlocks .kv b').allInnerTexts()).size === (await p.locator('#unlocks .kv').count()), '여러 개가 열려도 한 장에 모아서, 각 한 번만: ' + un);
     await shot(p, '64-winter-memento');
-    expect((await dev(p, () => window.__dev.app.store.data.acorns.total)) === 72, '30 + 카드 2 + 산타 20 + 첫 학습 20 = 72: ' + (await dev(p, () => window.__dev.app.store.data.acorns.total)));
+    expect((await dev(p, () => window.__dev.app.store.data.acorns.total)) === 77, '30 + 카드 2 + 산타 20 + 첫 학습 20 + (1.95.0) 그날 분량을 다 풀어 받은 목표 보상 5 = 77(예전에는 오늘 화면에 가야 받았다): ' + (await dev(p, () => window.__dev.app.store.data.acorns.total)));
     await tap(p, '오늘 화면으로');
     await p.reload();
     await p.waitForSelector('nav.tabs');
@@ -3657,7 +3657,7 @@ async function chooseDevice(page) {
     await p.waitForSelector('.q-line');
     const reqs = () => dev(p, () => window.__dev.requests.length);
     const n0 = await reqs();
-    expect((await p.locator('#q-noko').innerText()) === '저장된 문장 번역이 없어요.' && (await p.locator('#q-translate').innerText()) === '번역하기(AI)', '번역이 없으면 알리고 버튼을 보여 줌');
+    expect((await p.locator('#q-noko').innerText()) === '저장된 문장 번역이 없어요.' && (await p.locator('#q-translate').innerText()) === '✦ 번역하기', '번역이 없으면 알리고 버튼을 보여 줌');
     // 누르면 동의 화면: 아직 보내지 않는다. 취소하면 아무것도 보내지 않고 계속 풀 수 있다
     await p.locator('#q-translate').click();
     await p.waitForSelector('#tr-consent');
@@ -6112,11 +6112,11 @@ async function chooseDevice(page) {
     await studyPicks(p);
     await p.waitForSelector('.q-line');
     const n0 = await dev(p, () => window.__dev.requests.length);
-    expect((await p.locator('#q-translate').innerText()) === '번역하기(AI)', 'AI를 꺼 둔 동안에도 번역하기 버튼이 보임');
+    expect((await p.locator('#q-translate').innerText()) === '🔒 AI 번역 켜기', 'AI를 꺼 둔 동안에도 버튼이 보이고, 꺼져 있다는 것을 이름으로 알림');
     await p.locator('#q-translate').click();
     await p.waitForSelector('#tr-off');
     const off = await dev(p, () => ({ text: document.querySelector('.sheet').innerText.replace(/\s+/g, ' '), open: !!document.querySelector('#tr-off-open'), reqs: window.__dev.requests.length, consent: !!document.querySelector('#tr-consent') }));
-    expect(off.text.includes('AI 번역이 꺼져 있어요') && off.text.includes('찾기 방식에서 켤 수 있어요') && off.open && off.reqs === n0 && !off.consent, '누르면 보내지 않고 왜 못 쓰는지와 켜는 곳을 알림: ' + JSON.stringify(off));
+    expect(off.text.includes('AI 번역이 꺼져 있어요') && off.text.includes('설정에서 AI를 켜면 이 문장을 번역할 수 있어요.') && !off.text.includes('켜기 전에는') && off.open && off.reqs === n0 && !off.consent, '누르면 보내지 않고 왜 못 쓰는지와 켜는 곳을 알림: ' + JSON.stringify(off));
     await shot(p, '134-translate-off');
     await p.locator('#tr-off-open').click();
     await p.waitForSelector('#dict-ai-note');
@@ -8655,7 +8655,8 @@ async function chooseDevice(page) {
       await p.waitForTimeout(150);
       v = await snap(p);
       expect(v.reviews === 1, `${tag} 힌트만 본 상태: 기록하지 않음`);
-      await p.locator('#q-hint').click();
+      // (L38) 힌트 더 보기가 한 단계 더 있을 수 있다: [정답 보기]가 될 때까지 누른다
+      for (let k = 0; k < 3 && !(await p.locator('#q-next').count()); k++) { await p.locator('#q-hint').click(); await p.waitForTimeout(150); }
       await p.waitForSelector('#q-next');
       await p.waitForTimeout(250);
       v = await snap(p);
@@ -10026,7 +10027,9 @@ async function chooseDevice(page) {
     // 힌트 → 정답 보기: 버튼은 언제나 하나
     await p.locator('#q-hint').click();
     await text(p, '힌트:').waitFor();
-    expect((await p.getByRole('button', { name: '정답 보기' }).count()) === 1, '마지막 힌트에서 정답 보기 버튼은 정확히 하나');
+    // (L38) 힌트 더 보기를 거쳐 마지막 단계까지 간다
+    for (let k = 0; k < 2 && (await p.locator('#q-hint').innerText()) !== '정답 보기'; k++) { await p.locator('#q-hint').click(); await p.waitForTimeout(150); }
+    expect((await p.getByRole('button', { name: '정답 보기' }).count()) === 1 && (await p.getByRole('button', { name: '힌트 더 보기' }).count()) === 0, '마지막 힌트에서 정답 보기 버튼은 정확히 하나');
     expect((await p.getByRole('button', { name: '힌트', exact: true }).count()) === 0, '힌트 버튼이 정답 보기로 바뀜');
     await p.getByRole('button', { name: '정답 보기' }).click();
     await text(p, '오늘은 이 표현을 익혀 둬요.').waitFor();
