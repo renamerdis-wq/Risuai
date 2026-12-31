@@ -4,6 +4,7 @@
  * - 반례 조건을 승격보다 먼저 본다. 문장에 같은 낱말이 있다는 이유만으로는 승격하지 않는다.
  * - 어느 풀이도 대신 고르지 않는다(뜻 고르기 화면의 순서만 정한다). 기기 안에서만 돈다(요청 없음).
  */
+import contextRules from '../data/lexicon/context-rules.json';
 type Rule = (form: string, pre: string, post: string) => string[] | null | undefined;
 
 const SP = '[ \\t\\u00a0]+';
@@ -105,6 +106,23 @@ const WIND: Rule = (form, pre, post) => {
 RULES['w.wind'] = WIND;
 RULES['w.wound'] = WIND;
 
+/**
+ * (1.92.0) 동형어 문맥 규칙(src/data/lexicon/context-rules.json): [표기, 왼쪽 패턴, 오른쪽 패턴, 풀이].
+ * 표기의 왼쪽(앞뒤 공백을 뗀 것)과 오른쪽이 모두 맞는 첫 규칙의 풀이 하나를 먼저 보인다(see1 → w.see:o1).
+ * 맞는 규칙이 없으면 기존 규칙으로 넘어간다. 어느 것도 대신 고르지 않는다: 먼저 보일 풀이와, 추천할 때 볼 난도만 정한다.
+ */
+const FORM_RULES = new Map<string, [RegExp, RegExp, string][]>();
+for (const [form, left, right, key] of contextRules as [string, string, string, string][]) {
+  const list = FORM_RULES.get(form) || [];
+  list.push([new RegExp(left, 'i'), new RegExp(right, 'i'), 'w.' + key.replace(/(\d+)$/, ':o$1')]);
+  FORM_RULES.set(form, list);
+}
+
 export function contextLead(exprId: string, form: string, pre: string, post: string): string[] | null | undefined {
+  const rules = FORM_RULES.get(form);
+  if (rules) {
+    const left = pre.trim();
+    for (const [l, r, key] of rules) if (l.test(left) && r.test(post)) return [key];
+  }
   return RULES[exprId]?.(form, pre, post);
 }

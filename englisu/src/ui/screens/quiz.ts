@@ -26,6 +26,7 @@ import { cardGrammar } from '../../core/cardBase';
 import { scopeOfChat } from '../../core/lexUser';
 import type { App } from '../app';
 import { exampleKoSpan, exampleOffer } from '../../core/examples';
+import { koMeaningSpan } from '../../core/koSpan';
 import { learnerLevel } from '../flows';
 import { exampleAltFor } from '../../core/examples';
 import { cardEntry } from './book';
@@ -539,7 +540,10 @@ export function quiz(app: App): HTMLElement {
   // 번역은 영문 카드 아래에서 펼친다. 기본은 접힘이고, 펼쳐도 힌트나 오답으로 치지 않는다.
   // (L37) 내장 예문 카드는 사람이 지정한 구간만 쓴다(번역이 바뀌었으면 생략). 그 밖의 카드는 기존처럼 확실히 찾았을 때만 칠한다.
   const exSpan = hasKo ? exampleKoSpan(card, sentence) : undefined;
-  const koMark = hasKo ? (exSpan === undefined ? locateMeaning(sentence.ko!, card.meaningKo) : exSpan || undefined) : undefined;
+  // (1.92.0) 내장 예문은 지정 구간이 먼저다. 그 밖의 카드는 기기에서 대응 구간을 찾는다(활용형 대조 · 동음이의 근거 확인. 보내는 것 없음).
+  // 낱말 카드(w.…)는 거기서 못 찾으면 칠하지 않는다. 표현 · AI 추천 · 직접 적은 뜻은 예전 방식으로 한 번 더 찾는다.
+  const general = () => koMeaningSpan(card.meaningKo, sentence.ko!, card.exprId || '') || (card.exprId?.startsWith('w.') ? undefined : locateMeaning(sentence.ko!, card.meaningKo));
+  const koMark = hasKo ? (exSpan === undefined ? general() : exSpan || undefined) : undefined;
   const sentenceBox = h(
     'div.card',
     { onkeydown: tap.onKey },

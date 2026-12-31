@@ -1,0 +1,27 @@
+표기 | 문장 | 대표 낱말 | 먼저 보이는 풀이 | A1 | A2 | B1 | B2 | C1 | C2
+saw | He used a saw. | w.saw | 톱<w.saw B2> | · | · | B2 | B2 | · | ·
+saw | I saw her. | w.see | 눈으로 보다<w.see A1> | A1 | · | · | · | · | ·
+found | They plan to found a school. | w.found | 설립하다, 세우다<w.found B2> | · | · | B2 | B2 | · | ·
+found | I found it. | w.find | 찾다, 발견하다<w.find A2> | A2 | A2 | · | · | · | ·
+hearing | The hearing ended. | w.hearing | 청력<w.hearing B2> / 청문회, 심리<w.hearing B2> | · | · | B2 | B2 | · | ·
+hearing | I'm hearing voices. | w.hear | 듣다, 들리다<w.hear A1> | · | · | · | · | · | ·
+fell | He fell down. | w.fall | 떨어지다, 넘어지다<w.fall A2> | A2 | A2 | · | · | · | ·
+fell | They fell trees. | w.fell | 나무를 베어 쓰러뜨리다<w.fell C1> | · | · | · | C1 | C1 | ·
+rose | The sun rose. | w.rise | 오르다<w.rise B1> | · | B1 | B1 | · | · | ·
+rose | He held a rose. | w.rose | 장미<w.rose A2> | · | · | · | · | · | ·
+bored | She looked bored. | w.bored | 지루해하는<w.bored B1> | · | B1 | B1 | · | · | ·
+bored | He bored a hole. | w.bore | 구멍을 뚫다<w.bore B2> | · | · | B2 | B2 | · | ·
+ground | He hit the ground. | w.ground | 땅<w.ground B1> / 근거<w.ground B1> | · | B1 | B1 | · | · | ·
+ground | He ground his teeth. | w.grind | 이를 갈다<w.grind B2> | · | · | B2 | B2 | · | ·
+wound | The wound healed. | w.wound | 상처<w.wound C1> | · | · | · | C1 | C1 | ·
+wound | She wound the scarf around her neck. | w.wind | 감다, 두르다<w.wind B2> | · | · | B2 | B2 | · | ·
+lay | He lay awake. | w.lie | 눕다, 누워 있다<w.lie A2> | A2 | A2 | · | · | · | ·
+lay | Lay the map flat. | w.lay | 내려놓다, 펼쳐 놓다<w.lay B1> | · | B1 | B1 | · | · | ·
+left | She left early. | w.leave | 떠나다<w.leave A2> / 남겨 두다<w.leave A2> | A2 | A2 | · | · | · | ·
+left | Turn left. | w.leave | (모호: 전부 펼침) w.leave A2 + w.left A2 | · | · | · | · | · | ·
+strained | He gave a strained smile. | w.strained | 긴장된<w.strained C1> / 억지로 지은 (미소 등), 억지로 낸 (소리 등)<w.strained C1> | · | · | · | C1 | C1 | ·
+strained | She strained the broth. | w.strain | 긴장시키다, 무리를 주다<w.strain C1> | · | · | · | C1 | C1 | ·
+bore | She bore the pain. | w.bear | 견디다, 감당하다<w.bear B2> / 이름·흔적 등을 지니다<w.bear B2> / 아이를 낳다<w.bear B2> / 지루하게 하다<w.bore B2> / 구멍을 뚫다<w.bore B2> | · | · | B2 | B2 | · | ·
+bore | They bore holes. | w.bear | 견디다, 감당하다<w.bear B2> / 이름·흔적 등을 지니다<w.bear B2> / 아이를 낳다<w.bear B2> / 지루하게 하다<w.bore B2> / 구멍을 뚫다<w.bore B2> | · | · | B2 | B2 | · | ·
+bound | She bound the wound. | w.bind | 묶다, 감다<w.bind B2> / 의무를 지우다, 구속하다<w.bind B2> / 제본하다<w.bind B2> / 껑충 뛰다<w.bound B2> | · | · | B2 | · | · | ·
+bound | The train was bound for Rome. | w.bind | (모호: 전부 펼침) w.bind B2 + w.bound B2 | · | · | B2 | B2 | · | ·

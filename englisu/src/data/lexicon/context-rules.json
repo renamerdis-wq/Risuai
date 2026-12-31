@@ -1,0 +1,344 @@
+[
+ [
+  "lay",
+  "^(?:could|would|can|will|should|may|must) (?:you|he|she|they|i|we)(?: please)?$",
+  "^ (?:a|the|this|that|your|my|his|her) (?:parcel|package|box|bundle|letter|tray|sword|map|cloth|book|blanket|knife|cards?)\\b",
+  "lay1"
+ ],
+ [
+  "found",
+  "\\b(?:to|must|will|shall|can|should|could|may|might|would)$",
+  "^ (?:a|an|the|another) (?:new )?(?:monastery|abbey|school|charity|hospital|university|college|association|company|order|city|nation|society|kingdom|club|church)\\b",
+  "found1"
+ ],
+ [
+  "hearing",
+  "\\b(?:kept|am|is|are|was|were|after|upon|started|began|on)$",
+  "^ (?:a|an) (?:(?:familiar|unfamiliar|strange|soft|quiet|faint|distant|loud|low|muffled|odd) ){0,2}(?:voice|whisper|sound|noise|cry|scream|bell|song|melody)\\b",
+  "hear1"
+ ],
+ [
+  "ground",
+  "\\b(?:on|onto|off|above|under|across|along|to|from|over|beneath) the(?: (?:cold|hard|frozen|damp|wet|dry|bare|muddy|soft|dusty|rocky|snowy|uneven|solid|open)){0,2}$",
+  "^(?:$|[.,!?]| (?:below|above|beside|near|at|in|by|under|behind|before|and|with|where|beneath|outside|until)\\b)",
+  "ground1"
+ ],
+ [
+  "saw",
+  "\\b(?:he|she|we|they|you|i|guard|cook|maid|boy|girl|man|woman|prisoner|stranger|baker|soldier)$",
+  "^ (?:a|the|two|three) (?:(?:young|wild|white|black) )?(?:deer|fox|wolves|wolf|stag|horse|owl|raven|rabbit|hare) (?:near|by|behind|in|beside|under|beyond|outside|on|across|at)\\b",
+  "see1"
+ ],
+ [
+  "found",
+  "\\b(?:he|she|we|they|you|i|guard|cook|maid|boy|girl|man|woman|prisoner|stranger|baker|soldier)$",
+  "^ (?:her|his|your|my|their|our|the|a) (?:lost |missing )?(?:keys?|letters?|rings?|wallet|purse|locket|knife|coins?|gloves?|shoes?|necklace|watch|diary) (?:by|at|under|in|on|near|behind|inside|outside|beside|among|beneath)\\b",
+  "find1"
+ ],
+ [
+  "found",
+  "\\b(?:every (?:spring|winter|summer|autumn|fall|year|month)|each (?:year|spring|winter)|annually) (?:we|they|i|you)$",
+  "^ (?:another|a new|new) (?:charity|society|club|association|school|company|foundation)\\b",
+  "found1"
+ ],
+ [
+  "hearing",
+  "\\b(?:kept|am|is|are|was|were|after|upon|started|began|on)$",
+  "^ (?:her|his|their|your|my|our|the) (?:familiar |soft |faint )?(?:voices?|whispers?|footsteps|breathing|laughter|cries|screams?)\\b",
+  "hear1"
+ ],
+ [
+  "fell",
+  "\\b(?:must|can|could|will|should|to|shall|may|might|would)$",
+  "^ (?:(?:both|these|those|several|the|all|two|three|old|dead|tall|last|remaining) ){1,4}(?:trees|pines|oaks|cedars|firs|elms)\\b",
+  "fell1"
+ ],
+ [
+  "rose",
+  "\\b(?:a|one|the) (?:pink|white|red|yellow|single|wilted|black|blue|crimson|wild)$",
+  "^ (?:lay|sat|rested|stood|grew|fell|wilted|bloomed|hung|was)\\b",
+  "rose1"
+ ],
+ [
+  "rose",
+  "\\b(?:pinned|fastened|tucked|slipped|placed|pressed|put|sewed|dropped) (?:a|one|the)(?: (?:red|white|pink|yellow|single))?$",
+  "^ (?:to|on|at|into|in|inside|under|between|behind|against|beside)\\b",
+  "rose1"
+ ],
+ [
+  "bored",
+  "\\b(?:stories|jokes|tales|speech|sermon|lectures?|lessons?|movie|film|play|anecdotes|monologue)$",
+  "^ (?:even )?(?:the|his|her|our|my) (?:guards|soldiers|class|pupils|audience|listeners|students|crowd|guests|children|jury|king|queen|boys|girls)\\b",
+  "bore1"
+ ],
+ [
+  "ground",
+  ".*",
+  "^ (?:his|her|my|their|our|its|your) teeth\\b",
+  "grind2"
+ ],
+ [
+  "ground",
+  "\\b(?:he|she|we|they|you|i|guard|cook|maid|boy|girl|man|woman|prisoner|stranger|baker|soldier)$",
+  "^ (?:the|some|his|her|our|my) (?:coffee |roasted |black )?(?:beans|spices|pepper|coffee|wheat|grain|herbs|seeds|corn|salt|nuts)\\b",
+  "grind1"
+ ],
+ [
+  "wound",
+  "\\b(?:he|she|we|they|you|i|guard|cook|maid|boy|girl|man|woman|prisoner|stranger|baker|soldier)$",
+  "^ (?:up )?(?:the|a|his|her|my|their|our) (?:old |pocket |grandfather |alarm )?(?:clock|watch|music box)\\b",
+  "wind5"
+ ],
+ [
+  "lay",
+  "^(?:beneath|under|behind|beside|beyond|among|near|inside|across) (?:the|a) (?:[a-z]+ ){0,2}[a-z]+$",
+  "^ (?:a|the|an|two|three|his|her) (?:old |scattered |broken )?(?:bones|remains|bodies|body|skeleton|corpse|skull)\\b",
+  "lie1"
+ ],
+ [
+  "lay",
+  "\\b(?:may|must|could|should|will|can|please|would|might|shall)$",
+  "^ (?:a|the|this|that|your|my|his|her) (?:parcel|package|box|bundle|letter|tray|sword|map|cloth|book|blanket|knife|cards?)\\b",
+  "lay1"
+ ],
+ [
+  "saw",
+  "\\b(?:we|they|i|you)$",
+  "^ (?:the |these |those )?(?:logs?|wood|planks?|boards?) (?:into|in half|apart)\\b",
+  "saw2"
+ ],
+ [
+  "saw",
+  "\\b(?:i|he|she|we|they|you)$",
+  "^ (?:the|a|an) (?:(?:young|old|new) )?(?:carpenter|doctor|nurse|child|man|woman|guard|girl|boy|captain|teacher|stranger|driver|king|queen|prince|priest|judge|soldier|pilot|woman|thief) (?:yesterday|last (?:night|week)|this morning)\\b",
+  "see1"
+ ],
+ [
+  "found",
+  "\\b(?:he|she|we|you|they|i)$",
+  "^ it (?:hard|difficult|easy|impossible|strange|odd) to\\b",
+  "find2"
+ ],
+ [
+  "found",
+  "\\b(?:i|he|she|we|you|they)$",
+  "^ (?:an? |the )(?:abandoned|deserted|ruined|lost|missing|hidden) (?:school|house|building|church|temple|key|letters?|child|village|cabin)\\b",
+  "find1"
+ ],
+ [
+  "hearing",
+  "\\b(?:the|a|this|that|another) (?:public|preliminary|private|court|disciplinary|senate|formal|final|appeal)$",
+  "^(?:[,.!?]|$| (?:lasted|will|was|had|is|on|in|began|ended|resumed)\\b)",
+  "hearing2"
+ ],
+ [
+  "hearing",
+  "\\b(?:lost|losing|lose|regained|damaged|impaired|affected|restored|save|protect) (?:my|his|her|their|your|our)$",
+  "^(?! (?:aid|aids|date|request|before|in court)\\b)",
+  "hearing1"
+ ],
+ [
+  "hearing",
+  "\\b(?:on|upon|after|before|kept|started|was|were|is|am|are|i'm)$",
+  "^ (?:a |the |an )?(?:whistle|alarm|siren|knock|cry|shot|scream|whisper|footsteps|thunder|laughter)\\b",
+  "hear1"
+ ],
+ [
+  "fell",
+  "\\b(?:oak|pine|tree|tower|bridge|leaf|wall|branch|axe|blade|stone|soldier|horse|boy|girl|man|woman|child)$",
+  "^(?:[,.!?]|$| (?:over|down|onto|into|from)\\b)",
+  "fall1"
+ ],
+ [
+  "rose",
+  "\\b(?:voice|voices|pitch|tone|steam|flames|tide|river|wind|dust|cheer|cheers)$",
+  "^ (?:to|above|from|over|by|in|slowly|sharply)\\b",
+  "rise1"
+ ],
+ [
+  "rose",
+  "\\b(?:picked|plucked|offered|bought|wore|held|carried|cut|chose|smelled) (?:a|the|one)(?: (?:pink|white|red|yellow|single))?$",
+  "^(?: (?:for|to|beside|before|as|near|by)\\b|[,.!?]|$)",
+  "rose1"
+ ],
+ [
+  "bored",
+  "\\b(?:anecdotes|jokes|stories|speech|lectures?|movie|tales|film|sermon|lessons?)$",
+  "^ (?:us|me|him|her|them|you)(?:[,.!?]|$| (?:all|to|so|with|for|beyond|every|again)\\b)",
+  "bore1"
+ ],
+ [
+  "wound",
+  "\\b(?:nurse|doctor|he|she|they|i|we|you|medic|surgeon)$",
+  "^ (?:(?:a|the|some|her|his|my|their) )?(?:clean |sterile |fresh )?(?:gauze|cloth|bandages?|scarf|rope|ribbon|chain|wire|thread) (?:around|round|about)\\b",
+  "wind1"
+ ],
+ [
+  "wound",
+  "\\b(?:an?|the|his|her|my|their|your) (?:shallow|deep|open|fresh|infected|bleeding|old|small|fatal|bullet|knife|gaping)$",
+  "^(?:[,.!?]|$| (?:ran|on|in|was|had|has|bled|healed|across|near|opened|left|reopened|still)\\b)",
+  "wound1"
+ ],
+ [
+  "saw",
+  "\\b(?:a|the|his|her|my|your|our|their)(?: (?:rusty|sharp|old|hand))?$",
+  "^(?:[.,!?]|$| (?:was|is|hung|lay|on|in)\\b)",
+  "saw1"
+ ],
+ [
+  "saw",
+  "\\b(?:must|will|can|could|to|please)$",
+  "^ (?:the |a |this )?(?:\\w+ )?(?:wood|logs?|planks?|timber|boards?)\\b",
+  "saw2"
+ ],
+ [
+  "saw",
+  "\\b(?:i|we|you|they|he|she)$",
+  "^ (?:him|her|them|me|us|you)(?:[.!?,]|$| (?:duck|leave|enter|turn|run|cross|smile|walk)\\b)",
+  "see1"
+ ],
+ [
+  "saw",
+  "\\b(?:i|we|you|they|he|she)$",
+  "^ (?:two|three|the|a|an) \\w+ (?:blink|move|vanish|fall|rise)\\b",
+  "see1"
+ ],
+ [
+  "found",
+  "\\b(?:to|will|must|can|shall)$",
+  "^ (?:a|an|the) (?:new )?(?:clinic|school|company|hospital|university|charity)\\b",
+  "found1"
+ ],
+ [
+  "found",
+  "\\b(?:i|she|he|we|they|you)$",
+  "^ (?:it|them|him|her)(?:[.!?,]|$)",
+  "find1"
+ ],
+ [
+  "found",
+  "\\b(?:i|he|she|we|they|you)$",
+  "^ (?:his|her|the|their|it) (?:\\w+ ){0,2}(?:moving|strange|odd|difficult|useful|easy|impossible)\\b",
+  "find2"
+ ],
+ [
+  "found",
+  "\\b(?:maid|guard|child|he|she|i|we|they)$",
+  "^ (?:a|the) (?:locket|key|letter|coin|wallet|ring) (?:in|under|beneath|behind|on)\\b",
+  "find1"
+ ],
+ [
+  "hearing",
+  "\\b(?:kept|after|before|started|began|is|am|was|were|are|i'm)$",
+  "^ (?:the )?(?:footsteps|voices|noises|music|sounds|bells)\\b",
+  "hear1"
+ ],
+ [
+  "hearing",
+  "\\b(?:after|before|on|upon)$",
+  "^ (?:the )?(?:news|rumour|rumor|announcement)\\b",
+  "hear2"
+ ],
+ [
+  "fell",
+  "\\b(?:will|must|can|could|to|shall|should|they|we|workers|loggers)$",
+  "^ (?:(?:the|a|two|three|several|old|tall|dead) ){0,3}(?:trees?|pines?|oaks?|cedars?)\\b",
+  "fell1"
+ ],
+ [
+  "fell",
+  ".*",
+  "^ (?:silent|quiet|asleep|ill|unconscious)\\b",
+  "fall2"
+ ],
+ [
+  "fell",
+  ".*",
+  "^ (?:down|during|from|onto|off|over|into|through|to (?:his|her|their) knees)\\b",
+  "fall1"
+ ],
+ [
+  "fell",
+  "\\b(?:curtain|snow|rain|night|temperature)$",
+  "^[,.!?]",
+  "fall1"
+ ],
+ [
+  "rose",
+  "\\b(?:a|the|one|this|his|her)(?: (?:white|pink|red|yellow))?$",
+  "^(?:[,.!?]|$| (?:in|between|on|from|with)\\b)",
+  "rose1"
+ ],
+ [
+  "rose",
+  "\\b(?:smoke|mist|sun|moon|water|price|prices|temperature|he|she|they|crowd)$",
+  "^(?:[,.!?]|$| (?:from|above|slowly|sharply|to|by)\\b)",
+  "rise1"
+ ],
+ [
+  "rose",
+  ".*",
+  "^ (?:sharply|steadily|rapidly) (?:overnight|during|by|in)\\b",
+  "rise1"
+ ],
+ [
+  "bored",
+  "\\b(?:grew|got|became|looked|seemed|felt)$",
+  "^(?:[,.!?]|$| (?:by|with|of)\\b)",
+  "bored1"
+ ],
+ [
+  "bored",
+  ".*",
+  "^ (?:a|the|an) (?:deep |narrow )?(?:hole|tunnel|shaft)\\b",
+  "bore2"
+ ],
+ [
+  "bored",
+  "\\b(?:stories|speech|lecture|story|film|movie|jokes)$",
+  "^ (?:even )?(?:the |my |his |her )?(?:most )?(?:patient )?(?:guests|audience|children|me|him|her|them)\\b",
+  "bore1"
+ ],
+ [
+  "ground",
+  "\\bfreshly$",
+  "^ (?:coffee|pepper|spices|beans|flour)\\b",
+  "grind1"
+ ],
+ [
+  "wound",
+  "\\b(?:words|remarks|insults|lies)(?: still| always| often)?$",
+  "^ (?:me|him|her|them|us)\\b",
+  "wound2"
+ ],
+ [
+  "lay",
+  "\\b(?:please|must|can|will|to|should)$",
+  "^ (?:the|your|his|her|a) (?:sword|map|book|keys?|knife|blanket|cards?)\\b",
+  "lay1"
+ ],
+ [
+  "lay",
+  "^$",
+  "^ (?:the|your|this) (?:map|sword|book|keys?|knife|blanket|cards?)\\b",
+  "lay1"
+ ],
+ [
+  "lay",
+  "\\b(?:birds|hens|ducks|turtles|chickens)$",
+  "^ (?:their )?eggs\\b",
+  "lay2"
+ ],
+ [
+  "lay",
+  ".*",
+  "^ (?:awake|motionless|asleep|still|unconscious|quietly|flat on)\\b",
+  "lie1"
+ ],
+ [
+  "lay",
+  "^(?:beyond|behind|across|below|under) (?:the|a) \\w+$",
+  "^ (?:a|an|the) (?:\\w+ )?(?:village|town|forest|river|valley|lake)\\b",
+  "lie2"
+ ]
+]

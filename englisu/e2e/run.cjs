@@ -8601,6 +8601,44 @@ async function chooseDevice(page) {
     }
   });
 
+  await test('1.92.0 낱말 카드의 한국어 뜻 강조: 활용형을 찾아 칠하고(걸었다 · 감았다), 동음이의는 근거가 있을 때만 칠하며(볕이 드는 방 ○ · 주먹 한 방 × · 유일한 바람 ×), 번역 원문은 그대로이고 요청은 없다', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    const CASES = [
+      { en: 'She wound the scarf around her neck.', ko: '그녀는 목도리를 목에 감았다.', answer: 'wound', expr: 'w.wind', meaning: '감다, 두르다', mark: '감았다' },
+      { en: 'The room was full of sunlight.', ko: '방에는 볕이 잘 들었다.', answer: 'room', expr: 'w.room', meaning: '방', mark: '방' },
+      { en: 'There was no room for doubt after one blow.', ko: '그는 주먹 한 방에 쓰러졌다.', answer: 'room', expr: 'w.room', meaning: '방', mark: '' },
+      { en: 'The wind was her only wish.', ko: '그것이 그녀의 유일한 바람이었다.', answer: 'wind', expr: 'w.wind', meaning: '바람', mark: '' },
+      { en: 'The wind knocked at the window.', ko: '바람이 창을 두드렸다.', answer: 'wind', expr: 'w.wind', meaning: '바람', mark: '바람' },
+    ];
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}px`;
+      const p = await open('date=2026-06-10&chat=empty', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, async (list) => {
+        const a = window.__dev.app; await a.store.chooseStorage('device'); const d = a.store.data; d.settings.savedNoticeShown = true; d.cards = []; d.sentences = []; d.session = undefined;
+        list.forEach((e, n) => { const sid = 's-k' + n; d.sentences.push({ id: sid, en: e.en, ko: e.ko, koSource: 'existing', link: 'confirmed', work: '가상 채팅', savedAt: '2026-06-10T00:00:00.000Z' }); const start = e.en.indexOf(e.answer); d.cards.push({ id: 'c-k' + n, sentenceId: sid, start, end: start + e.answer.length, answer: e.answer, meaningKo: e.meaning, source: 'lexicon', exprId: e.expr, senseId: 'main', active: true, known: false, createdAt: '2026-06-10T00:00:00.000Z', srs: { stage: -1 } }); });
+        await a.store.commit('core', 'settings'); a.stack = [{ name: 'today' }]; await a.render();
+      }, CASES);
+      await p.locator('.actionbar.home .btn.pri').click();
+      await p.waitForSelector('input.blank');
+      const seen = {};
+      for (let i = 0; i < CASES.length; i++) {
+        const cur = await dev(p, () => { const a = window.__dev.app; const d = a.store.data; const c = d.cards.find((x) => x.id === a.scratch.quiz.cardId); const m = document.querySelector('#q-ko-mark'); const ko = document.querySelector('#q-ko'); return { id: c.id, answer: c.answer, mark: m ? m.textContent : '', full: ko ? ko.innerText.split(' · ')[0].replace(/\s+/g, ' ').trim() : '' }; });
+        const e = CASES[Number(cur.id.slice(3))];
+        seen[cur.id] = true;
+        expect(cur.mark === e.mark && cur.full === e.ko, `${tag} "${e.ko}"(${e.meaning}): ${e.mark ? '"' + e.mark + '"만 칠함' : '칠하지 않음'}, 번역은 그대로: ` + JSON.stringify(cur));
+        if (w === 390 && (e.mark === '감았다' || e.ko.includes('주먹'))) await shot(p, `192-komark-${e.mark ? 'on' : 'off'}-390`);
+        await p.locator('input.blank').fill(e.answer);
+        await p.keyboard.press('Enter');
+        await p.waitForSelector('#q-next');
+        await p.locator('#q-next').click();
+        if (i < CASES.length - 1) await p.waitForSelector('input.blank');
+      }
+      expect(Object.keys(seen).length === CASES.length && (await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, `${tag} 다섯 장 모두 확인, 요청 0회, 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
   await test('L37 내장 예문의 영한 강조: 풀 때는 해석에서 학습 표현에 대응하는 부분만 칠하고(영어 정답은 가려 둠) 정답 공개 뒤에는 영어 표현도 같은 색이며, 바꾼 번역 19장은 새 번역과 구간으로 보이고, 예전 번역으로 담아 둔 카드나 고친 번역에는 강조를 생략하고, 요청은 없다', async () => {
     const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     const look = (p) => dev(p, () => { const q = (s) => document.querySelector(s); const ko = q('#q-ko'); const m = q('#q-ko-mark'); const ex = q('.q-line .expr'); const cs = m ? getComputedStyle(m) : null; const es = ex ? getComputedStyle(ex) : null; const line = q('.q-line'); return { ko: ko ? ko.childNodes[0].textContent + (m ? '' : '') : '', full: ko ? ko.innerText.split(' · ')[0].replace(/\s+/g, ' ').trim() : '', mark: m ? m.textContent : '', bg: cs ? cs.backgroundColor : '', color: cs ? cs.color : '', weight: cs ? cs.fontWeight : '', exDone: !!ex && ex.classList.contains('done'), exColor: es ? es.color : '', exBg: es ? es.backgroundColor : '', lineText: line ? line.innerText.replace(/\s+/g, ' ') : '', fits: document.documentElement.scrollWidth <= innerWidth, koIn: ko ? ko.getBoundingClientRect().right <= innerWidth : null, reqs: window.__dev.requests.length }; });
@@ -8676,7 +8714,7 @@ async function chooseDevice(page) {
     }
   });
 
-  await test('1.90.1 동형어의 추천 난도: I saw her 의 saw 는 A1 학습자에게 see(A1)로 뜨고, 문맥이 분명한 a saw 는 B2로만 뜨며, 모호한 문장은 양쪽 풀이를 펼쳐 자동으로 정하지 않고, 추천 난도와 다른 뜻을 고르면 카드에는 고른 뜻의 낱말 ID와 난도가 남는다', async () => {
+  await test('1.90.1 동형어의 추천 난도 · 1.92.0 문맥 규칙: I saw her 의 saw 는 A1 학습자에게 see(A1)로 뜨고, 문맥이 분명한 a saw 는 B2로만 뜨며, They fell trees 는 fell(C1)로 보아 B2 학습자에게만 뜨고 그 풀이가 첫 줄이되 자동으로 정하지 않고, 추천 난도와 다른 뜻을 고르면 카드에는 고른 뜻의 낱말 ID와 난도가 남는다', async () => {
     const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     const enter = async (p, lv, text) => { await dev(p, ([lv, text]) => { const a = window.__dev.app; let n = 0; for (const m of window.__liveChat.messages) if (m.role !== 'user') m.data = n++ === 0 ? text : ''; a.store.data.level.expression.manual = lv; delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find'); }, [lv, text]); await p.waitForTimeout(700); };
     const rows = (p) => dev(p, () => [...document.querySelectorAll('.urow[data-key]')].map((e) => e.querySelector('.uterm').textContent + '|' + (e.querySelector('.utags') ? e.querySelector('.utags').innerText.replace(/\s+/g, ' ') : '')));
@@ -8699,23 +8737,30 @@ async function chooseDevice(page) {
       await enter(p, 'B2', 'He used a saw.');
       r = await rows(p);
       expect(r.some((x) => x.startsWith('saw|') && x.includes('추정 B2')), `${tag} B2 학습자 · He used a saw: 추정 B2: ` + JSON.stringify(r));
-      // 모호한 문장(They fell trees): 양쪽 풀이를 모두 펼치고 아무것도 고르지 않는다. 추천 난도는 A2(fall)지만 C1 뜻을 고르면 카드에는 C1
+      // (1.92.0) 문맥 규칙: They fell trees 는 fell(베어 넘기다, C1)로 본다 → A2 학습자에게는 권하지 않고, B2 학습자에게 추정 C1 로 뜬다
       await enter(p, 'A2', 'They fell trees.');
       r = await rows(p);
-      expect(r.some((x) => x.startsWith('fell|') && x.includes('추정 A2')), `${tag} A2 학습자 · They fell trees: fall 의 난도(A2)로 뜸: ` + JSON.stringify(r));
+      expect(!r.some((x) => x.startsWith('fell|')), `${tag} A2 학습자 · They fell trees: 베어 넘기다(C1)는 권하지 않음: ` + JSON.stringify(r));
+      await enter(p, 'B2', 'They fell trees.');
+      r = await rows(p);
+      expect(r.some((x) => x.startsWith('fell|') && x.includes('추정 C1')), `${tag} B2 학습자 · They fell trees: 추정 C1 로 뜸: ` + JSON.stringify(r));
       await p.locator('.urow[data-key]', { has: p.locator('.uterm', { hasText: /^fell$/ }) }).locator('.sense-btn').click();
       await p.waitForSelector('#cf-keep');
-      const v = await cfView(p);
-      const hard = v.all.find((k) => /베|쓰러뜨/.test(k));
-      expect(v.lead.length === 0 && v.on === 0 && v.keepOff && v.custom && v.all.length >= 2 && !!hard, `${tag} 모호한 문장: 두 낱말의 풀이를 모두 펼치고 자동으로 고르지 않음(직접 입력 유지): ` + JSON.stringify(v));
-      if (w === 390) await shot(p, '190-homograph-fell-390');
-      await p.locator('.cf-opt', { has: p.locator('.ko', { hasText: hard }) }).click();
+      let v = await cfView(p);
+      expect(v.lead.join() === '나무를 베어 쓰러뜨리다' && v.on === 0 && v.keepOff && v.custom, `${tag} 규칙이 맞은 풀이 하나가 첫 줄이고 자동으로 고르지 않음(직접 입력 유지): ` + JSON.stringify(v));
+      // 나머지를 펼쳐 다른 낱말의 뜻(fall, A2)을 고르면 카드에는 고른 뜻의 낱말 ID와 난도가 남는다
+      await p.locator('#cf-more').click();
+      v = await cfView(p);
+      const easy = v.all.find((k) => /떨어지다/.test(k));
+      expect(!!easy && v.all.length >= 3, `${tag} [다른 뜻 보기]를 펼치면 fall 의 풀이도 고를 수 있음: ` + JSON.stringify(v));
+      if (w === 390) await shot(p, '192-homograph-fell-390');
+      await p.locator('.cf-opt', { has: p.locator('.ko', { hasText: easy }) }).click();
       await p.locator('#cf-keep').click();
       await p.waitForSelector('#lex-head');
       await p.locator('#lex-save').click();
       await p.waitForSelector('.urow.saved');
       const card = await dev(p, () => { const d = window.__dev.app.store.data; const c = d.cards[d.cards.length - 1]; return { answer: c.answer, ko: c.meaningKo, expr: c.exprId, sense: c.senseId, opt: c.optId, level: c.estLevel, en: d.sentences.find((s) => s.id === c.sentenceId).en }; });
-      expect(card.answer === 'fell' && card.ko === hard && card.expr === 'w.fell' && card.sense === 'main' && !!card.opt && card.level === 'C1' && card.en === 'They fell trees.', `${tag} 추천 난도(A2)와 다른 뜻을 고름: 카드에는 고른 뜻의 낱말 ID(w.fell) · 선택지 ID · 난도(C1)가 남음: ` + JSON.stringify(card));
+      expect(card.answer === 'fell' && card.ko === easy && card.expr === 'w.fall' && !!card.opt && card.level === 'A2' && card.en === 'They fell trees.', `${tag} 추천 난도(C1)와 다른 뜻을 고름: 카드에는 고른 뜻의 낱말 ID(w.fall) · 선택지 ID · 난도(A2)가 남음: ` + JSON.stringify(card));
       // 같은 수준 묶음(She left early): 뜻 고르기와 저장이 그대로다
       await enter(p, 'A2', 'She left early.');
       await p.locator('.urow[data-key]', { has: p.locator('.uterm', { hasText: /^left$/ }) }).locator('.sense-btn').click();
