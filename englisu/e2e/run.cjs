@@ -3527,7 +3527,7 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
-  await test('출처 이름: 정하기 전에는 읽지 않고, 읽어서 적기를 고르면 담는 순간의 캐릭터·채팅 이름을 적으며, 별칭은 같은 출처에 함께 적용되고, 숨기기와 AI 요청에서는 보이지 않는다', async () => {
+  await test('출처 이름: (1.99.0) 정하기 전의 기본은 읽어서 적기이고, 읽어서 적기를 고르면 담는 순간의 캐릭터·채팅 이름을 적으며, 별칭은 같은 출처에 함께 적용되고, 숨기기와 AI 요청에서는 보이지 않는다', async () => {
     const p = await open('date=2026-06-10&chat=para&lex=on&ai=ok&char=Mina');
     await skipOnboarding(p);
     await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); const s = app.store.data.settings; s.savedNoticeShown = true; s.provider = 'risu'; await app.store.commit('core', 'settings'); return app.render(); });
@@ -3536,7 +3536,8 @@ async function chooseDevice(page) {
     await studyPicks(p);
     await p.waitForSelector('.q-line');
     const st0 = await dev(p, () => { const d = window.__dev.app.store.data; return { reads: window.__dev.nameReads, named: d.sentences.filter((s) => s.srcName || s.srcRoom).length, chat: d.sentences.filter((s) => s.src === 'chat').length }; });
-    expect(st0.reads === 0 && st0.named === 0 && st0.chat >= 1, '정하기 전: 이름을 읽지도 적지도 않음 ' + JSON.stringify(st0));
+    // (1.99.0) 고르기 전의 기본이 '읽어서 적기'다: 담는 순간의 이름을 그 문장에 적는다(🐰: 캐릭터 이름 저장은 괜찮다)
+    expect(st0.reads >= 1 && st0.chat >= 1 && st0.named === st0.chat, '정하기 전(기본 읽어서 적기): 담는 순간의 이름을 적음 ' + JSON.stringify(st0));
     // 단어장에서 한 번 묻는다. 읽어서 적기를 고르면 지금 열린 그 채팅에서 담은 문장에만 이름이 붙는다
     await dev(p, () => { const a = window.__dev.app; a.store.data.sentences.push({ id: 's_old', en: 'An older line from another room.', link: 'none', work: '가상 작품', savedAt: '2026-01-01T00:00:00.000Z', src: 'chat', srcChat: 'other-room', srcChar: 'other-char' }); a.store.data.cards.push({ id: 'c_old', sentenceId: 's_old', start: 3, end: 8, answer: 'older', meaningKo: '더 오래된', source: 'manual', active: true, known: false, createdAt: '2026-01-01T00:00:00.000Z', srs: { stage: -1 } }); a.tab('vocab'); });
     await p.waitForSelector('#src-ask');
