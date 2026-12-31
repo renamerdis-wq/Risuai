@@ -74,8 +74,9 @@ function grip(ctx: CanvasRenderingContext2D, j: number, front: boolean, amount: 
   for (const d of [-1, 1]) {
     const x0 = cx + d * (cat ? 19 : span);
     const y0 = cy - [5, 12, 4, 20, 8, 8][j];
-    const x = x0 + (mx + d * (r + 5 + reach * 9 - nibble * 2.3) - x0) * amount;
-    const y = cy + (fy + 18 - 8 * reach - cy) * amount + d * 1.2;
+    // (1.94.0) 새 몸통에 맞춘 자리: 반쪽 딸기를 더 바짝 쥔다
+    const x = x0 + (mx + d * (r + 2 + reach * 2 - 1.8 * nibble) - x0) * amount;
+    const y = cy + (fy + 11 - 2 * nibble - 3 * reach - cy) * amount + d * 1.2;
     ctx.save();
     ctx.shadowColor = '#59231539';
     ctx.shadowBlur = 5;
@@ -123,12 +124,14 @@ const SQ0 = { x: 176, y: 120 };
 const FR0 = { x: 545, y: 287 };
 
 /** t초의 장면을 그린다. sq · fr 는 앱에서의 잉수 · 친구 자리(960×640 기준) */
-export function drawDuet(c: CanvasRenderingContext2D, t: number, j: number, sq: Box, fr: Box, friendUri: string): boolean {
+export function drawDuet(c: CanvasRenderingContext2D, t: number, j: number, sq: Box, fr: Box, friendUri: string, dusty = false): boolean {
   const body = img(SNACK_ART.body);
   const paws = img(SNACK_ART.paws);
   const berry = img(SNACK_ART.strawberry);
   const pal = img(friendUri);
-  if (![body, paws, berry, pal].every((i) => i.complete && i.naturalWidth)) return false;
+  // (1.94.0) 꼬질한 채 나눠 먹으면 몸통 바로 위에 얼룩을 그린다. 얼룩 그림이 준비되기 전에는 그리지 않는다(깨끗한 한 컷이 끼지 않게).
+  const mask = dusty && SNACK_ART.bodyMask ? img(SNACK_ART.bodyMask) : null;
+  if (![body, paws, berry, pal, ...(mask ? [mask] : [])].every((i) => i.complete && i.naturalWidth)) return false;
   const pi = Math.PI;
   const s = Math.sin;
   const step = (start: number, d: number) => 0.5 - 0.5 * Math.cos(pi * Math.min(1, Math.max(0, (t - start) / d)));
@@ -169,7 +172,10 @@ export function drawDuet(c: CanvasRenderingContext2D, t: number, j: number, sq: 
   const F = 545 - 9 * chew;
   let H = 287 - hop - 4 * beat;
   let h = t < 2.32 ? 0 : t < 6.98 ? Math.round(1 + Math.cos((t - 2.8) * 10)) : 0;
-  inSq(() => sprite(body, a, X, Y, 416));
+  inSq(() => {
+    sprite(body, a, X, Y, 416);
+    if (mask) sprite(mask, a, X, Y, 416);
+  });
   const wave = (u: number, d: number) => s(pi * step(u, d));
   const v = (t - 2) * pi;
   const sniff = wave(2.02, 0.42) + wave(2.5, 0.42);
@@ -223,7 +229,14 @@ export function drawDuet(c: CanvasRenderingContext2D, t: number, j: number, sq: 
     c.drawImage(berry, 138, 241, 84, 91, -42, -45, 84, 91);
     c.restore();
   };
-  if (t < 6.94) inSq(() => part(bx + 19 * split, by - 12 * chew, 0, size, false));
+  // (1.94.0) 나눠 먹을 때만의 자리: 두 앞발 사이를 벌려 반쪽을 쥐고, 씹는 동안 볼의 흔들림을 따라간다(혼자 먹기와 공용 그림은 그대로)
+  const gather = step(1.21, 0.52);
+  const release = step(6.92, 0.28);
+  const midX = bx + split * (2 + 3 * gather);
+  const sway = [0, 0, 0, 0, 0, 12, 24, 0, 0][a] * chew;
+  const midY = by - sway + chew * (5 - (1 - size) * 14);
+  const edge = midX + split * (6 + 11 * gather) * size;
+  if (t < 6.94) inSq(() => part(edge, midY, 0, size, false));
   const [mx, my, cy] = profile;
   const pace = [2.35, 2.55, 2.14, 2.96, 3.1, 3.08][j];
   const finish = [6.48, 6.72, 6.1, 6.56, 3.64, 6.74][j];
@@ -232,7 +245,7 @@ export function drawDuet(c: CanvasRenderingContext2D, t: number, j: number, sq: 
   const up = lift * (1 - gone);
   const nibble = j === 4 ? 0 : [0, 1, 2].reduce((n, i) => n + step(pace + 0.62 + (i * (finish - pace - 0.85)) / 3, 0.18), 0);
   const fy = cy - 9 - (cy - my - 29) * lift - (j === 3 ? sniff * 26 : 0) + 4 * up * s(v * (j + 1));
-  const fx = mx - 15;
+  const fx = mx - 14 * (1 - 0.145 * nibble) * (1 - gone);
   const tx = F + 128 + (fx - 128) * Math.cos(tilt) - (fy - 230) * s(tilt);
   const ty = H + 230 + (fx - 128) * s(tilt) + (fy - 230) * Math.cos(tilt);
   const hold = step(1.42, 0.48) * (1 - step(finish + 0.25, 0.47));
@@ -240,13 +253,23 @@ export function drawDuet(c: CanvasRenderingContext2D, t: number, j: number, sq: 
   layer(false);
   if (gone < 1) {
     // 건너가는 반쪽: 잉수 자리에서 떠나 친구 자리에 닿는다(두 자리의 크기가 달라 사이를 잇는다).
-    const [ax, ay] = sqMap(bx + 30 * split, by - 14 * split);
+    const [ax, ay] = sqMap(bx + 15 * split, by - 3 * split);
     const [qx, qy] = frMap(tx, ty);
     const k = ks * (1 - pass) + kf * pass;
     part(ax * (1 - pass) + qx * pass, ay * (1 - pass) + qy * pass - 79 * s(pi * pass) * k, -0.52 * s(pi * pass) + tilt * pass, (1 - 0.23 * pass) * (1 - 0.145 * nibble) * (1 - gone) * k, true);
   }
   layer(true);
-  inSq(() => sprite(paws, a, X, Y, 416));
+  // 앞발: 왼쪽 · 오른쪽 조각을 따로 옮겨 반쪽을 쥔 간격을 맞춘다. 씹는 동안 앞발은 4번 칸에 머문다(볼은 그대로 움직인다)
+  inSq(() => {
+    const rest = 1 - release;
+    const pinch = split * (1 - size);
+    const left = rest * (split * (3 + 6 * gather) + 8 * pinch);
+    const right = rest * (6 - 8 * split + 13 * gather + 9 * pinch);
+    const rise = rest * (chew * 4 + pinch * 8);
+    const handFrame = t >= 3.1 && t < 7.08 ? 4 : a;
+    c.drawImage(paws, 416 * handFrame, 0, 183, 416, X + left, Y - rise, 183, 416);
+    c.drawImage(paws, 416 * handFrame + 183, 0, 233, 416, X + 183 - right, Y - rise, 233, 416);
+  });
   // 마지막의 하트 셋: 둘 사이에서 떠오른다.
   const [hx0, hy0] = sqMap(490, 351);
   const mid = (hx0 + frMap(490, 351)[0]) / 2;
@@ -271,20 +294,21 @@ export function drawDuet(c: CanvasRenderingContext2D, t: number, j: number, sq: 
 }
 
 /** 서재 위에 올리는 투명한 그림판. at 부터 재생하고, 끝나거나 화면에서 빠지면 멈춘다. still 이면 정지 장면 한 장 */
-export function duetLayer(j: number, at: number, sq: Box, fr: Box, friendUri: string, still: boolean): HTMLCanvasElement {
+export function duetLayer(j: number, at: number, sq: Box, fr: Box, friendUri: string, still: boolean, dusty = false): HTMLCanvasElement {
   const cv = document.createElement('canvas');
   cv.className = 'duet';
   cv.width = 960 * 2;
   cv.height = 640 * 2;
   cv.setAttribute('aria-hidden', 'true');
   cv.dataset.friend = String(j);
+  if (dusty) cv.dataset.dusty = '1';
   const c = cv.getContext('2d');
   if (!c) return cv;
   const frame = () => {
     const t = still ? 3.2 : Math.min(DUET_MS / 1000, (Date.now() - at) / 1000);
     c.setTransform(2, 0, 0, 2, 0, 0);
     c.clearRect(0, 0, 960, 640);
-    const ok = drawDuet(c, t, j, sq, fr, friendUri);
+    const ok = drawDuet(c, t, j, sq, fr, friendUri, dusty);
     cv.dataset.t = t.toFixed(2);
     if (ok) cv.dataset.drawn = '1';
     // 그림이 아직 준비되지 않았으면 다음 차례에 다시 그린다. 정지 장면은 한 번 그리면 끝이다.

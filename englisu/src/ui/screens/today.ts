@@ -129,7 +129,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   if (pv && !previewing) delete app.scratch.carePreview;
   const cs = previewing ? pv!.status : statusOf(care, nowMs());
   const pose = poseOf(cs);
-  const cst: { bath?: { n: number; taps?: number; prog?: number; squeezing?: boolean }; snack?: { steps: SnackStep[]; at: number; until: number; help?: boolean; duet?: number }; peek?: MeterId; laundry?: { outfit: string; step: number }; delta?: { id: MeterId; from: number; to: number }[]; deltaAt?: number; open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; dust?: { run: DustRun; want: 'idle' | 'sad'; room: boolean }; dustBox?: Element | null; offerAt?: number; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; greeted?: boolean; wakeAt?: number; poseMood?: Mood; poseAt?: number; offerUntil?: number; rollUntil?: number; giftShown?: boolean; touch?: TouchState; press?: { x0: number; y0: number; rx: number; ry: number; at?: number; timer?: ReturnType<typeof setTimeout>; drag?: boolean; done?: boolean } } = (app.scratch.care ??= {});
+  const cst: { bath?: { n: number; taps?: number; prog?: number; squeezing?: boolean }; snack?: { steps: SnackStep[]; at: number; until: number; help?: boolean; duet?: number; dusty?: boolean }; peek?: MeterId; laundry?: { outfit: string; step: number }; delta?: { id: MeterId; from: number; to: number }[]; deltaAt?: number; open?: boolean; say?: { text: string; until: number }; anim?: { mood: Mood; until: number; at?: number }; dust?: { run: DustRun; want: 'idle' | 'sad'; room: boolean }; dustBox?: Element | null; offerAt?: number; busy?: boolean; failed?: CareAction; want?: number; peeked?: boolean; peekTimer?: boolean; greeted?: boolean; wakeAt?: number; poseMood?: Mood; poseAt?: number; offerUntil?: number; rollUntil?: number; giftShown?: boolean; touch?: TouchState; press?: { x0: number; y0: number; rx: number; ry: number; at?: number; timer?: ReturnType<typeof setTimeout>; drag?: boolean; done?: boolean } } = (app.scratch.care ??= {});
   const rerender = () => void app.render();
   // 오늘 화면이나 잉수의 방이 보이는 동안에만 연출이 끝났을 때 다시 그린다.
   const onHome = () => ['today', 'care'].includes(app.stack[app.stack.length - 1]?.name);
@@ -265,7 +265,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const saidFull = needs.join(' · ');
   const said = needs.length ? (needs.length === 1 ? needs[0] : `${needs[0]} 외 ${needs.length - 1}`) : mood === 'reward' ? '도토리를 받았어요!' : goalMet ? '오늘 목표를 채웠어요!' : p.goalDone ? `오늘 ${p.goalDone}장 풀었어요` : st ? '오늘도 한 장 풀어 볼까요?' : '천천히 시작해 볼까요?';
   /** 돌봄 행동을 확정한다. 도토리는 쓰지 않는다. 저장에 실패하면 원래 상태로 되돌리고 다시 시도할 수 있게 한다. */
-  const doCare = async (action: CareAction, anim?: Mood, line?: string, animMs = 1700, custom?: { run: () => boolean; steps?: SnackStep[]; help?: boolean; duet?: number }) => {
+  const doCare = async (action: CareAction, anim?: Mood, line?: string, animMs = 1700, custom?: { run: () => boolean; steps?: SnackStep[]; help?: boolean; duet?: number; dusty?: boolean }) => {
     if (cst.busy) return; // 연속 탭은 무시한다
     cst.busy = true;
     delete app.scratch.carePreview; // 미리 보기 중에 돌보면 동작만 보여 주고 미리 보기는 끝낸다
@@ -304,7 +304,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     if (custom?.steps) {
       // 겹쳐 그리는 먹기 동작. 확정한 뒤에 보여 주므로 도중에 닫아도 회복은 남는다.
       const ms = stepsMs(custom.steps);
-      cst.snack = { steps: custom.steps, at: Date.now(), until: Date.now() + ms, help: custom.help, duet: custom.duet };
+      cst.snack = { steps: custom.steps, at: Date.now(), until: Date.now() + ms, help: custom.help, duet: custom.duet, dusty: custom.dusty };
       delete cst.anim;
       later(ms + 60);
     } else if (anim) {
@@ -725,7 +725,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const ms = still ? DUET_STILL_MS : DUET_MS;
     const lines = duetLines(palIndex);
-    await doCare('feed', undefined, lines[0][1], 0, { run: () => feedFood(data, 'strawberry', nowMs(), day), steps: [{ ms, layers: [] }], duet: palIndex });
+    await doCare('feed', undefined, lines[0][1], 0, { run: () => feedFood(data, 'strawberry', nowMs(), day), steps: [{ ms, layers: [] }], duet: palIndex, dusty: !!cs.dirt });
     const mine = cst.snack;
     if (!mine || mine.duet === undefined || still) return;
     // 대사는 장면에 맞춰 바꾼다. 도중에 다른 돌봄을 하거나 화면을 떠나면 그만둔다.
@@ -742,7 +742,8 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       data.care = JSON.parse(before);
       return rerender();
     }
-    const steps = pouchSteps(wornOutfit(data.shop));
+    // 꼬질할 때는 옷을 입고 있어도 기본 볼 그림 위에 얼룩을 얹는다(옷 시트에는 얼룩이 맞지 않는다).
+    const steps = cs.dirt ? dustSteps(pouchSteps()) : pouchSteps(wornOutfit(data.shop));
     cst.snack = { steps, at: Date.now(), until: Date.now() + stepsMs(steps) };
     delete cst.anim;
     later(stepsMs(steps) + 60);
@@ -753,7 +754,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     const id = pantry.pouch;
     if (!id) return;
     showStage();
-    return eatWith(id, () => eatPouch(data, nowMs(), day) === id, takeOutSteps(wornOutfit(data.shop)));
+    return eatWith(id, () => eatPouch(data, nowMs(), day) === id, cs.dirt ? dustSteps(takeOutSteps()) : takeOutSteps(wornOutfit(data.shop)));
   };
   const pouchBack = async () => {
     const id = returnPouch(data, nowMs());
@@ -761,7 +762,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     showStage();
     await app.save('core');
     // 볼에서 꺼내는 모습을 한 번 보여 준다(수량은 이미 돌려놓았다).
-    const steps = takeOutSteps(wornOutfit(data.shop));
+    const steps = cs.dirt ? dustSteps(takeOutSteps()) : takeOutSteps(wornOutfit(data.shop));
     cst.snack = { steps, at: Date.now(), until: Date.now() + stepsMs(steps) };
     later(stepsMs(steps) + 60);
     say('다시 넣어 둘게!', 2400);
@@ -1605,11 +1606,11 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
       if (uri && [sq.x, sq.y, sq.size, fr.x, fr.y, fr.size].every(Number.isFinite)) {
         stage.classList.add('duet-on');
         const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-        stage.appendChild(duetLayer(cst.snack.duet, cst.snack.at, sq, fr, uri, still));
+        stage.appendChild(duetLayer(cst.snack.duet, cst.snack.at, sq, fr, uri, still, !!cst.snack.dusty));
       }
     } else if (who && room && (cst.snack || (held && !dressedPouch))) {
       who.classList.add('snacking');
-      who.appendChild(cst.snack ? snackLayer(cst.snack.steps, cst.snack.at) : snackLayer(cheeksIdleSteps(wornOutfit(data.shop)), (app.scratch.cheeksAt ??= Date.now()), true));
+      who.appendChild(cst.snack ? snackLayer(cst.snack.steps, cst.snack.at) : snackLayer(cs.dirt ? dustSteps(cheeksIdleSteps()) : cheeksIdleSteps(wornOutfit(data.shop)), (app.scratch.cheeksAt ??= Date.now()), true));
     }
   }
   const bondChip = h('span.bond-chip' + (room ? '.low' : ''), { id: 'care-bond', title: bond.toNext ? `다음 단계까지 ${bond.toNext}점` : '가장 가까운 사이예요', 'aria-label': `친밀도 ${bond.level}단계 ${bond.name}, 하트 ${bond.hearts}칸` }, h('span', `${'♥'.repeat(bond.hearts)}${'♡'.repeat(5 - bond.hearts)}`), ` Lv.${bond.level} ${bond.name}`);

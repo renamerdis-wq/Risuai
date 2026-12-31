@@ -1572,7 +1572,7 @@ async function chooseDevice(page) {
       const tag = `${w}px`;
       const p = await careSetup('date=2026-06-10&chat=empty', undefined);
       await p.setViewportSize({ width: w, height: hgt });
-      await dev(p, async () => { const a = window.__dev.app; a.store.data.care.met = true; a.store.data.settings.meetTour = 9; a.store.data.shop.owned = [...new Set([...(a.store.data.shop.owned || []), 'outfit.strawberry'])]; a.store.data.shop.outfit = 'strawberry'; await a.store.commit('core', 'settings'); });
+      await dev(p, async () => { const a = window.__dev.app; a.store.data.care.met = true; a.store.data.settings.meetTour = 9; a.store.data.shop.outfits = ['strawberry']; a.store.data.shop.outfit = 'strawberry'; await a.store.commit('core', 'settings'); });
       const stock = () => dev(p, () => { const a = window.__dev.app; a.store.data.care.pantry = { stock: { sunflower: 2, peanut: 2, strawberry: 2, apple: 2, blueberry: 2, walnut: 2, chestnut: 2, carrot: 2 } }; return a.store.commit('core'); });
       const snap = () => dev(p, () => { const m = document.querySelector('.study .mascot'); const c = window.__dev.app.scratch.care; const layers = [...m.querySelectorAll('.snack i')].map((x) => { const b = x.getBoundingClientRect(); return { sheet: x.dataset.sheet, f: Number(x.dataset.f), box: [Math.round(b.left * 10) / 10, Math.round(b.top * 10) / 10, Math.round(b.width * 10) / 10], img: !!x.style.backgroundImage && x.style.backgroundImage.length > 30 }; }); const vis = [...m.querySelectorAll(':scope > .sprite')].filter((x) => getComputedStyle(x).visibility !== 'hidden').length; const st = (window.__dev.app.store.data.care.pantry || {}).stock || {}; return { cls: m.className, loop: m.dataset.loop || null, frame: Number(m.dataset.dustFrame), mode: m.dataset.dustMode || null, outfit: m.getAttribute('data-outfit'), layers, vis, snack: !!(c && c.snack), help: !!(c && c.snack && c.snack.help), stock: st, full: Math.round(window.__dev.app.store.data.care.m.full) }; });
       const clip = async () => { const b = await p.locator('.study').boundingBox(); return { x: Math.max(0, b.x), y: Math.max(0, b.y), width: Math.min(w, b.width), height: Math.min(hgt - Math.max(0, b.y), b.height) }; };
@@ -1669,6 +1669,124 @@ async function chooseDevice(page) {
     await q.waitForTimeout(300);
     const calm = await dev(q, () => [...document.querySelectorAll('.study .mascot .snack i')].map((x) => x.dataset.sheet + ':' + x.dataset.f));
     expect(calm.length >= 3 && calm[0].startsWith('body:') && calm[1] === calm[0].replace('body', 'bodyMask') && calm[calm.length - 1].startsWith('paws:'), '동작 줄이기 · 꼬질 딸기: 한 컷에 몸통 · 얼룩 · (먹이) · 앞발: ' + JSON.stringify(calm));
+    await q.context().close();
+  });
+
+  await test('꼬질이 빵빵볼 · 딸기 나눠 먹기(1.94.0): 꼬질할 때 볼에 쏙 · 빵빵볼 대기 · 꺼내기는 옷을 입고 있어도 기본 볼 그림 위에 얼룩을 한 번 얹고(깨끗하면 옷 시트 그대로 · 얼룩 없음), 다시 열어도 유지되며 꺼내 먹기로 넘어가면 간식 얼룩으로 바뀌고(두 얼룩이 함께 보이지 않음), 친구 6종과 나눠 먹을 때 꼬질하면 얼룩을 그리고 수량은 한 번만 줄며 도중에 나가도 잔상이 없다', async () => {
+    const fs = require('fs');
+    const FRIENDS = ['hedge', 'lamb', 'bunny', 'cat', 'retriever', 'maltipoo'];
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}px`;
+      const p = await careSetup('date=2026-06-10&chat=empty', undefined);
+      await p.setViewportSize({ width: w, height: hgt });
+      await dev(p, async (fr) => { const a = window.__dev.app; const d = a.store.data; d.care.met = true; d.settings.meetTour = 9; d.shop.owned = [...new Set([...(d.shop.owned || []), ...fr.map((f) => 'friend.' + f)])]; d.shop.outfits = ['strawberry']; d.shop.outfit = 'strawberry'; await a.store.commit('core', 'settings'); return a.render(); }, FRIENDS);
+      await closeUnlocks(p);
+      const layers = () => dev(p, () => [...document.querySelectorAll('.study .mascot .snack i')].map((x) => { const b = x.getBoundingClientRect(); return { sheet: x.dataset.sheet, f: Number(x.dataset.f), box: [Math.round(b.left * 10) / 10, Math.round(b.top * 10) / 10, Math.round(b.width * 10) / 10] }; }));
+      const pan = () => dev(p, () => { const c = window.__dev.app.store.data.care; return { pouch: (c.pantry || {}).pouch || null, berry: ((c.pantry || {}).stock || {}).strawberry || 0, full: Math.round(c.m.full) }; });
+      const setBerry = (n) => dev(p, (n) => { const a = window.__dev.app; a.store.data.care.pantry = { stock: { strawberry: n } }; return a.store.commit('core'); }, n);
+      /** ms 동안 겹을 지켜본다: 본 시트 묶음과, 얼룩이 어긋난 순간 */
+      const watch = async (ms) => { const kinds = new Set(); let bad = ''; const t0 = Date.now(); while (Date.now() - t0 < ms) { const l = await layers(); if (l.length) { const names = l.map((x) => x.sheet); kinds.add(names.join('+')); const masks = names.filter((n) => /Mask$/.test(n)); if (masks.length > 1) bad = bad || '얼룩 두 장이 함께: ' + names.join('+'); l.forEach((x, i) => { if (/Mask$/.test(x.sheet) && (!l[i - 1] || l[i - 1].sheet + 'Mask' !== x.sheet || l[i - 1].f !== x.f || l[i - 1].box.join() !== x.box.join())) bad = bad || '얼룩이 그림과 어긋남: ' + JSON.stringify(l); }); } await p.waitForTimeout(40); } return { kinds: [...kinds], bad }; };
+      // ── 꼬질 + 딸기 옷: 볼에 쏙 → 빵빵볼 대기 ──
+      await setBerry(2);
+      await toRoom(p);
+      await careSet(p, { full: 90, clean: 30 });
+      await p.locator('#care-feed').click();
+      await p.locator('.food[data-food="strawberry"]').click();
+      await p.locator('#pa-stash').click();
+      let r = await watch(2300);
+      expect(!r.bad && r.kinds.includes('pouch+pouchMask') && !r.kinds.some((k) => /strawberry|bee|detective/.test(k.replace('pouch', ''))), `${tag} 꼬질 · 볼에 쏙: 옷을 입고 있어도 기본 볼 그림 + 얼룩 한 장: ${r.bad || r.kinds.join(' / ')}`);
+      r = await watch(1500);
+      const s1 = await pan();
+      expect(!r.bad && r.kinds.join() === 'cheeks+cheeksMask' && s1.pouch === 'strawberry' && s1.berry === 1 && s1.full === 90, `${tag} 꼬질 · 빵빵볼 대기: 기본 볼 그림 + 얼룩, 수량만 옮김(회복 없음): ${r.bad || r.kinds.join(' / ')} ` + JSON.stringify(s1));
+      await shot(p, `194-dust-cheeks-${w}`);
+      // 다시 열어도(화면 상태를 버리고 다시 그림) 유지
+      await dev(p, () => { const a = window.__dev.app; delete a.scratch.care; return a.render(); });
+      await p.waitForTimeout(300);
+      r = await watch(700);
+      expect(!r.bad && r.kinds.join() === 'cheeks+cheeksMask', `${tag} 꼬질 · 다시 열어도 빵빵볼과 얼룩 유지: ${r.bad || r.kinds.join(' / ')}`);
+      // 씻으면(깨끗) 옷의 빵빵볼 그림으로, 얼룩 없음 → 다시 꼬질해지면 기본 그림 + 얼룩
+      await dev(p, () => { const a = window.__dev.app; const c = a.store.data.care; c.m = { ...c.m, at: a.store.clock().getTime(), clean: 100 }; return a.render(); });
+      await p.waitForTimeout(300);
+      r = await watch(600);
+      expect(r.kinds.join() === 'cheeks-strawberry', `${tag} 깨끗해지면 옷의 빵빵볼 그림 그대로(얼룩 없음): ` + r.kinds.join(' / '));
+      // 배고파진 뒤 꺼내 먹기: 꺼내기(볼 얼룩) → 먹기(몸통 얼룩)로 넘어간다. 한 번만 회복하고 볼은 빈다
+      await dev(p, () => { const a = window.__dev.app; const c = a.store.data.care; c.m = { ...c.m, at: a.store.clock().getTime(), clean: 30, full: 30 }; return a.render(); });
+      await p.waitForTimeout(300);
+      await p.locator('#care-feed').click();
+      await p.locator('#pouch-eat').click();
+      r = await watch(4600);
+      const s2 = await pan();
+      expect(!r.bad && r.kinds.includes('cheeks+cheeksMask') && r.kinds.includes('body+bodyMask+strawberry+paws') && s2.pouch === null && s2.berry === 1 && s2.full === 65, `${tag} 꼬질 · 꺼내 먹기: 볼 얼룩 → 몸통 얼룩으로 넘어가고(함께 보이지 않음) 한 번만 회복: ${r.bad || r.kinds.join(' / ')} ` + JSON.stringify(s2));
+      await p.waitForTimeout(600);
+      expect((await layers()).length === 0, `${tag} 다 먹으면 겹이 남지 않음`);
+      await toHome(p);
+      // ── 깨끗 + 딸기 옷: 볼에 쏙은 옷 시트 그대로 ──
+      await setBerry(2);
+      await toRoom(p);
+      await careSet(p, { full: 90, clean: 100 });
+      await p.locator('#care-feed').click();
+      await p.locator('.food[data-food="strawberry"]').click();
+      await p.locator('#pa-stash').click();
+      r = await watch(2600);
+      expect(!r.bad && r.kinds.every((k) => !/Mask/.test(k)) && r.kinds.includes('pouch-strawberry') && r.kinds.includes('cheeks-strawberry'), `${tag} 깨끗 · 볼에 쏙: 옷 시트 그대로, 얼룩 없음: ` + r.kinds.join(' / '));
+      await p.locator('#care-pouch-back').click();
+      await p.waitForTimeout(1600);
+      await toHome(p);
+      // ── 딸기 나눠 먹기: 깨끗 / 꼬질 × 친구 6종 ──
+      for (const dusty of [false, true]) {
+        for (let j = 0; j < FRIENDS.length; j++) {
+          const name = `${dusty ? '꼬질' : '깨끗'} · ${FRIENDS[j]}`;
+          await dev(p, (f) => { const a = window.__dev.app; const d = a.store.data; d.shop.equipped = { ...d.shop.equipped, friend: 'friend.' + f }; d.care.pantry = { stock: { strawberry: 1 } }; delete d.care.pendingGift; return a.store.commit('core'); }, FRIENDS[j]);
+          await closeUnlocks(p);
+          await toRoom(p);
+          await careSet(p, { full: 30, clean: dusty ? 30 : 100 });
+          await closeUnlocks(p);
+          if (!(await p.locator('#care-feed').count())) throw new Error(`${tag} ${name}: 먹이 단추가 없음 — ` + (await dev(p, () => document.querySelector('main').innerText.slice(0, 300))));
+          await feedIt(p, 'strawberry');
+          await p.waitForSelector('#share-ask');
+          await p.locator('#share-yes').dblclick();
+          await p.waitForFunction(() => document.querySelector('canvas.duet') && document.querySelector('canvas.duet').dataset.drawn === '1');
+          const full = j === 0; // 첫 친구는 끝까지 보고, 나머지는 손에 쥔 장면까지 본 뒤 화면을 옮긴다
+          await p.waitForFunction(() => Number(document.querySelector('canvas.duet').dataset.t) >= 4.2);
+          const mid = await dev(p, () => { const cv = document.querySelector('canvas.duet'); const m = document.querySelector('.study .stage .mascot'); const ctx = cv.getContext('2d'); const d = ctx.getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 3; i < d.length; i += 4 * 97) if (d[i] > 16) n++; return { dusty: cv.dataset.dusty === '1', friend: cv.dataset.friend, painted: n, hidden: getComputedStyle(m).visibility === 'hidden' || m.classList.contains('snacking'), berry: (window.__dev.app.store.data.care.pantry.stock || {}).strawberry || 0, full: Math.round(window.__dev.app.store.data.care.m.full) }; });
+          expect(mid.dusty === dusty && mid.friend === String(j) && mid.painted > 500 && mid.berry === 0 && mid.full === 65, `${tag} ${name}: 나눠 먹는 장면이 그려지고(${dusty ? '얼룩 포함' : '얼룩 없음'}) 딸기 한 알 · 회복 한 번: ` + JSON.stringify(mid));
+          await shot(p, `194-duet-${dusty ? 'dust' : 'clean'}-${FRIENDS[j]}-${w}`);
+          if (full) {
+            await p.waitForFunction(() => !document.querySelector('canvas.duet'), undefined, { timeout: 9000 });
+            await p.waitForTimeout(400);
+            const end = await dev(p, () => { const m = document.querySelector('.study .mascot'); return { loop: m.dataset.loop || null, mode: m.dataset.dustMode || null, layers: m.querySelectorAll('.snack i').length, berry: (window.__dev.app.store.data.care.pantry.stock || {}).strawberry || 0, full: Math.round(window.__dev.app.store.data.care.m.full) }; });
+            expect(end.layers === 0 && end.berry === 0 && end.full === 65 && (dusty ? end.loop === 'dust' && end.mode === 'idle' : !end.loop), `${tag} ${name}: 끝나면 ${dusty ? '꼬질이 대기' : '평소 모습'}, 수량 · 회복은 그대로: ` + JSON.stringify(end));
+            await toHome(p);
+          } else {
+            // 오늘 화면에도 같은 서재가 있어 장면은 제 시간까지 이어진다(기존 동작). 다른 탭에 다녀오면 남은 장면 없이 끝난다
+            await dev(p, () => window.__dev.app.tab('vocab'));
+            await p.waitForTimeout(250);
+            const away = await dev(p, () => !!document.querySelector('canvas.duet'));
+            await toHome(p);
+            await p.waitForFunction(() => !document.querySelector('canvas.duet'), undefined, { timeout: 9000 });
+            await p.waitForTimeout(250);
+            expect(!away, `${tag} ${name}: 다른 화면에서는 장면이 보이지 않음`);
+            const left = await dev(p, () => ({ duet: !!document.querySelector('canvas.duet'), on: !!document.querySelector('.stage.duet-on'), berry: (window.__dev.app.store.data.care.pantry.stock || {}).strawberry || 0, full: Math.round(window.__dev.app.store.data.care.m.full) }));
+            expect(!left.duet && !left.on && left.berry === 0 && left.full === 65, `${tag} ${name}: 도중에 화면을 옮기면 잔상 없음 · 다시 차감하지 않음: ` + JSON.stringify(left));
+          }
+        }
+      }
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    // 동작 줄이기: 꼬질한 채 나눠 먹는 정지 장면에도 얼룩 표시가 따른다
+    const q = await open('date=2026-06-10&chat=empty', undefined, { reducedMotion: 'reduce' });
+    await skipOnboarding(q);
+    await dev(q, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); const d = a.store.data; d.settings.savedNoticeShown = true; d.care.met = true; d.settings.meetTour = 9; d.shop.owned = ['friend.cat']; d.shop.equipped = { ...d.shop.equipped, friend: 'friend.cat' }; d.care.pantry = { stock: { strawberry: 1 } }; await a.store.commit('core', 'settings'); return a.render(); });
+    await closeUnlocks(q);
+    await toRoom(q);
+    await careSet(q, { full: 30, clean: 30 });
+    await feedIt(q, 'strawberry');
+    await q.waitForSelector('#share-ask');
+    await q.locator('#share-yes').click();
+    await q.waitForFunction(() => document.querySelector('canvas.duet') && document.querySelector('canvas.duet').dataset.drawn === '1');
+    const calm = await dev(q, () => { const cv = document.querySelector('canvas.duet'); return { dusty: cv.dataset.dusty, t: cv.dataset.t, berry: (window.__dev.app.store.data.care.pantry.stock || {}).strawberry || 0 }; });
+    expect(calm.dusty === '1' && calm.t === '3.20' && calm.berry === 0, '동작 줄이기 · 꼬질 나눠 먹기: 정지 장면 한 장(얼룩 포함), 수량 한 번: ' + JSON.stringify(calm));
     await q.context().close();
   });
 

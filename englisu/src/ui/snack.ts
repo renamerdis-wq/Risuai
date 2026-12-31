@@ -40,7 +40,8 @@ export const acornSteps = (): SnackStep[] => [0, 1, 2, 3, 4, 5, 6, 7, 8].map((f)
  * (1.93.0) 꼬질한 채 먹을 때: 몸통 · 도토리 먹기 · 호두 깨기 그림 바로 위에 같은 칸의 얼룩을 한 번 얹는다(볼과 이마).
  * 얼룩은 그림과 같은 자리 · 크기로 붙어 다닌다. 먹이와 앞발은 얼룩 위에 온다. 먹기 시작할 때의 상태로 끝까지 간다.
  */
-const DUST_MASK: Record<string, string> = { body: 'bodyMask', eat: 'eatMask', walnut: 'walnutMask' };
+// (1.94.0) 볼에 쏙 · 볼 빵빵 대기 · 꺼내기: 기본 볼 시트 전용 얼룩이다(옷 시트에는 얹지 않는다. 꼬질할 때는 기본 시트를 쓴다).
+const DUST_MASK: Record<string, string> = { body: 'bodyMask', eat: 'eatMask', walnut: 'walnutMask', pouch: 'pouchMask', cheeks: 'cheeksMask' };
 export const dustSteps = (steps: SnackStep[]): SnackStep[] =>
   steps.map((s) => ({ ms: s.ms, layers: s.layers.flatMap((l) => (DUST_MASK[l[0]] && SNACK_ART[DUST_MASK[l[0]]] ? [l, [DUST_MASK[l[0]], l[1], l[2]] as SnackStep['layers'][number]] : [l])) }));
 
