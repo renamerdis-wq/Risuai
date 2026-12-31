@@ -1,7 +1,7 @@
 //@name chat_find_replace
 //@display-name 찾기/바꾸기·정리·대조
 //@api 3.0
-//@version 1.4.4
+//@version 1.5.0
 
 (async () => {
   const api = globalThis.Risuai || globalThis.risuai;
@@ -31,6 +31,11 @@
     tidyOpen: new Set(["strip"]),
     tidyItems: [],
     tidyInput: "",
+    patchInput: "",
+    patchScope: "auto",
+    patchPairs: [],
+    patchOff: new Set(),
+    patchPlan: null,
   };
 
   const foldLimit = 900;
@@ -575,6 +580,10 @@
     }
     if (state.mode === "tidy") {
       runTidy();
+      return;
+    }
+    if (state.mode === "patch") {
+      runPatch();
       return;
     }
 
@@ -1501,9 +1510,289 @@
     renderStatus("정리 옵션을 기본값으로 되돌렸습니다.");
   }
 
+  // ───────────── 붙여넣기 (수정 목록 한꺼번에 적용) ─────────────
+  // "한글 원문 / 한글 수정 / 영어 원문 / 영어 수정" 처럼 적힌 글을 붙여넣으면
+  // 원문→수정 짝을 읽어서 채팅에서 찾아 바꾼다.
+  const PATCH_LABEL = /^[\s>#*\-]*(한글|한국어|국문|영어|영문)?\s*(원문|수정)\s*(?:본|문|안)?[\s*]*:?[\s*]*$/;
+  const PATCH_HEAD = /^\s*(?:#{1,6}\s*)?\**(\d{1,3})[.)]\s+(\S.*?)\**\s*$/;
+
+  function parsePatch(raw) {
+    const lines = normalizeNewlines(raw).split("\n").map((line) => line.replace(/[ \t]+$/, ""));
+    const segments = [{ label: null, lines: [] }];
+    lines.forEach((line) => {
+      const hit = line.length <= 24 ? PATCH_LABEL.exec(line) : null;
+      if (hit) segments.push({ label: { lang: /영/.test(hit[1] || "") ? "en" : hit[1] ? "ko" : "", kind: hit[2] }, lines: [] });
+      else segments[segments.length - 1].lines.push(line);
+    });
+    // 빈 줄로 문단을 나눈 글인지, 줄마다 붙여 쓴 글인지
+    const blankSeparated = segments.some((segment) => segment.label && segment.lines.join("\n").trim().includes("\n\n"))
+      || lines.filter((line) => line === "").length > lines.length / 4;
+    const blocks = (text) => (blankSeparated ? text.split(/\n\s*\n/) : text.split("\n")).filter((block) => block.trim());
+    const joiner = blankSeparated ? "\n\n" : "\n";
+
+    const pairs = [];
+    let title = "";
+    const noteTitle = (noteLines) => {
+      noteLines.forEach((line) => {
+        const head = PATCH_HEAD.exec(line);
+        if (head) title = `${head[1]}. ${head[2]}`;
+      });
+    };
+    noteTitle(segments[0].lines);
+    for (let index = 1; index < segments.length; index += 1) {
+      const from = segments[index];
+      const to = segments[index + 1];
+      if (from.label.kind !== "원문") {
+        noteTitle(from.lines);
+        continue;
+      }
+      if (!to || to.label.kind !== "수정" || (to.label.lang && from.label.lang && to.label.lang !== from.label.lang)) continue;
+      const find = from.lines.join("\n").trim();
+      // 수정 칸 뒤에 붙은 설명("전체 동일 치환." 등)이 섞이지 않게, 원문과 같은 문단 수만큼만 수정으로 본다
+      const want = Math.max(1, blocks(find).length);
+      const got = [];
+      const rest = [];
+      let closed = false;
+      blocks(to.lines.join("\n").trim()).forEach((block) => {
+        if (!closed && got.length < want && !PATCH_HEAD.test(block.split("\n")[0]) && !/^\s*[-*_]{3,}\s*$/.test(block)) got.push(block.trim());
+        else {
+          closed = true;
+          rest.push(block);
+        }
+      });
+      const pairTitle = title;
+      noteTitle(rest.join("\n").split("\n"));
+      index += 1;
+      if (!find) continue;
+      pairs.push({ title: pairTitle, lang: from.label.lang || to.label.lang, find, replace: got.join(joiner), note: rest.join("\n").trim() });
+    }
+    return pairs;
+  }
+
+  const PATCH_DQ = "\"“”„‟＂";
+  const PATCH_SQ = "'‘’‚‛′`";
+  // 따옴표 모양, 줄바꿈·공백 개수, 말줄임표, *강조* 표시가 조금 달라도 같은 글로 본다
+  function patchPattern(find) {
+    let source = "";
+    const text = find.trim().replace(/\.{3}/g, "…");
+    for (const part of text.split(/(\s+)/)) {
+      if (!part) continue;
+      if (/^\s+$/.test(part)) {
+        source += "\\s+";
+        continue;
+      }
+      for (const char of part) {
+        if (PATCH_DQ.includes(char)) source += `[${PATCH_DQ}]`;
+        else if (PATCH_SQ.includes(char)) source += `[${PATCH_SQ}]`;
+        else if (char === "…") source += "(?:…|\\.{3})";
+        else if (char === "*") source += "\\*?";
+        else source += char.replace(/[.*+?^${}()|[\]\\\/-]/g, "\\$&");
+      }
+    }
+    return new RegExp(source, "gu");
+  }
+
+  function patchRanges(text, find) {
+    const needle = find.trim();
+    if (!needle) return { ranges: [], loose: false };
+    const ranges = [];
+    let at = text.indexOf(needle);
+    while (at >= 0) {
+      ranges.push({ start: at, end: at + needle.length });
+      at = text.indexOf(needle, at + needle.length);
+    }
+    if (ranges.length) return { ranges, loose: false };
+    let found = [];
+    try {
+      found = findRanges(patchPattern(needle), text).filter((range) => range.end > range.start);
+    } catch (error) {
+      found = [];
+    }
+    return { ranges: found, loose: found.length > 0 };
+  }
+
+  function patchTargets() {
+    const all = state.messages.map((message, index) => ({ index, ref: getMessageTextRef(message), role: getRole(message) }))
+      .filter((item) => item.ref);
+    if (state.patchScope === "range") {
+      const range = readRange();
+      if (range.error) throw new Error(range.error);
+      if (range.empty) return [];
+      return all.filter((item) => item.index >= range.startIndex && item.index < range.endIndex);
+    }
+    if (state.patchScope === "last") {
+      const chars = all.filter((item) => item.role !== "user");
+      return chars.slice(-1);
+    }
+    // auto: 원문(또는 이미 바뀐 수정문)이 가장 많이 들어 있는 메시지 하나. 같으면 최신 쪽.
+    let best = null;
+    let bestScore = 0;
+    all.forEach((item) => {
+      let score = 0;
+      state.patchPairs.forEach((pair) => {
+        if (patchRanges(item.ref.value, pair.find).ranges.length) score += 1;
+        else if (pair.replace && item.ref.value.includes(pair.replace)) score += 1;
+      });
+      if (score > 0 && score >= bestScore) {
+        best = item;
+        bestScore = score;
+      }
+    });
+    return best ? [best] : [];
+  }
+
+  const patchKey = (pair) => `${pair.find}\u0000${pair.replace}`;
+
+  function planPatch() {
+    const pairs = state.patchPairs;
+    const info = pairs.map(() => ({ count: 0, overlap: 0, loose: false, done: 0 }));
+    const targets = pairs.length ? patchTargets() : [];
+    const changes = [];
+    targets.forEach((target) => {
+      const text = target.ref.value;
+      const taken = [];
+      pairs.forEach((pair, pairIndex) => {
+        const found = patchRanges(text, pair.find);
+        if (!found.ranges.length) {
+          if (pair.replace && pair.replace !== pair.find && text.includes(pair.replace)) info[pairIndex].done += 1;
+          return;
+        }
+        if (pair.find === pair.replace) return;
+        if (found.loose) info[pairIndex].loose = true;
+        found.ranges.forEach((range) => {
+          // 앞선 수정이 이미 잡은 자리와 겹치면 건너뛴다
+          if (taken.some((other) => range.start < other.end && other.start < range.end)) {
+            info[pairIndex].overlap += 1;
+            return;
+          }
+          info[pairIndex].count += 1;
+          if (!state.patchOff.has(patchKey(pair))) taken.push({ ...range, replace: pair.replace });
+          else taken.push({ ...range, skip: true });
+        });
+      });
+      const edits = taken.filter((range) => !range.skip).sort((a, b) => a.start - b.start);
+      if (!edits.length) return;
+      let after = "";
+      let cursor = 0;
+      edits.forEach((edit) => {
+        after += text.slice(cursor, edit.start) + edit.replace;
+        cursor = edit.end;
+      });
+      after += text.slice(cursor);
+      if (after !== text) changes.push({ messageIndex: target.index, after, edits: edits.length });
+    });
+    return { info, targets: targets.map((target) => target.index), changes };
+  }
+
+  function runPatch() {
+    try {
+      state.patchPairs = parsePatch(state.patchInput);
+      state.patchPlan = planPatch();
+    } catch (error) {
+      state.patchPlan = { info: state.patchPairs.map(() => ({ count: 0, overlap: 0, loose: false, done: 0 })), targets: [], changes: [] };
+      renderPatch();
+      renderStatus(`오류: ${error.message}`, "error");
+      return;
+    }
+    renderPatch();
+    const plan = state.patchPlan;
+    const total = plan.changes.reduce((sum, change) => sum + change.edits, 0);
+    if (!state.patchInput.trim()) renderStatus("'한글 원문 / 한글 수정 / 영어 원문 / 영어 수정' 식으로 적힌 수정 목록을 붙여넣으세요.");
+    else if (!state.patchPairs.length) renderStatus("원문→수정 짝을 읽지 못했습니다. '원문' 줄 다음에 '수정' 줄이 오는 형식인지 확인하세요.", "error");
+    else if (!plan.targets.length) renderStatus("채팅에서 원문을 하나도 찾지 못했습니다. 찾을 곳을 바꿔 보세요.", "error");
+    else {
+      const where = plan.targets.length === 1 ? `#${plan.targets[0] + 1} 메시지` : `메시지 ${plan.targets.length}개`;
+      renderStatus(`${where}에서 ${total}곳이 바뀝니다. 아래 목록을 확인하고 '체크한 것 적용'을 누르세요.`);
+    }
+  }
+
+  function renderPatch() {
+    const list = document.getElementById("matchList");
+    const count = document.getElementById("matchCount");
+    document.getElementById("resultTitle").textContent = "붙여넣은 수정 목록";
+    const pairs = state.patchPairs;
+    const plan = state.patchPlan;
+    if (!pairs.length) {
+      count.textContent = "";
+      list.innerHTML = '<div class="empty">읽은 수정이 없습니다.</div>';
+      return;
+    }
+    let missing = 0;
+    let done = 0;
+    const cards = pairs.map((pair, index) => {
+      const info = plan.info[index];
+      const off = state.patchOff.has(patchKey(pair));
+      let badge;
+      let cls = "";
+      if (pair.find === pair.replace) badge = '<span class="badge">같은 글</span>';
+      else if (info.count) badge = `<span class="badge hit">${info.count}곳${info.loose ? " · 비슷하게 찾음" : ""}</span>`;
+      else if (info.done) {
+        done += 1;
+        cls = " done";
+        badge = '<span class="badge ok">이미 바뀜 ✓</span>';
+      } else if (info.overlap) {
+        cls = " miss";
+        badge = '<span class="badge miss">앞 수정과 겹침</span>';
+      } else {
+        missing += 1;
+        cls = " miss";
+        badge = '<span class="badge miss">못 찾음</span>';
+      }
+      const lang = pair.lang === "en" ? "영어" : pair.lang === "ko" ? "한글" : "";
+      const label = [lang, pair.title].filter(Boolean).join(" · ") || `수정 ${index + 1}`;
+      const body = pair.replace
+        ? `<span class="del">${escapeHtml(pair.find)}</span>\n<span class="add">${escapeHtml(pair.replace)}</span>`
+        : `<span class="del">${escapeHtml(pair.find)}</span>\n<span class="gap">(삭제)</span>`;
+      const disabled = info.count ? "" : " disabled";
+      return `<div class="match patch${cls}${off ? " off" : ""}">
+        <label class="check patchHead"><input type="checkbox" data-patch="${index}"${off || !info.count ? "" : " checked"}${disabled} /><span>${escapeHtml(label)}</span>${badge}</label>
+        ${renderSnippet(body, pair.find + pair.replace)}
+      </div>`;
+    });
+    const total = plan.changes.reduce((sum, change) => sum + change.edits, 0);
+    count.textContent = `${pairs.length}세트 · ${total}곳 바뀜${done ? ` · ${done}개 이미 바뀜` : ""}${missing ? ` · ${missing}개 못 찾음` : ""}`;
+    list.innerHTML = cards.join("");
+    list.querySelectorAll("[data-patch]").forEach((box) => {
+      box.addEventListener("change", () => {
+        const key = patchKey(pairs[Number(box.dataset.patch)]);
+        if (box.checked) state.patchOff.delete(key);
+        else state.patchOff.add(key);
+        runPatch();
+      });
+    });
+    bindFoldToggles(list);
+  }
+
+  async function applyPatch() {
+    state.patchPairs = parsePatch(state.patchInput);
+    const plan = planPatch();
+    state.patchPlan = plan;
+    if (!plan.changes.length) {
+      renderPatch();
+      renderStatus("바꿀 곳이 없습니다.", "error");
+      return;
+    }
+    const nextChat = clone(state.chat);
+    const nextMessages = getByPath(nextChat, state.messagePath);
+    let total = 0;
+    plan.changes.forEach((change) => {
+      const message = nextMessages[change.messageIndex];
+      const textRef = getMessageTextRef(message);
+      if (!textRef) return;
+      if (textRef.key === null) nextMessages[change.messageIndex] = change.after;
+      else message[textRef.key] = change.after;
+      total += change.edits;
+    });
+    await saveChat(nextChat, `patch: ${total}`);
+    runPatch();
+    const left = state.patchPlan.info.filter((info, index) => !info.count && !info.done && state.patchPairs[index].find !== state.patchPairs[index].replace).length;
+    renderStatus(`메시지 ${plan.changes.length}개에서 ${total}곳을 바꿨습니다.${left ? ` 못 찾은 수정 ${left}개는 그대로예요.` : ""}`, "success");
+  }
+
   function updateVisibility() {
     const tokens = [state.mode];
     if (state.mode === "tidy") tokens.push(`tidy-${state.tidyTarget}`);
+    if (state.mode === "patch") tokens.push(`patch-${state.patchScope}`);
     document.querySelectorAll("[data-show]").forEach((element) => {
       element.hidden = !element.dataset.show.split(" ").some((token) => tokens.includes(token));
     });
@@ -3487,8 +3776,9 @@
         }
         .tabs button {
           min-height: 42px; border: 0; border-radius: 0; background: transparent; color: var(--text3);
-          font-size: 14px; box-shadow: none; text-shadow: none;
+          font-size: 14px; box-shadow: none; text-shadow: none; min-width: 0; padding: 0 4px; white-space: nowrap;
         }
+        @media (max-width: 480px) { .tabs button { font-size: 12.5px; } }
         .tabs button:hover { transform: none; }
         .tabs button.on { background: var(--pink); color: var(--onPink); text-shadow: var(--btnText); box-shadow: inset 0 -2px 8px rgba(255, 255, 255, 0.5), inset 0 2px 3px rgba(255, 255, 255, 0.5); }
         label { display: block; margin: 0 0 6px 4px; font-size: 13px; font-weight: 700; color: var(--text); }
@@ -3588,7 +3878,7 @@
         .editor textarea { height: 280px; max-height: 70vh; line-height: 1.6; }
         .editorActions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
         [hidden] { display: none !important; }
-        .tabs { grid-template-columns: repeat(4, 1fr); }
+        .tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
         .tabs button { padding: 0 4px; font-size: 13px; }
         .undoRow { display: grid; margin-top: 10px; }
         .tidyActions { margin-top: 12px; }
@@ -3629,6 +3919,16 @@
         .rowTools button { min-height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12px; }
         textarea.big { height: 260px; max-height: 70vh; font-size: 13px; line-height: 1.6; }
         .del { color: var(--danger); text-decoration: line-through; opacity: 0.85; }
+        .patchHead { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 700; }
+        .patchHead > span:first-of-type { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        .badge.miss { background: transparent; color: var(--danger); border: 1.5px solid var(--danger); }
+        .badge.ok { background: transparent; color: var(--ok); border: 1.5px solid var(--ok); }
+        .match.patch.miss .snippet, .match.patch.off .snippet, .match.patch.done .snippet { opacity: 0.6; }
+        #patchScope { width: 100%; min-width: 0; max-width: 100%; height: 44px; border-radius: 18px; padding: 0 12px; font-size: 14px; }
+        #patchInput { height: 220px; }
+        #frMain > section { min-width: 0; }
+        .match.patch { box-sizing: border-box; max-width: 100%; min-width: 0; }
+        .match.patch .snippet { overflow-wrap: anywhere; }
         .add { color: var(--ok); font-weight: 700; }
         .gap { color: var(--text3); }
         @media (max-width: 760px) {
@@ -3651,6 +3951,7 @@
             <button type="button" data-tab="chat" class="on">💬 채팅</button>
             <button type="button" data-tab="lore">📖 로어북</button>
             <button type="button" data-tab="tidy">🧹 정리</button>
+            <button type="button" data-tab="patch" title="수정 목록을 붙여넣어 한꺼번에 바꾸기">📋 일괄</button>
             <button type="button" data-tab="cross">🔎 대조</button>
           </div>
         </div>
@@ -3687,10 +3988,28 @@
                 <button id="tidyApplyBtn" class="primary" data-show="tidy-chat tidy-lore">정리 적용</button>
               </div>
             </div>
-            <div class="undoRow" data-show="chat lore tidy-chat tidy-lore">
+            <div data-show="patch">
+              <div class="field">
+                <div class="labelRow"><label for="patchInput">수정 목록 붙여넣기 (일괄 바꾸기)</label><button type="button" class="clearBtn" id="patchClearBtn" title="붙여넣은 내용 지우기" aria-label="붙여넣은 내용 지우기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l.9 12a1.5 1.5 0 0 0 1.5 1.4h6.2a1.5 1.5 0 0 0 1.5-1.4l.9-12"/><path d="M10 11v5.5"/><path d="M14 11v5.5"/></svg></button></div>
+                <textarea id="patchInput" class="big" spellcheck="false" placeholder="한글 원문&#10;(고칠 문장)&#10;&#10;한글 수정&#10;(고친 문장)&#10;&#10;영어 원문&#10;…&#10;&#10;영어 수정&#10;…"></textarea>
+                <p class="hint">'원문' 줄 다음에 '수정' 줄이 오는 짝을 읽어요. 설명 글이 섞여 있어도 괜찮아요.</p>
+              </div>
+              <div class="field">
+                <label for="patchScope">찾을 곳</label>
+                <select id="patchScope">
+                  <option value="auto">✨ 자동 (원문이 가장 많은 메시지)</option>
+                  <option value="last">마지막 캐릭터 메시지</option>
+                  <option value="range">채팅 범위 지정 (비우면 전체)</option>
+                </select>
+              </div>
+              <div class="actions">
+                <button id="patchApplyBtn" class="primary">체크한 것 적용</button>
+              </div>
+            </div>
+            <div class="undoRow" data-show="chat lore tidy-chat tidy-lore patch">
               <button id="undoBtn" class="danger">↩ 되돌리기</button>
             </div>
-            <div class="field rangeField" data-show="chat tidy-chat">
+            <div class="field rangeField" data-show="chat tidy-chat patch-range">
               <label>채팅 범위</label>
               <div class="rangeInputs">
                 <input id="rangeStart" type="text" inputmode="numeric" autocomplete="off" placeholder="시작" />
@@ -3767,7 +4086,7 @@
     ["rangeStart", "rangeEnd"].forEach((id) => {
       document.getElementById(id).addEventListener("input", () => {
         state.showAllPreview = false;
-        if (state.mode === "tidy" || document.getElementById("findText").value) scheduleSearch();
+        if (state.mode === "tidy" || state.mode === "patch" || document.getElementById("findText").value) scheduleSearch();
         else renderMatches();
       });
     });
@@ -3778,6 +4097,26 @@
       runSearch();
     });
     document.getElementById("tidyApplyBtn").addEventListener("click", guard(applyTidy));
+    const patchInput = document.getElementById("patchInput");
+    patchInput.value = state.patchInput;
+    patchInput.addEventListener("input", () => {
+      state.patchInput = patchInput.value;
+      scheduleSearch();
+    });
+    document.getElementById("patchClearBtn").addEventListener("click", () => {
+      state.patchInput = "";
+      state.patchOff = new Set();
+      patchInput.value = "";
+      patchInput.focus();
+      runSearch();
+    });
+    document.getElementById("patchScope").value = state.patchScope;
+    document.getElementById("patchScope").addEventListener("change", (event) => {
+      state.patchScope = event.target.value;
+      updateVisibility();
+      runSearch();
+    });
+    document.getElementById("patchApplyBtn").addEventListener("click", guard(applyPatch));
     document.getElementById("tidyResetBtn").addEventListener("click", resetTidy);
 
     ["caseSensitive", "includeUser", "includeAssistant", "loreChar", "loreChat", "loreName", "loreKey", "loreContent"].forEach(
