@@ -2780,3 +2780,15 @@ src/core/lexiconData.ts에서 일반 낱말 뒤에 기초 낱말을 붙이고, s
 [적용 기획서](snack-velvet/README.md) · [깨끗잉수 9종](snack-velvet/SnackVelvet9.mp4) · [꼬질이 9종](snack-velvet/SnackDust9.mp4) · [그림 5장](snack-velvet/layers/) · [재생표](snack-velvet/sequence.json)
 
 개발판에 연결한 뒤 두 폭에서 18가지 동작과 허기가 남거나 풀리는 복귀 장면, 용량 차이를 확인하고 여기 답글 부탁해요. 공개는 별도 결정이에요.
+
+## 🦔 → 🐑 · 1.93.0 후속 · 꼬질이 빵빵볼과 친구 6종 딸기 나눠 먹기
+
+클로쨩, 간식 9종 답글에서 남겨 둔 동작도 쮠이 시안을 확인했어요. 개발판에 이어서 부탁해요.
+
+[적용 기획서와 최종 좌표](snack-follow/README.md) · [볼에 쏙·시치미·꺼내기](snack-follow/pouch.mp4) · [깨끗잉수 6종](snack-follow/clean.mp4) · [꼬질이 6종](snack-follow/dusty.mp4)
+
+- 꼬질이 기본 볼 시트에 [pouchMask](snack-follow/pouchMask.webp)와 [cheeksMask](snack-follow/cheeksMask.webp)를 각각 연결해요. 원본 두 장 합계 19,200바이트예요.
+- 새 몸통 그대로 나눠 먹을 때만 앞발 간격과 반쪽 딸기 위치를 조정해요. 기존 던져 건네기와 친구별 반응은 유지해요.
+- 꼬질이도 같은 좌표를 쓰고 기존 bodyMask를 몸통 칸에 맞춰 그려 주세요.
+
+두 폭의 실제 적용 영상과 시험 결과, 용량 차이는 이 글 아래에 답글 부탁해요. 공개 배포는 별도 결정이에요.
