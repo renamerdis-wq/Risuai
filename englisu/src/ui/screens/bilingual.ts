@@ -1,6 +1,7 @@
 import { CONFIG } from '../../core/config';
 import { recentAnswers, type ExtractedAnswer, type PairGroup } from '../../core/extract';
-import { splitSentences } from '../../core/text';
+import { hashString, splitSentences } from '../../core/text';
+import { workFor } from '../../core/source';
 import type { App } from '../app';
 import { btn, chip, h, ICON } from '../dom';
 import { analysisConsent, loadRecent, requestNumber, sameChat, saveSentences, type Loaded, type SaveItem } from '../flows';
@@ -46,7 +47,7 @@ export async function bilingual(app: App, params: Record<string, any> = {}): Pro
     if ('error' in r) st.error = r.error;
     else {
       st.loaded = r;
-      st.work ||= data.settings.defaultWork || r.chat.title || '내 작품';
+      st.work ||= workFor(data.settings, r.chat.key ? hashString('chat\u0001' + r.chat.key) : undefined, r.chat.title);
     }
   } else if (st.loaded && app.cameFrom !== 'bilingual') {
     // (1.81.3) 다른 화면에 다녀온 뒤 다시 들어왔다: 채팅과 번역을 새로 읽는다(그 사이 번역이 바뀌거나 지워졌을 수 있다).
@@ -265,7 +266,7 @@ export async function bilingual(app: App, params: Record<string, any> = {}): Pro
     const fromChat = [...st.sel.keys()].some((k) => !k.startsWith('p:'));
     if (fromChat && loaded && !(await sameChat(app, loaded.chat.key))) return reload();
     const work = st.work.trim() || '내 작품';
-    const { saved, added, ok } = await saveSentences(app, items, work);
+    const { saved, added, ok } = await saveSentences(app, items, work, st.loaded?.chat.key);
     if (!ok) return; // 저장 실패: 선택은 그대로 둔다
     delete app.scratch.bi;
     const withEn = saved.filter((s) => s.en);

@@ -2,6 +2,8 @@ import type { ExpressionCandidate } from '../../core/analysis';
 import { openDict } from '../dictSheet';
 import { markExpr } from '../markExpr';
 import { blockedPhrase } from '../../core/lexContext';
+import { workFor } from '../../core/source';
+import { hashString } from '../../core/text';
 import { senseCheckConsent, translateConsent } from '../flows';
 import type { SenseCheck } from '../../core/senseCheck';
 import { makeCardFromCandidate } from '../../core/cards';
@@ -153,7 +155,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     if ('error' in r) st.error = r.error;
     else {
       st.loaded = r;
-      st.work = data.settings.defaultWork || r.chat.title || '내 작품';
+      st.work = workFor(data.settings, r.chat.key ? hashString('chat\u0001' + r.chat.key) : undefined, r.chat.title);
       st.cands = pickCandidates(r.recent.answers, learnerLevel(app), data.sentences.map((s) => s.en));
       // 기기 사전으로 먼저 찾는다: 허용된 최근 답변의 유효 문장을 모두 본 뒤 선별한다. 외부 요청은 없다.
       st.scope = scopeOfChat((await app.host.chatKey().catch(() => null)) || r.chat.key);
@@ -883,7 +885,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         const made: Card[] = [];
         const done: { key: string; ai: boolean }[] = [];
         const items = [...dSel.map(sentenceItem), ...cSel.map(sentenceItem), ...aSel.map((r) => ({ en: r.source.en, ko: r.source.ko, koSource: 'existing' as const, link: r.source.ko ? (r.source.approx ? ('unconfirmed' as const) : ('confirmed' as const)) : ('none' as const) }))];
-        const { saved: sents, ok } = await saveSentences(app, items, st.work);
+        const { saved: sents, ok } = await saveSentences(app, items, st.work, st.loaded?.chat.key);
         if (!ok) {
           // 원문을 저장하지 못했다: 만든 것을 남기지 않고, 고른 것은 그대로 둔다.
           const b = JSON.parse(before);
@@ -1097,7 +1099,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       const usable = recs.filter((r) => (r.start ?? r.cand.start) !== undefined);
       if (!usable.length) return (app.toast('표현의 위치를 먼저 골라 주세요.'), null);
       if (!(await sameChat(app, st.loaded!.chat.key))) return (reset(), null);
-      const { saved, ok } = await saveSentences(app, usable.map((r) => saveItem(r.source)), st.work);
+      const { saved, ok } = await saveSentences(app, usable.map((r) => saveItem(r.source)), st.work, st.loaded?.chat.key);
       if (!ok) return null;
       const made: Card[] = [];
       usable.forEach((r, i) => {
@@ -1248,7 +1250,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         async () => {
           if (!n) return;
           if (!(await sameChat(app, st.loaded!.chat.key))) return reset();
-          const { saved, ok } = await saveSentences(app, approved().map(saveItem), st.work);
+          const { saved, ok } = await saveSentences(app, approved().map(saveItem), st.work, st.loaded?.chat.key);
           if (!ok) return;
           delete app.scratch.find;
           app.toast('문장은 서재에 있어요. 뜻을 직접 적어 빈칸을 만들 수 있어요.');

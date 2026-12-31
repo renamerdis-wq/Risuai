@@ -7,7 +7,7 @@ import { AI_ASK_MS, AI_BACKGROUND_MS, blocksNew, discard, phaseAt, releaseStale,
 import { newId } from '../core/dates';
 import { recentAnswers, type ChatSnapshot, type RecentResult } from '../core/extract';
 import { effectiveLevel } from '../core/level';
-import { cleanName, sourceMode, type SourceMode } from '../core/source';
+import { cleanName, rememberWork, sourceMode, type SourceMode } from '../core/source';
 import { findSameSentence } from '../core/store';
 import type { Cefr, KoSource, LinkState, Sentence } from '../core/types';
 import { hashString, normalizeAnswer } from '../core/text';
@@ -55,12 +55,13 @@ export interface SaveItem {
 }
 
 /** 문장을 서재에 담는다. 같은 문장은 기존 문장으로 연결한다. 외부 요청은 하지 않는다. */
-export async function saveSentences(app: App, items: SaveItem[], work: string): Promise<{ saved: Sentence[]; added: number; ok: boolean }> {
+export async function saveSentences(app: App, items: SaveItem[], work: string, readKey?: string | null): Promise<{ saved: Sentence[]; added: number; ok: boolean }> {
   await app.ensureStorage();
   const data = app.store.data;
   const saved: Sentence[] = [];
   let added = 0;
-  const chatKey = items.some((i) => !i.pasted && !i.example) ? await app.host.chatKey().catch(() => null) : null;
+  // (1.99.0) 출처는 이 문장들을 '읽은' 채팅이다: 읽은 뒤 담기 전에 다른 방으로 옮겼어도 읽은 방으로 적는다(읽을 때의 구분값을 받는다).
+  const chatKey = items.some((i) => !i.pasted && !i.example) ? (readKey !== undefined ? readKey : await app.host.chatKey().catch(() => null)) : null;
   // 출처 이름: '읽어서 적기'를 고른 사람만, 채팅에서 담는 이 순간에만 읽는다. 지금 열린 채팅과 같은 채팅일 때만 쓴다.
   const names = chatKey && sourceMode(data.settings) === 'read' && app.host.sourceNames ? await app.host.sourceNames().catch(() => null) : null;
   const named = names && names.key === chatKey ? { name: cleanName(names.char), room: cleanName(names.room) } : null;
@@ -85,7 +86,8 @@ export async function saveSentences(app: App, items: SaveItem[], work: string): 
     saved.push(s);
     added++;
   }
-  data.settings.defaultWork = work;
+  // 작품 이름은 채팅마다 따로 기억한다(예전처럼 '마지막에 쓴 이름'을 다음 채팅에 먼저 쓰지 않는다).
+  if (chatKey) rememberWork(data.settings, hashString('chat\u0001' + chatKey), work);
   const ok = await app.save('core', 'settings');
   return { saved, added, ok };
 }

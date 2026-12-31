@@ -7,8 +7,9 @@ const S = (id: string, over: Partial<Sentence> = {}): Sentence => ({ id, en: 'Mi
 const D = (sentences: Sentence[]) => ({ sentences }) as unknown as AppData;
 
 describe('출처 이름', () => {
-  it('정하지 않았으면 직접 붙이기처럼 동작한다(읽지 않는다)', () => {
-    expect(sourceMode({})).toBe('alias');
+  it('(1.99.0) 정하지 않았으면 읽어서 적기다. 별칭 · 숨기기를 고르면 읽지 않는다', () => {
+    expect(sourceMode({})).toBe('read');
+    expect(sourceMode({ sourceNames: 'alias' })).toBe('alias');
     expect(sourceMode({ sourceNames: 'read' })).toBe('read');
   });
   it('이름을 한 줄로 다듬는다', () => {

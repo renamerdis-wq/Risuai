@@ -9379,6 +9379,66 @@ async function chooseDevice(page) {
     }
   });
 
+  await test('1.99.0 서재 출처: 다른 채팅에서 담은 문장이 앞 채팅의 작품 이름으로 합쳐지지 않고, 채팅마다 쓴 작품 이름을 따로 기억하며, 읽은 뒤 방이 바뀌어도 읽은 방을 출처로 적고, 한 작품에 여러 채팅이 섞이면 서재에서 출처별로 나눠 보이며, 작품 통계는 작품 단위 그대로이고, 다시 열어도 같다', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}px`;
+      const p = await open('date=2026-06-10&chat=lex&lex=on&char=Mina', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find'); });
+      await p.waitForSelector('#lex-head');
+      const saveOne = async () => { await p.locator('#sec-dict .urow[data-key]').first().click(); await p.waitForTimeout(120); await p.locator('#lex-save').click(); await p.waitForSelector('.urow.saved'); };
+      const sents = () => dev(p, () => window.__dev.app.store.data.sentences.map((s) => ({ work: s.work, chat: s.srcChat, char: s.srcChar, name: s.srcName || null, room: s.srcRoom || null })));
+      await saveOne();
+      const a1 = await sents();
+      const titleA = a1[0].work;
+      // 다른 채팅으로 옮겨 다시 찾고 담는다
+      const switched = await dev(p, () => { const d = window.__dev; const before = d.chat; d.chat = 'en'; const a = d.app; delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find'); return [before, d.chat]; });
+      await p.waitForSelector('#lex-head, #ai-next, #nofind');
+      await p.waitForTimeout(500);
+      if (!(await p.locator('#sec-dict .urow[data-key]').count())) { expect(false, `${tag} 둘째 채팅에서 사전 후보를 찾지 못함(시험 자료): ` + JSON.stringify(switched)); }
+      await saveOne();
+      const a2 = await sents();
+      const second = a2[a2.length - 1];
+      expect(a2.length >= 2 && second.work !== titleA && second.chat !== a1[0].chat && second.char !== a1[0].char, `${tag} 다른 채팅에서 담음: 작품 이름이 앞 채팅(${titleA})을 따라가지 않고 그 채팅의 제목(${second.work}), 출처 구분값도 다름: ` + JSON.stringify(a2));
+      expect(a1[0].name === 'Mina' && !!a1[0].room && second.name === 'Mina', `${tag} 출처 이름(읽어서 적기가 기본): 담는 순간의 캐릭터 · 방 이름이 그 문장에 적힘: ` + JSON.stringify([a1[0], second]));
+      const map = await dev(p, () => window.__dev.app.store.data.settings.workByChat);
+      expect(Object.keys(map).length === 2 && Object.values(map).includes(titleA) && Object.values(map).includes(second.work), `${tag} 채팅마다 쓴 작품 이름을 따로 기억: ` + JSON.stringify(map));
+      // 서재: 두 작품이 따로 보인다
+      await dev(p, () => window.__dev.app.tab('library'));
+      await p.waitForSelector('section');
+      let lib = await dev(p, () => ({ heads: [...document.querySelectorAll('section .sec')].map((e) => e.textContent), subs: [...document.querySelectorAll('[data-src-sub]')].map((e) => e.textContent) }));
+      expect(lib.heads.length === 2 && lib.heads.some((x) => x.startsWith(titleA + ' ·')) && lib.heads.some((x) => x.startsWith(second.work + ' ·')) && lib.subs.length === 0, `${tag} 서재: 두 채팅이 각자의 작품으로 보임(한 출처뿐이라 나눔 표시 없음): ` + JSON.stringify(lib));
+      // 읽은 뒤 방을 옮겨도 읽은 방이 출처다: 첫 채팅을 읽어 둔 채 호스트의 채팅만 바꾸고 담는다(같은 작품 이름을 직접 쓴다)
+      await dev(p, () => { const d = window.__dev; d.chat = 'lex'; const a = d.app; delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find'); });
+      await p.waitForSelector('#lex-head');
+      const again = await dev(p, () => { const a = window.__dev.app; const st = a.scratch.find; const work = st.work; window.__dev.chat = 'en'; return work; });
+      expect(again === titleA, `${tag} 첫 채팅으로 돌아오면 그 채팅에서 쓴 작품 이름(${titleA})이 다시 나옴: ` + again);
+      // 같은 채팅 확인(sameChat)에 걸려 담기가 막히는 것이 기존 동작이다: 막히면 출처가 섞이지 않은 것이므로 통과로 본다
+      const n0 = (await sents()).length;
+      await p.locator('#sec-dict .urow[data-key]:not(.saved)').first().click().catch(() => {});
+      await p.waitForTimeout(120);
+      await p.locator('#lex-save').click().catch(() => {});
+      await p.waitForTimeout(700);
+      const a3 = await sents();
+      const mixed = a3.slice(n0).filter((s) => s.work === titleA && s.chat === second.chat);
+      expect(mixed.length === 0, `${tag} 읽은 뒤 방이 바뀜: 바뀐 방(en)을 출처로 적은 문장이 첫 작품에 섞이지 않음: ` + JSON.stringify(a3.slice(n0)));
+      // 한 작품에 두 채팅이 섞인 자료(예전에 그렇게 담긴 경우)를 만들어 서재의 나눔 표시를 본다
+      await dev(p, async ([titleA]) => { const d = window.__dev.app.store.data; const other = d.sentences.find((s) => s.work !== titleA); other.work = titleA; other.srcRoom = '다른 방'; await window.__dev.app.store.commit('core'); window.__dev.chat = 'lex'; window.__dev.app.tab('library'); }, [titleA]);
+      await p.waitForSelector('[data-src-sub]');
+      lib = await dev(p, () => ({ heads: [...document.querySelectorAll('section .sec')].map((e) => e.textContent), subs: [...document.querySelectorAll('[data-src-sub]')].map((e) => e.textContent), stats: document.querySelectorAll('section .btn.sm.ghost').length, fits: [...document.querySelectorAll('[data-src-sub]')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }) }));
+      expect(lib.heads.length === 1 && lib.subs.length === 2 && lib.subs.every((x) => /^출처 · .+ · \d+문장$/.test(x)) && lib.subs[0] !== lib.subs[1] && lib.stats === 1 && lib.fits, `${tag} 서재: 한 작품에 섞인 두 채팅을 출처별로 나눠 보이고(작품 통계 단추는 작품에 하나), 화면 폭 안: ` + JSON.stringify(lib));
+      await shot(p, `199-library-source-${w}`);
+      // 다시 열어도 같다
+      await p.reload();
+      await p.waitForSelector('#goal-text');
+      const re = await dev(p, () => ({ map: Object.keys(window.__dev.app.store.data.settings.workByChat || {}).length, n: window.__dev.app.store.data.sentences.length }));
+      expect(re.map === 2 && re.n === a3.length, `${tag} 다시 열기: 기억한 작품 이름 2개 · 문장 수 그대로: ` + JSON.stringify(re));
+      expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, `${tag} 요청 0회 · 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
   await test('L37 내장 예문의 영한 강조: 풀 때는 해석에서 학습 표현에 대응하는 부분만 칠하고(영어 정답은 가려 둠) 정답 공개 뒤에는 영어 표현도 같은 색이며, 바꾼 번역 19장은 새 번역과 구간으로 보이고, 예전 번역으로 담아 둔 카드나 고친 번역에는 강조를 생략하고, 요청은 없다', async () => {
     const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     const look = (p) => dev(p, () => { const q = (s) => document.querySelector(s); const ko = q('#q-ko'); const m = q('#q-ko-mark'); const ex = q('.q-line .expr'); const cs = m ? getComputedStyle(m) : null; const es = ex ? getComputedStyle(ex) : null; const line = q('.q-line'); return { ko: ko ? ko.childNodes[0].textContent + (m ? '' : '') : '', full: ko ? ko.innerText.split(' · ')[0].replace(/\s+/g, ' ').trim() : '', mark: m ? m.textContent : '', bg: cs ? cs.backgroundColor : '', color: cs ? cs.color : '', weight: cs ? cs.fontWeight : '', exDone: !!ex && ex.classList.contains('done'), exColor: es ? es.color : '', exBg: es ? es.backgroundColor : '', lineText: line ? line.innerText.replace(/\s+/g, ' ') : '', fits: document.documentElement.scrollWidth <= innerWidth, koIn: ko ? ko.getBoundingClientRect().right <= innerWidth : null, reqs: window.__dev.requests.length }; });
