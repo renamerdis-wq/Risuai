@@ -1564,6 +1564,114 @@ async function chooseDevice(page) {
     await q.context().close();
   });
 
+  await test('간식 9종 × 깨끗 · 꼬질(1.93.0): 저장고에서 먹는 동안 꼬질하면 몸통 · 도토리 · 호두 그림 바로 위에 얼룩이 한 번 얹히고 깨끗하면 얹히지 않으며, 대기 그림 · 옷이 뒤에 비치지 않고, 먹은 뒤 허기가 남으면 시무룩 · 풀리면 꼬질이 대기 · 깨끗하면 평소 모습으로 돌아오고, 수량은 한 번만 줄며, 도중에 화면을 옮겨도 잔상이 없고, 동작 줄이기에서도 얼룩이 맞다', async () => {
+    const fs = require('fs');
+    const FOODS = ['acorn', 'sunflower', 'peanut', 'strawberry', 'apple', 'blueberry', 'walnut', 'chestnut', 'carrot'];
+    const MASK = { body: 'bodyMask', eat: 'eatMask', walnut: 'walnutMask' };
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}px`;
+      const p = await careSetup('date=2026-06-10&chat=empty', undefined);
+      await p.setViewportSize({ width: w, height: hgt });
+      await dev(p, async () => { const a = window.__dev.app; a.store.data.care.met = true; a.store.data.settings.meetTour = 9; a.store.data.shop.owned = [...new Set([...(a.store.data.shop.owned || []), 'outfit.strawberry'])]; a.store.data.shop.outfit = 'strawberry'; await a.store.commit('core', 'settings'); });
+      const stock = () => dev(p, () => { const a = window.__dev.app; a.store.data.care.pantry = { stock: { sunflower: 2, peanut: 2, strawberry: 2, apple: 2, blueberry: 2, walnut: 2, chestnut: 2, carrot: 2 } }; return a.store.commit('core'); });
+      const snap = () => dev(p, () => { const m = document.querySelector('.study .mascot'); const c = window.__dev.app.scratch.care; const layers = [...m.querySelectorAll('.snack i')].map((x) => { const b = x.getBoundingClientRect(); return { sheet: x.dataset.sheet, f: Number(x.dataset.f), box: [Math.round(b.left * 10) / 10, Math.round(b.top * 10) / 10, Math.round(b.width * 10) / 10], img: !!x.style.backgroundImage && x.style.backgroundImage.length > 30 }; }); const vis = [...m.querySelectorAll(':scope > .sprite')].filter((x) => getComputedStyle(x).visibility !== 'hidden').length; const st = (window.__dev.app.store.data.care.pantry || {}).stock || {}; return { cls: m.className, loop: m.dataset.loop || null, frame: Number(m.dataset.dustFrame), mode: m.dataset.dustMode || null, outfit: m.getAttribute('data-outfit'), layers, vis, snack: !!(c && c.snack), help: !!(c && c.snack && c.snack.help), stock: st, full: Math.round(window.__dev.app.store.data.care.m.full) }; });
+      const clip = async () => { const b = await p.locator('.study').boundingBox(); return { x: Math.max(0, b.x), y: Math.max(0, b.y), width: Math.min(w, b.width), height: Math.min(hgt - Math.max(0, b.y), b.height) }; };
+      const films = {};
+      for (const dusty of [false, true]) {
+        for (const food of FOODS) {
+          const name = `${dusty ? '꼬질' : '깨끗'} ${food}`;
+          await stock();
+          await toRoom(p);
+          await careSet(p, { full: food === 'peanut' ? 5 : 30, clean: dusty ? 30 : 100 });
+          await p.waitForTimeout(300);
+          const before = await snap();
+          const film = w === 390 && (food === 'strawberry' || food === 'walnut') ? (films[`${dusty ? 'dust' : 'clean'}-${food}`] = []) : null;
+          const c = film ? await clip() : null;
+          if (film) for (let i = 0; i < 6; i++) { film.push(await p.screenshot({ clip: c })); await p.waitForTimeout(60); }
+          await feedIt(p, food);
+          const seen = [];
+          let bad = '';
+          const t0 = Date.now();
+          let cur = await snap();
+          while (Date.now() - t0 < 12000) {
+            cur = await snap();
+            if (film) film.push(await p.screenshot({ clip: c }));
+            if (!cur.snack) break;
+            if (cur.layers.length) {
+              const names = cur.layers.map((l) => l.sheet);
+              seen.push(names.join('+') + '@' + cur.layers.map((l) => l.f).join(','));
+              // 얼룩: 꼬질하면 그림 바로 위에 같은 칸 · 같은 자리 · 같은 크기로 하나, 깨끗하면 없음
+              for (const [base, mask] of Object.entries(MASK)) {
+                const at = names.indexOf(base);
+                const n = names.filter((x) => x === mask).length;
+                if (!dusty && n) bad = bad || `깨끗한데 ${mask}`;
+                if (dusty && at >= 0 && (names[at + 1] !== mask || n !== 1 || cur.layers[at + 1].f !== cur.layers[at].f || cur.layers[at + 1].box.join() !== cur.layers[at].box.join())) bad = bad || `${base} 위 얼룩이 어긋남: ${JSON.stringify(cur.layers)}`;
+                if (at < 0 && n) bad = bad || `${mask}만 있음`;
+              }
+              if (names.includes('paws') && names[names.length - 1] !== 'paws') bad = bad || '앞발이 맨 앞이 아님';
+              if (cur.layers.some((l) => !l.img)) bad = bad || '그림 없는 겹: ' + names.join('+');
+              if (cur.vis) bad = bad || '대기 그림이 뒤에 비침';
+            }
+            await p.waitForTimeout(film ? 20 : 45);
+          }
+          await p.waitForTimeout(350);
+          const after = await snap();
+          if (film) { const t1 = Date.now(); while (Date.now() - t1 < 1500) { film.push(await p.screenshot({ clip: c })); await p.waitForTimeout(40); } }
+          const kinds = new Set(seen.map((x) => x.split('@')[0].split('+').filter((n) => !/Mask$/.test(n)).join('+')));
+          const free = ['acorn', 'sunflower', 'peanut'].includes(food); // 늘 있는 먹이는 수량이 없다
+          expect(!bad && seen.length >= (dusty || food !== 'acorn' ? 5 : 0) && (food === 'acorn' ? (dusty ? kinds.has('eat') : true) : food === 'walnut' ? kinds.has('walnut') && [...kinds].some((k) => k.includes('kernel')) : [...kinds].some((k) => k === `body+${food}+paws`)), `${tag} ${name}: 먹는 동안의 겹(${[...kinds].join(' / ')}) — ${bad || '얼룩과 순서가 맞음'}`);
+          expect(free || (before.stock[food] || 0) - (after.stock[food] || 0) === 1, `${tag} ${name}: 수량은 한 번만 줆: ` + JSON.stringify([before.stock[food], after.stock[food]]));
+          const hungry = after.cls.includes('dirty') || after.cls.includes('hungry') || after.cls.includes('starving');
+          if (dusty) expect(!after.snack && after.loop === 'dust' && after.layers.length === 0 && !after.outfit && (hungry ? after.mode === 'sad' && after.frame >= 18 : after.mode === 'idle' && after.frame <= 8), `${tag} ${name}: 먹은 뒤 ${hungry ? '허기가 남아 시무룩' : '허기가 풀려 꼬질이 대기'}으로, 옷 · 깨끗한 얼굴 없음: ` + JSON.stringify({ cls: after.cls, mode: after.mode, frame: after.frame, outfit: after.outfit, full: after.full }));
+          else expect(!after.snack && !after.loop && after.layers.length === 0, `${tag} ${name}: 먹은 뒤 평소 모습(얼룩 동작 없음): ` + JSON.stringify({ cls: after.cls, outfit: after.outfit }));
+          if (w === 390 && dusty && (food === 'strawberry' || food === 'walnut' || food === 'acorn')) { /* 정지 화면은 아래에서 따로 찍는다 */ }
+          await toHome(p);
+        }
+      }
+      // 정지 화면: 꼬질한 채 딸기 · 도토리 · 호두를 먹는 중간
+      for (const [food, wait] of [['strawberry', 1300], ['acorn', 800], ['walnut', 1500]]) {
+        await stock(); await toRoom(p); await careSet(p, { full: 30, clean: 30 }); await p.waitForTimeout(200);
+        await feedIt(p, food); await p.waitForTimeout(wait);
+        await shot(p, `193-dust-${food}-${w}`);
+        if (food === 'walnut') { await p.waitForTimeout(6800); await shot(p, `193-dust-kernel-${w}`); }
+        for (let i = 0; i < 60 && (await snap()).snack; i++) await p.waitForTimeout(250);
+        await toHome(p);
+      }
+      await stock(); await toRoom(p); await careSet(p, { full: 30, clean: 100 }); await feedIt(p, 'strawberry'); await p.waitForTimeout(1300); await shot(p, `193-clean-strawberry-${w}`);
+      for (let i = 0; i < 40 && (await snap()).snack; i++) await p.waitForTimeout(250);
+      await toHome(p);
+      // 호두: 도와주기를 눌러도 얼룩이 이어진다
+      await stock(); await toRoom(p); await careSet(p, { full: 30, clean: 30 }); await feedIt(p, 'walnut'); await p.waitForTimeout(900);
+      await p.locator('#walnut-help').click();
+      await p.waitForTimeout(200);
+      const helped = await snap();
+      expect(helped.layers.map((l) => l.sheet).join('+') === 'walnut+walnutMask' && helped.layers[0].f === helped.layers[1].f, `${tag} 꼬질 호두 · 도와주기: 쪼갠 뒤에도 얼룩이 같은 칸으로 이어짐: ` + JSON.stringify(helped.layers));
+      // 도중에 화면을 옮겼다 오면: 잔상 없이 지금 상태, 수량은 그대로(두 번 줄지 않음)
+      const midStock = helped.stock.walnut;
+      await toHome(p);
+      await p.waitForTimeout(300);
+      await toRoom(p);
+      for (let i = 0; i < 60 && (await snap()).snack; i++) await p.waitForTimeout(250);
+      await p.waitForTimeout(300);
+      const back = await snap();
+      expect(back.layers.length === 0 && back.loop === 'dust' && back.stock.walnut === midStock, `${tag} 먹는 도중 화면을 옮겼다 옴: 잔상 없음 · 꼬질이 동작 · 수량 그대로: ` + JSON.stringify({ layers: back.layers.length, loop: back.loop, stock: [midStock, back.stock.walnut] }));
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      for (const [k, list] of Object.entries(films)) { const dir = `${SHOTS}/snack-${k}`; fs.mkdirSync(dir, { recursive: true }); for (const f of fs.readdirSync(dir)) fs.unlinkSync(`${dir}/${f}`); list.forEach((b, i) => fs.writeFileSync(`${dir}/${String(i).padStart(3, '0')}.png`, b)); }
+      await p.context().close();
+    }
+    // 동작 줄이기: 한 컷에도 얼룩이 맞게 얹힌다
+    const q = await open('date=2026-06-10&chat=empty', undefined, { reducedMotion: 'reduce' });
+    await skipOnboarding(q);
+    await dev(q, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; a.store.data.care.met = true; a.store.data.settings.meetTour = 9; a.store.data.care.pantry = { stock: { strawberry: 2 } }; await a.store.commit('core', 'settings'); });
+    await toRoom(q);
+    await careSet(q, { full: 30, clean: 30 });
+    await feedIt(q, 'strawberry');
+    await q.waitForTimeout(300);
+    const calm = await dev(q, () => [...document.querySelectorAll('.study .mascot .snack i')].map((x) => x.dataset.sheet + ':' + x.dataset.f));
+    expect(calm.length >= 3 && calm[0].startsWith('body:') && calm[1] === calm[0].replace('body', 'bodyMask') && calm[calm.length - 1].startsWith('paws:'), '동작 줄이기 · 꼬질 딸기: 한 컷에 몸통 · 얼룩 · (먹이) · 앞발: ' + JSON.stringify(calm));
+    await q.context().close();
+  });
+
   await test('빨래 중 대사: 옷을 입은 채 꼬질해지면 기본 차림으로 보이는 동안 옷마다 한 줄과 "씻고 나면 다시 입을래!"를 한 번씩 말하고, 옷 선택은 그대로이며 씻으면 그 옷이 다시 보인다. 기본 차림은 기존 대사 그대로이고 쓰다듬기 반응이 밀리지 않는다', async () => {
     const LINES = { strawberry: '딸기 옷은 지금 빨래 중이야!', bee: '꿀벌 옷에 꿀이 묻었어…', detective: '수사하다가 옷이 더러워졌어!' };
     for (const [w, hgt] of [[320, 568], [390, 844]]) {

@@ -176,6 +176,8 @@ input.blank{font-family:inherit;font-size:inherit;outline:none;border-top:0;bord
 .mascot.snacking>.sprite{visibility:hidden}
 .snack{position:absolute;inset:0;pointer-events:none}
 .snack i{position:absolute;inset:0;background-repeat:no-repeat;background-size:900% 100%}
+/* 앞발 아래의 옅은 접촉 그림자(진한 선이 되지 않게 흐리고 옅게) */
+.snack i[data-sheet="paws"]{filter:drop-shadow(.5px 2px 2.5px rgba(74,44,22,.2))}
 .pantry-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .food{background:var(--card);border-radius:14px;padding:10px 4px 8px;box-shadow:var(--shadow);min-height:104px;display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid transparent;position:relative}
 .food img{width:44px;height:44px;object-fit:contain}

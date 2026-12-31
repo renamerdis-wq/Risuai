@@ -8,7 +8,7 @@ import { claimableOutfits, hasOutfit, wornOutfit } from '../../core/shop';
 import { josa } from '../../core/text';
 import { markAnnounced, shouldAnnounce, buyPresent, ownsPresent, present, PRESENTS, toggleBed, AWAY_MS, noteCandidate, acceptOffer, nextOffer, prepareOffers, acceptReply, canWrite, firstReplyText, giftsOf, LETTERS, memoriesOf, replyReady, writeLetter, type MemoryTab, bedOf } from '../../core/gifts';
 import { basketsOf, walkSeen, snackLine, walkState, countOf, eatPouch, feedFood, food as foodOf, FOODS, grantGoalSnack, pantryOf, planFeed, returnPouch, stash, type FoodId } from '../../core/pantry';
-import { CHEEK_QUIPS, cheeksIdleSteps, crackSteps, eatSteps, pouchSteps, surpriseSteps, takeOutSteps, writingSteps, hugSteps, bedSteps, dreamSteps, hasOutfitSleep, outfitSleepSteps, snackLayer, stepsMs, strainSteps, type SnackStep } from '../snack';
+import { CHEEK_QUIPS, acornSteps, cheeksIdleSteps, crackSteps, dustSteps, eatSteps, pouchSteps, surpriseSteps, takeOutSteps, writingSteps, hugSteps, bedSteps, dreamSteps, hasOutfitSleep, outfitSleepSteps, snackLayer, stepsMs, strainSteps, type SnackStep } from '../snack';
 import { namedFriend } from '../../core/shop';
 import { BED_ART, GIFT_ART, PANTRY_ART, REPLY_ART, WALK_ART } from '../mascotAssets';
 import { CONFIG } from '../../core/config';
@@ -186,7 +186,11 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     if (cst.anim.mood === 'grin' && cst.poseMood === 'grin') cst.poseAt = Date.now();
     delete cst.anim;
   }
-  if (cst.snack && cst.snack.until < Date.now()) delete cst.snack;
+  if (cst.snack && cst.snack.until < Date.now()) {
+    delete cst.snack;
+    // 먹고 난 뒤에는 지금 상태의 꼬질이 동작을 처음부터 보여 준다(허기가 남으면 시무룩, 풀리면 대기).
+    delete cst.dust;
+  }
   // 화면을 보고 있는 동안 다음 임계점이 오면 한 번 다시 그린다(백그라운드에서 돌지 않는다).
   const nextIn = nextChangeIn(care, nowMs());
   if (nextIn !== undefined && nextIn < 6 * 3600000) {
@@ -313,7 +317,12 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   };
   // 먹기: 더러우면 bite, 깨끗하면 eat. 쓰다듬기: 더러우면 grin, 깨끗하면 pat. 끝나면 필요한 상태를 다시 판정한다.
   // (1.91.0) 배고프고 꼬질한 채 먹이면 먹는 그림을 끼우지 않고 시무룩에서 대기로 바로 이어진다(허기가 남으면 시무룩 그대로).
-  const feed = () => doCare('feed', cst.dust && pose === 'dirty' ? undefined : cs.dirt ? 'bite' : 'eat', cs.hunger ? '냠냠… 살 것 같아!' : '한 입만 맛볼게. 냠!');
+  // (1.93.0) 꼬질한 채 먹으면 먹는 그림 위에 볼 · 이마 얼룩을 얹는다(먹기 시작할 때의 상태로 끝까지). 깨끗하면 얹지 않는다.
+  const dusted = (steps: SnackStep[]): SnackStep[] => (cs.dirt ? dustSteps(steps) : steps);
+  const feed = () =>
+    cs.dirt
+      ? doCare('feed', undefined, cs.hunger ? '냠냠… 살 것 같아!' : '한 입만 맛볼게. 냠!', 0, { run: () => (act(data, 'feed', nowMs(), day), true), steps: dustSteps(acornSteps()) })
+      : doCare('feed', 'eat', cs.hunger ? '냠냠… 살 것 같아!' : '한 입만 맛볼게. 냠!');
   // 비밀 업적의 횟수: 잉수를 직접 누른 것과 쓰다듬기를 함께 센다(기존 카운터와 스무 번 기준 그대로). 스무 번째면 true.
   const countPoke = (): boolean => {
     const n = (app.scratch.pokes = (app.scratch.pokes || 0) + 1);
@@ -702,9 +711,9 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   const eatWith = (id: FoodId, run: () => boolean, pre: SnackStep[] = []) => {
     const f = foodOf(id)!;
     // 도토리는 기존 먹기 그림을 쓴다. 볼에서 꺼낼 때는 꺼내는 동작만 겹쳐 보여 준다.
-    if (id === 'acorn') return pre.length ? doCare('feed', undefined, f.line, 0, { run, steps: pre }) : doCare('feed', cst.dust && pose === 'dirty' ? undefined : cs.dirt ? 'bite' : 'eat', f.line, 1700, { run });
-    if (id === 'walnut') return doCare('feed', undefined, '으으으… 딱딱해!', 0, { run, steps: [...pre, ...strainSteps(), ...crackSteps()], help: true });
-    return doCare('feed', undefined, pre.length ? '여기 숨겨 뒀지! ' + f.line : f.line, 0, { run, steps: [...pre, ...eatSteps(id)] });
+    if (id === 'acorn') return pre.length ? doCare('feed', undefined, f.line, 0, { run, steps: pre }) : cs.dirt ? doCare('feed', undefined, f.line, 0, { run, steps: dustSteps(acornSteps()) }) : doCare('feed', 'eat', f.line, 1700, { run });
+    if (id === 'walnut') return doCare('feed', undefined, '으으으… 딱딱해!', 0, { run, steps: [...pre, ...dusted([...strainSteps(), ...crackSteps()])], help: true });
+    return doCare('feed', undefined, pre.length ? '여기 숨겨 뒀지! ' + f.line : f.line, 0, { run, steps: [...pre, ...dusted(eatSteps(id))] });
   };
   const feedNow = (id: FoodId) => eatWith(id, () => feedFood(data, id, nowMs(), day));
   /* 딸기 한 알, 두 입: 친구와 나눠 먹는다. 간식 하나와 회복은 혼자 먹을 때와 똑같이 한 번만 처리하고, 연출만 다르다. */
@@ -762,7 +771,9 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
   /** 도와주기: 낑낑대는 동안 누르면 바로 쩍. 수량과 회복은 먹이를 줄 때 이미 한 번 반영했으므로 여기서는 그림만 바꾼다 */
   const helpCrack = () => {
     if (!cst.snack?.help) return;
-    const steps = crackSteps();
+    // 꼬질한 채 먹기 시작했으면 쪼갠 뒤에도 얼룩을 그대로 얹는다.
+    const wasDusty = cst.snack.steps.some((x) => x.layers.some((l) => l[0] === 'walnutMask'));
+    const steps = wasDusty ? dustSteps(crackSteps()) : crackSteps();
     cst.snack = { steps, at: Date.now(), until: Date.now() + stepsMs(steps) };
     later(stepsMs(steps) + 60);
     say('쩍! 고마워!', 2600);

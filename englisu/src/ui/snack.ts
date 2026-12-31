@@ -4,7 +4,7 @@
  * 언제 시작했는지(at)만 알면 지금 어느 칸인지 계산할 수 있어, 화면을 다시 그려도 동작이 처음으로 돌아가지 않는다.
  */
 import { h } from './dom';
-import { BED_ART, REPLY_ART, SNACK_ART } from './mascotAssets';
+import { BED_ART, REPLY_ART, SNACK_ART, SPRITES } from './mascotAssets';
 
 /** 한 박자: [시트 이름, 칸(0부터), 위로 올릴지] 를 아래부터 위로 겹친다 */
 export interface SnackStep {
@@ -32,6 +32,17 @@ export function eatSteps(foodSheet: string): SnackStep[] {
   for (let i = 5; i < 9; i++) steps.push({ ms: AFTER_MS, layers: [['body', i], ['paws', i]] });
   return steps;
 }
+
+/** 도토리 먹기(기존 eat 시트 한 장): 겹쳐 그리는 동작으로도 같은 박자로 보여 줄 수 있게 한 것. 꼬질할 때 얼룩을 얹으려고 쓴다 */
+export const acornSteps = (): SnackStep[] => [0, 1, 2, 3, 4, 5, 6, 7, 8].map((f) => ({ ms: f === 8 ? 460 : 155, layers: [['eat', f]] }));
+
+/**
+ * (1.93.0) 꼬질한 채 먹을 때: 몸통 · 도토리 먹기 · 호두 깨기 그림 바로 위에 같은 칸의 얼룩을 한 번 얹는다(볼과 이마).
+ * 얼룩은 그림과 같은 자리 · 크기로 붙어 다닌다. 먹이와 앞발은 얼룩 위에 온다. 먹기 시작할 때의 상태로 끝까지 간다.
+ */
+const DUST_MASK: Record<string, string> = { body: 'bodyMask', eat: 'eatMask', walnut: 'walnutMask' };
+export const dustSteps = (steps: SnackStep[]): SnackStep[] =>
+  steps.map((s) => ({ ms: s.ms, layers: s.layers.flatMap((l) => (DUST_MASK[l[0]] && SNACK_ART[DUST_MASK[l[0]]] ? [l, [DUST_MASK[l[0]], l[1], l[2]] as SnackStep['layers'][number]] : [l])) }));
 
 const one = (sheet: string, frames: number[], ms: number): SnackStep[] => frames.map((f) => ({ ms, layers: [[sheet, f]] }));
 
@@ -80,13 +91,21 @@ export function stepAt(steps: SnackStep[], elapsed: number): SnackStep {
   return steps[steps.length - 1];
 }
 
+/** 도토리 먹기 시트(mascot/eat)는 접지점이 다른 시트와 2px · 4px 다르다(기존 스프라이트와 같은 보정). 얼룩도 함께 옮긴다 */
+const eatShift = (): string => { const o = SPRITES.eat?.offset?.[0]; return o && (o[0] || o[1]) ? `;transform:translate(${((o[0] / 416) * 100).toFixed(3)}%,${((o[1] / 416) * 100).toFixed(3)}%)` : ''; };
+const EAT_SHIFT: Record<string, string> = {};
+const artOf = (sheet: string): string => {
+  if (sheet === 'eat' || sheet === 'eatMask') EAT_SHIFT[sheet] = eatShift();
+  return (sheet === 'eat' ? SPRITES.eat?.uri : undefined) || SNACK_ART[sheet] || REPLY_ART[sheet] || BED_ART[sheet.replace('bed-', '')] || '';
+};
+
 function paint(box: HTMLElement, step: SnackStep): void {
   const key = step.layers.map((l) => l.join(':')).join('|');
   if (box.dataset.step === key) return;
   box.dataset.step = key;
   box.replaceChildren(
     // writing 은 한 칸짜리 그림이다(나머지는 아홉 칸 시트. 잠자리 그림도 L23부터 아홉 칸이다).
-    ...step.layers.map(([sheet, f, up]) => h('i', { 'data-sheet': sheet, 'data-f': String(f), style: `background-image:url(${SNACK_ART[sheet] || REPLY_ART[sheet] || BED_ART[sheet.replace('bed-', '')] || ''});${sheet === 'writing' ? 'background-size:100% 100%' : `background-position:${(f * 100) / 8}% 0`}${up ? ';top:-6%' : ''}` })),
+    ...step.layers.map(([sheet, f, up]) => h('i', { 'data-sheet': sheet, 'data-f': String(f), style: `background-image:url(${artOf(sheet)});${sheet === 'writing' ? 'background-size:100% 100%' : `background-position:${(f * 100) / 8}% 0`}${up ? ';top:-6%' : ''}${EAT_SHIFT[sheet] || ''}` })),
   );
 }
 
