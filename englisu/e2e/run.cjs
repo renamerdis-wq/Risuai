@@ -150,7 +150,7 @@ async function chooseDevice(page) {
     await p.keyboard.press('Enter');
     await tap(p, '마무리');
     await p.waitForSelector('#finish-title'); // (1.69.0) 마무리 인사는 목표를 채웠을 때만 나온다: 완료 화면의 제목으로 기다린다
-    await text(p, '도토리 1알을 받았어요').waitFor();
+    await text(p, '오늘 학습 +1알').waitFor();
     await shot(p, '04-finish');
     expect((await dev(p, () => window.__dev.app.store.data.acorns.total)) === 21, '한 장 1알 + 첫 학습 선물 20알(오답 뒤 재시도는 더 주지 않음)');
     const logs = await dev(p, () => window.__dev.app.store.data.reviews.map((r) => [r.first, r.hint, r.help]));
@@ -8946,7 +8946,7 @@ async function chooseDevice(page) {
       await p.waitForSelector('input.blank');
       let extra = await cur();
       for (let k = 0; k < 6 && extra.id !== firstReveal; k++) { await p.locator('input.blank').fill(extra.answer); await p.keyboard.press('Enter'); await p.waitForSelector('#q-next'); await p.locator('#q-next').click(); await p.waitForSelector('input.blank'); extra = await cur(); }
-      expect(extra.id === firstReveal && extra.prog === '추가 연습', `${tag} 정답을 본 카드가 묶음 끝에 다시 나옴: ` + JSON.stringify(extra));
+      expect(extra.id === firstReveal && extra.prog === '오늘 목표 10/10장 ✓' && /^추가 연습 \d+장 남았어요$/.test((await p.locator('#q-left').innerText())), `${tag} 정답을 본 카드가 묶음 끝에 다시 나옴((1.97.0) 목표는 그대로 두고 남은 추가 연습을 따로 적음): ` + JSON.stringify(extra));
       await p.locator('input.blank').fill(extra.answer);
       await p.keyboard.press('Enter');
       await p.waitForSelector('#q-next');
