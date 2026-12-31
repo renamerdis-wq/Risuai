@@ -35,6 +35,6 @@ row('9문장(긺)', Array(9).fill(LONG));
 for (const n of [1, 3, 9]) {
   const sent = Array.from({ length: n }, (_, i) => ({ n: 's' + (i + 1), en: MID }));
   const before = len(buildRequest('recommend', sent as any, 'B1', false));
-  const after = len(buildRequest('recommend', sent as any, 'B1', false, false, sent.map((s) => s.n)));
+  const after = len(buildRequest('recommend', sent as any, 'B1', false, false, true));
   console.log(`구현한 요청의 증가분 · ${n}문장: +${after - before}자`);
 }

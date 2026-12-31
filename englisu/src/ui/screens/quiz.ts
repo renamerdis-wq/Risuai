@@ -5,6 +5,7 @@ import { act } from '../../core/care';
 import { noteCandidate } from '../../core/gifts';
 import { food as foodOf, grantGoalSnack, snackLine, walkStamp, type FoodId } from '../../core/pantry';
 import { noteCardDone, syncBook } from '../../core/book';
+import { studyKoFor } from '../../core/cards';
 import { dailyGoalGift, welcomeGift, winterCardDone, type Unlock } from '../../core/rewards';
 import { SHOP } from '../mascotAssets';
 import { alternatesFor, buildQuestion, cardKind, gradeChoice, type Question } from '../../core/cards';
@@ -80,6 +81,8 @@ interface QState {
   diff?: AnswerDiff;
   /** AI 번역을 가져오지 못했을 때 번역 자리에 보여 줄 말 */
   trFail?: string;
+  /** (L41 개정) 번역 자리에 무엇을 보일지: 학습용 해석(기본) · 기존 번역 */
+  koView?: 'study' | 'orig';
   /** 결과가 나온 뒤 해설로 한 번 내려갔는지 */
   scrolled?: boolean;
   full: boolean;
@@ -583,6 +586,10 @@ export function quiz(app: App): HTMLElement {
   // 낱말 카드(w.…)는 거기서 못 찾으면 칠하지 않는다. 표현 · AI 추천 · 직접 적은 뜻은 예전 방식으로 한 번 더 찾는다.
   const general = () => koMeaningSpan(card.meaningKo, sentence.ko!, card.exprId || '') || (card.exprId?.startsWith('w.') ? undefined : locateMeaning(sentence.ko!, card.meaningKo));
   const koMark = hasKo ? (exSpan === undefined ? general() : exSpan || undefined) : undefined;
+  // (L41 개정 · L42-3) 학습용 해석과 기존 번역을 오가며 본다(기기에서 바꿀 뿐이다: 요청 · 비용 없음). 둘 다 있을 때만 단추가 보인다.
+  const study = studyKoFor(card, sentence);
+  const showStudy = !!study && st.koView !== 'orig';
+  const koSwitch = study && (hasKo || refKo) ? h('button.ko-toggle', { type: 'button', id: 'q-ko-switch', onclick: () => ((st.koView = showStudy ? 'orig' : 'study'), rerender()) }, showStudy ? '기존 번역 보기' : '학습용 해석 보기') : null;
   const sentenceBox = h(
     'div.card',
     { onkeydown: tap.onKey },
@@ -603,7 +610,19 @@ export function quiz(app: App): HTMLElement {
           st.full ? '짧게 보기' : '전체 문장 보기',
         )
       : null,
-    hasKo || refKo
+    showStudy
+      ? [
+          // (L41 개정) 학습용 해석: 이 카드의 원문 · 표현 · 뜻에 맞춰 받은 한 문장을 먼저 보인다. 대응 구절은 표식이 분명했을 때만 칠한다.
+          h(
+            'div.ko.q-context',
+            { id: 'q-ko', 'data-kind': 'study' },
+            study!.start !== undefined ? [study!.ko.slice(0, study!.start), h('mark.pairmark', { id: 'q-ko-mark' }, study!.ko.slice(study!.start, study!.end)), study!.ko.slice(study!.end!)] : study!.ko,
+            ' ',
+            h('span.tiny', { id: 'q-ko-src' }, '· 학습용 해석'),
+          ),
+          koSwitch,
+        ]
+      : hasKo || refKo
       ? [
           // 번역은 늘 보인다(접는 버튼은 없앴다). 대응하는 한국어 표현을 찾았을 때만 칠한다(못 찾으면 짐작해서 칠하지 않는다).
           h(
@@ -614,6 +633,7 @@ export function quiz(app: App): HTMLElement {
             h('span.tiny', { id: 'q-ko-src', 'data-ref': refKo ? '1' : undefined }, `· ${refKo ? '참고 번역' : sentence.src === 'example' ? '예문 번역' : KO_LABEL[sentence.koSource || 'existing']}`),
             sentence.src === 'example' ? h('div.tiny', { id: 'q-src', style: 'margin-top:4px' }, '출처 · 내장 예문') : null,
           ),
+          koSwitch,
         ]
       : [
           // 정확한 문장 번역이 없을 때: 없다고 알리고, 문단 전체 해석이 있으면 접어 둔 채로 준다(이 문장만의 번역이 아니라는 것을 밝힌다).

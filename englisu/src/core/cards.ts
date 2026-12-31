@@ -3,7 +3,7 @@ import { newId, shuffle, type Clock, type Rng, systemClock } from './dates';
 import type { ExpressionCandidate } from './analysis';
 import { currentBlank } from './blank';
 import type { Card, ChoiceSpec, Sentence } from './types';
-import { findAll, isSingleWord, normalizeAnswer, tokenize, wordCount } from './text';
+import { findAll, hashString, isSingleWord, normalizeAnswer, tokenize, wordCount } from './text';
 
 export interface ManualCardInput {
   sentence: Sentence;
@@ -38,6 +38,16 @@ export function makeManualCard(input: ManualCardInput, clock: Clock = systemCloc
 }
 
 /** 검증된 AI 후보를 카드로 만든다. 위치가 정해지지 않은 후보는 만들지 않는다. */
+/** (L41 개정) 학습용 해석이 어느 원문 · 표현 · 뜻에 맞춘 것인지의 지문 */
+export const studyKey = (en: string, answer: string, meaningKo: string): string => hashString(['study', en, answer, meaningKo].join('\u0001'));
+/** 지금의 원문 · 표현 · 뜻에 맞는 학습용 해석만 돌려준다(바뀌었으면 쓰지 않는다) */
+export function studyKoFor(card: Pick<Card, 'studyKo' | 'answer' | 'meaningKo'>, sentence: Pick<Sentence, 'en'>): { ko: string; start?: number; end?: number } | undefined {
+  const s = card.studyKo;
+  if (!s || !s.ko || s.for !== studyKey(sentence.en, card.answer, card.meaningKo)) return undefined;
+  const ok = s.start !== undefined && s.end !== undefined && s.start >= 0 && s.start < s.end && s.end <= s.ko.length;
+  return ok ? { ko: s.ko, start: s.start, end: s.end } : { ko: s.ko };
+}
+
 export function makeCardFromCandidate(sentence: Sentence, cand: ExpressionCandidate, start: number | undefined, clock: Clock = systemClock): Card | null {
   const at = start ?? cand.start;
   if (at === undefined || sentence.en.slice(at, at + cand.quote.length) !== cand.quote) return null;
@@ -65,6 +75,7 @@ export function makeCardFromCandidate(sentence: Sentence, cand: ExpressionCandid
     feedback: cand.feedback,
     example: cand.example,
     noteKo: cand.noteKo,
+    studyKo: cand.studyKo ? { ...cand.studyKo, for: studyKey(sentence.en, cand.quote, cand.meaningKo) } : undefined,
     source: 'ai',
     analysisVersion: CONFIG.promptVersion,
     estLevel: cand.estLevel,

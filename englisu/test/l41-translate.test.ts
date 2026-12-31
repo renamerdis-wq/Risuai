@@ -1,47 +1,58 @@
-/** (L41) 추천과 함께 받는 문장 번역: 부탁한 문장만, 번역으로 볼 수 있을 때만. 이상하면 번역만 버리고 추천은 유지한다 */
+/** (L41 개정) 학습용 해석: 고른 표현마다 그 뜻이 드러나는 한 문장. 대응 구절 하나를 [[ ]] 로 표시해 받는다. 이상하면 해석만 버리고 추천은 유지한다 */
 import { describe, expect, it } from 'vitest';
-import { buildRequest, sentenceKoOf, validateResponse } from '../src/core/analysis';
+import { buildRequest, studyKoOf, validateResponse } from '../src/core/analysis';
+import { makeCardFromCandidate, studyKey, studyKoFor } from '../src/core/cards';
 
-const S = [{ n: 's1', en: 'He turned off the light before she could answer.' }, { n: 's2', en: 'They gave up the search at dawn.', ko: '그들은 새벽에 수색을 포기했다.' }, { n: 's3', en: 'She took a walk along the river.' }];
+const S = [{ n: 's1', en: 'Where could you possibly be taking me?', ko: '저를 어디로 데려가시는 건가요?' }, { n: 's2', en: 'They gave up the search at dawn.' }];
 const item = (n: string, quote: string, meaningKo: string, extra: any = {}) => ({ sentenceId: n, quote, meaningKo, ...extra });
+const at = (x: { ko: string; start?: number; end?: number } | undefined) => (x && x.start !== undefined ? x.ko.slice(x.start, x.end) : null);
 
-describe('L41 추천과 함께 번역', () => {
-  it('부탁할 문장이 없으면 요청은 예전과 글자 하나 다르지 않다. 있으면 그 번호와 지시문이 더해진다', () => {
+describe('L41 개정 · 학습용 해석', () => {
+  it('끄면 요청은 예전과 글자 하나 다르지 않다. 켜면 지시문과 필드 이름이 더해진다(기존 번역이 있는 문장도 대상이다). 문장 분석에는 붙이지 않는다', () => {
     const old = buildRequest('recommend', S as any, 'B1', false);
-    expect(buildRequest('recommend', S as any, 'B1', false, false, [])).toEqual(old);
-    const now = buildRequest('recommend', S as any, 'B1', false, false, ['s1', 's3']);
-    const body = now[1].content;
-    expect(JSON.parse(body.slice(body.lastIndexOf('\n') + 1)).translate).toEqual(['s1', 's3']);
-    expect(body).toContain('"sentenceKo"');
-    expect(body.length - old[1].content.length).toBeLessThan(420);
-    // 요청에 없는 번호는 넣지 않고, 문장 분석(analyze)에는 붙이지 않는다
-    expect(JSON.parse(buildRequest('recommend', S as any, 'B1', false, false, ['s9']).at(-1)!.content.split('\n').at(-1)!).translate).toBeUndefined();
-    expect(buildRequest('analyze', S as any, 'B1', false, false, ['s1'])).toEqual(buildRequest('analyze', S as any, 'B1', false));
+    expect(buildRequest('recommend', S as any, 'B1', false, false, false)).toEqual(old);
+    const now = buildRequest('recommend', S as any, 'B1', false, false, true);
+    expect(now[1].content).toContain('"studyTranslationKo"');
+    expect(now[1].content).toContain('[[');
+    expect(now[1].content.length - old[1].content.length).toBeLessThan(520);
+    // 보내는 문장 자료는 그대로다(기존 번역을 더 보내지 않는다)
+    expect(now[1].content.split('\n').at(-1)).toBe(old[1].content.split('\n').at(-1));
+    expect(buildRequest('analyze', S as any, 'B1', false, false, true)).toEqual(buildRequest('analyze', S as any, 'B1', false));
   });
-  it('부탁한 문장의 번역만 받는다. 부탁하지 않은 문장(기존 번역이 있는 s2)의 것은 버린다', () => {
-    const raw = JSON.stringify([item('s1', 'turned off', '끄다', { sentenceKo: '그는 그녀가 대답하기도 전에 불을 껐다.' }), item('s2', 'gave up', '포기하다', { sentenceKo: '부탁하지 않은 번역.' })]);
-    const out = validateResponse('recommend', raw, S as any, { translate: new Set(['s1', 's3']) });
-    expect(out.map((c) => [c.sentenceN, c.sentenceKo])).toEqual([['s1', '그는 그녀가 대답하기도 전에 불을 껐다.'], ['s2', undefined]]);
+  it('표식이 한 쌍이면 그 구절의 자리를 남긴다(표식은 글에서 뺀다)', () => {
+    const k = studyKoOf('[[도대체]] 나를 어디로 데려가시는 걸까?', S[0].en)!;
+    expect(k.ko).toBe('도대체 나를 어디로 데려가시는 걸까?');
+    expect(at(k)).toBe('도대체');
+    const mid = studyKoOf('그들은 새벽에 수색을 [[포기했다]].', S[1].en)!;
+    expect([mid.ko, at(mid)]).toEqual(['그들은 새벽에 수색을 포기했다.', '포기했다']);
   });
-  it('부탁하지 않았으면(번역 끄기 · 구형 요청) 번역 필드는 읽지 않는다', () => {
-    const raw = JSON.stringify([item('s1', 'turned off', '끄다', { sentenceKo: '그는 불을 껐다.' })]);
-    expect(validateResponse('recommend', raw, S as any, {})[0].sentenceKo).toBeUndefined();
-  });
-  it('이상한 번역은 그 번역만 버리고 추천은 남긴다', () => {
-    for (const bad of ['This is not Korean at all.', '{"ko":"조각"}', '길다 '.repeat(400), '', 3, null, '번역: 그는 불을 껐다.', '<b>그는 불을 껐다</b>', 'https://example.com 그는 불을 껐다']) {
-      const out = validateResponse('recommend', JSON.stringify([item('s1', 'turned off', '끄다', { sentenceKo: bad })]), S as any, { translate: new Set(['s1']) });
-      expect(out.length, String(bad).slice(0, 20)).toBe(1);
-      expect(out[0].sentenceKo, String(bad).slice(0, 20)).toBeUndefined();
+  it('표식이 없거나 여럿이거나 어긋났으면 강조 없이 글만 남긴다', () => {
+    for (const raw of ['도대체 나를 어디로 데려가시는 걸까?', '[[도대체]] 나를 [[어디로]] 데려가시는 걸까?', '[[도대체 나를 어디로 데려가시는 걸까?', '도대체]] 나를 어디로 데려가시는 걸까?', '[[ ]] 도대체 나를 어디로 데려가시는 걸까?']) {
+      const k = studyKoOf(raw, S[0].en)!;
+      expect(k.ko, raw).toBe('도대체 나를 어디로 데려가시는 걸까?');
+      expect(k.start, raw).toBeUndefined();
     }
   });
-  it('번역 다듬기: 앞뒤 공백 · 줄바꿈 · 따옴표를 떼고 한 줄로', () => {
-    expect(sentenceKoOf('  "그는 불을\n껐다."  ', 'He turned off the light.')).toBe('그는 불을 껐다.');
-    expect(sentenceKoOf('Alex는 불을 껐다.', 'Alex turned off the light.')).toBe('Alex는 불을 껐다.');
+  it('해석으로 볼 수 없으면 해석만 버린다: 영어 그대로 · JSON 조각 · 지나치게 긴 글 · 빈 값 · 꼬리표 · 주소', () => {
+    for (const bad of ['This is not Korean at all.', '{"ko":"조각"}', '길다 '.repeat(400), '', '  ', 3, null, '해석: [[도대체]] 어디로', '<b>도대체</b> 어디로 가요', 'https://example.com 도대체 어디로']) expect(studyKoOf(bad, S[0].en), String(bad).slice(0, 16)).toBeUndefined();
   });
-  it('추천이 0개면 번역도 없다. 번역이 빠진 구형 응답도 그대로 통과한다', () => {
-    expect(validateResponse('recommend', '[]', S as any, { translate: new Set(['s1']) })).toEqual([]);
-    const out = validateResponse('recommend', JSON.stringify([item('s3', 'took a walk', '산책하다')]), S as any, { translate: new Set(['s3']) });
-    expect(out.length).toBe(1);
-    expect(out[0].sentenceKo).toBeUndefined();
+  it('부탁했을 때만 읽는다. 이상한 해석은 해석만 버리고 추천은 남는다. 구형 응답(필드 없음)도 통과한다', () => {
+    const raw = JSON.stringify([item('s1', 'possibly', '도대체', { studyTranslationKo: '[[도대체]] 나를 어디로 데려가시는 걸까?' }), item('s2', 'gave up', '포기하다', { studyTranslationKo: 'not korean' })]);
+    const on = validateResponse('recommend', raw, S as any, { study: true });
+    expect(on.map((c) => [c.sentenceN, c.studyKo?.ko, at(c.studyKo)])).toEqual([['s1', '도대체 나를 어디로 데려가시는 걸까?', '도대체'], ['s2', undefined, null]]);
+    expect(validateResponse('recommend', raw, S as any, {}).every((c) => c.studyKo === undefined)).toBe(true);
+    expect(validateResponse('recommend', JSON.stringify([item('s2', 'gave up', '포기하다')]), S as any, { study: true })[0].studyKo).toBeUndefined();
+    expect(validateResponse('recommend', '[]', S as any, { study: true })).toEqual([]);
+  });
+  it('카드에 따로 저장하고, 원문 · 표현 · 뜻이 그대로일 때만 쓴다(뜻을 고치면 낡은 해석을 쓰지 않는다). 문장의 기존 번역은 그대로다', () => {
+    const sentence: any = { id: 'x', en: S[0].en, ko: S[0].ko, link: 'confirmed', work: 'w', savedAt: '2026-06-01T00:00:00.000Z' };
+    const cand = validateResponse('recommend', JSON.stringify([item('s1', 'possibly', '도대체', { studyTranslationKo: '[[도대체]] 나를 어디로 데려가시는 걸까?' })]), S as any, { study: true })[0];
+    const card = makeCardFromCandidate(sentence, cand, cand.start)!;
+    expect(card.studyKo).toMatchObject({ ko: '도대체 나를 어디로 데려가시는 걸까?', start: 0, end: 3, for: studyKey(S[0].en, 'possibly', '도대체') });
+    expect(sentence.ko).toBe('저를 어디로 데려가시는 건가요?');
+    expect(at(studyKoFor(card, sentence))).toBe('도대체');
+    expect(studyKoFor({ ...card, meaningKo: '어쩌면' }, sentence)).toBeUndefined();
+    expect(studyKoFor(card, { en: 'Another sentence.' })).toBeUndefined();
+    expect(studyKoFor({ ...card, studyKo: { ...card.studyKo!, start: 5, end: 99 } }, sentence)).toEqual({ ko: card.studyKo!.ko });
   });
 });
