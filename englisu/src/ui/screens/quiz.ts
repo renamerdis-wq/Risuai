@@ -642,7 +642,8 @@ export function quiz(app: App): HTMLElement {
   // 빈칸이 핵심 하나와 정확히 겹치고 화면에 보이는 범위 안일 때만 나눈다. 아니면 예전처럼 한 덩어리로 그린다.
   const split = splitOf(card.exprId, en, card.start, card.end);
   const splitOk = !!split && es === card.start && ee === card.end && split.cores.some((c) => c.start === q.range.start && c.end === q.range.end);
-  const exprCls = 'span.expr' + (st.finished ? '.done' : '');
+  // (L43) 단어별 칸을 적는 동안에는 칸을 제 줄에 두고 표현의 음영을 잠시 걷는다(칸이 음영 덩어리를 여러 조각으로 가르지 않게). 채점 뒤에는 예전처럼 표현 전체를 칠한다.
+  const exprCls = 'span.expr' + (st.finished ? '.done' : '') + (getSlots().length ? '.has-slots' : '');
   const exprSpan: (HTMLElement | string)[] = splitOk
     ? [
         ...split!.cores.flatMap((c, i) => {

@@ -160,9 +160,12 @@ input:is(.blank,.slot){font-family:inherit;font-size:inherit;outline:none;border
 .fb .ko{margin-top:2px}
 .hint{font-size:14px;color:var(--pri);font-weight:800;margin-top:12px;min-height:22px}
 /* (L43) 단어별 칸: 문장 안의 빈칸 자리에 단어 수만큼 칸을 둔다. 힌트는 칸 아래에 그 단어의 것만 보인다(한 줄 힌트는 화면 읽기용으로만 남긴다) */
-.slots{display:inline-flex;flex-wrap:wrap;gap:6px 6px;vertical-align:top;max-width:100%}
-.slot-cell{display:inline-flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
-.slots input.slot{min-width:0;min-height:40px;margin:0!important}
+.slots{display:flex;flex-wrap:wrap;gap:6px 8px;max-width:100%;margin:6px 0 8px}
+.slot-cell{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
+.q-line .expr.has-slots{background:none;box-shadow:none;padding:0;border-radius:0}
+.q-line .slots input.slot{min-width:0;min-height:44px;margin:0;background:var(--pri-soft);border:1px solid rgba(120,90,220,.28);border-bottom:3px solid var(--pri);border-radius:10px;padding:4px 6px}
+.q-line .slots input.slot:focus{background:var(--card);border-color:var(--pri);box-shadow:0 0 0 3px rgba(120,90,220,.18)}
+.q-line .slots input.slot.bad{border-color:var(--bad);background:var(--bad-soft)}
 .slots.multi input.slot{min-width:56px}
 .slot-hint{font-size:13px;font-weight:800;color:var(--pri);letter-spacing:.08em;line-height:1.3;margin-top:2px;font-family:ui-monospace,Menlo,Consolas,monospace}
 .hint.hint-line{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;min-height:0}

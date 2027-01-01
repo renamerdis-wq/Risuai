@@ -9714,6 +9714,101 @@ async function chooseDevice(page) {
     }
   });
 
+  await test('L43 단어별 입력: 빈칸의 단어 수만큼 칸을 나누고(칸 안에 숫자 · 안내 글자 없음 · 화면 읽기용 이름은 있음) "영어 N단어"를 눈에 띄게 보이며, 띄어쓰기와 엔터로 다음 칸으로 가고 빈 칸의 백스페이스는 앞 칸 끝으로, 마지막 엔터는 한 번만 채점하고, 붙여 넣은 여러 단어는 칸마다 나뉘며, 힌트는 칸마다 맞춰 보이고 힌트 · 번역을 오가도 입력이 남는다', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    const CARDS = [
+      { en: 'Please turn off the light before you go.', ko: '가기 전에 불을 꺼 주세요.', quote: 'turn off', meaning: '(불 등을) 끄다' },
+      { en: 'The lantern flickered twice.', ko: '등불이 두 번 깜빡였다.', quote: 'flickered', meaning: '깜빡이다' },
+      { en: 'Mina took the hand he was holding out to her across the narrow wooden bridge.', ko: '미나는 좁은 나무다리 건너편에서 그가 내밀고 있던 손을 잡았다.', quote: 'as a matter of fact', meaning: '사실은' },
+    ];
+    CARDS[2] = { en: 'As a matter of fact, the old bridge had been closed since the long winter storm.', ko: '사실은, 그 낡은 다리는 긴 겨울 폭풍 이후로 닫혀 있었다.', quote: 'a matter of fact', meaning: '사실' };
+    const view = (p) => dev(p, () => {
+      const q = window.__dev.app.scratch.quiz; const slots = [...document.querySelectorAll('#q-slots input')]; const card = document.querySelector('.q-line').closest('.card').getBoundingClientRect();
+      const act = document.activeElement; const rows = new Set(slots.map((x) => Math.round(x.getBoundingClientRect().top))).size;
+      return { target: q.q.target, n: slots.length, vals: slots.map((x) => x.value), ph: slots.map((x) => x.placeholder || '').join(''), labels: slots.map((x) => x.getAttribute('aria-label')), keys: slots.map((x) => x.getAttribute('enterkeyhint')).join(','), focus: slots.indexOf(act), caret: act && act.tagName === 'INPUT' ? [act.selectionStart, act.selectionEnd] : null, count: (document.querySelector('#q-count') || {}).innerText || null, pill: (document.querySelector('.count-pill') || {}).textContent || null, inCard: slots.every((x) => { const r = x.getBoundingClientRect(); return r.left >= card.left - 1 && r.right <= card.right + 1 && r.height >= 40; }), rows, fits: document.documentElement.scrollWidth <= innerWidth, hints: [...document.querySelectorAll('#q-slots .slot-hint')].map((x) => x.textContent), line: (document.querySelector('#q-hint-text') || {}).textContent || null, attempts: q.attempts, wrongs: q.wrongs, finished: !!q.finished, submit: document.querySelector('#q-submit') ? !document.querySelector('#q-submit').disabled : null, ko: (document.querySelector('#q-ko') || {}).innerText || null };
+    });
+    /** 원하는 단어 수의 문제가 나올 때까지 넘긴다(정답을 적어 넘긴다) */
+    const until = async (p, n) => { for (let i = 0; i < 6; i++) { const v = await view(p); if (v.n === n && !v.finished) return v; await p.locator('input.blank').fill(v.target); await p.keyboard.press('Enter'); await p.waitForSelector('#q-next'); await p.locator('#q-next').click(); await p.waitForSelector('input.blank'); } return view(p); };
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}px`;
+      const start = async () => { const p = await open('date=2026-12-23&chat=en', undefined, mob(w, hgt)); await skipOnboarding(p); await dev(p, () => window.__dev.app.store.chooseStorage('device')); await seedCards(p, CARDS.map((c) => ({ ...c, blank: c.quote }))); await p.locator('.actionbar .btn.pri').click(); await p.waitForSelector('input.blank'); return p; };
+      // ── 두 단어 ──
+      let p = await start();
+      let v = await until(p, 2);
+      expect(v.n === 2 && v.target === 'turn off' && v.vals.join('') === '' && v.ph === '' && v.labels[0].includes('1번째 단어') && v.labels[1].includes('2번째 단어') && v.keys === 'next,done' && v.pill === '영어 2단어' && /띄어쓰기로 다음 칸/.test(v.count) && v.inCard && v.fits && v.submit === false, `${tag} 두 단어: 칸 2개 · 빈 칸(숫자 · 안내 글자 없음) · 화면 읽기용 이름 · "영어 2단어" 표시: ` + JSON.stringify(v));
+      await shot(p, `205-slots-2-${w}`);
+      await p.locator('#q-slots input').nth(0).click();
+      await p.keyboard.type('tur');
+      v = await view(p);
+      expect(v.focus === 0 && v.vals[0] === 'tur', `${tag} 글자 수로 넘어가지 않음(세 글자 적어도 첫 칸): ` + JSON.stringify([v.focus, v.vals]));
+      await p.keyboard.type('n ');
+      v = await view(p);
+      expect(v.focus === 1 && v.vals[0] === 'turn' && v.vals[1] === '', `${tag} 띄어쓰기: 다음 칸으로(칸에 공백이 남지 않음): ` + JSON.stringify([v.focus, v.vals]));
+      await p.keyboard.press('Backspace');
+      v = await view(p);
+      expect(v.focus === 0 && v.caret[0] === 4 && v.caret[1] === 4 && v.vals[0] === 'turn', `${tag} 빈 칸의 백스페이스: 앞 칸의 끝으로(글자는 지우지 않음): ` + JSON.stringify([v.focus, v.caret, v.vals]));
+      await p.keyboard.press('Enter');
+      v = await view(p);
+      expect(v.focus === 1 && v.attempts === 0 && !v.finished, `${tag} 첫 칸의 엔터: 빈 다음 칸으로(채점하지 않음): ` + JSON.stringify([v.focus, v.attempts]));
+      // 힌트 · 번역을 오가도 입력이 남는다
+      await p.keyboard.type('of');
+      await p.locator('#q-hint').click();
+      v = await view(p);
+      expect(v.vals.join(' ') === 'turn of' && v.hints.join(' ') === 't___ o__' && v.line && v.line.replace(/\s+/g, ' ') === 't___ o__', `${tag} 힌트 1단계: 칸마다 그 단어의 첫 글자 · 입력 유지: ` + JSON.stringify([v.vals, v.hints, v.line]));
+      await p.locator('#q-hint').click();
+      v = await view(p);
+      expect(v.vals.join(' ') === 'turn of' && v.hints.join(' ') === 'tu__ of_', `${tag} 힌트 2단계: 칸마다 앞 절반 · 입력 유지: ` + JSON.stringify([v.vals, v.hints]));
+      if (w === 320) await shot(p, '205-slots-hint-320');
+      // 마지막 칸의 엔터: 한 번만 채점(꾹 누른 엔터는 무시)
+      await p.locator('#q-slots input').nth(1).click();
+      await p.evaluate(() => { const el = document.querySelectorAll('#q-slots input')[1]; for (const repeat of [false, true, true]) el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, repeat })); });
+      await p.waitForTimeout(250);
+      v = await view(p);
+      expect(v.attempts === 1 && v.wrongs === 1 && !v.finished && v.vals.join(' ') === 'turn of', `${tag} 마지막 엔터(오답): 한 번만 채점 · 입력은 그대로: ` + JSON.stringify([v.attempts, v.wrongs, v.vals]));
+      // 직접 탭해 고치고 제출
+      await p.locator('#q-slots input').nth(1).fill('off');
+      await p.keyboard.press('Enter');
+      await p.waitForSelector('#q-next');
+      const logs = await dev(p, () => { const d = window.__dev.app.store.data; const c = d.cards.find((x) => x.answer === 'turn off'); return (c.history || c.log || []).length || (d.reviews || []).filter((r) => r.cardId === c.id).length; });
+      expect((await view(p)).finished && logs <= 1, `${tag} 고쳐서 제출: 정답 처리 · 기록은 한 번(${logs})`);
+      await p.context().close();
+      // ── 붙여넣기 · 넘치는 단어 ──
+      p = await start();
+      await until(p, 2);
+      await p.locator('input.blank').fill('turn off');
+      v = await view(p);
+      expect(v.vals[0] === 'turn' && v.vals[1] === 'off' && v.focus === 1 && v.submit, `${tag} 여러 단어를 한꺼번에 넣음: 칸마다 나뉨: ` + JSON.stringify([v.vals, v.focus]));
+      await p.locator('input.blank').fill('switch off the lamp');
+      v = await view(p);
+      expect(v.vals[0] === 'switch' && v.vals[1] === 'off the lamp', `${tag} 단어가 넘치면: 남는 단어는 마지막 칸에(단어 수가 다른 답도 적을 수 있게): ` + JSON.stringify(v.vals));
+      // 다른 칸을 직접 눌러 고친다 · 번역을 오가도 남는다
+      await p.locator('#q-slots input').nth(1).fill('of');
+      v = await view(p);
+      expect(v.vals.join('|') === 'switch|of', `${tag} 칸을 직접 눌러 고침: ` + JSON.stringify(v.vals));
+      await p.context().close();
+      // ── 한 단어 · 긴 표현 ──
+      p = await start();
+      v = await until(p, 1);
+      expect(v.n === 1 && v.ph === '' && v.pill === '영어 1단어' && /빈칸에 영어 단어/.test(v.count) && v.keys === 'done' && v.inCard && v.fits, `${tag} 한 단어: 칸 하나 · "영어 1단어": ` + JSON.stringify({ n: v.n, pill: v.pill, count: v.count }));
+      await p.locator('input.blank').fill('flickered');
+      await p.keyboard.press('Enter');
+      await p.waitForSelector('#q-next');
+      await p.context().close();
+      p = await start();
+      v = await until(p, 4);
+      expect(v.n === 4 && v.pill === '영어 4단어' && v.inCard && v.fits && v.rows >= 1, `${tag} 긴 표현(4단어): 칸 4개가 카드 안에서 줄바꿈되고 넘치지 않음(${v.rows}줄): ` + JSON.stringify({ target: v.target, rows: v.rows, inCard: v.inCard, fits: v.fits }));
+      await p.locator('#q-slots input').nth(0).click();
+      await p.keyboard.type('a matter of fact');
+      v = await view(p);
+      expect(v.vals.join('|') === 'a|matter|of|fact' && v.focus === 3, `${tag} 이어서 타자: 띄어쓰기마다 다음 칸으로 가 네 칸이 채워짐: ` + JSON.stringify([v.vals, v.focus]));
+      await shot(p, `205-slots-4-${w}`);
+      await p.keyboard.press('Enter');
+      await p.waitForSelector('#q-next');
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
   await test('L42-3 학습용 번역 따로 받기: 내장 사전으로 담은 카드는 추가 호출 없이 기존 번역으로 나오고, AI를 쓸 수 있을 때만 [✦ 학습용 번역]이 보이며, 보낼 내용(문장 하나 · 표현 · 뜻)과 예상 사용량을 확인하고 승인해야 한 번 보내고, 받은 해석은 카드에 따로 저장해 다시 쓰며(기존 번역은 그대로 · 무료 전환), 취소 · 실패 · 이상한 답에는 알리기만 하고 다시 보내지 않고, 뜻이 바뀌면 낡은 해석을 쓰지 않는다', async () => {
     const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     // 가상 대화에는 번역이 없다: 기존 번역이 있는 경우는 지어낸 번역을 넣어 두고 본다(ko=false 면 번역이 없는 문장 그대로)
