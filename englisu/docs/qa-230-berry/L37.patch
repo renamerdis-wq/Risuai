@@ -1,0 +1,49 @@
+--- a/englisu/e2e/run.cjs
++++ b/englisu/e2e/run.cjs
+@@ -12,9 +12,12 @@
+ fs.mkdirSync(SHOTS, { recursive: true });
+ const results = [];
+ let browser;
++let track37 = false;
++const mark37 = (s) => { if (track37) console.log('[L37]', Date.now(), s); };
+ 
+ /** storage: 이전 실행의 localStorage 내용(새로고침·재시작 재현) */
+ async function open(query, storage, contextOptions) {
++  mark37("context " + contextOptions?.viewport?.width);
+   const ctx = await browser.newContext(contextOptions || { ...devices['iPhone 13'] });
+   const page = await ctx.newPage();
+   page.setDefaultTimeout(Number(process.env.E2E_TIMEOUT || 8000));
+@@ -33,8 +36,11 @@
+   const q5 = /firstguide=/.test(q4) ? q4 : q4 + '&firstguide=off';
+   // (L42-1) 표현 목록의 줄은 실제로는 처음부터 펼쳐져 있다. 접힌 목록을 전제로 한 예전 시험은 접은 채 시작한다(expand=on 이 실제 기본 동작).
+   const q6 = /cffold=/.test(q5) ? q5 : q5 + '&cffold=off';
+-  await page.goto(`${PAGE}?${/expand=/.test(q6) ? q6 : q6 + '&expand=off'}`);
++  mark37("goto");
++  await page.goto(`${PAGE}?${/expand=/.test(q6) ? q6 : q6 + '&expand=off'}`, track37 ? {timeout:30000} : {});
++  mark37('waiting for main');
+   await page.waitForSelector('#app main');
++  mark37('main ready');
+   return page;
+ }
+ const text = (page, t, opt = {}) => page.getByText(t, { exact: false, ...opt }).first();
+@@ -47,12 +53,19 @@
+ async function test(name, fn) {
+   // E2E_ONLY=글귀 : 이름에 그 글귀가 든 시험만 돈다(고칠 때 빠르게 확인하는 용도)
+   if (process.env.E2E_ONLY && !name.includes(process.env.E2E_ONLY)) return;
++  track37 = name.startsWith('L37 ');
+   try {
+     await fn();
+     results.push(['통과', name]);
+   } catch (e) {
++    if (track37) {
++      console.error(e.stack);
++      for (const c of browser.contexts()) for (const p of c.pages()) {
++        console.log('[L37] open page', p.viewportSize(), p.errors?.length);
++      }
++    }
+     results.push(['실패', name, e.message.split('\n').slice(0, 3).join(' / ')]);
+-  }
++  } finally { track37 = false; }
+ }
+ /** 온보딩을 건너뛰고(직접 고르기 A2) 오늘 화면으로 */
+ async function skipOnboarding(page) {

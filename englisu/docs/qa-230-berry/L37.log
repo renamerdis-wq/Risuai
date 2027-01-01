@@ -1,0 +1,16 @@
+[L37] 1798775850955 context 320
+[L37] 1798775852143 goto
+page.goto: Timeout 8000ms exceeded.
+[L37] 1798775888982 context 320
+[L37] 1798775889885 goto
+[L37] 1798775893827 waiting for main
+[L37] 1798775894159 main ready
+[L37] 1798775898314 context 390
+[L37] 1798775898622 goto
+[L37] 1798775902560 waiting for main
+[L37] 1798775902824 main ready
+[L37] 1798775906856 context 390
+[L37] 1798775907153 goto
+[L37] 1798775910275 waiting for main
+[L37] 1798775910322 main ready
+1/1 통과 · 화면 갈무리: e2e/shots/
