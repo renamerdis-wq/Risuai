@@ -38,7 +38,9 @@ async function open(query, storage, contextOptions) {
   // (L42-1) 표현 목록의 줄은 실제로는 처음부터 펼쳐져 있다. 접힌 목록을 전제로 한 예전 시험은 접은 채 시작한다(expand=on 이 실제 기본 동작).
   const q6 = /cffold=/.test(q5) ? q5 : q5 + '&cffold=off';
   const t0 = Date.now();
-  await page.goto(`${PAGE}?${/expand=/.test(q6) ? q6 : q6 + '&expand=off'}`);
+  // (L44) 표현 담기 목록은 실제로는 정답을 가린 '빈칸으로 고르기'로 시작한다. 표현과 뜻이 보이는 목록을 전제로 한 예전 시험은 '단어와 뜻 보기'로 시작한다(blank=on 이 실제 기본 동작).
+  const q7 = /expand=/.test(q6) ? q6 : q6 + '&expand=off';
+  await page.goto(`${PAGE}?${/blank=/.test(q7) ? q7 : q7 + '&blank=off'}`);
   const t1 = Date.now();
   await page.waitForSelector('#app main');
   // 실패했을 때 함께 남길 진입 시각(진입 · 본문 준비에 걸린 ms)
@@ -8605,7 +8607,7 @@ async function chooseDevice(page) {
       await p.waitForTimeout(200);
       v = await state(p);
       const out = Number(v.usage.split(':')[1]);
-      expect(v.usage.startsWith('cancelled:') && out > 15000 && v.usage.split(',').length === 1 && v.recs === 0 && v.cache === 0 && !v.running && v.list === '✦ AI로 표현 더 찾기 ›', '받지 않기로 한 뒤 늦은 답: 같은 기록에 사용량만 채우고(취소 상태 유지) 결과는 쓰지 않음, 잠금 해제: ' + JSON.stringify(v));
+      expect(v.usage.startsWith('cancelled:') && out > 15000 && v.usage.split(',').length === 1 && v.recs === 0 && v.cache === 0 && !v.running && v.list === '✦ AI로 채팅 표현 더 찾기 ›', '받지 않기로 한 뒤 늦은 답: 같은 기록에 사용량만 채우고(취소 상태 유지) 결과는 쓰지 않음, 잠금 해제: ' + JSON.stringify(v));
       await p.context().close();
     }
     {
@@ -8626,7 +8628,7 @@ async function chooseDevice(page) {
       await p.waitForSelector('#ai-job', { state: 'detached' });
       await p.waitForFunction(() => !window.__dev.app.flight.running);
       let v = await state(p);
-      expect(v.job === null && !v.running && v.reqs === 1 && v.usage.startsWith('timeout:0') && v.list === '✦ AI로 표현 더 찾기 ›', '300초 뒤 정리: 시간 초과로 기록하고 잠금 해제(자동 재전송 없음): ' + JSON.stringify(v));
+      expect(v.job === null && !v.running && v.reqs === 1 && v.usage.startsWith('timeout:0') && v.list === '✦ AI로 채팅 표현 더 찾기 ›', '300초 뒤 정리: 시간 초과로 기록하고 잠금 해제(자동 재전송 없음): ' + JSON.stringify(v));
       // 새 전송은 미리보기와 재승인을 거친다
       await p.locator('#lex-ai').click();
       await aiPick(p);
@@ -8684,7 +8686,7 @@ async function chooseDevice(page) {
       // ── 1) C1: 바로 담기 펼침 · 뜻 확인 접힘 · 미선택 ──
       let v = await view(p);
       expect(v.dict.length >= 3 && v.dictTitle.startsWith('바로 담기') && v.cf.length >= 1 && v.cfOpen === false && /^(추가 낱말 \d+개 · 뜻 고르기|뜻 확인 \d+개)$/.test(v.cfTitle) && v.on === 0 && !v.lower, `${tag} C1: 바로 담기 ${v.dict.length}개가 펼쳐져 먼저, 뜻 확인은 접힘, 미선택(예전의 '함께 익힐 표현' 접기는 없음): ` + JSON.stringify(v));
-      expect(v.ai.startsWith('✦ AI로 표현 더 찾기') && v.aiW >= v.mainW - 64 && v.aiH >= 48 && v.aiH <= 54 && v.headBtns === 0 && v.firstIn && v.top === 0 && v.fits && v.reqs === 0, `${tag} AI 단추: 요약 아래 전체 폭 · 48~52px, 요약 카드 안에는 단추 없음, 첫 표현이 스크롤 없이 보임: ` + JSON.stringify(v));
+      expect(v.ai.startsWith('✦ AI로 채팅 표현 더 찾기') && v.aiW >= v.mainW - 64 && v.aiH >= 48 && v.aiH <= 54 && v.headBtns === 0 && v.firstIn && v.top === 0 && v.fits && v.reqs === 0, `${tag} AI 단추: 요약 아래 전체 폭 · 48~52px, 요약 카드 안에는 단추 없음, 첫 표현이 스크롤 없이 보임: ` + JSON.stringify(v));
       await shot(p, `184-l34-list-${w}`);
       // 전체 선택: 바로 담을 것에만
       await p.locator('#sel-all').click();
@@ -9727,6 +9729,110 @@ async function chooseDevice(page) {
       expect(r.reqs === 1 && r.rows.length >= 1 && r.study.every((x) => x === null) && r.rows.every((x) => !x.chip), `${tag} 이상한 해석(영어 · JSON 조각 · 지나치게 긴 글): 해석만 버리고 추천 ${r.rows.length}개는 그대로: ` + JSON.stringify({ rows: r.rows, study: r.study }));
       await p.context().close();
     }
+  });
+
+  await test('L44 빈칸으로 고르기: 표현 담기 목록은 정답을 가린 채 시작하고(영어 표현 · 화면 읽기 이름에 정답 없음) 실제 출제 자리만큼 빈칸을 보이며, [이 표현만 보기]는 그 줄만 열고, [단어와 뜻 보기] ↔ [빈칸으로 고르기]를 오가도 선택과 순서가 그대로이며, 바로 담기와 AI 추천은 각각 다섯 개까지이고 승인 전에는 보내지 않으며, 담은 뒤에도 정답을 저절로 열지 않고, 목록의 빈칸과 실제 문제의 빈칸이 같다', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    const list = (p) => dev(p, () => {
+      const rows = [...document.querySelectorAll('.urow[data-key]')];
+      const one = (r) => { const en = r.querySelector('.uex .en'); const c = r.querySelector('.ucheck'); return { key: r.dataset.key, kind: r.dataset.kind, hidden: r.dataset.hidden === '1', on: r.classList.contains('on'), saved: r.classList.contains('saved'), term: (r.querySelector('.uterm') || {}).textContent || null, n: r.querySelectorAll('.uex .ublanks').length ? r.querySelector('.uex .ublanks').querySelectorAll('.ublank').length : 0, chip: (r.querySelector('.ucount-words') || {}).textContent || null, en: en ? en.textContent : null, aria: [c.getAttribute('aria-label'), ...[...r.querySelectorAll('button')].map((b) => b.getAttribute('aria-label') || b.textContent)].join(' | '), text: r.innerText, peek: (r.querySelector('.upeek') || {}).textContent || null, mark: (r.querySelector('.uex mark') || {}).textContent || null }; };
+      const b = (id) => document.querySelector(id);
+      return { rows: rows.map(one), dict: document.querySelectorAll('#sec-dict .urow[data-key]').length, ai: document.querySelectorAll('#sec-ai .urow[data-key]').length, blankOn: b('#mode-blank') ? b('#mode-blank').getAttribute('aria-pressed') : null, termOn: b('#mode-term') ? b('#mode-term').getAttribute('aria-pressed') : null, modeH: b('#mode-blank') ? Math.round(b('#mode-blank').getBoundingClientRect().height) : 0, aiBtn: b('#lex-ai') ? b('#lex-ai').textContent.trim() : null, aiTop: b('#lex-ai') && b('#pick-mode') ? b('#lex-ai').getBoundingClientRect().top < b('#pick-mode').getBoundingClientRect().top : null, expandAll: !!b('#expand-all'), sel: (document.querySelector('#lex-count') || document.querySelector('.ubar b') || {}).textContent || '', reqs: window.__dev.requests.length, top: document.querySelector('main').scrollTop, fits: document.documentElement.scrollWidth <= innerWidth, toast: (document.querySelector('.toast') || {}).textContent || '' };
+    });
+    /** 그 줄에서 가려야 할 말(출제 자리의 글): 화면 밖 자료에서 읽는다 */
+    const answers = (p) => dev(p, () => { const st = window.__dev.app.scratch.find; return (st.scan ? st.scan.picks : []).map((x) => ({ en: x.en, target: x.en.slice(x.match.mask.start, x.match.mask.end), display: x.match.display })); });
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}px`;
+      const p = await open('date=2026-06-10&chat=lex&lex=on&ai=ok&blank=on&expand=on', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); const s = a.store.data.settings; s.savedNoticeShown = true; s.provider = 'risu'; s.aiMode = 'deep'; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find'); });
+      await p.waitForSelector('#lex-head');
+      let v = await list(p);
+      const ans = await answers(p);
+      expect(v.blankOn === 'true' && v.termOn === 'false' && v.modeH >= 44 && v.aiBtn.startsWith('✦ AI로 채팅 표현 더 찾기') && v.aiTop && !v.expandAll && v.reqs === 0 && v.fits, `${tag} 첫 화면: 보라색 [✦ AI로 채팅 표현 더 찾기]가 고르는 방식 위에 있고 [빈칸으로 고르기]가 기본(요청 0회): ` + JSON.stringify({ blankOn: v.blankOn, aiBtn: v.aiBtn, aiTop: v.aiTop, reqs: v.reqs }));
+      expect(v.dict >= 4 && v.dict <= 5, `${tag} 바로 담기는 다섯 개까지(${v.dict}개)`);
+      const dictRows = v.rows.filter((r) => r.kind === 'd');
+      const leak = dictRows.map((r, i) => { const a = ans.find((x) => r.key.includes(x.en)) || ans[i]; const re = new RegExp('\\b' + a.target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i'); return { hidden: r.hidden, term: r.term, leakText: re.test(r.text), leakAria: re.test(r.aria) || r.aria.includes(a.display), n: r.n, want: a.target.trim().split(/\s+/).length, chip: r.chip }; });
+      expect(leak.every((x) => x.hidden && x.term === null && !x.leakText && !x.leakAria && x.n === x.want && x.chip === `영어 ${x.want}단어`), `${tag} 모든 줄이 가려져 있음: 영어 표현 제목 없음 · 글과 화면 읽기 이름에 정답 없음 · 빈칸 수 = 출제 단어 수: ` + JSON.stringify(leak.slice(0, 3)));
+      await shot(p, `208-blank-pick-${w}`);
+      // 둘을 고르고, 하나만 열어 본다
+      await p.locator('#sec-dict .urow[data-key] .ucheck').nth(0).click();
+      await p.locator('#sec-dict .urow[data-key] .ucheck').nth(1).click();
+      await p.locator('#sec-dict .urow[data-key] .upeek').nth(1).click();
+      v = await list(p);
+      const d2 = v.rows.filter((r) => r.kind === 'd');
+      expect(d2.filter((r) => !r.hidden).length === 1 && !d2[1].hidden && !!d2[1].term && d2[1].peek === '다시 가리기' && d2[0].hidden && d2[0].on && d2[1].on && d2.filter((r) => r.on).length === 2, `${tag} [이 표현만 보기]: 그 줄만 열림(표현과 뜻이 보임) · 선택 2장 그대로: ` + JSON.stringify(d2.slice(0, 3).map((r) => [r.hidden, r.on, r.term])));
+      const keys0 = v.rows.map((r) => r.key).join('§');
+      // 단어와 뜻 보기: 모두 열리고 선택 · 순서 유지
+      await dev(p, () => { const m = document.querySelector('main'); m.style.scrollBehavior = 'auto'; m.scrollTop = Math.min(140, m.scrollHeight - m.clientHeight); m.style.scrollBehavior = ''; });
+      const top0 = (await list(p)).top;
+      await p.locator('#mode-term').click();
+      await p.waitForTimeout(200);
+      v = await list(p);
+      expect(v.termOn === 'true' && v.rows.every((r) => !r.hidden && !!r.term) && v.rows.filter((r) => r.on).length === 2 && v.rows.map((r) => r.key).join('§') === keys0 && v.expandAll && Math.abs(v.top - top0) <= 2, `${tag} [단어와 뜻 보기]: 모든 줄에 표현과 뜻 · 선택 2장과 순서 그대로 · 보던 자리 유지: ` + JSON.stringify({ on: v.rows.filter((r) => r.on).length, top: [top0, v.top] }));
+      if (w === 390) await shot(p, '208-term-view-390');
+      // 빈칸으로 돌아오면 하나씩 열어 본 것도 다시 가린다
+      await p.locator('#mode-blank').click();
+      await p.waitForTimeout(200);
+      v = await list(p);
+      expect(v.blankOn === 'true' && v.rows.filter((r) => r.kind === 'd').every((r) => r.hidden) && v.rows.filter((r) => r.on).length === 2 && v.rows.map((r) => r.key).join('§') === keys0, `${tag} 빈칸으로 복귀: 열어 본 줄도 다시 가림 · 선택과 순서 그대로`);
+      // 담는다: 알림에 정답이 없고, 담은 줄도 저절로 열리지 않는다
+      await p.locator('#lex-save').click();
+      await p.waitForSelector('.urow.saved');
+      v = await list(p);
+      const savedRows = v.rows.filter((r) => r.saved);
+      const toastLeak = ans.some((a) => v.toast.includes(a.display) || v.toast.includes(a.target));
+      expect(savedRows.length === 2 && savedRows.every((r) => r.hidden && r.term === null) && !toastLeak && (await dev(p, () => window.__dev.app.store.data.cards.length)) === 2, `${tag} 담기: 2장 저장 · 담은 줄도 가려진 채 · 알림에 정답 없음: ` + JSON.stringify({ toast: v.toast, saved: savedRows.length }));
+      // 목록의 빈칸 = 실제 문제의 빈칸
+      const want = await dev(p, () => { const d = window.__dev.app.store.data; return d.cards.map((c) => { const sn = d.sentences.find((x) => x.id === c.sentenceId); return { en: sn.en, id: c.id }; }); });
+      await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; a.render(); });
+      await p.waitForTimeout(1300);
+      for (let i = 0; i < 4 && (await p.locator('.overlay button', { hasText: '닫기' }).count()); i++) { await p.locator('.overlay button', { hasText: '닫기' }).first().click(); await p.waitForTimeout(300); }
+      await p.locator('.actionbar .btn.pri').click();
+      await p.waitForSelector('input.blank');
+      const q = await dev(p, () => { const q = window.__dev.app.scratch.quiz; const d = window.__dev.app.store.data; const c = d.cards.find((x) => x.id === q.cardId); const sn = d.sentences.find((x) => x.id === c.sentenceId); return { en: sn.en, target: q.q.target, slots: document.querySelectorAll('#q-slots input').length }; });
+      const row = d2.find((r) => r.key.includes(q.en)) || {};
+      const listMask = ans.find((a) => a.en === q.en);
+      expect(!!listMask && listMask.target === q.target && q.slots === q.target.trim().split(/\s+/).length && row.n === q.slots, `${tag} 목록의 빈칸과 실제 문제의 빈칸이 같음: ` + JSON.stringify({ list: listMask && listMask.target, quiz: q.target, slots: q.slots, rowN: row.n }));
+      // AI 추천: 승인 전에는 보내지 않고, 한 번 보내며, 다섯 개까지만 붙고 가려진 채로 온다(기존 선택 유지)
+      await dev(p, () => { const a = window.__dev.app; window.__dev.chat = 'en'; delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find'); });
+      await p.waitForSelector('#lex-head, #lex-ai');
+      await p.waitForTimeout(300);
+      if (await p.locator('.urow[data-key] .ucheck:not([disabled])').count()) await p.locator('.urow[data-key] .ucheck:not([disabled])').first().click();
+      const on0 = (await list(p)).rows.filter((r) => r.on).length;
+      await p.locator('#lex-ai').click();
+      await aiPick(p);
+      await p.waitForSelector('.sheet .btn.pri');
+      const before = await dev(p, () => ({ reqs: window.__dev.requests.length, text: document.querySelector('.sheet').innerText.replace(/\s+/g, ' ') }));
+      expect(before.reqs === 0 && before.text.includes('최대 5개'), `${tag} 승인 화면: 아직 0회 · "최대 5개" 안내: ` + before.text.slice(0, 120));
+      await p.locator('.sheet .btn.pri').last().click();
+      for (let k = 0; k < 40 && !(await p.locator('#sec-ai').count()); k++) { if (await p.locator('#ai-job .btn.pri').count()) await p.locator('#ai-job .btn.pri').first().click().catch(() => {}); await p.waitForTimeout(250); }
+      if (!(await p.locator('#sec-ai').count())) console.log('    (AI 대기) ' + (await dev(p, () => JSON.stringify({ job: (document.querySelector('#ai-job') || {}).innerText, sheet: (document.querySelector('.sheet') || {}).innerText, lexai: (document.querySelector('#lex-ai') || {}).textContent, note: [...document.querySelectorAll('.banner, #find-note, .toast, #no-find, #ai-empty')].map((x) => x.innerText).join(' / ').slice(0, 300), sent: JSON.parse(window.__dev.requests[0][window.__dev.requests[0].length - 1].content).sentences?.length, stats: JSON.stringify(window.__dev.app.scratch.find.aiStats || window.__dev.app.scratch.find.lastAi || null), secs: [...document.querySelectorAll('section')].map((x) => x.id), reqs: window.__dev.requests.length }))).slice(0, 500));
+      await p.waitForSelector('#sec-ai');
+      await p.waitForTimeout(500);
+      v = await list(p);
+      const aiRows = v.rows.filter((r) => r.kind === 'a');
+      const sent = await dev(p, () => { const r = window.__dev.requests[0]; return { max: (/at most (\d+) expressions/.exec(r.map((m) => m.content).join('\n')) || [])[1] || null, out: (window.__dev.app.store.usage.entries.filter((e) => e.feature === 'recommend' && e.status === 'ok').pop() || {}).outChars || 0 }; });
+      expect(v.reqs === 1 && sent.max === '5' && v.ai >= 1 && v.ai <= 5 && aiRows.every((r) => r.hidden && r.term === null && r.n >= 1) && v.rows.filter((r) => r.on).length === on0, `${tag} AI 추천: 요청 1회(지시문 "at most 5") · ${v.ai}개(다섯 이하) · 가려진 채 도착 · 기존 선택 유지 · 모의 응답 ${sent.out}자: ` + JSON.stringify(aiRows.map((r) => [r.hidden, r.n, r.mark])));
+      expect(aiRows.some((r) => !!r.mark) && aiRows.every((r) => /학습용 번역/.test(r.text)), `${tag} AI 추천 줄: 학습용 번역에서 대응 구절을 칠함: ` + JSON.stringify(aiRows.map((r) => r.mark)));
+      if (w === 390) await shot(p, '208-blank-ai-390');
+      expect(want.length === 2 && p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    // 뜻 확인이 필요한 줄: 가려져 있고, 뜻을 고르는 화면에서는 영어 표현이 보인다는 것을 미리 알린다. 승인을 취소하면 보내지 않는다
+    const c = await open('date=2026-06-10&chat=lex&lex=on&ai=ok&blank=on&expand=on&cffold=off', undefined, mob(390, 844));
+    await skipOnboarding(c);
+    await dev(c, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); const s = a.store.data.settings; s.savedNoticeShown = true; s.provider = 'risu'; s.aiMode = 'deep'; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find'); });
+    await c.waitForSelector('#lex-head');
+    const cf = (await list(c)).rows.filter((r) => r.kind === 'c');
+    expect(cf.length >= 1 && cf.every((r) => r.hidden && r.term === null && /뜻을 고르는 화면에서는 영어 표현이 보여요/.test(r.text) && /뜻 고르기/.test(r.text)), '뜻 확인 줄: 가려져 있고 [뜻 고르기]와 "영어 표현이 보인다"는 안내가 있음: ' + JSON.stringify(cf.slice(0, 2).map((r) => [r.hidden, r.term])));
+    await c.locator('#lex-ai').click();
+    await aiPick(c);
+    await c.waitForSelector('.sheet .btn.pri');
+    await c.locator('.sheet .btn', { hasText: '다시 고르기' }).first().click();
+    await c.waitForTimeout(300);
+    expect((await dev(c, () => window.__dev.requests.length)) === 0, '승인 화면에서 [다시 고르기]: 요청 0회');
+    await c.context().close();
   });
 
   await test('L43 단어별 입력: 빈칸의 단어 수만큼 칸을 나누고(칸 안에 숫자 · 안내 글자 없음 · 화면 읽기용 이름은 있음) "영어 N단어"를 눈에 띄게 보이며, 띄어쓰기와 엔터로 다음 칸으로 가고 빈 칸의 백스페이스는 앞 칸 끝으로, 마지막 엔터는 한 번만 채점하고, 붙여 넣은 여러 단어는 칸마다 나뉘며, 힌트는 칸마다 맞춰 보이고 힌트 · 번역을 오가도 입력이 남는다', async () => {

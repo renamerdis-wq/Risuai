@@ -46,13 +46,16 @@ describe('응답 검증', () => {
     const raw = JSON.stringify([{ ...ok, sentenceId: 'c9' }, { ...ok, quote: 'let out the sigh' }, { ...ok, meaningKo: '' }, { ...ok, quote: 'Let out a sigh' }]);
     expect(validateResponse('recommend', raw, S)).toEqual([]);
   });
-  it('추천은 문장당 1개·요청당 최대 3개, 같은 표현은 하나만, 아는 표현은 뺀다', () => {
-    const many = Array.from({ length: 5 }, (_, i) => ({ n: `c${i + 1}`, en: `He let out a sigh number ${i}.` }));
+  it('추천은 문장당 1개·요청당 최대 5개(L44), 같은 표현은 하나만, 아는 표현은 뺀다', () => {
+    const many = Array.from({ length: 8 }, (_, i) => ({ n: `c${i + 1}`, en: `He let out a sigh number ${i}.` }));
     const raw = JSON.stringify(many.map((m, i) => ({ sentenceId: m.n, quote: i < 2 ? 'let out a sigh' : `number ${i}`, meaningKo: '뜻' })));
     const r = validateResponse('recommend', raw, many);
-    expect(r).toHaveLength(3);
+    // 여덟 문장에서 같은 표현 하나를 빼면 일곱: 그 가운데 다섯만 남는다(여섯째부터는 버린다).
+    expect(r).toHaveLength(5);
     expect(r.filter((x) => x.quote === 'let out a sigh')).toHaveLength(1);
     expect(validateResponse('recommend', raw, many, { knownQuotes: ['Let out a sigh'] }).some((x) => x.quote === 'let out a sigh')).toBe(false);
+    // 다섯에 못 미치면 있는 만큼만
+    expect(validateResponse('recommend', JSON.stringify(many.slice(2, 5).map((m, i) => ({ sentenceId: m.n, quote: `number ${i + 2}`, meaningKo: '뜻' }))), many)).toHaveLength(3);
   });
   it('보기형은 정답 구간이 인용 안에 있고 중복 보기가 없을 때만 만든다', () => {
     const bad1 = validateResponse('recommend', JSON.stringify([{ ...ok, choiceTarget: 'put the' }]), S)[0];

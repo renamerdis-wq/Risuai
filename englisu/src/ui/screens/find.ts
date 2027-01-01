@@ -7,7 +7,8 @@ import { studyKey } from '../../core/cards';
 import { hashString } from '../../core/text';
 import { senseCheckConsent, translateConsent } from '../flows';
 import type { SenseCheck } from '../../core/senseCheck';
-import { makeCardFromCandidate } from '../../core/cards';
+import { buildQuestion, makeCardFromCandidate } from '../../core/cards';
+import { koMeaningSpan } from '../../core/koSpan';
 import { CONFIG } from '../../core/config';
 import { newId } from '../../core/dates';
 import { cardFromMatch, knownKeys, knownWordIds, matchSentence, POS_KO, scanAll, wordAsMatch, type LexPick, type ScanResult } from '../../core/lexicon';
@@ -109,6 +110,10 @@ interface FindState {
   aiKnown?: boolean;
   /** (L42-1) 전체 펼침일 때 따로 접어 둔 줄 */
   closed?: Set<string>;
+  /** (L44) 고르는 방식: 빈칸으로 고르기(정답을 가림) / 단어와 뜻 보기. 새 찾기는 빈칸으로 시작한다(저장하지 않는다) */
+  pickMode?: 'blank' | 'term';
+  /** (L44) 빈칸으로 고르는 동안 하나만 열어 본 줄 */
+  peek?: Set<string>;
   /** (L39) AI 결과를 방금 받았다: 다음에 목록을 그린 뒤 그 자리(추천 · 빈 결과 안내 · 실패 안내)를 한 번 보이게 한다 */
   aiFocus?: 'recs' | 'empty' | 'fail';
   /** (L25) 이번 찾기에서 이미 담은 사전 추천(문장) */
@@ -829,13 +834,83 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       if (app.store.choice !== 'temp') void app.store.commit('settings');
       rerender();
     };
-    const viewToggle = h('div.uview', sview ? null : btn(expandAll ? '전체 접기' : '전체 펼치기', flipAll, 'sm ghost', { id: 'expand-all', 'data-expanded': String(expandAll), 'aria-label': expandAll ? '모든 줄의 문장 접기' : '모든 줄의 문장 펼치기' }), btn(sview ? '표현으로 보기' : '문장으로 보기', switchView, 'sm', { id: 'view-toggle', 'data-view': sview ? 'sentence' : 'term', 'aria-label': sview ? '표현 목록으로 보기' : '문장으로 보기(원문과 번역 함께)' }));
+    const bview = (st.pickMode ?? (CONFIG.features.blankPick ? 'blank' : 'term')) === 'blank' && !sview;
+    const peek = (st.peek ??= new Set<string>());
+    // (L44) 고르는 방식 전환: 선택 · 고른 뜻 · 순서 · 담음 상태는 그대로다. 빈칸으로 돌아오면 하나씩 열어 본 것은 다시 가린다.
+    const setMode = (m: 'blank' | 'term') => ((st.pickMode = m), m === 'blank' ? peek.clear() : undefined, rerender());
+    const modeNow = sview ? 'term' : bview ? 'blank' : 'term';
+    const modeToggle = h(
+      'div.seg.umode',
+      { id: 'pick-mode', role: 'group', 'aria-label': '고르는 방식' },
+      h('button' + (modeNow === 'blank' ? '.on' : ''), { type: 'button', id: 'mode-blank', 'aria-pressed': String(modeNow === 'blank'), onclick: () => (sview ? ((data.settings.findView = 'term'), (st.pickMode = 'blank'), peek.clear(), rerender()) : setMode('blank')) }, '빈칸으로 고르기'),
+      h('button' + (modeNow === 'term' ? '.on' : ''), { type: 'button', id: 'mode-term', 'aria-pressed': String(modeNow === 'term'), onclick: () => setMode('term') }, '단어와 뜻 보기'),
+    );
+    const viewToggleOld = h('div.uview', sview ? null : btn(expandAll ? '전체 접기' : '전체 펼치기', flipAll, 'sm ghost', { id: 'expand-all', 'data-expanded': String(expandAll), 'aria-label': expandAll ? '모든 줄의 문장 접기' : '모든 줄의 문장 펼치기' }), btn(sview ? '표현으로 보기' : '문장으로 보기', switchView, 'sm', { id: 'view-toggle', 'data-view': sview ? 'sentence' : 'term', 'aria-label': sview ? '표현 목록으로 보기' : '문장으로 보기(원문과 번역 함께)' }));
+    const viewToggle = [modeToggle, bview ? null : viewToggleOld];
     /** 한 줄: 체크 · 표현과 뜻 · (뜻 고르기 / 담음) · 문장 펼치기 */
-    const line = (o: { key: string; kind: 'd' | 'c' | 'a'; hint?: string; term: string; ko: string; en: any; koLine?: string; koTag?: string; tags?: any[]; foot?: any[]; act?: HTMLElement | null; need?: () => void }) => {
+    // (L44) 빈칸으로 고르기: 영어 표현과 뜻 제목을 숨기고, 실제로 출제될 자리를 단어 수만큼의 빈칸으로 보인다. 번역에서는 대응하는 부분이 확실할 때만 칠한다.
+    // 화면 읽기용 이름 · 접는 단추 · 알림에도 정답을 넣지 않는다. [이 표현만 보기]로 그 줄만 열어 볼 수 있다. 고르는 방식과 선택은 서로 독립이다.
+    let rowNo = 0;
+    /** 이 후보를 담으면 실제로 가려질 자리(퀴즈가 쓰는 규칙 그대로) */
+    const blankOf = (en: string, make: (sn: Sentence) => Card | null): { start: number; end: number } | undefined => {
+      try {
+        const sn = { id: 'peek', en, savedAt: '' } as unknown as Sentence;
+        const card = make(sn);
+        return card ? buildQuestion(card, sn).range : undefined;
+      } catch {
+        return undefined;
+      }
+    };
+    const blanks = (n: number) => h('span.ublanks', { role: 'img', 'aria-label': `빈칸 ${n}단어` }, Array.from({ length: n }, () => h('i.ublank', { 'aria-hidden': 'true' })));
+    /** 빈칸을 넣은 원문: 같은 말이 문장에 또 나오면 그것도 가린다 */
+    const maskedEn = (en: string, r: { start: number; end: number }) => {
+      const target = en.slice(r.start, r.end);
+      const n = target.trim().split(/\s+/).length;
+      const hide = (text: string): any[] => {
+        const at = target.trim().length > 1 ? text.toLowerCase().indexOf(target.toLowerCase()) : -1;
+        const whole = at >= 0 && !/[A-Za-z]/.test(text[at - 1] || '') && !/[A-Za-z]/.test(text[at + target.length] || '');
+        return whole ? [text.slice(0, at), blanks(n), ...hide(text.slice(at + target.length))] : [text];
+      };
+      return { n, nodes: [...hide(en.slice(0, r.start)), blanks(n), ...hide(en.slice(r.end))] };
+    };
+    const line = (o: { key: string; kind: 'd' | 'c' | 'a'; hint?: string; term: string; ko: string; en: any; koLine?: string; koTag?: string; tags?: any[]; foot?: any[]; act?: HTMLElement | null; need?: () => void; raw?: string; mask?: { start: number; end: number }; meaning?: string; exprId?: string; koSure?: boolean; study?: { ko: string; start?: number; end?: number } }) => {
       const done = saved.has(o.key);
       const on = sel.has(o.key);
+      const no = ++rowNo;
+      const hidden = bview && !peek.has(o.key) && !!o.raw && !!o.mask;
+      const peekBtn = bview && o.raw && o.mask ? h('button.linkbtn.upeek', { type: 'button', 'data-peek': o.key, 'aria-expanded': String(!hidden), onclick: (e: Event) => (e.stopPropagation(), hidden ? peek.add(o.key) : peek.delete(o.key), rerender()) }, hidden ? '이 표현만 보기' : '다시 가리기') : null;
+      if (hidden) {
+        const m = maskedEn(o.raw!, o.mask!);
+        // 번역: 학습용 번역의 검증된 구간 → 확정된 기존 번역에서 확실히 찾은 구간. 참고 번역 · 문단 · 못 찾은 경우는 칠하지 않는다.
+        const span = o.study && o.study.start !== undefined ? ([o.study.start, o.study.end!] as [number, number]) : !o.study && o.koSure && o.koLine && o.meaning ? koMeaningSpan(o.meaning, o.koLine, o.exprId || '') : undefined;
+        const koText = o.study?.ko || o.koLine;
+        const ko = koText
+          ? h('div.ko', span ? [koText.slice(0, span[0]), h('mark.pairmark', koText.slice(span[0], span[1])), koText.slice(span[1])] : koText, ' ', h('span.tiny', o.study ? '· 학습용 번역' : o.koTag || '· 기존 번역'))
+          : // 문장 번역이 없으면 뜻을 보여 준다(문장 번역과 구별한다). 뜻을 아직 고르지 않은 줄에는 없다.
+            o.meaning
+            ? h('div.ko.umeaning', h('span.tiny', '뜻 · '), o.meaning)
+            : null;
+        return h(
+          'div.urow.ublankrow' + (on ? '.on' : '') + (done ? '.saved' : '') + (o.kind === 'd' ? '.lexpick' : ''),
+          { 'data-kind': o.kind, 'data-key': o.key, 'data-saved': done ? '1' : undefined, 'data-hint': o.hint, 'data-hidden': '1' },
+          h(
+            'button.ucheck',
+            { type: 'button', role: 'checkbox', 'aria-checked': String(on || done), 'aria-label': `표현 후보 ${no} ${done ? '담음' : on ? '선택 해제' : '선택'}`, disabled: done ? true : undefined, onclick: () => (o.need && !on ? o.need() : toggle(o.key)) },
+            h('span.check', { html: ICON.check }),
+          ),
+          h(
+            'div.grow.umain',
+            { onclick: () => (done ? undefined : o.need && !on ? o.need() : toggle(o.key)) },
+            h('div.row.wrap.utags', h('span.chip.pri.ucount-words', `영어 ${m.n}단어`), o.tags || []),
+            h('div.uex.open', h('div.en', { lang: 'en' }, m.nodes), ko),
+            o.need ? h('div.tiny.uneed', '뜻을 고르는 화면에서는 영어 표현이 보여요.') : null,
+          ),
+          done ? h('span.chip.acorn.udone', '담음') : o.act || null,
+          h('div.ufoot', peekBtn, o.foot || []),
+        );
+      }
       // (L32) 문장으로 보기에서는 모든 줄에 원문(활용형 강조, 빈칸 없음)과 기존 번역을 먼저 보인다. 표현으로 보기(기본)에서는 줄마다 펼칠 수 있다.
-      const open = sview || isOpen(o.key);
+      const open = sview || isOpen(o.key) || (bview && peek.has(o.key));
       const ctx = open ? h('div.uex', h('div.en', { lang: 'en' }, o.en), o.koLine ? h('div.ko', o.koLine, ' ', h('span.tiny', o.koTag || '· 기존 번역')) : null) : null;
       return h(
         'div.urow' + (on ? '.on' : '') + (done ? '.saved' : '') + (o.kind === 'd' ? '.lexpick' : '') + (sview ? '.sview' : ''),
@@ -855,12 +930,12 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
           sview ? null : ctx,
         ),
         done ? h('span.chip.acorn.udone', '담음') : o.act || null,
-        sview ? null : h('button.uexp', { type: 'button', 'aria-expanded': String(open), 'aria-label': `${o.term} 문장 ${open ? '접기' : '보기'}`, onclick: () => (flipRow(o.key), rerender()) }, open ? '⌃' : '⌄'),
+        sview || bview ? null : h('button.uexp', { type: 'button', 'aria-expanded': String(open), 'aria-label': `${o.term} 문장 ${open ? '접기' : '보기'}`, onclick: () => (flipRow(o.key), rerender()) }, open ? '⌃' : '⌄'),
         // 전환 단추와 안내는 줄 전체 폭을 쓴다(좁은 화면에서 긴 표현이 여러 줄로 쪼개지지 않게).
-        o.foot?.some(Boolean) ? h('div.ufoot', o.foot) : null,
+        o.foot?.some(Boolean) || peekBtn ? h('div.ufoot', peekBtn, o.foot || []) : null,
       );
     };
-    const dictRow = (p: LexPick) => line({ key: dKey(p), kind: 'd', term: p.match.display, ko: p.match.ko, en: markExpr(p.en, p.match.start, p.match.end, p.match.word ? undefined : p.match.exprId), koLine: p.ko, tags: [p.match.levelHint ? chip(`추정 ${p.match.levelHint}`) : null].filter(Boolean), foot: [altBtn(p.en), swapNote(p.en)] });
+    const dictRow = (p: LexPick) => line({ key: dKey(p), kind: 'd', term: p.match.display, ko: p.match.ko, en: markExpr(p.en, p.match.start, p.match.end, p.match.word ? undefined : p.match.exprId), koLine: p.ko, tags: [p.match.levelHint ? chip(`추정 ${p.match.levelHint}`) : null].filter(Boolean), foot: [altBtn(p.en), swapNote(p.en)], raw: p.en, mask: blankOf(p.en, (sn) => cardFromMatch(sn, p.match, { id: 'peek', at: '' })), meaning: p.match.ko, exprId: p.match.exprId, koSure: !!p.ko && !p.approx });
     const cfRow = (c: LexPick) => {
       const k = cKey(c);
       const mine = picked[k];
@@ -875,6 +950,11 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         ko,
         en: markExpr(c.en, c.match.start, c.match.end, c.match.word ? undefined : c.match.exprId),
         koLine: c.ko,
+        raw: c.en,
+        mask: blankOf(c.en, (sn) => cardFromMatch(sn, c.match, { id: 'peek', at: '' })),
+        meaning: mine ? mine.ko : undefined,
+        exprId: c.match.exprId,
+        koSure: !!c.ko && !c.approx && !!mine,
         tags: [(c.match as any).again === 'new' ? chip('새로운 뜻', 'pri') : (c.match as any).again === 'compare' ? chip('뜻 비교') : null, tierTag(c), c.match.word ? chip(isLower(c) ? 'C1 낱말' : '낱말') : null, c.match.levelHint ? chip(`추정 ${c.match.levelHint}`) : null].filter(Boolean),
         foot: [altBtn(c.en), swapNote(c.en)],
         act: btn(mine ? '뜻 변경' : '뜻 고르기', () => chooseSense(c), 'sm sense-btn', { 'data-cf': k }),
@@ -895,6 +975,11 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         // (L41 개정) 학습용 번역이 있으면 그것을 보인다(기존 번역은 그대로 저장된다)
         koLine: r.cand.studyKo?.ko || r.source.ko || st.trs?.[en],
         koTag: r.cand.studyKo ? '· 학습용 번역' : r.source.ko ? undefined : '· AI 번역',
+        raw: en,
+        mask: at === undefined ? undefined : blankOf(en, (sn) => makeCardFromCandidate(sn, r.cand, at, app.store.clock)),
+        meaning: r.cand.meaningKo,
+        koSure: !!r.source.ko && (r.source as any).link !== 'unconfirmed' && !(r.source as any).approx,
+        study: r.cand.studyKo,
         tags: [r.cand.estLevel ? chip(`AI 추정 ${r.cand.estLevel}`) : null, r.cand.studyKo ? chip('학습용 번역') : null].filter(Boolean),
         act: at === undefined ? btn('위치 고르기', () => (openRow(k), (app.scratch.findPos = k), rerender()), 'sm sense-btn') : null,
         need: at === undefined ? () => (openRow(k), (app.scratch.findPos = k), rerender()) : undefined,
@@ -1077,7 +1162,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       aiOn || jobView
         ? jobView
           ? btn(jobView.state === 'waiting' ? '✦ AI 추천 기다리는 중' : jobView.state === 'done' ? `✦ 추천 결과 보기 · ${jobView.count}개` : '✦ AI 추천 결과 확인', () => openAiJob(app, st), 'block ai-entry' + (jobView.state === 'waiting' ? '' : ' ready'), { id: 'lex-ai', 'data-job': jobView.state })
-          : btn(['✦ AI로 표현 더 찾기 ', h('span', { 'aria-hidden': 'true' }, '›')], () => ((st.lexSkip = true), rerender()), 'block ai-entry', { id: 'lex-ai' })
+          : btn(['✦ AI로 채팅 표현 더 찾기 ', h('span', { 'aria-hidden': 'true' }, '›')], () => ((st.lexSkip = true), rerender()), 'block ai-entry ready', { id: 'lex-ai' })
         : null,
       app.scratch.findNote ? h('div.banner.warn', { id: 'find-note', role: 'status' }, app.scratch.findNote) : null,
       st.failed ? h('div.banner.bad', { id: 'ai-error' }, `${st.failed} 고른 표현은 그대로예요. 사전에서 찾은 표현은 그대로 담을 수 있어요.`) : null,

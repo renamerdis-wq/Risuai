@@ -152,14 +152,16 @@ describe('기존 카드로 바꾸기', () => {
 describe('탐색과 선별', () => {
   const answer = (text: string, i: number) => ({ ...extractAnswer(text), recency: i, msgId: 'm' + i });
   const filler = Array.from({ length: 9 }, (_, i) => `Mara walked slowly along street number ${'one two three four five six seven eight nine'.split(' ')[i]} today.`).join(' ');
-  it('전체 탐색은 표현이 있는 문장을 놓치지 않고, 문장당 한 장·같은 표현 한 번·최대 세 장만 추천한다', () => {
+  it('전체 탐색은 표현이 있는 문장을 놓치지 않고, 문장당 한 장·같은 표현 한 번·최대 다섯 장만 추천한다(L44. 이 자료에는 넷이 있다)', () => {
     const a = answer(`${filler} She looked away and all of a sudden let out a sigh. He looked away too. In the meantime, the noise died down. At first glance it seemed fine.`, 0);
     const all = scanAll([a], index, { level: 'B1' });
     expect(all.scanned).toBe(13);
     expect(all.candidates.length).toBeLessThanOrEqual(10);
-    expect(all.picks).toHaveLength(3);
-    expect(new Set(all.picks.map((p) => p.en)).size).toBe(3);
-    expect(new Set(all.picks.map((p) => p.match.exprId)).size).toBe(3);
+    expect(all.picks).toHaveLength(4);
+    expect(new Set(all.picks.map((p) => p.en)).size).toBe(4);
+    expect(new Set(all.picks.map((p) => p.match.exprId)).size).toBe(4);
+    // 상한을 셋으로 주면 예전처럼 셋이다
+    expect(scanAll([a], index, { level: 'B1', maxPicks: 3 }).picks).toHaveLength(3);
     // 기존 방식은 답변당 두 문장만 보므로 같은 자료에서 덜 찾는다
     const old = scanPicked(pickCandidates([a], 'B1'), index, { level: 'B1' });
     expect(old.scanned).toBe(2);

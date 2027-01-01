@@ -12,7 +12,8 @@ export const CONFIG = {
   /** 복습 간격(일) */
   intervals: [1, 3, 7, 14, 30],
   recent: { answers: 5, perAnswer: 2, total: 10 },
-  recommend: { max: 3 },
+  /** (L44) 바로 담기 · AI 추천 각각 최대 5개(3 → 5). 모자라도 자동으로 더 요청하지 않는다 */
+  recommend: { max: 5 },
   analyze: { perSentence: 2 },
   daily: { defaultNew: 3 },
   defaultLevel: 'A2' as Cefr,
@@ -50,7 +51,7 @@ export const CONFIG = {
     snowItem: 'effect.snow',
   },
   /** 아직 열지 않은 학습 유형. 구현되면 true 로 바꾼다. */
-  features: { /** (L34) 뜻 확인 구역을 접어 둔다(바로 담을 표현이 있을 때). 개발 화면의 예전 시험은 cffold=off 로 편다 */ confirmFolded: true, /** (L42-1) 표현 목록의 줄마다 원문과 번역을 처음부터 펼쳐 둔다. 개발 화면의 예전 시험은 expand=off 로 접은 채 시작한다 */ expandRows: true, /** (L32) 첫 학습 안내(말풍선 · 한 번의 빛). 개발 화면의 다른 시험은 firstguide=off 로 끈다 */ firstGuide: true, /** 기기 사전으로 표현 찾기(v0.7). 끄면 예전 후보 목록부터 보여 준다 */ localLexicon: true, /** 잉수가 먼저 준비하는 선물(계절 선물, 친밀도 편지). 첫 답례는 이것과 무관하게 동작한다 */ ingsuGifts: true, /** 선물 도착 알림 창을 자동으로 띄운다(사용자가 설정에서 끌 수 있다) */ /** (L25) [오늘의 표현 담기]에 들어가도 채팅을 읽지 않고, 안의 [채팅에서 표현 찾기]를 눌러야 읽는다 */ findIntro: true, giftPopup: true, /** 선물 도착 창을 저절로 띄울지의 기본값(L25: 기본은 끔. 설정에서 켠 사람만 저절로 뜬다) */ giftPopupDefault: false, /** 표현이 모자랄 때 낱말 후보를 뜻 확인 목록에 더한다(묶음당 최대 3개) */ localWords: true, /** 기존 사용자에게 하루 학습량을 한 번 묻는다 */ planAsk: true, /** 채팅 화면의 작은 잉수를 기본으로 켠다(처음 한 번 리수의 권한 창이 뜬다) */ floatDefault: true, /** 신규 사용자에게 오늘 화면에서 첫인사를 한 번 보여 준다 */ hello: true, grammar: false, listening: false },
+  features: { /** (L34) 뜻 확인 구역을 접어 둔다(바로 담을 표현이 있을 때). 개발 화면의 예전 시험은 cffold=off 로 편다 */ confirmFolded: true, /** (L42-1) 표현 목록의 줄마다 원문과 번역을 처음부터 펼쳐 둔다. 개발 화면의 예전 시험은 expand=off 로 접은 채 시작한다 */ expandRows: true, /** (L44) 표현 담기 목록은 정답을 가린 '빈칸으로 고르기'로 시작한다. 개발 화면의 예전 시험은 blank=off 로 단어와 뜻부터 본다 */ blankPick: true, /** (L32) 첫 학습 안내(말풍선 · 한 번의 빛). 개발 화면의 다른 시험은 firstguide=off 로 끈다 */ firstGuide: true, /** 기기 사전으로 표현 찾기(v0.7). 끄면 예전 후보 목록부터 보여 준다 */ localLexicon: true, /** 잉수가 먼저 준비하는 선물(계절 선물, 친밀도 편지). 첫 답례는 이것과 무관하게 동작한다 */ ingsuGifts: true, /** 선물 도착 알림 창을 자동으로 띄운다(사용자가 설정에서 끌 수 있다) */ /** (L25) [오늘의 표현 담기]에 들어가도 채팅을 읽지 않고, 안의 [채팅에서 표현 찾기]를 눌러야 읽는다 */ findIntro: true, giftPopup: true, /** 선물 도착 창을 저절로 띄울지의 기본값(L25: 기본은 끔. 설정에서 켠 사람만 저절로 뜬다) */ giftPopupDefault: false, /** 표현이 모자랄 때 낱말 후보를 뜻 확인 목록에 더한다(묶음당 최대 3개) */ localWords: true, /** 기존 사용자에게 하루 학습량을 한 번 묻는다 */ planAsk: true, /** 채팅 화면의 작은 잉수를 기본으로 켠다(처음 한 번 리수의 권한 창이 뜬다) */ floatDefault: true, /** 신규 사용자에게 오늘 화면에서 첫인사를 한 번 보여 준다 */ hello: true, grammar: false, listening: false },
   /** 상점 아이템을 manifest 의 enabled 와 다르게 켜거나 끌 때 쓴다(예: { 'effect.crown': true }) */
   shopFlags: {} as Record<string, boolean>,
 } as const;
