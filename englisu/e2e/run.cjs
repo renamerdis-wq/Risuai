@@ -9735,7 +9735,7 @@ async function chooseDevice(page) {
     const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     const list = (p) => dev(p, () => {
       const rows = [...document.querySelectorAll('.urow[data-key]')];
-      const one = (r) => { const en = r.querySelector('.uex .en'); const c = r.querySelector('.ucheck'); return { key: r.dataset.key, kind: r.dataset.kind, hidden: r.dataset.hidden === '1', on: r.classList.contains('on'), saved: r.classList.contains('saved'), term: (r.querySelector('.uterm') || {}).textContent || null, n: r.querySelectorAll('.uex .ublanks').length ? r.querySelector('.uex .ublanks').querySelectorAll('.ublank').length : 0, chip: (r.querySelector('.ucount-words') || {}).textContent || null, en: en ? en.textContent : null, aria: [c.getAttribute('aria-label'), ...[...r.querySelectorAll('button')].map((b) => b.getAttribute('aria-label') || b.textContent)].join(' | '), text: r.innerText, peek: (r.querySelector('.upeek') || {}).textContent || null, mark: (r.querySelector('.uex mark') || {}).textContent || null }; };
+      const one = (r) => { const en = r.querySelector('.uex .en'); const c = r.querySelector('.ucheck'); return { key: r.dataset.key, kind: r.dataset.kind, hidden: r.dataset.hidden === '1', on: r.classList.contains('on'), saved: r.classList.contains('saved'), term: (r.querySelector('.uterm') || {}).textContent || null, n: r.querySelector('.uex .ublanks.main') ? r.querySelector('.uex .ublanks.main').querySelectorAll('.ublank').length : 0, dups: r.querySelectorAll('.uex .ublanks.dup').length, chip: (r.querySelector('.ucount-words') || {}).textContent || null, en: en ? en.textContent : null, aria: [c.getAttribute('aria-label'), ...[...r.querySelectorAll('button')].map((b) => b.getAttribute('aria-label') || b.textContent)].join(' | '), text: r.innerText, peek: (r.querySelector('.upeek') || {}).textContent || null, mark: (r.querySelector('.uex mark') || {}).textContent || null }; };
       const b = (id) => document.querySelector(id);
       return { rows: rows.map(one), dict: document.querySelectorAll('#sec-dict .urow[data-key]').length, ai: document.querySelectorAll('#sec-ai .urow[data-key]').length, blankOn: b('#mode-blank') ? b('#mode-blank').getAttribute('aria-pressed') : null, termOn: b('#mode-term') ? b('#mode-term').getAttribute('aria-pressed') : null, modeH: b('#mode-blank') ? Math.round(b('#mode-blank').getBoundingClientRect().height) : 0, aiBtn: b('#lex-ai') ? b('#lex-ai').textContent.trim() : null, aiTop: b('#lex-ai') && b('#pick-mode') ? b('#lex-ai').getBoundingClientRect().top < b('#pick-mode').getBoundingClientRect().top : null, expandAll: !!b('#expand-all'), sel: (document.querySelector('#lex-count') || document.querySelector('.ubar b') || {}).textContent || '', reqs: window.__dev.requests.length, top: document.querySelector('main').scrollTop, fits: document.documentElement.scrollWidth <= innerWidth, toast: (document.querySelector('.toast') || {}).textContent || '' };
     });
@@ -9818,6 +9818,34 @@ async function chooseDevice(page) {
       if (w === 390) await shot(p, '208-blank-ai-390');
       expect(want.length === 2 && p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
       await p.context().close();
+    }
+    // (2.6.0 검수) 같은 낱말이 문장에 또 나올 때: 다른 낱말의 일부(overlooked)는 그대로 두고, 독립된 낱말은 출제 자리의 앞이든 뒤든 대소문자가 달라도 모두 가린다. 적을 칸은 하나다
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const r = await open('date=2026-06-10&chat=en&lex=on&blank=on&expand=on', undefined, mob(w, hgt));
+      await skipOnboarding(r);
+      await dev(r, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; a.store.data.level.expression.manual = 'A2'; await a.store.commit('settings'); });
+      // 먼저 한 번 읽어 가상 채팅의 사본을 만든다
+      await dev(r, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; a.go('find', { read: true }); });
+      await r.waitForTimeout(700);
+      const CASES = [
+        ['He looked down at the overlooked clue and looked again.', 'He ▢ down at the overlooked clue and ░ again.'],
+        ['Looked at twice, the overlooked door looked down at the street.', null],
+        ['She looked up, and he looked down at the map.', null],
+      ];
+      for (const [en, want] of CASES) {
+        // 가상 채팅의 사본에서 답변을 지어낸 한 문장으로 바꾼 뒤 다시 읽는다(앞뒤에 평범한 문장을 둔다).
+        await dev(r, (en) => { const a = window.__dev.app; const live = window.__liveChat; const own = live.messages.filter((m) => m.role !== 'user'); const keep = own[own.length - 1]; keep.data = 'The rain had stopped an hour ago. ' + en + ' Nobody spoke for a while.'; live.messages = [keep]; delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find', { read: true }); }, en);
+        await r.waitForSelector('#lex-head, #find-read, .urow[data-key]', { timeout: 6000 }).catch(() => {});
+        await r.waitForTimeout(400);
+        const got = await dev(r, () => [...document.querySelectorAll('.urow[data-key][data-hidden]')].map((row) => { const en = row.querySelector('.uex .en'); let shown = ''; for (const nd of en.childNodes) shown += nd.nodeType === 3 ? nd.textContent : nd.classList.contains('main') ? '▢'.repeat(nd.querySelectorAll('.ublank').length) : '░'; return { shown, main: row.querySelectorAll('.ublanks.main .ublank').length, chip: (row.querySelector('.ucount-words') || {}).textContent, dupStyle: row.querySelector('.ublank.dup') ? getComputedStyle(row.querySelector('.ublank.dup')).borderBottomStyle : null, fits: row.scrollWidth <= row.clientWidth + 1 }; }));
+        const row = got.find((x) => /▢/.test(x.shown));
+        if (!row) { expect(false, `${w}px "${en}": 가려진 줄이 없음(시험 자료를 읽지 못함): ` + JSON.stringify(got)); continue; }
+        const visible = row.shown.replace(/overlooked/gi, '');
+        expect(!/\blooked\b/i.test(visible) && /overlooked/.test(row.shown) === /overlooked/.test(en) && row.main === 1 && row.chip === '영어 1단어' && (!/░/.test(row.shown) || row.dupStyle === 'dashed') && row.fits && (want === null || row.shown === want), `${w}px "${en}" → "${row.shown}": 독립된 looked 는 모두 가리고 overlooked 는 그대로 · 적을 칸은 하나(반복은 점선으로 구분): ` + JSON.stringify(row));
+      }
+      if (w === 320) await shot(r, '209-blank-repeat-320');
+      expect(r.errors.length === 0, `${w}px 반복 낱말: 오류 없음: ` + r.errors.join(' | '));
+      await r.context().close();
     }
     // 뜻 확인이 필요한 줄: 가려져 있고, 뜻을 고르는 화면에서는 영어 표현이 보인다는 것을 미리 알린다. 승인을 취소하면 보내지 않는다
     const c = await open('date=2026-06-10&chat=lex&lex=on&ai=ok&blank=on&expand=on&cffold=off', undefined, mob(390, 844));

@@ -861,15 +861,30 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         return undefined;
       }
     };
-    const blanks = (n: number) => h('span.ublanks', { role: 'img', 'aria-label': `빈칸 ${n}단어` }, Array.from({ length: n }, () => h('i.ublank', { 'aria-hidden': 'true' })));
-    /** 빈칸을 넣은 원문: 같은 말이 문장에 또 나오면 그것도 가린다 */
+    const blanks = (n: number) => h('span.ublanks.main', { role: 'img', 'aria-label': `빈칸 ${n}단어` }, Array.from({ length: n }, () => h('i.ublank', { 'aria-hidden': 'true' })));
+    /** 같은 말이 문장에 또 나온 자리: 가리되 출제 칸과 다르게 그린다(적을 단어 수로 세지 않게) */
+    const veil = () => h('span.ublanks.dup', { role: 'img', 'aria-label': '가린 말' }, h('i.ublank.dup', { 'aria-hidden': 'true' }));
+    /** 빈칸을 넣은 원문: 같은 말이 문장에 또 나오면(대소문자 무관, 독립된 낱말일 때만) 그것도 가린다. 다른 낱말의 일부(overlooked 안의 looked)는 그대로 둔다 */
     const maskedEn = (en: string, r: { start: number; end: number }) => {
-      const target = en.slice(r.start, r.end);
-      const n = target.trim().split(/\s+/).length;
+      const target = en.slice(r.start, r.end).trim();
+      const n = target.split(/\s+/).length;
+      const low = target.toLowerCase();
       const hide = (text: string): any[] => {
-        const at = target.trim().length > 1 ? text.toLowerCase().indexOf(target.toLowerCase()) : -1;
-        const whole = at >= 0 && !/[A-Za-z]/.test(text[at - 1] || '') && !/[A-Za-z]/.test(text[at + target.length] || '');
-        return whole ? [text.slice(0, at), blanks(n), ...hide(text.slice(at + target.length))] : [text];
+        if (low.length < 2) return [text];
+        const out: any[] = [];
+        const hay = text.toLowerCase();
+        let from = 0;
+        let at = hay.indexOf(low);
+        while (at >= 0) {
+          // 독립된 낱말일 때만 가린다. 부분 일치는 건너뛰고 그다음 자리부터 계속 찾는다.
+          if (!/[A-Za-z0-9'’]/.test(text[at - 1] || '') && !/[A-Za-z0-9]/.test(text[at + low.length] || '')) {
+            out.push(text.slice(from, at), veil());
+            from = at + low.length;
+            at = hay.indexOf(low, from);
+          } else at = hay.indexOf(low, at + 1);
+        }
+        out.push(text.slice(from));
+        return out;
       };
       return { n, nodes: [...hide(en.slice(0, r.start)), blanks(n), ...hide(en.slice(r.end))] };
     };

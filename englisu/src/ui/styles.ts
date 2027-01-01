@@ -865,6 +865,8 @@ header.top.fit.fit4 h1 .logo{display:none}
 .umode button{flex:1;min-height:44px;font-weight:800}
 .ublanks{white-space:nowrap}
 .ublank{display:inline-block;width:2.6em;height:1.15em;margin:0 2px;vertical-align:-.2em;border-bottom:3px solid var(--pri);border-radius:6px 6px 0 0;background:var(--pri-soft)}
+/* 같은 말이 또 나온 자리: 출제 칸이 아니라는 것이 보이게 점선 · 옅은 바탕으로 가린다 */
+.ublank.dup{width:2.2em;border-bottom:2px dashed var(--ink3,#9a93a6);background:rgba(120,110,140,.10)}
 .ublankrow .uex{margin-top:6px;padding-top:0;border-top:0}
 .ublankrow .umeaning{color:var(--ink2)}
 .upeek{min-height:36px;font-size:13.5px}
