@@ -1,0 +1,5 @@
+{"raw":"“I can wait,” he said. “Possibly until dawn?”","split":[["“I can wait,” he said.",false],["“Possibly until dawn?”",true]],"shown":["B1","B2"]}
+{"raw":"\"I can wait,\" he said. \"Possibly until dawn?\"","split":[["\"I can wait,\" he said.",false],["\"Possibly until dawn?\"",true]],"shown":["B1","B2"]}
+{"raw":"“I can wait,” he said.\n\n“Possibly until dawn?”","split":[["“I can wait,” he said.",false],["“Possibly until dawn?”",true]],"shown":["B1","B2"]}
+{"raw":"“Possibly until dawn?”","split":[["“Possibly until dawn?”",true]],"shown":["B1","B2"]}
+{"raw":"“I can wait,” he said. “Possibly.”","split":[["“I can wait,” he said.",false],["“Possibly.”",true]],"shown":[]}
