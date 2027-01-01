@@ -1,4 +1,4 @@
-/** (L41 개정) 학습용 해석: 고른 표현마다 그 뜻이 드러나는 한 문장. 대응 구절 하나를 [[ ]] 로 표시해 받는다. 이상하면 해석만 버리고 추천은 유지한다 */
+/** (L41 개정) 학습용 번역: 고른 표현마다 그 뜻이 드러나는 한 문장. 대응 구절 하나를 [[ ]] 로 표시해 받는다. 이상하면 해석만 버리고 추천은 유지한다 */
 import { describe, expect, it } from 'vitest';
 import { buildRequest, studyKoOf, validateResponse } from '../src/core/analysis';
 import { makeCardFromCandidate, studyKey, studyKoFor } from '../src/core/cards';
@@ -7,7 +7,7 @@ const S = [{ n: 's1', en: 'Where could you possibly be taking me?', ko: '저를 
 const item = (n: string, quote: string, meaningKo: string, extra: any = {}) => ({ sentenceId: n, quote, meaningKo, ...extra });
 const at = (x: { ko: string; start?: number; end?: number } | undefined) => (x && x.start !== undefined ? x.ko.slice(x.start, x.end) : null);
 
-describe('L41 개정 · 학습용 해석', () => {
+describe('L41 개정 · 학습용 번역', () => {
   it('끄면 요청은 예전과 글자 하나 다르지 않다. 켜면 지시문과 필드 이름이 더해진다(기존 번역이 있는 문장도 대상이다). 문장 분석에는 붙이지 않는다', () => {
     const old = buildRequest('recommend', S as any, 'B1', false);
     expect(buildRequest('recommend', S as any, 'B1', false, false, false)).toEqual(old);

@@ -42,13 +42,13 @@ export interface ExpressionCandidate {
   example?: { en: string; ko: string };
   noteKo?: string;
   /**
-   * (L41 개정) 학습용 해석: 이 표현의 뜻이 드러나게 옮긴 그 문장 한 줄. 기존(소설) 번역과 따로다(그것은 건드리지 않는다).
+   * (L41 개정) 학습용 번역: 이 표현의 뜻이 드러나게 옮긴 그 문장 한 줄. 기존(소설) 번역과 따로다(그것은 건드리지 않는다).
    * start · end 는 해석 안에서 표현에 대응하는 구절 하나의 자리(표식이 분명했을 때만). 검증을 통과한 것만 남는다.
    */
   studyKo?: StudyKo;
 }
 
-/** 학습용 해석과, 그 안에서 표현에 대응하는 구절의 자리 */
+/** 학습용 번역과, 그 안에서 표현에 대응하는 구절의 자리 */
 export interface StudyKo {
   ko: string;
   start?: number;
@@ -71,7 +71,7 @@ const LEVEL_GUIDE: Record<string, string> = {
 
 /** 전송할 메시지를 만든다. 화면의 "보낼 내용 펼치기"는 이 결과를 그대로 보여준다. */
 /**
- * (L41 개정) study: 고른 표현마다 '학습용 해석' 한 문장을 함께 받는다. 추천(recommend)에서만 쓴다. 호출을 늘리지 않고, 표현을 고르지 않은 문장은 옮기지 않는다.
+ * (L41 개정) study: 고른 표현마다 '학습용 번역' 한 문장을 함께 받는다. 추천(recommend)에서만 쓴다. 호출을 늘리지 않고, 표현을 고르지 않은 문장은 옮기지 않는다.
  * 기존 번역이 있는 문장도 받는다(소설 번역은 의역이라 배울 뜻이 빠질 수 있다). 끄면 요청은 예전과 글자 하나 다르지 않다.
  */
 export function buildRequest(kind: AnalysisKind, sentences: RequestSentence[], level: Cefr, includeKo: boolean, lean = false, study = false): ChatMessage[] {
@@ -146,7 +146,7 @@ function extractJson(raw: string): unknown {
 const str = (v: unknown, max = 200): string | undefined => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined);
 
 /**
- * (L41 개정) 학습용 해석이 쓸 만한지 본다. 한 줄의 한국어 글이고(한글 두 자 이상 · 로마자가 한글보다 많지 않음), 지나치게 길지 않으며
+ * (L41 개정) 학습용 번역이 쓸 만한지 본다. 한 줄의 한국어 글이고(한글 두 자 이상 · 로마자가 한글보다 많지 않음), 지나치게 길지 않으며
  * (영어의 세 배 또는 160자), 꼬리표 · 코드 · JSON 조각 · 주소가 아니다. 아니면 undefined(해석만 버린다. 추천은 남는다).
  * 표식 [[ … ]] 이 꼭 한 쌍이고 안이 비지 않았을 때만 그 구절의 자리를 남긴다. 표식이 없거나 여럿이거나 어긋났으면 강조 없이 글만 남긴다.
  */
@@ -253,7 +253,7 @@ export interface ValidateOptions {
   lemmaOf?: (word: string) => string;
   /** 검증 결과의 수: 빈 응답과 '전부 무효'를 가르는 데 쓴다 */
   stats?: ValidateStats;
-  /** (L41 개정) 학습용 해석을 받아들일지: 요청에서 부탁했을 때 · 저장해 둔 결과를 다시 읽을 때만 */
+  /** (L41 개정) 학습용 번역을 받아들일지: 요청에서 부탁했을 때 · 저장해 둔 결과를 다시 읽을 때만 */
   study?: boolean;
 }
 export interface ValidateStats {
@@ -319,7 +319,7 @@ export function validateResponse(kind: AnalysisKind, raw: string, sentences: Req
     if (!sentence) return void (stats && stats.invalid++); // 요청에 없는 번호
     const c = validateOne(item, sentence);
     if (!c) return void (stats && stats.invalid++);
-    // (L41 개정) 학습용 해석: 부탁했을 때만 읽고, 해석으로 볼 수 있을 때만 남긴다. 이상하면 해석만 버리고 추천은 그대로 둔다.
+    // (L41 개정) 학습용 번역: 부탁했을 때만 읽고, 해석으로 볼 수 있을 때만 남긴다. 이상하면 해석만 버리고 추천은 그대로 둔다.
     const study = opt.study ? studyKoOf(item?.studyTranslationKo, sentence.en) : undefined;
     if (study) c.studyKo = study;
     // (L35 후속) 추천: 단독 인칭대명사 · 긴 문장 전체 인용 · 다섯 낱말 초과는 후보로 쓰지 않는다.

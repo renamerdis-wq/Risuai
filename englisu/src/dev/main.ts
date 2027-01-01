@@ -151,7 +151,7 @@ const host: Host = {
       }
       if (how === 'empty') return '[]';
       if (how === 'trjunk') {
-        // (L41 개정) 추천은 정상이고 학습용 해석만 이상한 답: 영어 그대로 · JSON 조각 · 지나치게 긴 글
+        // (L41 개정) 추천은 정상이고 학습용 번역만 이상한 답: 영어 그대로 · JSON 조각 · 지나치게 긴 글
         const list = JSON.parse(cannedRecommend(messages[messages.length - 1].content)) as any[];
         const bad = ['This is not Korean at all.', '{"ko":"조각"}', '길다 '.repeat(400)];
         return JSON.stringify(list.map((o, i) => ({ ...o, studyTranslationKo: bad[i % bad.length] })));
@@ -177,7 +177,7 @@ const host: Host = {
       if (dev.ai === 'bad') return 'Sure! Here are some ideas: 1) let out a sigh';
       // 한 문장 번역 요청(시험용 답): ai=trbad 이면 번역이 아닌 답을 돌려준다
       if (/translate one English sentence/.test(messages[0].content)) return dev.ai === 'trbad' ? 'Sure, here is the translation you asked for.' : '"가게가 문을 닫은 날, 미나는 잠시 간판을 바라보았다."';
-      // (L42-3) 학습용 해석만 따로 부탁하는 요청(시험용 답): ai=stbad 이면 해석이 아닌 답, ai=stplain 이면 표식이 없는 해석
+      // (L42-3) 학습용 번역만 따로 부탁하는 요청(시험용 답): ai=stbad 이면 해석이 아닌 답, ai=stplain 이면 표식이 없는 해석
       if (/write a study translation/.test(messages[0].content)) {
         const ask = JSON.parse(messages[1].content) as { meaningKo: string };
         if (dev.ai === 'stbad') return '{"studyKo":"Sorry, I cannot do that."}';
@@ -186,7 +186,7 @@ const host: Host = {
       // 뜻 확인 요청(시험용 답): ai=scnone 이면 "맞는 후보 없음", ai=scbad 이면 형식이 아닌 답
       if (/check dictionary meanings/.test(messages[0].content)) {
         if (dev.ai === 'scbad') return 'I think the first one is fine.';
-        // (L41 개정) 학습용 해석을 부탁받았으면 지어낸 해석을 붙인다(시험용 답)
+        // (L41 개정) 학습용 번역을 부탁받았으면 지어낸 해석을 붙인다(시험용 답)
         const wantStudy = /"studyKo"/.test(messages[0].content);
         if (dev.ai === 'scnone') return JSON.stringify({ fit: 0, ko: '손에 쥐다', why: '사전 후보와는 조금 다른 동작이에요.', ...(wantStudy ? { studyKo: '그는 그것을 [[손에 쥐었다]].' } : {}) });
         const cands = (JSON.parse(messages[1].content).candidates || []) as { n: number; ko: string }[];

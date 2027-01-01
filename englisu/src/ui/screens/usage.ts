@@ -18,7 +18,7 @@ const STATUS: Record<UsageEntry['status'], string> = {
   blocked: '예산으로 막음 · 호출 0회',
   cache: '저장된 분석 사용 · 호출 0회',
 };
-const FEATURE = { recommend: '표현 추천', analyze: '문장 분석', translate: '문장 번역', sense: '뜻 확인', study: '학습용 해석' } as const;
+const FEATURE = { recommend: '표현 추천', analyze: '문장 분석', translate: '문장 번역', sense: '뜻 확인', study: '학습용 번역' } as const;
 const PERIOD: Record<Period, string> = { today: '오늘', week: '최근 7일', month: '이번 달' };
 const num = (v: string): number | undefined => {
   const n = Number(v);

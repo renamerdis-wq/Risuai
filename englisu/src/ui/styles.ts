@@ -131,10 +131,10 @@ label.lab{display:block;font-size:12.5px;font-weight:800;color:var(--ink2);margi
 .tok.sel{background:var(--pri);color:var(--pri-ink)}
 .tok.has{box-shadow:inset 0 -3px 0 var(--pri-soft);}
 mark{background:var(--pri-soft);color:inherit;border-radius:6px;padding:1px 3px;box-shadow:inset 0 -2px 0 var(--pri)}
-.blank{display:inline-block;min-width:74px;border-bottom:3px solid var(--pri);border-radius:8px 8px 0 0;background:var(--pri-soft);text-align:center;padding:0 8px;font-weight:700;color:var(--pri);vertical-align:baseline}
+.blank,input.slot{display:inline-block;min-width:74px;border-bottom:3px solid var(--pri);border-radius:8px 8px 0 0;background:var(--pri-soft);text-align:center;padding:0 8px;font-weight:700;color:var(--pri);vertical-align:baseline}
 .blank.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
 .blank.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
-input.blank{font-family:inherit;font-size:inherit;outline:none;border-top:0;border-left:0;border-right:0;width:8ch;max-width:100%;line-height:1.3;padding:2px 8px}
+input:is(.blank,.slot){font-family:inherit;font-size:inherit;outline:none;border-top:0;border-left:0;border-right:0;width:8ch;max-width:100%;line-height:1.3;padding:2px 8px}
 .quiz-top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 6px}
 .q-left{padding:0 16px 4px;text-align:right;font-size:12.5px;font-weight:700;color:var(--ink2)}
 .quiz-top .bar{flex:1}
@@ -159,6 +159,14 @@ input.blank{font-family:inherit;font-size:inherit;outline:none;border-top:0;bord
 .fb .en{color:var(--ink);margin-top:6px;font-size:17px}
 .fb .ko{margin-top:2px}
 .hint{font-size:14px;color:var(--pri);font-weight:800;margin-top:12px;min-height:22px}
+/* (L43) 단어별 칸: 문장 안의 빈칸 자리에 단어 수만큼 칸을 둔다. 힌트는 칸 아래에 그 단어의 것만 보인다(한 줄 힌트는 화면 읽기용으로만 남긴다) */
+.slots{display:inline-flex;flex-wrap:wrap;gap:6px 6px;vertical-align:top;max-width:100%}
+.slot-cell{display:inline-flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
+.slots input.slot{min-width:0;min-height:40px;margin:0!important}
+.slots.multi input.slot{min-width:56px}
+.slot-hint{font-size:13px;font-weight:800;color:var(--pri);letter-spacing:.08em;line-height:1.3;margin-top:2px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.hint.hint-line{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;min-height:0}
+.q-count .count-pill{display:inline-block;background:var(--pri);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800}
 .acorns{font-size:38px;letter-spacing:6px;margin:10px 0}
 .acorns span{display:inline-block;animation:pop .45s both}
 .overlay{position:fixed;inset:0;background:rgba(20,14,28,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fadein .18s both}
@@ -269,7 +277,7 @@ main>.actionbar{margin-top:auto;padding-top:22px}
 /* 문제 풀이(v0.4) */
 /* 학습 표현 전체는 보라색 덩어리로, 실제로 입력할 빈칸은 그 안에서 따로 보이게 */
 .q-line .expr{background:var(--pri-soft);border-radius:9px;padding:3px 5px;box-shadow:inset 0 -2px 0 var(--pri);-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.q-line .expr input.blank{background:var(--card);margin:0 2px}
+.q-line .expr input:is(.blank,.slot){background:var(--card);margin:0 2px}
 .q-line .expr.done .blank{background:none;border:0;padding:0;margin:0;min-width:0;color:inherit;font-weight:800}
 .q-line .expr.done{font-weight:700}
 .ko-toggle{display:block;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);width:100%;text-align:left;color:var(--pri);font-weight:800;font-size:13px;min-height:36px}
@@ -281,8 +289,8 @@ main>.actionbar{margin-top:auto;padding-top:22px}
 .explain .ex-mean{font-size:16px;font-weight:800;color:var(--ink)}
 .explain .ex-body .ko{color:var(--ink2);font-weight:500}
 .blank.shown{background:var(--line);border-color:var(--ink3);color:var(--ink)}
-input.blank.bad{border-color:var(--bad);background:var(--bad-soft);color:var(--ink)}
-input.blank{display:inline-block;max-width:100%;vertical-align:baseline}
+input:is(.blank,.slot).bad{border-color:var(--bad);background:var(--bad-soft);color:var(--ink)}
+input:is(.blank,.slot){display:inline-block;max-width:100%;vertical-align:baseline}
 .q-line{overflow-wrap:anywhere}
 .fb .ex{margin-top:10px;padding-top:8px;border-top:1px dashed currentColor}
 .fb .ex .en{color:var(--ink)}
@@ -290,7 +298,7 @@ input.blank{display:inline-block;max-width:100%;vertical-align:baseline}
 html,body{word-break:keep-all;overflow-wrap:break-word}
 h1,h2,h3,.bal,.empty p,.sheet h3,.fb,.banner,.toast{text-wrap:balance}
 p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
-.en,.opt,input.blank,.pre{word-break:normal;overflow-wrap:anywhere}
+.en,.opt,input:is(.blank,.slot),.pre{word-break:normal;overflow-wrap:anywhere}
 .item .s{word-break:break-all}
 .acorn-count{display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 12px;border-radius:999px;background:var(--acorn-soft);color:var(--acorn);font-weight:900;font-size:14.5px;flex:none}
 /* 잉수의 서재: 배너(.study)가 배경 비율의 무대(.stage)를 잘라 보여준다 */
@@ -531,7 +539,7 @@ p,.muted,.tiny,.ko,.item .t{text-wrap:pretty}
   .pair{padding:11px;gap:9px}
   .actionbar.foot{padding-left:12px;padding-right:12px}
   .stat3 b{font-size:18px}
-  input.blank{max-width:60vw}
+  input:is(.blank,.slot){max-width:60vw}
 }
 .actionbar.foot{position:static;flex:none;margin:0;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 14px);background:var(--bg);box-shadow:0 -10px 14px -6px var(--bg);z-index:5}
 .actionbar>*{pointer-events:auto}
@@ -572,7 +580,7 @@ details.fold[open]>summary::after{content:'▴'}
 /* 키보드가 올라와 화면이 낮을 때: 뜻과 제출 버튼이 함께 보이도록 제목을 줄이고 단어 수 줄은 한 줄로 붙인다 */
 .typing .q-mean{font-size:18px;line-height:1.3}
 .typing .q-count{font-size:12.5px;margin-top:0}
-@media (max-height:520px){.typing .q-mean{font-size:17px}.typing .q-line{line-height:1.45}.typing input.blank{min-height:38px;padding-top:4px;padding-bottom:4px}}
+@media (max-height:520px){.typing .q-mean{font-size:17px}.typing .q-line{line-height:1.45}.typing input:is(.blank,.slot){min-height:38px;padding-top:4px;padding-bottom:4px}}
 /* 하루 학습량: 새 표현 · 복습 몫 */
 .goal-split{margin-top:6px;font-size:13px;font-weight:700;color:var(--ink2)}
 .goal-backlog{margin-top:4px;font-size:12.5px;color:var(--ink2)}
@@ -596,7 +604,7 @@ details.fold[open]>summary::after{content:'▴'}
 .pill.chat{min-width:44px;justify-content:center}
 .linkbtn{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
 .ko-toggle{min-height:44px}
-input.blank{min-height:44px;padding-top:8px;padding-bottom:8px}
+input:is(.blank,.slot){min-height:44px;padding-top:8px;padding-bottom:8px}
 .btn.sm{min-width:44px}
 .lvrow,.streak .lvrow{min-height:44px}
 .shop-btn .badge{font-size:12px;background:#C8323A}

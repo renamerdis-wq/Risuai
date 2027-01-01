@@ -93,7 +93,7 @@ interface FindState {
   /** 고른 항목(아직 담지 않은 것): 'd:문장|표현' · 'c:문장|표현' · 'a:문장번호|구절' */
   sel?: Set<string>;
   /** 뜻 확인에서 고른 뜻(담기 전까지는 여기에만 있다) */
-  cfPick?: Record<string, { id?: string; ko: string; /** (L31) 고른 품사별 풀이(화면에서 다시 표시하는 데만 쓴다) */ opt?: string; /** (L33) 같은 형태의 다른 낱말에서 고른 풀이: 그 낱말로 카드를 남긴다 */ expr?: { id: string; sense: string; rev: number; lemma: string }; /** (L41 개정) 그 뜻으로 받은 학습용 해석 */ study?: { ko: string; start?: number; end?: number }; /** (1.90.1) 고른 풀이의 난도(카드에 남긴다) */ level?: Cefr }>;
+  cfPick?: Record<string, { id?: string; ko: string; /** (L31) 고른 품사별 풀이(화면에서 다시 표시하는 데만 쓴다) */ opt?: string; /** (L33) 같은 형태의 다른 낱말에서 고른 풀이: 그 낱말로 카드를 남긴다 */ expr?: { id: string; sense: string; rev: number; lemma: string }; /** (L41 개정) 그 뜻으로 받은 학습용 번역 */ study?: { ko: string; start?: number; end?: number }; /** (1.90.1) 고른 풀이의 난도(카드에 남긴다) */ level?: Cefr }>;
   /** 실제로 담긴 항목과 출처별 장수 */
   savedKeys?: Set<string>;
   savedN?: { dict: number; ai: number };
@@ -509,7 +509,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       // 연속 탭은 한 번만 처리한다(다음 후보의 같은 자리에 새 단추가 놓이기 때문).
       if (Date.now() - (cf.at || 0) < 500) return;
       // 품사별 풀이는 뜻 ID(main 등)로 남기고, 어느 풀이였는지는 문구로 기억한다.
-      // (L41 개정) AI가 그 뜻으로 옮겨 준 학습용 해석이 있으면 함께 기억한다(고른 뜻이 AI가 말한 뜻과 같을 때만: 다른 뜻을 고르면 쓰지 않는다).
+      // (L41 개정) AI가 그 뜻으로 옮겨 준 학습용 번역이 있으면 함께 기억한다(고른 뜻이 AI가 말한 뜻과 같을 때만: 다른 뜻을 고르면 쓰지 않는다).
       const study = aiRes?.study && cleanMeaning(chosen.ko) === aiKo ? aiRes.study : undefined;
       (st.cfPick ??= {})[cKey(cur)] = { id: (chosen as Opt).sid ?? chosen.id, ko: chosen.ko, opt: (chosen as Opt).sid ? chosen.id : undefined, expr: (chosen as Opt).expr, level: (chosen as Opt).level, study };
       (st.sel ??= new Set()).add(cKey(cur));
@@ -892,10 +892,10 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         term: r.cand.quote,
         ko: r.cand.meaningKo,
         en: at === undefined ? en : [en.slice(0, at), h('mark', r.cand.quote), en.slice(at + r.cand.quote.length)],
-        // (L41 개정) 학습용 해석이 있으면 그것을 보인다(기존 번역은 그대로 저장된다)
+        // (L41 개정) 학습용 번역이 있으면 그것을 보인다(기존 번역은 그대로 저장된다)
         koLine: r.cand.studyKo?.ko || r.source.ko || st.trs?.[en],
-        koTag: r.cand.studyKo ? '· 학습용 해석' : r.source.ko ? undefined : '· AI 번역',
-        tags: [r.cand.estLevel ? chip(`AI 추정 ${r.cand.estLevel}`) : null, r.cand.studyKo ? chip('학습용 해석') : null].filter(Boolean),
+        koTag: r.cand.studyKo ? '· 학습용 번역' : r.source.ko ? undefined : '· AI 번역',
+        tags: [r.cand.estLevel ? chip(`AI 추정 ${r.cand.estLevel}`) : null, r.cand.studyKo ? chip('학습용 번역') : null].filter(Boolean),
         act: at === undefined ? btn('위치 고르기', () => (openRow(k), (app.scratch.findPos = k), rerender()), 'sm sense-btn') : null,
         need: at === undefined ? () => (openRow(k), (app.scratch.findPos = k), rerender()) : undefined,
       });
@@ -958,7 +958,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
           if (chosen.expr) ((card.exprId = chosen.expr.id), (card.dictRev = chosen.expr.rev));
           // (1.90.1) 추천할 때의 난도와 고른 뜻의 난도가 다르면 고른 뜻의 것을 남긴다.
           if (chosen.level) card.estLevel = chosen.level;
-          // (L41 개정) 뜻 확인에서 받은 학습용 해석: 이 카드의 원문 · 표현 · 뜻에 묶어 둔다.
+          // (L41 개정) 뜻 확인에서 받은 학습용 번역: 이 카드의 원문 · 표현 · 뜻에 묶어 둔다.
           if (chosen.study) card.studyKo = { ...chosen.study, for: studyKey(sn.en, card.answer, card.meaningKo) };
           // (L34) 고른 선택지 ID를 카드에 남긴다(다음에 같은 낱말을 만났을 때 뜻 단위로 가린다). 순번 · 번역 문구를 키로 쓰지 않는다.
           if (chosen.opt) card.optId = chosen.opt.slice(Math.max(chosen.opt.lastIndexOf(SEP2), chosen.opt.lastIndexOf(':')) + 1);
@@ -1195,7 +1195,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
           'div.card',
           h('div.en', at === undefined ? en : [en.slice(0, at), h('mark', r.cand.quote), en.slice(at + r.cand.quote.length)]),
           r.source.ko ? h('div.ko', { style: 'margin-top:4px' }, r.source.ko, ' ', h('span.tiny', '· 기존 번역')) : null,
-          r.cand.studyKo ? h('div.ko', { style: 'margin-top:4px', 'data-from': 'study' }, r.cand.studyKo.ko, ' ', h('span.tiny', '· 학습용 해석')) : null,
+          r.cand.studyKo ? h('div.ko', { style: 'margin-top:4px', 'data-from': 'study' }, r.cand.studyKo.ko, ' ', h('span.tiny', '· 학습용 번역')) : null,
           h('div.ko.lead', { style: 'margin-top:10px' }, h('mark', r.cand.quote), ' ', r.cand.meaningKo),
           r.cand.reasonKo ? h('div.muted', { style: 'margin-top:4px' }, r.cand.reasonKo) : null,
           h('div.row.wrap', { style: 'margin-top:8px' }, r.cand.estLevel ? chip(`AI 추정 ${r.cand.estLevel}`) : null, r.cand.register && r.cand.register !== 'neutral' ? chip(r.cand.register, 'warn') : null, chip('직접 입력'), r.cand.choice ? chip('보기 도움 있음') : null),

@@ -1759,13 +1759,15 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
           : twoWays
             ? // (1.78.0) 풀 카드가 없고 두 길(예문 · 채팅)이 열려 있을 때: 두 단추를 한 줄에 두고 한영 같이 보기는 글자 단추로 내린다(아래 영역이 목표를 가리지 않게).
               [
-                h('div.row', btn(`내장 예문 · 최대 ${exOffer}장`, () => (delete app.scratch.examples, app.go('examples')), 'grow', { id: 'more-examples', 'aria-label': `내장 예문 더 고르기 · 최대 ${exOffer}장` }), h('div.grow', primary)),
+                // (L43) 채팅 우선: 첫 보라색 단추는 [채팅에서 표현 더 찾기](직접 누른 것이므로 들어가서 최근 답변을 읽는다), 그 아래에 보조 단추 [내장 예문으로 채우기 · 최대 N장].
+                h('div.row', h('div.grow2', btn('채팅에서 표현 더 찾기', () => (delete app.scratch.find, app.go('find', { read: true })), 'pri big', { id: 'open-collect' }))),
+                btn(`내장 예문으로 채우기 · 최대 ${exOffer}장`, () => (delete app.scratch.examples, app.go('examples')), 'block', { id: 'more-examples' }),
                 h('button.linkbtn.cta-more', { type: 'button', id: 'cta-bilingual', onclick: () => app.go('bilingual') }, '한영 같이 보기'),
               ]
             : [
                 h('div.row', btn('한영 같이 보기', () => app.go('bilingual'), 'grow'), findIsPrimary ? h('div.grow2', primary) : btn('오늘의 표현 담기', () => app.go('find'), 'grow', { id: 'open-collect' })),
                 // (1.76.0) 풀 카드가 남아 있어도: 목표에 빈자리가 있고 담지 않은 예문이 남아 있으면 예문으로 이어 갈 수 있다(채팅을 읽지 않는다).
-                !newcomer && !pending && canExamples ? btn(shortEx > 0 ? `내장 예문으로 ${shortEx}장 채우기` : `내장 예문 더 고르기 · 최대 ${exOffer}장`, () => (delete app.scratch.examples, app.go('examples')), 'block', { id: 'more-examples', 'data-short': shortEx > 0 ? String(shortEx) : undefined }) : null,
+                !newcomer && !pending && canExamples ? btn(`내장 예문으로 채우기 · 최대 ${shortEx > 0 ? shortEx : exOffer}장`, () => (delete app.scratch.examples, app.go('examples')), 'block', { id: 'more-examples', 'data-short': shortEx > 0 ? String(shortEx) : undefined }) : null,
               ],
       ),
     ),

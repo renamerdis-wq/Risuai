@@ -1,10 +1,10 @@
-/** (L41 개정 · L42-2) 뜻 확인의 학습용 해석, possibly 의 의문 강조 */
+/** (L41 개정 · L42-2) 뜻 확인의 학습용 번역, possibly 의 의문 강조 */
 import { describe, expect, it } from 'vitest';
 import { buildSenseCheckRequest, validateSenseCheck } from '../src/core/senseCheck';
 import { matchWords } from '../src/core/lexicon';
 import { wordIndex } from '../src/core/lexiconData';
 
-describe('뜻 확인의 학습용 해석', () => {
+describe('뜻 확인의 학습용 번역', () => {
   it('끄면 요청은 예전 그대로다. 켜면 studyKo 를 부탁하는 문장만 더해진다(보내는 자료는 그대로)', () => {
     const old = buildSenseCheckRequest('Where could you possibly be taking me?', 'possibly', ['어쩌면, 아마']);
     expect(buildSenseCheckRequest('Where could you possibly be taking me?', 'possibly', ['어쩌면, 아마'], false)).toEqual(old);
@@ -45,7 +45,7 @@ describe('L42-2 possibly', () => {
 
 import { buildStudyRequest, validateStudy } from '../src/core/senseCheck';
 
-describe('L42-3 학습용 해석만 따로 받기', () => {
+describe('L42-3 학습용 번역만 따로 받기', () => {
   it('문장 하나 · 표현 · 공부하는 뜻만 보낸다(기존 번역이나 이름은 넣지 않는다)', () => {
     const m = buildStudyRequest('Tom picked up the old map from the table.', 'picked up', '집어 들다');
     expect(m.length).toBe(2);

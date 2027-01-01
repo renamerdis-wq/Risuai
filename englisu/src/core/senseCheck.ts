@@ -17,11 +17,11 @@ export interface SenseCheck {
   ko: string;
   /** 그렇게 본 까닭(한국어 한 줄). 없을 수 있다 */
   why?: string;
-  /** (L41 개정) 그 뜻(ko)이 드러나게 옮긴 학습용 해석 한 문장. 부탁했고 검증을 통과했을 때만 */
+  /** (L41 개정) 그 뜻(ko)이 드러나게 옮긴 학습용 번역 한 문장. 부탁했고 검증을 통과했을 때만 */
   study?: StudyKo;
 }
 
-/** (L41 개정) study: 그 뜻이 드러나는 학습용 해석 한 문장을 같은 답에 함께 받는다(호출을 늘리지 않는다). 끄면 요청은 예전 그대로다 */
+/** (L41 개정) study: 그 뜻이 드러나는 학습용 번역 한 문장을 같은 답에 함께 받는다(호출을 늘리지 않는다). 끄면 요청은 예전 그대로다 */
 export function buildSenseCheckRequest(en: string, term: string, senses: string[], study = false): ChatMessage[] {
   if (study) {
     const base = buildSenseCheckRequest(en, term, senses);
@@ -71,13 +71,13 @@ export function validateSenseCheck(raw: string, senses: string[], opt: { study?:
   if (!ko && fit > 0) ko = senses[fit - 1];
   if (!ko || ko.length > CHECK_KO_MAX || hangul(ko) < 1 || /[\n<>{}]/.test(ko)) throw new Error('bad ko');
   const why = tidy(obj.why);
-  // (L41 개정) 학습용 해석: 부탁했을 때만 읽는다. 이상하면 해석만 버리고 뜻 확인 결과는 살린다.
+  // (L41 개정) 학습용 번역: 부탁했을 때만 읽는다. 이상하면 해석만 버리고 뜻 확인 결과는 살린다.
   const study = opt.study ? studyKoOf(obj.studyKo, opt.en || '') : undefined;
   return { fit, ko, why: why && why.length <= CHECK_WHY_MAX && hangul(why) >= 2 && !/[<>{}]/.test(why) ? why : undefined, ...(study ? { study } : {}) };
 }
 
 /**
- * (L42-3) 학습용 해석만 따로 부탁하는 요청: 내장 사전으로 담은 카드처럼 해석 없이 만든 카드에서, 사람이 버튼을 누르고 보낼 내용을 확인한 뒤에만 보낸다.
+ * (L42-3) 학습용 번역만 따로 부탁하는 요청: 내장 사전으로 담은 카드처럼 해석 없이 만든 카드에서, 사람이 버튼을 누르고 보낼 내용을 확인한 뒤에만 보낸다.
  * 문장 하나 · 표현 하나 · 공부하는 뜻 하나만 보낸다(기존 번역, 캐릭터 · 방 이름, 앞뒤 문장, 학습 기록은 넣지 않는다).
  */
 export function buildStudyRequest(en: string, term: string, meaningKo: string): ChatMessage[] {
@@ -94,7 +94,7 @@ export function buildStudyRequest(en: string, term: string, meaningKo: string): 
   ];
 }
 
-/** 답에서 학습용 해석을 꺼낸다. 형식이 맞지 않거나 해석이 쓸 수 없는 글이면 오류를 던진다(쓰지 않는다). 표식이 불명확하면 글만 쓴다 */
+/** 답에서 학습용 번역을 꺼낸다. 형식이 맞지 않거나 해석이 쓸 수 없는 글이면 오류를 던진다(쓰지 않는다). 표식이 불명확하면 글만 쓴다 */
 export function validateStudy(raw: string, en: string): StudyKo {
   const text = raw.replace(/<(think|thinking|reasoning)>[\s\S]*?<\/\1>/gi, ' ');
   const found = text.match(/\{[^{}]*\}/g) || [];

@@ -350,8 +350,8 @@ export function cannedRecommend(requestBody: string): string {
     out.push({ sentenceId: s.id, quote: hit[0], meaningKo: hit[1], hintKo: hit[2], choiceTarget: hit[3], distractors: hit[4], level: hit[5], reasonKo: hit[6], usageKo: hit[6], register: 'neutral', noteKo: hit[3] === 'figure out' ? 'figure는 여기서 동사로 “헤아리다”라는 뜻이고, out이 붙어 끝까지 알아낸다는 느낌을 더해요.' : undefined, shortTarget: hit[3].split(' ').length <= 2 ? hit[3] : undefined, feedback: hit[3] === 'let out' ? [{ target: 'let out', answer: 'lets out', tipKo: '이 장면은 과거예요. let의 과거형도 let이에요.' }] : hit[3] === 'figure out' ? [{ target: 'figure out', answer: 'figured out', tipKo: 'could not 뒤에는 동사 원형이 와요.' }] : undefined, example: hit[3] === 'let out' ? { en: 'She let out a laugh.', ko: '그녀는 웃음을 터뜨렸다.' } : hit[3] === 'figure out' ? { en: 'I will figure out a way.', ko: '내가 방법을 알아낼게.' } : undefined });
   }
   if (payload.task === 'recommend') {
-    // (L41 개정) 학습용 해석을 부탁받았으면 고른 항목마다 지어낸 해석을 붙인다(시험용 답. 실제 번역이 아니다). 대응 구절은 [[ ]] 로 표시한다
-    return JSON.stringify(out.slice(0, 3).map((o: any) => (STUDY_ASKED ? { ...o, studyTranslationKo: `[[${o.meaningKo}]] 모의 학습용 해석이에요.` } : o)));
+    // (L41 개정) 학습용 번역을 부탁받았으면 고른 항목마다 지어낸 해석을 붙인다(시험용 답. 실제 번역이 아니다). 대응 구절은 [[ ]] 로 표시한다
+    return JSON.stringify(out.slice(0, 3).map((o: any) => (STUDY_ASKED ? { ...o, studyTranslationKo: `[[${o.meaningKo}]] 모의 학습용 번역이에요.` } : o)));
   }
   return JSON.stringify(out.map((o: any) => ({ sentenceId: o.sentenceId, candidates: [o] })));
 }

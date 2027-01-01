@@ -90,7 +90,7 @@ export interface Card {
   /** 짧은 예문 */
   example?: { en: string; ko: string };
   /**
-   * (L41 개정) 학습용 해석: 이 카드의 원문 · 표현 · 뜻에 맞춰 받은 한 문장(문장의 기존 번역과 따로 둔다).
+   * (L41 개정) 학습용 번역: 이 카드의 원문 · 표현 · 뜻에 맞춰 받은 한 문장(문장의 기존 번역과 따로 둔다).
    * for 는 받을 때의 원문 · 표현 · 뜻의 지문이다: 뜻이나 원문이 바뀌면 맞지 않으므로 낡은 해석을 쓰지 않는다.
    */
   studyKo?: { ko: string; start?: number; end?: number; for: string };

@@ -371,7 +371,7 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
   }
 
   let includeKo = false;
-  // (L41 개정) 고른 표현마다 학습용 해석 한 문장을 함께 받는다(기존 번역이 있어도. 호출은 늘지 않는다). 승인 화면에서 끌 수 있다. 기존 번역 포함과는 따로다.
+  // (L41 개정) 고른 표현마다 학습용 번역 한 문장을 함께 받는다(기존 번역이 있어도. 호출은 늘지 않는다). 승인 화면에서 끌 수 있다. 기존 번역 포함과는 따로다.
   let withTr = kind === 'recommend';
   const detected = [...new Set([...data.settings.maskNames, ...detectNames(todo.map((s) => s.en))])];
   const masked = new Set<string>(data.settings.maskNames);
@@ -481,7 +481,7 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
                 },
               },
               h('span.check', { html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' }),
-              h('span', h('span', '학습용 해석도 함께 받아요'), h('div.tiny', { id: 'ai-with-tr-note' }, '고른 표현의 뜻이 드러나게 옮긴 한 문장이에요(기존 번역은 그대로 둬요). 응답이 길어져 시간 · 요금이 조금 늘 수 있어요.')),
+              h('span', h('span', '학습용 번역도 함께 받아요'), h('div.tiny', { id: 'ai-with-tr-note' }, '고른 표현의 뜻이 드러나게 옮긴 한 문장이에요(기존 번역은 그대로 둬요). 응답이 길어져 시간 · 요금이 조금 늘 수 있어요.')),
             )
           : null,
         h('label.lab', '이름 가리기 · 누른 이름은 전송용 사본에서만 가명으로 바꿔요'),
@@ -828,7 +828,7 @@ export function senseCheckConsent(app: App, ask: { en: string; term: string; sen
   const main = mode === 'main';
   const names = data.settings.maskNames || [];
   const masked = names.length ? maskNames([{ n: 's1', en: ask.en }], names) : { sentences: [{ n: 's1', en: ask.en }], restore: {} as Record<string, string> };
-  // (L41 개정) 학습용 해석을 같은 답에 함께 받는다(켜짐이 기본. 승인 화면에서 끌 수 있다. 호출은 늘지 않는다).
+  // (L41 개정) 학습용 번역을 같은 답에 함께 받는다(켜짐이 기본. 승인 화면에서 끌 수 있다. 호출은 늘지 않는다).
   let withStudy = true;
   let messages = buildSenseCheckRequest(masked.sentences[0].en, ask.term, ask.senses, withStudy);
   const est = estimate(usage, 'sense', mode, messages, 1);
@@ -859,7 +859,7 @@ export function senseCheckConsent(app: App, ask: { en: string; term: string; sen
             },
           },
           h('span.check', { html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' }),
-          h('span', h('span', '학습용 해석도 함께 받아요'), h('div.tiny', '그 뜻이 드러나게 옮긴 한 문장이에요. 응답이 조금 길어져 시간 · 요금이 늘 수 있어요.')),
+          h('span', h('span', '학습용 번역도 함께 받아요'), h('div.tiny', '그 뜻이 드러나게 옮긴 한 문장이에요. 응답이 조금 길어져 시간 · 요금이 늘 수 있어요.')),
         ),
         h('div.card.flat', h('div.tiny', '보내는 내용'), h('div.pre', { id: 'sc-preview' }, messages.map((m) => `[${m.role}]\n${m.content}`).join('\n\n'))),
         h('div.card.flat', h('p.muted', { id: 'sc-estimate', style: 'margin:0' }, estimateLine(modelLabel(app), est)), ...check.remaining.map((r) => h('div.tiny', '예산 · ' + r)), ...check.warnings.map((w) => h('div.banner.warn', w)), check.block ? h('div.banner.bad', check.block) : null),
@@ -921,7 +921,7 @@ export function senseCheckConsent(app: App, ask: { en: string; term: string; sen
 }
 
 /**
- * (L42-3) 학습용 해석만 따로 받기: 내장 사전으로 담은 카드에서 [✦ 학습용 해석]을 눌렀을 때.
+ * (L42-3) 학습용 번역만 따로 받기: 내장 사전으로 담은 카드에서 [✦ 학습용 번역]을 눌렀을 때.
  * 보낼 내용과 예상 사용량을 보여 주고 승인한 뒤 한 번만 보낸다. 실패해도 다시 보내지 않는다. 받은 해석을 어디에 둘지는 부른 쪽이 정한다.
  */
 export function studyConsent(app: App, ask: { en: string; term: string; meaningKo: string }, onDone: (r: StudyKo) => void, onFail: (why: string) => void): void {
@@ -930,7 +930,7 @@ export function studyConsent(app: App, ask: { en: string; term: string; meaningK
   const usage = app.store.usage;
   const ready = analysisReady(app);
   if (!ready.ok) {
-    app.sheet((close) => [h('h3', { id: 'st-off' }, '학습용 해석을 받을 수 없어요'), h('p.muted', ready.reason!), h('p.muted', '기존 번역으로 계속 공부할 수 있어요.'), btn('닫기', close, 'block')]);
+    app.sheet((close) => [h('h3', { id: 'st-off' }, '학습용 번역을 받을 수 없어요'), h('p.muted', ready.reason!), h('p.muted', '기존 번역으로 계속 공부할 수 있어요.'), btn('닫기', close, 'block')]);
     return;
   }
   const mode = modeOf(app);
@@ -947,7 +947,7 @@ export function studyConsent(app: App, ask: { en: string; term: string; meaningK
       const body = h(
         'div',
         { id: 'st-consent' },
-        h('h3', '학습용 해석을 받을까요?'),
+        h('h3', '학습용 번역을 받을까요?'),
         h('p.muted', `이 문장 하나와 표현, 공부하는 뜻만 리수의 ${main ? '메인' : '보조'} 모델(${modelLabel(app)})로 보내요. 그 뜻이 드러나게 옮긴 한 문장을 받아 이 카드에 따로 저장해요(기존 번역은 그대로 둬요).`),
         h('div.card.flat', h('div.tiny', '보내는 내용'), h('div.pre', { id: 'st-preview' }, messages.map((m) => `[${m.role}]\n${m.content}`).join('\n\n'))),
         h('div.card.flat', h('p.muted', { id: 'st-estimate', style: 'margin:0' }, estimateLine(modelLabel(app), est)), ...check.remaining.map((r) => h('div.tiny', '예산 · ' + r)), ...check.warnings.map((w) => h('div.banner.warn', w)), check.block ? h('div.banner.bad', check.block) : null),
@@ -967,7 +967,7 @@ export function studyConsent(app: App, ask: { en: string; term: string; meaningK
         sent = true;
         const started = Date.now();
         const inChars = charsOf(messages);
-        body.replaceWith(h('div.center', { id: 'st-wait' }, mascot('thinking', 88), h('p.muted', '해석을 기다리고 있어요…')));
+        body.replaceWith(h('div.center', { id: 'st-wait' }, mascot('thinking', 88), h('p.muted', '번역을 기다리고 있어요…')));
         const result = await app.flight
           .run(async () => {
             app.analysisRequests++;
@@ -995,7 +995,7 @@ export function studyConsent(app: App, ask: { en: string; term: string; meaningK
           finish(usage, b.id, { status: 'fail', ms, code: 'INVALID_RESULT', outChars: result.length });
           logDebug(app, { requestId: b.id, feature: 'study', stage: 'validate', code: 'INVALID_RESULT', ms, sentences: 1, inChars, outChars: result.length });
           void app.store.commitUsage();
-          return onFail('받은 해석을 읽을 수 없어서 쓰지 않았어요.');
+          return onFail('받은 번역을 읽을 수 없어서 쓰지 않았어요.');
         }
         finish(usage, b.id, { status: 'ok', ms, outChars: result.length });
         void app.store.commitUsage();

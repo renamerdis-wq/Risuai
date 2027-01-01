@@ -33,7 +33,7 @@ import { koMeaningSpan } from '../../core/koSpan';
 import { learnerLevel } from '../flows';
 import { exampleAltFor } from '../../core/examples';
 import { cardEntry } from './book';
-import { analysisReady, studyConsent, translateConsent } from '../flows';
+import { analysisReady, studyConsent } from '../flows';
 import { btn, chip, h, icon } from '../dom';
 import { acornIcon, mascot, type Mood } from '../mascot';
 
@@ -81,9 +81,11 @@ interface QState {
   diff?: AnswerDiff;
   /** AI 번역을 가져오지 못했을 때 번역 자리에 보여 줄 말 */
   trFail?: string;
-  /** (L41 개정) 번역 자리에 무엇을 보일지: 학습용 해석(기본) · 기존 번역 */
+  /** (L41 개정) 번역 자리에 무엇을 보일지: 학습용 번역(기본) · 기존 번역 */
   koView?: 'study' | 'orig';
-  /** (L42-3) 학습용 해석을 따로 받으려다 실패한 까닭(다시 보내지 않고 알리기만 한다) */
+  /** (L43) 단어별 칸에 적은 값(칸 수는 빈칸의 단어 수) */
+  vals?: string[];
+  /** (L42-3) 학습용 번역을 따로 받으려다 실패한 까닭(다시 보내지 않고 알리기만 한다) */
   studyFail?: string;
   /** 결과가 나온 뒤 해설로 한 번 내려갔는지 */
   scrolled?: boolean;
@@ -490,62 +492,133 @@ export function quiz(app: App): HTMLElement {
   /* ----- 문장 ----- */
   let input: HTMLInputElement | null = null;
   let blank: HTMLElement;
+  let getSlots: () => HTMLInputElement[] = () => [];
   // 틀린 뒤에는 '다시 제출'로 바꿔 지금이 재시도임을 알린다.
-  const submitBtn = btn(st.wrongs > 0 ? '다시 제출' : '제출', () => submitTyped(input?.value ?? st.value), 'pri', { id: 'q-submit', disabled: !st.value.trim() });
+  const submitBtn = btn(st.wrongs > 0 ? '다시 제출' : '제출', () => submitTyped(getSlots().length ? getSlots().map((x) => x.value.trim()).filter(Boolean).join(' ') : st.value), 'pri', { id: 'q-submit', disabled: !st.value.trim() });
   if (st.finished) blank = h('span.blank.' + (st.restored ? 'ok' : 'shown'), q.target);
   else if (st.showOptions) blank = h('span.blank', st.picked || '\u00A0');
   else {
-    input = h('input.blank', {
-      type: 'text',
-      value: st.value,
-      lang: 'en',
-      inputMode: 'text',
-      autocomplete: 'off',
-      autocapitalize: 'off',
-      autocorrect: 'off',
-      spellcheck: false,
-      enterkeyhint: 'done',
-      'aria-label': `빈칸 답, ${countKo(words)}`,
-      'aria-describedby': 'q-feedback',
-      style: `width:${Math.max(7, q.target.length + 3)}ch`,
-      oninput: (e: Event) => {
-        st.value = (e.target as HTMLInputElement).value;
-        submitBtn.disabled = !st.value.trim(); // 공백뿐이면 제출할 수 없다
-        // 고치기 시작하면 이전 오답 경고를 지운다.
-        if (st.message) {
-          st.message = undefined;
-          st.diff = undefined;
-          st.select = undefined;
-          fbBox.replaceChildren();
-          input!.classList.remove('bad');
-        }
-      },
-      onkeydown: (e: KeyboardEvent) => {
-        // 한글 조합 중의 Enter 와 꾹 누른 Enter 는 무시한다.
-        if (e.key !== 'Enter' || e.isComposing || (e as any).keyCode === 229 || e.repeat) return;
-        e.preventDefault();
-        submitTyped(input!.value);
-      },
-      onfocus: () => {
-        main.classList.add('typing');
-        // 키보드가 올라오면 버튼이 보일 만큼만 올린다. 문장을 화면 맨 위로 붙이면 한국어 단서가 가려진다.
-        // 키보드가 올라오는 동안 한 번, 다 올라온 뒤 한 번 맞춘다.
-        const settle = () => {
-          if (document.activeElement !== input) return;
-          bar.scrollIntoView({ block: 'nearest' });
-          // 화면이 좁아 단서가 위로 밀려났고 되돌릴 여유가 있으면 단서를 다시 보이게 한다.
-          const top = main.getBoundingClientRect().top;
-          const hidden = top - clue.getBoundingClientRect().top;
-          const spare = main.getBoundingClientRect().bottom - bar.getBoundingClientRect().bottom;
-          if (hidden > 0 && spare > 0) main.scrollTop -= Math.min(hidden + 8, spare);
-        };
-        setTimeout(settle, 300);
-        setTimeout(settle, 700);
-      },
-      onblur: () => setTimeout(() => main.classList.remove('typing'), 200),
-    }) as HTMLInputElement;
-    if (st.message?.kind === 'try') input.classList.add('bad');
-    blank = input;
+    // (L43) 단어별 입력: 빈칸의 단어 수만큼 칸을 나눈다. 칸 안에는 숫자도 안내 글자도 넣지 않는다(화면 읽기용 이름만 둔다).
+    // 글자 수로 넘기지 않는다: 띄어쓰기나 키보드의 '다음'으로 옮기고, 빈 칸에서 백스페이스를 누르면 앞 칸 끝으로 간다.
+    // 여러 단어를 붙여 넣으면 칸마다 나눠 담는다. 마지막 칸은 띄어쓰기를 그대로 받는다(단어 수가 다른 인정 답도 적을 수 있게: 넘치는 단어는 마지막 칸에 남는다).
+    const targetWords = q.target.trim().split(/\s+/);
+    const N = targetWords.length;
+    const spread = (text: string, from = 0, into: string[] = Array.from({ length: N }, () => '')) => {
+      const ws = text.trim().split(/\s+/).filter(Boolean);
+      for (let k = from; k < N; k++) into[k] = k < N - 1 ? ws.shift() || '' : ws.join(' ');
+      return into;
+    };
+    const joined = (v: string[]) => v.map((x) => x.trim()).filter(Boolean).join(' ');
+    // 다른 곳에서 값을 지우거나 바꿨으면(다시 풀기 등) 칸을 그 값으로 다시 나눈다.
+    if (!st.vals || st.vals.length !== N || joined(st.vals) !== st.value.trim().replace(/\s+/g, ' ')) st.vals = spread(st.value);
+    const vals = st.vals;
+    const slots: HTMLInputElement[] = [];
+    const hintParts = st.hintStep > 0 ? (stages[Math.min(st.hintStep, stages.length) - 1] || hintText(q.target, 2)).split(/\s+/) : [];
+    const sync = () => {
+      slots.forEach((el, k) => (vals[k] = el.value));
+      st.value = joined(vals);
+      submitBtn.disabled = !st.value.trim(); // 공백뿐이면 제출할 수 없다
+      // 고치기 시작하면 이전 오답 경고를 지운다.
+      if (st.message) {
+        st.message = undefined;
+        st.diff = undefined;
+        st.select = undefined;
+        fbBox.replaceChildren();
+        slots.forEach((el) => el.classList.remove('bad'));
+      }
+    };
+    const go = (k: number, end = false) => {
+      const el = slots[k];
+      if (!el) return;
+      el.focus({ preventScroll: true });
+      try {
+        if (end) el.setSelectionRange(el.value.length, el.value.length);
+        else el.select();
+      } catch {
+        /* 일부 입력기에서는 선택을 지원하지 않는다 */
+      }
+    };
+    const settle = () => {
+      if (!slots.includes(document.activeElement as HTMLInputElement)) return;
+      bar.scrollIntoView({ block: 'nearest' });
+      // 화면이 좁아 단서가 위로 밀려났고 되돌릴 여유가 있으면 단서를 다시 보이게 한다.
+      const top = main.getBoundingClientRect().top;
+      const hidden = top - clue.getBoundingClientRect().top;
+      const spare = main.getBoundingClientRect().bottom - bar.getBoundingClientRect().bottom;
+      if (hidden > 0 && spare > 0) main.scrollTop -= Math.min(hidden + 8, spare);
+    };
+    targetWords.forEach((word, i) => {
+      const last = i === N - 1;
+      const el = h('input.' + (i === 0 ? 'blank.slot' : 'slot'), {
+        type: 'text',
+        value: vals[i],
+        lang: 'en',
+        inputMode: 'text',
+        autocomplete: 'off',
+        autocapitalize: 'off',
+        autocorrect: 'off',
+        spellcheck: false,
+        enterkeyhint: last ? 'done' : 'next',
+        'data-slot': String(i),
+        'aria-label': N > 1 ? `빈칸 ${i + 1}번째 단어, 모두 ${countKo(N)}` : `빈칸 답, ${countKo(words)}`,
+        'aria-describedby': 'q-feedback',
+        style: `width:${Math.max(N > 1 ? 5 : 7, word.length + 3)}ch`,
+        oninput: (e: Event) => {
+          const ie = e as InputEvent;
+          // 한글 등 조합 중에는 손대지 않는다(조합이 끝난 뒤의 입력에서 처리한다).
+          if (!ie.isComposing && !last && /\s/.test(el.value)) {
+            const v = el.value;
+            const many = /\S\s+\S/.test(v);
+            // 붙여 넣었거나 한꺼번에 들어온 여러 단어: 이 칸부터 차례로 나눠 담고 마지막으로 채운 칸으로 간다.
+            const filled = spread(v, i, slots.map((x) => x.value));
+            slots.forEach((x, k) => k >= i && (x.value = filled[k]));
+            sync();
+            if (many) {
+              let to = i;
+              for (let k = i; k < N; k++) if (filled[k]) to = k;
+              go(to, true);
+            } else if (el.value) go(i + 1); // 단어 하나 뒤의 띄어쓰기: 다음 칸으로
+            return;
+          }
+          sync();
+        },
+        onkeydown: (e: KeyboardEvent) => {
+          if (e.isComposing || (e as any).keyCode === 229) return;
+          if (e.key === ' ' && !last) {
+            // 띄어쓰기: 다음 칸으로(빈 칸이면 머문다). 칸에는 공백을 넣지 않는다.
+            e.preventDefault();
+            if (el.value.trim()) go(i + 1);
+          } else if (e.key === 'Backspace' && !el.value && i > 0) {
+            // 빈 칸의 백스페이스: 앞 칸의 끝으로
+            e.preventDefault();
+            go(i - 1, true);
+          } else if (e.key === 'Enter') {
+            // 꾹 누른 Enter 는 무시한다(한 번만 채점한다).
+            e.preventDefault();
+            if (e.repeat) return;
+            // 뒤에 빈 칸이 남아 있으면 그 칸으로, 다 찼거나 마지막 칸이면 제출한다.
+            const next = slots.findIndex((x, k) => k > i && !x.value.trim());
+            if (!last && next >= 0 && el.value.trim()) go(next);
+            else submitTyped(joined(slots.map((x) => x.value)));
+          }
+        },
+        onfocus: () => {
+          main.classList.add('typing');
+          // 키보드가 올라오면 버튼이 보일 만큼만 올린다. 문장을 화면 맨 위로 붙이면 한국어 단서가 가려진다.
+          // 키보드가 올라오는 동안 한 번, 다 올라온 뒤 한 번 맞춘다.
+          setTimeout(settle, 300);
+          setTimeout(settle, 700);
+        },
+        // 칸 사이를 옮기는 동안에는 입력 중 상태를 풀지 않는다.
+        onblur: () => setTimeout(() => !slots.includes(document.activeElement as HTMLInputElement) && main.classList.remove('typing'), 200),
+      }) as HTMLInputElement;
+      if (st.message?.kind === 'try') el.classList.add('bad');
+      slots.push(el);
+    });
+    input = slots[0];
+    // 힌트는 칸마다 그 단어의 것을 아래에 둔다(화면 읽기에는 아래의 한 줄 힌트가 읽힌다).
+    blank = h('span.slots' + (N > 1 ? '.multi' : ''), { id: 'q-slots', 'data-words': String(N) }, slots.map((el, i) => h('span.slot-cell', el, hintParts.length === N ? h('span.slot-hint', { 'aria-hidden': 'true' }, hintParts[i]) : null)));
+    getSlots = () => slots;
   }
   /* ----- 문장: 학습 표현 전체(보라색 덩어리)와 실제로 입력할 빈칸을 구분해 보여준다 ----- */
   const hasKo = !!sentence.ko && sentence.link === 'confirmed';
@@ -588,12 +661,15 @@ export function quiz(app: App): HTMLElement {
   // 낱말 카드(w.…)는 거기서 못 찾으면 칠하지 않는다. 표현 · AI 추천 · 직접 적은 뜻은 예전 방식으로 한 번 더 찾는다.
   const general = () => koMeaningSpan(card.meaningKo, sentence.ko!, card.exprId || '') || (card.exprId?.startsWith('w.') ? undefined : locateMeaning(sentence.ko!, card.meaningKo));
   const koMark = hasKo ? (exSpan === undefined ? general() : exSpan || undefined) : undefined;
-  // (L41 개정 · L42-3) 학습용 해석과 기존 번역을 오가며 본다(기기에서 바꿀 뿐이다: 요청 · 비용 없음). 둘 다 있을 때만 단추가 보인다.
+  // (L41 개정 · L42-3) 학습용 번역과 기존 번역을 오가며 본다(기기에서 바꿀 뿐이다: 요청 · 비용 없음). 둘 다 있을 때만 단추가 보인다.
   const study = studyKoFor(card, sentence);
   const showStudy = !!study && st.koView !== 'orig';
-  // (L42-3) 해석 없이 담은 카드(내장 사전 등): AI 를 쓸 수 있을 때만 [✦ 학습용 해석]을 보인다. 누르면 보낼 내용을 확인받고 한 번 보낸 뒤 이 카드에 저장한다.
+  // (L42-3) 해석 없이 담은 카드(내장 사전 등): AI 를 쓸 수 있을 때만 [✦ 학습용 번역]을 보인다. 누르면 보낼 내용을 확인받고 한 번 보낸 뒤 이 카드에 저장한다.
   // 저장한 해석이 있으면(그리고 원문 · 뜻이 그대로면) 단추 대신 그 해석을 쓴다. 내장 예문 카드에는 두지 않는다(검수한 번역과 강조가 이미 있다).
+  // (L43) 퀴즈의 번역 요청은 하나다: [✦ AI로 학습용 번역하기]. 문장 번역을 따로 받는 단추는 두지 않는다(학습용 번역이 그 문장의 번역이다).
   const canAskStudy = !study && sentence.src !== 'example' && data.settings.provider === 'risu' && analysisReady(app).ok;
+  // 문장 번역은 없고 문단 번역만 있는 경우: '문단 번역'으로 처음부터 펼쳐 보인다(문단을 잘라 문장 번역으로 저장하지 않는다).
+  const paraOnly = !hasKo && !refKo && !!sentence.koPara;
   const askStudy = () =>
     studyConsent(
       app,
@@ -613,10 +689,27 @@ export function quiz(app: App): HTMLElement {
     );
   const studyAsk = canAskStudy
     ? st.studyFail
-      ? h('div.tr-fail', { id: 'q-study-fail', role: 'status' }, h('span', '학습용 해석을 받지 못했어요. ' + st.studyFail.replace(/\s*후보는 그대로 있어요\.?/, '').replace(/^모델에 연결하지 못했어요\.\s*/, '').trim()), btn('다시 시도', () => ((st.studyFail = undefined), askStudy()), 'sm', { id: 'q-study-retry' }))
-      : h('button.ko-toggle', { type: 'button', id: 'q-study-ask', onclick: askStudy }, '✦ 학습용 해석')
-    : null;
-  const koSwitch = study && (hasKo || refKo) ? h('button.ko-toggle', { type: 'button', id: 'q-ko-switch', onclick: () => ((st.koView = showStudy ? 'orig' : 'study'), rerender()) }, showStudy ? '기존 번역 보기' : '학습용 해석 보기') : null;
+      ? h('div.tr-fail', { id: 'q-study-fail', role: 'status' }, h('span', '학습용 번역을 받지 못했어요. ' + st.studyFail.replace(/\s*후보는 그대로 있어요\.?/, '').replace(/^모델에 연결하지 못했어요\.\s*/, '').trim()), btn('다시 시도', () => ((st.studyFail = undefined), askStudy()), 'sm', { id: 'q-study-retry' }))
+      : h('button.ko-toggle', { type: 'button', id: 'q-study-ask', onclick: askStudy }, '✦ AI로 학습용 번역하기')
+    : // 볼 번역이 하나도 없는데 AI 를 쓸 수 없을 때만: 왜 못 쓰는지와 켜는 곳을 알려 주는 단추(말없이 비어 있지 않게). 누르면 보내지 않는다.
+      !study && !hasKo && !refKo && !paraOnly && sentence.src !== 'example'
+      ? h(
+          'button.ko-toggle',
+          {
+            type: 'button',
+            id: 'q-translate',
+            'data-off': '1',
+            onclick: () =>
+              app.sheet((close) => [
+                h('h3', { id: 'tr-off' }, 'AI 번역이 꺼져 있어요'),
+                h('p.muted', { id: 'tr-off-body' }, app.host.provider ? '설정에서 AI를 켜면 이 문장의 학습용 번역을 받을 수 있어요.' : analysisReady(app).reason || ''),
+                h('div.row', { style: 'margin-top:12px' }, btn('닫기', close, 'grow'), app.host.provider ? btn('AI 설정 열기', () => (close(), app.go('settings', { menu: 'ai' })), 'pri grow', { id: 'tr-off-open' }) : null),
+              ]),
+          },
+          '🔒 AI 번역 켜기',
+        )
+      : null;
+  const koSwitch = study && (hasKo || refKo || paraOnly) ? h('button.ko-toggle', { type: 'button', id: 'q-ko-switch', onclick: () => ((st.koView = showStudy ? 'orig' : 'study'), rerender()) }, showStudy ? '기존 번역 보기' : '학습용 번역 보기') : null;
   const sentenceBox = h(
     'div.card',
     { onkeydown: tap.onKey },
@@ -639,13 +732,13 @@ export function quiz(app: App): HTMLElement {
       : null,
     showStudy
       ? [
-          // (L41 개정) 학습용 해석: 이 카드의 원문 · 표현 · 뜻에 맞춰 받은 한 문장을 먼저 보인다. 대응 구절은 표식이 분명했을 때만 칠한다.
+          // (L41 개정) 학습용 번역: 이 카드의 원문 · 표현 · 뜻에 맞춰 받은 한 문장을 먼저 보인다. 대응 구절은 표식이 분명했을 때만 칠한다.
           h(
             'div.ko.q-context',
             { id: 'q-ko', 'data-kind': 'study' },
             study!.start !== undefined ? [study!.ko.slice(0, study!.start), h('mark.pairmark', { id: 'q-ko-mark' }, study!.ko.slice(study!.start, study!.end)), study!.ko.slice(study!.end!)] : study!.ko,
             ' ',
-            h('span.tiny', { id: 'q-ko-src' }, '· 학습용 해석'),
+            h('span.tiny', { id: 'q-ko-src' }, '· 학습용 번역'),
           ),
           koSwitch,
         ]
@@ -663,38 +756,16 @@ export function quiz(app: App): HTMLElement {
           koSwitch,
           studyAsk,
         ]
+      : paraOnly
+      ? [
+          // (L43) 문단 번역만 있을 때: '문단 번역'으로 처음부터 펼치고 접을 수 있다(이 문장만의 번역이 아니라는 것을 밝힌다).
+          h('button.ko-toggle', { type: 'button', id: 'q-para-toggle', 'aria-expanded': String(st.showPara !== false), onclick: () => ((st.showPara = st.showPara === false), rerender()) }, st.showPara !== false ? '문단 번역 ▴' : '문단 번역 ▾'),
+          st.showPara !== false ? h('div.ko.q-context', { id: 'q-para' }, sentence.koPara, h('div.tiny', { style: 'margin-top:4px' }, '이 문장만의 번역이 아니라, 이 문장이 든 문단 전체의 번역이에요.')) : null,
+          koSwitch,
+          studyAsk,
+        ]
       : [
-          // 정확한 문장 번역이 없을 때: 없다고 알리고, 문단 전체 해석이 있으면 접어 둔 채로 준다(이 문장만의 번역이 아니라는 것을 밝힌다).
-          h('div.tiny', { id: 'q-noko', style: 'margin-top:10px' }, '저장된 문장 번역이 없어요.'),
-          sentence.koPara
-            ? [
-                h('button.ko-toggle', { type: 'button', id: 'q-para-toggle', 'aria-expanded': String(!!st.showPara), onclick: () => ((st.showPara = !st.showPara), rerender()) }, st.showPara ? '문단 번역 접기 ▴' : '문단 번역 보기 ▾'),
-                st.showPara ? h('div.ko.q-context', { id: 'q-para' }, sentence.koPara, h('div.tiny', { style: 'margin-top:4px' }, '이 문장만의 번역이 아니라, 이 문장이 든 문단 전체의 번역이에요.')) : null,
-              ]
-            : null,
-          // 번역하기(AI): 누르면 보낼 내용을 보여 주고 동의를 받는다(누르기 전에는 아무것도 보내지 않는다).
-          // AI 분석을 꺼 둔 동안에도 버튼은 보인다: 누르면 보내지 않고, 왜 못 쓰는지와 켜는 곳을 알려 준다(버튼이 말없이 사라지지 않게).
-          analysisReady(app).ok
-            ? st.trFail
-              ? h('div.tr-fail', { id: 'q-tr-fail', role: 'status' }, h('span', '번역을 가져오지 못했어요. ' + st.trFail.replace(/\s*후보는 그대로 있어요\.?/, '').replace(/^모델에 연결하지 못했어요\.\s*/, '').trim()), btn('다시 시도', () => ((st.trFail = undefined), translateConsent(app, sentence, rerender, (why) => ((st.trFail = why), rerender()))), 'sm', { id: 'q-tr-retry' }))
-              : h('button.ko-toggle', { type: 'button', id: 'q-translate', onclick: () => translateConsent(app, sentence, rerender, (why) => ((st.trFail = why), rerender())) }, '✦ 번역하기')
-            : h(
-                'button.ko-toggle',
-                {
-                  type: 'button',
-                  id: 'q-translate',
-                  'data-off': '1',
-                  onclick: () =>
-                    app.sheet((close) => [
-                      h('h3', { id: 'tr-off' }, 'AI 번역이 꺼져 있어요'),
-                      // 설정에서 켤 수 있을 때는 한 줄로 안내한다. 리수에 쓸 모델이 없으면 그 까닭을 그대로 적는다.
-                      h('p.muted', { id: 'tr-off-body' }, app.host.provider ? '설정에서 AI를 켜면 이 문장을 번역할 수 있어요.' : analysisReady(app).reason || ''),
-                      h('div.row', { style: 'margin-top:12px' }, btn('닫기', close, 'grow'), app.host.provider ? btn('AI 설정 열기', () => (close(), app.go('settings', { menu: 'ai' })), 'pri grow', { id: 'tr-off-open' }) : null),
-                    ]),
-                },
-                '🔒 AI 번역 켜기',
-              ),
-          // (L42-3) 번역이 없는 문장의 카드도 학습용 해석을 따로 받을 수 있다(문장 번역과는 다른 것이다: 카드에 따로 저장한다).
+          // 볼 번역이 없을 때: 없다는 문구 없이 요청 단추만 둔다.
           studyAsk,
         ],
   );
@@ -702,7 +773,7 @@ export function quiz(app: App): HTMLElement {
 
   /* ----- 단서: 짧은 뜻 하나 ----- */
   // 뜻은 제목으로 크게, 단어 수는 다음 줄에 따로 적는다.
-  const clue = h('div.q-clue', { style: 'margin:6px 2px 0' }, h('h2.q-mean', { id: 'q-mean' }, card.meaningKo), !st.finished ? h('div.q-count', { id: 'q-count' }, `영어 ${words}단어로 완성해 주세요.`) : null);
+  const clue = h('div.q-clue', { style: 'margin:6px 2px 0' }, h('h2.q-mean', { id: 'q-mean' }, card.meaningKo), !st.finished ? h('div.q-count', { id: 'q-count' }, h('b.count-pill', `영어 ${words}단어`), h('span', { id: 'q-slot-help' }, words > 1 ? ' 띄어쓰기로 다음 칸으로 이동해요.' : ' 빈칸에 영어 단어를 입력해요.')) : null);
 
   /* ----- 보기(요청했을 때만) ----- */
   const opts =
@@ -911,7 +982,7 @@ export function quiz(app: App): HTMLElement {
       else if (head.bottom > bottom) scroller.scrollTop += Math.min(head.bottom - bottom, line.top - top); // 안내가 아래로 넘치면 문장이 가려지지 않는 만큼만 올린다
     }, 140);
   }
-  const hintLine = st.hintStep > 0 && !st.finished && !st.showOptions ? h('div.hint', '힌트: ', h('span.sel-user', { id: 'q-hint-text', style: 'letter-spacing:.08em' }, stages[Math.min(st.hintStep, stages.length) - 1] || hintText(q.target, 2))) : null;
+  const hintLine = st.hintStep > 0 && !st.finished && !st.showOptions ? h('div.hint.hint-line', '힌트: ', h('span.sel-user', { id: 'q-hint-text', style: 'letter-spacing:.08em' }, stages[Math.min(st.hintStep, stages.length) - 1] || hintText(q.target, 2))) : null;
 
   /* ----- 아래 조작부 ----- */
   let bar: HTMLElement;
@@ -1062,9 +1133,26 @@ export function quiz(app: App): HTMLElement {
     setTimeout(() => {
       // 틀린 뒤에는 입력값과 커서를 그대로 두고, 고칠 부분만 선택해 준다.
       if (st.message && st.select) {
-        el.focus({ preventScroll: true });
+        // 고칠 부분이 든 칸을 찾아 그 안에서 선택한다(칸들의 값을 한 칸 띄어 이은 글의 자리로 센다).
+        const all = getSlots();
+        let off = 0;
+        let hit = all[0] || el;
+        let from = st.select[0];
+        let to = st.select[1];
+        for (const x of all) {
+          const len = x.value.trim().length;
+          if (!len) continue;
+          if (st.select[0] <= off + len) {
+            hit = x;
+            from = Math.max(0, st.select[0] - off);
+            to = Math.min(len, st.select[1] - off);
+            break;
+          }
+          off += len + 1;
+        }
+        hit.focus({ preventScroll: true });
         try {
-          el.setSelectionRange(st.select[0], st.select[1]);
+          hit.setSelectionRange(from, Math.max(from, to));
         } catch {
           /* 일부 입력기에서는 선택을 지원하지 않는다 */
         }
@@ -1244,8 +1332,9 @@ function finish(app: App): HTMLElement {
         ? h(
             'div.finish-nav',
             { id: 'finish-nav' },
-            more && exLeft > 0 ? btn(`내장 예문 더 고르기 · 최대 ${exLeft}장`, async () => (await leave(false), delete app.scratch.examples, app.go('examples')), 'pri big block', { id: 'finish-examples' }) : null,
-            more ? btn(exLeft > 0 ? '채팅에서 표현 찾기' : '표현 더 담기', async () => (await leave(false), delete app.scratch.find, app.go('find', exLeft > 0 ? { read: true } : undefined)), exLeft > 0 ? 'big block' : 'pri big block', { id: 'finish-more' }) : null,
+            // (L43) 채팅 우선: [채팅에서 표현 더 찾기]가 첫 보라색 단추, [내장 예문으로 채우기 · 최대 N장]은 그 아래의 보조 단추다(예문 쪽은 채팅을 읽지 않는다).
+            more ? btn(exLeft > 0 ? '채팅에서 표현 더 찾기' : '표현 더 담기', async () => (await leave(false), delete app.scratch.find, app.go('find', exLeft > 0 ? { read: true } : undefined)), 'pri big block', { id: 'finish-more' }) : null,
+            more && exLeft > 0 ? btn(`내장 예문으로 채우기 · 최대 ${exLeft}장`, async () => (await leave(false), delete app.scratch.examples, app.go('examples')), 'big block', { id: 'finish-examples' }) : null,
             btn('오늘 화면으로', () => leave(false), more ? 'big block' : 'pri big block', { id: 'finish-today' }),
           )
         : null,
