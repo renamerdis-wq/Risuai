@@ -1,0 +1,43 @@
+
+ RUN  v3.2.7 /tmp/codex-swift/q241/englisu
+
+ ✓ test/l31-words.test.ts (131 tests) 154ms
+ ❯ test/adverbs4.test.ts (7 tests | 1 failed) 53ms
+   ✓ 사전 4차 자료 > 사전 검사를 통과한다 25ms
+   ✓ 사전 4차 자료 > possibly · hardly · actually: 기존 풀이 ID와 문구는 그대로이고 뒤에 풀이가 더해졌다 2ms
+   ✓ 사전 4차 자료 > just · still · even · rather · quite: 새로 들어갔고 빈자리만 채우는 낱말로 표시돼 있다 2ms
+   ✓ 사전 4차 창작 예문 66건(규칙을 만들 때 쓴 자료: 독립 표본의 정확도가 아니다) > 자동으로 확정하는 것은 없다 0ms
+   × 사전 4차 창작 예문 66건(규칙을 만들 때 쓴 자료: 독립 표본의 정확도가 아니다) > 65/66: 남는 하나는 두 문장을 한 문자열로 넣은 경우뿐이다(둘째 문장 첫머리의 대문자) 13ms
+     → expected [] to deeply equal [ Array(1) ]
+   ✓ 사전 4차 창작 예문 66건(규칙을 만들 때 쓴 자료: 독립 표본의 정확도가 아니다) > possibly: 부탁은 혹시, 의문사 의문문은 도대체, 부정 평서문은 도저히, 평서문은 어쩌면, 억양에 달린 것은 보류 3ms
+   ✓ 사전 4차 사전 검색 > just · still · even · rather · quite 는 사전에서 찾을 수 있다(추천에서는 빈자리만 채워도) 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/adverbs4.test.ts > 사전 4차 창작 예문 66건(규칙을 만들 때 쓴 자료: 독립 표본의 정확도가 아니다) > 65/66: 남는 하나는 두 문장을 한 문자열로 넣은 경우뿐이다(둘째 문장 첫머리의 대문자)
+AssertionError: expected [] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+- [
+-   "“I can wait,” he said. “Possibly until dawn?”",
+- ]
++ []
+
+ ❯ test/adverbs4.test.ts:34:34
+     32|   it('65/66: 남는 하나는 두 문장을 한 문자열로 넣은 경우뿐이다(둘째 문장 첫머리의 대문자)', () => {
+     33|     const bad = rows.filter((r) => !r.ok);
+     34|     expect(bad.map((r) => r.en)).toEqual(['“I can wait,” he said. “Pos…
+       |                                  ^
+     35|     expect(rows.length).toBe(66);
+     36|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 137 passed (138)
+   Start at  17:27:29
+   Duration  2.65s (transform 864ms, setup 0ms, collect 1.46s, tests 207ms, environment 1ms, prepare 245ms)
+

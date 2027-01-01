@@ -1,0 +1,22 @@
+possibly ? “Leave now,” he said. “Possibly after lunch?”
+possibly 3 "We are locked out." "Could you possibly open the gate?"
+possibly 2 “I heard him.” “How could he possibly know?”
+possibly 4 The room was silent. “I couldn’t possibly stay.”
+possibly 1 “The sky looks clear.” “It might possibly snow.”
+possibly ? “Perhaps tomorrow.” “Could you possibly be serious?”
+possibly 3 “It’s dark in here.” “Could I possibly borrow a candle?”
+possibly 2 “She left yesterday.” “Where could she possibly be hiding?”
+possibly ? “I will wait.” “Possibly until Friday?”
+possibly 4 He shook his head. “I cannot possibly agree.”
+possibly 3 Could you possibly pass the bread?
+possibly ? Could this possibly be a mistake?
+possibly ? "Not today." "Possibly next week?"
+possibly ? “Tonight?” “Possibly around midnight.”
+possibly X She called her cat Possibly.
+possibly X The book was titled “Possibly Tomorrow”.
+possibly X “Maybe,” she told Possibly.
+possibly X The editor circled POSSIBLY twice.
+possibly X They named the café “Possibly”.
+possibly ? “Not now. Possibly after supper.”
+possibly X Dr. Possibly arrived early.
+possibly X Miss J. Possibly came in.

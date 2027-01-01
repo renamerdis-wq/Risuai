@@ -1,0 +1,11 @@
+
+ RUN  v3.2.7 /tmp/codex-swift/q241/englisu
+
+ ✓ test/adverbs4.test.ts (8 tests) 23ms
+ ✓ test/l31-words.test.ts (131 tests) 175ms
+
+ Test Files  2 passed (2)
+      Tests  139 passed (139)
+   Start at  17:27:51
+   Duration  2.18s (transform 747ms, setup 0ms, collect 1.21s, tests 198ms, environment 1ms, prepare 265ms)
+

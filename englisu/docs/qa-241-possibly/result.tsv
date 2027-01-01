@@ -1,0 +1,89 @@
+자료	원문	단어	기대	통째	채팅	분리 결과	우선 풀이	자동 확정
+cases.txt	“Could you possibly hold the door for me?” she whispered.	possibly	3	true	true	“Could you possibly hold the door for me?” she whispered.	혹시 (조심스러운 부탁·허락)	false
+cases.txt	Can you possibly lend me a pen?	possibly	3	true	true	Can you possibly lend me a pen?	혹시 (조심스러운 부탁·허락)	false
+cases.txt	“Could I possibly borrow your coat?” he asked.	possibly	3	true	true	“Could I possibly borrow your coat?” he asked.	혹시 (조심스러운 부탁·허락)	false
+cases.txt	Where could you possibly be taking me?	possibly	2	true	true	Where could you possibly be taking me?	도대체 (의문문에서 강조)	false
+cases.txt	How can he possibly know that?	possibly	2	true	true	How can he possibly know that?	도대체 (의문문에서 강조)	false
+cases.txt	What couldn't she possibly have seen?	possibly	2	true	true	What couldn't she possibly have seen?	도대체 (의문문에서 강조)	false
+cases.txt	How could I possibly know?	possibly	2	true	true	How could I possibly know?	도대체 (의문문에서 강조)	false
+cases.txt	I couldn't possibly accept.	possibly	4	true	true	I couldn't possibly accept.	도저히 (불가능 강조)	false
+cases.txt	“I can’t possibly stay,” she said, reaching for her gloves.	possibly	4	true	true	“I can’t possibly stay,” she said, reaching for her gloves.	도저히 (불가능 강조)	false
+cases.txt	He could not possibly have heard the latch.	possibly	4	true	true	He could not possibly have heard the latch.	도저히 (불가능 강조)	false
+cases.txt	It could possibly rain.	possibly	1	true	true	It could possibly rain.	어쩌면, 아마	false
+cases.txt	The ring might possibly be hers.	possibly	1	true	true	The ring might possibly be hers.	어쩌면, 아마	false
+cases.txt	She may possibly remember the song.	possibly	1	true	true	She may possibly remember the song.	어쩌면, 아마	false
+cases.txt	Could this possibly be the key?	possibly	?	true	true	Could this possibly be the key?		false
+cases.txt	Could you possibly be serious?	possibly	?	true	true	Could you possibly be serious?		false
+cases.txt	Couldn't you possibly stay another night?	possibly	?	true	true	Couldn't you possibly stay another night?		false
+cases.txt	“I can wait,” he said. “Possibly until dawn?”	possibly	?	true	true	“I can wait,” he said. / “Possibly until dawn?”		false
+cases.txt	She ran as fast as she possibly could.	possibly	?	true	true	She ran as fast as she possibly could.		false
+cases.txt	“Could you possibly,” he began, then stopped.	possibly	?	true	true	“Could you possibly,” he began, then stopped.		false
+cases.txt	“Could you possibly pass the salt?” He smiled.	possibly	3	true	true	“Could you possibly pass the salt?” He smiled.	혹시 (조심스러운 부탁·허락)	false
+cases.txt	“I couldn’t possibly accept,” she said. “Could you?”	possibly	4	true	true	“I couldn’t possibly accept,” she said. / “Could you?”	도저히 (불가능 강조)	false
+cases.txt	Could you possibly have known?	possibly	?	true	true	Could you possibly have known?		false
+cases.txt	He had just slipped the letter under her door.	just	1	true	true	He had just slipped the letter under her door.		false
+cases.txt	It was just a dream.	just	2	true	true	It was just a dream.		false
+cases.txt	The key was just where she had left it.	just	3	true	true	The key was just where she had left it.		false
+cases.txt	Just listen to me.	just	4	true	true	Just listen to me.		false
+cases.txt	She packed a torch just in case.	just	P	true	true	She packed a torch just in case.		false
+cases.txt	The judge seemed fair and just.	just	5	true	true	The judge seemed fair and just.		false
+cases.txt	The candle was still burning at dawn.	still	1	true	true	The candle was still burning at dawn.		false
+cases.txt	Still, she kept the ticket.	still	2	true	true	Still, she kept the ticket.		false
+cases.txt	The next letter was stranger still.	still	3	true	true	The next letter was stranger still.		false
+cases.txt	He held perfectly still.	still	4	true	true	He held perfectly still.		false
+cases.txt	The still water reflected the moon.	still	5	true	true	The still water reflected the moon.	고요한, 움직임이 없는	false
+cases.txt	Even her brother had forgotten.	even	1	true	true	Even her brother had forgotten.		false
+cases.txt	The second knock was even louder.	even	2	true	true	The second knock was even louder.		false
+cases.txt	Even if it rains, I'll wait here.	even	P	true	true	Even if it rains, I'll wait here.		false
+cases.txt	Even though he smiled, his hands shook.	even	P	true	true	Even though he smiled, his hands shook.		false
+cases.txt	The floor was perfectly even.	even	3	true	true	The floor was perfectly even.		false
+cases.txt	Her voice sounded rather tired.	rather	1	true	true	Her voice sounded rather tired.		false
+cases.txt	“I'd rather walk,” she said.	rather	2	true	true	“I'd rather walk,” she said.		false
+cases.txt	He chose silence rather than a lie.	rather	3	true	true	He chose silence rather than a lie.		false
+cases.txt	A friend, or rather, an old enemy.	rather	4	true	true	A friend, or rather, an old enemy.		false
+cases.txt	The room was quite warm.	quite	1	true	true	The room was quite warm.		false
+cases.txt	He stood quite alone in the snow.	quite	2	true	true	He stood quite alone in the snow.		false
+cases.txt	“Not quite,” she murmured.	quite	3	true	true	“Not quite,” she murmured.		false
+cases.txt	It was quite a night.	quite	?	true	true	It was quite a night.		false
+cases.txt	She could hardly breathe.	hardly	1	true	true	She could hardly breathe.		false
+cases.txt	He hardly ever wrote home.	hardly	2	true	true	He hardly ever wrote home.		false
+cases.txt	Hardly had she sat down when the bell rang.	hardly	3	true	true	Hardly had she sat down when the bell rang.		false
+cases.txt	That was hardly fair.	hardly	4	true	true	That was hardly fair.		false
+cases.txt	He worked hard until dawn.	hardly	X	true	true	He worked hard until dawn.		false
+cases.txt	The lock actually worked.	actually	1	true	true	The lock actually worked.		false
+cases.txt	“Actually, I live upstairs,” she corrected him.	actually	2	true	true	“Actually, I live upstairs,” she corrected him.		false
+cases.txt	“Did he actually say that?” she gasped.	actually	3	true	true	“Did he actually say that?” she gasped.		false
+cases.txt	He actually came.	actually	?	true	true	He actually came.		false
+cases.txt	She wanted a just verdict.	just	5	true	true	She wanted a just verdict.	공정한, 정당한	false
+cases.txt	The lake was still beneath the stars.	still	5	true	true	The lake was still beneath the stars.		false
+cases.txt	He kept his voice low and even.	even	3	true	true	He kept his voice low and even.		false
+cases.txt	She circled every even number.	even	4	true	true	She circled every even number.	평평한, 고른, 짝수의	false
+cases.txt	Could you possibly tell a lie to your own sister?	possibly	?	true	true	Could you possibly tell a lie to your own sister?		false
+cases.txt	Could you possibly tell me the time?	possibly	3	true	true	Could you possibly tell me the time?	혹시 (조심스러운 부탁·허락)	false
+cases.txt	How could you possibly help me?	possibly	2	true	true	How could you possibly help me?	도대체 (의문문에서 강조)	false
+cases.txt	Could she possibly have missed the last train?	possibly	?	true	true	Could she possibly have missed the last train?		false
+cases.txt	She cannot possibly know the way back.	possibly	4	true	true	She cannot possibly know the way back.	도저히 (불가능 강조)	false
+cases.txt	Could we possibly borrow a lantern?	possibly	3	true	true	Could we possibly borrow a lantern?	혹시 (조심스러운 부탁·허락)	false
+cases.txt	“Possibly until dawn?”	possibly	?	true	true	“Possibly until dawn?”		false
+extra.txt	“Leave now,” he said. “Possibly after lunch?”	possibly	?	true	true	“Leave now,” he said. / “Possibly after lunch?”		false
+extra.txt	"We are locked out." "Could you possibly open the gate?"	possibly	3	true	true	"We are locked out." "Could you possibly open the gate?"	혹시 (조심스러운 부탁·허락)	false
+extra.txt	“I heard him.” “How could he possibly know?”	possibly	2	true	true	“I heard him.” “How could he possibly know?”	도대체 (의문문에서 강조)	false
+extra.txt	The room was silent. “I couldn’t possibly stay.”	possibly	4	true	true	The room was silent. / “I couldn’t possibly stay.”	도저히 (불가능 강조)	false
+extra.txt	“The sky looks clear.” “It might possibly snow.”	possibly	1	true	true	“The sky looks clear.” “It might possibly snow.”	어쩌면, 아마	false
+extra.txt	“Perhaps tomorrow.” “Could you possibly be serious?”	possibly	?	true	true	“Perhaps tomorrow.” “Could you possibly be serious?”		false
+extra.txt	“It’s dark in here.” “Could I possibly borrow a candle?”	possibly	3	true	true	“It’s dark in here.” “Could I possibly borrow a candle?”	혹시 (조심스러운 부탁·허락)	false
+extra.txt	“She left yesterday.” “Where could she possibly be hiding?”	possibly	2	true	true	“She left yesterday.” “Where could she possibly be hiding?”	도대체 (의문문에서 강조)	false
+extra.txt	“I will wait.” “Possibly until Friday?”	possibly	?	true	true	“I will wait.” “Possibly until Friday?”		false
+extra.txt	He shook his head. “I cannot possibly agree.”	possibly	4	true	true	He shook his head. / “I cannot possibly agree.”	도저히 (불가능 강조)	false
+extra.txt	Could you possibly pass the bread?	possibly	3	true	true	Could you possibly pass the bread?	혹시 (조심스러운 부탁·허락)	false
+extra.txt	Could this possibly be a mistake?	possibly	?	true	true	Could this possibly be a mistake?		false
+extra.txt	"Not today." "Possibly next week?"	possibly	?	true	true	"Not today." "Possibly next week?"		false
+extra.txt	“Tonight?” “Possibly around midnight.”	possibly	?	true	true	“Tonight?” “Possibly around midnight.”		false
+extra.txt	She called her cat Possibly.	possibly	X	true	true	She called her cat Possibly.		false
+extra.txt	The book was titled “Possibly Tomorrow”.	possibly	X	true	true	The book was titled “Possibly Tomorrow”.		false
+extra.txt	“Maybe,” she told Possibly.	possibly	X	true	true	“Maybe,” she told Possibly.		false
+extra.txt	The editor circled POSSIBLY twice.	possibly	X	true	true	The editor circled POSSIBLY twice.		false
+extra.txt	They named the café “Possibly”.	possibly	X	true	true	They named the café “Possibly”.		false
+extra.txt	“Not now. Possibly after supper.”	possibly	?	true	true	“Not now. Possibly after supper.”		false
+extra.txt	Dr. Possibly arrived early.	possibly	X	true	true	Dr. Possibly arrived early.		false
+extra.txt	Miss J. Possibly came in.	possibly	X	true	true	Miss J. Possibly came in.		false
