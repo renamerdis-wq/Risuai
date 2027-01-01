@@ -589,7 +589,8 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
             let keep: ExpressionCandidate[] = [];
             try {
               cands = validateResponse(kind, unmaskText(text, req.restore), todo, { known: learned(), lemmaOf, stats, study: req.study });
-              keep = stats.known > 0 ? validateResponse(kind, unmaskText(text, req.restore), todo, { study: req.study }) : cands;
+              // 상한 없이 남긴다: 다시 열 때 '이미 담은 것 빼기 → 문장당 하나 → 다섯 개'의 같은 순서로 다시 고르면 처음 보인 것과 같아진다.
+              keep = validateResponse(kind, unmaskText(text, req.restore), todo, { study: req.study, uncapped: true });
               if (!cands.length && stats.raw > 0 && stats.invalid === stats.raw) throw new Error('전부 무효');
             } catch {
               finish(usage, b.id, { status: 'fail', ms, code: 'INVALID_RESULT', outChars: text.length });

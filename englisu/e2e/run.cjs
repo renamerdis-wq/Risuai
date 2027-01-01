@@ -9739,7 +9739,7 @@ async function chooseDevice(page) {
       await skipOnboarding(p);
       await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); const s = a.store.data.settings; s.savedNoticeShown = true; s.provider = 'risu'; s.aiMode = 'deep'; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find', { read: true }); });
       await p.waitForTimeout(700);
-      await seedCards(p, [{ en: 'In the end he had to give up.', ko: '결국 그는 포기해야 했다.', quote: 'give up', meaning: '포기하다' }, { en: 'She would not back down.', ko: '그녀는 물러서지 않으려 했다.', quote: 'back down', meaning: '물러서다' }]);
+      await seedCards(p, [{ en: 'In the end he had to give up.', ko: '결국 그는 포기해야 했다.', quote: 'give up', meaning: '포기하다' }, { en: 'She would not back down.', ko: '그녀는 물러서지 않으려 했다.', quote: 'back down', meaning: '물러서다' }, { en: 'We need to find out the truth.', ko: '우리는 진실을 알아내야 한다.', quote: 'find out', meaning: '알아내다' }]);
       // 모의 제공자: 시험이 정한 표현과 뜻을 그 문장에 대해 돌려준다(실제 모델 아님). 호출 수를 센다
       await dev(p, () => { window.__calls = 0; window.__answer = []; const pv = window.__dev.app.host.provider; pv.send = async (messages) => { window.__calls++; window.__dev.requests.push(messages); const body = messages[messages.length - 1].content; const payload = JSON.parse(body.slice(body.lastIndexOf('\n') + 1)); return JSON.stringify(window.__answer.map(([quote, meaningKo]) => { const sn = payload.sentences.find((x) => x.en.includes(quote)); return sn ? { sentenceId: sn.id, quote, meaningKo } : null; }).filter(Boolean)); }; });
       /** 대화를 그 문장으로 바꾸고 AI 추천을 한 번 받는다(저장된 결과가 있으면 승인창 없이 그것을 쓴다) */
@@ -9755,21 +9755,32 @@ async function chooseDevice(page) {
       };
       // 1) 다른 뜻: 처음에도, 담지 않고 다시 열어도 남는다(다시 열 때 추가 요청 0회 · 요청 수는 실제로 나간 것만)
       let v = await ask('He will give up his seat.', [['give up', '양보하다']]);
-      expect(v.ai.length === 1 && v.calls === 1 && v.cards === 2, `${tag} give up(양보하다): 이미 담은 give up(포기하다)과 뜻이 달라 남음: ` + JSON.stringify(v));
+      expect(v.ai.length === 1 && v.calls === 1 && v.cards === 3, `${tag} give up(양보하다): 이미 담은 give up(포기하다)과 뜻이 달라 남음: ` + JSON.stringify(v));
       const again = await ask('He will give up his seat.', [['give up', '양보하다']]);
-      expect(again.ai.length === 1 && again.calls === 1 && /AI 요청 0회/.test(again.counts) && /저장된 결과 재사용/.test(again.counts) && again.cards === 2, `${tag} 담지 않고 다시 열기: 다른 뜻이 그대로 남고 추가 요청 0회 · "AI 요청 0회 · 저장된 결과 재사용": ` + JSON.stringify(again));
+      expect(again.ai.length === 1 && again.calls === 1 && /AI 요청 0회/.test(again.counts) && /저장된 결과 재사용/.test(again.counts) && again.cards === 3, `${tag} 담지 않고 다시 열기: 다른 뜻이 그대로 남고 추가 요청 0회 · "AI 요청 0회 · 저장된 결과 재사용": ` + JSON.stringify(again));
       if (w === 320) await shot(p, '210-ai-dup-reuse-320');
       // 2) 같은 뜻의 활용형: 빼고, 이미 담은 것이라고 알린다(카드가 늘지 않는다)
       const backed = await ask('In the end Zyla backed down quietly.', [['backed down', '물러서다']]);
-      expect(backed.ai.length === 0 && backed.text === 'AI가 고른 표현은 이미 담은 표현이에요.' && backed.cards === 2 && backed.calls === 2, `${tag} backed down(물러서다): back down 과 같은 뜻이라 빠짐 · 이미 담음 안내 · 카드 그대로: ` + JSON.stringify(backed));
+      expect(backed.ai.length === 0 && backed.text === 'AI가 고른 표현은 이미 담은 표현이에요.' && backed.cards === 3 && backed.calls === 2, `${tag} backed down(물러서다): back down 과 같은 뜻이라 빠짐 · 이미 담음 안내 · 카드 그대로: ` + JSON.stringify(backed));
       // 3) 전부 이미 담은 것: 다시 열어도 같은 안내(빈 응답과 구분) · 추가 요청 0회
       const dup = await ask('Zyla might back down before morning.', [['back down', '물러서다']]);
       const dup2 = await ask('Zyla might back down before morning.', [['back down', '물러서다']]);
       expect(dup.text === 'AI가 고른 표현은 이미 담은 표현이에요.' && dup2.text === dup.text && dup2.calls === dup.calls && dup.calls === 3, `${tag} 전부 이미 담음: 다시 열어도 같은 안내 · 추가 요청 0회: ` + JSON.stringify([dup.text, dup2.text, dup.calls, dup2.calls]));
+      // (2.6.3) 불규칙 활용형: find out 을 담았으면 found out(같은 뜻)은 빠진다
+      const found = await ask('At last she found out the truth.', [['found out', '알아내다']]);
+      expect(found.ai.length === 0 && found.text === 'AI가 고른 표현은 이미 담은 표현이에요.' && found.cards === 3, `${tag} found out(알아내다): find out 과 같은 뜻이라 빠짐: ` + JSON.stringify(found));
+      // (2.6.3) 모델이 한 문장에 두 표현을 돌려줄 때: 이미 담은 것이 먼저 와도 새 표현이 남고, 다시 열어도 같다(순서를 뒤집어도)
+      for (const [label, ans] of [['담은 것이 먼저', [['gave up', '포기하다'], ['walked away', '걸어 나가다']]], ['새것이 먼저', [['strode off', '성큼성큼 가 버리다'], ['gave up', '포기하다']]]]) {
+        const en = label === '담은 것이 먼저' ? 'He gave up and walked away from the gate.' : 'He gave up and strode off toward the gate.';
+        const c0 = (await dev(p, () => window.__calls));
+        const one = await ask(en, ans);
+        const two = await ask(en, ans);
+        expect(one.ai.length === 1 && two.ai.length === 1 && one.ai.join() === two.ai.join() && one.calls === c0 + 1 && two.calls === one.calls, `${tag} 한 문장에 두 표현(${label}): 새 표현 하나가 남고 다시 열어도 같은 것 · 추가 요청 0회: ` + JSON.stringify([one.ai, two.ai, one.calls - c0, two.calls - one.calls]));
+      }
       // 4) 진짜 빈 응답은 다른 안내
       const none = await ask('The lantern flickered twice.', []);
       expect(none.text === 'AI가 새 표현을 찾지 못했어요.' && none.ai.length === 0, `${tag} 빈 응답: "새 표현을 찾지 못했어요"(이미 담음 안내와 다름): ` + JSON.stringify(none));
-      expect(none.cards === 2 && none.reviews === 0 && p.errors.length === 0, `${tag}: 카드 · 학습 기록 변화 없음, 오류 없음: ` + p.errors.join(' | '));
+      expect(none.cards === 3 && none.reviews === 0 && p.errors.length === 0, `${tag}: 카드 · 학습 기록 변화 없음, 오류 없음: ` + p.errors.join(' | '));
       await p.context().close();
     }
   });
@@ -9895,8 +9906,8 @@ async function chooseDevice(page) {
       await r.waitForSelector('.urow[data-key][data-hidden]');
       await r.waitForTimeout(400);
       const cross = await dev(r, () => { const st = window.__dev.app.scratch.find; const rows = [...document.querySelectorAll('.urow[data-key][data-hidden]')].map((row) => { const en = row.querySelector('.uex .en'); let shown = ''; for (const nd of en.childNodes) shown += nd.nodeType === 3 ? nd.textContent : nd.classList.contains('main') ? '▢'.repeat(nd.querySelectorAll('.ublank').length) : '░'; return { shown, main: row.querySelectorAll('.ublanks.main .ublank').length, chip: (row.querySelector('.ucount-words') || {}).textContent }; }); return { rows, veil: st.veil || [] }; });
-      const leaks = cross.rows.flatMap((x) => cross.veil.filter((t) => (t.length >= 4 || /\s/.test(t)) && new RegExp('\\b' + t + '\\b', 'i').test(x.shown)).map((t) => `${t} ∈ "${x.shown}"`));
-      expect(cross.rows.length >= 2 && leaks.length === 0 && cross.rows.every((x) => x.main >= 1 && x.chip === `영어 ${x.main}단어`), `${w}px 다른 줄의 정답: 가려 둔 ${cross.rows.length}줄 어디에도 다른 줄의 출제 낱말(${cross.veil.join(' · ')})이 보이지 않고, 적을 칸 수는 그대로: ` + JSON.stringify({ rows: cross.rows.map((x) => x.shown), leaks }));
+      const leaks = cross.rows.flatMap((x) => cross.veil.filter((t) => t.length >= 2 && new RegExp('\\b' + t + '\\b', 'i').test(x.shown)).map((t) => `${t} ∈ "${x.shown}"`));
+      expect(cross.rows.length >= 2 && leaks.length === 0 && cross.rows.every((x) => x.main >= 1 && x.chip === `영어 ${x.main}단어`), `${w}px 다른 줄의 정답: 가려 둔 ${cross.rows.length}줄 어디에도 다른 줄의 출제 낱말(${cross.veil.join(' · ')}. 두 글자 이상)이 보이지 않고, 적을 칸 수는 그대로: ` + JSON.stringify({ rows: cross.rows.map((x) => x.shown), leaks }));
       if (w === 320) await shot(r, '209-blank-cross-320');
       // AI 문장 고르기: 들어가도 가려 둔 정답이 보이지 않고, [원문 보기]로 그 문장만 열 수 있다. 보내기 전이라 요청은 0회다
       await r.locator('#lex-ai').click();

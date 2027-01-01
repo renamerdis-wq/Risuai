@@ -34,6 +34,26 @@ export function commonBaseIndex(): LexIndex {
   return (cachedCommonBase ??= buildIndex((rawCommon as LexEntry[]).filter((e) => !e.late)));
 }
 
+/**
+ * (2.6.3) 불규칙 동사의 활용형 → 기본형(직접 적은 표. 어미를 잘라 짐작하지 않는다).
+ * 두 동사에 걸치는 형태(lay: lie 의 과거 · lay 의 기본형, bore, bound, fell, ground, left, rose 등)는 넣지 않는다: 어느 쪽인지 형태만으로는 알 수 없다.
+ */
+const IRREGULAR = new Map<string, string>(
+  ('take:took,taken see:saw,seen find:found get:got,gotten wind:wound lay:laid buy:bought teach:taught drink:drank,drunk drive:drove,driven ' +
+    'go:went,gone come:came give:gave,given make:made say:said tell:told think:thought know:knew,known feel:felt keep:kept hold:held stand:stood sit:sat run:ran ' +
+    'break:broke,broken speak:spoke,spoken catch:caught bring:brought lose:lost meet:met pay:paid send:sent spend:spent build:built hear:heard lead:led ' +
+    'write:wrote,written wear:wore,worn throw:threw,thrown grow:grew,grown draw:drew,drawn fly:flew,flown begin:began,begun sing:sang,sung swim:swam,swum ring:rang,rung ' +
+    'shake:shook,shaken steal:stole,stolen choose:chose,chosen forget:forgot,forgotten hide:hid,hidden bite:bit,bitten eat:ate,eaten ride:rode,ridden wake:woke,woken ' +
+    'tear:tore,torn swear:swore,sworn sleep:slept sweep:swept weep:wept creep:crept deal:dealt mean:meant lend:lent bend:bent sell:sold win:won hang:hung dig:dug ' +
+    'stick:stuck strike:struck swing:swung shine:shone shoot:shot fight:fought seek:sought feed:fed bleed:bled flee:fled slide:slid spin:spun kneel:knelt ' +
+    'become:became understand:understood forgive:forgave,forgiven withdraw:withdrew,withdrawn arise:arose,arisen blow:blew,blown freeze:froze,frozen sink:sank,sunk ' +
+    'shrink:shrank,shrunk spring:sprang,sprung weave:wove,woven do:did,done have:had')
+    .split(' ')
+    .flatMap((pair) => { const [base, forms] = pair.split(':'); return forms.split(',').map((f) => [f, base] as [string, string]); }),
+);
+
+const IRREGULAR_BASES = new Set(IRREGULAR.values());
+
 let formLemma: Map<string, string> | undefined;
 /**
  * (2.6.2) 활용형 → 기본형. 낱말 사전의 형태 목록을 먼저 보고, 없으면 표현 사전에 적어 둔 활용형 목록(give · gives · gave · given · giving)을 쓴다.
@@ -42,6 +62,12 @@ let formLemma: Map<string, string> | undefined;
  */
 export function lemmaOfForm(word: string): string {
   const w = word.toLowerCase();
+  // 불규칙 활용형을 먼저 본다: found · saw · wound 처럼 그 자체로도 낱말인 형태가 있어도 같은 쪽으로 모은다.
+  // 견주는 양쪽에 같은 함수를 쓰고 뜻까지 같아야 같은 것으로 보므로, 뜻이 다른 동형어(found: 설립하다)는 그대로 남는다.
+  const irregular = IRREGULAR.get(w);
+  if (irregular) return irregular;
+  // 표의 기본형은 그대로 둔다(lay 는 낱말 사전에서 lie 의 형태로도 잡히지만, laid 와 견줄 수 있게 lay 로 둔다).
+  if (IRREGULAR_BASES.has(w)) return w;
   const inWords = wordIndex().byForm.get(w)?.[0]?.lemma;
   if (inWords) return inWords;
   if (!formLemma) {

@@ -262,6 +262,11 @@ export interface ValidateOptions {
    */
   known?: { answer: string; meaningKo: string }[];
   lemmaOf?: (word: string) => string;
+  /**
+   * (2.6.3) 저장해 둘 후보를 뽑을 때: 문장당 · 전체 상한을 걸지 않고 유효한 후보를 모두 남긴다(같은 표현의 중복만 뺀다).
+   * 모델이 한 문장에 여러 표현을 돌려주었을 때, 이미 담은 표현이 먼저 와도 그 뒤의 새 표현이 저장본에서 빠지지 않게 한다.
+   */
+  uncapped?: boolean;
   /** 검증 결과의 수: 빈 응답과 '전부 무효'를 가르는 데 쓴다 */
   stats?: ValidateStats;
   /** (L41 개정) 학습용 번역을 받아들일지: 요청에서 부탁했을 때 · 저장해 둔 결과를 다시 읽을 때만 */
@@ -339,8 +344,9 @@ export function validateResponse(kind: AnalysisKind, raw: string, sentences: Req
     if (seenQuote.has(q)) return void (stats && stats.over++); // 같은 표현은 하나만
     if (known.has(q) || opt.known?.some((k) => sameLearned(c.quote, c.meaningKo, k, opt.lemmaOf))) return void (stats && stats.known++);
     const n = perSentence.get(sentence.n) || 0;
-    if (n >= limitPer) return void (stats && stats.over++);
-    if (kind === 'recommend' && out.length >= CONFIG.recommend.max) return void (stats && stats.over++);
+    // uncapped(저장용): 문장당 · 전체 상한을 걸지 않는다. 상한은 이미 담은 것을 뺀 뒤에 걸려야 하므로, 다시 쓸 때의 검증에 맡긴다.
+    if (!opt.uncapped && n >= limitPer) return void (stats && stats.over++);
+    if (!opt.uncapped && kind === 'recommend' && out.length >= CONFIG.recommend.max) return void (stats && stats.over++);
     seenQuote.add(q);
     perSentence.set(sentence.n, n + 1);
     out.push(c);

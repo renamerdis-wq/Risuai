@@ -155,8 +155,8 @@ function veilText(text: string, targets: string[]): any[] {
   out.push(text.slice(from));
   return out;
 }
-/** 다른 줄에서도 가릴 만한 말인지: 한 낱말이면 네 글자 이상(if · out 같은 흔한 말까지 지우면 문맥을 읽기 어렵다), 여러 낱말이면 그대로 */
-const veilWorthy = (t: string) => /\s/.test(t.trim()) || t.trim().length >= 4;
+/** 다른 줄에서도 가릴 만한 말인지: 두 글자 이상이면 가린다(2.6.3. 실제로 출제되는 out · if · sat 같은 짧은 말도 다른 줄에서 보이면 답이 된다). 문맥이 많이 가려지면 [이 표현만 보기]로 그 줄을 열어 확인한다 */
+const veilWorthy = (t: string) => t.trim().length >= 2;
 
 /** 채팅에서 표현 찾기: 누를 때만 최근 답변을 읽고, 승인한 후보만 한 번에 보낸다. */
 export async function find(app: App, params: Record<string, any> = {}): Promise<HTMLElement> {
