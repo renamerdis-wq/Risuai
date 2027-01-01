@@ -1,0 +1,61 @@
+320 start {"v":["",""],"focus":0,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+320 exit {"v":[],"focus":-1,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+320 resume {"v":["hol",""],"focus":0,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+320 spaces {"v":["holdin","out"],"focus":1,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+320 edit {"v":["holding","out"],"focus":0,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+320 button [ [ 309.765625, 310 ] ]
+320 firstEnter {"v":["holding","out"],"focus":1,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+320 lastEnter {"v":[],"focus":-1,"reviews":1,"nut":21,"queue":0,"tries":1,"finish":true,"wide":false}
+320 reload {"v":[],"focus":-1,"reviews":1,"nut":21,"queue":0,"finish":false,"wide":false}
+390 start {"v":["",""],"focus":0,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+390 exit {"v":[],"focus":-1,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+390 resume {"v":["hol",""],"focus":0,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+390 spaces {"v":["holdin","out"],"focus":1,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+390 edit {"v":["holding","out"],"focus":0,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+390 button [ [ 394.578125, 395 ] ]
+390 firstEnter {"v":["holding","out"],"focus":1,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+390 lastEnter {"v":[],"focus":-1,"reviews":1,"nut":21,"queue":0,"tries":1,"finish":true,"wide":false}
+390 reload {"v":[],"focus":-1,"reviews":1,"nut":21,"queue":0,"finish":false,"wide":false}
+320 insertSpace {"v":["holding","out"],"focus":1,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+320 restart {"v":["",""],"focus":0,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+320 reveal {"v":[],"focus":-1,"reviews":1,"nut":21,"queue":1,"tries":0,"finish":true,"wide":false}
+320 again {"v":["",""],"focus":0,"reviews":1,"nut":21,"queue":1,"tries":0,"finish":false,"wide":false}
+320 practice {"v":[],"focus":-1,"reviews":1,"nut":21,"queue":0,"tries":1,"finish":true,"wide":false}
+320 done {"v":[],"focus":-1,"reviews":1,"nut":21,"queue":0,"finish":false,"wide":false}
+390 insertSpace {"v":["holding","out"],"focus":1,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+390 restart {"v":["",""],"focus":0,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+390 reveal {"v":[],"focus":-1,"reviews":1,"nut":21,"queue":1,"tries":0,"finish":true,"wide":false}
+390 again {"v":["",""],"focus":0,"reviews":1,"nut":21,"queue":1,"tries":0,"finish":false,"wide":false}
+390 practice {"v":[],"focus":-1,"reviews":1,"nut":21,"queue":0,"tries":1,"finish":true,"wide":false}
+390 done {"v":[],"focus":-1,"reviews":1,"nut":21,"queue":0,"finish":false,"wide":false}
+320 para 1 0
+320 doubleSpace {"v":["holding",""],"focus":1,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+320 back {"v":["holding",""],"focus":0,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+320 fold {"v":["holding","ot"],"focus":1,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+320 unfold {"v":["holding","ot"],"focus":1,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+hint next
+320 wrongEnter {"v":["holding","ot"],"focus":1,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+320 afterCorrection {"v":[],"focus":-1,"reviews":1,"nut":21,"queue":0,"tries":1,"finish":true,"wide":false}
+390 para 1 0
+390 doubleSpace {"v":["holding",""],"focus":1,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+390 back {"v":["holding",""],"focus":0,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+390 fold {"v":["holding","ot"],"focus":1,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+390 unfold {"v":["holding","ot"],"focus":1,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+hint next
+390 wrongEnter {"v":["holding","ot"],"focus":1,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+390 afterCorrection {"v":[],"focus":-1,"reviews":1,"nut":21,"queue":0,"tries":1,"finish":true,"wide":false}
+320 three {"v":["","",""],"focus":0,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+320 threeFilled {"v":["looking","forward","to"],"focus":2,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+320 threeResult {"v":[],"focus":-1,"reviews":1,"nut":21,"queue":0,"tries":1,"finish":true,"wide":false}
+390 three {"v":["","",""],"focus":0,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+390 threeFilled {"v":["looking","forward","to"],"focus":2,"reviews":0,"nut":0,"queue":1,"tries":0,"finish":false,"wide":false}
+390 threeResult {"v":[],"focus":-1,"reviews":1,"nut":21,"queue":0,"tries":1,"finish":true,"wide":false}
+✓ USER input
+✓ USER reveal
+✓ USER wrong
+✓ USER three
+✓ L40 이어 풀기 합치기 · 다시 들어온 뒤 나가기 · 번역 미확정도 바로 학습: 풀던 묶음이 있을 때 표현을 더 담고 [담고 오늘 학습하기]를 누르면 지금 문항은 그대로이고 새 카드가 같은 묶음에 합쳐져 모두 출제되며, 채점 전에 나갔다 다시 들어와도 X가 매번 듣고, 번역이 미확정 · 없음 · 확정인 카드가 모두 출제되며 미확정 번역은 "참고 번역"으로만 보이고 강조하지 않는다
+✓ L43 단어별 입력: 빈칸의 단어 수만큼 칸을 나누고(칸 안에 숫자 · 안내 글자 없음 · 화면 읽기용 이름은 있음) "영어 N단어"를 눈에 띄게 보이며, 띄어쓰기와 엔터로 다음 칸으로 가고 빈 칸의 백스페이스는 앞 칸 끝으로, 마지막 엔터는 한 번만 채점하고, 붙여 넣은 여러 단어는 칸마다 나뉘며, 힌트는 칸마다 맞춰 보이고 힌트 · 번역을 오가도 입력이 남는다
+✓ L42-3 학습용 번역 따로 받기: 내장 사전으로 담은 카드는 추가 호출 없이 기존 번역으로 나오고, AI를 쓸 수 있을 때만 [✦ 학습용 번역]이 보이며, 보낼 내용(문장 하나 · 표현 · 뜻)과 예상 사용량을 확인하고 승인해야 한 번 보내고, 받은 해석은 카드에 따로 저장해 다시 쓰며(기존 번역은 그대로 · 무료 전환), 취소 · 실패 · 이상한 답에는 알리기만 하고 다시 보내지 않고, 뜻이 바뀌면 낡은 해석을 쓰지 않는다
+
+7/7 통과 · 화면 갈무리: e2e/shots/
