@@ -1,4 +1,4 @@
-import { needsBlankPick } from '../../core/blank';
+import { needsBlankPick, blankPart } from '../../core/blank';
 import { CONFIG } from '../../core/config';
 import { addDays } from '../../core/dates';
 import { act } from '../../core/care';
@@ -233,6 +233,9 @@ export function quiz(app: App): HTMLElement {
   })();
   const rerender = () => void app.render();
   const words = q.target.trim().split(/\s+/).length;
+  // (L45) 구동사 카드는 지금 어느 부분을 묻는지 알린다: 동사 → 짝이 되는 말 → 표현 전체(부사 · 전치사를 학습자에게는 '짝이 되는 말'이라고 부른다).
+  const part = blankPart(card, sentence, q.range);
+  const partName = part ? { verb: '동사', particle: '짝이 되는 말', whole: '표현 전체' }[part] : undefined;
 
   /** 이번 묶음 끝에 다시 나온 재도전인지 */
   const isRetry = st.snap ? st.snap.isRetry : session.retry.includes(card.id);
@@ -811,7 +814,7 @@ export function quiz(app: App): HTMLElement {
 
   /* ----- 단서: 짧은 뜻 하나 ----- */
   // 뜻은 제목으로 크게, 단어 수는 다음 줄에 따로 적는다.
-  const clue = h('div.q-clue', { style: 'margin:6px 2px 0' }, h('h2.q-mean', { id: 'q-mean' }, card.meaningKo), !st.finished ? h('div.q-count', { id: 'q-count' }, h('b.count-pill', `영어 ${words}단어`), h('span', { id: 'q-slot-help' }, words > 1 ? ' 띄어쓰기로 다음 칸으로 이동해요.' : ' 빈칸에 영어 단어를 입력해요.')) : null);
+  const clue = h('div.q-clue', { style: 'margin:6px 2px 0' }, h('h2.q-mean', { id: 'q-mean' }, card.meaningKo), !st.finished ? h('div.q-count', { id: 'q-count' }, h('b.count-pill', `영어 ${words}단어`), partName ? h('span.q-part', { id: 'q-part' }, ` · ${partName}`) : null, h('span', { id: 'q-slot-help' }, words > 1 ? ' 띄어쓰기로 다음 칸으로 이동해요.' : ' 빈칸에 영어 단어를 입력해요.')) : null);
 
   /* ----- 보기(요청했을 때만) ----- */
   const opts =

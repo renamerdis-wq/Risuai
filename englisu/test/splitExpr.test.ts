@@ -69,6 +69,6 @@ describe('L21 · 표현의 핵심과 사이에 들어간 목적어', () => {
     // 붙어 있는 경우는 예전 그대로(표현 전체 복원까지)
     const tight = 'He set down the bag.';
     const tc: any = { start: 3, end: 11, answer: 'set down', exprId: 'en.set_down', short: { start: 7, end: 11 } };
-    expect(blankLevels(tc, { en: tight } as any).map((r) => cut(tight, r))).toEqual(['down', 'set down']);
+    expect(blankLevels(tc, { en: tight } as any).map((r) => cut(tight, r))).toEqual(['down', 'set', 'set down']); // (L45) 붙어 있는 구동사는 짝말 → 동사 → 전체의 세 단계다(예전: down → set down)
   });
 });

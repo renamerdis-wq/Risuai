@@ -1,6 +1,6 @@
 import { CONFIG } from './config';
 import { addDays, localDate } from './dates';
-import { nextBlankLevel } from './blank';
+import { nextBlankLevel, BLANK_VER } from './blank';
 import type { Card, FirstResult, LocalDate, ReviewLog, Sentence } from './types';
 
 export interface GradeInput {
@@ -70,6 +70,8 @@ export function gradeCard(card: Card, g: GradeInput): GradeOutcome {
   srs.lastGradedOn = g.today;
   const next: Card = { ...card, srs };
   // 빈칸 길이: 도움 없이 첫 제출에 맞히면 다음 복습에서 한 단계 넓히고, 오답이면 좁히고, 도움을 받았으면 유지한다.
+  // (L45) 이 카드의 단계는 새 방식으로 적힌다는 표시(불러올 때 예전 단계로 잘못 읽어 옮기지 않게).
+  next.blankVer = BLANK_VER;
   if (g.blankLevel !== undefined && g.blankLevels) next.blankLevel = nextBlankLevel(g.blankLevel, g.blankLevels, clean ? 'clean' : g.first === 'wrong' ? 'wrong' : 'helped'); // 인정 답은 '도움받음'과 같이 빈칸 길이를 유지한다
   const log: ReviewLog = { cardId: card.id, at: g.at, date: g.today, mode: g.mode, first: g.first, hint: g.hint, stage: srs.stage, nextDue: srs.due, fresh, blankLevel: g.blankLevel, help: g.help && g.help.length ? g.help : undefined };
   return { card: next, log, requeue };

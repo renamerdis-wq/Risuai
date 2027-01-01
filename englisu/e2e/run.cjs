@@ -9785,6 +9785,88 @@ async function chooseDevice(page) {
     }
   });
 
+  await test('L45 구동사 단계별 출제: 카드 한 장이 정규 복습 때마다 동사 → 짝이 되는 말 → 표현 전체를 차례로 묻고(첫 빈칸이 짝말이면 짝말 → 동사 → 전체), 지금 어느 부분인지 알리며, 틀리면 한 단계 물러나고 힌트를 쓰면 그대로이고, 추가 연습은 같은 빈칸을 한 번만 내며 단계 · 도토리를 또 바꾸지 않고, 전체를 풀던 예전 카드는 전체 단계를 유지한다', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    const view = (p) => dev(p, () => { const a = window.__dev.app; const q = a.scratch.quiz; const d = a.store.data; const c = d.cards.find((x) => x.id === q.cardId); const slots = [...document.querySelectorAll('#q-slots input')]; return { target: q.q.target, part: (document.querySelector('#q-part') || {}).textContent || null, pill: (document.querySelector('.count-pill') || {}).textContent || null, slots: slots.length, line: document.querySelector('.q-line').innerText.replace(/\s+/g, ' ').trim(), level: c.blankLevel ?? 0, ver: c.blankVer, due: c.srs.due, stage: c.srs.stage, id: c.id, cards: d.cards.length, acorns: d.acorns.total, reviews: d.reviews.length, hints: [...document.querySelectorAll('#q-slots .slot-hint')].map((x) => x.textContent), fits: document.documentElement.scrollWidth <= innerWidth, retry: !!q.retry }; });
+    const card = (p) => dev(p, () => { const d = window.__dev.app.store.data; const c = d.cards[0]; return { level: c.blankLevel ?? 0, ver: c.blankVer, due: c.srs.due, stage: c.srs.stage, id: c.id, cards: d.cards.length, acorns: d.acorns.total, reviews: d.reviews.length }; });
+    /** 다음 날로 넘겨 그 카드를 정규 복습으로 연다 */
+    const nextDay = async (p) => { await dev(p, () => { const a = window.__dev.app; window.__dev.shiftH += 24 * 40; const c = a.store.data.cards[0]; c.srs.due = '2020-01-01'; delete a.scratch.quiz; a.store.data.session = undefined; a.stack = [{ name: 'today' }]; return a.render(); }); await p.waitForTimeout(500); for (let i = 0; i < 4 && (await p.locator('.overlay button', { hasText: '닫기' }).count()); i++) { await p.locator('.overlay button', { hasText: '닫기' }).first().click(); await p.waitForTimeout(300); } await p.locator('.actionbar .btn.pri').click(); await p.waitForSelector('input.blank'); };
+    const answer = async (p, words) => { const ins = p.locator('#q-slots input'); for (let i = 0; i < words.length; i++) await ins.nth(i).fill(words[i]); await p.locator('#q-submit').click(); await p.waitForTimeout(350); };
+    const finish = async (p) => { for (let i = 0; i < 6; i++) { if (await p.locator('#q-next').count()) { await p.locator('#q-next').click(); await p.waitForTimeout(350); } else break; if (!(await p.locator('input.blank').count()) && !(await p.locator('#q-next').count())) break; } };
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}px`;
+      // ── give up: 동사 → 짝말 → 전체 ──
+      const p = await open('date=2026-12-23&chat=empty', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+      await dev(p, () => { const a = window.__dev.app; const d = a.store.data; const en = 'In the end he gave up too soon.'; const at = en.indexOf('gave'); d.sentences.push({ id: 's_g', en, ko: '결국 그는 너무 일찍 포기했다.', koSource: 'existing', link: 'confirmed', savedAt: '2026-12-20T01:00:00.000Z' }); d.cards.push({ id: 'c_g', sentenceId: 's_g', start: at, end: at + 7, answer: 'gave up', meaningKo: '포기하다', short: { start: at, end: at + 4 }, source: 'dict', exprId: 'en.give_up', senseId: 'main', active: true, known: false, createdAt: '2026-12-20T01:00:00.000Z', srs: { stage: 0, due: '2020-01-01', firstOn: '2020-01-01' } }); return a.store.commit('core').then(() => a.render()); });
+      await p.locator('.actionbar .btn.pri').click();
+      await p.waitForSelector('input.blank');
+      let v = await view(p);
+      expect(v.target === 'gave' && v.part === ' · 동사' && v.pill === '영어 1단어' && v.slots === 1 && /＿|he\s+up too soon/.test(v.line.replace(/\s+/g, ' ')) !== null && v.fits, `${tag} 첫 학습: 동사(gave)를 묻고 "영어 1단어 · 동사": ` + JSON.stringify(v));
+      if (w === 320) await shot(p, '211-l45-verb-320');
+      const a0 = v.acorns;
+      await answer(p, ['gave']);
+      await finish(p);
+      let c = await card(p);
+      expect(c.level === 1 && c.ver === 1 && c.cards === 1 && c.reviews === 1, `${tag} 도움 없이 맞힘: 다음 단계(짝이 되는 말)로 · 카드는 그대로 한 장 · 기록 1건: ` + JSON.stringify(c));
+      // 다음 정규 복습: 짝이 되는 말(up). 힌트는 u_ 한 단계뿐
+      await nextDay(p);
+      v = await view(p);
+      expect(v.target === 'up' && v.part === ' · 짝이 되는 말' && v.pill === '영어 1단어' && v.slots === 1 && /gave/.test(v.line), `${tag} 다음 정규 복습: 짝이 되는 말(up)을 묻고 동사 gave 는 보임: ` + JSON.stringify({ target: v.target, part: v.part, line: v.line }));
+      if (w === 320) await shot(p, '211-l45-particle-320');
+      // 힌트를 쓰고 맞히면 단계는 그대로(한 번 더 연습은 같은 빈칸)
+      await p.locator('#q-hint').click();
+      const hint = await view(p);
+      expect(hint.hints.join() === 'u_' && (await p.locator('#q-hint').innerText()) === '정답 보기', `${tag} 짧은 말의 힌트: u_ 다음은 정답 보기: ` + JSON.stringify(hint.hints));
+      await answer(p, ['up']);
+      const acornsHelped = (await card(p)).acorns;
+      await p.locator('#q-next').click();
+      await p.waitForSelector('input.blank');
+      const again = await view(p);
+      expect(again.target === 'up' && again.part === ' · 짝이 되는 말', `${tag} 추가 연습: 도움받은 바로 그 빈칸(up)을 다시 냄: ` + JSON.stringify({ target: again.target, part: again.part }));
+      await answer(p, ['up']);
+      await finish(p);
+      c = await card(p);
+      expect(c.level === 1 && c.reviews === 2 && c.acorns === acornsHelped && c.cards === 1, `${tag} 힌트로 맞힘 + 추가 연습: 단계 유지(1) · 기록은 정규 복습의 한 건만 늘고 추가 연습으로 도토리 · 단계가 또 바뀌지 않음: ` + JSON.stringify([c, acornsHelped]));
+      // 다시 정규 복습에서 도움 없이 맞히면 전체로
+      await nextDay(p);
+      await answer(p, ['up']);
+      await finish(p);
+      await nextDay(p);
+      v = await view(p);
+      expect(v.target === 'gave up' && v.part === ' · 표현 전체' && v.pill === '영어 2단어' && v.slots === 2, `${tag} 그다음 정규 복습: 표현 전체(두 칸): ` + JSON.stringify({ target: v.target, part: v.part, slots: v.slots }));
+      if (w === 320) await shot(p, '211-l45-whole-320');
+      // 전체에서 틀리면 한 단계 물러난다(첫 단계 아래로는 안 간다)
+      await answer(p, ['gave', 'in']);
+      const wrongAt = await view(p);
+      await p.locator('#q-hint').click().catch(() => {});
+      for (let k = 0; k < 4 && !(await p.locator('#q-next').count()); k++) { await p.locator('#q-hint').click().catch(() => {}); await p.waitForTimeout(200); }
+      await finish(p);
+      for (let k = 0; k < 3 && (await p.locator('input.blank').count()); k++) { const t = (await view(p)).target.split(' '); await answer(p, t); await finish(p); }
+      c = await card(p);
+      expect(c.level === 1 && c.cards === 1, `${tag} 전체에서 틀림: 한 단계 물러남(짝이 되는 말) · 카드 한 장 그대로: ` + JSON.stringify(c));
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+      // ── 예전 데이터: 전체(예전 단계 1)를 풀던 카드는 불러온 뒤에도 전체다. turned off 는 짝말부터 ──
+      const q = await open('date=2026-12-23&chat=empty', undefined, mob(w, hgt));
+      await skipOnboarding(q);
+      await dev(q, () => window.__dev.app.store.chooseStorage('device'));
+      await dev(q, () => { const a = window.__dev.app; const d = a.store.data; const en = 'In the end he gave up too soon.'; const at = en.indexOf('gave'); d.sentences.push({ id: 's_g', en, ko: '결국 그는 너무 일찍 포기했다.', koSource: 'existing', link: 'confirmed', savedAt: '2026-12-20T01:00:00.000Z' }); d.cards.push({ id: 'c_old', sentenceId: 's_g', start: at, end: at + 7, answer: 'gave up', meaningKo: '포기하다', short: { start: at, end: at + 4 }, blankLevel: 1, source: 'dict', exprId: 'en.give_up', senseId: 'main', active: true, known: false, createdAt: '2026-12-01T01:00:00.000Z', srs: { stage: 2, due: '2020-01-01', firstOn: '2020-01-01' } }); return a.store.commit('core'); });
+      await q.reload();
+      await q.waitForSelector('#goal-text');
+      const mig = await dev(q, () => { const c = window.__dev.app.store.data.cards[0]; return { level: c.blankLevel, ver: c.blankVer, stage: c.srs.stage, due: c.srs.due, id: c.id }; });
+      expect(mig.level === 2 && mig.ver === 1 && mig.stage === 2 && mig.due === '2020-01-01' && mig.id === 'c_old', `${tag} 예전 카드(전체 단계): 다시 불러오면 새 단계의 전체(2)로 옮겨지고 복습일 · 단계 · ID 는 그대로: ` + JSON.stringify(mig));
+      for (let i = 0; i < 4 && (await q.locator('.overlay button', { hasText: '닫기' }).count()); i++) { await q.locator('.overlay button', { hasText: '닫기' }).first().click(); await q.waitForTimeout(300); }
+      await q.locator('.actionbar .btn.pri').click();
+      await q.waitForSelector('input.blank');
+      const old = await view(q);
+      expect(old.target === 'gave up' && old.part === ' · 표현 전체' && old.slots === 2, `${tag} 예전 카드: 여전히 표현 전체를 묻는다: ` + JSON.stringify({ target: old.target, part: old.part }));
+      expect(q.errors.length === 0, `${tag} 예전 카드: 오류 없음: ` + q.errors.join(' | '));
+      await q.context().close();
+    }
+  });
+
   await test('L44 빈칸으로 고르기: 표현 담기 목록은 정답을 가린 채 시작하고(영어 표현 · 화면 읽기 이름에 정답 없음) 실제 출제 자리만큼 빈칸을 보이며, [이 표현만 보기]는 그 줄만 열고, [단어와 뜻 보기] ↔ [빈칸으로 고르기]를 오가도 선택과 순서가 그대로이며, 바로 담기와 AI 추천은 각각 다섯 개까지이고 승인 전에는 보내지 않으며, 담은 뒤에도 정답을 저절로 열지 않고, 목록의 빈칸과 실제 문제의 빈칸이 같다', async () => {
     const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     const list = (p) => dev(p, () => {

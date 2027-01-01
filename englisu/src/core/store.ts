@@ -1,5 +1,6 @@
 import { cleanPantry } from './pantry';
 import { cleanGifts } from './gifts';
+import { migrateBlankSteps } from './blank';
 import { migrateAcorns } from './acorns';
 import { CONFIG } from './config';
 import { emptyShop, mergeShop, type ShopState, cleanOutfits } from './shop';
@@ -208,6 +209,8 @@ export class Store {
           /* 손상된 조각은 건너뛴다 */
         }
       }
+      // (L45) 예전 데이터의 빈칸 단계를 새 단계로 옮긴다(구동사 카드의 '전체' 단계가 뒤로 물러나지 않게). 한 번만.
+      if (migrateBlankSteps(this.data)) await this.commit('core');
       // 도토리 기능 이전에 쌓인 학습·진단 기록을 한 번만 옮긴다.
       if (!this.data.acorns.migrated) {
         this.retroBonus = migrateAcorns(this.data, this.today());
@@ -660,6 +663,8 @@ export function mergeBackup(current: AppData, file: BackupFile): { sentences: nu
     current.acorns.migrated = false;
     migrateAcorns(current, '');
   }
+  // (L45) 가져온 예전 카드의 빈칸 단계도 새 단계로 옮긴다.
+  migrateBlankSteps(current);
   mergeShop(current.shop, file.data.shop);
   mergeBook(current, file.data.book);
   mergeLexUser(current, file.data.lexUser);

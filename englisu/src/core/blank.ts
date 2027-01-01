@@ -3,6 +3,7 @@
  * 첫 노출은 핵심 한 단어(떼면 뜻을 잃는 덩어리는 두 단어), 이후 짧은 구 → 전체로 넓힌다.
  * 기존 카드의 정답·ID·복습일·통계는 건드리지 않고, 가릴 구간만 그때그때 계산한다.
  */
+import { phrasalOf } from './phrasal';
 import { splitOf } from './splitExpr';
 import type { Card, Sentence } from './types';
 import { tokenize, type Token } from './text';
@@ -65,6 +66,12 @@ export function blankLevels(card: Card, sentence: Sentence): Range[] {
     const firstBlank = split.cores.find((c) => validRange(en, card.short, whole) && c.start === card.short!.start && c.end === card.short!.end) || split.cores[split.cores.length - 1];
     return [firstBlank, ...split.cores.filter((c) => c !== firstBlank)];
   }
+  // L45: 붙어 있는 구동사(검수한 표현)는 세 단계로 낸다 — 사전의 첫 빈칸(보통 동사, turn off 는 off) → 다른 쪽 → 표현 전체.
+  const pv = phrasalOf(card, en);
+  if (pv) {
+    const firstIsParticle = validRange(en, card.short, whole) && card.short.start === pv.particle.start && card.short.end === pv.particle.end;
+    return firstIsParticle ? [pv.particle, pv.verb, whole] : [pv.verb, pv.particle, whole];
+  }
   const levels: Range[] = [];
   const choice = card.choice && { start: card.choice.start, end: card.choice.end };
   let core: Range | undefined;
@@ -93,6 +100,37 @@ export function needsBlankPick(card: Card, sentence: Sentence): boolean {
   const whole = { start: card.start, end: card.end };
   if (wordsIn(sentence.en, whole).length <= 2) return false;
   return !validRange(sentence.en, card.blank, whole) && !validRange(sentence.en, card.short, whole) && !card.choice && !pickCoreWord(sentence.en, whole);
+}
+
+/** 지금 빈칸이 구동사의 어느 부분인지(L45의 안내 문구용). 구동사가 아니면 undefined */
+export function blankPart(card: Card, sentence: Sentence, range: Range): 'verb' | 'particle' | 'whole' | undefined {
+  if (validRange(sentence.en, card.blank, { start: card.start, end: card.end })) return undefined;
+  const pv = phrasalOf(card, sentence.en);
+  if (!pv) return undefined;
+  if (range.start === pv.verb.start && range.end === pv.verb.end) return 'verb';
+  if (range.start === pv.particle.start && range.end === pv.particle.end) return 'particle';
+  return range.start === card.start && range.end === card.end ? 'whole' : undefined;
+}
+
+/** 빈칸 단계의 저장 방식 번호. 1 = L45(구동사 세 단계)를 아는 데이터 */
+export const BLANK_VER = 1;
+
+/**
+ * (L45) 예전 데이터의 빈칸 단계를 새 단계로 옮긴다. 한 번만 한다(카드마다 blankVer 로 표시).
+ * 구동사 카드는 예전에 [한쪽 → 전체] 두 단계였다: 단계 1(전체)을 새 단계의 1(다른 쪽)로 그대로 읽으면 이미 전체를 풀던 카드가 뒤로 물러난다.
+ * 그래서 단계 1 이상이던 구동사 카드는 새 단계의 2(전체)로 옮긴다. 단계 0과 구동사가 아닌 카드, 직접 고른 빈칸은 그대로다.
+ * 복습일 · 정답 · 통계는 건드리지 않는다. 바뀐 것이 있으면 true.
+ */
+export function migrateBlankSteps(data: { cards: Card[]; sentences: Sentence[] }): boolean {
+  const todo = data.cards.filter((c) => c.blankVer !== BLANK_VER);
+  if (!todo.length) return false;
+  const byId = new Map(data.sentences.map((s) => [s.id, s]));
+  for (const c of todo) {
+    const sn = byId.get(c.sentenceId);
+    if (sn && (c.blankLevel ?? 0) >= 1 && !validRange(sn.en, c.blank, { start: c.start, end: c.end }) && phrasalOf(c, sn.en)) c.blankLevel = 2;
+    c.blankVer = BLANK_VER;
+  }
+  return true;
 }
 
 export function currentBlank(card: Card, sentence: Sentence): { range: Range; level: number; levels: number } {

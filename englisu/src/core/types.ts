@@ -81,6 +81,8 @@ export interface Card {
   blank?: { start: number; end: number };
   /** 다음에 낼 빈칸 단계(0 = 가장 짧게) */
   blankLevel?: number;
+  /** (L45) blankLevel 을 어느 단계 방식으로 적었는지. 없으면 L45 이전의 데이터다 */
+  blankVer?: number;
   /** 긴 표현도 전체 복원까지 넓힐지(사용자 선택) */
   fullRestore?: boolean;
   /** 예상 오답별 설명 */
