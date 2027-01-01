@@ -1,0 +1,1202 @@
+[
+  {
+    "id": "en.point_out",
+    "head": [
+      "point",
+      "points",
+      "pointed",
+      "pointing"
+    ],
+    "tail": "out",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "point",
+            "points",
+            "pointed",
+            "pointing"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "out"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.figure_out",
+    "head": [
+      "figure",
+      "figures",
+      "figured",
+      "figuring"
+    ],
+    "tail": "out",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "figure",
+            "figures",
+            "figured",
+            "figuring"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "out"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.hand_in",
+    "head": [
+      "hand",
+      "hands",
+      "handed",
+      "handing"
+    ],
+    "tail": "in",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "hand",
+            "hands",
+            "handed",
+            "handing"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "in"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.hand_out",
+    "head": [
+      "hand",
+      "hands",
+      "handed",
+      "handing"
+    ],
+    "tail": "out",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "hand",
+            "hands",
+            "handed",
+            "handing"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "out"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.write_down",
+    "head": [
+      "write",
+      "writes",
+      "wrote",
+      "written",
+      "writing"
+    ],
+    "tail": "down",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "write",
+            "writes",
+            "wrote",
+            "written",
+            "writing"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "down"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.cross_out",
+    "head": [
+      "cross",
+      "crosses",
+      "crossed",
+      "crossing"
+    ],
+    "tail": "out",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "cross",
+            "crosses",
+            "crossed",
+            "crossing"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "out"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.fill_in",
+    "head": [
+      "fill",
+      "fills",
+      "filled",
+      "filling"
+    ],
+    "tail": "in",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "fill",
+            "fills",
+            "filled",
+            "filling"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "in"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.fill_out",
+    "head": [
+      "fill",
+      "fills",
+      "filled",
+      "filling"
+    ],
+    "tail": "out",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "fill",
+            "fills",
+            "filled",
+            "filling"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "out"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.call_off",
+    "head": [
+      "call",
+      "calls",
+      "called",
+      "calling"
+    ],
+    "tail": "off",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "call",
+            "calls",
+            "called",
+            "calling"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "off"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.switch_off",
+    "head": [
+      "switch",
+      "switches",
+      "switched",
+      "switching"
+    ],
+    "tail": "off",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "switch",
+            "switches",
+            "switched",
+            "switching"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "off"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.switch_on",
+    "head": [
+      "switch",
+      "switches",
+      "switched",
+      "switching"
+    ],
+    "tail": "on",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "switch",
+            "switches",
+            "switched",
+            "switching"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "on"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.sort_out",
+    "head": [
+      "sort",
+      "sorts",
+      "sorted",
+      "sorting"
+    ],
+    "tail": "out",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "sort",
+            "sorts",
+            "sorted",
+            "sorting"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "out"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.throw_away",
+    "head": [
+      "throw",
+      "throws",
+      "threw",
+      "thrown",
+      "throwing"
+    ],
+    "tail": "away",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "throw",
+            "throws",
+            "threw",
+            "thrown",
+            "throwing"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "away"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.try_on",
+    "head": [
+      "try",
+      "tries",
+      "tried",
+      "trying"
+    ],
+    "tail": "on",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "try",
+            "tries",
+            "tried",
+            "trying"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "on"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.bring_up",
+    "head": [
+      "bring",
+      "brings",
+      "brought",
+      "bringing"
+    ],
+    "tail": "up",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "bring",
+            "brings",
+            "brought",
+            "bringing"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "up"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.blow_out",
+    "head": [
+      "blow",
+      "blows",
+      "blew",
+      "blown",
+      "blowing"
+    ],
+    "tail": "out",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "blow",
+            "blows",
+            "blew",
+            "blown",
+            "blowing"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "out"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.blow_up",
+    "head": [
+      "blow",
+      "blows",
+      "blew",
+      "blown",
+      "blowing"
+    ],
+    "tail": "up",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "blow",
+            "blows",
+            "blew",
+            "blown",
+            "blowing"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "up"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.bring_along",
+    "head": [
+      "bring",
+      "brings",
+      "brought",
+      "bringing"
+    ],
+    "tail": "along",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "bring",
+            "brings",
+            "brought",
+            "bringing"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "along"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.bring_out",
+    "head": [
+      "bring",
+      "brings",
+      "brought",
+      "bringing"
+    ],
+    "tail": "out",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "bring",
+            "brings",
+            "brought",
+            "bringing"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "out"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.burn_down",
+    "head": [
+      "burn",
+      "burns",
+      "burned",
+      "burnt",
+      "burning"
+    ],
+    "tail": "down",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "burn",
+            "burns",
+            "burned",
+            "burnt",
+            "burning"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "down"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.chase_away",
+    "head": [
+      "chase",
+      "chases",
+      "chased",
+      "chasing"
+    ],
+    "tail": "away",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "chase",
+            "chases",
+            "chased",
+            "chasing"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "away"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.drop_off",
+    "head": [
+      "drop",
+      "drops",
+      "dropped",
+      "dropping"
+    ],
+    "tail": "off",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "drop",
+            "drops",
+            "dropped",
+            "dropping"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "off"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.give_away",
+    "head": [
+      "give",
+      "gives",
+      "gave",
+      "given",
+      "giving"
+    ],
+    "tail": "away",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "give",
+            "gives",
+            "gave",
+            "given",
+            "giving"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "away"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.hold_up",
+    "head": [
+      "hold",
+      "holds",
+      "held",
+      "holding"
+    ],
+    "tail": "up",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "hold",
+            "holds",
+            "held",
+            "holding"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "up"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.knock_down",
+    "head": [
+      "knock",
+      "knocks",
+      "knocked",
+      "knocking"
+    ],
+    "tail": "down",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "knock",
+            "knocks",
+            "knocked",
+            "knocking"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "down"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.leave_out",
+    "head": [
+      "leave",
+      "leaves",
+      "left",
+      "leaving"
+    ],
+    "tail": "out",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "leave",
+            "leaves",
+            "left",
+            "leaving"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "out"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.look_up",
+    "head": [
+      "look",
+      "looks",
+      "looked",
+      "looking"
+    ],
+    "tail": "up",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "look",
+            "looks",
+            "looked",
+            "looking"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "up"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.pull_out",
+    "head": [
+      "pull",
+      "pulls",
+      "pulled",
+      "pulling"
+    ],
+    "tail": "out",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "pull",
+            "pulls",
+            "pulled",
+            "pulling"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "out"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.put_back",
+    "head": [
+      "put",
+      "puts",
+      "putting"
+    ],
+    "tail": "back",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "put",
+            "puts",
+            "putting"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "back"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.put_out",
+    "head": [
+      "put",
+      "puts",
+      "putting"
+    ],
+    "tail": "out",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "put",
+            "puts",
+            "putting"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "out"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.set_up",
+    "head": [
+      "set",
+      "sets",
+      "setting"
+    ],
+    "tail": "up",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "set",
+            "sets",
+            "setting"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "up"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.take_over",
+    "head": [
+      "take",
+      "takes",
+      "took",
+      "taken",
+      "taking"
+    ],
+    "tail": "over",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "take",
+            "takes",
+            "took",
+            "taken",
+            "taking"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "over"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.tear_up",
+    "head": [
+      "tear",
+      "tears",
+      "tore",
+      "torn",
+      "tearing"
+    ],
+    "tail": "up",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "tear",
+            "tears",
+            "tore",
+            "torn",
+            "tearing"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "up"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.work_out",
+    "head": [
+      "work",
+      "works",
+      "worked",
+      "working"
+    ],
+    "tail": "out",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "work",
+            "works",
+            "worked",
+            "working"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "out"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "en.wrap_up",
+    "head": [
+      "wrap",
+      "wraps",
+      "wrapped",
+      "wrapping"
+    ],
+    "tail": "up",
+    "pattern": {
+      "t": [
+        {
+          "oneOf": [
+            "wrap",
+            "wraps",
+            "wrapped",
+            "wrapping"
+          ]
+        },
+        {
+          "oneOf": [
+            "it",
+            "them"
+          ]
+        },
+        "up"
+      ],
+      "sense": "main",
+      "auto": false,
+      "mask": [
+        0
+      ]
+    }
+  }
+]
