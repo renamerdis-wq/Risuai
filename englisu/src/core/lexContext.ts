@@ -78,7 +78,11 @@ export function planWords(answers: ExtractedAnswer[], phrases: LexIndex, main: W
   if (opt.level === 'C2' && own.length + lower.length < max) lower.push(...chooseLowerWords(answers, phrases, adv, opt, [...own, ...lower]));
   // 보충 표현(숙어) 안에 든 낱말은 단독 후보에서 뺀다: 그 표현이 수준 밖이라 권해지지 않을 때도 낱말만 따로 권하면 뜻이 어긋난다.
   const inPhrase = (p: WordPick) => !!opt.cover && matchSentence(p.en, opt.cover).some((m) => p.match.start < m.end && m.start < p.match.end);
-  return { own: own.filter((p) => !inPhrase(p)), lower: lower.filter((p) => !inPhrase(p)) };
+  const kept = own.filter((p) => !inPhrase(p));
+  // (사전 4차) 아주 자주 나오는 낱말(just · still · even · rather · quite)은 기존 후보를 순서대로 둔 뒤(표현 안의 낱말을 뺀 뒤) 남은 자리만 채운다.
+  // 수준 · 이미 담은 뜻 · 같은 문장 제외는 위와 같은 조건이다(초급은 초급 조건 그대로). 기존 후보를 밀어내지 않는다.
+  kept.push(...more(kept, (o) => chooseWords(answers, phrases, main, beginner(opt.level) ? { ...o, fill: true, ownFirst: true, cap: BEGINNER_CAP, guard: (en, m) => safeBasic(en, m, verbs), group: MOVE_GROUP } : { ...o, fill: true })).filter((p) => !inPhrase(p)));
+  return { own: kept, lower: lower.filter((p) => !inPhrase(p) && !kept.some((k) => k.en === p.en)) };
 }
 
 export interface FillOptions {

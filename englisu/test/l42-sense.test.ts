@@ -31,7 +31,7 @@ describe('L42-2 possibly', () => {
       const v = lead(en);
       expect(v.lead, en).toEqual(['도대체 (의문문에서 강조)']);
       expect(v.auto).toBe(false);
-      expect(v.all.length).toBe(2);
+      expect(v.all.length).toBe(4); // (사전 4차) 혹시 · 도저히가 더해졌다
     }
   });
   it('평서문의 could · may · might possibly: 가능성(어쩌면)이 첫 줄이다', () => {

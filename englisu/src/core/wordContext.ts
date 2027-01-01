@@ -107,13 +107,22 @@ RULES['w.wind'] = WIND;
 RULES['w.wound'] = WIND;
 
 /**
- * (L42-2) possibly: can · could 와 함께 쓰인 의문문에서는 의문 강조('도대체')를 먼저, 평서문의 could · may · might possibly 는 가능성('어쩌면')을 먼저.
- * Where could you possibly be taking me? → 도대체 / It could possibly rain. → 어쩌면. 그 밖에는 앞세우지 않는다(전부 펼친다).
+ * (사전 4차) possibly: 분명한 경우에만 한 풀이를 앞세운다(자동으로 확정하지 않는다). 모호하면 넷을 모두 펼친다.
+ * - o3 혹시: can · could + you · I · we 로 시작하는 부탁(빌리다 · 잡아 주다 · 돕다 … 로 이어질 때)  Could you possibly hold the door?
+ * - o2 도대체: 의문사 + can · could(부정 포함) + 주어  How could I possibly know?
+ * - o4 도저히: 평서문의 cannot · can't · couldn't possibly  I couldn't possibly accept.
+ * - o1 어쩌면: 평서문의 could · may · might · can possibly  It could possibly rain.
+ * can · could 와 물음표만으로 '도대체'를 앞세우지 않는다: 정중한 부탁이 뒤집힌다. Could you possibly be serious? 처럼 억양에 달린 것은 보류한다.
  */
 RULES['w.possibly'] = (_form, pre, post) => {
-  const question = /\?/.test(post.split(/[.!]/)[0]);
-  if (question && /\b(?:can|could|can't|couldn't|cannot)\b[^.?!]*$/i.test(pre)) return ['w.possibly:o2'];
-  if (!question && /\b(?:could|may|might|can)$/i.test(pre.trim())) return ['w.possibly:o1'];
+  // 같은 절 안만 본다(앞 문장 · 따옴표 밖의 글은 보지 않는다).
+  const left = pre.toLowerCase().replace(/[’‘]/g, "'").split(/[.!?;:“”"]/).pop()!.trim();
+  const right = post.toLowerCase().split(/[.!;:“”"]/)[0].trim();
+  const question = right.includes('?');
+  if (question && /^(?:can|could) (?:you|i|we)$/.test(left) && /^(?:borrow|lend|pass|hold|help|open|close|send|bring|spare|give|show|tell me)\b/.test(right)) return ['w.possibly:o3'];
+  if (question && /^(?:how|where|what|who|why|when) (?:can|could|can't|couldn't) (?:i|you|we|he|she|it|they)$/.test(left)) return ['w.possibly:o2'];
+  if (!question && /\b(?:cannot|can't|couldn't|can not|could not)$/.test(left) && /^[a-z]/.test(right)) return ['w.possibly:o4'];
+  if (!question && /\b(?:could|may|might|can)$/.test(left) && !/^(?:can|could|may|might)\b/.test(left) && /^[a-z]/.test(right)) return ['w.possibly:o1'];
   return undefined;
 };
 

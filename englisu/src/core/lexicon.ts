@@ -547,6 +547,8 @@ export interface WordEntry {
   pos?: string;
   /** 구동사일 수 있는 동사 단독 추천을 줄인다. 기존 시험안은 생략한다. */
   skipBeforeParticle?: boolean;
+  /** (사전 4차) 아주 자주 나오는 낱말: 사전 검색과 뜻 고르기에는 나오지만, 기본 추천에서는 다른 후보를 밀어내지 않고 빈자리만 채운다 */
+  fillOnly?: boolean;
   level: Cefr;
   /** 글에 나올 수 있는 형태를 모두 적는다. 앱은 활용형을 추측하지 않는다 */
   forms: string[];
@@ -614,6 +616,8 @@ export interface WordIndex {
   byForm: Map<string, WordEntry[]>;
   /** 두 항목 이상에 속한 형태(뜻 확인으로 보낸다) */
   shared: string[];
+  /** (사전 4차) 빈자리만 채우는 낱말의 ID */
+  fillIds?: Set<string>;
 }
 export function buildWordIndex(entries: WordEntry[]): WordIndex {
   const bad = new Set(validateWords(entries).map((e) => e.split(':')[0]));
@@ -622,7 +626,7 @@ export function buildWordIndex(entries: WordEntry[]): WordIndex {
     if (bad.has(e.id)) continue;
     for (const f of e.forms) byForm.set(f, [...(byForm.get(f) || []), e]);
   }
-  return { byForm, shared: [...byForm].filter(([, v]) => v.length > 1).map(([k]) => k) };
+  return { byForm, shared: [...byForm].filter(([, v]) => v.length > 1).map(([k]) => k), fillIds: new Set(entries.filter((e) => e.fillOnly && !bad.has(e.id)).map((e) => e.id)) };
 }
 
 export interface WordMatch {
@@ -776,6 +780,8 @@ export interface WordPick {
 }
 export interface WordPickOptions {
   level: Cefr;
+  /** (사전 4차) 빈자리 채우기: fillOnly 낱말만 고른다(기본 고르기에서는 그 낱말을 뺀다) */
+  fill?: boolean;
   /** (L28-1) 표현이 잡힌 문장도 본다: 그 표현의 범위와 겹치지 않는 낱말만(같은 문장의 다른 후보를 찾을 때) */
   besidePhrases?: boolean;
   /** 보충 표현 사전: 여기 든 표현의 일치 범위 안에 있는 낱말은 단독으로 권하지 않는다(at the mercy of 의 mercy). 표현이 학습자 수준 밖이어도 같다 */
@@ -825,6 +831,8 @@ export function chooseWords(answers: ExtractedAnswer[], phrases: LexIndex, words
       if (opt.takenSentences?.has(en) || (inPhrase.length && !opt.besidePhrases)) continue;
       if (opt.cap && wordCount(en) > opt.cap) continue;
       for (const m of matchWords(en, words, inPhrase)) {
+        // (사전 4차) 빈자리만 채우는 낱말은 기본 고르기에서 빼고, 빈자리 채우기(opt.fill)에서만 고른다.
+        if (!!words.fillIds?.has(m.exprId) !== !!opt.fill) continue;
         // (1.90.1) 합친 후보는 '이 문장에서 유력한 풀이'의 난도로 거른다: 문맥이 분명하면 그 풀이의 난도, 모호하면 가능한 풀이 가운데
         // 내 수준(또는 한 단계 위)에 맞는 것이 하나라도 있으면 통과한다. 표시 난도도 그 난도로 적는다. 뜻은 사용자가 고른다.
         const ups = (m.levels?.length ? m.levels : [m.level]).map((l) => LEVELS.indexOf(l) - me).filter((u) => u >= 0 && u <= 1);

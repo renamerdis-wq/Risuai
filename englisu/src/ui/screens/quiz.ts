@@ -692,8 +692,8 @@ export function quiz(app: App): HTMLElement {
     ? st.studyFail
       ? h('div.tr-fail', { id: 'q-study-fail', role: 'status' }, h('span', '학습용 번역을 받지 못했어요. ' + st.studyFail.replace(/\s*후보는 그대로 있어요\.?/, '').replace(/^모델에 연결하지 못했어요\.\s*/, '').trim()), btn('다시 시도', () => ((st.studyFail = undefined), askStudy()), 'sm', { id: 'q-study-retry' }))
       : h('button.ko-toggle', { type: 'button', id: 'q-study-ask', onclick: askStudy }, '✦ AI로 학습용 번역하기')
-    : // 볼 번역이 하나도 없는데 AI 를 쓸 수 없을 때만: 왜 못 쓰는지와 켜는 곳을 알려 주는 단추(말없이 비어 있지 않게). 누르면 보내지 않는다.
-      !study && !hasKo && !refKo && !paraOnly && sentence.src !== 'example'
+    : // 문장 번역이 없는데 AI 를 쓸 수 없을 때(문단 번역만 있어도): 왜 못 쓰는지와 켜는 곳을 알려 주는 단추(말없이 비어 있지 않게). 누르면 보내지 않는다.
+      !study && !hasKo && !refKo && sentence.src !== 'example'
       ? h(
           'button.ko-toggle',
           {

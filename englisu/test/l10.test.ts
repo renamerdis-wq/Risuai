@@ -9,7 +9,7 @@ const LATER = new Set(['w.wind', 'w.left', 'w.rose', 'w.grind', 'w.saw', 'w.foun
 const extra = words1560.slice(1500).filter(e => !LATER.has(e.id)); // (L34) 뒤에 더한 동사 wind 는 L10 선별분이 아니다
 it('L10 사전 형식, 난도, 활용형 중복', () => {
   expect(rp306).toHaveLength(306);
-  expect(words1560).toHaveLength(1578); // (L34) 동사 wind 1개 + (사전 3차) 17개
+  expect(words1560).toHaveLength(1583); // (L34) 동사 wind 1개 + (사전 3차) 17개
   expect(validateLexicon(rp306)).toEqual([]);
   expect(lintLexicon(rp306)).toEqual([]);
   expect(validateWords(words1560)).toEqual([]);

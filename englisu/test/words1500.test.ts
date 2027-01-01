@@ -10,7 +10,7 @@ const index = buildWordIndex(entries);
 it('Words1500의 모든 표기는 한 항목에만 연결되고 뜻 확인이 필요하다', () => {
   // Words1500 + L10 시험판에서 12·13차에서 확인한 낱말 16개
   // (L34) 1,516개 + 동사 wind(감다) 1개 + (사전 3차) 17개
-  expect(entries).toHaveLength(1534);
+  expect(entries).toHaveLength(1539);
   expect(entries.slice(0, 1000).map((e) => e.id)).toEqual(old.map((e) => e.id));
   expect(validateWords(entries)).toEqual([]);
   // (L33) strained 만 두 낱말(형용사 strained · 동사 strain)에 함께 속한다: 뜻 고르기에서 양쪽 풀이를 모아 보인다

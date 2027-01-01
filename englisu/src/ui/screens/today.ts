@@ -1759,9 +1759,9 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
           : twoWays
             ? // (1.78.0) 풀 카드가 없고 두 길(예문 · 채팅)이 열려 있을 때: 두 단추를 한 줄에 두고 한영 같이 보기는 글자 단추로 내린다(아래 영역이 목표를 가리지 않게).
               [
-                // (L43) 채팅 우선: 첫 보라색 단추는 [채팅에서 표현 더 찾기](직접 누른 것이므로 들어가서 최근 답변을 읽는다), 그 아래에 보조 단추 [내장 예문으로 채우기 · 최대 N장].
-                h('div.row', h('div.grow2', btn('채팅에서 표현 더 찾기', () => (delete app.scratch.find, app.go('find', { read: true })), 'pri big', { id: 'open-collect' }))),
-                btn(`내장 예문으로 채우기 · 최대 ${exOffer}장`, () => (delete app.scratch.examples, app.go('examples')), 'block', { id: 'more-examples' }),
+                // (L43) 채팅 우선: 첫(왼쪽) 보라색 단추가 [채팅에서 표현 더 찾기](직접 누른 것이므로 들어가서 최근 답변을 읽는다), 그 옆이 보조 단추인 내장 예문이다.
+                // 두 단추는 한 줄에 둔다(세로로 쌓으면 320px 에서 아래 영역이 목표를 가린다). 좁은 줄이라 보조 단추의 글자는 줄이고 전체 이름은 화면 읽기용으로 둔다.
+                h('div.row', h('div.grow2', btn('채팅에서 표현 더 찾기', () => (delete app.scratch.find, app.go('find', { read: true })), 'pri big', { id: 'open-collect' })), btn(`내장 예문 · 최대 ${exOffer}장`, () => (delete app.scratch.examples, app.go('examples')), 'grow', { id: 'more-examples', 'aria-label': `내장 예문으로 채우기 · 최대 ${exOffer}장` })),
                 h('button.linkbtn.cta-more', { type: 'button', id: 'cta-bilingual', onclick: () => app.go('bilingual') }, '한영 같이 보기'),
               ]
             : [

@@ -3341,10 +3341,16 @@ async function chooseDevice(page) {
     await p.waitForSelector('.q-line');
     const s = await dev(p, () => { const d = window.__dev.app.store.data.sentences[0]; return { ko: d.ko || null, para: d.koPara || null, link: d.link }; });
     expect(s.ko === null && s.para === '가게가 문을 닫아서 미나는 잠시 간판을 바라보았다.' && s.link === 'none', '문장 번역은 없고 문단 해석만 저장: ' + JSON.stringify(s));
-    const q = await dev(p, () => ({ none: document.querySelector('#q-noko').textContent === '저장된 문장 번역이 없어요.', exact: !!document.querySelector('#q-ko-toggle'), t: document.querySelector('#q-para-toggle').textContent, open: !!document.querySelector('#q-para'), marks: document.querySelectorAll('.q-context mark').length }));
-    expect(!q.exact && q.t === '문단 번역 보기 ▾' && !q.open && q.none, '문단 전체 해석은 접혀 있음(문장 번역 자리는 없음): ' + JSON.stringify(q));
-    await p.locator('#q-para-toggle').click();
+    // (L43) 문단만 있으면 '문단 번역'으로 처음부터 펼쳐 보이고 접을 수 있다. '저장된 문장 번역이 없어요'는 없다.
+    const q = await dev(p, () => ({ none: !!document.querySelector('#q-noko'), exact: !!document.querySelector('#q-ko-toggle'), t: document.querySelector('#q-para-toggle').textContent, open: !!document.querySelector('#q-para'), marks: document.querySelectorAll('.q-context mark').length }));
+    expect(!q.exact && q.t === '문단 번역 ▴' && q.open && !q.none, '문단 번역이 처음부터 펼쳐져 있음(없다는 문구는 없음): ' + JSON.stringify(q));
     const body = await p.locator('#q-para').innerText();
+    await p.locator('#q-para-toggle').click();
+    const folded = await dev(p, () => ({ t: document.querySelector('#q-para-toggle').textContent, open: !!document.querySelector('#q-para') }));
+    expect(folded.t === '문단 번역 ▾' && !folded.open, '접을 수 있음: ' + JSON.stringify(folded));
+    await p.locator('#q-para-toggle').click();
+    const s2 = await dev(p, () => { const d = window.__dev.app.store.data.sentences[0]; return { ko: d.ko || null, link: d.link }; });
+    expect(s2.ko === null && s2.link === 'none', '문단을 잘라 문장 번역으로 저장하지 않음: ' + JSON.stringify(s2));
     expect(body.includes('가게가 문을 닫아서') && body.includes('문단 전체의 번역'), '펼치면 문단과, 문장 번역이 아니라는 안내: ' + body.replace(/\n/g, ' '));
     expect((await p.locator('#q-para mark').count()) === 0, '문단 해석에는 강조를 칠하지 않음');
     expect((await dev(p, () => window.__dev.requests.length)) === 0 && p.errors.length === 0, 'AI 요청 0회, 오류 없음: ' + p.errors.join(' | '));
@@ -3740,11 +3746,11 @@ async function chooseDevice(page) {
     await p.locator('.overlay').click({ position: { x: 5, y: 5 } });
     // AI 요청(번역하기)에는 출처 이름이 들어가지 않는다
     await dev(p, () => { const a = window.__dev.app; a.store.data.settings.sourceNames = 'read'; a.go('quiz'); });
-    await p.waitForSelector('#q-translate');
-    await p.locator('#q-translate').click();
-    const pre = await p.locator('#tr-preview').innerText();
+    await p.waitForSelector('#q-study-ask');
+    await p.locator('#q-study-ask').click();
+    const pre = await p.locator('#st-preview').innerText();
     expect(!pre.includes('미나') && !pre.includes('비 오는 날의 약속') && !pre.includes('가상 채팅'), 'AI 요청 미리 보기에 출처 이름 없음');
-    await p.locator('#tr-cancel').click();
+    await p.locator('#st-cancel').click();
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
@@ -3841,7 +3847,7 @@ async function chooseDevice(page) {
     await p.context().close();
   });
 
-  await test('번역하기(AI): 누르기 전에는 보내지 않고, 보낼 내용을 보여 준 뒤 동의해야 그 문장 하나만 보낸다. 받은 번역은 저장되고 다시 묻지 않는다', async () => {
+  await test('번역하기(AI · L43 하나로 합침): 퀴즈의 번역 요청은 [✦ AI로 학습용 번역하기] 하나이고, 누르기 전에는 보내지 않으며, 보낼 내용을 보여 준 뒤 동의해야 그 문장 하나와 표현 · 뜻만 보낸다. 받은 번역은 카드에 저장되고 다시 묻지 않으며, 문단 번역은 그대로 다시 볼 수 있다', async () => {
     const p = await open('date=2026-06-10&chat=para&lex=on&ai=ok');
     await skipOnboarding(p);
     await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); const s = app.store.data.settings; s.savedNoticeShown = true; s.provider = 'risu'; await app.store.commit('core', 'settings'); return app.render(); });
@@ -3851,30 +3857,33 @@ async function chooseDevice(page) {
     await p.waitForSelector('.q-line');
     const reqs = () => dev(p, () => window.__dev.requests.length);
     const n0 = await reqs();
-    expect((await p.locator('#q-noko').innerText()) === '저장된 문장 번역이 없어요.' && (await p.locator('#q-translate').innerText()) === '✦ 번역하기', '번역이 없으면 알리고 버튼을 보여 줌');
-    // 누르면 동의 화면: 아직 보내지 않는다. 취소하면 아무것도 보내지 않고 계속 풀 수 있다
-    await p.locator('#q-translate').click();
-    await p.waitForSelector('#tr-consent');
-    const pre = await p.locator('#tr-preview').innerText();
-    expect((await reqs()) === n0 && pre.includes('Mina stared at the sign for a moment.') && !pre.includes('The shop was closed') && !/가게가|미나/.test(pre), '보낼 내용은 그 문장 하나뿐(앞 문장·번역·이름 설정 없음), 아직 보내지 않음: ' + pre.replace(/\n/g, ' ').slice(-120));
-    await p.locator('#tr-cancel').click();
-    expect((await reqs()) === n0 && (await p.locator('input.blank').count()) === 1 && (await p.locator('#q-translate').count()) === 1, '취소: 보내지 않고 문제는 그대로');
-    // 동의하면 한 번만 보낸다. 받은 번역이 문장에 저장되고 화면에 보인다
-    await p.locator('#q-translate').click();
-    await p.locator('#tr-send').click();
-    await p.waitForSelector('#q-ko');
-    const after = await dev(p, () => { const d = window.__dev.app.store.data; const s = d.sentences[0]; const last = window.__dev.requests[window.__dev.requests.length - 1]; return { n: window.__dev.requests.length, ko: s.ko, src: s.koSource, link: s.link, shown: document.querySelector('#q-ko').innerText, sent: JSON.parse(last[last.length - 1].content), logs: d.reviews.length }; });
-    expect(after.n === n0 + 1 && after.ko === '가게가 문을 닫은 날, 미나는 잠시 간판을 바라보았다.' && after.src === 'ai' && after.link === 'confirmed' && after.shown.includes('AI 해석'), '한 번 보내고, 받은 번역을 저장해 AI 해석으로 표시: ' + JSON.stringify({ n: after.n - n0, ko: after.ko, src: after.src }));
-    expect(JSON.stringify(after.sent) === JSON.stringify({ en: 'Mina stared at the sign for a moment.' }) && after.logs === 0, '보낸 것은 그 문장 하나, 채점 기록은 생기지 않음');
-    expect((await p.locator('#q-translate').count()) === 0 && (await p.locator('#q-noko').count()) === 0, '번역이 생기면 버튼은 사라짐(다시 묻지 않음)');
-    const usage = await dev(p, () => window.__dev.app.store.usage.entries.filter((e) => e.feature === 'translate').map((e) => e.status).join());
-    expect(usage === 'cancelled_before,ok', '사용량에 문장 번역으로 기록(취소 한 건, 성공 한 건): ' + usage);
+    expect((await p.locator('#q-noko').count()) === 0 && (await p.locator('#q-translate').count()) === 0 && (await p.locator('#q-study-ask').innerText()) === '✦ AI로 학습용 번역하기' && (await p.locator('#q-para').count()) === 1, '번역 요청 단추는 하나(✦ AI로 학습용 번역하기)이고 문단 번역이 펼쳐져 있으며 "없어요" 문구는 없음');
+    // 누르면 동의 화면: 아직 보내지 않는다. 취소하면 아무것도 보내지 않고 계속 풀 수 있다(적던 답도 그대로)
+    await p.locator('input.blank').fill('zz');
+    await p.locator('#q-study-ask').click();
+    await p.waitForSelector('#st-consent');
+    const pre = await p.locator('#st-preview').innerText();
+    expect((await reqs()) === n0 && pre.includes('Mina stared at the sign for a moment.') && !pre.includes('The shop was closed') && !/가게가|미나는/.test(pre), '보낼 내용은 그 문장 하나와 표현 · 뜻뿐(앞 문장 · 문단 번역 · 이름 설정 없음), 아직 보내지 않음: ' + pre.replace(/\n/g, ' ').slice(-160));
+    await p.locator('#st-cancel').click();
+    expect((await reqs()) === n0 && (await p.locator('input.blank').inputValue()) === 'zz' && (await p.locator('#q-study-ask').count()) === 1, '취소: 보내지 않고 문제와 적던 답은 그대로');
+    // 동의하면 한 번만 보낸다. 받은 번역은 카드에 저장되고 화면에 먼저 보인다(문장 번역으로 저장하지 않는다)
+    await p.locator('#q-study-ask').click();
+    await p.locator('#st-send').click();
+    await p.waitForSelector('#q-ko[data-kind="study"]');
+    const after = await dev(p, () => { const d = window.__dev.app.store.data; const s = d.sentences[0]; const c = d.cards.find((x) => x.sentenceId === s.id); const last = window.__dev.requests[window.__dev.requests.length - 1]; return { n: window.__dev.requests.length, ko: s.ko || null, link: s.link, study: c.studyKo ? c.studyKo.ko : null, shown: document.querySelector('#q-ko').innerText, sent: Object.keys(JSON.parse(last[last.length - 1].content)).join(), en: JSON.parse(last[last.length - 1].content).sentence, logs: d.reviews.length, typed: document.querySelector('input.blank').value, sw: (document.querySelector('#q-ko-switch') || {}).textContent || null }; });
+    expect(after.n === n0 + 1 && after.study && after.shown.includes('학습용 번역') && after.ko === null && after.link === 'none' && after.typed === 'zz', '한 번 보내고, 받은 번역을 카드에 저장해 학습용 번역으로 표시(문장 번역은 그대로 없음 · 적던 답 유지): ' + JSON.stringify({ n: after.n - n0, study: after.study, ko: after.ko, typed: after.typed }));
+    expect(after.sent === 'sentence,expression,meaningKo' && after.en === 'Mina stared at the sign for a moment.' && after.logs === 0, '보낸 것은 문장 하나 · 표현 · 뜻, 채점 기록은 생기지 않음: ' + after.sent);
+    expect((await p.locator('#q-study-ask').count()) === 0 && after.sw === '기존 번역 보기', '번역이 생기면 요청 단추는 사라지고(다시 묻지 않음) 기존 번역으로 오갈 수 있음');
+    await p.locator('#q-ko-switch').click();
+    expect((await p.locator('#q-para').count()) === 1 && (await p.locator('#q-ko-switch').innerText()) === '학습용 번역 보기' && (await reqs()) === n0 + 1, '[기존 번역 보기]: 문단 번역이 다시 보이고 요청은 늘지 않음');
+    const usage = await dev(p, () => window.__dev.app.store.usage.entries.filter((e) => e.feature === 'study').map((e) => e.status).join());
+    expect(usage === 'cancelled_before,ok', '사용량에 학습용 번역으로 기록(취소 한 건, 성공 한 건): ' + usage);
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
 
-  await test('번역하기(AI): 번역이 아닌 답은 쓰지 않고, 분석을 꺼 둔 동안에는 버튼이 꺼짐 상태로 보인다', async () => {
-    const p = await open('date=2026-06-10&chat=para&lex=on&ai=trbad');
+  await test('번역하기(AI · L43): 번역이 아닌 답은 쓰지 않고, 분석을 꺼 둔 동안에는 버튼이 꺼짐 상태로 보인다', async () => {
+    const p = await open('date=2026-06-10&chat=para&lex=on&ai=stbad');
     await skipOnboarding(p);
     await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); const s = app.store.data.settings; s.savedNoticeShown = true; await app.store.commit('core', 'settings'); return app.render(); });
     await p.locator('.actionbar .btn.pri').click();
@@ -3884,11 +3893,11 @@ async function chooseDevice(page) {
     // (1.64.0) 분석 방식이 꺼져 있어도 버튼은 보인다(누르면 보내지 않고 켜는 곳을 알린다). 문단 번역은 그대로 있다.
     expect((await dev(p, () => (document.querySelector('#q-translate') || { dataset: {} }).dataset.off)) === '1' && (await p.locator('#q-para-toggle').count()) === 1 && (await dev(p, () => window.__dev.requests.length)) === 0, '분석 방식이 꺼져 있으면 번역 버튼은 "꺼짐" 상태로 보이고(전송 없음) 문단 번역이 있음');
     await dev(p, async () => { const a = window.__dev.app; a.store.data.settings.provider = 'risu'; await a.store.commit('settings'); return a.render(); });
-    await p.locator('#q-translate').click();
-    await p.locator('#tr-send').click();
-    await p.waitForSelector('#q-tr-fail');
-    const s = await dev(p, () => { const x = window.__dev.app.store.data.sentences[0]; return { ko: x.ko || null, fail: document.querySelector('#q-tr-fail').textContent, retry: !!document.querySelector('#q-tr-retry'), toast: (document.querySelector('.toast') || { textContent: '' }).textContent, input: !!document.querySelector('input.blank') }; });
-    expect(s.ko === null && s.fail.includes('번역을 가져오지 못했어요') && s.retry && !s.toast.includes('번역') && s.input, '번역으로 보이지 않는 답은 저장하지 않고, 실패는 번역 자리에 알리며(위에 뜨는 알림 없음) 문제는 그대로: ' + JSON.stringify(s));
+    await p.locator('#q-study-ask').click();
+    await p.locator('#st-send').click();
+    await p.waitForSelector('#q-study-fail');
+    const s = await dev(p, () => { const d = window.__dev.app.store.data; const x = d.sentences[0]; const c = d.cards.find((y) => y.sentenceId === x.id); return { ko: x.ko || null, study: c.studyKo || null, fail: document.querySelector('#q-study-fail').textContent, retry: !!document.querySelector('#q-study-retry'), toast: (document.querySelector('.toast') || { textContent: '' }).textContent, input: !!document.querySelector('input.blank'), para: !!document.querySelector('#q-para') }; });
+    expect(s.ko === null && s.study === null && s.fail.includes('학습용 번역을 받지 못했어요') && s.retry && !s.toast.includes('번역') && s.input && s.para, '번역으로 보이지 않는 답은 저장하지 않고, 실패는 번역 자리에 알리며(위에 뜨는 알림 없음) 문제와 문단 번역은 그대로: ' + JSON.stringify(s));
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
@@ -4701,10 +4710,10 @@ async function chooseDevice(page) {
     await dev(p, () => { const a = window.__dev.app; const d = a.store.data; const en = 'I put the stamp in the wrong place.'; const q = 'in the wrong place'; d.sentences.push({ id: 's_q', en, ko: '우표를 엉뚱한 곳에 붙였어요.', koSource: 'existing', link: 'confirmed', work: '가상 작품', savedAt: '2026-12-20T01:00:00.000Z' }); d.cards.push({ id: 'c_q', sentenceId: 's_q', start: en.indexOf(q), end: en.indexOf(q) + q.length, answer: q, meaningKo: '엉뚱한 곳에', usageKo: '있어야 할 자리와 실제 위치가 다를 때 써요.', source: 'manual', blankLevel: 9, active: true, known: false, createdAt: '2026-12-20T01:00:00.000Z', srs: { stage: 0, due: '2020-01-01', firstOn: '2020-01-01' } }); return a.store.commit('core').then(() => a.render()); });
     await startReview(p);
     const ask = await dev(p, () => ({ mean: document.querySelector('#q-mean').textContent, tag: document.querySelector('#q-mean').tagName, size: parseFloat(getComputedStyle(document.querySelector('#q-mean')).fontSize), count: document.querySelector('#q-count').textContent, fontSame: getComputedStyle(document.querySelector('.q-line')).fontFamily === getComputedStyle(document.querySelector('#q-count')).fontFamily, submit: document.querySelector('#q-submit').textContent }));
-    expect(ask.mean === '엉뚱한 곳에' && ask.tag === 'H2' && ask.size >= 22 && ask.count === '영어 4단어로 완성해 주세요.' && ask.fontSame && ask.submit === '제출', '뜻은 제목, 단어 수는 다음 줄, 영어도 같은 글꼴: ' + JSON.stringify(ask));
+    expect(ask.mean === '엉뚱한 곳에' && ask.tag === 'H2' && ask.size >= 22 && ask.count.startsWith('영어 4단어') && ask.fontSame && ask.submit === '제출', '뜻은 제목, 단어 수는 다음 줄, 영어도 같은 글꼴: ' + JSON.stringify(ask));
     const helpBefore = await dev(p, () => (window.__dev.app.scratch.quiz ? [...window.__dev.app.scratch.quiz.help].join() : ''));
     // 빠진 것과 필요 없는 단어를 함께
-    const wrong = async (text) => { await p.locator('input.blank').fill(text); await p.keyboard.press('Enter'); await p.waitForTimeout(250); return dev(p, () => ({ diff: [...(document.querySelector('#q-diff') || { children: [] }).children].map((c) => (c.className.includes('miss') ? '＋' : c.className.includes('extra') ? '~' + c.textContent + '~' : c.className.includes('swap') ? '↔' : c.className.includes('spell') ? '*' + c.textContent + '*' : c.textContent)).join(' '), line: document.querySelector('#q-fb-head').textContent.replace('✎ ', ''), kept: document.querySelector('input.blank').value, html: document.querySelector('#q-feedback').innerHTML, submit: document.querySelector('#q-submit').textContent })); };
+    const wrong = async (text) => { await p.locator('input.blank').fill(text); await p.keyboard.press('Enter'); await p.waitForTimeout(250); return dev(p, () => ({ diff: [...(document.querySelector('#q-diff') || { children: [] }).children].map((c) => (c.className.includes('miss') ? '＋' : c.className.includes('extra') ? '~' + c.textContent + '~' : c.className.includes('swap') ? '↔' : c.className.includes('spell') ? '*' + c.textContent + '*' : c.textContent)).join(' '), line: document.querySelector('#q-fb-head').textContent.replace('✎ ', ''), kept: [...document.querySelectorAll('#q-slots input')].map((x) => x.value.trim()).filter(Boolean).join(' '), html: document.querySelector('#q-feedback').innerHTML, submit: document.querySelector('#q-submit').textContent })); };
     let w = await wrong('the wrong on place');
     expect(w.diff === '＋ the wrong ~on~ place' && w.line === '맨 앞에 한 단어가 빠졌어요. on은 빼고 다시 써 볼까요?' && w.kept === 'the wrong on place' && w.submit === '다시 제출', '빠진 자리와 필요 없는 단어를 함께, 입력은 그대로: ' + JSON.stringify([w.diff, w.line, w.kept]));
     expect(!/\bin\b/.test(w.html.replace(/<[^>]+>/g, ' ')), '빠진 단어가 무엇인지는 드러내지 않음');
@@ -6310,7 +6319,7 @@ async function chooseDevice(page) {
     await p.locator('#q-translate').click();
     await p.waitForSelector('#tr-off');
     const off = await dev(p, () => ({ text: document.querySelector('.sheet').innerText.replace(/\s+/g, ' '), open: !!document.querySelector('#tr-off-open'), reqs: window.__dev.requests.length, consent: !!document.querySelector('#tr-consent') }));
-    expect(off.text.includes('AI 번역이 꺼져 있어요') && off.text.includes('설정에서 AI를 켜면 이 문장을 번역할 수 있어요.') && !off.text.includes('켜기 전에는') && off.open && off.reqs === n0 && !off.consent, '누르면 보내지 않고 왜 못 쓰는지와 켜는 곳을 알림: ' + JSON.stringify(off));
+    expect(off.text.includes('AI 번역이 꺼져 있어요') && off.text.includes('설정에서 AI를 켜면 이 문장의 학습용 번역을 받을 수 있어요.') && !off.text.includes('켜기 전에는') && off.open && off.reqs === n0 && !off.consent, '누르면 보내지 않고 왜 못 쓰는지와 켜는 곳을 알림: ' + JSON.stringify(off));
     await shot(p, '134-translate-off');
     await p.locator('#tr-off-open').click();
     await p.waitForSelector('#dict-ai-note');
@@ -7636,10 +7645,10 @@ async function chooseDevice(page) {
       await p.waitForTimeout(350);
       expect((await p.locator('.overlay').count()) === 0 && (await p.locator('#finish-plan').innerText()).includes('1/10장'), `${tag} 완료 화면을 먼저 읽는다(배지 알림이 가리지 않음): ` + (await p.locator('#finish-plan').innerText()));
       // (1.76.0) 완료 화면: 이동 동작이 목표 바로 아래에 모여 있고(320px 에서도 화면 안), 예문 이어 고르기와 채팅 찾기를 구분한다
-      const nav = await dev(p, () => { const r = (id) => { const e = document.querySelector(id); if (!e) return null; const b = e.getBoundingClientRect(); return { t: e.textContent, top: Math.round(b.top), bottom: Math.round(b.bottom) }; }; return { ex: r('#finish-examples'), chat: r('#finish-more'), today: r('#finish-today'), plan: r('#finish-plan'), h: innerHeight, reads: window.__dev.chatReads || 0 }; });
+      const nav = await dev(p, () => { const r = (id) => { const e = document.querySelector(id); if (!e) return null; const b = e.getBoundingClientRect(); return { t: e.textContent, top: Math.round(b.top), bottom: Math.round(b.bottom), pri: e.classList.contains('pri') }; }; return { ex: r('#finish-examples'), chat: r('#finish-more'), today: r('#finish-today'), plan: r('#finish-plan'), h: innerHeight, reads: window.__dev.chatReads || 0 }; });
       const face = await dev(p, () => { const m = document.querySelector('#finish-mascot').getBoundingClientRect(); return { top: Math.round(m.top), st: document.querySelector('main').scrollTop }; });
       expect(face.st === 0 && face.top >= 0, `${tag} 완료 화면: 맨 위에서 시작해 잉수 얼굴이 보임: ` + JSON.stringify(face));
-      expect(nav.ex && nav.ex.t === '내장 예문 더 고르기 · 최대 9장' && nav.chat.t === '채팅에서 표현 찾기' && nav.ex.top > nav.plan.top && nav.ex.top < nav.chat.top && nav.chat.top < nav.today.top && nav.today.bottom <= nav.h, `${tag} 완료 화면: [내장 예문 더 고르기 · 최대 9장] · [채팅에서 표현 찾기] · [오늘 화면으로]가 목표 바로 아래, 스크롤 없이: ` + JSON.stringify(nav));
+      expect(nav.ex && nav.ex.t === '내장 예문으로 채우기 · 최대 9장' && nav.chat.t === '채팅에서 표현 더 찾기' && nav.chat.pri && !nav.ex.pri && nav.chat.top > nav.plan.top && nav.chat.top < nav.ex.top && nav.ex.top < nav.today.top && nav.today.bottom <= nav.h, `${tag} 완료 화면(L43 채팅 우선): 보라색 [채팅에서 표현 더 찾기] → 보조 [내장 예문으로 채우기 · 최대 9장] → [오늘 화면으로]가 목표 바로 아래, 스크롤 없이: ` + JSON.stringify(nav));
       await shot(p, `150-finish-${w}`);
       // 완료 화면에서 바로 예문으로: 채팅을 읽지 않고 남은 9장이 미선택으로 열린다
       await p.locator('#finish-examples').click();
@@ -7662,9 +7671,9 @@ async function chooseDevice(page) {
       await p.waitForSelector('#goal-text');
       await p.waitForTimeout(800);
       const after = await dev(p, () => { const d = window.__dev.app.store.data; return { goal: document.querySelector('#goal-text').textContent, streak: (document.querySelector('.streak .num') || {}).textContent, acorns: d.acorns.total, notice: (d.settings.badgeNotice || []).length, ov: document.querySelectorAll('.overlay').length, invite: !!document.querySelector('#season-invite') }; });
-      const moreEx = await dev(p, () => ({ t: (document.querySelector('#more-examples') || {}).textContent, first: !!document.querySelector('#first-examples') }));
+      const moreEx = await dev(p, () => { const ex = document.querySelector('#more-examples'); const oc = document.querySelector('#open-collect'); return { t: (ex || {}).textContent, label: ex ? ex.getAttribute('aria-label') : null, chat: (oc || {}).textContent, chatPri: !!oc && oc.classList.contains('pri'), chatFirst: !!ex && !!oc && oc.getBoundingClientRect().left < ex.getBoundingClientRect().left, first: !!document.querySelector('#first-examples') }; });
       const bottom = await dev(p, () => { const r = (q) => { const e = document.querySelector(q); return e ? e.getBoundingClientRect() : null; }; const ex = r('#more-examples'), oc = r('#open-collect'), goal = r('#goal-text'), bar = r('.actionbar.home') || r('.actionbar'); return { guide: (document.querySelector('#cta-guide') || {}).textContent, sameRow: !!ex && !!oc && ex.top < oc.bottom && oc.top < ex.bottom && Math.abs(ex.left - oc.left) > 40, h: ex ? Math.round(ex.height) : 0, barH: bar ? Math.round(bar.height) : 0, goalSeen: !!goal && !!bar && goal.bottom <= bar.top + 1 && goal.top >= 0, vh: innerHeight }; });
-      expect(moreEx.t === '내장 예문 · 최대 9장' && !moreEx.first && bottom.guide === '목표까지 9장 남았어요. 어디서 더 찾아볼까요?' && bottom.sameRow && bottom.h >= 44, `${tag} 오늘 화면: 한 장 푼 뒤에도 예문 입구가 있고, 실제 남은 수로 묻고, 두 단추가 한 줄(44px 이상): ` + JSON.stringify({ moreEx, bottom }));
+      expect(moreEx.t === '내장 예문 · 최대 9장' && moreEx.label === '내장 예문으로 채우기 · 최대 9장' && moreEx.chat === '채팅에서 표현 더 찾기' && moreEx.chatPri && moreEx.chatFirst && !moreEx.first && bottom.guide === '목표까지 9장 남았어요. 어디서 더 찾아볼까요?' && bottom.sameRow && bottom.h >= 44 && bottom.barH <= 156, `${tag} 오늘 화면(L43 채팅 우선): 첫 보라색 단추가 [채팅에서 표현 더 찾기], 그 옆이 내장 예문(전체 이름은 화면 읽기용), 실제 남은 수로 묻고, 두 단추가 한 줄(44px 이상)이고 아래 영역 높이는 전과 같음: ` + JSON.stringify({ moreEx, bottom }));
       await shot(p, `150-today-${w}`);
       expect(after.goal === '1 / 10장' && after.streak === '1일' && after.acorns === aBefore && after.notice === 0 && after.ov === 0 && after.invite, `${tag} 한 장 뒤: 1 / 10장 · 연속 1일, 배지 알림은 다시 뜨지 않고(지급 한 번) 시즌 초대는 이제 보임: ` + JSON.stringify(after));
       await p.reload();
@@ -8968,7 +8977,7 @@ async function chooseDevice(page) {
       await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; return a.render(); });
       await p.waitForSelector('#goal-short');
       const t = await dev(p, () => { const q = (s) => document.querySelector(s); const r = (e) => e.getBoundingClientRect(); const ex = q('#more-examples'); const bar = q('.actionbar.home'); const g = q('#goal-short'); const cg = q('#cta-guide'); return { guide: cg ? cg.textContent : '', guideIn: !!cg && r(cg).top >= 0 && r(cg).bottom <= innerHeight, goal: q('#goal-text').textContent, short: g.textContent, pri: q('.actionbar.home .btn.pri').textContent, ex: ex ? ex.textContent : '', exH: ex ? Math.round(r(ex).height) : 0, shortIn: r(g).bottom <= r(bar).top + 0.5 || q('main').scrollHeight > q('main').clientHeight, fits: document.documentElement.scrollWidth <= innerWidth, cards: window.__dev.app.store.data.cards.length }; });
-      expect(t.goal.startsWith('0 / 10') && t.short === '지금 풀 수 있는 카드 3장(새 표현 3장, 복습 0장). 목표를 채우려면 7장을 더 담아 주세요.' && t.pri.includes('새 표현 3장 풀기') && t.guide === '지금 3장을 풀 수 있어요. 목표를 채우려면 7장을 더 담아 주세요.' && t.guideIn && t.ex === '내장 예문으로 7장 채우기' && t.exH >= 44 && t.fits, `${tag} 목표 0/10 · 준비 3장: 모자란 7장을 알리고 [새 표현 3장 풀기] [내장 예문으로 7장 채우기]: ` + JSON.stringify(t));
+      expect(t.goal.startsWith('0 / 10') && t.short === '지금 풀 수 있는 카드 3장(새 표현 3장, 복습 0장). 목표를 채우려면 7장을 더 담아 주세요.' && t.pri.includes('새 표현 3장 풀기') && t.guide === '지금 3장을 풀 수 있어요. 목표를 채우려면 7장을 더 담아 주세요.' && t.guideIn && t.ex === '내장 예문으로 채우기 · 최대 7장' && t.exH >= 44 && t.fits, `${tag} 목표 0/10 · 준비 3장: 모자란 7장을 알리고 [새 표현 3장 풀기] [내장 예문으로 채우기 · 최대 7장]: ` + JSON.stringify(t));
       await shot(p, `187-l36-short-${w}`);
       // 예문은 고르는 화면으로 열릴 뿐, 확인 없이 담지 않는다
       await p.locator('#more-examples').click();
@@ -9546,7 +9555,7 @@ async function chooseDevice(page) {
       }
       expect(Object.keys(seen).sort().join() === 'c1,n1,u1,u2', `${tag} 네 장이 서재를 거치지 않고 모두 출제됨: ` + Object.keys(seen).join());
       expect(seen.u1.src === '· 참고 번역' && !seen.u1.mark && !seen.u1.noko && seen.u1.sheet === 0 && seen.u2.src === '· 참고 번역' && !seen.u2.mark, `${tag} 미확정 번역: "참고 번역"으로 보이고 강조하지 않으며 확인창이 뜨지 않음: ` + JSON.stringify([seen.u1, seen.u2]));
-      expect(seen.n1.noko && seen.n1.ko === null && seen.c1.src === '· 기존 번역' && !seen.c1.noko, `${tag} 번역 없음은 없다고, 확정 번역은 기존대로: ` + JSON.stringify([seen.n1, seen.c1]));
+      expect(!seen.n1.noko && seen.n1.ko === null && seen.c1.src === '· 기존 번역' && !seen.c1.noko, `${tag} 번역 없음은 그대로 출제(없다는 문구 없음), 확정 번역은 기존대로: ` + JSON.stringify([seen.n1, seen.c1]));
       const end = await dev(p, () => { const d = window.__dev.app.store.data; return { reviews: d.reviews.length, links: d.sentences.map((s) => s.link).join(), ko: d.sentences.filter((s) => s.ko).length, reqs: window.__dev.requests.length }; });
       expect(end.reviews === 4 && end.links === 'unconfirmed,none,confirmed,unconfirmed' && end.ko === 3 && end.reqs === 0, `${tag} 풀어도 번역 연결 상태는 그대로(자동 확정 없음) · 요청 0회: ` + JSON.stringify(end));
       // 서재의 문장: 학습 상태를 정상으로 적고, 번역 확인은 원하는 사람만
@@ -9831,7 +9840,7 @@ async function chooseDevice(page) {
       await toQuiz(p);
       let v = await quiz(p);
       const ko0 = v.sko;
-      expect(v.kind === 'orig' && !!ko0 && v.ko.includes(ko0.slice(0, 6)) && v.ask === '✦ 학습용 번역' && v.askFits && !v.sw && v.cardStudy === null && v.reqs === 0, `${tag} 내장 사전 카드: 추가 호출 없이 기존 번역으로 바로 출제, [✦ 학습용 번역] 단추가 보임: ` + JSON.stringify(v));
+      expect(v.kind === 'orig' && !!ko0 && v.ko.includes(ko0.slice(0, 6)) && v.ask === '✦ AI로 학습용 번역하기' && v.askFits && !v.sw && v.cardStudy === null && v.reqs === 0, `${tag} 내장 사전 카드: 추가 호출 없이 기존 번역으로 바로 출제, [✦ 학습용 번역] 단추가 보임: ` + JSON.stringify(v));
       await shot(p, `204-study-ask-${w}`);
       // 승인 화면: 보낼 내용 · 예상 사용량 · 아직 보내지 않음
       await p.locator('#q-study-ask').click();
@@ -9842,7 +9851,7 @@ async function chooseDevice(page) {
       await p.locator('#st-cancel').click();
       await p.waitForTimeout(200);
       v = await quiz(p);
-      expect(v.reqs === 0 && v.ask === '✦ 학습용 번역' && v.kind === 'orig' && v.cardStudy === null, `${tag} 취소: 보내지 않고 그대로: ` + JSON.stringify({ reqs: v.reqs, kind: v.kind }));
+      expect(v.reqs === 0 && v.ask === '✦ AI로 학습용 번역하기' && v.kind === 'orig' && v.cardStudy === null, `${tag} 취소: 보내지 않고 그대로: ` + JSON.stringify({ reqs: v.reqs, kind: v.kind }));
       // 승인: 한 번 보내고, 카드에 따로 저장, 해석을 먼저 보이고 대응 구절을 칠함
       await p.locator('#q-study-ask').click();
       await p.locator('#st-send').click();
@@ -9868,7 +9877,7 @@ async function chooseDevice(page) {
       await dev(p, async () => { const a = window.__dev.app; a.store.data.cards[0].meaningKo = '직접 고쳐 적은 뜻'; await a.store.commit('core'); return a.render(); });
       await p.waitForTimeout(200);
       v = await quiz(p);
-      expect(v.kind === 'orig' && v.ask === '✦ 학습용 번역' && !v.sw && v.reqs === 0, `${tag} 뜻을 고침: 낡은 해석은 보이지 않고 다시 받을 수 있음(자동으로 보내지 않음): ` + JSON.stringify({ kind: v.kind, ask: v.ask, reqs: v.reqs }));
+      expect(v.kind === 'orig' && v.ask === '✦ AI로 학습용 번역하기' && !v.sw && v.reqs === 0, `${tag} 뜻을 고침: 낡은 해석은 보이지 않고 다시 받을 수 있음(자동으로 보내지 않음): ` + JSON.stringify({ kind: v.kind, ask: v.ask, reqs: v.reqs }));
       expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
       await p.context().close();
       // 실패 · 이상한 답 · 표식 없는 답
@@ -9895,7 +9904,7 @@ async function chooseDevice(page) {
     const n = await start(390, 844, 'risu', false);
     await toQuiz(n);
     let nv = await quiz(n);
-    expect(nv.kind === null && nv.sko === null && nv.ask === '✦ 학습용 번역' && (await n.locator('#q-noko').count()) === 1 && nv.reqs === 0, '번역이 없는 문장: 그대로 출제되고 단추가 보임: ' + JSON.stringify({ kind: nv.kind, ask: nv.ask, reqs: nv.reqs }));
+    expect(nv.kind === null && nv.sko === null && nv.ask === '✦ AI로 학습용 번역하기' && (await n.locator('#q-noko').count()) === 0 && nv.reqs === 0, '번역이 없는 문장: 그대로 출제되고 단추가 보임: ' + JSON.stringify({ kind: nv.kind, ask: nv.ask, reqs: nv.reqs }));
     await n.locator('#q-study-ask').click();
     await n.locator('#st-send').click();
     await n.waitForSelector('#q-ko[data-kind="study"]');
