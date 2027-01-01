@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { recentAnswers } from '../src/core/extract';
 import { scanAll } from '../src/core/lexicon';
 import { blockedPhrase, fillPhrases } from '../src/core/lexContext';
-import { commonBaseIndex, commonIndex, rpIndex } from '../src/core/lexiconData';
+import { commonBaseIndex, commonIndex, commonPre8Index, rpIndex } from '../src/core/lexiconData';
 import type { Cefr } from '../src/core/types';
 
 // 기준은 앱이 쓰는 것과 같은 사전이어야 한다: 나중에 넣은 표현을 뺀 보충 표현 전체(일반 54 + 고급 · 장르 78 = 132).
@@ -25,7 +25,7 @@ for (let i = 1; i <= 9; i++)
       const scan = scanAll(a, rpIndex(), { level, block: blockedPhrase });
       const opt = { level, have: scan.candidates.length, taken: new Set(scan.candidates.map((x) => x.en)) };
       const was = fillPhrases(a, old, opt).map((p) => p.match.exprId);
-      const now = fillPhrases(a, commonIndex(), { ...opt, base: old }).map((p) => p.match.exprId);
+      const now = fillPhrases(a, commonPre8Index(), { ...opt, base: old }).map((p) => p.match.exprId);
       const plain = fillPhrases(a, merged, opt).map((p) => p.match.exprId);
       if (was.some((x) => !plain.includes(x))) plainDrop++;
       else if (plain.slice(0, was.length).join() !== was.join()) plainFront++;

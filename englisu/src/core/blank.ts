@@ -105,6 +105,9 @@ export function needsBlankPick(card: Card, sentence: Sentence): boolean {
 /** 지금 빈칸이 구동사의 어느 부분인지(L45의 안내 문구용). 구동사가 아니면 undefined */
 export function blankPart(card: Card, sentence: Sentence, range: Range): 'verb' | 'particle' | 'whole' | undefined {
   if (validRange(sentence.en, card.blank, { start: card.start, end: card.end })) return undefined;
+  // 목적어가 사이에 낀 분리형(pointed it out)도 어느 쪽을 묻는지 알린다.
+  const sp = splitOf(card.exprId, sentence.en, card.start, card.end);
+  if (sp) return range.start === sp.cores[0].start && range.end === sp.cores[0].end ? 'verb' : range.start === sp.cores[sp.cores.length - 1].start && range.end === sp.cores[sp.cores.length - 1].end ? 'particle' : undefined;
   const pv = phrasalOf(card, sentence.en);
   if (!pv) return undefined;
   if (range.start === pv.verb.start && range.end === pv.verb.end) return 'verb';

@@ -12,8 +12,8 @@ import { koMeaningSpan } from '../../core/koSpan';
 import { CONFIG } from '../../core/config';
 import { newId } from '../../core/dates';
 import { cardFromMatch, knownKeys, knownWordIds, matchSentence, POS_KO, scanAll, wordAsMatch, type LexPick, type ScanResult } from '../../core/lexicon';
-import { advIndex, BASIC_VERBS, commonBaseIndex, commonIndex, RP_LEXICON, rpEntry, rpIndex, WORD_LEXICON, wordEntry, wordIndex } from '../../core/lexiconData';
-import { fillPhrases, planWords } from '../../core/lexContext';
+import { advIndex, BASIC_VERBS, commonBaseIndex, commonIndex, commonPre8Index, lex8Tiers, RP_LEXICON, rpEntry, rpIndex, WORD_LEXICON, wordEntry, wordIndex } from '../../core/lexiconData';
+import { fillLater, fillPhrases, planWords } from '../../core/lexContext';
 import { judgeWord, knownWordSenses, optionKnown } from '../../core/wordKnown';
 import { pairedKo, suggestSenses, type SenseHint } from '../../core/senseHint';
 import { cleanMeaning, isMuted, MEANING_MAX, mute, rememberSense, scopeOfChat, userSenses } from '../../core/lexUser';
@@ -50,6 +50,8 @@ interface FindState {
   words?: LexPick[];
   /** 보충 표현(뜻 확인용, 기존 후보 뒤 남는 자리에 많아야 두 개) */
   fills?: LexPick[];
+  /** (사전 8차) 기존 후보 뒤에 붙는 구동사 보충 표현 */
+  fills8?: LexPick[];
   /** C2 학습자에게 낱말 후보가 없을 때, 누르면 보여 줄 C1 낱말(이번 결과에만) */
   lower?: LexPick[];
   /** [C1 낱말도 보기]를 눌렀는지 */
@@ -209,15 +211,18 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         const wopt = { level: learnerLevel(app), saved: data.sentences.map((s) => s.en), known: new Set([...knownWordIds(data.cards), ...kn.keys()]), judge: (m: Parameters<typeof judgeWord>[0]) => judgeWord(m, kn), takenSentences: new Set(st.scan.candidates.map((c) => c.en)), max: 3 };
         const asPick = (w: { en: string; msgId?: string; ko?: string; approx?: boolean; koPara?: string; match: any }): LexPick => ({ en: w.en, msgId: w.msgId, ko: w.ko, approx: w.approx, koPara: w.koPara, match: wordAsMatch(w.match) }) as LexPick;
         // 자주 쓰는 표현 보충을 낱말보다 먼저 고른다: 표현이 잡힌 문장은 표현으로 배우는 편이 낫다(16차 검수).
-        st.fills = fillPhrases(r.recent.answers, commonIndex(), { base: commonBaseIndex(), level: learnerLevel(app), have: st.scan.candidates.length, taken: wopt.takenSentences, saved: data.sentences.map((s) => s.en), known: knownKeys(data.cards) });
+        const fillOpt = { level: learnerLevel(app), have: st.scan.candidates.length, taken: wopt.takenSentences, saved: data.sentences.map((s) => s.en), known: knownKeys(data.cards) };
+        st.fills = fillPhrases(r.recent.answers, commonPre8Index(), { base: commonBaseIndex(), level: learnerLevel(app), have: st.scan.candidates.length, taken: wopt.takenSentences, saved: data.sentences.map((s) => s.en), known: knownKeys(data.cards) });
         // 낱말: 초급은 자기 수준 두 칸 먼저 · 20단어 이내, 그 밖은 기존 순서 뒤 빈자리에 고급 낱말을 보탠다. 보충 표현이 차지한 문장은 쓰지 않는다.
-        const plan = planWords(r.recent.answers, rpIndex(), wordIndex(), advIndex(), BASIC_VERBS, { ...wopt, cover: commonIndex(), takenSentences: new Set([...wopt.takenSentences, ...st.fills.map((f) => f.en)]) });
+        const plan = planWords(r.recent.answers, rpIndex(), wordIndex(), advIndex(), BASIC_VERBS, { ...wopt, cover: commonPre8Index(), takenSentences: new Set([...wopt.takenSentences, ...st.fills.map((f) => f.en)]) });
         st.words = plan.own.map(asPick);
+        // (사전 8차) 구동사 100개는 위의 기존 후보(보충 표현 · 낱말 · C1 낱말)가 쓰지 않은 문장에서만, 보충 표현 두 개 한도의 남은 자리에 붙인다. 목록에서도 낱말 뒤에 온다.
+        st.fills8 = fillLater(r.recent.answers, lex8Tiers(), { ...fillOpt, fills: st.fills.length, taken: new Set([...wopt.takenSentences, ...st.fills.map((x) => x.en), ...plan.own.map((x) => x.en), ...plan.lower.map((x) => x.en)]) });
         // C2 낱말이 하나도 없고 C1 낱말이 실제로 있을 때만 권한다. 누르기 전에는 섞지 않는다.
         st.lower = plan.lower.map(asPick);
         // (L28-1) 같은 문장 안의 두 후보: 표현이 차지한 문장에도 서로 겹치지 않는 낱말 후보가 있으면 '이 문장의 다른 표현'으로 남겨 둔다.
         // 문장을 통째로 빼기 전에 견주는 것이다. 표현 안에 든 낱말은 쪼개지 않는다(사전 표현의 범위 · 보충 표현의 범위 밖만). 저장 · 숨김 · 길이 · 문맥 조건은 그대로다.
-        const primaries = [...st.scan.picks, ...st.scan.confirm, ...st.fills];
+        const primaries = [...st.scan.picks, ...st.scan.confirm, ...st.fills, ...st.fills8];
         const shownWords = new Set(st.words.map((w) => w.match.exprId));
         const every = planWords(r.recent.answers, rpIndex(), wordIndex(), advIndex(), BASIC_VERBS, { ...wopt, cover: commonIndex(), besidePhrases: true, takenSentences: new Set(), max: 60 });
         st.alts = {};
@@ -348,7 +353,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
   const cKey = (c: LexPick) => 'c:' + c.en + '|' + c.match.exprId;
   /* (L28-1) 같은 문장의 다른 후보 */
   const altAt = (st.altAt ??= {});
-  const firstOf = (en: string): LexPick | undefined => (scan ? [...scan.picks, ...scan.confirm, ...(st.fills || [])].find((c) => c.en === en) : undefined);
+  const firstOf = (en: string): LexPick | undefined => (scan ? [...scan.picks, ...scan.confirm, ...(st.fills || []), ...(st.fills8 || [])].find((c) => c.en === en) : undefined);
   /**
    * 한 문장의 후보들: [처음 추천, 다른 후보들…]. C1 · C2 학습자에게만 다른 후보가 있다(A1~B2의 화면은 그대로다).
    * 다른 후보는 내 수준 → 한 단계 위 → 그 밖, 같은 등급 안에서는 문장 속 순서대로다. 숨긴 표현은 뺀다.
@@ -379,7 +384,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     // 표현이 먼저, 낱말은 그 뒤에 둔다.
     // 다른 후보 쪽을 보고 있는 문장: 표현 대신 그 문장의 낱말을 넣는다(한 문장에 하나, 두 장으로 세지 않는다).
     const swapped = swappedIn().filter((c) => !c.match.auto || c.match.word);
-    const list = [...[...scan.confirm, ...(st.fills || [])].filter((c) => !swappedOut(c.en)), ...swapped, ...(st.words || [])].filter((c) => {
+    const list = [...[...scan.confirm, ...(st.fills || [])].filter((c) => !swappedOut(c.en)), ...swapped, ...(st.words || []), ...(st.fills8 || []).filter((c) => !swappedOut(c.en))].filter((c) => {
       if (taken.has(c.en) || st.cfSkip.has(c.en) || seenEn.has(c.en) || seenExpr.has(c.match.exprId) || isMuted(data, c.match.exprId, scope)) return false;
       seenEn.add(c.en);
       seenExpr.add(c.match.exprId);

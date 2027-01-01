@@ -52,8 +52,8 @@ export interface LexSense {
   levelHint?: Cefr;
 }
 export interface LexEntry {
-  /** (사전 5~7차) 나중에 넣은 보충 표현: 보충 표현을 고를 때 기존 표현 뒤의 남은 자리만 채운다 */
-  late?: boolean;
+  /** (사전 5~7차 · 8차) 나중에 넣은 보충 표현: 보충 표현을 고를 때 기존 표현 뒤의 남은 자리만 채운다. 수가 클수록 나중이다(1 = 5~7차, 2 · 3 = 8차의 앞 40 · 뒤 60) */
+  late?: boolean | number;
   id: string;
   revision: number;
   display: string;

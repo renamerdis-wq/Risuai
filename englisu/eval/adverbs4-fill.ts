@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { recentAnswers } from '../src/core/extract';
 import { scanAll } from '../src/core/lexicon';
 import { blockedPhrase, fillPhrases, planWords } from '../src/core/lexContext';
-import { advIndex, BASIC_VERBS, commonIndex, rpIndex, wordIndex } from '../src/core/lexiconData';
+import { advIndex, BASIC_VERBS, commonBaseIndex, commonPre8Index, rpIndex, wordIndex } from '../src/core/lexiconData';
 import type { Cefr } from '../src/core/types';
 
 const FILL = ['w.just', 'w.still', 'w.even', 'w.rather', 'w.quite'];
@@ -19,8 +19,9 @@ function plan(replies: string[], level: Cefr): string[] {
   const saved: string[] = [];
   const scan = scanAll(a, rpIndex(), { level, saved, known, block: blockedPhrase });
   const taken = new Set(scan.candidates.map((x) => x.en));
-  const fills = fillPhrases(a, commonIndex(), { level, have: scan.candidates.length, taken, saved, known });
-  const out = planWords(a, rpIndex(), wordIndex(), advIndex(), BASIC_VERBS, { level, known, saved, max: 3, cover: commonIndex(), takenSentences: new Set([...taken, ...fills.map((x) => x.en)]) }).own;
+  // 앱과 같은 길: 기존 보충 표현과 낱말은 8차의 구동사 100개를 뺀 사전으로 고른다(8차는 그 뒤에 남은 자리에만 붙는다).
+  const fills = fillPhrases(a, commonPre8Index(), { base: commonBaseIndex(), level, have: scan.candidates.length, taken, saved, known });
+  const out = planWords(a, rpIndex(), wordIndex(), advIndex(), BASIC_VERBS, { level, known, saved, max: 3, cover: commonPre8Index(), takenSentences: new Set([...taken, ...fills.map((x) => x.en)]) }).own;
   const ens = out.map((p) => p.en);
   if (new Set(ens).size !== ens.length) throw new Error('같은 문장에서 두 번 뽑음');
   return out.map((p) => p.match.exprId);

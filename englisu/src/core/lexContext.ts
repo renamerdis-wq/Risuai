@@ -99,6 +99,21 @@ export interface FillOptions {
 }
 
 /**
+ * (사전 8차) 구동사 100개는 기존 추천(보충 표현 · 낱말)을 다 고른 뒤에, 그것들이 쓰지 않은 문장에서만, 보충 표현 두 개 한도의 남은 자리에 붙인다.
+ * 앞 40개 → 뒤 60개의 순서. 먼저 있던 후보를 빼거나 순서를 바꾸지 않는다(찌삐삐의 검수 방식 그대로).
+ * used: 기존 후보가 쓴 문장들, fills: 이미 고른 보충 표현의 수.
+ */
+export function fillLater(answers: ExtractedAnswer[], tiers: LexIndex[], opt: FillOptions & { fills: number }): LexPick[] {
+  const out: LexPick[] = [];
+  for (const tier of tiers) {
+    const left = 2 - opt.fills - out.length;
+    if (left <= 0) break;
+    out.push(...fillPhrases(answers, tier, { ...opt, base: tier, have: opt.have + opt.fills + out.length, taken: new Set([...opt.taken, ...out.map((x) => x.en)]), known: new Set([...(opt.known || []), ...out.map((x) => `${x.match.exprId}#${x.match.senseId}`)]) }).slice(0, left));
+  }
+  return out;
+}
+
+/**
  * 보충 표현을 고른다(전부 뜻 확인용). 낱말보다 먼저 고른다(표현이 잡힌 문장은 낱말에 주지 않는다). 기존 후보 뒤에 남는 자리에만, 학습자 수준과 같거나 한 단계 위인 것만, 많아야 두 개.
  * 이미 담은 표현 · 뜻과 문장, 다른 후보가 차지한 문장은 뺀다. 초급 학습자에게는 20단어 이내 문장만 권한다.
  */
@@ -111,10 +126,9 @@ export function fillPhrases(answers: ExtractedAnswer[], common: LexIndex, opt: F
   // 새 표현이 같은 문장의 기존 표현을 가리거나 순서를 바꾸지 않는다.
   const scanOpt = { level: 'B1' as Cefr, maxCandidates: Infinity, saved: opt.saved, known: opt.known };
   const lateIds = common.late || new Set<string>();
-  const first = scanAll(answers, opt.base || common, scanOpt).confirm.filter((x) => !lateIds.has(x.match.exprId));
-  const later = lateIds.size ? scanAll(answers, common, scanOpt).confirm.filter((x) => lateIds.has(x.match.exprId)) : [];
+  const found = [...scanAll(answers, opt.base || common, scanOpt).confirm.filter((x) => !lateIds.has(x.match.exprId)), ...(lateIds.size ? scanAll(answers, common, scanOpt).confirm.filter((x) => lateIds.has(x.match.exprId)) : [])];
   const out: LexPick[] = [];
-  for (const p of [...first, ...later]) {
+  for (const p of found) {
     if (out.length >= room) break;
     const m = p.match;
     const up = m.levelHint ? LEVELS.indexOf(m.levelHint) - me : -1;

@@ -28,6 +28,18 @@ export function commonIndex(): LexIndex {
   return (cachedCommon ??= buildIndex(rawCommon as LexEntry[]));
 }
 
+const lateRank = (e: LexEntry) => (e.late === true ? 1 : Number(e.late) || 0);
+let cachedPre8: LexIndex | undefined;
+/** (사전 8차) 8차의 구동사 100개를 뺀 보충 표현 사전: 기존 추천(보충 표현 · 낱말이 표현에 가려지는지)은 이것으로 예전과 똑같이 고른다 */
+export function commonPre8Index(): LexIndex {
+  return (cachedPre8 ||= buildIndex(rawCommon.filter((e) => lateRank(e) <= 1)));
+}
+let cachedLex8: LexIndex[] | undefined;
+/** (사전 8차) 구동사 100개를 고르는 순서대로: 앞 40개, 뒤 60개 */
+export function lex8Tiers(): LexIndex[] {
+  return (cachedLex8 ||= [2, 3].map((r) => buildIndex(rawCommon.filter((e) => lateRank(e) === r).map((e) => ({ ...e, late: undefined })))));
+}
+
 let cachedCommonBase: LexIndex | undefined;
 /** (사전 5~7차) 나중에 넣은 표현을 뺀 보충 표현 사전: 보충 표현을 고를 때 이것으로 먼저 고른다(기존 후보와 순서가 바뀌지 않게) */
 export function commonBaseIndex(): LexIndex {

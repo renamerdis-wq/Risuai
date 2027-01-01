@@ -15,7 +15,7 @@ const plan = (text: string, level: any, extra: any = {}) => planWords(answers(te
 
 describe('보충 사전: 자료', () => {
   it('표현 54개 · 초급 낱말 140개 · 고급 낱말 21개. 기존 사전과 합쳐도 형식 오류와 형태 충돌이 없다. 전부 뜻 확인용이다', () => {
-    expect([common.length, basic.length, adv.length]).toEqual([316, 140, 21]);
+    expect([common.length, basic.length, adv.length]).toEqual([416, 140, 21]);
     expect(validateLexicon([...base, ...common] as LexEntry[])).toEqual([]);
     const all = [...words, ...basic, ...adv] as WordEntry[];
     expect(validateWords(all)).toEqual([]);

@@ -6010,7 +6010,7 @@ async function chooseDevice(page) {
     // 설정의 사전 안내에 합친 개수가 보인다
     await toSettings(p);
     const info = await p.locator('#lex-info').innerText();
-    expect(info.includes('표현 700개') && info.includes('낱말 2300개') /* (사전 5~7차) 438 + 262 · 1,772 + 528 */, '사전 개수: ' + info.slice(0, 60));
+    expect(info.includes('표현 800개') && info.includes('낱말 2300개') /* (사전 8차) 700 + 구동사 100 · 낱말은 그대로 */, '사전 개수: ' + info.slice(0, 60));
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
@@ -9864,6 +9864,36 @@ async function chooseDevice(page) {
       expect(old.target === 'gave up' && old.part === ' · 표현 전체' && old.slots === 2, `${tag} 예전 카드: 여전히 표현 전체를 묻는다: ` + JSON.stringify({ target: old.target, part: old.part }));
       expect(q.errors.length === 0, `${tag} 예전 카드: 오류 없음: ` + q.errors.join(' | '));
       await q.context().close();
+    }
+  });
+
+  await test('사전 8차 구동사: pointed out 은 기존 후보 뒤에 뜻 확인용으로 붙고(자동 확정 없음 · 뜻 둘), 담으면 동사 → 짝이 되는 말의 순서로 묻고, pointed it out 은 it 을 본문에 남긴 채 한 곳씩 묻는다(it 은 빈칸에 들어가지 않는다)', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}px`;
+      const p = await open('date=2026-06-10&chat=en&lex=on&blank=off', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find', { read: true }); });
+      await p.waitForTimeout(700);
+      const show = async (en) => { await dev(p, (en) => { const a = window.__dev.app; const live = window.__liveChat; const own = live.messages.filter((m) => m.role !== 'user'); const keep = own[own.length - 1]; keep.data = en; live.messages = [keep]; delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find', { read: true }); }, en); await p.waitForTimeout(900); return dev(p, () => { const st = window.__dev.app.scratch.find; return { fills: (st.fills || []).map((x) => x.match.exprId), fills8: (st.fills8 || []).map((x) => [x.match.exprId, x.en.slice(x.match.start, x.match.end), x.match.auto]), words: (st.words || []).map((x) => x.match.exprId), rows: [...document.querySelectorAll('.urow[data-key]')].map((r) => r.innerText.replace(/\s+/g, ' ').slice(0, 60)), fits: document.documentElement.scrollWidth <= innerWidth }; }); };
+      const a1 = await show('It was a long day for all of us. She pointed out what we had to do next. We did not say a word.');
+      const row = a1.rows.findIndex((r) => /^point out 지적하다/.test(r) && /뜻 고르기/.test(r));
+      expect(a1.fills8.length === 1 && a1.fills8[0][0] === 'en.point_out' && a1.fills8[0][1] === 'pointed out' && a1.fills8[0][2] === false && row >= 0 && row === a1.rows.length - 1 && a1.fits, `${tag} pointed out: 기존 후보 뒤(목록의 마지막)에 뜻 확인용으로 붙는다: ` + JSON.stringify(a1));
+      if (w === 320) await shot(p, '212-lex8-point-out-320');
+      const a2 = await show('It was a long day for all of us. She pointed at the door and said no. We did not say a word.');
+      expect(a2.fills8.length === 0 && !a2.rows.some((r) => /point out/.test(r)), `${tag} pointed at: point out 으로 잡지 않는다: ` + JSON.stringify(a2.fills8));
+      const a3 = await show('It was a long day for all of us. She pointed it out to us. We did not say a word.');
+      expect(a3.fills8.length === 1 && a3.fills8[0][1] === 'pointed it out', `${tag} pointed it out: 분리형으로 잡힌다: ` + JSON.stringify(a3.fills8));
+      // 담아서 풀어 본다: it 은 보이고, 빈칸은 한 낱말씩(동사 → 짝이 되는 말). 표현 전체 단계는 아직 없다
+      const steps = await dev(p, async () => { const a = window.__dev.app; const d = a.store.data; const en = 'She pointed it out to the others at once.'; const at = en.indexOf('pointed'); const end = en.indexOf('out') + 3; d.sentences.push({ id: 's_p', en, ko: '그녀가 곧바로 다른 사람들에게 그 점을 짚어 줬다.', koSource: 'existing', link: 'confirmed', savedAt: '2026-06-01T01:00:00.000Z' }); d.cards.push({ id: 'c_p', sentenceId: 's_p', start: at, end, answer: en.slice(at, end), meaningKo: '지적하다', short: { start: at, end: at + 7 }, source: 'dict', exprId: 'en.point_out', senseId: 'main', active: true, known: false, createdAt: '2026-06-01T01:00:00.000Z', srs: { stage: 0, due: '2020-01-01', firstOn: '2020-01-01' } }); await a.store.commit('core'); a.stack = [{ name: 'today' }]; await a.render(); return true; });
+      for (let i = 0; i < 4 && (await p.locator('.overlay button', { hasText: '닫기' }).count()); i++) { await p.locator('.overlay button', { hasText: '닫기' }).first().click(); await p.waitForTimeout(300); }
+      await p.locator('.actionbar .btn.pri').click();
+      await p.waitForSelector('input.blank');
+      const q1 = await dev(p, () => ({ target: window.__dev.app.scratch.quiz.q.target, slots: document.querySelectorAll('#q-slots input').length, line: document.querySelector('.q-line').innerText.replace(/\s+/g, ' ').trim(), part: (document.querySelector('#q-part') || {}).textContent || null, fits: document.documentElement.scrollWidth <= innerWidth }));
+      expect(steps && q1.target === 'pointed' && q1.part === ' · 동사' && q1.slots === 1 && /\bit out to the others/.test(q1.line) && q1.fits, `${tag} pointed it out 의 첫 문제: 동사 한 칸, it out 은 본문에 보인다: ` + JSON.stringify(q1));
+      if (w === 320) await shot(p, '212-lex8-split-320');
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
     }
   });
 

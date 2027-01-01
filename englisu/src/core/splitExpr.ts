@@ -7,11 +7,15 @@
 import type { Range } from './blank';
 import { matchSentence } from './lexicon';
 import { rpIndex } from './lexiconData';
+import split8 from '../data/lexicon/split8.json';
 
 /** 검수한 분리형 표현: 앞 핵심(동사의 형태들)과 뒤 핵심 */
 const SPLIT: Record<string, { head: string[]; tail: string; label: string; shape: string }> = {
   'en.set_down': { head: ['set', 'sets', 'setting'], tail: 'down', label: 'set … down', shape: 'set + 목적어 + down' },
 };
+// (사전 8차) 대명사가 사이에 끼는 구동사 35개(pointed it out): 앞 핵심(동사의 형태들)과 뒤 핵심은 검수 자료(split8.json)의 것이다.
+// 사이의 it · them 은 본문으로 보이고 빈칸에 들어가지 않는다. 한 번에 한 곳씩 묻는다(두 곳을 함께 묻는 단계는 아직 없다).
+for (const e of split8 as { id: string; head: string[]; tail: string }[]) if (!SPLIT[e.id]) SPLIT[e.id] = { head: e.head.map((h) => h.toLowerCase()), tail: e.tail.toLowerCase(), label: `${e.head[0]} … ${e.tail}`, shape: `${e.head[0]} + 목적어 + ${e.tail}` };
 
 export interface SplitInfo {
   /** 핵심 구간(원문에서의 위치, 앞에서부터) */
