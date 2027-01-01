@@ -1,0 +1,30 @@
+0 common54, 1 old132, 2 appended394, 3 merged394, 4 fixed with 54 base, 5 fixed with 132 base
+cap-pair: dropped, inserted ahead, appended only, unchanged, relative reversal
+{
+  '3-01': [ 4, 2, 35, 1699, 0 ],
+  '3-03': [ 4, 7, 73, 1656, 0 ],
+  '3-12': [ 0, 6, 39, 1695, 0 ],
+  '3-13': [ 0, 6, 39, 1695, 0 ],
+  '3-04': [ 0, 0, 45, 1695, 0 ],
+  '3-15': [ 0, 0, 45, 1695, 0 ],
+  '5-01': [ 4, 2, 35, 1699, 0 ],
+  '5-03': [ 4, 7, 73, 1656, 0 ],
+  '5-12': [ 0, 6, 39, 1695, 0 ],
+  '5-13': [ 0, 6, 39, 1695, 0 ],
+  '5-04': [ 0, 0, 45, 1695, 0 ],
+  '5-15': [ 0, 0, 45, 1695, 0 ]
+}
+pair	corpus	bundle	level	category(0=drop,1=insert)	before	after
+0-1	1	b10	A2	0	en.in_particular,en.turn_off	en.turn_off
+0-1	1	b10	B1	0	en.out_of_breath,en.in_spite_of	en.out_of_breath
+0-1	1	b10	B2	0	en.out_of_breath,en.in_spite_of	en.out_of_breath,en.in_spite_of_oneself
+1-3	5	j24	B2	1	en.the_corner_of_one_s_mouth_twitch	en.take_sides,en.the_corner_of_one_s_mouth_twitch
+1-3	5	j28	B1	1	en.at_the_end_of	en.wet_one_lips,en.at_the_end_of
+1-3	7	i15	B1	1	en.give_up	en.break_one_heart,en.give_up
+1-3	7	i30	A2	1	en.feel_like	en.every_other_day,en.feel_like
+1-3	7	i30	B1	1	en.feel_like	en.every_other_day,en.feel_like
+0-1	8	j20	B2	1	en.if_anything	en.one_s_voice_crack,en.if_anything
+1-3	9	k14	B1	1	en.on_the_back_of	en.get_rid_of,en.on_the_back_of
+0-1	9	k20	B1	1	en.for_the_third_time	en.one_s_voice_crack,en.for_the_third_time
+0-1	9	k30	B1	0	en.in_particular	
+A2 [ [ 'en.turn_off' ], [ 'en.turn_off_the_light' ], [ 'en.turn_off' ] ]
