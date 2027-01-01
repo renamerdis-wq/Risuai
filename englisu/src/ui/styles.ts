@@ -160,20 +160,21 @@ input:is(.blank,.slot){font-family:inherit;font-size:inherit;outline:none;border
 .fb .ko{margin-top:2px}
 .hint{font-size:14px;color:var(--pri);font-weight:800;margin-top:12px;min-height:22px}
 /* (L43) 단어별 칸: 문장 안의 빈칸 자리에 단어 수만큼 칸을 둔다. 힌트는 칸 아래에 그 단어의 것만 보인다(한 줄 힌트는 화면 읽기용으로만 남긴다) */
-.slots{display:flex;flex-wrap:wrap;gap:6px 8px;max-width:100%;margin:6px 0 8px}
-.slot-cell{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
+/* (2.4.3) 칸은 문장 속 빈칸 자리에 낱말처럼 흐른다(제 줄로 떼지 않는다): 좁으면 칸 단위로 자연스럽게 줄이 바뀐다. 힌트는 칸 바로 아래에 띄워 두고 그만큼 아래 줄을 민다 */
+.slots{display:inline}
+.slot-cell{display:inline-block;position:relative;vertical-align:middle;margin:3px 3px;max-width:100%;white-space:nowrap}
+.slots.hinted .slot-cell{margin-bottom:22px}
 .q-line .expr.has-slots{background:none;box-shadow:none;padding:0;border-radius:0}
-.slot-in{display:inline-flex;align-items:flex-end;max-width:100%}
-.slot-in input.slot{min-width:0;flex:0 1 auto}
-.slot-tail{padding:0 0 6px 2px;font-weight:400;color:var(--ink);background:none;white-space:pre}
+.slot-in{display:inline;white-space:nowrap}
+.slot-tail{padding:0 0 0 2px;font-weight:400;color:var(--ink);background:none;white-space:pre}
 /* (2.4.2) 적는 동안 [제출] 아래에 숨 쉴 자리를 둔다(키보드가 올라와 화면이 낮을 때 단추가 바닥에 붙지 않게) */
 .typing .actionbar.inline{scroll-margin-bottom:12px;margin-bottom:12px}
 .q-line .expr.has-slots>.tw{background:var(--pri-soft);box-shadow:inset 0 -2px 0 var(--pri);border-radius:6px;padding:3px 2px}
-.q-line .slots input.slot{min-width:0;min-height:44px;margin:0;background:var(--pri-soft);border:1px solid rgba(120,90,220,.28);border-bottom:3px solid var(--pri);border-radius:10px;padding:4px 6px}
+.q-line .slots input.slot{min-width:0;min-height:40px;margin:0;vertical-align:middle;background:var(--pri-soft);border:1px solid rgba(120,90,220,.28);border-bottom:3px solid var(--pri);border-radius:10px;padding:4px 6px}
 .q-line .slots input.slot:focus{background:var(--card);border-color:var(--pri);box-shadow:0 0 0 3px rgba(120,90,220,.18)}
 .q-line .slots input.slot.bad{border-color:var(--bad);background:var(--bad-soft)}
 .slots.multi input.slot{min-width:56px}
-.slot-hint{font-size:13px;font-weight:800;color:var(--pri);letter-spacing:.08em;line-height:1.3;margin-top:2px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.slot-hint{position:absolute;left:0;right:0;top:100%;text-align:center;white-space:nowrap;font-size:13px;font-weight:800;color:var(--pri);letter-spacing:.08em;line-height:1.3;margin-top:2px;font-family:ui-monospace,Menlo,Consolas,monospace}
 .hint.hint-line{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;min-height:0}
 .q-count .count-pill{display:inline-block;background:var(--pri);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800}
 .acorns{font-size:38px;letter-spacing:6px;margin:10px 0}
@@ -589,7 +590,7 @@ details.fold[open]>summary::after{content:'▴'}
 /* 키보드가 올라와 화면이 낮을 때: 뜻과 제출 버튼이 함께 보이도록 제목을 줄이고 단어 수 줄은 한 줄로 붙인다 */
 .typing .q-mean{font-size:18px;line-height:1.3}
 .typing .q-count{font-size:12.5px;margin-top:0}
-@media (max-height:520px){.typing #q-slot-help,.typing .q-taptip{display:none}.typing .slots{margin:0 0 2px}.typing .q-clue{margin-top:0!important}.typing .q-line .slots input.slot{min-height:38px}.typing .q-mean{font-size:17px}.typing .q-line{line-height:1.45}.typing input:is(.blank,.slot){min-height:38px;padding-top:4px;padding-bottom:4px}}
+@media (max-height:520px){.typing #q-slot-help,.typing .q-taptip{display:none}.typing .q-clue{margin-top:0!important}.typing .q-line .slots input.slot{min-height:38px}.typing .q-mean{font-size:17px}.typing .q-line{line-height:1.45}.typing input:is(.blank,.slot){min-height:38px;padding-top:4px;padding-bottom:4px}}
 /* 하루 학습량: 새 표현 · 복습 몫 */
 .goal-split{margin-top:6px;font-size:13px;font-weight:700;color:var(--ink2)}
 .goal-backlog{margin-top:4px;font-size:12.5px;color:var(--ink2)}

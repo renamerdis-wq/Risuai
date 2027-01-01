@@ -652,7 +652,7 @@ export function quiz(app: App): HTMLElement {
     });
     input = slots[0];
     // 힌트는 칸마다 그 단어의 것을 아래에 둔다(화면 읽기에는 아래의 한 줄 힌트가 읽힌다).
-    blank = h('span.slots' + (N > 1 ? '.multi' : ''), { id: 'q-slots', 'data-words': String(N) }, slots.map((el, i) => h('span.slot-cell', i === N - 1 && slotTail ? h('span.slot-in', el, h('span.slot-tail', { id: 'q-slot-tail' }, slotTail)) : el, hintParts.length === N ? h('span.slot-hint', { 'aria-hidden': 'true' }, hintParts[i]) : null)));
+    blank = h('span.slots' + (N > 1 ? '.multi' : '') + (hintParts.length === N ? '.hinted' : ''), { id: 'q-slots', 'data-words': String(N) }, slots.flatMap((el, i) => [i ? ' ' : '', h('span.slot-cell', i === N - 1 && slotTail ? h('span.slot-in', el, h('span.slot-tail', { id: 'q-slot-tail' }, slotTail)) : el, hintParts.length === N ? h('span.slot-hint', { 'aria-hidden': 'true' }, hintParts[i]) : null)]));
     getSlots = () => slots;
   }
   /* ----- 문장: 학습 표현 전체(보라색 덩어리)와 실제로 입력할 빈칸을 구분해 보여준다 ----- */
