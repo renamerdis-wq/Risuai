@@ -1,0 +1,66 @@
+possibly 3 “Could you possibly hold the door for me?” she whispered.
+possibly 3 Can you possibly lend me a pen?
+possibly 3 “Could I possibly borrow your coat?” he asked.
+possibly 2 Where could you possibly be taking me?
+possibly 2 How can he possibly know that?
+possibly 2 What couldn't she possibly have seen?
+possibly 2 How could I possibly know?
+possibly 4 I couldn't possibly accept.
+possibly 4 “I can’t possibly stay,” she said, reaching for her gloves.
+possibly 4 He could not possibly have heard the latch.
+possibly 1 It could possibly rain.
+possibly 1 The ring might possibly be hers.
+possibly 1 She may possibly remember the song.
+possibly ? Could this possibly be the key?
+possibly ? Could you possibly be serious?
+possibly ? Couldn't you possibly stay another night?
+possibly ? “I can wait,” he said. “Possibly until dawn?”
+possibly ? She ran as fast as she possibly could.
+possibly ? “Could you possibly,” he began, then stopped.
+possibly 3 “Could you possibly pass the salt?” He smiled.
+possibly 4 “I couldn’t possibly accept,” she said. “Could you?”
+possibly ? Could you possibly have known?
+just 1 He had just slipped the letter under her door.
+just 2 It was just a dream.
+just 3 The key was just where she had left it.
+just 4 Just listen to me.
+just P She packed a torch just in case.
+just 5 The judge seemed fair and just.
+still 1 The candle was still burning at dawn.
+still 2 Still, she kept the ticket.
+still 3 The next letter was stranger still.
+still 4 He held perfectly still.
+still 5 The still water reflected the moon.
+even 1 Even her brother had forgotten.
+even 2 The second knock was even louder.
+even P Even if it rains, I'll wait here.
+even P Even though he smiled, his hands shook.
+even 3 The floor was perfectly even.
+rather 1 Her voice sounded rather tired.
+rather 2 “I'd rather walk,” she said.
+rather 3 He chose silence rather than a lie.
+rather 4 A friend, or rather, an old enemy.
+quite 1 The room was quite warm.
+quite 2 He stood quite alone in the snow.
+quite 3 “Not quite,” she murmured.
+quite ? It was quite a night.
+hardly 1 She could hardly breathe.
+hardly 2 He hardly ever wrote home.
+hardly 3 Hardly had she sat down when the bell rang.
+hardly 4 That was hardly fair.
+hardly X He worked hard until dawn.
+actually 1 The lock actually worked.
+actually 2 “Actually, I live upstairs,” she corrected him.
+actually 3 “Did he actually say that?” she gasped.
+actually ? He actually came.
+just 5 She wanted a just verdict.
+still 5 The lake was still beneath the stars.
+even 3 He kept his voice low and even.
+even 4 She circled every even number.
+possibly ? Could you possibly tell a lie to your own sister?
+possibly 3 Could you possibly tell me the time?
+possibly 2 How could you possibly help me?
+possibly ? Could she possibly have missed the last train?
+possibly 4 She cannot possibly know the way back.
+possibly 3 Could we possibly borrow a lantern?
+possibly ? “Possibly until dawn?”

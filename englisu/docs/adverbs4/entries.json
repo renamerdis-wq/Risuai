@@ -1,0 +1,331 @@
+[
+  {
+    "id": "w.possibly",
+    "revision": 3,
+    "lemma": "possibly",
+    "pos": "adv",
+    "level": "B2",
+    "forms": [
+      "possibly"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "어쩌면, 아마 / 도대체 (의문문에서 강조) / 혹시 (조심스러운 부탁·허락) / 도저히 (불가능 강조)",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adv",
+            "ko": "어쩌면, 아마"
+          },
+          {
+            "id": "o2",
+            "pos": "adv",
+            "ko": "도대체 (의문문에서 강조)"
+          },
+          {
+            "id": "o3",
+            "pos": "adv",
+            "ko": "혹시 (조심스러운 부탁·허락)"
+          },
+          {
+            "id": "o4",
+            "pos": "adv",
+            "ko": "도저히 (불가능 강조)"
+          }
+        ],
+        "note": "부탁에는 혹시, 강한 의문에는 도대체, 불가능을 강조할 때는 도저히로 옮길 수 있어요."
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.just",
+    "revision": 1,
+    "lemma": "just",
+    "pos": "adv",
+    "level": "A2",
+    "forms": [
+      "just"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "방금, 막 / 단지, 그저 / 바로, 정확히 / 그냥, 좀 (요청을 부드럽게 하거나 강조) / 공정한, 정당한",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adv",
+            "ko": "방금, 막"
+          },
+          {
+            "id": "o2",
+            "pos": "adv",
+            "ko": "단지, 그저"
+          },
+          {
+            "id": "o3",
+            "pos": "adv",
+            "ko": "바로, 정확히"
+          },
+          {
+            "id": "o4",
+            "pos": "adv",
+            "ko": "그냥, 좀 (요청을 부드럽게 하거나 강조)"
+          },
+          {
+            "id": "o5",
+            "pos": "adj",
+            "ko": "공정한, 정당한"
+          }
+        ]
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.still",
+    "revision": 1,
+    "lemma": "still",
+    "pos": "adv",
+    "level": "A2",
+    "forms": [
+      "still"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "아직도, 여전히 / 그래도, 그런데도 / 한층 더 (비교급 강조) / 가만히, 움직이지 않고 / 고요한, 움직임이 없는",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adv",
+            "ko": "아직도, 여전히"
+          },
+          {
+            "id": "o2",
+            "pos": "adv",
+            "ko": "그래도, 그런데도"
+          },
+          {
+            "id": "o3",
+            "pos": "adv",
+            "ko": "한층 더 (비교급 강조)"
+          },
+          {
+            "id": "o4",
+            "pos": "adv",
+            "ko": "가만히, 움직이지 않고"
+          },
+          {
+            "id": "o5",
+            "pos": "adj",
+            "ko": "고요한, 움직임이 없는"
+          }
+        ]
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.even",
+    "revision": 1,
+    "lemma": "even",
+    "pos": "adv",
+    "level": "A2",
+    "forms": [
+      "even"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~조차, ~까지도 / 훨씬 더 (비교급 강조) / 평평한, 고른 / 짝수의",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adv",
+            "ko": "~조차, ~까지도"
+          },
+          {
+            "id": "o2",
+            "pos": "adv",
+            "ko": "훨씬 더 (비교급 강조)"
+          },
+          {
+            "id": "o3",
+            "pos": "adj",
+            "ko": "평평한, 고른"
+          },
+          {
+            "id": "o4",
+            "pos": "adj",
+            "ko": "짝수의"
+          }
+        ]
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.rather",
+    "revision": 1,
+    "lemma": "rather",
+    "pos": "adv",
+    "level": "B1",
+    "forms": [
+      "rather"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "다소, 꽤 / 차라리 ~하겠다 (would rather) / ~보다는 (rather than) / 더 정확히 말하면 (or rather)",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adv",
+            "ko": "다소, 꽤"
+          },
+          {
+            "id": "o2",
+            "pos": "adv",
+            "ko": "차라리 ~하겠다 (would rather)"
+          },
+          {
+            "id": "o3",
+            "pos": "adv",
+            "ko": "~보다는 (rather than)"
+          },
+          {
+            "id": "o4",
+            "pos": "adv",
+            "ko": "더 정확히 말하면 (or rather)"
+          }
+        ]
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.quite",
+    "revision": 1,
+    "lemma": "quite",
+    "pos": "adv",
+    "level": "A2",
+    "forms": [
+      "quite"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "꽤, 상당히 / 완전히, 아주 / 꼭 그렇지는 않다 (not quite)",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adv",
+            "ko": "꽤, 상당히"
+          },
+          {
+            "id": "o2",
+            "pos": "adv",
+            "ko": "완전히, 아주"
+          },
+          {
+            "id": "o3",
+            "pos": "adv",
+            "ko": "꼭 그렇지는 않다 (not quite)"
+          }
+        ]
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.hardly",
+    "revision": 3,
+    "lemma": "hardly",
+    "pos": "adv",
+    "level": "B1",
+    "forms": [
+      "hardly"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "거의 ~않다 / 좀처럼 ~않다 (hardly ever) / ~하자마자 (hardly … when) / ~라고 하기는 어렵다",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adv",
+            "ko": "거의 ~않다"
+          },
+          {
+            "id": "o2",
+            "pos": "adv",
+            "ko": "좀처럼 ~않다 (hardly ever)"
+          },
+          {
+            "id": "o3",
+            "pos": "adv",
+            "ko": "~하자마자 (hardly … when)"
+          },
+          {
+            "id": "o4",
+            "pos": "adv",
+            "ko": "~라고 하기는 어렵다"
+          }
+        ]
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  },
+  {
+    "id": "w.actually",
+    "revision": 3,
+    "lemma": "actually",
+    "pos": "adv",
+    "level": "A2",
+    "forms": [
+      "actually"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "실제로 / 사실은, 실은 (정정·덧붙임) / 정말로 (놀람·뜻밖의 일)",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adv",
+            "ko": "실제로"
+          },
+          {
+            "id": "o2",
+            "pos": "adv",
+            "ko": "사실은, 실은 (정정·덧붙임)"
+          },
+          {
+            "id": "o3",
+            "pos": "adv",
+            "ko": "정말로 (놀람·뜻밖의 일)"
+          }
+        ]
+      }
+    ],
+    "source": "original",
+    "review": "draft",
+    "auto": false
+  }
+]
