@@ -1,0 +1,101 @@
+{
+  rows: 3178,
+  multi: 948,
+  any: 62,
+  long: 46,
+  bundles: 9,
+  no: 0,
+  targets: {
+    sat: 6,
+    time: 2,
+    then: 12,
+    away: 6,
+    look: 2,
+    out: 4,
+    if: 6,
+    though: 12,
+    while: 6,
+    across: 6
+  }
+}
+1 b06 A1 [ [ 'sat', 'sit down' ] ]
+1 b06 A2 [ [ 'sat', 'sit down' ] ]
+1 b06 B1 [ [ 'sat', 'sit down' ] ]
+1 b06 B2 [ [ 'sat', 'sit down' ] ]
+1 b06 C1 [ [ 'sat', 'sit down' ] ]
+1 b06 C2 [ [ 'sat', 'sit down' ] ]
+3 m02 B1 [ [ 'out', 'let out' ] ]
+3 m02 B2 [ [ 'out', 'let out' ] ]
+3 m02 C1 [ [ 'out', 'let out' ] ]
+3 m02 C2 [ [ 'out', 'let out' ] ]
+3 m21 A1 [ [ 'if', 'as if' ] ]
+3 m21 A2 [ [ 'if', 'as if' ] ]
+3 m21 B1 [ [ 'if', 'as if' ] ]
+3 m21 B2 [ [ 'if', 'as if' ] ]
+3 m21 C1 [ [ 'if', 'as if' ] ]
+3 m21 C2 [ [ 'if', 'as if' ] ]
+{
+  rows: 3178,
+  multi: 948,
+  any: 16,
+  long: 0,
+  bundles: 0,
+  no: 0,
+  targets: { sat: 6, out: 4, if: 6 }
+}
+{
+  rows: 3178,
+  multi: 948,
+  any: 0,
+  long: 0,
+  bundles: 0,
+  no: 0,
+  targets: {}
+}
+{ 'as if': 479, 'let out': 104 }
+find out dict [ [ 'find out', [ 'find', 'find out' ] ] ] AI [ 'find', 'find out' ]
+found out dict [ [ 'find out', [ 'found', 'found out' ] ] ] AI [ 'found', 'found out' ]
+point out dict [] AI [ 'point', 'point out' ]
+pointed out dict [] AI [ 'pointed', 'pointed out' ]
+as if dict [ [ 'as if', [ 'if', 'as if' ] ] ] AI [ 'as if' ]
+let out dict [ [ 'let out a sigh', [ 'let', 'let out a sigh' ] ] ] AI [ 'let', 'let out' ]
+LEM go:went go go true false
+LEM go:gone go go true false
+LEM take:took take took false false
+LEM take:taken take taken false false
+LEM see:saw see saw false false
+LEM see:seen see see true false
+LEM write:wrote write write true false
+LEM write:written write write true false
+LEM find:found find found false false
+LEM get:got get got false false
+LEM run:ran run run true false
+LEM come:came come come true false
+LEM give:gave give give true false
+LEM give:given give give true false
+LEM fall:fell fall fall true false
+LEM fall:fallen fall fall true false
+LEM wind:wound wind wound false false
+LEM lie:lay lie lie true false
+LEM lay:laid lie lay false false
+LEM rise:rose rise rise true false
+LEM bear:bore bear bear true false
+LEM bind:bound bind bind true false
+LEM shake:shook shake shake true false
+LEM hold:held hold hold true false
+LEM leave:left leave leave true false
+LEM say:said say say true false
+LEM bring:brought bring bring true false
+LEM buy:bought buy bought false false
+LEM think:thought think think true false
+LEM teach:taught teach taught false false
+LEM eat:ate eat eat true false
+LEM drink:drank drink drank false false
+LEM drive:drove drive drove false false
+LEM speak:spoke speak speak true false
+LEM wear:wore wear wear true false
+LEM break:broke break break true false
+LEM make:made make make true false
+LEM tell:told tell tell true false
+LEM lose:lost lose lose true false
+LEM feel:felt feel feel true false

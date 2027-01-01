@@ -1,0 +1,35 @@
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}px`;
+      for(let phase=0;phase<2;phase++){
+const p = await open('date=2026-06-10&chat=en&lex=on&ai=ok&blank=on&expand=on', undefined, mob(w, hgt));
+      if(!phase)await skipOnboarding(p);else await p.waitForSelector("nav.tabs");
+      await dev(p, async () => { const a = window.__dev.app; if(!a.store.data.cards.length)await a.store.chooseStorage('device'); const s = a.store.data.settings; s.savedNoticeShown = true; s.provider = 'risu'; s.aiMode = 'deep'; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find', { read: true }); });
+      await p.waitForTimeout(700);
+      if(!phase)await seedCards(p, [['go','가다'],['take','가져가다'],['see','보다'],['write','쓰다'],['find out','알아내다'],['get up','일어나다'],['run','달리다'],['come','오다']].map(([quote,meaning])=>({quote,meaning,en:'I will '+quote+' tomorrow.',ko:'내일 할 거야.'})).concat([{ en: 'In the end he had to give up.', ko: '결국 그는 포기해야 했다.', quote: 'give up', meaning: '포기하다' }, { en: 'She would not back down.', ko: '그녀는 물러서지 않으려 했다.', quote: 'back down', meaning: '물러서다' }]));
+      // 모의 제공자: 시험이 정한 표현과 뜻을 그 문장에 대해 돌려준다(실제 모델 아님). 호출 수를 센다
+      await dev(p, () => { window.__calls = 0; window.__answer = []; const pv = window.__dev.app.host.provider; pv.send = async (messages) => { window.__calls++; window.__dev.requests.push(messages); const body = messages[messages.length - 1].content; const payload = JSON.parse(body.slice(body.lastIndexOf('\n') + 1)); return JSON.stringify(window.__answer.map(([quote, meaningKo]) => { const sn = payload.sentences.find((x) => x.en.includes(quote)); return sn ? { sentenceId: sn.id, quote, meaningKo } : null; }).filter(Boolean)); }; });
+      /** 대화를 그 문장으로 바꾸고 AI 추천을 한 번 받는다(저장된 결과가 있으면 승인창 없이 그것을 쓴다) */
+      const ask = async (en, answer) => {
+        await dev(p, ([en, answer]) => { const a = window.__dev.app; window.__answer = answer; const live = window.__liveChat; const own = live.messages.filter((m) => m.role !== 'user'); const keep = own[own.length - 1]; keep.data = 'The rain had stopped an hour ago. ' + en + ' Nobody spoke for a while.'; live.messages = [keep]; delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find', { read: true }); }, [en, answer]);
+        await p.waitForSelector('#lex-ai');
+        await p.waitForTimeout(300);
+        await p.locator('#lex-ai').click();
+        await aiPick(p);
+        for (let k = 0; k < 40; k++) { if (await p.locator('.sheet .btn.pri').count()) { await p.locator('.sheet .btn.pri').last().click().catch(() => {}); } if (await p.locator('#ai-job .btn.pri').count()) await p.locator('#ai-job .btn.pri').first().click().catch(() => {}); if (await p.locator('#sec-ai, #ai-empty, #no-find, #find-none').count()) break; await p.waitForTimeout(200); }
+        await p.waitForTimeout(500);
+        return dev(p, () => ({ ai: [...document.querySelectorAll('#sec-ai .urow[data-key]')].map((r) => (r.querySelector('.uko') || {}).textContent || r.innerText.split('\n')[0]), why: (document.querySelector('#ai-empty') || { dataset: {} }).dataset.why || null, text: (document.querySelector('main').innerText.match(/AI가 고른 표현은 이미 담은 표현이에요\.|AI가 새 표현을 찾지 못했어요\./) || [null])[0], counts: (document.querySelector('#lex-counts') || {}).textContent || '', calls: window.__calls, cards: window.__dev.app.store.data.cards.length, reviews: window.__dev.app.store.data.reviews.length, sent: (() => { const r = window.__dev.requests[window.__dev.requests.length - 1]; if (!r) return null; const b = r[r.length - 1].content; try { return JSON.parse(b.slice(b.lastIndexOf('\n') + 1)).sentences.map((x) => x.en); } catch { return 'parse'; } })(), dict: [...document.querySelectorAll('#sec-dict .uterm, #sec-cf .uterm')].map((x) => x.textContent) }));
+      };
+
+console.log('PHASE',w,phase,await dev(p,()=>[window.__dev.app.store.data.cards.length,window.__dev.app.store.data.cache.length]))
+for(let [name,en,ans] of [
+['seat','He will give up his seat.',[['give up','양보하다']]],
+['known','In the end Zyla backed down quietly.',[['backed down','물러서다']]],
+['empty','Zyla smiled politely.',[]],
+['irr1','He went home, took notes, saw birds and wrote letters.',[['went','가다'],['took','가져가다'],['saw','보다'],['wrote','쓰다']]],
+['irr2','She found out later, got up, ran and came home.',[['found out','알아내다'],['got up','일어나다'],['ran','달리다'],['came','오다']]]
+]){
+let v=await ask(en,ans);console.log(w,phase,name,JSON.stringify([v.ai,v.text,v.counts,v.calls,v.cards,v.reviews,v.sent,await p.locator('#sec-ai .urow .en').allTextContents()]))
+}
+await p.context().close()
+}}
+process.exit(0)
