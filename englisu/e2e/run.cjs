@@ -9751,6 +9751,9 @@ async function chooseDevice(page) {
       let p = await start();
       let v = await until(p, 2);
       expect(v.n === 2 && v.target === 'turn off' && v.vals.join('') === '' && v.ph === '' && v.labels[0].includes('1번째 단어') && v.labels[1].includes('2번째 단어') && v.keys === 'next,done' && v.pill === '영어 2단어' && /띄어쓰기로 다음 칸/.test(v.count) && v.inCard && v.fits && v.submit === false, `${tag} 두 단어: 칸 2개 · 빈 칸(숫자 · 안내 글자 없음) · 화면 읽기용 이름 · "영어 2단어" 표시: ` + JSON.stringify(v));
+      // (2.4.3) 칸은 문장 속 빈칸 자리에 낱말처럼 흐른다: 앞 낱말(Please)과 첫 칸, 둘째 칸과 뒤 낱말(the)이 같은 줄에 있다
+      const flow = await dev(p, () => { const tw = [...document.querySelectorAll('.q-line .tw')]; const r = (e) => e.getBoundingClientRect(); const ins = [...document.querySelectorAll('#q-slots input')]; const mid = (e) => (r(e).top + r(e).bottom) / 2; const pre = tw.find((x) => x.textContent === 'Please'); const post = tw.find((x) => x.textContent === 'the'); return { pre: Math.abs(mid(pre) - mid(ins[0])) < 14 && r(pre).right <= r(ins[0]).left, post: innerWidth >= 390 ? Math.abs(mid(post) - mid(ins[1])) < 14 && r(ins[1]).right <= r(post).left : true, order: r(ins[0]).right <= r(ins[1]).left + 1 }; });
+      expect(flow.pre && flow.post && flow.order, `${tag} 칸이 문장 안에서 이어짐(앞 낱말 · 칸 · 칸 · 뒤 낱말이 한 흐름): ` + JSON.stringify(flow));
       await shot(p, `205-slots-2-${w}`);
       await p.locator('#q-slots input').nth(0).click();
       await p.keyboard.type('tur');
