@@ -566,18 +566,41 @@ export function quiz(app: App): HTMLElement {
         oninput: (e: Event) => {
           const ie = e as InputEvent;
           // 한글 등 조합 중에는 손대지 않는다(조합이 끝난 뒤의 입력에서 처리한다).
-          if (!ie.isComposing && !last && /\s/.test(el.value)) {
-            const v = el.value;
-            const many = /\S\s+\S/.test(v);
-            // 붙여 넣었거나 한꺼번에 들어온 여러 단어: 이 칸부터 차례로 나눠 담고 마지막으로 채운 칸으로 간다.
-            const filled = spread(v, i, slots.map((x) => x.value));
-            slots.forEach((x, k) => k >= i && (x.value = filled[k]));
+          if (ie.isComposing) return sync();
+          if (last) {
+            // 마지막 칸: 맨 앞 공백은 버린다(단어 사이의 공백은 둔다: 단어 수가 다른 인정 답을 적을 수 있게).
+            if (/^\s/.test(el.value)) {
+              const at = Math.max(0, (el.selectionStart ?? 0) - (el.value.length - el.value.replace(/^\s+/, '').length));
+              el.value = el.value.replace(/^\s+/, '');
+              try {
+                el.setSelectionRange(at, at);
+              } catch {
+                /* 일부 입력기에서는 선택을 지원하지 않는다 */
+              }
+            }
+            return sync();
+          }
+          if (/\s/.test(el.value)) {
+            // 이 칸에 들어온 글에 공백이 있다(붙여넣기 · 키보드가 공백을 글자로 넣는 경우).
+            // 실제로 들어온 단어만큼만 칸을 바꾼다: 첫 단어는 이 칸에, 다음 단어들은 뒤 칸에 차례로(넘치면 마지막 칸에 이어 적는다).
+            // 단어 하나 뒤에 공백만 온 것이면 이 칸만 정리하고 다음 칸으로 갈 뿐이다(뒤 칸에 적어 둔 답은 그대로 둔다).
+            const ws = el.value.trim().split(/\s+/).filter(Boolean);
+            el.value = ws[0] || '';
+            let to = i;
+            const rest = ws.slice(1);
+            for (let k = 0; k < rest.length; k++) {
+              to = i + 1 + k;
+              if (to < N - 1) slots[to].value = rest[k];
+              else {
+                // 마지막 칸에는 남은 단어를 모두 이어 적는다.
+                to = N - 1;
+                slots[to].value = rest.slice(k).join(' ');
+                break;
+              }
+            }
             sync();
-            if (many) {
-              let to = i;
-              for (let k = i; k < N; k++) if (filled[k]) to = k;
-              go(to, true);
-            } else if (el.value) go(i + 1); // 단어 하나 뒤의 띄어쓰기: 다음 칸으로
+            if (ws.length > 1) go(to, true);
+            else if (el.value) go(i + 1, true); // 단어 하나 뒤의 띄어쓰기: 다음 칸으로(그 칸의 글은 지우지 않는다)
             return;
           }
           sync();
@@ -587,19 +610,22 @@ export function quiz(app: App): HTMLElement {
           if (e.key === ' ' && !last) {
             // 띄어쓰기: 다음 칸으로(빈 칸이면 머문다). 칸에는 공백을 넣지 않는다.
             e.preventDefault();
-            if (el.value.trim()) go(i + 1);
+            if (el.value.trim()) go(i + 1, true);
+          } else if (e.key === ' ' && last && !el.value.slice(0, el.selectionStart ?? 0).trim()) {
+            // 마지막 칸의 맨 앞 공백은 받지 않는다(빈 칸에서 백스페이스 한 번으로 앞 칸에 돌아갈 수 있게).
+            e.preventDefault();
           } else if (e.key === 'Backspace' && !el.value && i > 0) {
             // 빈 칸의 백스페이스: 앞 칸의 끝으로
             e.preventDefault();
             go(i - 1, true);
           } else if (e.key === 'Enter') {
-            // 꾹 누른 Enter 는 무시한다(한 번만 채점한다).
             e.preventDefault();
+            // 꾹 누른 Enter 는 무시한다(한 번만 옮기고, 한 번만 채점한다).
             if (e.repeat) return;
-            // 뒤에 빈 칸이 남아 있으면 그 칸으로, 다 찼거나 마지막 칸이면 제출한다.
+            if (last) return submitTyped(joined(slots.map((x) => x.value)));
+            // 중간 칸의 Enter(키보드의 '다음')는 옮기기만 한다: 뒤의 첫 빈 칸으로, 다 찼으면 바로 다음 칸으로. 채점은 마지막 칸의 Enter 와 [제출]만 한다.
             const next = slots.findIndex((x, k) => k > i && !x.value.trim());
-            if (!last && next >= 0 && el.value.trim()) go(next);
-            else submitTyped(joined(slots.map((x) => x.value)));
+            go(next >= 0 ? next : i + 1, true);
           }
         },
         onfocus: () => {
