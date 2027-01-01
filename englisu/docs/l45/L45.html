@@ -1,0 +1,70 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>잉글리수 · 구동사 연습</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:540px;padding:20px 15px;background:#fbf7f2;color:#31283c;font:16px/1.6 system-ui;word-break:keep-all}button,input,select{font:inherit;font-weight:bold;color:inherit;border:1px solid #e7dfed;background:white;border-radius:16px;padding:12px;cursor:pointer}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-weight:850;font-size:20px}select{font-size:14px;max-width:52%}small,footer{font-size:13px;color:#73697e}h1{font-size:25px;margin:9px 0}article{background:white;border-radius:24px;box-shadow:0 5px 22px #5e392011;padding:20px;margin:18px 0}b,mark{color:#633cbc;background:#f1ebff;border-radius:9px;padding:4px 7px}b{font-size:14px}.track{display:flex;gap:5px;margin:14px 0 24px}i{flex:1;height:6px;border-radius:9px;background:#e8e1ed}i.on,nav button:last-child{background:#6944d9;color:white}nav button:last-child{flex:1}button:disabled{opacity:.45}.en{font:22px/2.4 Arial;overflow-wrap:anywhere}.slot{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.4}.slot small{letter-spacing:2px;color:#673dcc}input{width:clamp(78px,24vw,112px);font:20px Arial;text-align:center;padding:9px 1px;border:0;border-bottom:3px solid #714ada;border-radius:9px 9px 0 0;background:#f6f2ff;cursor:text}details{margin-top:16px;border-top:1px solid #eee;padding-top:12px}summary{cursor:pointer;font-weight:bold;color:#6c49b4;font-size:14px}.note{padding:13px;background:#fff0d7;border-radius:14px;margin:12px 0}.yes{background:#def6ec}.row{margin:15px 0}footer{text-align:center;margin-top:22px}footer button{font-size:12px;padding:7px;background:none}#msg{color:#a33e30;margin:8px 0}:focus-visible{outline:3px solid #a68af8}@media(max-width:360px){article{padding:14px}body{padding:12px}}
+</style>
+<header><span>🐿️ 잉글리수</span><select id="pick" aria-label="연습 묶음"><option>핵심 3장</option><option>전체 7장</option><option>알아내다 1장</option><option>분리형 1장</option></select></header>
+<main id="app"></main><footer>L45 체험판 · 실제 학습 기록과 별도로 연습해요<br><span id="save"></span> <button id="reset">처음부터</button></footer>
+<script>
+const cards=[
+['알아내다','She |found||out| the truth.','그녀는 진실을 알아냈다.'],
+['지적하다','He |pointed||out| a mistake.','그는 실수를 지적했다.'],
+['그 점을 짚어 주다','She |pointed| it |out|.','그녀가 그 점을 짚어 줬다.'],
+['포기하다','He |gave||up| too soon.','그는 너무 일찍 포기했다.'],
+['불을 끄다','Please |turn||off| the light.','불을 꺼 주세요.',1],
+['앉다','He |sat||down| beside me.','그는 내 옆에 앉았다.'],
+['돌보다','She |looked||after| the twins.','그녀는 쌍둥이를 돌봤다.']]
+const $=id=>document.getElementById(id),key='ingsu45v1',pick=$('pick'),sets=[[0,1,2],[0,1,2,3,4,5,6],[0],[2]],names=['동사','짝이 되는 말','표현 전체']
+let s
+function save(){try{localStorage.setItem(key,JSON.stringify(s));$('save').textContent='이 브라우저에 자동 저장'}catch{$('save').textContent='창을 닫으면 초기화돼요'}}
+function clearQ(){s.h=0;s.val=[];s.result='';s.trans=true}
+function start(){s.q=s.ids.filter(i=>s.lv[i]<3).map(i=>[i,s.lv[i],0]);s.pos=0;s.good=0;s.round++;clearQ();draw()}
+function init(d){s={d,ids:sets[d],lv:cards.map(()=>0),round:0};start()}
+function stage(i,l){return l>=2?l:cards[i][3]?1-l:l}
+function label(i,l){return l===3?'완료 ✓':(l+1)+'단계 · '+names[stage(i,l)]}
+function draw(){
+save();pick.selectedIndex=s.d;let root=$('app'),j=s.pos,r=s.q[j],done=s.ids.every(i=>s.lv[i]===3)
+let top='<div class=row><small>구동사 연습 · '+s.round+'회차</small><small>'+(r?'이번 묶음 '+(j+1)+' / '+s.q.length:'스스로 맞힌 카드 '+s.good+' / '+s.q.filter(x=>!x[2]).length)+'</small></div><div class=track>'+s.q.map((_,k)=>'<i class="'+(k<j||k===j&&s.result?'on':'')+'"></i>').join('')+'</div>'
+if(!r){
+root.innerHTML=top+'<article>'+(done?'🏆':'🌰')+'<h1>'+(done?'모든 표현을 익혔어요!':'이번 묶음 완료!')+'</h1><small>카드별 다음 단계</small>'+s.ids.map(i=>'<div class=row>'+cards[i][0]+'<b>'+label(i,s.lv[i])+'</b></div>').join('')+'</article><nav><button id=next>'+(done?'다시 연습하기':'다음 복습 미리 풀기 →')+'</button></nav><p><small>날짜를 기다리지 않고 다음 복습을 체험해요.</small></p>'
+$('next').onclick=()=>done?init(s.d):start();return}
+let [i,l,extra]=r,[ko,line,tr]=cards[i],parts=line.split('|'),mode=stage(i,l),res=s.result,answers=[]
+function field(k){let v=parts[k*2+1];if(mode!==2&&mode!==k)return v
+let a=answers.push(v)
+return res?'<mark>'+v+'</mark>':'<span class=slot><input aria-label="빈칸 '+a+'번째 단어" lang=en autocomplete=off autocapitalize=off spellcheck=false enterkeyhint="'+(mode===2&&!k?'next':'done')+'"><small></small></span>'}
+let en=parts[0]+field(0)+(parts[2]||' ')+field(1)+parts[4]
+root.innerHTML=top+'<b>'+(extra?'한 번 더 · ':'')+label(i,l)+'</b><h1>'+ko+'</h1><b>영어 '+answers.length+'단어</b> <small>'+(parts[2]?'it은 그대로 두세요':'문장에 맞게 완성해요')+'</small><article><div class=en>'+en+'</div><details '+(s.trans?'open':'')+'><summary>문장 해석</summary>'+tr+'</details></article><div id=msg role=status></div>'+(res?'<div class="note '+(res==='정답'?'yes':'')+'"><strong>'+res+'</strong><div id=own></div>'+(extra?'추가 연습은 단계를 바꾸지 않아요.':(res!=='정답'?'묶음 끝에서 한 번 더 풀어요.<br>':'')+'다음 복습 · '+label(i,s.lv[i]))+'</div>':'')+'<nav>'+(res?'<button id=next>'+(j+1<s.q.length?'다음 문제 →':'결과 보기 →')+'</button>':'<button id=hint>힌트</button><button id=submit>제출</button>')+'</nav>'
+root.querySelector('details').ontoggle=e=>{if(e.target.isConnected){s.trans=e.target.open;save()}}
+if(res){$('own').textContent=res==='다시 살펴봐요'?'내 답 · '+s.val.join(' '):'';$('next').onclick=()=>{s.pos++;clearQ();draw();root.querySelector('input')?.focus()};return}
+let inputs=[...root.querySelectorAll('input')]
+function sync(){s.val=inputs.map(x=>x.value);$('submit').disabled=s.val.some(x=>!x.trim());save()}
+function focus(k){let x=inputs[k];x.focus();x.setSelectionRange(x.value.length,x.value.length)}
+function grade(show=false){if(s.result||!show&&$('submit').disabled)return
+let ok=!show&&answers.every((v,k)=>v===s.val[k].trim().toLowerCase()),clean=ok&&!s.h
+s.result=show?'정답 확인':clean?'정답':ok?'힌트로 맞혔어요':'다시 살펴봐요'
+if(!extra){if(clean){s.lv[i]++;s.good++}else{if(!ok)s.lv[i]=Math.max(0,l-1);s.q.push([i,l,1])}}
+draw()}
+inputs.forEach((x,k)=>{
+x.value=s.val[k]||''
+x.onkeydown=e=>{if(e.isComposing)return
+if([' ','Enter'].includes(e.key)){e.preventDefault();if(e.repeat)return
+if(k+1<inputs.length)focus(k+1);else if(e.key==='Enter')grade()}
+if(e.key==='Backspace'&&!x.value&&k){e.preventDefault();focus(k-1)}}
+x.oninput=e=>{if(e.isComposing)return
+$('msg').textContent=''
+let a=x.value.trim().split(/\s+/)
+if(k+a.length>inputs.length){x.value=s.val[k]||'';$('msg').textContent='보이는 말은 빼고 빈칸에 들어갈 단어만 적어 주세요.';return}
+let move=/\s$/.test(x.value)
+a.forEach((v,m)=>inputs[k+m].value=v)
+if(move||a.length>1)focus(Math.min(inputs.length-1,k+a.length-1+Number(move)))
+sync()}
+})
+let max=answers.some(v=>v.length>2)?2:1
+function hints(){inputs.forEach((x,k)=>{let v=answers[k],n=Math.min(v.length-1,s.h===1?1:Math.ceil(v.length/2));x.nextSibling.textContent=s.h?v.slice(0,n)+'_'.repeat(v.length-n):''});$('hint').textContent=s.h===max?'정답 보기':s.h?'힌트 더 보기':'힌트'}
+$('hint').onclick=()=>{if(s.h===max)return grade(true);s.h++;hints();save()}
+$('submit').onclick=()=>grade();sync();hints()
+}
+pick.onchange=()=>{if(confirm('진행 중인 연습을 끝내고 새 묶음을 시작할까요?'))init(pick.selectedIndex);else pick.selectedIndex=s.d}
+$('reset').onclick=()=>{if(confirm('이 체험판의 진행 기록을 지울까요?'))init(s.d)}
+try{s=JSON.parse(localStorage.getItem(key))}catch{}
+s?draw():init(0)
+</script></html>
