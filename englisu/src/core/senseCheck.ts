@@ -4,7 +4,7 @@
  * (캐릭터 · 방 이름, 앞뒤 문장, 학습 기록은 넣지 않는다). 예문은 받지 않는다.
  * 요청문과 답의 형식은 이 기능을 위해 새로 쓴 것이다.
  */
-import type { ChatMessage } from './analysis';
+import { studyKoOf, type ChatMessage, type StudyKo } from './analysis';
 
 export const SENSE_CHECK_VERSION = 1;
 export const CHECK_KO_MAX = 40;
@@ -17,9 +17,16 @@ export interface SenseCheck {
   ko: string;
   /** 그렇게 본 까닭(한국어 한 줄). 없을 수 있다 */
   why?: string;
+  /** (L41 개정) 그 뜻(ko)이 드러나게 옮긴 학습용 해석 한 문장. 부탁했고 검증을 통과했을 때만 */
+  study?: StudyKo;
 }
 
-export function buildSenseCheckRequest(en: string, term: string, senses: string[]): ChatMessage[] {
+/** (L41 개정) study: 그 뜻이 드러나는 학습용 해석 한 문장을 같은 답에 함께 받는다(호출을 늘리지 않는다). 끄면 요청은 예전 그대로다 */
+export function buildSenseCheckRequest(en: string, term: string, senses: string[], study = false): ChatMessage[] {
+  if (study) {
+    const base = buildSenseCheckRequest(en, term, senses);
+    return [{ role: 'system', content: base[0].content.replace('No example sentences, no extra keys, no text outside the JSON.', 'Also add "studyKo": ONE natural Korean sentence translating the WHOLE sentence so that this meaning is clearly visible, with the ONE Korean phrase that corresponds to the expression wrapped in [[ and ]] (e.g. "[[도대체]] 나를 어디로 데려가시는 걸까?"). No other extra keys, no text outside the JSON.') }, base[1]];
+  }
   return [
     {
       role: 'system',
@@ -44,7 +51,7 @@ const tidy = (v: unknown) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f]
  * - why 는 한글이 든 90자 이하일 때만 쓴다(아니면 버린다).
  * 맞지 않으면 오류를 던진다(쓰지 않는다).
  */
-export function validateSenseCheck(raw: string, senses: string[]): SenseCheck {
+export function validateSenseCheck(raw: string, senses: string[], opt: { study?: boolean; en?: string } = {}): SenseCheck {
   const text = raw.replace(/<(think|thinking|reasoning)>[\s\S]*?<\/\1>/gi, ' ');
   let obj: any;
   // 마지막에 나오는 JSON 한 덩어리를 쓴다(앞에 설명을 덧붙이는 모델이 있다).
@@ -64,5 +71,7 @@ export function validateSenseCheck(raw: string, senses: string[]): SenseCheck {
   if (!ko && fit > 0) ko = senses[fit - 1];
   if (!ko || ko.length > CHECK_KO_MAX || hangul(ko) < 1 || /[\n<>{}]/.test(ko)) throw new Error('bad ko');
   const why = tidy(obj.why);
-  return { fit, ko, why: why && why.length <= CHECK_WHY_MAX && hangul(why) >= 2 && !/[<>{}]/.test(why) ? why : undefined };
+  // (L41 개정) 학습용 해석: 부탁했을 때만 읽는다. 이상하면 해석만 버리고 뜻 확인 결과는 살린다.
+  const study = opt.study ? studyKoOf(obj.studyKo, opt.en || '') : undefined;
+  return { fit, ko, why: why && why.length <= CHECK_WHY_MAX && hangul(why) >= 2 && !/[<>{}]/.test(why) ? why : undefined, ...(study ? { study } : {}) };
 }

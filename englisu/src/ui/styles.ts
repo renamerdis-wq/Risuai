@@ -834,7 +834,7 @@ header.top.fit.fit4 h1 .logo{display:none}
 .btn.first-glow::after{content:'';position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;opacity:0;animation:firstGlow 1.25s ease-out 2;animation-delay:var(--gd,0ms)}
 @media (prefers-reduced-motion:reduce){.btn.first-glow::after{animation:none}}
 /* (L32) 오늘의 표현 담기: 보기 전환 · 문장으로 보기 */
-.uview{display:flex;justify-content:flex-end;margin:10px 0 0}
+.uview{display:flex;justify-content:flex-end;gap:8px;margin:10px 0 0}
 .uview .btn{min-height:44px}
 .urow.sview .uex{margin-top:0;padding-top:0;border-top:0;margin-bottom:8px}
 .urow.sview .uex .en{font-size:15.5px;line-height:1.5}

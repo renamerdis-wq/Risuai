@@ -107,6 +107,17 @@ RULES['w.wind'] = WIND;
 RULES['w.wound'] = WIND;
 
 /**
+ * (L42-2) possibly: can · could 와 함께 쓰인 의문문에서는 의문 강조('도대체')를 먼저, 평서문의 could · may · might possibly 는 가능성('어쩌면')을 먼저.
+ * Where could you possibly be taking me? → 도대체 / It could possibly rain. → 어쩌면. 그 밖에는 앞세우지 않는다(전부 펼친다).
+ */
+RULES['w.possibly'] = (_form, pre, post) => {
+  const question = /\?/.test(post.split(/[.!]/)[0]);
+  if (question && /\b(?:can|could|can't|couldn't|cannot)\b[^.?!]*$/i.test(pre)) return ['w.possibly:o2'];
+  if (!question && /\b(?:could|may|might|can)$/i.test(pre.trim())) return ['w.possibly:o1'];
+  return undefined;
+};
+
+/**
  * (1.92.0) 동형어 문맥 규칙(src/data/lexicon/context-rules.json): [표기, 왼쪽 패턴, 오른쪽 패턴, 풀이].
  * 표기의 왼쪽(앞뒤 공백을 뗀 것)과 오른쪽이 모두 맞는 첫 규칙의 풀이 하나를 먼저 보인다(see1 → w.see:o1).
  * 맞는 규칙이 없으면 기존 규칙으로 넘어간다. 어느 것도 대신 고르지 않는다: 먼저 보일 풀이와, 추천할 때 볼 난도만 정한다.

@@ -39983,7 +39983,7 @@
   },
   {
     "id": "w.possibly",
-    "revision": 1,
+    "revision": 2,
     "lemma": "possibly",
     "pos": "adv",
     "level": "B2",
@@ -39993,7 +39993,20 @@
     "senses": [
       {
         "id": "main",
-        "ko": "어쩌면"
+        "ko": "어쩌면, 아마 / 도대체 (의문문에서 강조)",
+        "options": [
+          {
+            "id": "o1",
+            "pos": "adv",
+            "ko": "어쩌면, 아마"
+          },
+          {
+            "id": "o2",
+            "pos": "adv",
+            "ko": "도대체 (의문문에서 강조)"
+          }
+        ],
+        "note": "can · could 와 함께 쓰인 의문문에서는 놀람이나 답답함을 강조해요(Where could you possibly be going?). 평서문에서는 가능성을 말해요(It could possibly rain)."
       }
     ],
     "source": "original",

@@ -3,6 +3,7 @@ import { openDict } from '../dictSheet';
 import { markExpr } from '../markExpr';
 import { blockedPhrase } from '../../core/lexContext';
 import { workFor } from '../../core/source';
+import { studyKey } from '../../core/cards';
 import { hashString } from '../../core/text';
 import { senseCheckConsent, translateConsent } from '../flows';
 import type { SenseCheck } from '../../core/senseCheck';
@@ -92,7 +93,7 @@ interface FindState {
   /** 고른 항목(아직 담지 않은 것): 'd:문장|표현' · 'c:문장|표현' · 'a:문장번호|구절' */
   sel?: Set<string>;
   /** 뜻 확인에서 고른 뜻(담기 전까지는 여기에만 있다) */
-  cfPick?: Record<string, { id?: string; ko: string; /** (L31) 고른 품사별 풀이(화면에서 다시 표시하는 데만 쓴다) */ opt?: string; /** (L33) 같은 형태의 다른 낱말에서 고른 풀이: 그 낱말로 카드를 남긴다 */ expr?: { id: string; sense: string; rev: number; lemma: string }; /** (1.90.1) 고른 풀이의 난도(카드에 남긴다) */ level?: Cefr }>;
+  cfPick?: Record<string, { id?: string; ko: string; /** (L31) 고른 품사별 풀이(화면에서 다시 표시하는 데만 쓴다) */ opt?: string; /** (L33) 같은 형태의 다른 낱말에서 고른 풀이: 그 낱말로 카드를 남긴다 */ expr?: { id: string; sense: string; rev: number; lemma: string }; /** (L41 개정) 그 뜻으로 받은 학습용 해석 */ study?: { ko: string; start?: number; end?: number }; /** (1.90.1) 고른 풀이의 난도(카드에 남긴다) */ level?: Cefr }>;
   /** 실제로 담긴 항목과 출처별 장수 */
   savedKeys?: Set<string>;
   savedN?: { dict: number; ai: number };
@@ -106,6 +107,8 @@ interface FindState {
   aiEmpty?: boolean;
   /** (L35 후속) AI가 고른 것이 모두 이미 담은 표현이었다 */
   aiKnown?: boolean;
+  /** (L42-1) 전체 펼침일 때 따로 접어 둔 줄 */
+  closed?: Set<string>;
   /** (L39) AI 결과를 방금 받았다: 다음에 목록을 그린 뒤 그 자리(추천 · 빈 결과 안내 · 실패 안내)를 한 번 보이게 한다 */
   aiFocus?: 'recs' | 'empty' | 'fail';
   /** (L25) 이번 찾기에서 이미 담은 사전 추천(문장) */
@@ -471,8 +474,15 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     // (L31) 품사별 풀이는 하나만 남아도 미리 고르지 않는다(지난번에 직접 고른 풀이만 미리 표시한다).
     if (cf.pick === undefined) cf.pick = wordOpts ? (prefAt >= 0 && !(m as any).again ? options[0].id : '') : clash ? '' : prefAt >= 0 ? pref!.senseId : m.why === 'tie' || unsure ? '' : m.senseId;
     // 지금 고른 뜻. 적는 동안에는 화면을 다시 그리지 않으므로 누르는 순간의 값으로 읽는다.
+    // (L42-2) AI가 사전에 없는 다른 뜻을 제안했으면 [✦ AI 추천] 선택지로 둔다(같은 뜻이 이미 선택지에 있으면 만들지 않는다).
+    // 대신 골라 주지 않는다: 누르기 전에는 고른 것이 그대로다. 내장 풀이와 직접 적기도 그대로 있다.
+    const aiRes = cf.ai?.res;
+    const aiFitKo = aiRes && aiRes.fit > 0 ? cf.ai!.asked[aiRes.fit - 1] : undefined;
+    const aiKo = aiRes ? cleanMeaning(aiRes.ko).slice(0, MEANING_MAX) : '';
+    const aiOther = aiRes && aiRes.ko !== aiFitKo && aiKo && !options.some((o) => cleanMeaning(o.ko) === aiKo) ? aiKo : undefined;
     const pickNow = (): { id: string | undefined; ko: string } | null => {
       const custom = cleanMeaning(cf.text);
+      if (cf.pick === '__ai') return aiOther ? { id: undefined, ko: aiOther } : null;
       return cf.pick === '__custom' ? (custom ? { id: undefined, ko: custom } : null) : options.find((o) => o.id === cf.pick) || null;
     };
     const chosen = pickNow();
@@ -499,7 +509,9 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       // 연속 탭은 한 번만 처리한다(다음 후보의 같은 자리에 새 단추가 놓이기 때문).
       if (Date.now() - (cf.at || 0) < 500) return;
       // 품사별 풀이는 뜻 ID(main 등)로 남기고, 어느 풀이였는지는 문구로 기억한다.
-      (st.cfPick ??= {})[cKey(cur)] = { id: (chosen as Opt).sid ?? chosen.id, ko: chosen.ko, opt: (chosen as Opt).sid ? chosen.id : undefined, expr: (chosen as Opt).expr, level: (chosen as Opt).level };
+      // (L41 개정) AI가 그 뜻으로 옮겨 준 학습용 해석이 있으면 함께 기억한다(고른 뜻이 AI가 말한 뜻과 같을 때만: 다른 뜻을 고르면 쓰지 않는다).
+      const study = aiRes?.study && cleanMeaning(chosen.ko) === aiKo ? aiRes.study : undefined;
+      (st.cfPick ??= {})[cKey(cur)] = { id: (chosen as Opt).sid ?? chosen.id, ko: chosen.ko, opt: (chosen as Opt).sid ? chosen.id : undefined, expr: (chosen as Opt).expr, level: (chosen as Opt).level, study };
       (st.sel ??= new Set()).add(cKey(cur));
       nextInSeq();
     };
@@ -615,6 +627,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       // 맞는 풀이가 없는 형태만 선택지 위에서 알린다(직접 적어야 하므로).
       wordOpts && !wordOpts.length ? h('p.tiny', { id: 'cf-opts-guide' }, `사전의 풀이 가운데 ${en.slice(m.start, m.end)}에 맞는 것이 없어요. 문장을 보고 뜻을 직접 적어 주세요.`) : null,
       choices,
+      aiOther ? h('div', { id: 'cf-ai-opt', role: 'radiogroup', 'aria-label': 'AI가 제안한 뜻' }, radio('__ai', h('div.ko.lead', { style: 'margin:0' }, aiOther), '✦ AI 추천 · 틀릴 수 있어요')) : null,
       // 뺀 풀이 안내와 참고 설명은 선택지 아래에 둔다.
       heldKos.length ? h('p.tiny', { id: 'cf-known' }, `이미 담은 뜻: ${heldKos.join(' · ')}. 이 문장에서 뜻이 다르면 새 카드로 담을 수 있어요.`) : null,
       wordOpts && wordOpts.length && m.optsCut ? h('p.tiny', { id: 'cf-opts-cut' }, `${en.slice(m.start, m.end)}에는 쓰이지 않는 풀이 ${m.optsCut}개를 뺐어요. 전체는 [🔎 사전]에 있어요.`) : null,
@@ -651,7 +664,8 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
                   'div.row',
                   { style: 'gap:8px;flex-wrap:wrap;margin-top:6px' },
                   fitOpt && cf.pick !== fitOpt.id ? btn('이 뜻 고르기', () => ((cf.pick = fitOpt.id), rerender()), 'sm', { id: 'cf-ai-pick' }) : null,
-                  other ? btn('직접 적기 칸에 넣기', () => ((cf.text = cleanMeaning(other).slice(0, MEANING_MAX)), (cf.pick = '__custom'), rerender()), 'sm', { id: 'cf-ai-use' }) : null,
+                  // (L42-2) 사전에 없는 뜻은 위의 [✦ AI 추천] 선택지로 한 번에 고른다(직접 적기 칸을 덮어쓰지 않는다).
+                  aiOther && cf.pick !== '__ai' ? btn('✦ AI 추천 뜻 고르기', () => ((cf.pick = '__ai'), rerender()), 'sm', { id: 'cf-ai-use' }) : null,
                 ),
               )
             : ai?.fail
@@ -681,6 +695,13 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     const saved = (st.savedKeys ??= new Set<string>());
     const savedN = (st.savedN ??= { dict: 0, ai: 0 });
     const openSet = (st.open ??= new Set<string>());
+    // (L42-1) 표현 목록의 줄은 처음부터 원문(활용형 강조)과 번역을 펼쳐 둔다. [전체 접기] ↔ [전체 펼치기]의 마지막 선택을 기억하고,
+    // 줄마다 따로 접거나 펼 수 있다. 전에 '표현으로 보기'를 직접 골라 둔 사람은 그 선택대로 접힌 채 시작한다(전체 선택을 한 번 누르면 그것을 따른다).
+    const expandAll = data.settings.findExpand ?? data.settings.findView !== 'term';
+    const closedSet = (st.closed ??= new Set<string>());
+    const isOpen = (k: string) => (expandAll ? !closedSet.has(k) : openSet.has(k));
+    const openRow = (k: string) => (closedSet.delete(k), openSet.add(k));
+    const flipRow = (k: string) => (isOpen(k) ? (expandAll ? closedSet.add(k) : openSet.delete(k)) : openRow(k));
     const picked = (st.cfPick ??= {});
     const dKey = (p: LexPick) => 'd:' + p.en + '|' + p.match.exprId;
     const aKey = (r: Rec) => 'a:' + r.source.n + '|' + r.cand.quote;
@@ -796,14 +817,22 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       };
       settle();
     };
-    const viewToggle = h('div.uview', btn(sview ? '표현으로 보기' : '문장으로 보기', switchView, 'sm', { id: 'view-toggle', 'data-view': sview ? 'sentence' : 'term', 'aria-label': sview ? '표현 목록으로 보기' : '문장으로 보기(원문과 번역 함께)' }));
+    // 전체 접기 ↔ 전체 펼치기: 마지막 선택을 기억한다(줄마다 따로 접고 편 것은 이때 지운다). 보던 자리는 그대로 둔다.
+    const flipAll = () => {
+      data.settings.findExpand = !expandAll;
+      closedSet.clear();
+      openSet.clear();
+      if (app.store.choice !== 'temp') void app.store.commit('settings');
+      rerender();
+    };
+    const viewToggle = h('div.uview', sview ? null : btn(expandAll ? '전체 접기' : '전체 펼치기', flipAll, 'sm ghost', { id: 'expand-all', 'data-expanded': String(expandAll), 'aria-label': expandAll ? '모든 줄의 문장 접기' : '모든 줄의 문장 펼치기' }), btn(sview ? '표현으로 보기' : '문장으로 보기', switchView, 'sm', { id: 'view-toggle', 'data-view': sview ? 'sentence' : 'term', 'aria-label': sview ? '표현 목록으로 보기' : '문장으로 보기(원문과 번역 함께)' }));
     /** 한 줄: 체크 · 표현과 뜻 · (뜻 고르기 / 담음) · 문장 펼치기 */
-    const line = (o: { key: string; kind: 'd' | 'c' | 'a'; hint?: string; term: string; ko: string; en: any; koLine?: string; tags?: any[]; foot?: any[]; act?: HTMLElement | null; need?: () => void }) => {
+    const line = (o: { key: string; kind: 'd' | 'c' | 'a'; hint?: string; term: string; ko: string; en: any; koLine?: string; koTag?: string; tags?: any[]; foot?: any[]; act?: HTMLElement | null; need?: () => void }) => {
       const done = saved.has(o.key);
       const on = sel.has(o.key);
       // (L32) 문장으로 보기에서는 모든 줄에 원문(활용형 강조, 빈칸 없음)과 기존 번역을 먼저 보인다. 표현으로 보기(기본)에서는 줄마다 펼칠 수 있다.
-      const open = sview || openSet.has(o.key);
-      const ctx = open ? h('div.uex', h('div.en', { lang: 'en' }, o.en), o.koLine ? h('div.ko', o.koLine, ' ', h('span.tiny', '· 기존 번역')) : null) : null;
+      const open = sview || isOpen(o.key);
+      const ctx = open ? h('div.uex', h('div.en', { lang: 'en' }, o.en), o.koLine ? h('div.ko', o.koLine, ' ', h('span.tiny', o.koTag || '· 기존 번역')) : null) : null;
       return h(
         'div.urow' + (on ? '.on' : '') + (done ? '.saved' : '') + (o.kind === 'd' ? '.lexpick' : '') + (sview ? '.sview' : ''),
         { 'data-kind': o.kind, 'data-key': o.key, 'data-saved': done ? '1' : undefined, 'data-hint': o.hint },
@@ -822,7 +851,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
           sview ? null : ctx,
         ),
         done ? h('span.chip.acorn.udone', '담음') : o.act || null,
-        sview ? null : h('button.uexp', { type: 'button', 'aria-expanded': String(open), 'aria-label': `${o.term} 문장 ${open ? '접기' : '보기'}`, onclick: () => ((open ? openSet.delete(o.key) : openSet.add(o.key)), rerender()) }, open ? '⌃' : '⌄'),
+        sview ? null : h('button.uexp', { type: 'button', 'aria-expanded': String(open), 'aria-label': `${o.term} 문장 ${open ? '접기' : '보기'}`, onclick: () => (flipRow(o.key), rerender()) }, open ? '⌃' : '⌄'),
         // 전환 단추와 안내는 줄 전체 폭을 쓴다(좁은 화면에서 긴 표현이 여러 줄로 쪼개지지 않게).
         o.foot?.some(Boolean) ? h('div.ufoot', o.foot) : null,
       );
@@ -861,12 +890,13 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         en: at === undefined ? en : [en.slice(0, at), h('mark', r.cand.quote), en.slice(at + r.cand.quote.length)],
         // (L41 개정) 학습용 해석이 있으면 그것을 보인다(기존 번역은 그대로 저장된다)
         koLine: r.cand.studyKo?.ko || r.source.ko || st.trs?.[en],
+        koTag: r.cand.studyKo ? '· 학습용 해석' : r.source.ko ? undefined : '· AI 번역',
         tags: [r.cand.estLevel ? chip(`AI 추정 ${r.cand.estLevel}`) : null, r.cand.studyKo ? chip('학습용 해석') : null].filter(Boolean),
-        act: at === undefined ? btn('위치 고르기', () => (openSet.add(k), (app.scratch.findPos = k), rerender()), 'sm sense-btn') : null,
-        need: at === undefined ? () => (openSet.add(k), (app.scratch.findPos = k), rerender()) : undefined,
+        act: at === undefined ? btn('위치 고르기', () => (openRow(k), (app.scratch.findPos = k), rerender()), 'sm sense-btn') : null,
+        need: at === undefined ? () => (openRow(k), (app.scratch.findPos = k), rerender()) : undefined,
       });
     };
-    const posPick = (r: Rec) => (r.start === undefined && r.cand.start === undefined && openSet.has(aKey(r)) ? h('div.banner.warn', { 'data-pos': aKey(r) }, '같은 구절이 여러 번 나와요. 어느 위치인지 골라 주세요.', h('div.row.wrap', { style: 'margin-top:8px' }, r.cand.positions.map((p, i) => btn(`${i + 1}번째`, () => ((r.start = p), sel.add(aKey(r)), rerender()), 'sm')))) : null);
+    const posPick = (r: Rec) => (r.start === undefined && r.cand.start === undefined && isOpen(aKey(r)) ? h('div.banner.warn', { 'data-pos': aKey(r) }, '같은 구절이 여러 번 나와요. 어느 위치인지 골라 주세요.', h('div.row.wrap', { style: 'margin-top:8px' }, r.cand.positions.map((p, i) => btn(`${i + 1}번째`, () => ((r.start = p), sel.add(aKey(r)), rerender()), 'sm')))) : null);
     const section = (id: string, title: any, n: number, keys: string[], rows: any[], note?: string) =>
       n
         ? h(
@@ -924,6 +954,8 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
           if (chosen.expr) ((card.exprId = chosen.expr.id), (card.dictRev = chosen.expr.rev));
           // (1.90.1) 추천할 때의 난도와 고른 뜻의 난도가 다르면 고른 뜻의 것을 남긴다.
           if (chosen.level) card.estLevel = chosen.level;
+          // (L41 개정) 뜻 확인에서 받은 학습용 해석: 이 카드의 원문 · 표현 · 뜻에 묶어 둔다.
+          if (chosen.study) card.studyKo = { ...chosen.study, for: studyKey(sn.en, card.answer, card.meaningKo) };
           // (L34) 고른 선택지 ID를 카드에 남긴다(다음에 같은 낱말을 만났을 때 뜻 단위로 가린다). 순번 · 번역 문구를 키로 쓰지 않는다.
           if (chosen.opt) card.optId = chosen.opt.slice(Math.max(chosen.opt.lastIndexOf(SEP2), chosen.opt.lastIndexOf(':')) + 1);
           const kept = rememberSense(data, { exprId: card.exprId!, senseId: chosen.id, ko: chosen.ko, scope }, app.store.now());

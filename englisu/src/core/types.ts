@@ -266,6 +266,8 @@ export interface Settings {
   firstGlow?: boolean;
   /** (L32) 오늘의 표현 담기의 보기 방식: 표현 목록(기본) · 문장으로 보기. 마지막에 고른 것을 기억한다 */
   findView?: 'term' | 'sentence';
+  /** (L42-1) 표현 목록에서 줄마다 원문과 번역을 펼쳐 둘지(전체 펼치기 · 전체 접기의 마지막 선택). 정하지 않았으면 펼친다 */
+  findExpand?: boolean;
   /** L23 · 첫 설정의 세 가지를 따로 관리한다. 값이 없으면(이전 판의 자료) 끝낸 것으로 본다. 새 사용자가 첫 화면을 떠날 때 false 로 적는다 */
   levelSet?: boolean;
   methodSet?: boolean;

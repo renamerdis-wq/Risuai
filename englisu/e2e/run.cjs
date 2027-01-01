@@ -3637,9 +3637,22 @@ async function chooseDevice(page) {
     await p.waitForSelector('#cf-ai-result');
     const none = { fit: await p.locator('#cf-ai-fit').innerText(), ko: await p.locator('#cf-ai-ko').innerText(), text: await p.locator('#cf-text').inputValue() };
     expect(none.fit === '사전의 뜻과는 달라 보여요.' && none.ko === '이 문장에서는 ‘손에 쥐다’' && none.text === '', '다르다는 의견과 새 뜻(적는 칸은 아직 비어 있음): ' + JSON.stringify(none));
-    await p.locator('#cf-ai-use').click();
+    // (L42-2) 사전에 없는 뜻은 [✦ AI 추천] 선택지로 나온다: 누르기 전에는 고른 것이 그대로이고 직접 적기 칸도 비어 있다
+    const opt = await dev(p, () => { const o = document.querySelector('.cf-opt[data-sense="__ai"]'); const r = o ? o.getBoundingClientRect() : null; return { has: !!o, on: o ? o.classList.contains('on') : null, text: o ? o.innerText.replace(/\s+/g, ' ') : null, h: r ? Math.round(r.height) : 0, custom: !!document.querySelector('.cf-opt[data-sense="__custom"]'), dict: document.querySelectorAll('.cf-opt[data-sense]:not([data-sense="__ai"]):not([data-sense="__custom"])').length }; });
+    expect(opt.has && !opt.on && opt.text.includes('손에 쥐다') && opt.text.includes('✦ AI 추천') && opt.h >= 44 && opt.custom && opt.dict >= 1, '[✦ AI 추천] 선택지가 생기고(미선택), 내장 풀이와 직접 적기는 그대로: ' + JSON.stringify(opt));
+    await p.locator('.cf-opt[data-sense="__ai"]').click();
     const used = await dev(p, () => ({ text: document.querySelector('#cf-text').value, on: [...document.querySelectorAll('.cf-opt.on')].map((e) => e.dataset.sense).join(), keep: !document.querySelector('#cf-keep').disabled, cards: window.__dev.app.store.data.cards.length }));
-    expect(used.text === '손에 쥐다' && used.on === '__custom' && used.keep && used.cards === 0, '[직접 적기 칸에 넣기]를 누르면 적는 칸에 들어가고 고칠 수 있음(아직 담지 않음): ' + JSON.stringify(used));
+    expect(used.text === '' && used.on === '__ai' && used.keep && used.cards === 0, '한 번 눌러 AI 추천 뜻을 고름(직접 적기 칸은 덮어쓰지 않음 · 아직 담지 않음): ' + JSON.stringify(used));
+    await shot(p, '202-ai-option');
+    // 그 뜻으로 담으면: 카드의 뜻은 AI 추천 뜻, 같은 답에서 받은 학습용 해석이 카드에 따로 붙는다(추가 호출 없음)
+    const nAsk = await reqs(p);
+    await p.locator('#cf-keep').click();
+    for (let i = 0; i < 6 && (await p.locator('#cf-keep').count()); i++) { if (await p.getByRole('button', { name: '건너뛰기' }).count()) await tap(p, '건너뛰기'); else break; await p.waitForTimeout(250); }
+    await p.waitForSelector('#lex-save');
+    await p.locator('#lex-save').click();
+    await p.waitForSelector('.urow.saved');
+    const made = await dev(p, () => { const d = window.__dev.app.store.data; const c = d.cards.find((x) => x.meaningKo === '손에 쥐다'); return c ? { ko: c.meaningKo, study: c.studyKo ? c.studyKo.ko : null, mark: c.studyKo && c.studyKo.start !== undefined ? c.studyKo.ko.slice(c.studyKo.start, c.studyKo.end) : null } : null; });
+    expect(!!made && made.study === '그는 그것을 손에 쥐었다.' && made.mark === '손에 쥐었다' && (await reqs(p)) === nAsk, '담은 카드: AI 추천 뜻과, 같은 답에서 받은 학습용 해석(대응 구절 표시)이 남음 · 추가 호출 없음: ' + JSON.stringify(made));
     await p.context().close();
     // 3) 읽을 수 없는 답 · 연결 실패: 알리기만 하고 다시 보내지 않는다
     for (const [ai, want] of [['scbad', '받은 답을 읽을 수 없어서 쓰지 않았어요.'], ['fail', '']]) {
@@ -9533,6 +9546,62 @@ async function chooseDevice(page) {
       expect(r.reqs === 1 && r.rows.length >= 1 && r.study.every((x) => x === null) && r.rows.every((x) => !x.chip), `${tag} 이상한 해석(영어 · JSON 조각 · 지나치게 긴 글): 해석만 버리고 추천 ${r.rows.length}개는 그대로: ` + JSON.stringify({ rows: r.rows, study: r.study }));
       await p.context().close();
     }
+  });
+
+  await test('L42-1 표현 목록의 문장 펼침: 처음부터 줄마다 원문(활용형 강조)과 번역이 펼쳐져 있고, [전체 접기] ↔ [전체 펼치기]와 줄마다의 접기가 되며, 마지막 전체 선택을 기억하고(다시 열어도), 전에 표현으로 보기를 골라 둔 사람은 접힌 채 시작하며, 선택 · 고른 뜻 · 보던 자리는 그대로다', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    const view = (p) => dev(p, () => { const rows = [...document.querySelectorAll('.urow[data-key]')]; const b = document.querySelector('#expand-all'); const first = rows[0]; const ex = first ? first.querySelector('.uex') : null; return { rows: rows.length, open: rows.filter((r) => r.querySelector('.uex')).length, btn: b ? b.textContent : null, on: document.querySelectorAll('.urow.on').length, mark: ex ? !!ex.querySelector('mark, .expr') : null, ko: ex ? !!ex.querySelector('.ko') : null, order: first ? [...first.querySelector('.umain').children].map((c) => c.className.split(' ')[0]).join('>') : null, pref: window.__dev.app.store.data.settings.findExpand, top: document.querySelector('main').scrollTop, reqs: window.__dev.requests.length }; });
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}px`;
+      const p = await open('date=2026-06-10&chat=lex&lex=on', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find'); });
+      await p.waitForSelector('#lex-head');
+      let v = await view(p);
+      expect(v.rows >= 2 && v.open === v.rows && v.btn === '전체 접기' && v.mark && /^en>ko>(row>)?uex$/.test(v.order) && v.pref === undefined, `${tag} 처음: 모든 줄이 펼쳐져 있고(표현 → 뜻 → (난도) → 원문과 번역), 원문에 표현 강조 · 번역 있음: ` + JSON.stringify(v));
+      await shot(p, `202-expand-default-${w}`);
+      // 하나를 고르고, 줄 하나만 접는다
+      await p.locator('#sec-dict .urow[data-key] .ucheck').first().click();
+      await p.locator('.urow[data-key] .uexp').first().click();
+      await p.waitForTimeout(150);
+      v = await view(p);
+      expect(v.open === v.rows - 1 && v.on === 1 && v.btn === '전체 접기', `${tag} 줄 하나만 접음: 나머지는 그대로, 선택 유지: ` + JSON.stringify(v));
+      // 전체 접기 → 전체 펼치기(보던 자리 유지)
+      await dev(p, () => { const m = document.querySelector('main'); m.scrollTop = Math.min(120, m.scrollHeight - m.clientHeight); });
+      const top0 = (await view(p)).top;
+      await p.locator('#expand-all').click();
+      await p.waitForTimeout(250);
+      v = await view(p);
+      expect(v.open === 0 && v.btn === '전체 펼치기' && v.pref === false && v.on === 1, `${tag} 전체 접기: 모든 줄이 접히고 선호를 기억, 선택 유지: ` + JSON.stringify(v));
+      await p.locator('.urow[data-key] .uexp').nth(1).click();
+      await p.waitForTimeout(150);
+      expect((await view(p)).open === 1, `${tag} 접힌 상태에서 줄 하나만 펼침`);
+      // 다시 열어도 접힌 채
+      await p.reload();
+      await p.waitForSelector('#goal-text');
+      await dev(p, () => { const a = window.__dev.app; delete a.scratch.find; a.go('find'); });
+      await p.waitForSelector('#lex-head');
+      v = await view(p);
+      expect(v.open === 0 && v.btn === '전체 펼치기' && v.pref === false, `${tag} 다시 열기: 마지막 선택(전체 접기)을 기억: ` + JSON.stringify(v));
+      await p.locator('#expand-all').click();
+      await p.waitForTimeout(250);
+      v = await view(p);
+      expect(v.open === v.rows && v.btn === '전체 접기' && v.pref === true && v.reqs === 0, `${tag} 전체 펼치기: 모든 줄이 다시 펼쳐짐(요청 0회): ` + JSON.stringify(v));
+      // 문장으로 보기에서는 전체 단추가 없다(모두 보이므로)
+      await p.locator('#view-toggle').click();
+      await p.waitForTimeout(300);
+      expect((await p.locator('#expand-all').count()) === 0, `${tag} 문장으로 보기: 전체 접기 단추가 없음`);
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    // 전에 '표현으로 보기'를 직접 골라 둔 사람: 접힌 채 시작한다
+    const q = await open('date=2026-06-10&chat=lex&lex=on', undefined, mob(390, 844));
+    await skipOnboarding(q);
+    await dev(q, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; a.store.data.settings.findView = 'term'; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find'); });
+    await q.waitForSelector('#lex-head');
+    const old = await view(q);
+    expect(old.open === 0 && old.btn === '전체 펼치기' && old.pref === undefined, '표현으로 보기를 골라 둔 사람: 접힌 채 시작(그 선택을 존중): ' + JSON.stringify(old));
+    await q.context().close();
   });
 
   await test('L37 내장 예문의 영한 강조: 풀 때는 해석에서 학습 표현에 대응하는 부분만 칠하고(영어 정답은 가려 둠) 정답 공개 뒤에는 영어 표현도 같은 색이며, 바꾼 번역 19장은 새 번역과 구간으로 보이고, 예전 번역으로 담아 둔 카드나 고친 번역에는 강조를 생략하고, 요청은 없다', async () => {

@@ -827,7 +827,9 @@ export function senseCheckConsent(app: App, ask: { en: string; term: string; sen
   const main = mode === 'main';
   const names = data.settings.maskNames || [];
   const masked = names.length ? maskNames([{ n: 's1', en: ask.en }], names) : { sentences: [{ n: 's1', en: ask.en }], restore: {} as Record<string, string> };
-  const messages = buildSenseCheckRequest(masked.sentences[0].en, ask.term, ask.senses);
+  // (L41 개정) 학습용 해석을 같은 답에 함께 받는다(켜짐이 기본. 승인 화면에서 끌 수 있다. 호출은 늘지 않는다).
+  let withStudy = true;
+  let messages = buildSenseCheckRequest(masked.sentences[0].en, ask.term, ask.senses, withStudy);
   const est = estimate(usage, 'sense', mode, messages, 1);
   const check = checkBudget(usage, mode, est, app.store.today());
   const b = { id: newId('r', app.store.clock), at: app.store.now(), date: app.store.today(), feature: 'sense' as const, mode };
@@ -839,6 +841,25 @@ export function senseCheckConsent(app: App, ask: { en: string; term: string; sen
         { id: 'sc-consent' },
         h('h3', '이 뜻이 맞는지 AI에게 물어볼까요?'),
         h('p.muted', `이 문장 하나와 표현, 사전의 뜻 후보만 리수의 ${main ? '메인' : '보조'} 모델(${modelLabel(app)})로 보내요. 답은 참고용으로만 보여 주고, 담을 뜻은 직접 골라요.`),
+        h(
+          'button.row.on',
+          {
+            type: 'button',
+            id: 'sc-with-study',
+            'aria-pressed': 'true',
+            style: 'padding:8px 0;width:100%;text-align:left',
+            onclick: (e: Event) => {
+              withStudy = !withStudy;
+              messages = buildSenseCheckRequest(masked.sentences[0].en, ask.term, ask.senses, withStudy);
+              (e.currentTarget as HTMLElement).classList.toggle('on', withStudy);
+              (e.currentTarget as HTMLElement).setAttribute('aria-pressed', String(withStudy));
+              const pre = document.querySelector('#sc-preview');
+              if (pre) pre.textContent = messages.map((m) => `[${m.role}]\n${m.content}`).join('\n\n');
+            },
+          },
+          h('span.check', { html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' }),
+          h('span', h('span', '학습용 해석도 함께 받아요'), h('div.tiny', '그 뜻이 드러나게 옮긴 한 문장이에요. 응답이 조금 길어져 시간 · 요금이 늘 수 있어요.')),
+        ),
         h('div.card.flat', h('div.tiny', '보내는 내용'), h('div.pre', { id: 'sc-preview' }, messages.map((m) => `[${m.role}]\n${m.content}`).join('\n\n'))),
         h('div.card.flat', h('p.muted', { id: 'sc-estimate', style: 'margin:0' }, estimateLine(modelLabel(app), est)), ...check.remaining.map((r) => h('div.tiny', '예산 · ' + r)), ...check.warnings.map((w) => h('div.banner.warn', w)), check.block ? h('div.banner.bad', check.block) : null),
         h('p.tiny', '문장에 민감한 내용이 있으면 취소해 주세요. 취소해도 뜻을 직접 고르거나 적어서 담을 수 있어요.'),
@@ -880,7 +901,7 @@ export function senseCheckConsent(app: App, ask: { en: string; term: string; sen
         }
         let got: SenseCheck;
         try {
-          got = validateSenseCheck(unmaskText(result, masked.restore), ask.senses);
+          got = validateSenseCheck(unmaskText(result, masked.restore), ask.senses, { study: withStudy, en: ask.en });
         } catch {
           finish(usage, b.id, { status: 'fail', ms, code: 'INVALID_RESULT', outChars: result.length });
           logDebug(app, { requestId: b.id, feature: 'sense', stage: 'validate', code: 'INVALID_RESULT', ms, sentences: 1, inChars, outChars: result.length });
