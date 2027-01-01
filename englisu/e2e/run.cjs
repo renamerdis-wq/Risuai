@@ -1181,7 +1181,7 @@ async function chooseDevice(page) {
   /* ===================== 1.5.0 기기에서 표현 찾기 (1단계) ===================== */
 
   await test('기기 사전: 모델 없이 찾기 → 바로 풀기 → 정답 → 재실행 뒤에도 카드가 남는다 (AI 요청 0회)', async () => {
-    const p = await open('date=2026-06-10&chat=lex');
+    const p = await open('date=2026-06-10&chat=lex&picks=3');
     await skipOnboarding(p);
     await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); app.store.data.settings.savedNoticeShown = true; await app.store.commit('core', 'settings'); return app.render(); });
     expect((await dev(p, () => window.__dev.app.store.data.settings.provider)) === 'off', '분석 방식은 꺼진 채(모델 없이)');
@@ -3553,7 +3553,7 @@ async function chooseDevice(page) {
   });
 
   await test('풀이 뒤의 한마디와 복습 예고: 어떻게 맞혔는지 말하고, 한 번 더 연습은 한 번만 넣으며, 기록은 카드마다 한 번이다', async () => {
-    const p = await open('date=2026-06-10&chat=lex');
+    const p = await open('date=2026-06-10&chat=lex&picks=3');
     await skipOnboarding(p);
     await dev(p, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); app.store.data.settings.savedNoticeShown = true; await app.store.commit('core', 'settings'); return app.render(); });
     await p.locator('.actionbar .btn.pri').click();
@@ -8815,7 +8815,7 @@ async function chooseDevice(page) {
     const goal = (p) => p.locator('#goal-text').innerText();
     for (const [w, hgt] of [[320, 568], [390, 844]]) {
       const tag = `${w}px`;
-      const p = await open('date=2026-06-10&chat=lex', undefined, mob(w, hgt));
+      const p = await open('date=2026-06-10&chat=lex&picks=3', undefined, mob(w, hgt));
       await skipOnboarding(p);
       await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find'); });
       await p.waitForSelector('#lex-head');
@@ -8924,7 +8924,7 @@ async function chooseDevice(page) {
     }
     {
       // 저장 실패: 알리고 [다시 저장]. 되살아나면 기록은 한 건만 남는다(보상을 두 번 주지 않는다)
-      const p = await open('date=2026-06-10&chat=lex', undefined, mob(390, 844));
+      const p = await open('date=2026-06-10&chat=lex&picks=3', undefined, mob(390, 844));
       await skipOnboarding(p);
       await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find'); });
       await p.waitForSelector('#lex-head');
@@ -8973,7 +8973,7 @@ async function chooseDevice(page) {
       });
       p.errors = [];
       p.on('pageerror', (e) => p.errors.push(e.message));
-      await p.goto(`${PAGE}?date=2026-06-10&chat=lex&season=off&gifts=off&giftpop=off&examples=on&firstguide=off&cffold=off`);
+      await p.goto(`${PAGE}?date=2026-06-10&chat=lex&season=off&gifts=off&giftpop=off&examples=on&firstguide=off&cffold=off&picks=3`);
       await p.waitForSelector('#app main');
       await skipOnboarding(p);
       await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find'); });
@@ -9024,7 +9024,7 @@ async function chooseDevice(page) {
       const p = await ctx.newPage();
       p.setDefaultTimeout(8000);
       await p.addInitScript(() => { const fake = { getVoices: () => [{ lang: 'en-US', localService: true, name: 'test' }], addEventListener() {}, removeEventListener() {}, speak() {}, cancel() {} }; Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true }); window.SpeechSynthesisUtterance = function (text) { this.text = text; }; });
-      await p.goto(`${PAGE}?date=2026-06-10&chat=lex&season=off&gifts=off&giftpop=off&examples=off&firstguide=off&cffold=off`);
+      await p.goto(`${PAGE}?date=2026-06-10&chat=lex&season=off&gifts=off&giftpop=off&examples=off&firstguide=off&cffold=off&picks=3`);
       await p.waitForSelector('#app main');
       await skipOnboarding(p);
       await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); const d = a.store.data; d.settings.savedNoticeShown = true; d.sentences.push({ id: 's-w', en: 'She wound the scarf around her neck.', link: 'none', work: '가상', savedAt: '2026-06-10T00:00:00.000Z' }); d.cards.push({ id: 'c-w', sentenceId: 's-w', start: 4, end: 9, answer: 'wound', meaningKo: '감다, 두르다', source: 'dict', exprId: 'w.wind', senseId: 'main', optId: 'o1', active: true, known: false, createdAt: '2026-06-10T00:00:00.000Z', srs: { stage: -1 } }); await a.store.commit('core', 'settings'); a.stack = [{ name: 'today' }]; return a.render(); });
