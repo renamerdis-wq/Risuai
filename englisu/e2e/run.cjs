@@ -1451,6 +1451,157 @@ async function chooseDevice(page) {
   /** 저장고를 열고 먹이를 고른다(기본은 도토리) */
   const feedIt = async (p, id = 'acorn') => { await p.locator('#care-feed').click(); await p.locator('.food[data-food="' + id + '"]').click(); };
 
+  await test('딸기 소풍 V6 대기 동작: 꼬리와 몸 두 겹을 승인 재생표(1,050칸 · 42초)대로 함께 넘기고 예전 전신 그림은 밑에 없으며, 자리와 크기는 승인 영상의 값이고, 모자 동작은 16초 · 36초에만 나오고 42초 뒤 처음으로 이어지며, 쓰다듬기 · 먹기 · 옷 변경 · 꼬질이 · 다른 화면에서 돌아오면 처음부터 다시 시작하고, 동작 줄이기에서는 o02 한 컷이다', async () => {
+    const fs = require('fs');
+    const approved = JSON.parse(fs.readFileSync(require('path').join(__dirname, '../docs/berry-v6/timeline.json'), 'utf8')).frames;
+    const wear = (p, o) => dev(p, async (o) => { const a = window.__dev.app; const d = a.store.data; d.care.met = true; d.settings.meetTour = 9; d.settings.meetGuideOff = true; d.shop.outfits = ['strawberry', 'bee']; d.shop.outfit = o; await a.store.commit('core', 'settings'); return a.render(); }, o);
+    const view = (p) => dev(p, () => {
+      const m = document.querySelector('.study .mascot'); if (!m) return { none: true };
+      const q = (k) => m.querySelector('.berry-' + k); const box = m.getBoundingClientRect(); const u = box.width / 393.6;
+      const rect = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); const bw = parseFloat(cs.width); return { x: (r.left - box.left) / u, y: (r.top - box.top) / u, w: r.width / u, h: r.height / u, cell: Math.round(-parseFloat(cs.backgroundPositionX) / bw), vis: cs.visibility, cells: Math.round(parseFloat(cs.backgroundSize) / bw) }; };
+      const wrap = m.querySelector('.sprite');
+      return { loop: m.dataset.loop || '', frame: Number(m.dataset.berryFrame), cell: m.dataset.berryCell, tail: rect(q('tail')), idle: rect(q('idle')), hat: rect(q('hat')), sprites: m.querySelectorAll('.sprite').length, wrapBg: wrap ? getComputedStyle(wrap).backgroundImage : '', cls: m.className, boxW: Math.round(box.width) };
+    });
+    /** 지금 화면의 두 겹이 재생표의 그 칸과 같은지 */
+    const matches = (v) => {
+      const k = approved[v.frame];
+      if (v.cell !== k) return `칸 이름 ${v.cell} ≠ ${k}`;
+      const hat = k.startsWith('hat'); const j = hat ? 2 : Number(k[2]);
+      const near = (a, b, tol = 1.6) => Math.abs(a - b) <= tol;
+      if (v.tail.vis !== 'visible' || v.tail.cell !== j || !near(v.tail.x, Math.round(282 + (196 + j) * 0.956) - 283.2) || !near(v.tail.y, 106) || !near(v.tail.w, 229) || !near(v.tail.h, 275)) return '꼬리 ' + JSON.stringify(v.tail);
+      if (hat) { if (v.hat.vis !== 'visible' || v.idle.vis !== 'hidden' || v.hat.cell !== Number(k.slice(3)) - 1 || !near(v.hat.x, -1.2) || !near(v.hat.y, 25) || !near(v.hat.w, 388)) return '모자 ' + JSON.stringify([v.hat, v.idle.vis]); }
+      else if (v.idle.vis !== 'visible' || v.hat.vis !== 'hidden' || v.idle.cell !== Number(k[1]) || !near(v.idle.x, 28.8) || !near(v.idle.y, 18) || !near(v.idle.w, 384)) return '대기 ' + JSON.stringify([v.idle, v.hat.vis]);
+      return '';
+    };
+    const jump = async (p, frame) => { await dev(p, (f) => { window.__dev.berry.at = Date.now() - f * 40 - 5; }, frame); await p.waitForTimeout(60); return view(p); };
+    const clip = async (p, w, hgt) => { const b = await p.locator('.study').boundingBox(); return { x: Math.max(0, b.x), y: Math.max(0, b.y), width: Math.min(w, b.width), height: Math.min(hgt - Math.max(0, b.y), b.height) }; };
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}×${hgt}`;
+      const p = await careSetup('date=2026-06-10&chat=empty', undefined);
+      await p.setViewportSize({ width: w, height: hgt });
+      await wear(p, 'strawberry');
+      await careSet(p, {});
+      await toRoom(p);
+      let v = await view(p);
+      expect(v.loop === 'berry' && v.sprites === 1 && v.wrapBg === 'none' && v.tail && v.idle && v.hat && v.tail.cells === 6 && v.idle.cells === 9 && v.frame < 30, `${tag} 방: 딸기 대기는 두 겹(꼬리 6칸 · 몸 9칸 · 모자 8칸)이고 예전 전신 그림은 밑에 없으며 처음부터 시작: ` + JSON.stringify(v));
+      expect(matches(v) === '', `${tag} 첫 화면의 칸 · 자리 · 크기가 승인값: ${matches(v)}`);
+      // 재생표 대조: 두 주기(0–2,099칸)에서 고르게 90곳 + 경계(모자 진입 · 복귀, 42초)
+      const spots = [...Array.from({ length: 90 }, (_, i) => Math.floor((i * 2100) / 90)), 398, 399, 400, 401, 414, 427, 428, 429, 430, 899, 900, 928, 929, 1048, 1049, 1050, 1051, 1449, 1450, 1478, 1479, 2099];
+      const bad = [];
+      for (const f of spots) { v = await jump(p, f); const gap = (v.frame - (f % 1050) + 1050) % 1050; const why = gap > 3 ? `칸 ${v.frame} (바란 것 ${f % 1050})` : matches(v); if (why) bad.push(`${f}: ${why}`); }
+      expect(bad.length === 0, `${tag} 재생표 대조 ${spots.length}곳(두 주기 · 모자 진입과 복귀 · 42초 경계): 칸 · 자리 · 크기 · 보이는 겹이 모두 승인값: ` + bad.slice(0, 3).join(' | '));
+      // 실제 흐름: 모자 진입 직전부터 복귀 뒤까지(1.5초)를 이어서 본다 — 건너뛰거나 되풀이하지 않는다
+      await dev(p, () => { window.__dev.berry.at = Date.now() - 396 * 40; });
+      const seen = []; const t0 = Date.now();
+      while (Date.now() - t0 < 1500) { v = await view(p); if (!seen.length || seen[seen.length - 1].frame !== v.frame) seen.push(v); await p.waitForTimeout(12); }
+      const flowBad = seen.map((x) => matches(x)).filter(Boolean);
+      const frames = seen.map((x) => x.frame);
+      const hats = seen.filter((x) => x.cell.startsWith('hat')).length;
+      expect(flowBad.length === 0 && frames.every((f, i) => !i || f > frames[i - 1]) && frames[0] <= 399 && frames[frames.length - 1] >= 429 && hats >= 15 && seen.length >= 25, `${tag} 모자 진입 → 복귀를 이어서 봄: 칸이 순서대로 나아가고(${seen.length}칸 관찰 · 모자 ${hats}칸) 매 칸이 승인값: ` + JSON.stringify([frames.slice(0, 4), frames.slice(-3), flowBad.slice(0, 2)]));
+      // 42초 경계: 끝에서 처음으로 이어진다
+      await dev(p, () => { window.__dev.berry.at = Date.now() - 1045 * 40; });
+      await p.waitForTimeout(50);
+      const wrap = []; const t1 = Date.now();
+      while (Date.now() - t1 < 400) { v = await view(p); if (!wrap.length || wrap[wrap.length - 1] !== v.frame) wrap.push(v.frame); if (matches(v)) bad.push('경계 ' + matches(v)); await p.waitForTimeout(12); }
+      expect(wrap[0] >= 1040 && wrap[wrap.length - 1] <= 12 && wrap.includes(0) === wrap.some((f) => f < 3) && bad.length === 0, `${tag} 42초 경계: 마지막 칸 뒤 처음으로 이어짐: ` + JSON.stringify(wrap));
+      // 화면 갈무리: 대기(o02) · 눈 감은 o34 · 모자(hat6)
+      for (const [name, key] of [['o02', 'o02'], ['o34', 'o34'], ['hat6', 'hat6']]) {
+        await dev(p, (n) => { window.__dev.berry.pin = n; }, approved.indexOf(key));
+        await p.waitForTimeout(80);
+        v = await view(p);
+        expect(v.cell === key && matches(v) === '', `${tag} ${key} 칸에 멈춰 확인: ` + matches(v));
+        fs.writeFileSync(`${SHOTS}/203-berry-${name}-${w}.png`, await p.screenshot({ clip: await clip(p, w, hgt) }));
+      }
+      await dev(p, () => { delete window.__dev.berry.pin; });
+      // 쓰다듬기(교감): 동작 동안 두 겹이 가려지고, 끝나면 처음부터 다시 시작한다(모자 동작 도중이었어도)
+      await dev(p, () => { window.__dev.berry.at = Date.now() - 410 * 40; });
+      await p.waitForTimeout(60);
+      expect((await view(p)).cell.startsWith('hat'), `${tag} 모자 동작 도중`);
+      await patIt(p);
+      await p.waitForTimeout(350);
+      v = await view(p);
+      const during = { cls: v.cls, tail: v.tail && v.tail.vis, idle: v.idle && v.idle.vis, hat: v.hat && v.hat.vis, loop: v.loop };
+      const covered = /touching|snacking/.test(v.cls) ? v.tail.vis === 'hidden' && v.idle.vis === 'hidden' && v.hat.vis === 'hidden' : v.loop !== 'berry';
+      expect(covered, `${tag} 쓰다듬는 동안: 두 겹(과 모자)이 함께 가려짐: ` + JSON.stringify(during));
+      for (let i = 0; i < 80; i++) { v = await view(p); if (v.loop === 'berry' && !/touching|snacking/.test(v.cls) && v.idle && (v.idle.vis === 'visible' || v.hat.vis === 'visible')) break; await p.waitForTimeout(100); }
+      expect(v.loop === 'berry' && v.frame < 40 && !v.cell.startsWith('hat') && matches(v) === '', `${tag} 쓰다듬기가 끝난 뒤: 처음부터 다시 시작(모자 동작을 잇지 않음): ` + JSON.stringify({ frame: v.frame, cell: v.cell, why: matches(v) }));
+      // 먹기: 먹는 동안 가려지고, 끝나면 처음부터
+      await dev(p, () => { window.__dev.berry.at = Date.now() - 600 * 40; });
+      await careSet(p, { full: 40 });
+      await feedIt(p);
+      await p.waitForTimeout(500);
+      v = await view(p);
+      const eat = /snacking/.test(v.cls) ? v.tail.vis === 'hidden' && v.idle.vis === 'hidden' : v.loop !== 'berry';
+      expect(eat, `${tag} 먹는 동안: 딸기 대기 두 겹이 보이지 않음: ` + JSON.stringify({ cls: v.cls, loop: v.loop, tail: v.tail && v.tail.vis }));
+      for (let i = 0; i < 160; i++) { v = await view(p); if (v.loop === 'berry' && !/touching|snacking/.test(v.cls) && v.tail && v.tail.vis === 'visible') break; await p.waitForTimeout(100); }
+      expect(v.loop === 'berry' && v.frame < 40 && matches(v) === '', `${tag} 다 먹은 뒤: 처음부터 다시 시작: ` + JSON.stringify({ frame: v.frame, cell: v.cell, cls: v.cls }));
+      // 옷 변경: 꿀벌로 바꾸면 딸기 겹이 없고, 다시 딸기로 오면 처음부터
+      await dev(p, () => { window.__dev.berry.at = Date.now() - 700 * 40; });
+      await wear(p, 'bee');
+      await p.waitForTimeout(150);
+      v = await view(p);
+      expect(v.loop !== 'berry' && !v.tail && !v.idle && !v.hat, `${tag} 꿀벌 옷으로 바꿈: 딸기 두 겹이 남지 않음: ` + JSON.stringify({ loop: v.loop, cls: v.cls }));
+      await wear(p, 'strawberry');
+      await p.waitForTimeout(150);
+      v = await view(p);
+      expect(v.loop === 'berry' && v.frame < 30 && matches(v) === '', `${tag} 다시 딸기 옷: 처음부터: ` + JSON.stringify({ frame: v.frame }));
+      // 꼬질이: 꼬질해지면 꼬질이 그림(옷 없음)이고 딸기 겹은 없다. 씻은 상태로 돌아오면 처음부터
+      await dev(p, () => { window.__dev.berry.at = Date.now() - 800 * 40; });
+      await careSet(p, { clean: 10 });
+      v = await view(p);
+      expect(v.loop !== 'berry' && !v.tail, `${tag} 꼬질이: 딸기 두 겹이 남지 않음: ` + JSON.stringify({ loop: v.loop, cls: v.cls }));
+      await careSet(p, {});
+      v = await view(p);
+      expect(v.loop === 'berry' && v.frame < 30 && matches(v) === '', `${tag} 깨끗해진 뒤: 처음부터: ` + JSON.stringify({ frame: v.frame, loop: v.loop }));
+      // 방을 떠났다가(다른 화면) 돌아옴: 모자 동작 도중에 떠나도 돌아오면 처음부터, 떠나 있는 동안 남은 것이 없다
+      await dev(p, () => { window.__dev.berry.at = Date.now() - 905 * 40; });
+      await p.waitForTimeout(60);
+      await dev(p, () => window.__dev.app.go('settings'));
+      await p.waitForTimeout(250);
+      const away = await dev(p, () => ({ layers: document.querySelectorAll('.berry-tail, .berry-idle, .berry-hat').length, connected: !!(window.__dev.berry.box && window.__dev.berry.box.isConnected) }));
+      expect(away.layers === 0 && !away.connected, `${tag} 다른 화면: 딸기 겹이 화면에 없음: ` + JSON.stringify(away));
+      await dev(p, () => window.__dev.app.back());
+      await p.waitForSelector('.study .mascot');
+      await p.waitForTimeout(120);
+      v = await view(p);
+      expect(v.loop === 'berry' && v.frame < 30 && !v.cell.startsWith('hat') && matches(v) === '', `${tag} 돌아옴: 처음부터(모자 동작을 잇지 않음): ` + JSON.stringify({ frame: v.frame, cell: v.cell }));
+      // 오늘 화면에서도 같은 동작을 쓴다(방 ↔ 오늘은 이어서 본다)
+      const fRoom = v.frame;
+      await toHome(p);
+      v = await view(p);
+      expect(v.loop === 'berry' && v.frame >= fRoom && matches(v) === '', `${tag} 오늘 화면: 같은 두 겹 · 이어서 재생: ` + JSON.stringify({ frame: v.frame, from: fRoom, why: matches(v) }));
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    // (검수 자료용 · E2E_BERRY_FILM=1 일 때만) 실제 화면을 한 주기 넘게 녹화하고, 그동안 보인 칸을 재생표와 끝까지 대조한다
+    if (process.env.E2E_BERRY_FILM) {
+      const dir = require('path').join(SHOTS, 'berry-film');
+      const f = await open('date=2026-06-10&chat=empty', undefined, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, recordVideo: { dir, size: { width: 390, height: 844 } } });
+      await skipOnboarding(f);
+      await dev(f, async () => { const { app } = window.__dev; await app.store.chooseStorage('device'); app.store.data.settings.savedNoticeShown = true; await app.store.commit('settings'); });
+      await wear(f, 'strawberry');
+      await careSet(f, {});
+      await toRoom(f);
+      await dev(f, () => { window.__dev.berry.at = Date.now(); });
+      const got = new Map(); const t0 = Date.now(); let wrong = 0;
+      while (Date.now() - t0 < 86000) { const v = await view(f); if (v.loop === 'berry' && !got.has(Math.floor((Date.now() - t0) / 42000) * 1050 + v.frame)) { got.set(Math.floor((Date.now() - t0) / 42000) * 1050 + v.frame, v.cell); if (matches(v)) wrong++; } await f.waitForTimeout(10); }
+      console.log(`    (녹화) 두 주기 86초 동안 본 칸 ${got.size}개 · 승인값과 다른 칸 ${wrong}개 · 모자 칸 ${[...got.values()].filter((c) => c.startsWith('hat')).length}개`);
+      expect(wrong === 0 && got.size > 1200, `두 주기를 이어서 봄: 본 칸 ${got.size}개가 모두 승인값(다른 칸 ${wrong})`);
+      await f.context().close();
+    }
+    // 동작 줄이기: o02 한 컷에 머문다
+    const r = await careSetup('date=2026-06-10&chat=empty', undefined);
+    await r.emulateMedia({ reducedMotion: 'reduce' });
+    await wear(r, 'strawberry');
+    await careSet(r, {});
+    await toRoom(r);
+    const c0 = await view(r);
+    await r.waitForTimeout(900);
+    const c1 = await view(r);
+    expect(c0.cell === 'o02' && c1.cell === 'o02' && c1.idle.vis === 'visible' && c1.hat.vis === 'hidden' && c1.idle.cell === 0 && c1.tail.cell === 2, '동작 줄이기: o02 한 컷에 머묾: ' + JSON.stringify([c0.cell, c1.cell, c1.idle, c1.tail]));
+    await r.context().close();
+  });
+
   await test('꼬질이 세 동작(1.91.0): 꼬질하기만 하면 대기(눈 깜빡 · 갸웃)를 되풀이하고 웃음 컷은 섞이지 않으며, 쓰다듬으면 웃음을 한 번만 보이고 대기로 돌아오고(연타해도 겹치지 않음), 배고파지면 진입 뒤 시무룩, 먹이면 시무룩에서 대기로 이어지고, 다시 열면 지금 상태부터이며, 얼룩을 덧얹지 않고 씻으면 평소 모습, 동작 줄이기에서는 대표 컷이다', async () => {
     const fs = require('fs');
     for (const [w, hgt] of [[320, 568], [390, 844]]) {
@@ -9548,6 +9699,103 @@ async function chooseDevice(page) {
       expect(r.reqs === 1 && r.rows.length >= 1 && r.study.every((x) => x === null) && r.rows.every((x) => !x.chip), `${tag} 이상한 해석(영어 · JSON 조각 · 지나치게 긴 글): 해석만 버리고 추천 ${r.rows.length}개는 그대로: ` + JSON.stringify({ rows: r.rows, study: r.study }));
       await p.context().close();
     }
+  });
+
+  await test('L42-3 학습용 해석 따로 받기: 내장 사전으로 담은 카드는 추가 호출 없이 기존 번역으로 나오고, AI를 쓸 수 있을 때만 [✦ 학습용 해석]이 보이며, 보낼 내용(문장 하나 · 표현 · 뜻)과 예상 사용량을 확인하고 승인해야 한 번 보내고, 받은 해석은 카드에 따로 저장해 다시 쓰며(기존 번역은 그대로 · 무료 전환), 취소 · 실패 · 이상한 답에는 알리기만 하고 다시 보내지 않고, 뜻이 바뀌면 낡은 해석을 쓰지 않는다', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    // 가상 대화에는 번역이 없다: 기존 번역이 있는 경우는 지어낸 번역을 넣어 두고 본다(ko=false 면 번역이 없는 문장 그대로)
+    const start = async (w, hgt, provider = 'risu', ko = true) => {
+      const p = await open('date=2026-06-10&chat=lex&lex=on&ai=ok', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, async (provider) => { const a = window.__dev.app; await a.store.chooseStorage('device'); const s = a.store.data.settings; s.savedNoticeShown = true; s.provider = provider; s.aiMode = 'saver'; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find'); }, provider);
+      await p.waitForSelector('#lex-head');
+      await p.locator('#sec-dict .urow[data-key] .ucheck').first().click();
+      await p.locator('#lex-save').click();
+      await p.waitForSelector('.urow.saved');
+      if (ko) await dev(p, async () => { const d = window.__dev.app.store.data; const s0 = d.sentences.find((x) => x.id === d.cards[0].sentenceId); s0.ko = '지어낸 기존 번역이에요.'; s0.koSource = 'existing'; s0.link = 'confirmed'; await window.__dev.app.store.commit('core'); });
+      return p;
+    };
+    const toQuiz = async (p) => { await dev(p, () => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; a.render(); }); await p.waitForTimeout(1400); for (let i = 0; i < 4 && (await p.locator('.overlay button', { hasText: '닫기' }).count()); i++) { await p.locator('.overlay button', { hasText: '닫기' }).first().click(); await p.waitForTimeout(300); } await p.locator('.actionbar .btn.pri').click(); await p.waitForSelector('input.blank'); };
+    const quiz = (p) => dev(p, () => { const d = window.__dev.app.store.data; const c = d.cards[0]; const sn = d.sentences.find((x) => x.id === c.sentenceId); const b = document.querySelector('#q-study-ask'); const r = b ? b.getBoundingClientRect() : null; const k = document.querySelector('#q-ko'); return { kind: k ? k.dataset.kind || 'orig' : null, ko: k ? k.innerText.replace(/\s+/g, ' ') : null, mark: (document.querySelector('#q-ko-mark') || {}).textContent || null, sw: (document.querySelector('#q-ko-switch') || {}).textContent || null, ask: b ? b.textContent : null, askFits: r ? r.left >= 0 && r.right <= innerWidth && r.height >= 32 : null, fail: (document.querySelector('#q-study-fail') || {}).innerText || null, reqs: window.__dev.requests.length, cardStudy: c.studyKo ? c.studyKo.ko : null, meaning: c.meaningKo, sko: sn.ko || null, en: sn.en, answer: c.answer, fits: document.documentElement.scrollWidth <= innerWidth }; });
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}px`;
+      let p = await start(w, hgt);
+      await toQuiz(p);
+      let v = await quiz(p);
+      const ko0 = v.sko;
+      expect(v.kind === 'orig' && !!ko0 && v.ko.includes(ko0.slice(0, 6)) && v.ask === '✦ 학습용 해석' && v.askFits && !v.sw && v.cardStudy === null && v.reqs === 0, `${tag} 내장 사전 카드: 추가 호출 없이 기존 번역으로 바로 출제, [✦ 학습용 해석] 단추가 보임: ` + JSON.stringify(v));
+      await shot(p, `204-study-ask-${w}`);
+      // 승인 화면: 보낼 내용 · 예상 사용량 · 아직 보내지 않음
+      await p.locator('#q-study-ask').click();
+      await p.waitForSelector('#st-consent');
+      const c = await dev(p, () => { const pre = document.querySelector('#st-preview').textContent; const body = document.querySelector('#st-consent'); return { pre, est: (document.querySelector('#st-estimate') || {}).textContent || '', text: body.innerText.replace(/\s+/g, ' '), fits: body.scrollWidth <= innerWidth, send: document.querySelector('#st-send').getBoundingClientRect().height, reqs: window.__dev.requests.length }; });
+      expect(c.pre.includes(JSON.stringify(v.en).slice(1, 30)) && c.pre.includes(`"expression":${JSON.stringify(v.answer)}`) && c.pre.includes(`"meaningKo":${JSON.stringify(v.meaning)}`) && !c.pre.includes(ko0.slice(0, 8)) && c.est.length > 4 && /요청 한 번이 더 나가요/.test(c.text) && /기존 번역은 그대로/.test(c.text) && c.fits && c.send >= 44 && c.reqs === 0, `${tag} 승인 화면: 문장 하나 · 표현 · 뜻만(기존 번역은 없음), 예상 사용량과 추가 호출 안내, 승인 전 0회: ` + JSON.stringify({ est: c.est, tail: c.pre.slice(-150), reqs: c.reqs }));
+      await shot(p, `204-study-consent-${w}`);
+      await p.locator('#st-cancel').click();
+      await p.waitForTimeout(200);
+      v = await quiz(p);
+      expect(v.reqs === 0 && v.ask === '✦ 학습용 해석' && v.kind === 'orig' && v.cardStudy === null, `${tag} 취소: 보내지 않고 그대로: ` + JSON.stringify({ reqs: v.reqs, kind: v.kind }));
+      // 승인: 한 번 보내고, 카드에 따로 저장, 해석을 먼저 보이고 대응 구절을 칠함
+      await p.locator('#q-study-ask').click();
+      await p.locator('#st-send').click();
+      await p.waitForSelector('#q-ko[data-kind="study"]');
+      v = await quiz(p);
+      expect(v.reqs === 1 && v.kind === 'study' && v.mark === v.meaning && /따로 받은 모의 해석이에요/.test(v.ko) && /학습용 해석/.test(v.ko) && v.sw === '기존 번역 보기' && v.ask === null && v.cardStudy && v.sko === ko0 && v.fits, `${tag} 승인: 호출 1회 · 해석을 먼저 보이고 대응 구절("${v.mark}")을 칠함 · 카드에 따로 저장 · 문장의 기존 번역은 그대로: ` + JSON.stringify(v));
+      await shot(p, `204-study-got-${w}`);
+      await p.locator('#q-ko-switch').click();
+      let o = await quiz(p);
+      await p.locator('#q-ko-switch').click();
+      let b2 = await quiz(p);
+      expect(o.kind === 'orig' && o.sw === '학습용 해석 보기' && o.ko.includes(ko0.slice(0, 6)) && b2.kind === 'study' && b2.reqs === 1, `${tag} [기존 번역 보기] ↔ [학습용 해석 보기]: 오가도 요청은 그대로(${b2.reqs}회)`);
+      // 화면을 나갔다 오고 다시 열어도 저장한 해석을 쓴다(다시 묻지 않는다)
+      await toQuiz(p);
+      v = await quiz(p);
+      expect(v.kind === 'study' && v.ask === null && v.reqs === 1, `${tag} 화면 왕복: 저장한 해석을 다시 씀 · 추가 호출 없음: ` + JSON.stringify({ kind: v.kind, ask: v.ask, reqs: v.reqs }));
+      await p.reload();
+      await p.waitForSelector('#goal-text');
+      await toQuiz(p);
+      v = await quiz(p);
+      expect(v.kind === 'study' && v.mark === v.meaning && v.ask === null && v.reqs === 0, `${tag} 다시 열기: 저장한 해석과 강조가 남아 있고 요청 0회: ` + JSON.stringify({ kind: v.kind, mark: v.mark, reqs: v.reqs }));
+      // 뜻을 고치면(직접 입력) 낡은 해석을 쓰지 않고 단추가 다시 보인다
+      await dev(p, async () => { const a = window.__dev.app; a.store.data.cards[0].meaningKo = '직접 고쳐 적은 뜻'; await a.store.commit('core'); return a.render(); });
+      await p.waitForTimeout(200);
+      v = await quiz(p);
+      expect(v.kind === 'orig' && v.ask === '✦ 학습용 해석' && !v.sw && v.reqs === 0, `${tag} 뜻을 고침: 낡은 해석은 보이지 않고 다시 받을 수 있음(자동으로 보내지 않음): ` + JSON.stringify({ kind: v.kind, ask: v.ask, reqs: v.reqs }));
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+      // 실패 · 이상한 답 · 표식 없는 답
+      for (const [ai, want] of [['stbad', '받은 해석을 읽을 수 없어서 쓰지 않았어요.'], ['fail', ''], ['stplain', null]]) {
+        p = await start(w, hgt);
+        await toQuiz(p);
+        await dev(p, (ai) => { window.__dev.ai = ai; }, ai);
+        await p.locator('#q-study-ask').click();
+        await p.locator('#st-send').click();
+        await p.waitForSelector(want === null ? '#q-ko[data-kind="study"]' : '#q-study-fail');
+        await p.waitForTimeout(900);
+        v = await quiz(p);
+        if (want === null) expect(v.kind === 'study' && v.mark === null && /표식 없이 온 모의 해석이에요/.test(v.ko) && v.reqs === 1, `${tag} 표식이 없는 답: 글은 쓰고 강조는 하지 않음: ` + JSON.stringify({ ko: v.ko, mark: v.mark }));
+        else expect(v.reqs === 1 && v.kind === 'orig' && v.cardStudy === null && v.fail && v.fail.includes('학습용 해석을 받지 못했어요') && (!want || v.fail.includes(want)) && /다시 시도/.test(v.fail) && v.fits, `${tag} ai=${ai}: 알리기만 하고 다시 보내지 않음(1회) · 기존 번역으로 계속 · 카드는 그대로: ` + JSON.stringify({ fail: v.fail, reqs: v.reqs, kind: v.kind }));
+        if (ai === 'stbad' && w === 320) await shot(p, '204-study-fail-320');
+        await p.context().close();
+      }
+    }
+    // 내장 사전 전용(모델을 쓰지 않는 설정): 단추가 없다
+    const q = await start(390, 844, 'builtin');
+    await toQuiz(q);
+    const off = await quiz(q);
+    // 번역이 없는 문장의 카드: 번역 없이 바로 출제되고, 해석을 받으면 해석만 보인다(문장 번역은 여전히 없음 · 전환 단추 없음)
+    const n = await start(390, 844, 'risu', false);
+    await toQuiz(n);
+    let nv = await quiz(n);
+    expect(nv.kind === null && nv.sko === null && nv.ask === '✦ 학습용 해석' && (await n.locator('#q-noko').count()) === 1 && nv.reqs === 0, '번역이 없는 문장: 그대로 출제되고 단추가 보임: ' + JSON.stringify({ kind: nv.kind, ask: nv.ask, reqs: nv.reqs }));
+    await n.locator('#q-study-ask').click();
+    await n.locator('#st-send').click();
+    await n.waitForSelector('#q-ko[data-kind="study"]');
+    nv = await quiz(n);
+    expect(nv.kind === 'study' && nv.mark === nv.meaning && nv.sw === null && nv.sko === null && nv.reqs === 1, '번역이 없던 문장: 해석만 보이고 문장 번역은 여전히 없음(전환 단추 없음): ' + JSON.stringify({ kind: nv.kind, sw: nv.sw, sko: nv.sko, reqs: nv.reqs }));
+    await n.context().close();
+    expect(off.ask === null && off.kind === 'orig' && off.reqs === 0, '내장 사전 전용: [✦ 학습용 해석] 단추가 없음(요청 0회): ' + JSON.stringify({ ask: off.ask, reqs: off.reqs }));
+    await q.context().close();
   });
 
   await test('L42-1 표현 목록의 문장 펼침: 처음부터 줄마다 원문(활용형 강조)과 번역이 펼쳐져 있고, [전체 접기] ↔ [전체 펼치기]와 줄마다의 접기가 되며, 마지막 전체 선택을 기억하고(다시 열어도), 전에 표현으로 보기를 골라 둔 사람은 접힌 채 시작하며, 선택 · 고른 뜻 · 보던 자리는 그대로다', async () => {

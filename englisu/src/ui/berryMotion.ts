@@ -50,7 +50,7 @@ export const berryTailX = (j: number): number => Math.round(282 + (196 + j) * 0.
  * 재생의 시작 시각을 기억한다. 화면을 다시 그릴 때(이전 그림이 아직 화면에 있을 때)는 이어서 재생하고,
  * 다른 동작 · 다른 옷 · 다른 화면에서 돌아왔을 때와 먹기 · 교감처럼 위에 다른 그림이 올라왔다 내려간 뒤에는 처음부터 다시 시작한다.
  */
-export const berryRun: { at: number; box: HTMLElement | null; hold: boolean } = { at: 0, box: null, hold: false };
+export const berryRun: { at: number; box: HTMLElement | null; hold: boolean; /** 개발 화면의 시험용: 이 칸에 멈춰 둔다 */ pin?: number } = { at: 0, box: null, hold: false };
 export function berryStart(box: HTMLElement, now: number): number {
   if (!berryRun.box || !berryRun.box.isConnected || berryRun.hold) berryRun.at = now;
   berryRun.hold = false;
@@ -111,6 +111,18 @@ export function playBerry(box: HTMLElement, els: Layers): void {
     const covered = box.classList.contains('snacking') || box.classList.contains('touching') || !!box.closest('.duet-on');
     if (covered) {
       if (berryRun.box === box) berryRun.hold = true;
+      // 가려진 동안 첫 칸으로 돌려 둔다: 다시 드러나는 순간에 가려지기 전의 칸(모자 동작 등)이 한 번 비치지 않게.
+      if (last !== -2) {
+        const w = box.getBoundingClientRect().width;
+        if (w) {
+          last = -2;
+          width = w;
+          const first = calm ? BERRY_STILL : berryCode(0);
+          berryApply(els, first, w, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+          box.dataset.berryFrame = '0';
+          box.dataset.berryCell = berryName(first);
+        }
+      }
     } else {
       if (berryRun.hold && berryRun.box === box) {
         berryRun.hold = false;
@@ -118,7 +130,7 @@ export function playBerry(box: HTMLElement, els: Layers): void {
       }
       const w = box.getBoundingClientRect().width;
       if (w) {
-        const frame = calm ? 0 : berryFrame(Date.now() - berryRun.at);
+        const frame = calm ? 0 : berryRun.pin !== undefined ? berryRun.pin : berryFrame(Date.now() - berryRun.at);
         const code = calm ? BERRY_STILL : berryCode(frame);
         if (frame !== last || Math.abs(w - width) > 0.01) {
           last = frame;
