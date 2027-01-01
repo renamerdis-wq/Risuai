@@ -1154,6 +1154,9 @@ details.ex[open]>summary::after{content:'－'}
 .uhead b{font-size:16px;display:block}
 .uhead .mascot{flex:none}
 .usec{margin-top:14px}
+.uhead .short{display:none}
+/* (L42 후속) 높이가 짧은 화면: 첫 줄의 예문이 아래 고정 영역 위로 보이게 상단 안내를 줄인다(안내 한 줄 · 작은 잉수 · 좁은 여백). 단추의 터치 크기는 그대로다 */
+@media (max-height:620px){.uhead{padding:8px 12px;gap:10px;margin-bottom:2px}.uhead .mascot{width:44px!important;height:44px!important}.uhead b{font-size:15px}.uhead .long{display:none}.uhead .short{display:inline}.uhead #lex-ai-off{margin-top:2px!important}.uview{margin-top:4px}.uview+.usec,.uview~.usec:first-of-type{margin-top:4px}.ai-entry{margin-top:6px}}
 .usec-head{align-items:center;gap:8px;margin-bottom:6px}
 .ucount{color:var(--pri);font-weight:800}
 .ulist{border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}

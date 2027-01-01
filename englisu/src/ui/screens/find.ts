@@ -1069,7 +1069,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
           'div.grow',
           h('b', { id: 'find-title' }, total ? `서재에 ${total}장 담았어요!` : '마음에 드는 표현을 골라 봐!'),
           h('div.tiny', { id: 'lex-counts' }, total ? [savedN.dict ? `내장 사전 ${savedN.dict}장` : '', savedN.ai ? `AI 추천 ${savedN.ai}장` : '', `AI 요청 ${aiReqs}회`].filter(Boolean).join(' · ') : [`사전 ${picks.length}`, `뜻 확인 ${confirms.length}`, recs.length || aiReqs ? `AI ${recs.length}` : '', `AI 요청 ${aiReqs}회`].filter(Boolean).join(' · ')),
-          aiOn || jobView ? null : h('div.tiny', { id: 'lex-ai-off', style: 'margin-top:6px' }, '지금은 내장 사전만 써요. AI로 더 찾으려면 ', h('button.linkbtn', { type: 'button', onclick: () => app.go('settings', { menu: 'ai' }) }, 'AI 설정'), '에서 방식을 바꿔 주세요.'),
+          aiOn || jobView ? null : h('div.tiny', { id: 'lex-ai-off', style: 'margin-top:6px' }, h('span.long', '지금은 내장 사전만 써요. AI로 더 찾으려면 '), h('span.short', '내장 사전만 쓰는 중 · '), h('button.linkbtn', { type: 'button', onclick: () => app.go('settings', { menu: 'ai' }) }, 'AI 설정'), h('span.long', '에서 방식을 바꿔 주세요.')),
         ),
       ),
       // (L34) AI 진입점: 요약 바로 아래 전체 폭의 연보라 단추 하나. 누르면 문장 고르는 화면으로 갈 뿐 보내지 않는다(전송은 확인 · 승인 뒤).

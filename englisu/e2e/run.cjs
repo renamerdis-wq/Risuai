@@ -11,6 +11,8 @@ const PAGE = 'file://' + path.join(__dirname, '..', 'dist-dev', 'index.html');
 const SHOTS = path.join(__dirname, 'shots');
 fs.mkdirSync(SHOTS, { recursive: true });
 const results = [];
+/** 지금 시험이 연 화면들의 진입 시간(실패 진단용) */
+let opens = [];
 let browser;
 
 /** storage: 이전 실행의 localStorage 내용(새로고침·재시작 재현) */
@@ -18,6 +20,8 @@ async function open(query, storage, contextOptions) {
   const ctx = await browser.newContext(contextOptions || { ...devices['iPhone 13'] });
   const page = await ctx.newPage();
   page.setDefaultTimeout(Number(process.env.E2E_TIMEOUT || 8000));
+  // 화면 진입만 30초까지 기다린다(전체 실행에서 CPU가 몰리면 첫 진입이 8초를 넘길 수 있다: 찌삐삐의 L37 진단). 요소 대기와 검증은 8초 그대로다.
+  page.setDefaultNavigationTimeout(30000);
   if (storage) await page.addInitScript((items) => { for (const [k, v] of Object.entries(items)) localStorage.setItem(k, v); }, storage);
   page.errors = [];
   page.on('pageerror', (e) => page.errors.push(e.message));
@@ -33,8 +37,12 @@ async function open(query, storage, contextOptions) {
   const q5 = /firstguide=/.test(q4) ? q4 : q4 + '&firstguide=off';
   // (L42-1) 표현 목록의 줄은 실제로는 처음부터 펼쳐져 있다. 접힌 목록을 전제로 한 예전 시험은 접은 채 시작한다(expand=on 이 실제 기본 동작).
   const q6 = /cffold=/.test(q5) ? q5 : q5 + '&cffold=off';
+  const t0 = Date.now();
   await page.goto(`${PAGE}?${/expand=/.test(q6) ? q6 : q6 + '&expand=off'}`);
+  const t1 = Date.now();
   await page.waitForSelector('#app main');
+  // 실패했을 때 함께 남길 진입 시각(진입 · 본문 준비에 걸린 ms)
+  opens.push({ w: contextOptions?.viewport?.width, goto: t1 - t0, main: Date.now() - t1 });
   return page;
 }
 const text = (page, t, opt = {}) => page.getByText(t, { exact: false, ...opt }).first();
@@ -47,10 +55,15 @@ const expect = (cond, msg) => {
 async function test(name, fn) {
   // E2E_ONLY=글귀 : 이름에 그 글귀가 든 시험만 돈다(고칠 때 빠르게 확인하는 용도)
   if (process.env.E2E_ONLY && !name.includes(process.env.E2E_ONLY)) return;
+  opens = [];
+  const began = Date.now();
   try {
     await fn();
     results.push(['통과', name]);
   } catch (e) {
+    // 실패 진단: 어디서 멈췄는지(스택의 시험 파일 줄), 시험이 돈 시간, 화면 진입 · 본문 준비 시간을 함께 남긴다.
+    const at = (e.stack || '').split('\n').filter((l) => /run\.cjs:\d+/.test(l)).slice(0, 3).map((l) => (l.match(/run\.cjs:(\d+)/) || [])[1]).join(' ← ');
+    console.log(`    [진단] ${name.slice(0, 24)}… · 줄 ${at || '?'} · ${((Date.now() - began) / 1000).toFixed(1)}초 · 진입 ${JSON.stringify(opens.slice(-6))}`);
     results.push(['실패', name, e.message.split('\n').slice(0, 3).join(' / ')]);
   }
 }
@@ -9810,6 +9823,12 @@ async function chooseDevice(page) {
       let v = await view(p);
       expect(v.rows >= 2 && v.open === v.rows && v.btn === '전체 접기' && v.mark && /^en>ko>(row>)?uex$/.test(v.order) && v.pref === undefined, `${tag} 처음: 모든 줄이 펼쳐져 있고(표현 → 뜻 → (난도) → 원문과 번역), 원문에 표현 강조 · 번역 있음: ` + JSON.stringify(v));
       await shot(p, `202-expand-default-${w}`);
+      // (L42 후속) 첫 진입에서 첫 줄의 예문 첫 줄과 학습 표현이 아래 고정 영역 위에 보이고, 단추의 터치 크기는 그대로다
+      const firstEx = await dev(p, () => { const bar = document.querySelector('.actionbar.ubar').getBoundingClientRect(); const m = document.querySelector('main').getBoundingClientRect(); const row = document.querySelector('.urow[data-key]'); const en = row.querySelector('.uex .en'); const mk = en.querySelector('mark'); const e = en.getBoundingClientRect(); const k = mk.getBoundingClientRect(); const lh = parseFloat(getComputedStyle(en).lineHeight); const hgt = (q) => Math.round(document.querySelector(q).getBoundingClientRect().height); return { firstLine: e.top >= m.top && e.top + lh <= bar.top + 1, mark: k.top >= m.top && k.bottom <= bar.top + 1, whole: e.bottom <= bar.top + 1, exTop: Math.round(e.top), bar: Math.round(bar.top), head: hgt('#lex-head'), all: hgt('#expand-all'), view: hgt('#view-toggle'), save: hgt('#lex-save'), top: document.querySelector('main').scrollTop }; });
+      expect(firstEx.firstLine && firstEx.mark && firstEx.top === 0 && firstEx.all >= 44 && firstEx.view >= 44 && firstEx.save >= 44, `${tag} 첫 진입: 첫 예문의 첫 줄과 학습 표현이 스크롤 없이 보임(단추 44px 이상): ` + JSON.stringify(firstEx));
+      // 긴 목록의 끝까지 내리면 마지막 줄의 예문 끝이 아래 고정 영역 위에 보인다
+      const lastEx = await dev(p, () => { const m = document.querySelector('main'); m.style.scrollBehavior = 'auto'; m.scrollTop = m.scrollHeight; const bar = document.querySelector('.actionbar.ubar').getBoundingClientRect(); const rows = [...document.querySelectorAll('.urow[data-key]')].filter((r) => r.querySelector('.uex')); const e = rows[rows.length - 1].querySelector('.uex').getBoundingClientRect(); const ok = e.bottom <= bar.top + 1; m.scrollTop = 0; m.style.scrollBehavior = ''; return { ok, bottom: Math.round(e.bottom), bar: Math.round(bar.top) }; });
+      expect(lastEx.ok, `${tag} 끝까지 내리면 마지막 예문의 끝이 가려지지 않음: ` + JSON.stringify(lastEx));
       // 하나를 고르고, 줄 하나만 접는다
       await p.locator('#sec-dict .urow[data-key] .ucheck').first().click();
       await p.locator('.urow[data-key] .uexp').first().click();
