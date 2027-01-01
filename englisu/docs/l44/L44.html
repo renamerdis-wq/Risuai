@@ -1,0 +1,42 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>잉글리수 · 오늘의 표현 담기 시안</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0ebf5;color:#292532;font:15px/1.55 system-ui,sans-serif;word-break:keep-all}main,footer{max-width:510px;margin:auto;background:#fcf8f4}main{padding:20px 15px 155px;min-height:100vh}h1{font-size:21px;margin:0 0 19px}small{font-size:12px;color:#736c7e}button{cursor:pointer;font:inherit;font-weight:700;color:#6842cb;border:none;background:none;padding:10px 6px;border-radius:13px}button:disabled{opacity:.45;cursor:default}.primary{background:#6944d7;color:white;width:100%;padding:14px;box-shadow:0 3px #5331b3}header{display:flex;justify-content:space-between;align-items:baseline}nav{display:flex;background:#eee8e4;border-radius:14px;padding:4px;margin:19px 0 14px}nav button{flex:1;color:#635e68;font-size:14px}nav [aria-pressed=true]{background:white;color:#5f36c6;box-shadow:0 2px 5px #35234a16}article{background:white;margin:10px 0;border:1px solid #e8e3e1;border-radius:18px;padding:14px}article:has(:checked){background:#f6f2ff;border-color:#8962df}label{display:block;cursor:pointer}input{accent-color:#6944d7;width:21px;height:21px;margin:0 9px 0 0;vertical-align:middle}b{color:#6441bf}i{display:inline-block;vertical-align:baseline;background:#efe9ff;width:47px;height:1.15em;border-bottom:2px solid #7650d6;border-radius:5px;margin:0 2px}p{margin:10px 0 6px;font-size:18px;line-height:1.65;word-break:normal}mark{background:#eee7ff;color:#5932bc;font-weight:700;border-radius:4px;padding:0 2px}.ko{color:#625c6c}article button{font-size:13px;padding:10px 0 0}footer{position:fixed;bottom:0;left:0;right:0;padding:5px 15px 17px;box-shadow:0 -8px 20px #4535250d}footer div,.line{display:flex;align-items:center;justify-content:space-between}dialog{border:none;border-radius:20px;width:min(90%,410px);color:inherit}dialog::backdrop{background:#21153366}#list{overflow-wrap:anywhere}
+</style>
+<main><header><h1>오늘의 표현 담기</h1><small>🐿️ 체험판</small></header>
+<button id="ai" class="primary">✦ AI로 채팅 표현 더 찾기</button><center><small>최대 5개 · 시안에서는 전송과 비용이 없어요</small></center>
+<nav><button id="hide">빈칸으로 고르기</button><button id="show">단어와 뜻 보기</button></nav>
+<div id="list"></div></main>
+<footer><div><strong id="count" aria-live="polite"></strong><button id="all">전체 선택</button></div><button id="save" class="primary">선택한 표현 담기</button></footer>
+<dialog id="box"><strong id="title"></strong><p id="info" style="font-size:15px"></p><button id="cancel">닫기</button><button id="ok" class="primary">확인</button></dialog>
+<script>
+const $=id=>document.getElementById(id),rows=[
+["She |shook her head| against the pillow.","그녀가 베개에 머리를 비비며 |고개를 저었다|.","shake one's head","고개를 젓다","A2"],
+['“Keep it that size.” He |looked down at| her.','“그 정도로만 해.” 그가 그녀를 |내려다보았다|.','look down at','~을 내려다보다','A2'],
+['He |looked up at| her from his chair.','그는 의자에 앉아 |고개를 들어| 그녀를 보았다.','look up at','고개를 들어 ~을 보다','A2'],
+['She |held out| a red umbrella.','그녀가 빨간 우산을 |내밀었다|.','hold out','내밀다','B1'],
+['He |paused| at the door.','그가 문 앞에서 |잠시 멈췄다|.','pause','잠시 멈추다','A2'],
+['She |caught sight of| the ferry.','그녀의 눈에 여객선이 |들어왔다|.','catch sight of','문득 보다','B1'],
+['I |ran into| an old friend.','옛 친구를 |우연히 만났다|.','run into','우연히 만나다','B1'],
+['He |broke the silence| at last.','그가 마침내 |침묵을 깼다|.','break the silence','침묵을 깨다','B1'],
+['She |took a deep breath|.','그녀가 |숨을 깊이 들이쉬었다|.','take a deep breath','숨을 깊이 들이쉬다','A2'],
+['The road |came to an end|.','길이 |끝났다|.','come to an end','끝나다','B1']];
+let full=false,ai=false,peek=new Set,chosen=new Set,saved=new Set;
+const ids=()=>rows.map((_,i)=>i).filter(i=>(ai||i<5)&&!saved.has(i));
+function render(){
+$('hide').ariaPressed=String(!full);$('show').ariaPressed=String(full);$('ai').disabled=ai;$('ai').textContent=ai?'✓ AI 추천을 불러왔어요':'✦ AI로 채팅 표현 더 찾기';
+$('list').innerHTML=(ai?[1,0]:[0]).map(group=>{
+let subset=ids().filter(i=>Math.floor(i/5)===group);
+return '<strong id="g'+group+'">'+(group?'✦ AI 추천':'바로 담기')+' <b>'+subset.length+'</b></strong>'+subset.map(i=>{
+let [en,ko,term,meaning,level]=rows[i],[a,w,c]=en.split('|'),n=w.split(' ').length,open=full||peek.has(i);
+return '<article><label><input type="checkbox" data-i="'+i+'" '+(chosen.has(i)?'checked':'')+'><small>영어 '+n+'단어 · '+level+'</small>'+(open?'<div><b>'+term+'</b> · '+meaning+'</div>':'')+'<p>'+a+(open?'<mark>'+w+'</mark>':'<i></i>'.repeat(n))+c+'</p><div class="ko">'+ko.replace('|','<mark>').replace('|','</mark>')+'</div></label>'+(full?'':'<button data-peek="'+i+'">'+(open?'다시 가리기':'이 표현만 보기')+'</button>')+'</article>'
+}).join('')}).join('');update()}
+function update(){$('count').textContent=chosen.size+'장 선택 · 담음 '+saved.size+'장';$('save').disabled=!chosen.size;$('all').disabled=!ids().length;$('all').textContent=chosen.size===ids().length&&chosen.size?'선택 해제':'전체 선택'}
+$('list').onchange=e=>{let i=+e.target.dataset.i;e.target.checked?chosen.add(i):chosen.delete(i);update()};
+$('list').onclick=e=>{if(e.target.dataset.peek==null)return;let i=+e.target.dataset.peek;peek.has(i)?peek.delete(i):peek.add(i);render();document.querySelector('[data-peek="'+i+'"]').focus({preventScroll:true})};
+$('hide').onclick=()=>{full=false;peek.clear();render()};$('show').onclick=()=>{full=true;render()};
+$('all').onclick=()=>{chosen=new Set(chosen.size===ids().length?[]:ids());render()};
+function ask(t,s,action,fn){$('title').textContent=t;$('info').textContent=s;$('ok').textContent=action;$('ok').onclick=()=>{$('box').close();fn()};$('box').showModal()}
+$('cancel').onclick=()=>$('box').close();
+$('ai').onclick=()=>ask('AI 추천 체험','예시 문장 5개를 추가해요. 실제 채팅은 읽거나 전송하지 않아요.','추천 보기',()=>{ai=true;render();$('g1').scrollIntoView()});
+$('save').onclick=()=>ask(chosen.size+'장을 담을까요?','정답을 따로 보여 주지 않고 담아요. 체험판에서 담은 내용은 새로고침하면 초기화돼요.','담기',()=>{chosen.forEach(i=>saved.add(i));chosen.clear();render()});render()
+</script></html>
