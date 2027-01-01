@@ -2,7 +2,7 @@ import { buildSenseCheckRequest, buildStudyRequest, validateSenseCheck, validate
 import type { StudyKo } from '../core/analysis';
 import { buildRequest, buildTranslateRequest, cacheKey, detectNames, maskNames, unmaskText, validateResponse, validateTranslation, type AnalysisKind, type ExpressionCandidate, type RequestSentence, type ValidateStats } from '../core/analysis';
 import { begin, charsOf, checkBudget, classifyError, diagnosticText, ERROR_GUIDE, estimate, finish, fmtMoney, recordLocal, wasSent, type DebugRecord, type ErrorCode, type Estimate, type ModelMode } from '../core/usage';
-import { wordIndex } from '../core/lexiconData';
+import { lemmaOfForm } from '../core/lexiconData';
 import { CONFIG } from '../core/config';
 import { AI_ASK_MS, AI_BACKGROUND_MS, blocksNew, discard, phaseAt, releaseStale, settleOnce, type AiJob } from '../core/aiJob';
 import { newId } from '../core/dates';
@@ -332,6 +332,9 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
   const main = mode === 'main';
   const lean = data.settings.aiLean;
   const known = () => data.cards.map((c) => c.answer);
+  // (2.6.2) 이미 담은 것인지의 판정: 새 응답과 저장된 결과가 같은 기준을 쓴다(활성 카드의 기본형 + 뜻). 철자만 같고 뜻이 다른 추천은 남긴다.
+  const learned = () => data.cards.filter((c) => c.active).map((c) => ({ answer: c.answer, meaningKo: c.meaningKo }));
+  const cacheStats: ValidateStats = { raw: 0, invalid: 0, known: 0, over: 0 };
   const base = () => ({ id: newId('r', app.store.clock), at: app.store.now(), date: app.store.today(), feature: kind, mode });
   const keyOf = (list: RequestSentence[]) => cacheKey(kind, list.map((s) => s.en).sort().join('\u0002'), level, label, lean);
 
@@ -355,7 +358,7 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
     const hit = data.cache.find((c) => c.key === keyOf(sentences));
     if (hit) {
       try {
-        cachedCands.push(...validateResponse(kind, JSON.stringify(hit.result), sentences, { knownQuotes: known(), study: true }));
+        cachedCands.push(...validateResponse(kind, JSON.stringify(hit.result), sentences, kind === 'recommend' ? { known: learned(), lemmaOf: lemmaOfForm, stats: cacheStats, study: true } : { knownQuotes: known(), study: true }));
         todo = [];
       } catch {
         /* 맞지 않는 캐시는 쓰지 않는다 */
@@ -366,7 +369,8 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
     recordLocal(usage, { ...base(), sentences: sentences.length }, 'cache');
     void app.store.commitUsage();
     app.toast('저장된 분석 사용 · 추가 요청 0회');
-    onDone({ cands: cachedCands, cached: true });
+    // 저장된 결과가 모두 이미 담은 표현이면 그렇게 알린다(진짜 빈 응답과 구분한다).
+    onDone({ cands: cachedCands, cached: true, note: !cachedCands.length && cacheStats.known > 0 ? 'known' : undefined });
     return;
   }
 
@@ -580,9 +584,12 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
             let cands: ExpressionCandidate[];
             // (L35 후속) 이미 담은 것과는 기본형 + 뜻으로 견준다. 빈 응답([])과 '전부 무효'를 가른다: 무효는 정상 결과로 저장하지 않는다.
             const stats: ValidateStats = { raw: 0, invalid: 0, known: 0, over: 0 };
-            const lemmaOf = (w: string) => wordIndex().byForm.get(w)?.[0]?.lemma || w;
+            const lemmaOf = lemmaOfForm;
+            // 저장해 둘 것: 이미 담은 것을 빼기 전의 유효한 후보 전부(다시 열 때 같은 판정을 다시 한다: 까닭이 사라지지 않고, 카드를 지운 뒤에는 다시 보인다).
+            let keep: ExpressionCandidate[] = [];
             try {
-              cands = validateResponse(kind, unmaskText(text, req.restore), todo, { known: data.cards.filter((c) => c.active).map((c) => ({ answer: c.answer, meaningKo: c.meaningKo })), lemmaOf, stats, study: req.study });
+              cands = validateResponse(kind, unmaskText(text, req.restore), todo, { known: learned(), lemmaOf, stats, study: req.study });
+              keep = stats.known > 0 ? validateResponse(kind, unmaskText(text, req.restore), todo, { study: req.study }) : cands;
               if (!cands.length && stats.raw > 0 && stats.invalid === stats.raw) throw new Error('전부 무효');
             } catch {
               finish(usage, b.id, { status: 'fail', ms, code: 'INVALID_RESULT', outChars: text.length });
@@ -597,7 +604,7 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
             void app.store.commitUsage();
             const k = keyOf(sentences);
             data.cache = data.cache.filter((c) => c.key !== k);
-            data.cache.push({ key: k, at: app.store.now(), result: toCacheShape(kind, cands) });
+            data.cache.push({ key: k, at: app.store.now(), result: toCacheShape(kind, keep) });
             if (!(await app.store.commit('cache')) && app.store.choice !== 'temp') {
               const rec = logDebug(app, { requestId: b.id, feature: kind, stage: 'save', code: 'SAVE_FAILED', ms, sentences: todo.length });
               app.toast(ERROR_GUIDE.SAVE_FAILED.messageKo, 4000);

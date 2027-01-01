@@ -745,7 +745,10 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     const dKey = (p: LexPick) => 'd:' + p.en + '|' + p.match.exprId;
     const aKey = (r: Rec) => 'a:' + r.source.n + '|' + r.cand.quote;
     // 이번 찾기에서 실제로 보낸 추천 요청 수(보내기 전에 그만둔 것 · 막힌 것은 세지 않는다)
-    const aiReqs = app.store.usage.entries.slice(st.usageMark ?? app.store.usage.entries.length).filter((e) => e.feature === 'recommend' && !['cancelled_before', 'blocked'].includes(e.status as string)).length;
+    // (2.6.2) 이번 찾기에서 실제로 나간 요청만 센다. 저장된 결과를 다시 쓴 것은 요청이 아니다: 따로 적는다.
+    const sinceMark = app.store.usage.entries.slice(st.usageMark ?? app.store.usage.entries.length).filter((e) => e.feature === 'recommend');
+    const aiReqs = sinceMark.filter((e) => !['cancelled_before', 'blocked', 'cache'].includes(e.status as string)).length;
+    const aiReused = sinceMark.some((e) => (e.status as string) === 'cache');
     const aiOn = data.settings.provider === 'risu' && analysisReady(app).ok;
     const jobView = aiJobView(app, st);
     const toggle = (key: string) => {
@@ -1194,7 +1197,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         h(
           'div.grow',
           h('b', { id: 'find-title' }, total ? `서재에 ${total}장 담았어요!` : '마음에 드는 표현을 골라 봐!'),
-          h('div.tiny', { id: 'lex-counts' }, total ? [savedN.dict ? `내장 사전 ${savedN.dict}장` : '', savedN.ai ? `AI 추천 ${savedN.ai}장` : '', `AI 요청 ${aiReqs}회`].filter(Boolean).join(' · ') : [`사전 ${picks.length}`, `뜻 확인 ${confirms.length}`, recs.length || aiReqs ? `AI ${recs.length}` : '', `AI 요청 ${aiReqs}회`].filter(Boolean).join(' · ')),
+          h('div.tiny', { id: 'lex-counts' }, total ? [savedN.dict ? `내장 사전 ${savedN.dict}장` : '', savedN.ai ? `AI 추천 ${savedN.ai}장` : '', `AI 요청 ${aiReqs}회`].filter(Boolean).join(' · ') : [`사전 ${picks.length}`, `뜻 확인 ${confirms.length}`, recs.length || aiReqs || aiReused ? `AI ${recs.length}` : '', `AI 요청 ${aiReqs}회`, aiReused ? '저장된 결과 재사용' : ''].filter(Boolean).join(' · ')),
           aiOn || jobView ? null : h('div.tiny', { id: 'lex-ai-off', style: 'margin-top:6px' }, h('span.long', '지금은 내장 사전만 써요. AI로 더 찾으려면 '), h('span.short', '내장 사전만 쓰는 중 · '), h('button.linkbtn', { type: 'button', onclick: () => app.go('settings', { menu: 'ai' }) }, 'AI 설정'), h('span.long', '에서 방식을 바꿔 주세요.')),
         ),
       ),

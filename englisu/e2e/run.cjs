@@ -9731,6 +9731,49 @@ async function chooseDevice(page) {
     }
   });
 
+  await test('2.6.2 AI 추천의 중복 판정: 이미 담은 표현과 철자가 같아도 뜻이 다르면 남고, 담지 않고 다시 열어도(저장된 결과 재사용 · 추가 요청 0회) 그대로 남으며, 같은 뜻은 활용형이 달라도(backed down) 빼고 새 카드를 만들지 않으며, 전부 이미 담은 것이면 다시 열어도 그렇게 알리고(빈 응답과 구분), 요청 수는 실제로 나간 것만 센다', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}px`;
+      const p = await open('date=2026-06-10&chat=en&lex=on&ai=ok', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); const s = a.store.data.settings; s.savedNoticeShown = true; s.provider = 'risu'; s.aiMode = 'deep'; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find', { read: true }); });
+      await p.waitForTimeout(700);
+      await seedCards(p, [{ en: 'In the end he had to give up.', ko: '결국 그는 포기해야 했다.', quote: 'give up', meaning: '포기하다' }, { en: 'She would not back down.', ko: '그녀는 물러서지 않으려 했다.', quote: 'back down', meaning: '물러서다' }]);
+      // 모의 제공자: 시험이 정한 표현과 뜻을 그 문장에 대해 돌려준다(실제 모델 아님). 호출 수를 센다
+      await dev(p, () => { window.__calls = 0; window.__answer = []; const pv = window.__dev.app.host.provider; pv.send = async (messages) => { window.__calls++; window.__dev.requests.push(messages); const body = messages[messages.length - 1].content; const payload = JSON.parse(body.slice(body.lastIndexOf('\n') + 1)); return JSON.stringify(window.__answer.map(([quote, meaningKo]) => { const sn = payload.sentences.find((x) => x.en.includes(quote)); return sn ? { sentenceId: sn.id, quote, meaningKo } : null; }).filter(Boolean)); }; });
+      /** 대화를 그 문장으로 바꾸고 AI 추천을 한 번 받는다(저장된 결과가 있으면 승인창 없이 그것을 쓴다) */
+      const ask = async (en, answer) => {
+        await dev(p, ([en, answer]) => { const a = window.__dev.app; window.__answer = answer; const live = window.__liveChat; const own = live.messages.filter((m) => m.role !== 'user'); const keep = own[own.length - 1]; keep.data = 'The rain had stopped an hour ago. ' + en + ' Nobody spoke for a while.'; live.messages = [keep]; delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find', { read: true }); }, [en, answer]);
+        await p.waitForSelector('#lex-ai');
+        await p.waitForTimeout(300);
+        await p.locator('#lex-ai').click();
+        await aiPick(p);
+        for (let k = 0; k < 40; k++) { if (await p.locator('.sheet .btn.pri').count()) { await p.locator('.sheet .btn.pri').last().click().catch(() => {}); } if (await p.locator('#ai-job .btn.pri').count()) await p.locator('#ai-job .btn.pri').first().click().catch(() => {}); if (await p.locator('#sec-ai, #ai-empty, #no-find, #find-none').count()) break; await p.waitForTimeout(200); }
+        await p.waitForTimeout(500);
+        return dev(p, () => ({ ai: [...document.querySelectorAll('#sec-ai .urow[data-key]')].map((r) => (r.querySelector('.uko') || {}).textContent || r.innerText.split('\n')[0]), why: (document.querySelector('#ai-empty') || { dataset: {} }).dataset.why || null, text: (document.querySelector('main').innerText.match(/AI가 고른 표현은 이미 담은 표현이에요\.|AI가 새 표현을 찾지 못했어요\./) || [null])[0], counts: (document.querySelector('#lex-counts') || {}).textContent || '', calls: window.__calls, cards: window.__dev.app.store.data.cards.length, reviews: window.__dev.app.store.data.reviews.length, sent: (() => { const r = window.__dev.requests[window.__dev.requests.length - 1]; if (!r) return null; const b = r[r.length - 1].content; try { return JSON.parse(b.slice(b.lastIndexOf('\n') + 1)).sentences.map((x) => x.en); } catch { return 'parse'; } })(), dict: [...document.querySelectorAll('#sec-dict .uterm, #sec-cf .uterm')].map((x) => x.textContent) }));
+      };
+      // 1) 다른 뜻: 처음에도, 담지 않고 다시 열어도 남는다(다시 열 때 추가 요청 0회 · 요청 수는 실제로 나간 것만)
+      let v = await ask('He will give up his seat.', [['give up', '양보하다']]);
+      expect(v.ai.length === 1 && v.calls === 1 && v.cards === 2, `${tag} give up(양보하다): 이미 담은 give up(포기하다)과 뜻이 달라 남음: ` + JSON.stringify(v));
+      const again = await ask('He will give up his seat.', [['give up', '양보하다']]);
+      expect(again.ai.length === 1 && again.calls === 1 && /AI 요청 0회/.test(again.counts) && /저장된 결과 재사용/.test(again.counts) && again.cards === 2, `${tag} 담지 않고 다시 열기: 다른 뜻이 그대로 남고 추가 요청 0회 · "AI 요청 0회 · 저장된 결과 재사용": ` + JSON.stringify(again));
+      if (w === 320) await shot(p, '210-ai-dup-reuse-320');
+      // 2) 같은 뜻의 활용형: 빼고, 이미 담은 것이라고 알린다(카드가 늘지 않는다)
+      const backed = await ask('In the end Zyla backed down quietly.', [['backed down', '물러서다']]);
+      expect(backed.ai.length === 0 && backed.text === 'AI가 고른 표현은 이미 담은 표현이에요.' && backed.cards === 2 && backed.calls === 2, `${tag} backed down(물러서다): back down 과 같은 뜻이라 빠짐 · 이미 담음 안내 · 카드 그대로: ` + JSON.stringify(backed));
+      // 3) 전부 이미 담은 것: 다시 열어도 같은 안내(빈 응답과 구분) · 추가 요청 0회
+      const dup = await ask('Zyla might back down before morning.', [['back down', '물러서다']]);
+      const dup2 = await ask('Zyla might back down before morning.', [['back down', '물러서다']]);
+      expect(dup.text === 'AI가 고른 표현은 이미 담은 표현이에요.' && dup2.text === dup.text && dup2.calls === dup.calls && dup.calls === 3, `${tag} 전부 이미 담음: 다시 열어도 같은 안내 · 추가 요청 0회: ` + JSON.stringify([dup.text, dup2.text, dup.calls, dup2.calls]));
+      // 4) 진짜 빈 응답은 다른 안내
+      const none = await ask('The lantern flickered twice.', []);
+      expect(none.text === 'AI가 새 표현을 찾지 못했어요.' && none.ai.length === 0, `${tag} 빈 응답: "새 표현을 찾지 못했어요"(이미 담음 안내와 다름): ` + JSON.stringify(none));
+      expect(none.cards === 2 && none.reviews === 0 && p.errors.length === 0, `${tag}: 카드 · 학습 기록 변화 없음, 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
   await test('L44 빈칸으로 고르기: 표현 담기 목록은 정답을 가린 채 시작하고(영어 표현 · 화면 읽기 이름에 정답 없음) 실제 출제 자리만큼 빈칸을 보이며, [이 표현만 보기]는 그 줄만 열고, [단어와 뜻 보기] ↔ [빈칸으로 고르기]를 오가도 선택과 순서가 그대로이며, 바로 담기와 AI 추천은 각각 다섯 개까지이고 승인 전에는 보내지 않으며, 담은 뒤에도 정답을 저절로 열지 않고, 목록의 빈칸과 실제 문제의 빈칸이 같다', async () => {
     const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     const list = (p) => dev(p, () => {

@@ -34,6 +34,31 @@ export function commonBaseIndex(): LexIndex {
   return (cachedCommonBase ??= buildIndex((rawCommon as LexEntry[]).filter((e) => !e.late)));
 }
 
+let formLemma: Map<string, string> | undefined;
+/**
+ * (2.6.2) 활용형 → 기본형. 낱말 사전의 형태 목록을 먼저 보고, 없으면 표현 사전에 적어 둔 활용형 목록(give · gives · gave · given · giving)을 쓴다.
+ * 어미를 잘라 짐작하지 않는다: 사전에 사람이 적어 둔 목록만 쓴다. 표현 사전의 목록은 같은 낱말의 활용형으로 보이는 것만(기본형의 앞 두 글자로 시작) 쓴다:
+ * his · her 처럼 서로 다른 낱말을 모아 둔 목록은 쓰지 않는다.
+ */
+export function lemmaOfForm(word: string): string {
+  const w = word.toLowerCase();
+  const inWords = wordIndex().byForm.get(w)?.[0]?.lemma;
+  if (inWords) return inWords;
+  if (!formLemma) {
+    formLemma = new Map();
+    for (const e of [...(raw as LexEntry[]), ...rawCommon])
+      for (const p of e.patterns || [])
+        for (const t of (p as any).t || []) {
+          const forms = t && typeof t === 'object' && Array.isArray(t.oneOf) ? (t.oneOf as string[]) : null;
+          if (!forms || forms.length < 2) continue;
+          const base = String(forms[0]).toLowerCase();
+          if (base.length < 2 || !forms.every((f) => String(f).toLowerCase().startsWith(base.slice(0, 2)))) continue;
+          for (const f of forms) if (!formLemma.has(String(f).toLowerCase())) formLemma.set(String(f).toLowerCase(), base);
+        }
+  }
+  return formLemma.get(w) || w;
+}
+
 export const RP_LEXICON = { name: '내장 사전', entries: (raw as LexEntry[]).length + (rawCommon as LexEntry[]).length };
 
 let byId: Map<string, LexEntry> | undefined;
