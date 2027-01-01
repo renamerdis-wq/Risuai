@@ -1,0 +1,66 @@
+1 b34 A1 time
+1 b34 A2 time
+1 b50 A1 then
+1 b50 A2 then
+1 b50 B1 then
+1 b50 B2 then
+1 b50 C1 then
+1 b50 C2 then
+2 n17 A1 away
+2 n17 A2 away
+2 n17 B1 away
+2 n17 B2 away
+2 n17 C1 away
+2 n17 C2 away
+3 m02 A1 look
+3 m02 A2 look
+5 j04 A1 then
+5 j04 A2 then
+5 j04 B1 then
+5 j04 B2 then
+5 j04 C1 then
+5 j04 C2 then
+7 i01 A1 though
+7 i01 A2 though
+7 i01 B1 though
+7 i01 B2 though
+7 i01 C1 though
+7 i01 C2 though
+7 i09 A1 though
+7 i09 A2 though
+7 i09 B1 though
+7 i09 B2 though
+7 i09 C1 though
+7 i09 C2 though
+8 j22 A1 while
+8 j22 A2 while
+8 j22 B1 while
+8 j22 B2 while
+8 j22 C1 while
+8 j22 C2 while
+9 k21 A1 across
+9 k21 A2 across
+9 k21 B1 across
+9 k21 B2 across
+9 k21 C1 across
+9 k21 C2 across
+{
+  rows: 3178,
+  multi: 948,
+  any: 62,
+  long: 46,
+  bundles: 9,
+  no: 0,
+  targets: {
+    sat: 6,
+    time: 2,
+    then: 12,
+    away: 6,
+    look: 2,
+    out: 4,
+    if: 6,
+    though: 12,
+    while: 6,
+    across: 6
+  }
+}
