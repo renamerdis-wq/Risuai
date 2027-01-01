@@ -9831,6 +9831,10 @@ async function chooseDevice(page) {
         ['He looked down at the overlooked clue and looked again.', 'He ▢ down at the overlooked clue and ░ again.'],
         ['Looked at twice, the overlooked door looked down at the street.', null],
         ['She looked up, and he looked down at the map.', null],
+        // (2.6.0 추가 검수) 소문자로 바꾸면 길이가 달라지는 글자(İ)가 앞에 있어도 자리가 밀리지 않는다
+        ['He looked down at İpek and looked again.', 'He ▢ down at İpek and ░ again.'],
+        // 하이픈 뒤의 같은 말은 가리고(re-░), 숫자가 붙은 말(looked2)은 다른 말로 보고 둔다
+        ['He looked down at the re-looked list, looked2 and all.', 'He ▢ down at the re-░ list, looked2 and all.'],
       ];
       for (const [en, want] of CASES) {
         // 가상 채팅의 사본에서 답변을 지어낸 한 문장으로 바꾼 뒤 다시 읽는다(앞뒤에 평범한 문장을 둔다).
@@ -9843,6 +9847,25 @@ async function chooseDevice(page) {
         const visible = row.shown.replace(/overlooked/gi, '');
         expect(!/\blooked\b/i.test(visible) && /overlooked/.test(row.shown) === /overlooked/.test(en) && row.main === 1 && row.chip === '영어 1단어' && (!/░/.test(row.shown) || row.dupStyle === 'dashed') && row.fits && (want === null || row.shown === want), `${w}px "${en}" → "${row.shown}": 독립된 looked 는 모두 가리고 overlooked 는 그대로 · 적을 칸은 하나(반복은 점선으로 구분): ` + JSON.stringify(row));
       }
+      // 다른 줄의 정답: 한 줄의 출제 낱말이 다른 줄의 문장에 보이지 않는다(네 글자 이상의 낱말 · 여러 낱말). 후보 수와 선택은 그대로다
+      await dev(r, () => { const a = window.__dev.app; const live = window.__liveChat; live.messages[0].data = 'The rain had stopped an hour ago. He looked down at the map. She looked away and shook her head. Nobody spoke for a while.'; a.store.data.settings.provider = 'risu'; a.store.data.settings.aiMode = 'deep'; delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find', { read: true }); });
+      await r.waitForSelector('.urow[data-key][data-hidden]');
+      await r.waitForTimeout(400);
+      const cross = await dev(r, () => { const st = window.__dev.app.scratch.find; const rows = [...document.querySelectorAll('.urow[data-key][data-hidden]')].map((row) => { const en = row.querySelector('.uex .en'); let shown = ''; for (const nd of en.childNodes) shown += nd.nodeType === 3 ? nd.textContent : nd.classList.contains('main') ? '▢'.repeat(nd.querySelectorAll('.ublank').length) : '░'; return { shown, main: row.querySelectorAll('.ublanks.main .ublank').length, chip: (row.querySelector('.ucount-words') || {}).textContent }; }); return { rows, veil: st.veil || [] }; });
+      const leaks = cross.rows.flatMap((x) => cross.veil.filter((t) => (t.length >= 4 || /\s/.test(t)) && new RegExp('\\b' + t + '\\b', 'i').test(x.shown)).map((t) => `${t} ∈ "${x.shown}"`));
+      expect(cross.rows.length >= 2 && leaks.length === 0 && cross.rows.every((x) => x.main >= 1 && x.chip === `영어 ${x.main}단어`), `${w}px 다른 줄의 정답: 가려 둔 ${cross.rows.length}줄 어디에도 다른 줄의 출제 낱말(${cross.veil.join(' · ')})이 보이지 않고, 적을 칸 수는 그대로: ` + JSON.stringify({ rows: cross.rows.map((x) => x.shown), leaks }));
+      if (w === 320) await shot(r, '209-blank-cross-320');
+      // AI 문장 고르기: 들어가도 가려 둔 정답이 보이지 않고, [원문 보기]로 그 문장만 열 수 있다. 보내기 전이라 요청은 0회다
+      await r.locator('#lex-ai').click();
+      await r.waitForSelector('#ai-pick-title');
+      await r.waitForTimeout(300);
+      const pick = await dev(r, (veil) => { const ens = [...document.querySelectorAll('main .en')].filter((e) => e.closest('button, .pair, .urow, label, div')); const list = [...document.querySelectorAll('[data-veiled]')]; const all = [...document.querySelectorAll('main .en')].map((e) => { let t = ''; for (const nd of e.childNodes) t += nd.nodeType === 3 ? nd.textContent : '░'; return t; }); return { veiled: list.length, all, peeks: document.querySelectorAll('[data-ai-peek]').length, reqs: window.__dev.requests.length }; }, cross.veil);
+      const pickLeaks = pick.all.flatMap((t) => cross.veil.filter((x) => x.length >= 2 && new RegExp('\\b' + x + '\\b', 'i').test(t)).map((x) => `${x} ∈ "${t}"`));
+      expect(pick.veiled >= 1 && pick.peeks === pick.veiled && pickLeaks.length === 0 && pick.reqs === 0, `${w}px AI 문장 고르기: 가려 둔 정답이 보이지 않음(가린 문장 ${pick.veiled}개 · [원문 보기] ${pick.peeks}개 · 요청 0회): ` + JSON.stringify({ all: pick.all, pickLeaks }));
+      await r.locator('[data-ai-peek]').first().click();
+      const opened = await dev(r, () => ({ veiled: document.querySelectorAll('[data-veiled]').length, peeks: document.querySelectorAll('[data-ai-peek]').length, reqs: window.__dev.requests.length }));
+      expect(opened.veiled === pick.veiled - 1 && opened.peeks === pick.peeks - 1 && opened.reqs === 0, `${w}px [원문 보기]: 그 문장만 열림(요청 0회): ` + JSON.stringify(opened));
+      if (w === 320) await shot(r, '209-ai-pick-veil-320');
       if (w === 320) await shot(r, '209-blank-repeat-320');
       expect(r.errors.length === 0, `${w}px 반복 낱말: 오류 없음: ` + r.errors.join(' | '));
       await r.context().close();

@@ -114,6 +114,10 @@ interface FindState {
   pickMode?: 'blank' | 'term';
   /** (L44) 빈칸으로 고르는 동안 하나만 열어 본 줄 */
   peek?: Set<string>;
+  /** (L44) 빈칸으로 고르는 동안 가려 둔 줄들의 출제 낱말(AI 문장 고르기에서도 가린다) */
+  veil?: string[];
+  /** (L44) AI 문장 고르기에서 원문을 열어 본 문장 */
+  aiPeek?: Set<string>;
   /** (L39) AI 결과를 방금 받았다: 다음에 목록을 그린 뒤 그 자리(추천 · 빈 결과 안내 · 실패 안내)를 한 번 보이게 한다 */
   aiFocus?: 'recs' | 'empty' | 'fail';
   /** (L25) 이번 찾기에서 이미 담은 사전 추천(문장) */
@@ -123,6 +127,36 @@ interface FindState {
   /** 사전 후보가 있는 문장을 빼기 전의 전체 후보 */
   allCands?: Candidate[];
 }
+
+/** (L44) 가린 말이 있던 자리: 출제 칸과 다르게 그린다(적을 단어 수로 세지 않게) */
+const veil = () => h('span.ublanks.dup', { role: 'img', 'aria-label': '가린 말' }, h('i.ublank.dup', { 'aria-hidden': 'true' }));
+/**
+ * (L44) 글에서 가릴 말을 찾아 가린다.
+ * - 원문에서 직접 대소문자를 무시하고 찾는다(소문자로 바꾼 글의 자리를 쓰지 않는다: İ 처럼 길이가 바뀌는 글자가 있어도 자리가 밀리지 않는다).
+ * - 독립된 낱말일 때만 가린다: 앞이 글자 · 숫자 · 어포스트로피가 아니고 뒤가 글자 · 숫자가 아닐 때. 하이픈은 경계로 본다(re-looked 의 looked 는 가린다),
+ *   숫자가 붙은 것(looked2)과 다른 낱말의 일부(overlooked)는 다른 말로 보고 그대로 둔다. 부분 일치를 만나도 그 뒤를 계속 찾는다.
+ */
+function veilText(text: string, targets: string[]): any[] {
+  const list = [...new Set(targets.map((t) => t.trim()).filter((t) => t.length >= 2))].sort((a, b) => b.length - a.length);
+  if (!list.length || !text) return [text];
+  const re = new RegExp(list.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+')).join('|'), 'giu');
+  const out: any[] = [];
+  let from = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text))) {
+    const at = m.index;
+    const end = at + m[0].length;
+    const alone = !/[\p{L}\p{N}'’]/u.test(text.slice(0, at).slice(-1)) && !/[\p{L}\p{N}]/u.test(text.slice(end, end + 2).slice(0, 1));
+    if (alone) {
+      out.push(text.slice(from, at), veil());
+      from = end;
+    } else re.lastIndex = at + 1; // 부분 일치: 한 글자 뒤부터 다시 찾는다
+  }
+  out.push(text.slice(from));
+  return out;
+}
+/** 다른 줄에서도 가릴 만한 말인지: 한 낱말이면 네 글자 이상(if · out 같은 흔한 말까지 지우면 문맥을 읽기 어렵다), 여러 낱말이면 그대로 */
+const veilWorthy = (t: string) => /\s/.test(t.trim()) || t.trim().length >= 4;
 
 /** 채팅에서 표현 찾기: 누를 때만 최근 답변을 읽고, 승인한 후보만 한 번에 보낸다. */
 export async function find(app: App, params: Record<string, any> = {}): Promise<HTMLElement> {
@@ -851,6 +885,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     // (L44) 빈칸으로 고르기: 영어 표현과 뜻 제목을 숨기고, 실제로 출제될 자리를 단어 수만큼의 빈칸으로 보인다. 번역에서는 대응하는 부분이 확실할 때만 칠한다.
     // 화면 읽기용 이름 · 접는 단추 · 알림에도 정답을 넣지 않는다. [이 표현만 보기]로 그 줄만 열어 볼 수 있다. 고르는 방식과 선택은 서로 독립이다.
     let rowNo = 0;
+    const targetMap = new Map<string, string>();
     /** 이 후보를 담으면 실제로 가려질 자리(퀴즈가 쓰는 규칙 그대로) */
     const blankOf = (en: string, make: (sn: Sentence) => Card | null): { start: number; end: number } | undefined => {
       try {
@@ -862,30 +897,12 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       }
     };
     const blanks = (n: number) => h('span.ublanks.main', { role: 'img', 'aria-label': `빈칸 ${n}단어` }, Array.from({ length: n }, () => h('i.ublank', { 'aria-hidden': 'true' })));
-    /** 같은 말이 문장에 또 나온 자리: 가리되 출제 칸과 다르게 그린다(적을 단어 수로 세지 않게) */
-    const veil = () => h('span.ublanks.dup', { role: 'img', 'aria-label': '가린 말' }, h('i.ublank.dup', { 'aria-hidden': 'true' }));
-    /** 빈칸을 넣은 원문: 같은 말이 문장에 또 나오면(대소문자 무관, 독립된 낱말일 때만) 그것도 가린다. 다른 낱말의 일부(overlooked 안의 looked)는 그대로 둔다 */
-    const maskedEn = (en: string, r: { start: number; end: number }) => {
+    /** 빈칸을 넣은 원문: 출제 자리는 빈칸으로, 같은 말이 또 나온 자리와 **다른 줄의 정답**이 보이는 자리는 점선으로 가린다 */
+    const maskedEn = (en: string, r: { start: number; end: number }, key: string) => {
       const target = en.slice(r.start, r.end).trim();
       const n = target.split(/\s+/).length;
-      const low = target.toLowerCase();
-      const hide = (text: string): any[] => {
-        if (low.length < 2) return [text];
-        const out: any[] = [];
-        const hay = text.toLowerCase();
-        let from = 0;
-        let at = hay.indexOf(low);
-        while (at >= 0) {
-          // 독립된 낱말일 때만 가린다. 부분 일치는 건너뛰고 그다음 자리부터 계속 찾는다.
-          if (!/[A-Za-z0-9'’]/.test(text[at - 1] || '') && !/[A-Za-z0-9]/.test(text[at + low.length] || '')) {
-            out.push(text.slice(from, at), veil());
-            from = at + low.length;
-            at = hay.indexOf(low, from);
-          } else at = hay.indexOf(low, at + 1);
-        }
-        out.push(text.slice(from));
-        return out;
-      };
+      const others = [...targetMap].filter(([k, t]) => k !== key && !peek.has(k) && veilWorthy(t)).map(([, t]) => t);
+      const hide = (text: string) => veilText(text, [target, ...others]);
       return { n, nodes: [...hide(en.slice(0, r.start)), blanks(n), ...hide(en.slice(r.end))] };
     };
     const line = (o: { key: string; kind: 'd' | 'c' | 'a'; hint?: string; term: string; ko: string; en: any; koLine?: string; koTag?: string; tags?: any[]; foot?: any[]; act?: HTMLElement | null; need?: () => void; raw?: string; mask?: { start: number; end: number }; meaning?: string; exprId?: string; koSure?: boolean; study?: { ko: string; start?: number; end?: number } }) => {
@@ -895,7 +912,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       const hidden = bview && !peek.has(o.key) && !!o.raw && !!o.mask;
       const peekBtn = bview && o.raw && o.mask ? h('button.linkbtn.upeek', { type: 'button', 'data-peek': o.key, 'aria-expanded': String(!hidden), onclick: (e: Event) => (e.stopPropagation(), hidden ? peek.add(o.key) : peek.delete(o.key), rerender()) }, hidden ? '이 표현만 보기' : '다시 가리기') : null;
       if (hidden) {
-        const m = maskedEn(o.raw!, o.mask!);
+        const m = maskedEn(o.raw!, o.mask!, o.key);
         // 번역: 학습용 번역의 검증된 구간 → 확정된 기존 번역에서 확실히 찾은 구간. 참고 번역 · 문단 · 못 찾은 경우는 칠하지 않는다.
         const span = o.study && o.study.start !== undefined ? ([o.study.start, o.study.end!] as [number, number]) : !o.study && o.koSure && o.koLine && o.meaning ? koMeaningSpan(o.meaning, o.koLine, o.exprId || '') : undefined;
         const koText = o.study?.ko || o.koLine;
@@ -1140,6 +1157,15 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     const total = savedN.dict + savedN.ai;
     // (L34) 전체 선택은 바로 담을 수 있는 것(사전 · 위치가 정해진 AI 추천)에만 적용한다. 뜻 확인은 뜻을 정해야 고른 것이 된다.
     const selectable = [...picks.map(dKey), ...recs.filter((r) => (r.start ?? r.cand.start) !== undefined).map(aKey)].filter((k) => !saved.has(k));
+    // (L44) 가려 둔 줄들의 출제 낱말: 다른 줄의 문장과 AI 문장 고르기에서도 가린다(한 줄의 정답이 다른 줄에서 보이지 않게).
+    targetMap.clear();
+    if (bview) {
+      const put = (k: string, en: string, make: (sn: Sentence) => Card | null) => { const r = blankOf(en, make); if (r) targetMap.set(k, en.slice(r.start, r.end).trim()); };
+      for (const p of picks) put(dKey(p), p.en, (sn) => cardFromMatch(sn, p.match, { id: 'peek', at: '' }));
+      for (const c of confirms) put(cKey(c), c.en, (sn) => cardFromMatch(sn, c.match, { id: 'peek', at: '' }));
+      for (const r of recs) { const at = r.start ?? r.cand.start; if (at !== undefined) put(aKey(r), r.source.en, (sn) => makeCardFromCandidate(sn, r.cand, at, app.store.clock)); }
+    }
+    st.veil = bview ? [...targetMap].filter(([k]) => !peek.has(k)).map(([, t]) => t) : [];
     const dictSec = section('sec-dict', '바로 담기', picks.length, picks.map(dKey), picks.map(dictRow));
     const unpicked = confirms.filter((c) => !picked[cKey(c)] && !saved.has(cKey(c)));
     // 뜻을 차례로 고르는 지름길: 아직 고르지 않은 후보를 하나씩 연다(고르기만 한다. 담는 것은 아래 단추다).
@@ -1342,7 +1368,20 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
           },
         },
         h('span.check', { html: ICON.check }),
-        h('div.grow', h('div.en', { style: 'margin-top:0' }, c.en), c.ko ? h('div.ko', c.ko) : null),
+        h(
+          'div.grow',
+          // (L44) 빈칸으로 고르는 중이면 여기서도 가려 둔 정답 낱말을 가린다. [원문 보기]로 그 문장만 열 수 있고, 보내기 전 확인 화면에서는 보내는 글 전체가 보인다.
+          (() => {
+            const targets = (st.veil || []).filter((t) => (t.trim().length >= 2));
+            const nodes = targets.length && !(st.aiPeek ??= new Set<string>()).has(c.n) ? veilText(c.en, targets) : [c.en];
+            const veiled = nodes.length > 1;
+            const en = h('div.en', { style: 'margin-top:0', 'data-veiled': veiled ? '1' : undefined }, nodes);
+            return veiled
+              ? [en, h('button.linkbtn.upeek', { type: 'button', 'data-ai-peek': c.n, onclick: (e: Event) => (e.stopPropagation(), st.aiPeek!.add(c.n), en.replaceChildren(c.en), en.removeAttribute('data-veiled'), (e.currentTarget as HTMLElement).remove()) }, '원문 보기')]
+              : en;
+          })(),
+          c.ko ? h('div.ko', c.ko) : null,
+        ),
       ),
     ),
   );
