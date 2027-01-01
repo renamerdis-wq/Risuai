@@ -9873,6 +9873,9 @@ async function chooseDevice(page) {
       await p.context().close();
       p = await start();
       v = await until(p, 4);
+      // (2.4.2) 빈칸 바로 뒤의 쉼표는 마지막 칸 옆에 붙어 있고(다음 줄 맨 앞에 혼자 떨어지지 않음), 뒤 글은 쉼표 없이 이어진다. 칸의 값에는 들지 않는다
+      const tail = await dev(p, () => { const t = document.querySelector('#q-slot-tail'); const last = [...document.querySelectorAll('#q-slots input')].pop(); const tr = t ? t.getBoundingClientRect() : null; const lr = last.getBoundingClientRect(); const line = document.querySelector('.q-line'); const after = line.textContent.slice(line.textContent.indexOf('As') + 2).trim(); return { text: t ? t.textContent : null, sameRow: !!tr && tr.top >= lr.top - 2 && tr.bottom <= lr.bottom + 2, right: !!tr && tr.left >= lr.right - 1 && tr.left - lr.right < 8, after: after.slice(0, 14), commas: (line.textContent.match(/,/g) || []).length, val: last.value }; });
+      expect(tail.text === ',' && tail.sameRow && tail.right && tail.commas === 1 && tail.val === '', `${tag} 빈칸 뒤 쉼표: 마지막 칸 바로 옆 같은 줄에 하나만 보이고 칸의 값은 아님: ` + JSON.stringify(tail));
       expect(v.n === 4 && v.pill === '영어 4단어' && v.inCard && v.fits && v.rows >= 1, `${tag} 긴 표현(4단어): 칸 4개가 카드 안에서 줄바꿈되고 넘치지 않음(${v.rows}줄): ` + JSON.stringify({ target: v.target, rows: v.rows, inCard: v.inCard, fits: v.fits }));
       await p.locator('#q-slots input').nth(0).click();
       await p.keyboard.type('a matter of fact');
@@ -9882,6 +9885,27 @@ async function chooseDevice(page) {
       await p.keyboard.press('Enter');
       await p.waitForSelector('#q-next');
       expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
+  await test('2.4.2 제출 단추 아래 여백: 키보드가 올라온 만큼 아주 낮은 화면(320×310 · 390×395)에서도 칸에 초점을 두면 [제출]이 다 보이고 아래에 8px 이상 남는다', async () => {
+    for (const [w, hgt] of [[320, 310], [390, 395]]) {
+      const p = await open('date=2026-12-23&chat=empty', undefined, { viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+      await skipOnboarding(p);
+      await dev(p, () => window.__dev.app.store.chooseStorage('device'));
+      await seedCards(p, [{ en: 'Please turn off the light before you go.', ko: '가기 전에 불을 꺼 주세요.', quote: 'turn off', blank: 'turn off', meaning: '(불 등을) 끄다' }]);
+      await p.locator('.actionbar .btn.pri').click();
+      await p.waitForSelector('input.blank');
+      // 문제가 열리면 첫 칸에 초점이 가고, 잠시 뒤 [제출]이 보이도록 맞춰진다. 그 뒤 칸을 직접 눌러도 그대로다.
+      await p.waitForTimeout(1300);
+      const auto = await dev(p, () => Math.round((innerHeight - document.querySelector('#q-submit').getBoundingClientRect().bottom) * 100) / 100);
+      await p.locator('input.blank').click();
+      await p.waitForTimeout(950);
+      const r = await dev(p, () => { const b = document.querySelector('#q-submit').getBoundingClientRect(); const s = document.querySelector('#q-slots input').getBoundingClientRect(); const m = document.querySelector('main'); return { m: [m.scrollTop, m.scrollHeight, m.clientHeight, m.className, Math.round(m.getBoundingClientRect().bottom)], bottom: Math.round(b.bottom * 100) / 100, top: Math.round(b.top), h: innerHeight, gap: Math.round((innerHeight - b.bottom) * 100) / 100, slotTop: Math.round(s.top), focus: document.activeElement === document.querySelector('#q-slots input') }; });
+      expect(auto >= 8 && r.gap >= 8 && r.top >= 0 && r.focus, `${w}×${hgt} 칸에 초점: [제출] 아래 여백 ${auto}px → 눌러도 ${r.gap}px(8px 이상): ` + JSON.stringify(r));
+      if (w === 320) await shot(p, '207-submit-gap-320');
+      expect(p.errors.length === 0, `${w}px: 오류 없음: ` + p.errors.join(' | '));
       await p.context().close();
     }
   });

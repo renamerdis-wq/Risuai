@@ -29,10 +29,25 @@ describe('사전 4차 창작 예문 66건(규칙을 만들 때 쓴 자료: 독�
   it('자동으로 확정하는 것은 없다', () => {
     expect(rows.filter((r) => r.auto)).toEqual([]);
   });
-  it('65/66: 남는 하나는 두 문장을 한 문자열로 넣은 경우뿐이다(둘째 문장 첫머리의 대문자)', () => {
-    const bad = rows.filter((r) => !r.ok);
-    expect(bad.map((r) => r.en)).toEqual(['“I can wait,” he said. “Possibly until dawn?”']);
+  it('66/66: 두 문장을 한 문자열로 넣어도 둘째 문장 첫머리의 Possibly 를 찾는다', () => {
+    expect(rows.filter((r) => !r.ok).map((r) => r.en)).toEqual([]);
     expect(rows.length).toBe(66);
+  });
+  it('이어지는 대사 등 추가 22건(찌삐삐 후속): 모두 기대한 결과이고 자동 확정은 없다', () => {
+    const extra = runCases('../docs/qa-241-possibly/extra.txt');
+    expect(extra.length).toBe(22);
+    expect(extra.filter((r) => !r.ok).map((r) => r.en)).toEqual([]);
+    expect(extra.filter((r) => r.auto)).toEqual([]);
+  });
+  it('문장 끝 부호 뒤의 Possibly 만 낱말로 본다: 이름 · 제목 · 호칭과 머리글자 뒤, 그리고 다른 대문자 낱말은 그대로 건너뛴다', () => {
+    const find = (en: string, id = 'w.possibly') => matchWords(en, wordIndex()).find((m) => m.exprId === id);
+    for (const en of ['“I will wait.” “Possibly until Friday?”', '"Not today." "Possibly next week?"', '“Not now. Possibly after supper.”']) {
+      const m = find(en)!;
+      expect([m.opts?.length, m.lead ?? [], !!m.auto], en).toEqual([4, [], false]);
+    }
+    for (const en of ['Dr. Possibly arrived early.', 'Miss J. Possibly came in.', 'She called her cat Possibly.', 'The book was titled “Possibly Tomorrow”.', 'The editor circled POSSIBLY twice.']) expect(find(en), en).toBeUndefined();
+    // 다른 낱말에는 넓히지 않았다: 문장 끝 뒤의 대문자 Still 은 여전히 건너뛴다(이름 제외 규칙 유지).
+    expect(find('“I will wait.” “Still here?”', 'w.still')).toBeUndefined();
   });
   it('possibly: 부탁은 혹시, 의문사 의문문은 도대체, 부정 평서문은 도저히, 평서문은 어쩌면, 억양에 달린 것은 보류', () => {
     const lead = (en: string) => { const m = matchWords(en, wordIndex()).find((x) => x.answer.toLowerCase() === 'possibly')!; return (m.lead || []).map((id) => id.split(':').pop()).join(); };

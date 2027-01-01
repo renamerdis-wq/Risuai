@@ -8,8 +8,8 @@ import { matchSentence, matchWords } from '../src/core/lexicon';
 import { advIndex, commonIndex, rpIndex, wordIndex } from '../src/core/lexiconData';
 
 export interface Row { word: string; want: string; en: string; found: boolean; auto: boolean; lead: string[]; choices: number; phrases: string[]; ok: boolean }
-export function runCases(): Row[] {
-  const lines = readFileSync(new URL('../docs/adverbs4/cases.txt', import.meta.url), 'utf8').trim().split('\n');
+export function runCases(file = '../docs/adverbs4/cases.txt'): Row[] {
+  const lines = readFileSync(new URL(file, import.meta.url), 'utf8').trim().split('\n');
   return lines.map((line) => {
     const [word, want, ...rest] = line.split(' ');
     const en = rest.join(' ');
@@ -22,6 +22,9 @@ export function runCases(): Row[] {
   });
 }
 if (process.argv[1]?.endsWith('adverbs4.ts')) {
+  const extra = runCases('../docs/qa-241-possibly/extra.txt');
+  console.log(`이어지는 대사 등 추가 ${extra.filter((r) => r.ok).length}/${extra.length}`);
+  for (const r of extra.filter((x) => !x.ok)) console.log('추가 불일치', JSON.stringify(r));
   const rows = runCases();
   for (const r of rows.filter((x) => !x.ok)) console.log('불일치', JSON.stringify(r));
   const by = (w: string) => rows.filter((r) => r.word === w);

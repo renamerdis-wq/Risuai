@@ -495,6 +495,8 @@ export function quiz(app: App): HTMLElement {
   let input: HTMLInputElement | null = null;
   let blank: HTMLElement;
   let getSlots: () => HTMLInputElement[] = () => [];
+  /** 마지막 칸 옆에 붙여 보인 문장부호(뒤 글에서는 그만큼 건너뛴다) */
+  let slotTail = '';
   // 틀린 뒤에는 '다시 제출'로 바꿔 지금이 재시도임을 알린다.
   const submitBtn = btn(st.wrongs > 0 ? '다시 제출' : '제출', () => submitTyped(getSlots().length ? getSlots().map((x) => x.value.trim()).filter(Boolean).join(' ') : st.value), 'pri', { id: 'q-submit', disabled: !st.value.trim() });
   if (st.finished) blank = h('span.blank.' + (st.restored ? 'ok' : 'shown'), q.target);
@@ -505,6 +507,9 @@ export function quiz(app: App): HTMLElement {
     // 여러 단어를 붙여 넣으면 칸마다 나눠 담는다. 마지막 칸은 띄어쓰기를 그대로 받는다(단어 수가 다른 인정 답도 적을 수 있게: 넘치는 단어는 마지막 칸에 남는다).
     const targetWords = q.target.trim().split(/\s+/);
     const N = targetWords.length;
+    // (2.4.2) 빈칸 바로 뒤의 문장부호(쉼표 · 마침표 · 닫는 따옴표 등)는 마지막 칸 옆에 붙여 둔다: 다음 줄 맨 앞에 혼자 떨어지지 않게.
+    // 보여 주기만 한다(칸의 값이 아니다: 채점에는 들어가지 않는다).
+    slotTail = (sentence.en.slice(q.range.end).match(/^[,.;:!?…'"’”)\]]+/) || [''])[0];
     const spread = (text: string, from = 0, into: string[] = Array.from({ length: N }, () => '')) => {
       const ws = text.trim().split(/\s+/).filter(Boolean);
       for (let k = from; k < N; k++) into[k] = k < N - 1 ? ws.shift() || '' : ws.join(' ');
@@ -546,7 +551,8 @@ export function quiz(app: App): HTMLElement {
       // 화면이 좁아 단서가 위로 밀려났고 되돌릴 여유가 있으면 단서를 다시 보이게 한다.
       const top = main.getBoundingClientRect().top;
       const hidden = top - clue.getBoundingClientRect().top;
-      const spare = main.getBoundingClientRect().bottom - bar.getBoundingClientRect().bottom;
+      // (2.4.2) [제출] 아래에 12px 은 남긴다: 단서를 되살리느라 단추를 화면 바닥에 붙이지 않는다.
+      const spare = main.getBoundingClientRect().bottom - bar.getBoundingClientRect().bottom - 12;
       if (hidden > 0 && spare > 0) main.scrollTop -= Math.min(hidden + 8, spare);
     };
     targetWords.forEach((word, i) => {
@@ -646,7 +652,7 @@ export function quiz(app: App): HTMLElement {
     });
     input = slots[0];
     // 힌트는 칸마다 그 단어의 것을 아래에 둔다(화면 읽기에는 아래의 한 줄 힌트가 읽힌다).
-    blank = h('span.slots' + (N > 1 ? '.multi' : ''), { id: 'q-slots', 'data-words': String(N) }, slots.map((el, i) => h('span.slot-cell', el, hintParts.length === N ? h('span.slot-hint', { 'aria-hidden': 'true' }, hintParts[i]) : null)));
+    blank = h('span.slots' + (N > 1 ? '.multi' : ''), { id: 'q-slots', 'data-words': String(N) }, slots.map((el, i) => h('span.slot-cell', i === N - 1 && slotTail ? h('span.slot-in', el, h('span.slot-tail', { id: 'q-slot-tail' }, slotTail)) : el, hintParts.length === N ? h('span.slot-hint', { 'aria-hidden': 'true' }, hintParts[i]) : null)));
     getSlots = () => slots;
   }
   /* ----- 문장: 학습 표현 전체(보라색 덩어리)와 실제로 입력할 빈칸을 구분해 보여준다 ----- */
@@ -685,7 +691,7 @@ export function quiz(app: App): HTMLElement {
           return next ? [core, h('span.expr-gap', tap.words(en.slice(c.end, next.start), c.end))] : [core];
         }),
       ]
-    : [h(exprCls + slotCls, { 'data-expr': card.answer }, tap.words(en.slice(es, q.range.start), es), blank, tap.words(en.slice(q.range.end, ee), q.range.end))];
+    : [h(exprCls + slotCls, { 'data-expr': card.answer }, tap.words(en.slice(es, q.range.start), es), blank, tap.words(en.slice(Math.min(ee, q.range.end + slotTail.length), ee), Math.min(ee, q.range.end + slotTail.length)))];
   // 번역은 영문 카드 아래에서 펼친다. 기본은 접힘이고, 펼쳐도 힌트나 오답으로 치지 않는다.
   // (L37) 내장 예문 카드는 사람이 지정한 구간만 쓴다(번역이 바뀌었으면 생략). 그 밖의 카드는 기존처럼 확실히 찾았을 때만 칠한다.
   const exSpan = hasKo ? exampleKoSpan(card, sentence) : undefined;
@@ -745,7 +751,7 @@ export function quiz(app: App): HTMLElement {
   const sentenceBox = h(
     'div.card',
     { onkeydown: tap.onKey },
-    h('div.en.q-line', vs > 0 ? '… ' : '', tap.words(en.slice(vs, es), vs), exprSpan, tap.words(en.slice(ee, ve), ee), ve < en.length ? ' …' : ''),
+    h('div.en.q-line', vs > 0 ? '… ' : '', tap.words(en.slice(vs, es), vs), exprSpan, tap.words(en.slice(Math.max(ee, Math.min(ve, q.range.end + slotTail.length)), ve), Math.max(ee, Math.min(ve, q.range.end + slotTail.length))), ve < en.length ? ' …' : ''),
     tap.panel,
     tap.tip,
     q.clause

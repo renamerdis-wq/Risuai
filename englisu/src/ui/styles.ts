@@ -163,6 +163,11 @@ input:is(.blank,.slot){font-family:inherit;font-size:inherit;outline:none;border
 .slots{display:flex;flex-wrap:wrap;gap:6px 8px;max-width:100%;margin:6px 0 8px}
 .slot-cell{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
 .q-line .expr.has-slots{background:none;box-shadow:none;padding:0;border-radius:0}
+.slot-in{display:inline-flex;align-items:flex-end;max-width:100%}
+.slot-in input.slot{min-width:0;flex:0 1 auto}
+.slot-tail{padding:0 0 6px 2px;font-weight:400;color:var(--ink);background:none;white-space:pre}
+/* (2.4.2) 적는 동안 [제출] 아래에 숨 쉴 자리를 둔다(키보드가 올라와 화면이 낮을 때 단추가 바닥에 붙지 않게) */
+.typing .actionbar.inline{scroll-margin-bottom:12px;margin-bottom:12px}
 .q-line .expr.has-slots>.tw{background:var(--pri-soft);box-shadow:inset 0 -2px 0 var(--pri);border-radius:6px;padding:3px 2px}
 .q-line .slots input.slot{min-width:0;min-height:44px;margin:0;background:var(--pri-soft);border:1px solid rgba(120,90,220,.28);border-bottom:3px solid var(--pri);border-radius:10px;padding:4px 6px}
 .q-line .slots input.slot:focus{background:var(--card);border-color:var(--pri);box-shadow:0 0 0 3px rgba(120,90,220,.18)}

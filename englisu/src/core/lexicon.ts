@@ -692,7 +692,14 @@ export function matchWords(en: string, index: WordIndex, taken: { start: number;
     const isFirst = first;
     first = false;
     if (/['’]/.test(t.text)) continue;
-    if (!isFirst && /^[A-Z]/.test(t.text)) continue;
+    if (!isFirst && /^[A-Z]/.test(t.text)) {
+      // 문장 가운데의 대문자 낱말은 이름일 수 있어 건너뛴다. 다만 한 덩어리로 남은 두 대사(“I will wait.” “Possibly until Friday?”)의
+      // 둘째 첫머리에 온 Possibly 는 낱말로 본다: 문장 끝 부호(와 닫는 따옴표) 바로 뒤일 때만이고, 호칭 · 머리글자(Dr. · J.) 뒤는 이름으로 남긴다.
+      // (사전 4차 후속) 다른 낱말에는 넓히지 않는다: 이름 제외 규칙은 그대로다.
+      if (t.text !== 'Possibly') continue;
+      const before = en.slice(0, t.start);
+      if (!/[.!?]["”]?\s+["“]?\s*$/.test(before) || /\b(?:mr|mrs|ms|dr|prof|sr|jr|st|[a-z])\.\s*$/i.test(before)) continue;
+    }
     if ((t.start > 0 && /[-‐‑_0-9]/.test(en[t.start - 1])) || (t.end < en.length && /[-‐‑_0-9]/.test(en[t.end]))) continue;
     if (taken.some((r) => t.start < r.end && r.start < t.end)) continue;
     const list = index.byForm.get(t.text.toLowerCase());
