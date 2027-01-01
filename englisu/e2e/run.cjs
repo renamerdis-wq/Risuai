@@ -1790,7 +1790,7 @@ async function chooseDevice(page) {
           expect(free || (before.stock[food] || 0) - (after.stock[food] || 0) === 1, `${tag} ${name}: 수량은 한 번만 줆: ` + JSON.stringify([before.stock[food], after.stock[food]]));
           const hungry = after.cls.includes('dirty') || after.cls.includes('hungry') || after.cls.includes('starving');
           if (dusty) expect(!after.snack && after.loop === 'dust' && after.layers.length === 0 && !after.outfit && (hungry ? after.mode === 'sad' && after.frame >= 18 : after.mode === 'idle' && after.frame <= 8), `${tag} ${name}: 먹은 뒤 ${hungry ? '허기가 남아 시무룩' : '허기가 풀려 꼬질이 대기'}으로, 옷 · 깨끗한 얼굴 없음: ` + JSON.stringify({ cls: after.cls, mode: after.mode, frame: after.frame, outfit: after.outfit, full: after.full }));
-          else expect(!after.snack && !after.loop && after.layers.length === 0, `${tag} ${name}: 먹은 뒤 평소 모습(얼룩 동작 없음): ` + JSON.stringify({ cls: after.cls, outfit: after.outfit }));
+          else expect(!after.snack && (!after.loop || after.loop === 'berry') && after.layers.length === 0, `${tag} ${name}: 먹은 뒤 평소 모습(얼룩 동작 없음 · 딸기 옷이면 V6 대기): ` + JSON.stringify({ cls: after.cls, outfit: after.outfit }));
           if (w === 390 && dusty && (food === 'strawberry' || food === 'walnut' || food === 'acorn')) { /* 정지 화면은 아래에서 따로 찍는다 */ }
           await toHome(p);
         }
@@ -1922,7 +1922,7 @@ async function chooseDevice(page) {
             await p.waitForFunction(() => !document.querySelector('canvas.duet'), undefined, { timeout: 9000 });
             await p.waitForTimeout(400);
             const end = await dev(p, () => { const m = document.querySelector('.study .mascot'); return { loop: m.dataset.loop || null, mode: m.dataset.dustMode || null, layers: m.querySelectorAll('.snack i').length, berry: (window.__dev.app.store.data.care.pantry.stock || {}).strawberry || 0, full: Math.round(window.__dev.app.store.data.care.m.full) }; });
-            expect(end.layers === 0 && end.berry === 0 && end.full === 65 && (dusty ? end.loop === 'dust' && end.mode === 'idle' : !end.loop), `${tag} ${name}: 끝나면 ${dusty ? '꼬질이 대기' : '평소 모습'}, 수량 · 회복은 그대로: ` + JSON.stringify(end));
+            expect(end.layers === 0 && end.berry === 0 && end.full === 65 && (dusty ? end.loop === 'dust' && end.mode === 'idle' : !end.loop || end.loop === 'berry'), `${tag} ${name}: 끝나면 ${dusty ? '꼬질이 대기' : '평소 모습'}, 수량 · 회복은 그대로: ` + JSON.stringify(end));
             await toHome(p);
           } else {
             // 오늘 화면에도 같은 서재가 있어 장면은 제 시간까지 이어진다(기존 동작). 다른 탭에 다녀오면 남은 장면 없이 끝난다
@@ -6995,7 +6995,7 @@ async function chooseDevice(page) {
       await careSet(p, { full: 100 });
       await p.waitForTimeout(300);
       v = await view();
-      expect(/idle/.test(v.cls) && v.outfit === outfit && !v.loop, `${tag} 배가 부르면 입은 옷의 평소 모습: ` + JSON.stringify(v));
+      expect(/idle/.test(v.cls) && v.outfit === outfit && (outfit === 'strawberry' ? v.loop === 'berry' : !v.loop), `${tag} 배가 부르면 입은 옷의 평소 모습(딸기는 V6 대기): ` + JSON.stringify(v));
       expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
       await p.context().close();
     }
