@@ -12,7 +12,7 @@ import { koMeaningSpan } from '../../core/koSpan';
 import { CONFIG } from '../../core/config';
 import { newId } from '../../core/dates';
 import { cardFromMatch, knownKeys, knownWordIds, matchSentence, POS_KO, scanAll, wordAsMatch, type LexPick, type ScanResult } from '../../core/lexicon';
-import { advIndex, BASIC_VERBS, commonIndex, RP_LEXICON, rpEntry, rpIndex, WORD_LEXICON, wordEntry, wordIndex } from '../../core/lexiconData';
+import { advIndex, BASIC_VERBS, commonBaseIndex, commonIndex, RP_LEXICON, rpEntry, rpIndex, WORD_LEXICON, wordEntry, wordIndex } from '../../core/lexiconData';
 import { fillPhrases, planWords } from '../../core/lexContext';
 import { judgeWord, knownWordSenses, optionKnown } from '../../core/wordKnown';
 import { pairedKo, suggestSenses, type SenseHint } from '../../core/senseHint';
@@ -175,7 +175,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         const wopt = { level: learnerLevel(app), saved: data.sentences.map((s) => s.en), known: new Set([...knownWordIds(data.cards), ...kn.keys()]), judge: (m: Parameters<typeof judgeWord>[0]) => judgeWord(m, kn), takenSentences: new Set(st.scan.candidates.map((c) => c.en)), max: 3 };
         const asPick = (w: { en: string; msgId?: string; ko?: string; approx?: boolean; koPara?: string; match: any }): LexPick => ({ en: w.en, msgId: w.msgId, ko: w.ko, approx: w.approx, koPara: w.koPara, match: wordAsMatch(w.match) }) as LexPick;
         // 자주 쓰는 표현 보충을 낱말보다 먼저 고른다: 표현이 잡힌 문장은 표현으로 배우는 편이 낫다(16차 검수).
-        st.fills = fillPhrases(r.recent.answers, commonIndex(), { level: learnerLevel(app), have: st.scan.candidates.length, taken: wopt.takenSentences, saved: data.sentences.map((s) => s.en), known: knownKeys(data.cards) });
+        st.fills = fillPhrases(r.recent.answers, commonIndex(), { base: commonBaseIndex(), level: learnerLevel(app), have: st.scan.candidates.length, taken: wopt.takenSentences, saved: data.sentences.map((s) => s.en), known: knownKeys(data.cards) });
         // 낱말: 초급은 자기 수준 두 칸 먼저 · 20단어 이내, 그 밖은 기존 순서 뒤 빈자리에 고급 낱말을 보탠다. 보충 표현이 차지한 문장은 쓰지 않는다.
         const plan = planWords(r.recent.answers, rpIndex(), wordIndex(), advIndex(), BASIC_VERBS, { ...wopt, cover: commonIndex(), takenSentences: new Set([...wopt.takenSentences, ...st.fills.map((f) => f.en)]) });
         st.words = plan.own.map(asPick);

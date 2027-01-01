@@ -20,7 +20,8 @@ describe('사전 4차 자료', () => {
   });
   it('just · still · even · rather · quite: 새로 들어갔고 빈자리만 채우는 낱말로 표시돼 있다', () => {
     for (const id of ['w.just', 'w.still', 'w.even', 'w.rather', 'w.quite']) expect([(entry(id) as any).fillOnly, entry(id).revision], id).toEqual([true, 1]);
-    expect([...wordIndex().fillIds!].sort()).toEqual(['w.even', 'w.just', 'w.quite', 'w.rather', 'w.still']);
+    for (const id of ['w.even', 'w.just', 'w.quite', 'w.rather', 'w.still']) expect(wordIndex().fillIds!.has(id), id).toBe(true);
+    expect(wordIndex().fillIds!.size).toBe(533); // (사전 5~7차) 새 낱말 528개도 빈자리만 채운다
   });
 });
 

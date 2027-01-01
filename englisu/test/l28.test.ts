@@ -147,7 +147,8 @@ describe('1.81.0 첫인사 문장과 사전', () => {
     const a = [{ ...extractAnswer('Please sit down by the window. Please turn off the light. Rain tapped on the glass.'), recency: 0, msgId: 'm' }];
     const scan = scanAll(a, rpIndex(), { level: 'A2' });
     const taken = new Set(scan.candidates.map((c) => c.en));
-    const fills = fillPhrases(a, commonIndex(), { level: 'A2', have: scan.candidates.length, taken });
+    const { commonBaseIndex } = await import('../src/core/lexiconData');
+    const fills = fillPhrases(a, commonIndex(), { base: commonBaseIndex(), level: 'A2', have: scan.candidates.length, taken });
     const off = fills.find((f) => f.match.exprId === 'en.turn_off')!;
     expect(off.en).toBe('Please turn off the light.');
     expect(off.match.ko).toBe('(불 · 기기를) 끄다');

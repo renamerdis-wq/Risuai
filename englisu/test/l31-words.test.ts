@@ -51,7 +51,8 @@ describe('L31 자료', () => {
     expect(validateWords([...(wAdv as WordEntry[]), ...(wL28 as WordEntry[])])).toEqual([]);
     const withOpts = all.filter((e) => e.senses.some((s) => s.options));
     // L31의 821개 + (L34) w.wind + (사전 3차) 새 낱말 17개 + 풀이가 새로 붙은 bored = 840
-    expect(withOpts.length).toBe(848); // (L42-2) possibly · (사전 4차) hardly · actually 와 새 낱말 다섯
+    expect(withOpts.length).toBe(1376); // (사전 5~7차) 새 낱말 528개는 모두 품사별 풀이를 가진다
+    // 이전 값 848: // (L42-2) possibly · (사전 4차) hardly · actually 와 새 낱말 다섯
     expect(withOpts.every((e) => e.senses.every((s) => s.id && s.ko))).toBe(true);
     // 기존 문맥 뜻(near · nearAfter)은 그대로 남아 있다
     expect(wordEntry('w.hang')!.senses.find((s) => s.id === 'weather')!.near).toContain('fog');

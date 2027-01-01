@@ -28,6 +28,12 @@ export function commonIndex(): LexIndex {
   return (cachedCommon ??= buildIndex(rawCommon as LexEntry[]));
 }
 
+let cachedCommonBase: LexIndex | undefined;
+/** (사전 5~7차) 나중에 넣은 표현을 뺀 보충 표현 사전: 보충 표현을 고를 때 이것으로 먼저 고른다(기존 후보와 순서가 바뀌지 않게) */
+export function commonBaseIndex(): LexIndex {
+  return (cachedCommonBase ??= buildIndex((rawCommon as LexEntry[]).filter((e) => !e.late)));
+}
+
 export const RP_LEXICON = { name: '내장 사전', entries: (raw as LexEntry[]).length + (rawCommon as LexEntry[]).length };
 
 let byId: Map<string, LexEntry> | undefined;

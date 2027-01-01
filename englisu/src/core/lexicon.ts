@@ -52,6 +52,8 @@ export interface LexSense {
   levelHint?: Cefr;
 }
 export interface LexEntry {
+  /** (사전 5~7차) 나중에 넣은 보충 표현: 보충 표현을 고를 때 기존 표현 뒤의 남은 자리만 채운다 */
+  late?: boolean;
   id: string;
   revision: number;
   display: string;
@@ -163,6 +165,8 @@ export interface LexIndex {
   byFirst: Map<string, Compiled[]>;
   entries: number;
   patterns: number;
+  /** (사전 5~7차) 나중에 넣은 표현의 ID(고를 때 기존 표현 뒤의 남은 자리만 채운다) */
+  late?: Set<string>;
 }
 
 /** 뒤따르는 낱말 조건에 쓰는 묶음 */
@@ -191,7 +195,7 @@ export function buildIndex(entries: LexEntry[]): LexIndex {
       }
     });
   }
-  return { byFirst, entries: count, patterns };
+  return { byFirst, entries: count, patterns, late: new Set(entries.filter((e) => e.late).map((e) => e.id)) };
 }
 
 export interface LexMatch {

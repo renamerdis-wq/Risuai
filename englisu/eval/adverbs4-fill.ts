@@ -36,10 +36,11 @@ for (let i = 1; i <= 9; i++)
       const now = plan(b.replies, level);
       const s = (stat[level] ??= { rows: 0, same: 0, added: 0, dropped: 0, reordered: 0, other: 0, fill: 0 });
       s.rows++;
-      const kept = now.filter((x) => !FILL.includes(x));
+      const isFill = (x: string) => FILL.includes(x) || !!wordIndex().fillIds?.has(x);
+      const kept = now.filter((x) => !isFill(x));
       if (was.some((x) => !now.includes(x))) s.dropped++;
       else if (kept.join() !== was.join()) (kept.length === was.length ? s.reordered++ : s.other++);
-      const extra = now.filter((x) => FILL.includes(x));
+      const extra = now.filter(isFill);
       if (extra.length) { s.added++; s.fill += extra.length; adds.push(`${i}\t${b.id}\t${level}\t${was.join()}\t${now.join()}`); if (now.slice(0, was.length).join() !== was.join() || was.length + extra.length > 3) s.other++; }
       else if (now.join() === was.join()) s.same++;
     }

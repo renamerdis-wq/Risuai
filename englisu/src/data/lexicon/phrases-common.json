@@ -1860,5 +1860,9994 @@
     ],
     "source": "original",
     "review": "draft"
+  },
+  {
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "id": "en.at_a_loss_for_words",
+    "display": "at a loss for words",
+    "tags": [
+      "daily"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "무슨 말을 해야 할지 모르는",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "at",
+          "a",
+          "loss",
+          "for",
+          "words"
+        ],
+        "mask": [
+          4
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "late": true
+  },
+  {
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "id": "en.in_the_blink_of_an_eye",
+    "display": "in the blink of an eye",
+    "tags": [
+      "daily"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "눈 깜짝할 사이에",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "the",
+          "blink",
+          "of",
+          "an",
+          "eye"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "late": true
+  },
+  {
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "id": "en.out_of_the_blue",
+    "display": "out of the blue",
+    "tags": [
+      "daily"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "뜬금없이, 갑자기",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "out",
+          "of",
+          "the",
+          "blue"
+        ],
+        "mask": [
+          3
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "late": true
+  },
+  {
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "id": "en.in_the_dead_of_night",
+    "display": "in the dead of night",
+    "tags": [
+      "daily"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "한밤중에",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "the",
+          "dead",
+          "of",
+          "night"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "late": true
+  },
+  {
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "id": "en.in_the_nick_of_time",
+    "display": "in the nick of time",
+    "tags": [
+      "daily"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "아슬아슬하게 제때에",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "the",
+          "nick",
+          "of",
+          "time"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "late": true
+  },
+  {
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "id": "en.on_the_verge_of",
+    "display": "on the verge of",
+    "tags": [
+      "daily"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "막 ~하려는 참인",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "on",
+          "the",
+          "verge",
+          "of"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "late": true
+  },
+  {
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "id": "en.without_a_second_thought",
+    "display": "without a second thought",
+    "tags": [
+      "daily"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "두 번 생각하지 않고 선뜻",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "without",
+          "a",
+          "second",
+          "thought"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "late": true
+  },
+  {
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "id": "en.in_the_long_run",
+    "display": "in the long run",
+    "tags": [
+      "daily"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "장기적으로 보면",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "the",
+          "long",
+          "run"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "late": true
+  },
+  {
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "id": "en.at_the_crack_of_dawn",
+    "display": "at the crack of dawn",
+    "tags": [
+      "daily"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "동이 트자마자",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "at",
+          "the",
+          "crack",
+          "of",
+          "dawn"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "late": true
+  },
+  {
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "id": "en.in_the_back_of_one_mind",
+    "display": "in the back of one's mind",
+    "tags": [
+      "daily"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "마음 한구석에",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "the",
+          "back",
+          "of",
+          {
+            "slot": "poss"
+          },
+          "mind"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "late": true
+  },
+  {
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "id": "en.in_a_hushed_voice",
+    "display": "in a hushed voice",
+    "tags": [
+      "daily"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "목소리를 낮춰 조용히",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "a",
+          "hushed",
+          "voice"
+        ],
+        "mask": [
+          2
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "late": true
+  },
+  {
+    "revision": 1,
+    "source": "original",
+    "review": "draft",
+    "id": "en.with_bated_breath",
+    "display": "with bated breath",
+    "tags": [
+      "daily"
+    ],
+    "senses": [
+      {
+        "id": "main",
+        "ko": "숨을 죽이고 조마조마하게",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "with",
+          "bated",
+          "breath"
+        ],
+        "mask": [
+          1
+        ],
+        "sense": "main",
+        "auto": false
+      }
+    ],
+    "late": true
+  },
+  {
+    "id": "en.every_other_day",
+    "revision": 1,
+    "display": "every other day",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "하루 걸러 한 번씩",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "every",
+          "other",
+          "day"
+        ],
+        "sense": "main",
+        "mask": [
+          1
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.day_after_day",
+    "revision": 1,
+    "display": "day after day",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "날마다 계속",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "day",
+          "after",
+          "day"
+        ],
+        "sense": "main",
+        "mask": [
+          1
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.from_time_to_time",
+    "revision": 1,
+    "display": "from time to time",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "때때로",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "from",
+          "time",
+          "to",
+          "time"
+        ],
+        "sense": "main",
+        "mask": [
+          1
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.for_the_most_part",
+    "revision": 1,
+    "display": "for the most part",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "대체로",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "for",
+          "the",
+          "most",
+          "part"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.at_short_notice",
+    "revision": 1,
+    "display": "at short notice",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "갑작스러운 통보에도",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "at",
+          "short",
+          "notice"
+        ],
+        "sense": "main",
+        "mask": [
+          1
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.at_a_glance",
+    "revision": 1,
+    "display": "at a glance",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "한눈에",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "at",
+          "a",
+          "glance"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.at_first_sight",
+    "revision": 1,
+    "display": "at first sight",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "처음 보자마자",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "at",
+          "first",
+          "sight"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.on_second_thought",
+    "revision": 1,
+    "display": "on second thought",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "다시 생각해 보니",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "on",
+          "second",
+          "thought"
+        ],
+        "sense": "main",
+        "mask": [
+          1
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.on_the_spur_of_the_moment",
+    "revision": 1,
+    "display": "on the spur of the moment",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "순간적인 충동으로",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "on",
+          "the",
+          "spur",
+          "of",
+          "the",
+          "moment"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.in_due_course",
+    "revision": 1,
+    "display": "in due course",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "때가 되면",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "due",
+          "course"
+        ],
+        "sense": "main",
+        "mask": [
+          1
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.out_of_nowhere",
+    "revision": 1,
+    "display": "out of nowhere",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "난데없이",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "out",
+          "of",
+          "nowhere"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.out_of_curiosity",
+    "revision": 1,
+    "display": "out of curiosity",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "호기심에",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "out",
+          "of",
+          "curiosity"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.out_of_character",
+    "revision": 1,
+    "display": "out of character",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "평소답지 않은",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "out",
+          "of",
+          "character"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.on_the_other_hand",
+    "revision": 1,
+    "display": "on the other hand",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "다른 한편으로는",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "on",
+          "the",
+          "other",
+          "hand"
+        ],
+        "sense": "main",
+        "mask": [
+          3
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.by_mistake",
+    "revision": 1,
+    "display": "by mistake",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "실수로",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "by",
+          "mistake"
+        ],
+        "sense": "main",
+        "mask": [
+          1
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.by_accident",
+    "revision": 1,
+    "display": "by accident",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "우연히, 실수로",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "by",
+          "accident"
+        ],
+        "sense": "main",
+        "mask": [
+          1
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.in_private",
+    "revision": 1,
+    "display": "in private",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "다른 사람 없이 따로",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "private"
+        ],
+        "sense": "main",
+        "mask": [
+          1
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.in_person",
+    "revision": 1,
+    "display": "in person",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "직접 만나서",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "person"
+        ],
+        "sense": "main",
+        "mask": [
+          1
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.in_a_nutshell",
+    "revision": 1,
+    "display": "in a nutshell",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "한마디로 요약하면",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "a",
+          "nutshell"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.in_a_heartbeat",
+    "revision": 1,
+    "display": "in a heartbeat",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "한순간에, 망설임 없이",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "a",
+          "heartbeat"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.in_the_first_place",
+    "revision": 1,
+    "display": "in the first place",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "애초에",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "the",
+          "first",
+          "place"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.in_the_heat_of_the_moment",
+    "revision": 1,
+    "display": "in the heat of the moment",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "순간적으로 감정이 격해져서",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "the",
+          "heat",
+          "of",
+          "the",
+          "moment"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.in_exchange_for",
+    "revision": 1,
+    "display": "in exchange for",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 대가로",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "exchange",
+          "for"
+        ],
+        "sense": "main",
+        "mask": [
+          1
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.in_search_of",
+    "revision": 1,
+    "display": "in search of",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 찾아서",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "search",
+          "of"
+        ],
+        "sense": "main",
+        "mask": [
+          1
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.in_desperate_need_of",
+    "revision": 1,
+    "display": "in desperate need of",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~이 절실히 필요한",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "desperate",
+          "need",
+          "of"
+        ],
+        "sense": "main",
+        "mask": [
+          1
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.to_one_relief",
+    "revision": 1,
+    "display": "to one's relief",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "다행스럽게도",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "to",
+          {
+            "slot": "poss"
+          },
+          "relief"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.to_one_dismay",
+    "revision": 1,
+    "display": "to one's dismay",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "당황스럽게도, 실망스럽게도",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "to",
+          {
+            "slot": "poss"
+          },
+          "dismay"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.for_better_or_worse",
+    "revision": 1,
+    "display": "for better or worse",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "좋든 나쁘든",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "for",
+          "better",
+          "or",
+          "worse"
+        ],
+        "sense": "main",
+        "mask": [
+          3
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.without_a_doubt",
+    "revision": 1,
+    "display": "without a doubt",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "의심의 여지 없이",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "without",
+          "a",
+          "doubt"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.without_fail",
+    "revision": 1,
+    "display": "without fail",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "어김없이",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "without",
+          "fail"
+        ],
+        "sense": "main",
+        "mask": [
+          1
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.without_further_ado",
+    "revision": 1,
+    "display": "without further ado",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "더 지체하지 않고",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "without",
+          "further",
+          "ado"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.as_a_last_resort",
+    "revision": 1,
+    "display": "as a last resort",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "최후의 수단으로",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "as",
+          "a",
+          "last",
+          "resort"
+        ],
+        "sense": "main",
+        "mask": [
+          3
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.as_luck_would_have_it",
+    "revision": 1,
+    "display": "as luck would have it",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "공교롭게도",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "as",
+          "luck",
+          "would",
+          "have",
+          "it"
+        ],
+        "sense": "main",
+        "mask": [
+          1
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.as_soon_as_possible",
+    "revision": 1,
+    "display": "as soon as possible",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "가능한 한 빨리",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "as",
+          "soon",
+          "as",
+          "possible"
+        ],
+        "sense": "main",
+        "mask": [
+          3
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.once_and_for_all",
+    "revision": 1,
+    "display": "once and for all",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "이번에 확실히 끝내도록",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "once",
+          "and",
+          "for",
+          "all"
+        ],
+        "sense": "main",
+        "mask": [
+          3
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.on_a_whim",
+    "revision": 1,
+    "display": "on a whim",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "충동적으로",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "on",
+          "a",
+          "whim"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.under_the_circumstances",
+    "revision": 1,
+    "display": "under the circumstances",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "그런 상황에서는",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "under",
+          "the",
+          "circumstances"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.for_the_sake_of",
+    "revision": 1,
+    "display": "for the sake of",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 위해서",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "for",
+          "the",
+          "sake",
+          "of"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.on_the_brink_of",
+    "revision": 1,
+    "display": "on the brink of",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~하기 직전에",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "on",
+          "the",
+          "brink",
+          "of"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.by_word_of_mouth",
+    "revision": 1,
+    "display": "by word of mouth",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "입소문으로",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "by",
+          "word",
+          "of",
+          "mouth"
+        ],
+        "sense": "main",
+        "mask": [
+          3
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.in_no_time",
+    "revision": 1,
+    "display": "in no time",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "금세",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "no",
+          "time"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.in_the_hope_of",
+    "revision": 1,
+    "display": "in the hope of",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 바라며",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "the",
+          "hope",
+          "of"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.at_the_expense_of",
+    "revision": 1,
+    "display": "at the expense of",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 희생하면서",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "at",
+          "the",
+          "expense",
+          "of"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.with_all_due_respect",
+    "revision": 1,
+    "display": "with all due respect",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "외람된 말씀이지만",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "with",
+          "all",
+          "due",
+          "respect"
+        ],
+        "sense": "main",
+        "mask": [
+          3
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.in_the_absence_of",
+    "revision": 1,
+    "display": "in the absence of",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~이 없는 상황에서",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "the",
+          "absence",
+          "of"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.on_good_terms_with",
+    "revision": 1,
+    "display": "on good terms with",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~와 사이가 좋은",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "on",
+          "good",
+          "terms",
+          "with"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.in_the_eyes_of",
+    "revision": 1,
+    "display": "in the eyes of",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~이 보기에",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "the",
+          "eyes",
+          "of"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.in_one_piece",
+    "revision": 1,
+    "display": "in one piece",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "다치거나 손상되지 않고 무사히",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "in",
+          "one",
+          "piece"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.on_the_safe_side",
+    "revision": 1,
+    "display": "on the safe side",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "안전한 쪽으로, 만일에 대비해",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "on",
+          "the",
+          "safe",
+          "side"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.with_a_heavy_heart",
+    "revision": 1,
+    "display": "with a heavy heart",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "무거운 마음으로",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          "with",
+          "a",
+          "heavy",
+          "heart"
+        ],
+        "sense": "main",
+        "mask": [
+          2
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.fall_head_over_heels",
+    "revision": 1,
+    "display": "fall head over heels",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "사랑에 푹 빠지다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "fall",
+              "falls",
+              "fell",
+              "fallen",
+              "falling"
+            ]
+          },
+          "head",
+          "over",
+          "heels"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.fall_in_love_with",
+    "revision": 1,
+    "display": "fall in love with",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~와 사랑에 빠지다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "fall",
+              "falls",
+              "fell",
+              "fallen",
+              "falling"
+            ]
+          },
+          "in",
+          "love",
+          "with"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.have_a_crush_on",
+    "revision": 1,
+    "display": "have a crush on",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~에게 반해 있다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "have",
+              "has",
+              "had",
+              "having"
+            ]
+          },
+          "a",
+          "crush",
+          "on"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.have_a_soft_spot_for",
+    "revision": 1,
+    "display": "have a soft spot for",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~에게 유난히 마음이 약하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "have",
+              "has",
+              "had",
+              "having"
+            ]
+          },
+          "a",
+          "soft",
+          "spot",
+          "for"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.make_one_heart_race",
+    "revision": 1,
+    "display": "make one's heart race",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "가슴을 두근거리게 하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "make",
+              "makes",
+              "made",
+              "making"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "heart",
+          "race"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.skip_a_beat",
+    "revision": 1,
+    "display": "skip a beat",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "심장이 순간 덜컥하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "skip",
+              "skips",
+              "skipped",
+              "skipping"
+            ]
+          },
+          "a",
+          "beat"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.steal_a_glance",
+    "revision": 1,
+    "display": "steal a glance",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "몰래 흘끗 보다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "steal",
+              "steals",
+              "stole",
+              "stolen",
+              "stealing"
+            ]
+          },
+          "a",
+          "glance"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.exchange_glances",
+    "revision": 1,
+    "display": "exchange glances",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "서로 눈길을 주고받다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "exchange",
+              "exchanges",
+              "exchanged",
+              "exchanging"
+            ]
+          },
+          "glances"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.lock_eyes_with",
+    "revision": 1,
+    "display": "lock eyes with",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~와 눈이 마주치다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "lock",
+              "locks",
+              "locked",
+              "locking"
+            ]
+          },
+          "eyes",
+          "with"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.look_one_way",
+    "revision": 1,
+    "display": "look one's way",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~쪽을 바라보다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "look",
+              "looks",
+              "looked",
+              "looking"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "way"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.look_back_on",
+    "revision": 1,
+    "display": "look back on",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 돌이켜 보다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "look",
+              "looks",
+              "looked",
+              "looking"
+            ]
+          },
+          "back",
+          "on"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.cast_a_glance_at",
+    "revision": 1,
+    "display": "cast a glance at",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 흘끗 보다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "cast",
+              "casts",
+              "casting"
+            ]
+          },
+          "a",
+          "glance",
+          "at"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.avert_one_eyes",
+    "revision": 1,
+    "display": "avert one's eyes",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "눈을 돌려 피하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "avert",
+              "averts",
+              "averted",
+              "averting"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "eyes"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.rub_one_temples",
+    "revision": 1,
+    "display": "rub one's temples",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "관자놀이를 문지르다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "rub",
+              "rubs",
+              "rubbed",
+              "rubbing"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "temples"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.massage_one_temples",
+    "revision": 1,
+    "display": "massage one's temples",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "관자놀이를 주무르다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "massage",
+              "massages",
+              "massaged",
+              "massaging"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "temples"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.brush_away_a_tear",
+    "revision": 1,
+    "display": "brush away a tear",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "눈물 한 방울을 손으로 닦다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "brush",
+              "brushes",
+              "brushed",
+              "brushing"
+            ]
+          },
+          "away",
+          "a",
+          "tear"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.choke_back_a_sob",
+    "revision": 1,
+    "display": "choke back a sob",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "울음을 꾹 삼키다",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "choke",
+              "chokes",
+              "choked",
+              "choking"
+            ]
+          },
+          "back",
+          "a",
+          "sob"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.burst_into_laughter",
+    "revision": 1,
+    "display": "burst into laughter",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "웃음을 터뜨리다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "burst",
+              "bursts",
+              "bursting"
+            ]
+          },
+          "into",
+          "laughter"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.dissolve_into_tears",
+    "revision": 1,
+    "display": "dissolve into tears",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "울음을 터뜨리다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "dissolve",
+              "dissolves",
+              "dissolved",
+              "dissolving"
+            ]
+          },
+          "into",
+          "tears"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.let_out_a_breath",
+    "revision": 1,
+    "display": "let out a breath",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "숨을 내쉬다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          "out",
+          "a",
+          "breath"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.take_a_sharp_breath",
+    "revision": 1,
+    "display": "take a sharp breath",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "갑자기 숨을 들이켜다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "take",
+              "takes",
+              "took",
+              "taken",
+              "taking"
+            ]
+          },
+          "a",
+          "sharp",
+          "breath"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.breathe_a_word",
+    "revision": 1,
+    "display": "breathe a word",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "한마디라도 발설하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "breathe",
+              "breathes",
+              "breathed",
+              "breathing"
+            ]
+          },
+          "a",
+          "word"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.gasp_for_breath",
+    "revision": 1,
+    "display": "gasp for breath",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "숨을 헐떡이다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "gasp",
+              "gasps",
+              "gasped",
+              "gasping"
+            ]
+          },
+          "for",
+          "breath"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.swallow_hard",
+    "revision": 1,
+    "display": "swallow hard",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "마른침을 꿀꺽 삼키다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "swallow",
+              "swallows",
+              "swallowed",
+              "swallowing"
+            ]
+          },
+          "hard"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.wet_one_lips",
+    "revision": 1,
+    "display": "wet one's lips",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "입술을 축이다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "wet",
+              "wets",
+              "wetted",
+              "wetting"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "lips"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.bite_one_nails",
+    "revision": 1,
+    "display": "bite one's nails",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "손톱을 물어뜯다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "bite",
+              "bites",
+              "bit",
+              "bitten",
+              "biting"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "nails"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.crack_a_smile",
+    "revision": 1,
+    "display": "crack a smile",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "살짝 웃음을 보이다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "crack",
+              "cracks",
+              "cracked",
+              "cracking"
+            ]
+          },
+          "a",
+          "smile"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.give_a_weak_smile",
+    "revision": 1,
+    "display": "give a weak smile",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "힘없이 미소 짓다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "give",
+              "gives",
+              "gave",
+              "given",
+              "giving"
+            ]
+          },
+          "a",
+          "weak",
+          "smile"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.give_a_small_nod",
+    "revision": 1,
+    "display": "give a small nod",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "가볍게 고개를 끄덕이다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "give",
+              "gives",
+              "gave",
+              "given",
+              "giving"
+            ]
+          },
+          "a",
+          "small",
+          "nod"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.nod_off",
+    "revision": 1,
+    "display": "nod off",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "깜빡 졸다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "nod",
+              "nods",
+              "nodded",
+              "nodding"
+            ]
+          },
+          "off"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.crane_one_neck",
+    "revision": 1,
+    "display": "crane one's neck",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "목을 쭉 빼다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "crane",
+              "cranes",
+              "craned",
+              "craning"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "neck"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.hang_one_head",
+    "revision": 1,
+    "display": "hang one's head",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "고개를 떨구다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "hang",
+              "hangs",
+              "hung",
+              "hanging"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "head"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.cock_one_head",
+    "revision": 1,
+    "display": "cock one's head",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "고개를 갸웃하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "cock",
+              "cocks",
+              "cocked",
+              "cocking"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "head"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.tilt_one_chin",
+    "revision": 1,
+    "display": "tilt one's chin",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "턱을 비스듬히 기울이다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "tilt",
+              "tilts",
+              "tilted",
+              "tilting"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "chin"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.rest_one_chin_on",
+    "revision": 1,
+    "display": "rest one's chin on",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~에 턱을 괴다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "rest",
+              "rests",
+              "rested",
+              "resting"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "chin",
+          "on"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.straighten_one_shoulders",
+    "revision": 1,
+    "display": "straighten one's shoulders",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "어깨를 펴다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "straighten",
+              "straightens",
+              "straightened",
+              "straightening"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "shoulders"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.sink_into_a_chair",
+    "revision": 1,
+    "display": "sink into a chair",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "의자에 털썩 주저앉다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "sink",
+              "sinks",
+              "sank",
+              "sunk",
+              "sinking"
+            ]
+          },
+          "into",
+          "a",
+          "chair"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.sit_up_straight",
+    "revision": 1,
+    "display": "sit up straight",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "허리를 펴고 앉다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "sit",
+              "sits",
+              "sat",
+              "sitting"
+            ]
+          },
+          "up",
+          "straight"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.spring_to_one_feet",
+    "revision": 1,
+    "display": "spring to one's feet",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "벌떡 일어나다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "spring",
+              "springs",
+              "sprang",
+              "sprung",
+              "springing"
+            ]
+          },
+          "to",
+          {
+            "slot": "poss"
+          },
+          "feet"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.jump_to_one_feet",
+    "revision": 1,
+    "display": "jump to one's feet",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "벌떡 일어서다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "jump",
+              "jumps",
+              "jumped",
+              "jumping"
+            ]
+          },
+          "to",
+          {
+            "slot": "poss"
+          },
+          "feet"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.find_one_footing",
+    "revision": 1,
+    "display": "find one's footing",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "발 디딜 곳을 찾아 균형을 잡다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "find",
+              "finds",
+              "found",
+              "finding"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "footing"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.drag_one_feet",
+    "revision": 1,
+    "display": "drag one's feet",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "발을 질질 끌다, 꾸물거리다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "drag",
+              "drags",
+              "dragged",
+              "dragging"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "feet"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.shuffle_one_feet",
+    "revision": 1,
+    "display": "shuffle one's feet",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "발을 이리저리 끌다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "shuffle",
+              "shuffles",
+              "shuffled",
+              "shuffling"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "feet"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.shift_from_foot_to_foot",
+    "revision": 1,
+    "display": "shift from foot to foot",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "두 발에 번갈아 체중을 싣다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "shift",
+              "shifts",
+              "shifted",
+              "shifting"
+            ]
+          },
+          "from",
+          "foot",
+          "to",
+          "foot"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.turn_on_one_heel",
+    "revision": 1,
+    "display": "turn on one's heel",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "홱 돌아서다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "turn",
+              "turns",
+              "turned",
+              "turning"
+            ]
+          },
+          "on",
+          {
+            "slot": "poss"
+          },
+          "heel"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.take_a_step_forward",
+    "revision": 1,
+    "display": "take a step forward",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "한 걸음 앞으로 나아가다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "take",
+              "takes",
+              "took",
+              "taken",
+              "taking"
+            ]
+          },
+          "a",
+          "step",
+          "forward"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.slip_away",
+    "revision": 1,
+    "display": "slip away",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "슬그머니 자리를 뜨다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "slip",
+              "slips",
+              "slipped",
+              "slipping"
+            ]
+          },
+          "away"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.edge_closer",
+    "revision": 1,
+    "display": "edge closer",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "조금씩 다가가다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "edge",
+              "edges",
+              "edged",
+              "edging"
+            ]
+          },
+          "closer"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.draw_closer",
+    "revision": 1,
+    "display": "draw closer",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "더 가까이 다가가다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "draw",
+              "draws",
+              "drew",
+              "drawn",
+              "drawing"
+            ]
+          },
+          "closer"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.wrap_one_arms_around",
+    "revision": 1,
+    "display": "wrap one's arms around",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "두 팔로 ~을 감싸다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "wrap",
+              "wraps",
+              "wrapped",
+              "wrapping"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "arms",
+          "around"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.put_one_arm_around",
+    "revision": 1,
+    "display": "put one's arm around",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "한 팔로 ~을 감싸다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "arm",
+          "around"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.hold_hands",
+    "revision": 1,
+    "display": "hold hands",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "손을 잡다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "hold",
+              "holds",
+              "held",
+              "holding"
+            ]
+          },
+          "hands"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.squeeze_one_hand",
+    "revision": 1,
+    "display": "squeeze one's hand",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "손을 꼭 쥐다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "squeeze",
+              "squeezes",
+              "squeezed",
+              "squeezing"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "hand"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.link_arms",
+    "revision": 1,
+    "display": "link arms",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "팔짱을 끼고 나란히 서다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "link",
+              "links",
+              "linked",
+              "linking"
+            ]
+          },
+          "arms"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.clasp_one_hands",
+    "revision": 1,
+    "display": "clasp one's hands",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "두 손을 맞잡다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "clasp",
+              "clasps",
+              "clasped",
+              "clasping"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "hands"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.tap_one_fingers",
+    "revision": 1,
+    "display": "tap one's fingers",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "손가락으로 톡톡 두드리다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "tap",
+              "taps",
+              "tapped",
+              "tapping"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "fingers"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.cross_one_fingers",
+    "revision": 1,
+    "display": "cross one's fingers",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "행운을 빌며 손가락을 꼬다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "cross",
+              "crosses",
+              "crossed",
+              "crossing"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "fingers"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.run_one_fingers_through",
+    "revision": 1,
+    "display": "run one's fingers through",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~ 사이로 손가락을 훑다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "run",
+              "runs",
+              "ran",
+              "running"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "fingers",
+          "through"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.brush_past",
+    "revision": 1,
+    "display": "brush past",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 스치듯 지나가다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "brush",
+              "brushes",
+              "brushed",
+              "brushing"
+            ]
+          },
+          "past"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.pull_up_a_chair",
+    "revision": 1,
+    "display": "pull up a chair",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "의자를 끌어와 앉다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "pull",
+              "pulls",
+              "pulled",
+              "pulling"
+            ]
+          },
+          "up",
+          "a",
+          "chair"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.slam_the_door",
+    "revision": 1,
+    "display": "slam the door",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "문을 쾅 닫다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "slam",
+              "slams",
+              "slammed",
+              "slamming"
+            ]
+          },
+          "the",
+          "door"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.leave_the_door_open",
+    "revision": 1,
+    "display": "leave the door open",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "문을 열어 두다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "leave",
+              "leaves",
+              "left",
+              "leaving"
+            ]
+          },
+          "the",
+          "door",
+          "open"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.tiptoe_past",
+    "revision": 1,
+    "display": "tiptoe past",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 살금살금 지나가다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "tiptoe",
+              "tiptoes",
+              "tiptoed",
+              "tiptoeing"
+            ]
+          },
+          "past"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.break_the_news",
+    "revision": 1,
+    "display": "break the news",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "소식을 조심스럽게 전하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "break",
+              "breaks",
+              "broke",
+              "broken",
+              "breaking"
+            ]
+          },
+          "the",
+          "news"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.get_straight_to_the_point",
+    "revision": 1,
+    "display": "get straight to the point",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "곧장 본론으로 들어가다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "get",
+              "gets",
+              "got",
+              "gotten",
+              "getting"
+            ]
+          },
+          "straight",
+          "to",
+          "the",
+          "point"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.beat_around_the_bush",
+    "revision": 1,
+    "display": "beat around the bush",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "말을 빙빙 돌리다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "beat",
+              "beats",
+              "beaten",
+              "beating"
+            ]
+          },
+          "around",
+          "the",
+          "bush"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.get_the_wrong_idea",
+    "revision": 1,
+    "display": "get the wrong idea",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "오해하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "get",
+              "gets",
+              "got",
+              "gotten",
+              "getting"
+            ]
+          },
+          "the",
+          "wrong",
+          "idea"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.take_a_hint",
+    "revision": 1,
+    "display": "take a hint",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "눈치를 채다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "take",
+              "takes",
+              "took",
+              "taken",
+              "taking"
+            ]
+          },
+          "a",
+          "hint"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.drop_a_hint",
+    "revision": 1,
+    "display": "drop a hint",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "넌지시 암시하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "drop",
+              "drops",
+              "dropped",
+              "dropping"
+            ]
+          },
+          "a",
+          "hint"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.test_the_waters",
+    "revision": 1,
+    "display": "test the waters",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "반응을 떠보다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "test",
+              "tests",
+              "tested",
+              "testing"
+            ]
+          },
+          "the",
+          "waters"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.call_one_bluff",
+    "revision": 1,
+    "display": "call one's bluff",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "허세인지 확인하려 맞서다",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "call",
+              "calls",
+              "called",
+              "calling"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "bluff"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.keep_a_secret",
+    "revision": 1,
+    "display": "keep a secret",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "비밀을 지키다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "keep",
+              "keeps",
+              "kept",
+              "keeping"
+            ]
+          },
+          "a",
+          "secret"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.let_it_slip",
+    "revision": 1,
+    "display": "let it slip",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "무심코 발설하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "let",
+              "lets",
+              "letting"
+            ]
+          },
+          "it",
+          "slip"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.spill_the_beans",
+    "revision": 1,
+    "display": "spill the beans",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "비밀을 털어놓다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "spill",
+              "spills",
+              "spilled",
+              "spilt",
+              "spilling"
+            ]
+          },
+          "the",
+          "beans"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.tell_the_truth",
+    "revision": 1,
+    "display": "tell the truth",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "진실을 말하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "tell",
+              "tells",
+              "told",
+              "telling"
+            ]
+          },
+          "the",
+          "truth"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.tell_a_lie",
+    "revision": 1,
+    "display": "tell a lie",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "거짓말을 하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "tell",
+              "tells",
+              "told",
+              "telling"
+            ]
+          },
+          "a",
+          "lie"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.make_an_excuse",
+    "revision": 1,
+    "display": "make an excuse",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "핑계를 대다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "make",
+              "makes",
+              "made",
+              "making"
+            ]
+          },
+          "an",
+          "excuse"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.take_back_one_words",
+    "revision": 1,
+    "display": "take back one's words",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "한 말을 취소하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "take",
+              "takes",
+              "took",
+              "taken",
+              "taking"
+            ]
+          },
+          "back",
+          {
+            "slot": "poss"
+          },
+          "words"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.keep_one_word",
+    "revision": 1,
+    "display": "keep one's word",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "약속을 지키다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "keep",
+              "keeps",
+              "kept",
+              "keeping"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "word"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.break_one_promise",
+    "revision": 1,
+    "display": "break one's promise",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "약속을 어기다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "break",
+              "breaks",
+              "broke",
+              "broken",
+              "breaking"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "promise"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.make_a_promise",
+    "revision": 1,
+    "display": "make a promise",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "약속하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "make",
+              "makes",
+              "made",
+              "making"
+            ]
+          },
+          "a",
+          "promise"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.keep_in_touch",
+    "revision": 1,
+    "display": "keep in touch",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "계속 연락하며 지내다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "keep",
+              "keeps",
+              "kept",
+              "keeping"
+            ]
+          },
+          "in",
+          "touch"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.lose_touch_with",
+    "revision": 1,
+    "display": "lose touch with",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~와 연락이 끊기다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "lose",
+              "loses",
+              "lost",
+              "losing"
+            ]
+          },
+          "touch",
+          "with"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.get_in_touch_with",
+    "revision": 1,
+    "display": "get in touch with",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~에게 연락하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "get",
+              "gets",
+              "got",
+              "gotten",
+              "getting"
+            ]
+          },
+          "in",
+          "touch",
+          "with"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.talk_things_over",
+    "revision": 1,
+    "display": "talk things over",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "일을 터놓고 의논하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "talk",
+              "talks",
+              "talked",
+              "talking"
+            ]
+          },
+          "things",
+          "over"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.talk_back_to",
+    "revision": 1,
+    "display": "talk back to",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~에게 말대꾸하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "talk",
+              "talks",
+              "talked",
+              "talking"
+            ]
+          },
+          "back",
+          "to"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.speak_one_mind",
+    "revision": 1,
+    "display": "speak one's mind",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "자기 생각을 솔직히 말하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "speak",
+              "speaks",
+              "spoke",
+              "spoken",
+              "speaking"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "mind"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.speak_ill_of",
+    "revision": 1,
+    "display": "speak ill of",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 험담하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "speak",
+              "speaks",
+              "spoke",
+              "spoken",
+              "speaking"
+            ]
+          },
+          "ill",
+          "of"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.raise_a_question",
+    "revision": 1,
+    "display": "raise a question",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "의문을 제기하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "raise",
+              "raises",
+              "raised",
+              "raising"
+            ]
+          },
+          "a",
+          "question"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.ask_a_favor",
+    "revision": 1,
+    "display": "ask a favor",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "부탁하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "ask",
+              "asks",
+              "asked",
+              "asking"
+            ]
+          },
+          "a",
+          "favor"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.do_one_best",
+    "revision": 1,
+    "display": "do one's best",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "최선을 다하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "do",
+              "does",
+              "did",
+              "done",
+              "doing"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "best"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.come_to_an_agreement",
+    "revision": 1,
+    "display": "come to an agreement",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "합의에 이르다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "come",
+              "comes",
+              "came",
+              "coming"
+            ]
+          },
+          "to",
+          "an",
+          "agreement"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.make_a_deal",
+    "revision": 1,
+    "display": "make a deal",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "거래를 성사시키다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "make",
+              "makes",
+              "made",
+              "making"
+            ]
+          },
+          "a",
+          "deal"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.turn_down_an_offer",
+    "revision": 1,
+    "display": "turn down an offer",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "제안을 거절하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "turn",
+              "turns",
+              "turned",
+              "turning"
+            ]
+          },
+          "down",
+          "an",
+          "offer"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.give_in_to",
+    "revision": 1,
+    "display": "give in to",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~에 굴복하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "give",
+              "gives",
+              "gave",
+              "given",
+              "giving"
+            ]
+          },
+          "in",
+          "to"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.stand_up_for",
+    "revision": 1,
+    "display": "stand up for",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 옹호하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "stand",
+              "stands",
+              "stood",
+              "standing"
+            ]
+          },
+          "up",
+          "for"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.stick_up_for",
+    "revision": 1,
+    "display": "stick up for",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~의 편을 들어 주다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "stick",
+              "sticks",
+              "stuck",
+              "sticking"
+            ]
+          },
+          "up",
+          "for"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.take_sides",
+    "revision": 1,
+    "display": "take sides",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "편을 들다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "take",
+              "takes",
+              "took",
+              "taken",
+              "taking"
+            ]
+          },
+          "sides"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.pick_a_fight",
+    "revision": 1,
+    "display": "pick a fight",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "싸움을 걸다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "pick",
+              "picks",
+              "picked",
+              "picking"
+            ]
+          },
+          "a",
+          "fight"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.hold_a_grudge",
+    "revision": 1,
+    "display": "hold a grudge",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "앙심을 품다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "hold",
+              "holds",
+              "held",
+              "holding"
+            ]
+          },
+          "a",
+          "grudge"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.take_offense",
+    "revision": 1,
+    "display": "take offense",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "기분이 상하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "take",
+              "takes",
+              "took",
+              "taken",
+              "taking"
+            ]
+          },
+          "offense"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.make_peace_with",
+    "revision": 1,
+    "display": "make peace with",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~와 화해하다, 받아들이다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "make",
+              "makes",
+              "made",
+              "making"
+            ]
+          },
+          "peace",
+          "with"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.make_up_for",
+    "revision": 1,
+    "display": "make up for",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 만회하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "make",
+              "makes",
+              "made",
+              "making"
+            ]
+          },
+          "up",
+          "for"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.put_up_with",
+    "revision": 1,
+    "display": "put up with",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 참고 견디다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "put",
+              "puts",
+              "putting"
+            ]
+          },
+          "up",
+          "with"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.face_the_truth",
+    "revision": 1,
+    "display": "face the truth",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "진실을 직시하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "face",
+              "faces",
+              "faced",
+              "facing"
+            ]
+          },
+          "the",
+          "truth"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.take_a_risk",
+    "revision": 1,
+    "display": "take a risk",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "위험을 감수하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "take",
+              "takes",
+              "took",
+              "taken",
+              "taking"
+            ]
+          },
+          "a",
+          "risk"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.rely_on",
+    "revision": 1,
+    "display": "rely on",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~에 의존하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "rely",
+              "relies",
+              "relied",
+              "relying"
+            ]
+          },
+          "on"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.yearn_for",
+    "revision": 1,
+    "display": "yearn for",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 그리워하며 갈망하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "yearn",
+              "yearns",
+              "yearned",
+              "yearning"
+            ]
+          },
+          "for"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.look_up_to",
+    "revision": 1,
+    "display": "look up to",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 존경하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "look",
+              "looks",
+              "looked",
+              "looking"
+            ]
+          },
+          "up",
+          "to"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.look_down_on",
+    "revision": 1,
+    "display": "look down on",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 깔보다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "look",
+              "looks",
+              "looked",
+              "looking"
+            ]
+          },
+          "down",
+          "on"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.take_pride_in",
+    "revision": 1,
+    "display": "take pride in",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 자랑스럽게 여기다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "take",
+              "takes",
+              "took",
+              "taken",
+              "taking"
+            ]
+          },
+          "pride",
+          "in"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.take_comfort_in",
+    "revision": 1,
+    "display": "take comfort in",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~에서 위안을 얻다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "take",
+              "takes",
+              "took",
+              "taken",
+              "taking"
+            ]
+          },
+          "comfort",
+          "in"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.lose_heart",
+    "revision": 1,
+    "display": "lose heart",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "낙심하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "lose",
+              "loses",
+              "lost",
+              "losing"
+            ]
+          },
+          "heart"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.gather_one_courage",
+    "revision": 1,
+    "display": "gather one's courage",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "용기를 내다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "gather",
+              "gathers",
+              "gathered",
+              "gathering"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "courage"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.think_twice",
+    "revision": 1,
+    "display": "think twice",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "한 번 더 신중히 생각하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "think",
+              "thinks",
+              "thought",
+              "thinking"
+            ]
+          },
+          "twice"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.weigh_one_options",
+    "revision": 1,
+    "display": "weigh one's options",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "여러 선택지를 저울질하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "weigh",
+              "weighs",
+              "weighed",
+              "weighing"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "options"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.make_a_choice",
+    "revision": 1,
+    "display": "make a choice",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "선택하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "make",
+              "makes",
+              "made",
+              "making"
+            ]
+          },
+          "a",
+          "choice"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.learn_a_lesson",
+    "revision": 1,
+    "display": "learn a lesson",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "교훈을 얻다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "learn",
+              "learns",
+              "learned",
+              "learnt",
+              "learning"
+            ]
+          },
+          "a",
+          "lesson"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.jump_to_conclusions",
+    "revision": 1,
+    "display": "jump to conclusions",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "성급하게 결론을 내리다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "jump",
+              "jumps",
+              "jumped",
+              "jumping"
+            ]
+          },
+          "to",
+          "conclusions"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.come_to_mind",
+    "revision": 1,
+    "display": "come to mind",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "생각이 떠오르다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "come",
+              "comes",
+              "came",
+              "coming"
+            ]
+          },
+          "to",
+          "mind"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.slip_one_mind",
+    "revision": 1,
+    "display": "slip one's mind",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "깜빡 잊히다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "slip",
+              "slips",
+              "slipped",
+              "slipping"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "mind"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.take_one_mind_off",
+    "revision": 1,
+    "display": "take one's mind off",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~에 대한 생각을 잠시 떨치다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "take",
+              "takes",
+              "took",
+              "taken",
+              "taking"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "mind",
+          "off"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.keep_in_mind",
+    "revision": 1,
+    "display": "keep in mind",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "명심하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "keep",
+              "keeps",
+              "kept",
+              "keeping"
+            ]
+          },
+          "in",
+          "mind"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.bear_in_mind",
+    "revision": 1,
+    "display": "bear in mind",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "유념하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "bear",
+              "bears",
+              "bore",
+              "borne",
+              "bearing"
+            ]
+          },
+          "in",
+          "mind"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.turn_off_the_light",
+    "revision": 1,
+    "display": "turn off the light",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "불을 끄다",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "turn",
+              "turns",
+              "turned",
+              "turning"
+            ]
+          },
+          "off",
+          "the",
+          "light"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.stay_up_late",
+    "revision": 1,
+    "display": "stay up late",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "늦게까지 깨어 있다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "stay",
+              "stays",
+              "stayed",
+              "staying"
+            ]
+          },
+          "up",
+          "late"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.clear_the_table",
+    "revision": 1,
+    "display": "clear the table",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "식탁을 치우다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "clear",
+              "clears",
+              "cleared",
+              "clearing"
+            ]
+          },
+          "the",
+          "table"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.do_the_dishes",
+    "revision": 1,
+    "display": "do the dishes",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "설거지하다",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "do",
+              "does",
+              "did",
+              "done",
+              "doing"
+            ]
+          },
+          "the",
+          "dishes"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.take_a_shower",
+    "revision": 1,
+    "display": "take a shower",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "샤워하다",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "take",
+              "takes",
+              "took",
+              "taken",
+              "taking"
+            ]
+          },
+          "a",
+          "shower"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.get_dressed",
+    "revision": 1,
+    "display": "get dressed",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "옷을 입다",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "get",
+              "gets",
+              "got",
+              "gotten",
+              "getting"
+            ]
+          },
+          "dressed"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.catch_a_cold",
+    "revision": 1,
+    "display": "catch a cold",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "감기에 걸리다",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "catch",
+              "catches",
+              "caught",
+              "catching"
+            ]
+          },
+          "a",
+          "cold"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.miss_the_bus",
+    "revision": 1,
+    "display": "miss the bus",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "버스를 놓치다",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "miss",
+              "misses",
+              "missed",
+              "missing"
+            ]
+          },
+          "the",
+          "bus"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.catch_a_train",
+    "revision": 1,
+    "display": "catch a train",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "기차를 타다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "catch",
+              "catches",
+              "caught",
+              "catching"
+            ]
+          },
+          "a",
+          "train"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.get_lost",
+    "revision": 1,
+    "display": "get lost",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "길을 잃다",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "get",
+              "gets",
+              "got",
+              "gotten",
+              "getting"
+            ]
+          },
+          "lost"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.lose_one_way",
+    "revision": 1,
+    "display": "lose one's way",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "길을 잃다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "lose",
+              "loses",
+              "lost",
+              "losing"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "way"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.ask_for_directions",
+    "revision": 1,
+    "display": "ask for directions",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "길을 묻다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "ask",
+              "asks",
+              "asked",
+              "asking"
+            ]
+          },
+          "for",
+          "directions"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.cross_the_street",
+    "revision": 1,
+    "display": "cross the street",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "길을 건너다",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "cross",
+              "crosses",
+              "crossed",
+              "crossing"
+            ]
+          },
+          "the",
+          "street"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.take_a_walk",
+    "revision": 1,
+    "display": "take a walk",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "산책하다",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "take",
+              "takes",
+              "took",
+              "taken",
+              "taking"
+            ]
+          },
+          "a",
+          "walk"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.go_for_a_walk",
+    "revision": 1,
+    "display": "go for a walk",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "산책하러 가다",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "go",
+              "goes",
+              "went",
+              "gone",
+              "going"
+            ]
+          },
+          "for",
+          "a",
+          "walk"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.take_a_break",
+    "revision": 1,
+    "display": "take a break",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "잠시 쉬다",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "take",
+              "takes",
+              "took",
+              "taken",
+              "taking"
+            ]
+          },
+          "a",
+          "break"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.take_a_picture",
+    "revision": 1,
+    "display": "take a picture",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "사진을 찍다",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "take",
+              "takes",
+              "took",
+              "taken",
+              "taking"
+            ]
+          },
+          "a",
+          "picture"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.make_a_call",
+    "revision": 1,
+    "display": "make a call",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "전화를 걸다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "make",
+              "makes",
+              "made",
+              "making"
+            ]
+          },
+          "a",
+          "call"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.answer_the_phone",
+    "revision": 1,
+    "display": "answer the phone",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "전화를 받다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "answer",
+              "answers",
+              "answered",
+              "answering"
+            ]
+          },
+          "the",
+          "phone"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.hang_up_the_phone",
+    "revision": 1,
+    "display": "hang up the phone",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "전화를 끊다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "hang",
+              "hangs",
+              "hung",
+              "hanging"
+            ]
+          },
+          "up",
+          "the",
+          "phone"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.leave_a_message",
+    "revision": 1,
+    "display": "leave a message",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "메시지를 남기다",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "leave",
+              "leaves",
+              "left",
+              "leaving"
+            ]
+          },
+          "a",
+          "message"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.pay_attention_to",
+    "revision": 1,
+    "display": "pay attention to",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~에 주의를 기울이다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "pay",
+              "pays",
+              "paid",
+              "paying"
+            ]
+          },
+          "attention",
+          "to"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.take_care_of",
+    "revision": 1,
+    "display": "take care of",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 돌보다, 처리하다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "take",
+              "takes",
+              "took",
+              "taken",
+              "taking"
+            ]
+          },
+          "care",
+          "of"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.come_across",
+    "revision": 1,
+    "display": "come across",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 우연히 발견하다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "come",
+              "comes",
+              "came",
+              "coming"
+            ]
+          },
+          "across"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.move_out",
+    "revision": 1,
+    "display": "move out",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "이사 나가다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "move",
+              "moves",
+              "moved",
+              "moving"
+            ]
+          },
+          "out"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.grow_up",
+    "revision": 1,
+    "display": "grow up",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "자라다",
+        "levelHint": "A2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "grow",
+              "grows",
+              "grew",
+              "grown",
+              "growing"
+            ]
+          },
+          "up"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.pass_away",
+    "revision": 1,
+    "display": "pass away",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "세상을 떠나다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "pass",
+              "passes",
+              "passed",
+              "passing"
+            ]
+          },
+          "away"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.drop_by",
+    "revision": 1,
+    "display": "drop by",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "잠깐 들르다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "drop",
+              "drops",
+              "dropped",
+              "dropping"
+            ]
+          },
+          "by"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.check_out_of",
+    "revision": 1,
+    "display": "check out of",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~에서 퇴실하다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "check",
+              "checks",
+              "checked",
+              "checking"
+            ]
+          },
+          "out",
+          "of"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.get_rid_of",
+    "revision": 1,
+    "display": "get rid of",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 없애다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "get",
+              "gets",
+              "got",
+              "gotten",
+              "getting"
+            ]
+          },
+          "rid",
+          "of"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.give_way_to",
+    "revision": 1,
+    "display": "give way to",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~로 바뀌다, ~에 자리를 내주다",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "give",
+              "gives",
+              "gave",
+              "given",
+              "giving"
+            ]
+          },
+          "way",
+          "to"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.fade_into_the_distance",
+    "revision": 1,
+    "display": "fade into the distance",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "멀어지며 희미해지다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "fade",
+              "fades",
+              "faded",
+              "fading"
+            ]
+          },
+          "into",
+          "the",
+          "distance"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.disappear_from_sight",
+    "revision": 1,
+    "display": "disappear from sight",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "시야에서 사라지다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "disappear",
+              "disappears",
+              "disappeared",
+              "disappearing"
+            ]
+          },
+          "from",
+          "sight"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.lose_sight_of",
+    "revision": 1,
+    "display": "lose sight of",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 시야에서 놓치다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "lose",
+              "loses",
+              "lost",
+              "losing"
+            ]
+          },
+          "sight",
+          "of"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.come_to_a_stop",
+    "revision": 1,
+    "display": "come to a stop",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "멈추다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "come",
+              "comes",
+              "came",
+              "coming"
+            ]
+          },
+          "to",
+          "a",
+          "stop"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.come_to_an_end",
+    "revision": 1,
+    "display": "come to an end",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "끝나다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "come",
+              "comes",
+              "came",
+              "coming"
+            ]
+          },
+          "to",
+          "an",
+          "end"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.draw_to_a_close",
+    "revision": 1,
+    "display": "draw to a close",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "서서히 끝나 가다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "draw",
+              "draws",
+              "drew",
+              "drawn",
+              "drawing"
+            ]
+          },
+          "to",
+          "a",
+          "close"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.sit_still",
+    "revision": 1,
+    "display": "sit still",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "가만히 앉아 있다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "sit",
+              "sits",
+              "sat",
+              "sitting"
+            ]
+          },
+          "still"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.drift_off_to_sleep",
+    "revision": 1,
+    "display": "drift off to sleep",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "스르르 잠들다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "drift",
+              "drifts",
+              "drifted",
+              "drifting"
+            ]
+          },
+          "off",
+          "to",
+          "sleep"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.burst_into_flames",
+    "revision": 1,
+    "display": "burst into flames",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "갑자기 불길에 휩싸이다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "burst",
+              "bursts",
+              "bursting"
+            ]
+          },
+          "into",
+          "flames"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.catch_fire",
+    "revision": 1,
+    "display": "catch fire",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "불이 붙다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "catch",
+              "catches",
+              "caught",
+              "catching"
+            ]
+          },
+          "fire"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.cast_a_shadow",
+    "revision": 1,
+    "display": "cast a shadow",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "그림자를 드리우다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "cast",
+              "casts",
+              "casting"
+            ]
+          },
+          "a",
+          "shadow"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.light_a_candle",
+    "revision": 1,
+    "display": "light a candle",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "초에 불을 붙이다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "light",
+              "lights",
+              "lit",
+              "lighted",
+              "lighting"
+            ]
+          },
+          "a",
+          "candle"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.blow_out_the_candles",
+    "revision": 1,
+    "display": "blow out the candles",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "촛불을 불어 끄다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "blow",
+              "blows",
+              "blew",
+              "blown",
+              "blowing"
+            ]
+          },
+          "out",
+          "the",
+          "candles"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.ring_out",
+    "revision": 1,
+    "display": "ring out",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "소리가 크게 울려 퍼지다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "ring",
+              "rings",
+              "rang",
+              "rung",
+              "ringing"
+            ]
+          },
+          "out"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.echo_through",
+    "revision": 1,
+    "display": "echo through",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 통해 울려 퍼지다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "echo",
+              "echoes",
+              "echoed",
+              "echoing"
+            ]
+          },
+          "through"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.fill_the_air",
+    "revision": 1,
+    "display": "fill the air",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "사방에 가득 퍼지다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "fill",
+              "fills",
+              "filled",
+              "filling"
+            ]
+          },
+          "the",
+          "air"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.lose_consciousness",
+    "revision": 1,
+    "display": "lose consciousness",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "의식을 잃다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "lose",
+              "loses",
+              "lost",
+              "losing"
+            ]
+          },
+          "consciousness"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.regain_consciousness",
+    "revision": 1,
+    "display": "regain consciousness",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "의식을 되찾다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "regain",
+              "regains",
+              "regained",
+              "regaining"
+            ]
+          },
+          "consciousness"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.come_to_life",
+    "revision": 1,
+    "display": "come to life",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "생기를 띠다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "come",
+              "comes",
+              "came",
+              "coming"
+            ]
+          },
+          "to",
+          "life"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.break_into_a_run",
+    "revision": 1,
+    "display": "break into a run",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "갑자기 달리기 시작하다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "break",
+              "breaks",
+              "broke",
+              "broken",
+              "breaking"
+            ]
+          },
+          "into",
+          "a",
+          "run"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.come_to_a_halt",
+    "revision": 1,
+    "display": "come to a halt",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "멈춰 서다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "come",
+              "comes",
+              "came",
+              "coming"
+            ]
+          },
+          "to",
+          "a",
+          "halt"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.turn_a_blind_eye_to",
+    "revision": 1,
+    "display": "turn a blind eye to",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 못 본 척하다",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "turn",
+              "turns",
+              "turned",
+              "turning"
+            ]
+          },
+          "a",
+          "blind",
+          "eye",
+          "to"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.lend_a_hand",
+    "revision": 1,
+    "display": "lend a hand",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "일손을 돕다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "lend",
+              "lends",
+              "lent",
+              "lending"
+            ]
+          },
+          "a",
+          "hand"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.go_out_of_one_way",
+    "revision": 1,
+    "display": "go out of one's way",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "일부러 수고를 들이다",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "go",
+              "goes",
+              "went",
+              "gone",
+              "going"
+            ]
+          },
+          "out",
+          "of",
+          {
+            "slot": "poss"
+          },
+          "way"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.hold_one_ground",
+    "revision": 1,
+    "display": "hold one's ground",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "물러서지 않다",
+        "levelHint": "C1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "hold",
+              "holds",
+              "held",
+              "holding"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "ground"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.take_the_lead",
+    "revision": 1,
+    "display": "take the lead",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "앞장서다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "take",
+              "takes",
+              "took",
+              "taken",
+              "taking"
+            ]
+          },
+          "the",
+          "lead"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.follow_one_lead",
+    "revision": 1,
+    "display": "follow one's lead",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~가 이끄는 대로 따르다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "follow",
+              "follows",
+              "followed",
+              "following"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "lead"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.keep_an_eye_out_for",
+    "revision": 1,
+    "display": "keep an eye out for",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~을 잘 살피다",
+        "levelHint": "B1"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "keep",
+              "keeps",
+              "kept",
+              "keeping"
+            ]
+          },
+          "an",
+          "eye",
+          "out",
+          "for"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.betray_no_emotion",
+    "revision": 1,
+    "display": "betray no emotion",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "감정을 전혀 드러내지 않다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "betray",
+              "betrays",
+              "betrayed",
+              "betraying"
+            ]
+          },
+          "no",
+          "emotion"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.force_a_laugh",
+    "revision": 1,
+    "display": "force a laugh",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "억지로 웃다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "force",
+              "forces",
+              "forced",
+              "forcing"
+            ]
+          },
+          "a",
+          "laugh"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.feign_ignorance",
+    "revision": 1,
+    "display": "feign ignorance",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "모르는 척하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "feign",
+              "feigns",
+              "feigned",
+              "feigning"
+            ]
+          },
+          "ignorance"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.play_it_cool",
+    "revision": 1,
+    "display": "play it cool",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "태연한 척 행동하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "play",
+              "plays",
+              "played",
+              "playing"
+            ]
+          },
+          "it",
+          "cool"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.keep_a_straight_face",
+    "revision": 1,
+    "display": "keep a straight face",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "웃지 않고 정색을 유지하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "keep",
+              "keeps",
+              "kept",
+              "keeping"
+            ]
+          },
+          "a",
+          "straight",
+          "face"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.choke_back_tears",
+    "revision": 1,
+    "display": "choke back tears",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "눈물을 꾹 참다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "choke",
+              "chokes",
+              "choked",
+              "choking"
+            ]
+          },
+          "back",
+          "tears"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.burst_into_song",
+    "revision": 1,
+    "display": "burst into song",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "갑자기 노래하기 시작하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "burst",
+              "bursts",
+              "bursting"
+            ]
+          },
+          "into",
+          "song"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.melt_away",
+    "revision": 1,
+    "display": "melt away",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "서서히 사라지다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "melt",
+              "melts",
+              "melted",
+              "melting"
+            ]
+          },
+          "away"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.break_one_heart",
+    "revision": 1,
+    "display": "break one's heart",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~의 마음을 아프게 하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "break",
+              "breaks",
+              "broke",
+              "broken",
+              "breaking"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "heart"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.take_one_breath_away",
+    "revision": 1,
+    "display": "take one's breath away",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "숨이 멎을 만큼 감탄하게 하다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "take",
+              "takes",
+              "took",
+              "taken",
+              "taking"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "breath",
+          "away"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.give_one_heart_to",
+    "revision": 1,
+    "display": "give one's heart to",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~에게 마음을 주다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "give",
+              "gives",
+              "gave",
+              "given",
+              "giving"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "heart",
+          "to"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.win_one_heart",
+    "revision": 1,
+    "display": "win one's heart",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~의 마음을 얻다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "win",
+              "wins",
+              "won",
+              "winning"
+            ]
+          },
+          {
+            "slot": "poss"
+          },
+          "heart"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.fall_for",
+    "revision": 1,
+    "display": "fall for",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "~에게 반하다, ~에 속다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "fall",
+              "falls",
+              "fell",
+              "fallen",
+              "falling"
+            ]
+          },
+          "for"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.harbor_a_secret",
+    "revision": 1,
+    "display": "harbor a secret",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "비밀을 품다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "harbor",
+              "harbors",
+              "harbored",
+              "harboring"
+            ]
+          },
+          "a",
+          "secret"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.make_the_first_move",
+    "revision": 1,
+    "display": "make the first move",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "먼저 행동에 나서다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "make",
+              "makes",
+              "made",
+              "making"
+            ]
+          },
+          "the",
+          "first",
+          "move"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.break_the_ice",
+    "revision": 1,
+    "display": "break the ice",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "어색한 분위기를 풀다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "break",
+              "breaks",
+              "broke",
+              "broken",
+              "breaking"
+            ]
+          },
+          "the",
+          "ice"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
+  },
+  {
+    "id": "en.hit_it_off",
+    "revision": 1,
+    "display": "hit it off",
+    "senses": [
+      {
+        "id": "main",
+        "ko": "처음부터 죽이 잘 맞다",
+        "levelHint": "B2"
+      }
+    ],
+    "patterns": [
+      {
+        "t": [
+          {
+            "oneOf": [
+              "hit",
+              "hits",
+              "hitting"
+            ]
+          },
+          "it",
+          "off"
+        ],
+        "sense": "main",
+        "mask": [
+          0
+        ],
+        "auto": false
+      }
+    ],
+    "tags": [
+      "daily"
+    ],
+    "source": "original",
+    "review": "draft",
+    "late": true
   }
 ]

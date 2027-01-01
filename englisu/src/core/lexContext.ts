@@ -86,6 +86,8 @@ export function planWords(answers: ExtractedAnswer[], phrases: LexIndex, main: W
 }
 
 export interface FillOptions {
+  /** (사전 5~7차) 나중에 넣은 표현을 뺀 사전. 주면 이것으로 먼저 고른다 */
+  base?: LexIndex;
   level: Cefr;
   /** 기존 후보 수(자동 추천 · 뜻 확인을 합친 문장 수). 열 자리에서 남는 만큼, 많아야 두 개를 보탠다 */
   have: number;
@@ -105,9 +107,14 @@ export function fillPhrases(answers: ExtractedAnswer[], common: LexIndex, opt: F
   if (room <= 0) return [];
   const me = LEVELS.indexOf(opt.level);
   const saved = new Set((opt.saved || []).map(normalizeAnswer));
-  const found = scanAll(answers, common, { level: 'B1', maxCandidates: Infinity, saved: opt.saved, known: opt.known }).confirm;
+  // (사전 5~7차) 기존 보충 표현으로 먼저 찾고(문장마다 하나를 고르는 단계부터 예전과 같게), 나중에 넣은 표현(late)은 그 뒤에 남은 자리만 채운다:
+  // 새 표현이 같은 문장의 기존 표현을 가리거나 순서를 바꾸지 않는다.
+  const scanOpt = { level: 'B1' as Cefr, maxCandidates: Infinity, saved: opt.saved, known: opt.known };
+  const lateIds = common.late || new Set<string>();
+  const first = scanAll(answers, opt.base || common, scanOpt).confirm.filter((x) => !lateIds.has(x.match.exprId));
+  const later = lateIds.size ? scanAll(answers, common, scanOpt).confirm.filter((x) => lateIds.has(x.match.exprId)) : [];
   const out: LexPick[] = [];
-  for (const p of found) {
+  for (const p of [...first, ...later]) {
     if (out.length >= room) break;
     const m = p.match;
     const up = m.levelHint ? LEVELS.indexOf(m.levelHint) - me : -1;
