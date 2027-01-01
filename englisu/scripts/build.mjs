@@ -105,6 +105,12 @@ function writeMascotAssets() {
     const f = join(root, 'assets/outfits', k, 'idle.webp');
     if (existsSync(f)) castArt[k] = `data:image/webp;base64,${readFileSync(f).toString('base64')}`;
     // 옷마다의 바구니 두 장(빈 바구니 대기 hungry · 흔들기 starving). 기본 잉수와 같은 순서로 재생한다.
+    // 딸기 소풍 V6 대기 동작의 세 장(몸 9칸 · 꼬리 6칸 · 모자 8칸). 승인 영상과 비교 사진은 넣지 않는다.
+    if (k === 'strawberry')
+      for (const m of ['v6idle', 'v6tail', 'v6hat']) {
+        const g = join(root, 'assets/outfits', k, m + '.webp');
+        if (existsSync(g)) castArt[`${k}.${m}`] = `data:image/webp;base64,${readFileSync(g).toString('base64')}`;
+      }
     for (const m of ['hungry', 'starving']) {
       const g = join(root, 'assets/outfits', k, m + '.webp');
       if (existsSync(g)) castArt[`${k}.${m}`] = `data:image/webp;base64,${readFileSync(g).toString('base64')}`;

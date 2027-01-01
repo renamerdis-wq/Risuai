@@ -5,6 +5,7 @@ import { DEFAULT_LOOK, itemOf, type Look, type ShopCatalog, type ShopItem } from
 import { BADGES, CAST_ART, POSES, SHOP, SPRITES, type SpriteDef } from './mascotAssets';
 import { frameAt, play } from './spritePlayer';
 import { playBasket, HUNGRY_DROP } from './basketLoop';
+import { BERRY_STILL, berryCode, berryFrame, berryInitial, berryName, berryStart, playBerry } from './berryMotion';
 import { DUST_SHEETS, dustAt, dustCell, dustStill, playDust, type DustRun } from './dustMotion';
 
 export type Mood =
@@ -58,6 +59,22 @@ export function mascot(mood: Mood, size = 72, opt: { crown?: boolean; crownWidth
     // 꿀벌과 탐정은 승인된 9칸 동작을 정해진 순서로 넘긴다(꿀단지 들여다보기와 끌어안기 / 돋보기로 살피기와 수첩 읽기).
     if (opt.outfit === 'bee' || opt.outfit === 'detective') {
       box.appendChild(trioSprite(opt.outfit, opt.since));
+      return box;
+    }
+    // 딸기 소풍(V6): 뒤의 꼬리와 앞의 몸(대기 · 모자) 두 겹을 42초 재생표대로 함께 넘긴다. 예전 전신 그림은 밑에 두지 않는다.
+    if (opt.outfit === 'strawberry' && CAST_ART['strawberry.v6idle'] && CAST_ART['strawberry.v6tail'] && CAST_ART['strawberry.v6hat']) {
+      const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const now = Date.now();
+      const frame = calm ? 0 : berryFrame(now - berryStart(box, now));
+      const code = calm ? BERRY_STILL : berryCode(frame);
+      const css = berryInitial(code);
+      const layer = (k: 'tail' | 'idle' | 'hat', off: boolean) => h('i.berry-' + k + (off ? '.off' : ''), { 'aria-hidden': 'true', style: `background-image:url(${CAST_ART['strawberry.v6' + k]});${css[k]}` });
+      const els = { tail: layer('tail', false), idle: layer('idle', code >= 54), hat: layer('hat', code < 54) };
+      box.dataset.loop = 'berry';
+      box.dataset.berryFrame = String(frame);
+      box.dataset.berryCell = berryName(code);
+      box.appendChild(h('div.sprite.berry', { 'data-mood': 'idle', 'data-fx': 'berry' }, els.tail, els.idle, els.hat));
+      playBerry(box, els);
       return box;
     }
     const def: SpriteDef = { ...SPRITES.idle, uri: CAST_ART[opt.outfit], frames: 9, fps: 5.6, loop: true, alternate: false, offset: Array.from({ length: 9 }, () => [0, 0]), anchors: undefined };

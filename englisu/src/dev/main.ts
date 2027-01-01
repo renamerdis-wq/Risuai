@@ -24,6 +24,7 @@ import { debug as spriteDebug } from '../ui/spritePlayer';
 import { cannedRecommend, FIXTURES } from './fixtures';
 import { attachExternal } from '../core/extTrans';
 import { TRIO_SEQUENCE } from '../ui/trioMotion';
+import { berryRun } from '../ui/berryMotion';
 import { TOUCH_SETS } from '../ui/touchMotion';
 
 const params = new URLSearchParams(location.search);
@@ -51,6 +52,8 @@ const dev = ((window as any).__dev = {
   sampleSession: (app: any) => { const card = ensureSample(app.store.data, app.store.now()); app.store.data.session = startSession(app.store.data, app.store.today(), { only: [card.id] }); return card.id; },
   /** 시험용: 승인된 9칸 재생 순서 */
   TRIO: TRIO_SEQUENCE,
+  /** 딸기 V6 대기 동작의 시작 시각(시험에서 at 을 옮겨 원하는 칸으로 간다) */
+  berry: berryRun,
   /** 시험용: 옷마다의 교감 순서와 대사 */
   TOUCH: TOUCH_SETS,
   chat: params.get('chat') || 'en',
@@ -174,6 +177,12 @@ const host: Host = {
       if (dev.ai === 'bad') return 'Sure! Here are some ideas: 1) let out a sigh';
       // 한 문장 번역 요청(시험용 답): ai=trbad 이면 번역이 아닌 답을 돌려준다
       if (/translate one English sentence/.test(messages[0].content)) return dev.ai === 'trbad' ? 'Sure, here is the translation you asked for.' : '"가게가 문을 닫은 날, 미나는 잠시 간판을 바라보았다."';
+      // (L42-3) 학습용 해석만 따로 부탁하는 요청(시험용 답): ai=stbad 이면 해석이 아닌 답, ai=stplain 이면 표식이 없는 해석
+      if (/write a study translation/.test(messages[0].content)) {
+        const ask = JSON.parse(messages[1].content) as { meaningKo: string };
+        if (dev.ai === 'stbad') return '{"studyKo":"Sorry, I cannot do that."}';
+        return JSON.stringify({ studyKo: dev.ai === 'stplain' ? `${ask.meaningKo} 표식 없이 온 모의 해석이에요.` : `[[${ask.meaningKo}]] 따로 받은 모의 해석이에요.` });
+      }
       // 뜻 확인 요청(시험용 답): ai=scnone 이면 "맞는 후보 없음", ai=scbad 이면 형식이 아닌 답
       if (/check dictionary meanings/.test(messages[0].content)) {
         if (dev.ai === 'scbad') return 'I think the first one is fine.';

@@ -889,6 +889,9 @@ header.top.fit.fit3 .shop-btn .badge .bpre{display:none}
 /* 많이 배고픈 잉수: 두 시트를 겹쳐 놓고 한 번에 하나만 보인다 */
 .mascot .sprite.alt{position:absolute;left:0;top:0}
 .mascot .sprite.off{visibility:hidden}
+/* 딸기 소풍 V6: 꼬리(뒤)와 몸(앞) 두 겹. 가려질 때는 감싼 .sprite 가 숨겨지며 함께 숨는다 */
+.mascot .sprite.berry>i{position:absolute;display:block;background-repeat:no-repeat}
+.mascot .sprite.berry>i.off{visibility:hidden}
 
 /* 9칸 동작에 딸린 효과: 꿀단지를 끌어안는 동안(8번 칸) 반짝임 둘, 돋보기로 살피는 동안(4번 칸) 렌즈의 반짝임, 잠든 동안 떠오르는 z.
    자리는 승인 영상의 좌표를 잉수 상자에 대한 비율로 옮긴 것이다. 동작 줄이기에서는 보이지 않는다. */

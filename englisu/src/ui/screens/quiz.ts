@@ -5,7 +5,7 @@ import { act } from '../../core/care';
 import { noteCandidate } from '../../core/gifts';
 import { food as foodOf, grantGoalSnack, snackLine, walkStamp, type FoodId } from '../../core/pantry';
 import { noteCardDone, syncBook } from '../../core/book';
-import { studyKoFor } from '../../core/cards';
+import { studyKey, studyKoFor } from '../../core/cards';
 import { dailyGoalGift, welcomeGift, winterCardDone, type Unlock } from '../../core/rewards';
 import { SHOP } from '../mascotAssets';
 import { alternatesFor, buildQuestion, cardKind, gradeChoice, type Question } from '../../core/cards';
@@ -33,7 +33,7 @@ import { koMeaningSpan } from '../../core/koSpan';
 import { learnerLevel } from '../flows';
 import { exampleAltFor } from '../../core/examples';
 import { cardEntry } from './book';
-import { analysisReady, translateConsent } from '../flows';
+import { analysisReady, studyConsent, translateConsent } from '../flows';
 import { btn, chip, h, icon } from '../dom';
 import { acornIcon, mascot, type Mood } from '../mascot';
 
@@ -83,6 +83,8 @@ interface QState {
   trFail?: string;
   /** (L41 개정) 번역 자리에 무엇을 보일지: 학습용 해석(기본) · 기존 번역 */
   koView?: 'study' | 'orig';
+  /** (L42-3) 학습용 해석을 따로 받으려다 실패한 까닭(다시 보내지 않고 알리기만 한다) */
+  studyFail?: string;
   /** 결과가 나온 뒤 해설로 한 번 내려갔는지 */
   scrolled?: boolean;
   full: boolean;
@@ -589,6 +591,31 @@ export function quiz(app: App): HTMLElement {
   // (L41 개정 · L42-3) 학습용 해석과 기존 번역을 오가며 본다(기기에서 바꿀 뿐이다: 요청 · 비용 없음). 둘 다 있을 때만 단추가 보인다.
   const study = studyKoFor(card, sentence);
   const showStudy = !!study && st.koView !== 'orig';
+  // (L42-3) 해석 없이 담은 카드(내장 사전 등): AI 를 쓸 수 있을 때만 [✦ 학습용 해석]을 보인다. 누르면 보낼 내용을 확인받고 한 번 보낸 뒤 이 카드에 저장한다.
+  // 저장한 해석이 있으면(그리고 원문 · 뜻이 그대로면) 단추 대신 그 해석을 쓴다. 내장 예문 카드에는 두지 않는다(검수한 번역과 강조가 이미 있다).
+  const canAskStudy = !study && sentence.src !== 'example' && data.settings.provider === 'risu' && analysisReady(app).ok;
+  const askStudy = () =>
+    studyConsent(
+      app,
+      { en: sentence.en, term: card.answer, meaningKo: card.meaningKo },
+      (got) => {
+        // 답을 기다리는 동안 뜻이나 원문이 바뀌었으면 쓰지 않는다.
+        const now = app.store.data.cards.find((c) => c.id === card.id);
+        const sn = now && app.store.data.sentences.find((x) => x.id === now.sentenceId);
+        if (!now || !sn || sn.en !== sentence.en || now.meaningKo !== card.meaningKo || now.answer !== card.answer) return;
+        now.studyKo = { ...got, for: studyKey(sn.en, now.answer, now.meaningKo) };
+        st.studyFail = undefined;
+        st.koView = 'study';
+        void app.save('core');
+        rerender();
+      },
+      (why) => ((st.studyFail = why), rerender()),
+    );
+  const studyAsk = canAskStudy
+    ? st.studyFail
+      ? h('div.tr-fail', { id: 'q-study-fail', role: 'status' }, h('span', '학습용 해석을 받지 못했어요. ' + st.studyFail.replace(/\s*후보는 그대로 있어요\.?/, '').replace(/^모델에 연결하지 못했어요\.\s*/, '').trim()), btn('다시 시도', () => ((st.studyFail = undefined), askStudy()), 'sm', { id: 'q-study-retry' }))
+      : h('button.ko-toggle', { type: 'button', id: 'q-study-ask', onclick: askStudy }, '✦ 학습용 해석')
+    : null;
   const koSwitch = study && (hasKo || refKo) ? h('button.ko-toggle', { type: 'button', id: 'q-ko-switch', onclick: () => ((st.koView = showStudy ? 'orig' : 'study'), rerender()) }, showStudy ? '기존 번역 보기' : '학습용 해석 보기') : null;
   const sentenceBox = h(
     'div.card',
@@ -634,6 +661,7 @@ export function quiz(app: App): HTMLElement {
             sentence.src === 'example' ? h('div.tiny', { id: 'q-src', style: 'margin-top:4px' }, '출처 · 내장 예문') : null,
           ),
           koSwitch,
+          studyAsk,
         ]
       : [
           // 정확한 문장 번역이 없을 때: 없다고 알리고, 문단 전체 해석이 있으면 접어 둔 채로 준다(이 문장만의 번역이 아니라는 것을 밝힌다).
@@ -666,6 +694,8 @@ export function quiz(app: App): HTMLElement {
                 },
                 '🔒 AI 번역 켜기',
               ),
+          // (L42-3) 번역이 없는 문장의 카드도 학습용 해석을 따로 받을 수 있다(문장 번역과는 다른 것이다: 카드에 따로 저장한다).
+          studyAsk,
         ],
   );
   tap.paint();

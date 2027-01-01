@@ -42,3 +42,20 @@ describe('L42-2 possibly', () => {
     expect(lead('He did everything he possibly could.').lead).toEqual([]);
   });
 });
+
+import { buildStudyRequest, validateStudy } from '../src/core/senseCheck';
+
+describe('L42-3 학습용 해석만 따로 받기', () => {
+  it('문장 하나 · 표현 · 공부하는 뜻만 보낸다(기존 번역이나 이름은 넣지 않는다)', () => {
+    const m = buildStudyRequest('Tom picked up the old map from the table.', 'picked up', '집어 들다');
+    expect(m.length).toBe(2);
+    expect(JSON.parse(m[1].content)).toEqual({ sentence: 'Tom picked up the old map from the table.', expression: 'picked up', meaningKo: '집어 들다' });
+    expect(m[0].content).toContain('[[ and ]]');
+  });
+  it('표식이 분명하면 자리를 남기고, 없으면 글만, 해석이 아니면 쓰지 않는다', () => {
+    const en = 'Tom picked up the old map from the table.';
+    expect(validateStudy('{"studyKo":"톰은 탁자에서 낡은 지도를 [[집어 들었다]]."}', en)).toEqual({ ko: '톰은 탁자에서 낡은 지도를 집어 들었다.', start: 15, end: 21 });
+    expect(validateStudy('네, 여기요.\n{"studyKo":"톰은 탁자에서 낡은 지도를 집어 들었다."}', en)).toEqual({ ko: '톰은 탁자에서 낡은 지도를 집어 들었다.' });
+    for (const bad of ['{"studyKo":"Sorry, I cannot do that."}', '{"studyKo":""}', '{"other":"톰은 지도를 집었다."}', 'no json here', '{"studyKo":"' + '길다 '.repeat(400) + '"}']) expect(() => validateStudy(bad, en), bad.slice(0, 30)).toThrow();
+  });
+});

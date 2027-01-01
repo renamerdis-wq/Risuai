@@ -1,4 +1,5 @@
-import { buildSenseCheckRequest, validateSenseCheck, type SenseCheck } from '../core/senseCheck';
+import { buildSenseCheckRequest, buildStudyRequest, validateSenseCheck, validateStudy, type SenseCheck } from '../core/senseCheck';
+import type { StudyKo } from '../core/analysis';
 import { buildRequest, buildTranslateRequest, cacheKey, detectNames, maskNames, unmaskText, validateResponse, validateTranslation, type AnalysisKind, type ExpressionCandidate, type RequestSentence, type ValidateStats } from '../core/analysis';
 import { begin, charsOf, checkBudget, classifyError, diagnosticText, ERROR_GUIDE, estimate, finish, fmtMoney, recordLocal, wasSent, type DebugRecord, type ErrorCode, type Estimate, type ModelMode } from '../core/usage';
 import { wordIndex } from '../core/lexiconData';
@@ -919,6 +920,92 @@ export function senseCheckConsent(app: App, ask: { en: string; term: string; sen
   );
 }
 
+/**
+ * (L42-3) 학습용 해석만 따로 받기: 내장 사전으로 담은 카드에서 [✦ 학습용 해석]을 눌렀을 때.
+ * 보낼 내용과 예상 사용량을 보여 주고 승인한 뒤 한 번만 보낸다. 실패해도 다시 보내지 않는다. 받은 해석을 어디에 둘지는 부른 쪽이 정한다.
+ */
+export function studyConsent(app: App, ask: { en: string; term: string; meaningKo: string }, onDone: (r: StudyKo) => void, onFail: (why: string) => void): void {
+  if (blocksNew(app.aiJob)) return aiJobSheet(app);
+  const data = app.store.data;
+  const usage = app.store.usage;
+  const ready = analysisReady(app);
+  if (!ready.ok) {
+    app.sheet((close) => [h('h3', { id: 'st-off' }, '학습용 해석을 받을 수 없어요'), h('p.muted', ready.reason!), h('p.muted', '기존 번역으로 계속 공부할 수 있어요.'), btn('닫기', close, 'block')]);
+    return;
+  }
+  const mode = modeOf(app);
+  const main = mode === 'main';
+  const names = data.settings.maskNames || [];
+  const masked = names.length ? maskNames([{ n: 's1', en: ask.en }], names) : { sentences: [{ n: 's1', en: ask.en }], restore: {} as Record<string, string> };
+  const messages = buildStudyRequest(masked.sentences[0].en, ask.term, ask.meaningKo);
+  const est = estimate(usage, 'study', mode, messages, 1);
+  const check = checkBudget(usage, mode, est, app.store.today());
+  const b = { id: newId('r', app.store.clock), at: app.store.now(), date: app.store.today(), feature: 'study' as const, mode };
+  let sent = false;
+  app.sheet(
+    (close) => {
+      const body = h(
+        'div',
+        { id: 'st-consent' },
+        h('h3', '학습용 해석을 받을까요?'),
+        h('p.muted', `이 문장 하나와 표현, 공부하는 뜻만 리수의 ${main ? '메인' : '보조'} 모델(${modelLabel(app)})로 보내요. 그 뜻이 드러나게 옮긴 한 문장을 받아 이 카드에 따로 저장해요(기존 번역은 그대로 둬요).`),
+        h('div.card.flat', h('div.tiny', '보내는 내용'), h('div.pre', { id: 'st-preview' }, messages.map((m) => `[${m.role}]\n${m.content}`).join('\n\n'))),
+        h('div.card.flat', h('p.muted', { id: 'st-estimate', style: 'margin:0' }, estimateLine(modelLabel(app), est)), ...check.remaining.map((r) => h('div.tiny', '예산 · ' + r)), ...check.warnings.map((w) => h('div.banner.warn', w)), check.block ? h('div.banner.bad', check.block) : null),
+        h('p.tiny', '요청 한 번이 더 나가요(시간 · 요금이 들 수 있어요). 문장에 민감한 내용이 있으면 취소해 주세요. 취소해도 기존 번역으로 계속 공부할 수 있어요.'),
+        h(
+          'div.row',
+          btn('취소', () => {
+            if (!sent) recordLocal(usage, { ...b, sentences: 1 }, 'cancelled_before');
+            void app.store.commitUsage();
+            close();
+          }, 'grow', { id: 'st-cancel' }),
+          btn('보내서 받기', () => void go(), 'pri grow', { id: 'st-send', disabled: check.block ? true : undefined }),
+        ),
+      );
+      const go = async () => {
+        if (sent) return;
+        sent = true;
+        const started = Date.now();
+        const inChars = charsOf(messages);
+        body.replaceWith(h('div.center', { id: 'st-wait' }, mascot('thinking', 88), h('p.muted', '해석을 기다리고 있어요…')));
+        const result = await app.flight
+          .run(async () => {
+            app.analysisRequests++;
+            app.scratch.lastRequest = messages;
+            begin(usage, { ...b, sentences: 1, inChars });
+            void app.store.commitUsage();
+            return Promise.race([app.host.provider!.send(messages, { main }), new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), TIMEOUT_MS))]);
+          })
+          .catch((e: Error) => ({ error: e.message || '' }));
+        close();
+        if (result === undefined) return;
+        const ms = Date.now() - started;
+        if (typeof result !== 'string') {
+          const timedOut = result.error === 'timeout';
+          const code = timedOut ? 'TIMEOUT' : classifyError('call', result.error);
+          finish(usage, b.id, { status: timedOut ? 'timeout' : 'fail', ms, code });
+          logDebug(app, { requestId: b.id, feature: 'study', stage: timedOut ? 'response' : 'call', code, ms, sentences: 1, inChars });
+          void app.store.commitUsage();
+          return onFail(ERROR_GUIDE[code].messageKo);
+        }
+        let got: StudyKo;
+        try {
+          got = validateStudy(unmaskText(result, masked.restore), ask.en);
+        } catch {
+          finish(usage, b.id, { status: 'fail', ms, code: 'INVALID_RESULT', outChars: result.length });
+          logDebug(app, { requestId: b.id, feature: 'study', stage: 'validate', code: 'INVALID_RESULT', ms, sentences: 1, inChars, outChars: result.length });
+          void app.store.commitUsage();
+          return onFail('받은 해석을 읽을 수 없어서 쓰지 않았어요.');
+        }
+        finish(usage, b.id, { status: 'ok', ms, outChars: result.length });
+        void app.store.commitUsage();
+        onDone(got);
+      };
+      return body;
+    },
+    { dismissable: false },
+  );
+}
 
 export function requestNumber(i: number): string {
   return `s${i + 1}`;
