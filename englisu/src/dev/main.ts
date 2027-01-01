@@ -219,6 +219,8 @@ if (params.get('planask') !== 'on') (CONFIG.features as { planAsk: boolean }).pl
 if (params.get('hello') !== 'on') (CONFIG.features as { hello: boolean }).hello = false;
 // cffold=off 이면 뜻 확인 구역을 늘 펴 둔다(그 구역의 줄을 바로 누르는 예전 시험용)
 if (params.get('cffold') === 'off') (CONFIG.features as { confirmFolded: boolean }).confirmFolded = false;
+// expand=off 이면 표현 목록의 줄을 접은 채 시작한다(접힌 목록을 전제로 한 예전 시험용. 실제 기본은 펼침이다)
+if (params.get('expand') === 'off') (CONFIG.features as { expandRows: boolean }).expandRows = false;
 // firstguide=off 이면 첫 학습 안내(말풍선 · 빛)를 끈다(돌봄 · 말풍선을 보는 다른 시험이 평소 모습에서 시작하게)
 if (params.get('firstguide') === 'off') (CONFIG.features as { firstGuide: boolean }).firstGuide = false;
 if (params.get('giftpop') === 'off') (CONFIG.features as { giftPopup: boolean }).giftPopup = false;

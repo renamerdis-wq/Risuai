@@ -31,7 +31,9 @@ async function open(query, storage, contextOptions) {
   const q4 = /giftpop=/.test(q3) ? q3 : q3 + '&giftpop=off';
   // (L34) 뜻 확인 구역은 바로 담을 표현이 있으면 접혀 있다. 그 구역의 줄을 바로 누르는 예전 시험은 편 채로 시작한다(cffold=on 이 실제 기본 동작).
   const q5 = /firstguide=/.test(q4) ? q4 : q4 + '&firstguide=off';
-  await page.goto(`${PAGE}?${/cffold=/.test(q5) ? q5 : q5 + '&cffold=off'}`);
+  // (L42-1) 표현 목록의 줄은 실제로는 처음부터 펼쳐져 있다. 접힌 목록을 전제로 한 예전 시험은 접은 채 시작한다(expand=on 이 실제 기본 동작).
+  const q6 = /cffold=/.test(q5) ? q5 : q5 + '&cffold=off';
+  await page.goto(`${PAGE}?${/expand=/.test(q6) ? q6 : q6 + '&expand=off'}`);
   await page.waitForSelector('#app main');
   return page;
 }
@@ -9025,13 +9027,13 @@ async function chooseDevice(page) {
       expect(v.on === picked && v.reqs === 1, `${tag} 기존 선택 ${picked}개 그대로 · 요청 1회(다시 보내지 않음): ` + JSON.stringify({ on: v.on, reqs: v.reqs }));
       await shot(p, `196-ai-arrive-${w}`);
       // 사용자가 위로 올린 뒤 다시 그려도 또 끌어오지 않는다(한 번만)
-      await dev(p, () => { document.querySelector('main').scrollTop = 0; });
+      await dev(p, () => { const m = document.querySelector('main'); m.style.scrollBehavior = 'auto'; m.scrollTop = 0; m.style.scrollBehavior = ''; });
       await p.waitForTimeout(700);
       const noRender = await dev(p, () => document.querySelector('main').scrollTop);
       await dev(p, () => { window.__dev.app.render(); });
       await p.waitForTimeout(700);
       const again = await dev(p, () => document.querySelector('main').scrollTop);
-      expect(again === 0, `${tag} 한 번만 옮김: 위로 올린 뒤 다시 그려도 그대로(${again})`);
+      expect(again === 0, `${tag} 한 번만 옮김: 위로 올린 뒤 다시 그려도 그대로(${again} · 그리기 전 ${noRender} · ${await dev(p, () => JSON.stringify({ f: document.querySelector('main').dataset.aiFocus, a: document.activeElement && (document.activeElement.id || document.activeElement.className) }))})`);
       await p.locator('#sec-ai .urow').first().click();
       expect((await dev(p, () => document.querySelectorAll('#sec-ai .urow.on').length)) >= 0 && p.errors.length === 0, `${tag} 첫 추천을 누름: 오류 없음`);
       await p.context().close();
@@ -9553,7 +9555,7 @@ async function chooseDevice(page) {
     const view = (p) => dev(p, () => { const rows = [...document.querySelectorAll('.urow[data-key]')]; const b = document.querySelector('#expand-all'); const first = rows[0]; const ex = first ? first.querySelector('.uex') : null; return { rows: rows.length, open: rows.filter((r) => r.querySelector('.uex')).length, btn: b ? b.textContent : null, on: document.querySelectorAll('.urow.on').length, mark: ex ? !!ex.querySelector('mark, .expr') : null, ko: ex ? !!ex.querySelector('.ko') : null, order: first ? [...first.querySelector('.umain').children].map((c) => c.className.split(' ')[0]).join('>') : null, pref: window.__dev.app.store.data.settings.findExpand, top: document.querySelector('main').scrollTop, reqs: window.__dev.requests.length }; });
     for (const [w, hgt] of [[320, 568], [390, 844]]) {
       const tag = `${w}px`;
-      const p = await open('date=2026-06-10&chat=lex&lex=on', undefined, mob(w, hgt));
+      const p = await open('date=2026-06-10&chat=lex&lex=on&expand=on', undefined, mob(w, hgt));
       await skipOnboarding(p);
       await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find'); });
       await p.waitForSelector('#lex-head');
@@ -9594,8 +9596,23 @@ async function chooseDevice(page) {
       expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
       await p.context().close();
     }
+    // 펼친 줄은 좁은 화면보다 길 수 있다: [⇄ 바꾸기]를 누른 뒤에도 새 전환 단추가 아래 고정 영역 위에 보이고 눌린다
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const r = await open('date=2026-06-10&chat=alt&lex=on&expand=on', undefined, mob(w, hgt));
+      await skipOnboarding(r);
+      await dev(r, () => { const a = window.__dev.app; a.store.data.level.expression.manual = 'C2'; delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find'); });
+      await r.waitForSelector('#lex-head');
+      const next = await r.locator('.alt-btn').first().getAttribute('data-next');
+      await r.locator('.alt-btn').first().click();
+      await r.waitForTimeout(1000);
+      const sw = await dev(r, (next) => { const row = [...document.querySelectorAll('.urow[data-key]')].find((x) => x.querySelector('.uterm').textContent === next); const a = row ? row.querySelector('.alt-btn') : null; if (!a) return { row: !!row }; const ab = a.getBoundingClientRect(); const m = document.querySelector('main').getBoundingClientRect(); const bar = document.querySelector('.actionbar.ubar').getBoundingClientRect(); return { row: true, open: !!row.querySelector('.uex'), rowH: Math.round(row.getBoundingClientRect().height), room: Math.round(bar.top - m.top), btnIn: ab.top >= m.top && ab.bottom <= bar.top + 1, focused: document.activeElement === a, hit: row.contains(document.elementFromPoint(ab.left + 8, ab.top + ab.height / 2)) }; }, next);
+      expect(sw.row && sw.open && sw.btnIn && sw.focused && sw.hit, `${w}px 펼친 줄에서 바꾸기: 새 전환 단추가 화면 안 · 초점 · 눌림: ` + JSON.stringify(sw));
+      if (w === 320) await shot(r, '202-expand-swap-320');
+      expect(r.errors.length === 0, `${w}px 바꾸기: 오류 없음: ` + r.errors.join(' | '));
+      await r.context().close();
+    }
     // 전에 '표현으로 보기'를 직접 골라 둔 사람: 접힌 채 시작한다
-    const q = await open('date=2026-06-10&chat=lex&lex=on', undefined, mob(390, 844));
+    const q = await open('date=2026-06-10&chat=lex&lex=on&expand=on', undefined, mob(390, 844));
     await skipOnboarding(q);
     await dev(q, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; a.store.data.settings.findView = 'term'; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find'); });
     await q.waitForSelector('#lex-head');

@@ -697,7 +697,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     const openSet = (st.open ??= new Set<string>());
     // (L42-1) 표현 목록의 줄은 처음부터 원문(활용형 강조)과 번역을 펼쳐 둔다. [전체 접기] ↔ [전체 펼치기]의 마지막 선택을 기억하고,
     // 줄마다 따로 접거나 펼 수 있다. 전에 '표현으로 보기'를 직접 골라 둔 사람은 그 선택대로 접힌 채 시작한다(전체 선택을 한 번 누르면 그것을 따른다).
-    const expandAll = data.settings.findExpand ?? data.settings.findView !== 'term';
+    const expandAll = data.settings.findExpand ?? (CONFIG.features.expandRows && data.settings.findView !== 'term');
     const closedSet = (st.closed ??= new Set<string>());
     const isOpen = (k: string) => (expandAll ? !closedSet.has(k) : openSet.has(k));
     const openRow = (k: string) => (closedSet.delete(k), openSet.add(k));
@@ -766,8 +766,12 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
         const bar = document.querySelector('.actionbar.ubar')?.getBoundingClientRect();
         const bottom = Math.min(m.bottom, bar ? bar.top : m.bottom) - 8;
         const r = row.getBoundingClientRect();
-        if (r.top < m.top + 8) main.scrollTop += r.top - (m.top + 8);
-        else if (r.bottom > bottom) main.scrollTop += Math.min(r.bottom - bottom, r.top - (m.top + 8));
+        // 옮길 거리를 한 번에 정한다(부드러운 스크롤 중에 두 번 나눠 쓰면 뒤의 값이 앞의 목표를 덮는다).
+        let by = r.top < m.top + 8 ? r.top - (m.top + 8) : r.bottom > bottom ? Math.min(r.bottom - bottom, r.top - (m.top + 8)) : 0;
+        // (L42-1) 문장을 펼친 줄은 화면보다 길 수 있다: 그럴 때는 방금 누른 전환 단추가 아래 고정 영역 위에 보이게 맞춘다(줄의 윗부분이 조금 올라가도).
+        const ab = (row.querySelector('.alt-btn') as HTMLElement | null)?.getBoundingClientRect();
+        if (ab && ab.bottom - by > bottom) by = ab.bottom - bottom;
+        if (by) main.scrollTop += by;
         (row.querySelector('.alt-btn') as HTMLElement | null)?.focus({ preventScroll: true });
         // 그리기가 끝나며 이전 스크롤 위치를 되돌려 놓을 수 있다: 잠시 뒤 한 번 더 맞춘다.
         if (again-- > 0) setTimeout(settle, 80);
