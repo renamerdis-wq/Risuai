@@ -85,6 +85,8 @@ interface QState {
   koView?: 'study' | 'orig';
   /** (L43) 단어별 칸에 적은 값(칸 수는 빈칸의 단어 수) */
   vals?: string[];
+  /** (L43) 마지막으로 적던 칸 */
+  slotAt?: number;
   /** (L42-3) 학습용 번역을 따로 받으려다 실패한 까닭(다시 보내지 않고 알리기만 한다) */
   studyFail?: string;
   /** 결과가 나온 뒤 해설로 한 번 내려갔는지 */
@@ -629,6 +631,7 @@ export function quiz(app: App): HTMLElement {
           }
         },
         onfocus: () => {
+          st.slotAt = i; // 화면을 다시 그려도 적던 칸으로 돌아가게 기억한다
           main.classList.add('typing');
           // 키보드가 올라오면 버튼이 보일 만큼만 올린다. 문장을 화면 맨 위로 붙이면 한국어 단서가 가려진다.
           // 키보드가 올라오는 동안 한 번, 다 올라온 뒤 한 번 맞춘다.
@@ -669,18 +672,20 @@ export function quiz(app: App): HTMLElement {
   const split = splitOf(card.exprId, en, card.start, card.end);
   const splitOk = !!split && es === card.start && ee === card.end && split.cores.some((c) => c.start === q.range.start && c.end === q.range.end);
   // (L43) 단어별 칸을 적는 동안에는 칸을 제 줄에 두고 표현의 음영을 잠시 걷는다(칸이 음영 덩어리를 여러 조각으로 가르지 않게). 채점 뒤에는 예전처럼 표현 전체를 칠한다.
-  const exprCls = 'span.expr' + (st.finished ? '.done' : '') + (getSlots().length ? '.has-slots' : '');
+  const exprCls = 'span.expr' + (st.finished ? '.done' : '');
+  // 칸이 든 덩어리에만 표시를 붙인다: 그 덩어리는 칸을 제 줄에 두므로 바탕 음영 대신 낱말마다 음영을 준다(표현의 나머지 낱말 · 다른 핵심의 음영은 그대로다).
+  const slotCls = getSlots().length ? '.has-slots' : '';
   const exprSpan: (HTMLElement | string)[] = splitOk
     ? [
         ...split!.cores.flatMap((c, i) => {
           const isBlank = c.start === q.range.start && c.end === q.range.end;
-          const core = h(exprCls + '.core', { 'data-expr': card.answer, 'data-core': String(i) }, isBlank ? blank : tap.words(en.slice(c.start, c.end), c.start));
+          const core = h(exprCls + '.core' + (isBlank ? slotCls : ''), { 'data-expr': card.answer, 'data-core': String(i) }, isBlank ? blank : tap.words(en.slice(c.start, c.end), c.start));
           // 핵심 사이(목적어와 양옆 공백)는 일반 본문이다. 풀이 중에도 눌러서 뜻을 볼 수 있다.
           const next = split!.cores[i + 1];
           return next ? [core, h('span.expr-gap', tap.words(en.slice(c.end, next.start), c.end))] : [core];
         }),
       ]
-    : [h(exprCls, { 'data-expr': card.answer }, tap.words(en.slice(es, q.range.start), es), blank, tap.words(en.slice(q.range.end, ee), q.range.end))];
+    : [h(exprCls + slotCls, { 'data-expr': card.answer }, tap.words(en.slice(es, q.range.start), es), blank, tap.words(en.slice(q.range.end, ee), q.range.end))];
   // 번역은 영문 카드 아래에서 펼친다. 기본은 접힘이고, 펼쳐도 힌트나 오답으로 치지 않는다.
   // (L37) 내장 예문 카드는 사람이 지정한 구간만 쓴다(번역이 바뀌었으면 생략). 그 밖의 카드는 기존처럼 확실히 찾았을 때만 칠한다.
   const exSpan = hasKo ? exampleKoSpan(card, sentence) : undefined;
@@ -1183,8 +1188,19 @@ export function quiz(app: App): HTMLElement {
         } catch {
           /* 일부 입력기에서는 선택을 지원하지 않는다 */
         }
-      } else if (!st.message && st.attempts === 0 && st.hintStep === 0 && !st.choiceSolved) el.focus({ preventScroll: true });
-      else if (st.choiceSolved) el.focus({ preventScroll: true });
+      } else if ((!st.message && st.attempts === 0 && st.hintStep === 0 && !st.choiceSolved) || st.choiceSolved) {
+        // 처음에는 첫 칸, 적는 도중에 화면이 다시 그려졌으면 적던 칸으로(글 끝에 커서를 둔다).
+        const all = getSlots();
+        // 이미 칸에 초점이 있으면(그 사이에 적기 시작했으면) 건드리지 않는다: 커서나 선택을 옮기지 않는다.
+        if (all.includes(document.activeElement as HTMLInputElement)) return;
+        const to = all[Math.min(st.slotAt ?? 0, all.length - 1)] || el;
+        to.focus({ preventScroll: true });
+        try {
+          to.setSelectionRange(to.value.length, to.value.length);
+        } catch {
+          /* 일부 입력기에서는 선택을 지원하지 않는다 */
+        }
+      }
     }, 60);
   }
   // 기록(record)이 끝난 뒤의 값으로 그린다: 채점 직후부터 목표와 남은 연습이 맞는다.

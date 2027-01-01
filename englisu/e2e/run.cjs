@@ -301,13 +301,18 @@ async function chooseDevice(page) {
     // (1.30.0부터 맞은 개수 대신 어디가 다른지 보여 준다: 내가 쓴 단어와 빠진 자리만. 정답 낱말은 드러내지 않는다)
     expect(/빠졌어요|바꿔 볼까요|살펴볼까요/.test(fb) && !/문법|틀렸/.test(fb) && !/\blet\b|\bout\b/.test(fb), '어디가 다른지만 안내(정답 낱말·문법 판단 없음): ' + fb);
     await p.waitForFunction(() => { const el = document.querySelector('input.blank'); return el && document.activeElement === el && el.selectionEnd > el.selectionStart; });
-    const sel = await p.locator('input.blank').evaluate((el) => [el.value, el.value.slice(el.selectionStart, el.selectionEnd), document.activeElement === el]);
+    const sel = await p.locator('input.blank').evaluate((el) => [[...document.querySelectorAll('#q-slots input')].map((x) => x.value.trim()).filter(Boolean).join(' '), el.value.slice(el.selectionStart, el.selectionEnd), document.activeElement === el]);
     expect(sel[0] === 'gave a sigh' && sel[1] === 'gave' && sel[2], '입력값을 남기고 고칠 곳만 선택: ' + JSON.stringify(sel));
     await shot(p, '13-recall-wrong');
     // 선택된 곳만 고쳐 다시 제출
-    await p.keyboard.type('Let  out');
+    // (L43) 선택된 첫 칸의 낱말을 고치고, 띄어쓰기로 다음 칸으로 가서 그 칸의 낱말도 고친다(나머지 칸은 그대로 둔다).
+    await p.keyboard.type('Let ');
+    await p.keyboard.press('Control+A');
+    await p.keyboard.type('out');
+    await p.locator('#q-slots input').nth(2).fill('a');
+    await p.locator('#q-slots input').nth(3).fill('sigh');
     expect((await p.locator('.fb').count()) === 0, '고치는 동안 이전 오답 경고를 지움');
-    await p.keyboard.press('Enter');
+    await p.locator('#q-submit').click(); // (L43) 중간 칸의 Enter 는 옮기기만 한다: 제출 단추로 채점한다
     await text(p, '두 번째에 스스로 맞혔어요!').waitFor();
     await tap(p, '다음 문제');
     await p.locator('input.blank').fill('let out a sigh');
@@ -2813,7 +2818,8 @@ async function chooseDevice(page) {
     await dev(p, () => { const c = window.__dev.app.store.data.cards.find((x) => x.id === 'c_t0'); c.usageKo = '어떤 일을 중단 없이 한 번에 해낼 때 써요.'; c.noteKo = 'go는 여기서 명사로 “한 번의 시도”라는 뜻이에요.'; c.example = { en: 'She finished the book in one go.', ko: '그녀는 그 책을 단숨에 다 읽었다.' }; });
     await startReview(p);
     // 표현 전체(in one + 빈칸)가 한 덩어리로 강조되고, 빈칸은 그 안에 있다
-    const expr = await dev(p, () => { const e = document.querySelector('.q-line .expr'); return { text: e.textContent.trim(), input: !!e.querySelector('input.blank'), bg: getComputedStyle(e).backgroundColor, inputBg: getComputedStyle(e.querySelector('input.blank')).backgroundColor }; });
+    // (L43) 칸을 제 줄에 두므로 표현의 나머지 낱말(in · one)마다 음영을 준다(칸과 구분된다).
+    const expr = await dev(p, () => { const e = document.querySelector('.q-line .expr'); const tw = [...e.querySelectorAll(':scope > .tw')]; return { text: e.textContent.trim(), input: !!e.querySelector('input.blank'), bg: tw.length ? getComputedStyle(tw[0]).backgroundColor : 'rgba(0, 0, 0, 0)', words: tw.map((x) => x.textContent).join(' '), inputBg: getComputedStyle(e.querySelector('input.blank')).backgroundColor }; });
     expect(expr.text === 'in one' && expr.input && expr.bg !== 'rgba(0, 0, 0, 0)' && expr.bg !== expr.inputBg, '표현 범위와 입력 범위를 구분: ' + JSON.stringify(expr));
     await shot(p, '66-expr-highlight');
     // 번역: 카드 안, 문장 아래에 늘 보인다(접는 버튼 없음). 대응하는 한국어 표현을 칠한다
@@ -4645,7 +4651,7 @@ async function chooseDevice(page) {
         await dev(p, ([en, phrase, o]) => { const a = window.__dev.app; const d = a.store.data; const at = en.indexOf(phrase); const sh = o.short ? { start: en.indexOf(o.short, at), end: en.indexOf(o.short, at) + o.short.length } : undefined; d.sentences = [{ id: 's_g', en, link: 'none', work: '가상 작품', savedAt: '2026-12-20T01:00:00.000Z' }]; d.cards = [{ id: 'c_g', sentenceId: 's_g', start: at, end: at + phrase.length, answer: phrase, meaningKo: '~을 내려놓다', source: o.exprId ? 'dict' : 'manual', exprId: o.exprId, senseId: o.exprId ? 'place' : undefined, short: sh, blankLevel: o.level || 0, active: true, known: false, createdAt: '2026-12-20T01:00:00.000Z', srs: { stage: 0, due: '2020-01-01', firstOn: '2020-01-01' } }]; d.reviews = []; delete d.session; delete a.scratch.quiz; a.stack = [{ name: 'today' }]; return a.store.commit('core').then(() => a.render()); }, [en, phrase, o]);
         await startReview(p);
       };
-      const line = () => dev(p, () => { const l = document.querySelector('.q-line'); const cores = [...l.querySelectorAll('.expr.core')]; const gap = l.querySelector('.expr-gap'); const inp = l.querySelector('input.blank'); const bg = (e) => getComputedStyle(e).backgroundColor; return { cores: cores.map((c) => (c.querySelector('input.blank') ? '[ ]' : c.textContent)), exprs: l.querySelectorAll('.expr').length, gap: gap ? gap.textContent : null, gapPlain: gap ? bg(gap) === 'rgba(0, 0, 0, 0)' && !gap.closest('.expr') : null, coreShaded: cores.length ? cores.every((c) => bg(c) !== 'rgba(0, 0, 0, 0)') : null, text: l.textContent, blankIn: inp ? inp.closest('.expr.core') && inp.closest('.expr.core').dataset.core : null, fits: l.scrollWidth <= l.clientWidth + 1, done: cores.every((c) => c.classList.contains('done')) }; });
+      const line = () => dev(p, () => { const l = document.querySelector('.q-line'); const cores = [...l.querySelectorAll('.expr.core')]; const gap = l.querySelector('.expr-gap'); const inp = l.querySelector('input.blank'); const bg = (e) => getComputedStyle(e).backgroundColor; return { cores: cores.map((c) => (c.querySelector('input.blank') ? '[ ]' : c.textContent)), exprs: l.querySelectorAll('.expr').length, gap: gap ? gap.textContent : null, gapPlain: gap ? bg(gap) === 'rgba(0, 0, 0, 0)' && !gap.closest('.expr') : null, coreShaded: cores.length ? cores.filter((c) => !c.querySelector('#q-slots')).every((c) => bg(c) !== 'rgba(0, 0, 0, 0)') : null, text: l.textContent, blankIn: inp ? inp.closest('.expr.core') && inp.closest('.expr.core').dataset.core : null, fits: l.scrollWidth <= l.clientWidth + 1, done: cores.every((c) => c.classList.contains('done')) }; });
       const EN = 'He set the bag down on the mat.';
       // 1) 풀이 중: set 과 빈칸(down)에만 음영, the bag 은 일반 본문. 목적어의 낱말은 눌러서 뜻을 볼 수 있다
       await open1(EN, 'set the bag down', { exprId: 'en.set_down', short: 'down' });
@@ -6002,7 +6008,7 @@ async function chooseDevice(page) {
     // 설정의 사전 안내에 합친 개수가 보인다
     await toSettings(p);
     const info = await p.locator('#lex-info').innerText();
-    expect(info.includes('표현 438개') && info.includes('낱말 1767개'), '사전 개수: ' + info.slice(0, 60));
+    expect(info.includes('표현 438개') && info.includes('낱말 1772개'), '사전 개수: ' + info.slice(0, 60));
     expect(p.errors.length === 0, '오류 없음: ' + p.errors.join(' | '));
     await p.context().close();
   });
@@ -7673,7 +7679,7 @@ async function chooseDevice(page) {
       const after = await dev(p, () => { const d = window.__dev.app.store.data; return { goal: document.querySelector('#goal-text').textContent, streak: (document.querySelector('.streak .num') || {}).textContent, acorns: d.acorns.total, notice: (d.settings.badgeNotice || []).length, ov: document.querySelectorAll('.overlay').length, invite: !!document.querySelector('#season-invite') }; });
       const moreEx = await dev(p, () => { const ex = document.querySelector('#more-examples'); const oc = document.querySelector('#open-collect'); return { t: (ex || {}).textContent, label: ex ? ex.getAttribute('aria-label') : null, chat: (oc || {}).textContent, chatPri: !!oc && oc.classList.contains('pri'), chatFirst: !!ex && !!oc && oc.getBoundingClientRect().left < ex.getBoundingClientRect().left, first: !!document.querySelector('#first-examples') }; });
       const bottom = await dev(p, () => { const r = (q) => { const e = document.querySelector(q); return e ? e.getBoundingClientRect() : null; }; const ex = r('#more-examples'), oc = r('#open-collect'), goal = r('#goal-text'), bar = r('.actionbar.home') || r('.actionbar'); return { guide: (document.querySelector('#cta-guide') || {}).textContent, sameRow: !!ex && !!oc && ex.top < oc.bottom && oc.top < ex.bottom && Math.abs(ex.left - oc.left) > 40, h: ex ? Math.round(ex.height) : 0, barH: bar ? Math.round(bar.height) : 0, goalSeen: !!goal && !!bar && goal.bottom <= bar.top + 1 && goal.top >= 0, vh: innerHeight }; });
-      expect(moreEx.t === '내장 예문 · 최대 9장' && moreEx.label === '내장 예문으로 채우기 · 최대 9장' && moreEx.chat === '채팅에서 표현 더 찾기' && moreEx.chatPri && moreEx.chatFirst && !moreEx.first && bottom.guide === '목표까지 9장 남았어요. 어디서 더 찾아볼까요?' && bottom.sameRow && bottom.h >= 44 && bottom.barH <= 156, `${tag} 오늘 화면(L43 채팅 우선): 첫 보라색 단추가 [채팅에서 표현 더 찾기], 그 옆이 내장 예문(전체 이름은 화면 읽기용), 실제 남은 수로 묻고, 두 단추가 한 줄(44px 이상)이고 아래 영역 높이는 전과 같음: ` + JSON.stringify({ moreEx, bottom }));
+      expect(moreEx.t === '내장 예문 · 최대 9장' && moreEx.label === '내장 예문으로 채우기 · 최대 9장' && moreEx.chat === '채팅에서 표현 더 찾기' && moreEx.chatPri && moreEx.chatFirst && !moreEx.first && bottom.guide === '목표까지 9장 남았어요 · 1/10장. 어디서 더 찾아볼까요?' && bottom.sameRow && bottom.h >= 44 && bottom.barH <= 156, `${tag} 오늘 화면(L43 채팅 우선): 첫 보라색 단추가 [채팅에서 표현 더 찾기], 그 옆이 내장 예문(전체 이름은 화면 읽기용), 실제 남은 수로 묻고, 두 단추가 한 줄(44px 이상)이고 아래 영역 높이는 전과 같음: ` + JSON.stringify({ moreEx, bottom }));
       await shot(p, `150-today-${w}`);
       expect(after.goal === '1 / 10장' && after.streak === '1일' && after.acorns === aBefore && after.notice === 0 && after.ov === 0 && after.invite, `${tag} 한 장 뒤: 1 / 10장 · 연속 1일, 배지 알림은 다시 뜨지 않고(지급 한 번) 시즌 초대는 이제 보임: ` + JSON.stringify(after));
       await p.reload();
@@ -9795,6 +9801,68 @@ async function chooseDevice(page) {
       v = await view(p);
       expect(v.vals.join('|') === 'switch|of', `${tag} 칸을 직접 눌러 고침: ` + JSON.stringify(v.vals));
       await p.context().close();
+      // ── (2.4.0 검수) 회귀 3건: 공백 삽입 · 중간 칸의 Enter · 연속 공백과 백스페이스 ──
+      p = await start();
+      await until(p, 2);
+      const slot = (k) => p.locator('#q-slots input').nth(k);
+      const caretEnd = (k) => p.evaluate((k) => { const el = document.querySelectorAll('#q-slots input')[k]; el.focus(); el.setSelectionRange(el.value.length, el.value.length); }, k);
+      // 1) 두 칸을 채운 뒤 첫 칸 끝에 공백이 글자로 들어옴(키보드가 공백을 입력으로 넣는 경우): 뒤 칸의 답은 그대로, 초점만 옮김
+      await slot(0).fill('turn');
+      await slot(1).fill('off');
+      await caretEnd(0);
+      await p.keyboard.insertText(' ');
+      v = await view(p);
+      expect(v.vals.join('|') === 'turn|off' && v.focus === 1, `${tag} 회귀 1 · 공백 삽입: 뒤 칸의 답이 남고 초점만 다음 칸으로: ` + JSON.stringify([v.vals, v.focus]));
+      await caretEnd(0);
+      await p.keyboard.press('Space');
+      const viaKey = await view(p);
+      expect(viaKey.vals.join('|') === 'turn|off' && viaKey.focus === 1, `${tag} 회귀 1 · 일반 Space 키와 같은 결과: ` + JSON.stringify([viaKey.vals, viaKey.focus]));
+      // 2) 중간 칸의 Enter('다음' 키)는 옮기기만 한다: 오답 상태에서도, 둘 다 맞을 때도 채점 · 기록이 없다
+      await slot(1).fill('ot');
+      await slot(0).fill('turn');
+      await slot(0).press('Enter');
+      v = await view(p);
+      const rec0 = await dev(p, () => window.__dev.app.store.data.reviews.length);
+      expect(v.attempts === 0 && v.wrongs === 0 && !v.finished && v.focus === 1 && v.vals.join('|') === 'turn|ot' && rec0 === 0, `${tag} 회귀 2 · 오답 상태의 중간 Enter: 시도 · 기록 없이 다음 칸으로만: ` + JSON.stringify([v.attempts, v.wrongs, v.focus, rec0]));
+      await slot(1).fill('off');
+      await slot(0).press('Enter');
+      v = await view(p);
+      expect(v.attempts === 0 && !v.finished && v.focus === 1 && (await dev(p, () => window.__dev.app.store.data.reviews.length)) === 0, `${tag} 회귀 2 · 둘 다 맞아도 중간 Enter 로는 기록되지 않음(다 찼으면 바로 다음 칸으로): ` + JSON.stringify([v.attempts, v.finished, v.focus]));
+      await slot(1).press('Enter');
+      await p.waitForSelector('#q-next');
+      const rec1 = await dev(p, () => { const q = window.__dev.app.scratch.quiz; return { reviews: window.__dev.app.store.data.reviews.length, attempts: q.attempts, first: q.first, again: !!q.again }; });
+      expect(rec1.reviews === 1 && rec1.attempts === 1 && rec1.first === 'correct', `${tag} 회귀 2 · 마지막 칸의 Enter 로 한 번 채점: 첫 시도 정답 · 기록 1건: ` + JSON.stringify(rec1));
+      await p.context().close();
+      // 3) 연속 공백: 마지막 칸에 공백이 남지 않고, 빈 칸에서 백스페이스 한 번으로 앞 칸 끝에 돌아간다. 단어 사이 공백은 남는다
+      p = await start();
+      await until(p, 2);
+      await p.locator('#q-slots input').nth(0).click();
+      await p.keyboard.type('turn');
+      await p.keyboard.press('Space');
+      await p.keyboard.press('Space');
+      v = await view(p);
+      expect(v.vals.join('|') === 'turn|' && v.focus === 1, `${tag} 회귀 3 · Space 두 번: 마지막 칸이 비어 있음: ` + JSON.stringify([v.vals, v.focus]));
+      await p.keyboard.insertText(' ');
+      v = await view(p);
+      expect(v.vals[1] === '', `${tag} 회귀 3 · 공백이 글자로 들어와도 맨 앞 공백은 버림: ` + JSON.stringify(v.vals));
+      await p.keyboard.press('Backspace');
+      v = await view(p);
+      expect(v.focus === 0 && v.caret[0] === 4 && v.vals.join('|') === 'turn|', `${tag} 회귀 3 · 백스페이스 한 번으로 앞 칸 끝: ` + JSON.stringify([v.focus, v.caret, v.vals]));
+      await p.keyboard.press('Space');
+      await p.keyboard.type('off the lamp');
+      v = await view(p);
+      expect(v.vals.join('|') === 'turn|off the lamp', `${tag} 회귀 3 · 마지막 칸의 단어 사이 공백은 유지(넘친 단어를 적을 수 있음): ` + JSON.stringify(v.vals));
+      await p.context().close();
+      // 여러 단어를 넣을 때는 들어온 범위만 바꾼다(뒤 칸의 답은 그대로)
+      p = await start();
+      await until(p, 4);
+      for (const [k, w2] of [[0, 'a'], [1, 'matter'], [2, 'of'], [3, 'fact']]) await p.locator('#q-slots input').nth(k).fill(w2);
+      await p.locator('#q-slots input').nth(0).click();
+      await p.keyboard.press('Control+A');
+      await p.keyboard.insertText('one two');
+      v = await view(p);
+      expect(v.vals.join('|') === 'one|two|of|fact' && v.focus === 1, `${tag} 회귀 1 · 두 단어를 넣으면 두 칸만 바뀜: ` + JSON.stringify([v.vals, v.focus]));
+      await p.context().close();
       // ── 한 단어 · 긴 표현 ──
       p = await start();
       v = await until(p, 1);
@@ -11042,8 +11110,8 @@ async function chooseDevice(page) {
     expect(sel === 'went', 'went 만 선택됨: ' + sel);
     await shot(p, '40-partial-fix');
     await p.keyboard.type('was');
-    expect((await p.locator('input.blank').inputValue()) === 'was a third gone', '나머지는 그대로');
-    await p.keyboard.press('Enter');
+    expect((await p.evaluate(() => [...document.querySelectorAll('#q-slots input')].map((x) => x.value.trim()).filter(Boolean).join(' '))) === 'was a third gone', '나머지는 그대로');
+    await p.locator('#q-submit').click(); // (L43) 중간 칸의 Enter 는 옮기기만 한다: 제출 단추로 채점한다
     await text(p, '두 번째에 스스로 맞혔어요!').waitFor();
     await tap(p, '다음 문제');
     // 2) 등록된 오답 설명
@@ -11069,7 +11137,7 @@ async function chooseDevice(page) {
     // 3) 등록된 대안
     await p.waitForSelector('input.blank');
     await p.locator('input.blank').fill('gave a sigh');
-    await p.keyboard.press('Enter');
+    await p.locator('#q-submit').click(); // (L43) 세 단어를 네 칸에 적었다: 중간 칸의 Enter 는 옮기기만 하므로 제출 단추로 채점한다
     await p.waitForSelector('#q-alt');
     expect((await p.locator('#q-alt').innerText()).replace(/\s+/g, ' ') === '내가 쓴 답 gave a sigh 원문 표현 let out a sigh' && (await p.locator('#q-fb-head').innerText()).includes('이렇게도 말할 수 있어요!'), '직접 적어 둔 대안: 내가 쓴 답과 원문을 나란히');
     await tap(p, '다음 문제');
@@ -11129,6 +11197,7 @@ async function chooseDevice(page) {
     await startReview(p);
     await p.locator('input.blank').click();
     await p.waitForTimeout(900);
+    await shot(p, '206-typing-low');
     const r = await dev(p, () => {
       const b = (s) => document.querySelector(s).getBoundingClientRect();
       return { clue: b('.q-clue').top, top: b('main').top, bar: b('main .actionbar').bottom, h: window.innerHeight, y: window.scrollY };

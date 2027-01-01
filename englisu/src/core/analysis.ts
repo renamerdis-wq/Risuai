@@ -155,18 +155,29 @@ export function studyKoOf(raw: unknown, en: string): StudyKo | undefined {
   const line = raw.replace(/\s+/g, ' ').trim().replace(/^["'“”‘’「『]+|["'“”‘’」』]+$/g, '').trim();
   const opens = (line.match(/\[\[/g) || []).length;
   const closes = (line.match(/\]\]/g) || []).length;
-  const m = opens === 1 && closes === 1 ? /^(.*?)\[\[(.+?)\]\](.*)$/.exec(line) : null;
-  const ko = line.replace(/\[\[|\]\]/g, '').replace(/\s+/g, ' ').trim();
+  // 표식이 꼭 한 쌍이고 순서가 맞을 때만 자리를 센다. 표식을 자리표(글에 없는 문자)로 바꿔 둔 채 공백을 정리하므로,
+  // 같은 글자가 앞에 또 나와도(그가 [[가]]는) 표식이 있던 바로 그 자리를 가리킨다. 표식 안쪽 가장자리의 공백은 밖으로 뺀다.
+  const S = '\uE000';
+  const E = '\uE001';
+  const paired = opens === 1 && closes === 1 && line.indexOf('[[') < line.indexOf(']]') && !line.includes(S) && !line.includes(E);
+  const marked = paired ? line.replace(/\[\[(\s*)/, (_x, sp: string) => (sp ? ' ' : '') + S).replace(/(\s*)\]\]/, (_x, sp: string) => E + (sp ? ' ' : '')) : line.replace(/\[\[|\]\]/g, '');
+  const tidy = marked.replace(/\s+/g, ' ').trim();
+  const start0 = paired ? tidy.indexOf(S) : -1;
+  const end0 = paired ? tidy.indexOf(E) - 1 : -1;
+  const bare = tidy.replace(S, '').replace(E, '');
+  // 자리표를 뺀 글에 다시 정리할 공백이 남으면(빈 표식 등) 자리를 믿지 않고 글만 쓴다.
+  const ko = bare.replace(/\s+/g, ' ').trim();
+  const exact = ko === bare;
   if (!ko || ko.length > Math.max(160, en.length * 3)) return undefined;
   if (/[{}\[\]<>`]|https?:|^\s*(?:번역|해석|translation)\s*[:：]/i.test(ko)) return undefined;
   const hangul = (ko.match(/[가-힣]/g) || []).length;
   const latin = (ko.match(/[A-Za-z]/g) || []).length;
   if (hangul < 2 || latin > hangul) return undefined;
-  if (m && m[2].trim()) {
-    const before = (m[1] || '').replace(/\s+/g, ' ').replace(/^\s+/, '');
-    const inner = m[2].trim();
-    const start = ko.indexOf(inner, Math.max(0, before.trimEnd().length - 1));
-    if (start >= 0 && inner.length < ko.length) return { ko, start, end: start + inner.length };
+  // 강조할 구절: 비어 있지 않고, 글 전체가 아니고, 글자나 숫자가 하나는 있어야 한다(문장부호만 고른 표식은 강조하지 않는다).
+  // 한 글자라도 글자면 쓴다('가' 같은 한 글자 동사가 있다). 조건에 안 맞으면 글만 남긴다.
+  if (paired && exact && start0 >= 0 && end0 > start0) {
+    const inner = ko.slice(start0, end0);
+    if (inner === inner.trim() && inner.length < ko.length && /[\p{L}\p{N}]/u.test(inner)) return { ko, start: start0, end: end0 };
   }
   return { ko };
 }

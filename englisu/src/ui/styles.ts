@@ -163,6 +163,7 @@ input:is(.blank,.slot){font-family:inherit;font-size:inherit;outline:none;border
 .slots{display:flex;flex-wrap:wrap;gap:6px 8px;max-width:100%;margin:6px 0 8px}
 .slot-cell{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
 .q-line .expr.has-slots{background:none;box-shadow:none;padding:0;border-radius:0}
+.q-line .expr.has-slots>.tw{background:var(--pri-soft);box-shadow:inset 0 -2px 0 var(--pri);border-radius:6px;padding:3px 2px}
 .q-line .slots input.slot{min-width:0;min-height:44px;margin:0;background:var(--pri-soft);border:1px solid rgba(120,90,220,.28);border-bottom:3px solid var(--pri);border-radius:10px;padding:4px 6px}
 .q-line .slots input.slot:focus{background:var(--card);border-color:var(--pri);box-shadow:0 0 0 3px rgba(120,90,220,.18)}
 .q-line .slots input.slot.bad{border-color:var(--bad);background:var(--bad-soft)}
@@ -583,7 +584,7 @@ details.fold[open]>summary::after{content:'▴'}
 /* 키보드가 올라와 화면이 낮을 때: 뜻과 제출 버튼이 함께 보이도록 제목을 줄이고 단어 수 줄은 한 줄로 붙인다 */
 .typing .q-mean{font-size:18px;line-height:1.3}
 .typing .q-count{font-size:12.5px;margin-top:0}
-@media (max-height:520px){.typing .q-mean{font-size:17px}.typing .q-line{line-height:1.45}.typing input:is(.blank,.slot){min-height:38px;padding-top:4px;padding-bottom:4px}}
+@media (max-height:520px){.typing #q-slot-help,.typing .q-taptip{display:none}.typing .slots{margin:0 0 2px}.typing .q-clue{margin-top:0!important}.typing .q-line .slots input.slot{min-height:38px}.typing .q-mean{font-size:17px}.typing .q-line{line-height:1.45}.typing input:is(.blank,.slot){min-height:38px;padding-top:4px;padding-bottom:4px}}
 /* 하루 학습량: 새 표현 · 복습 몫 */
 .goal-split{margin-top:6px;font-size:13px;font-weight:700;color:var(--ink2)}
 .goal-backlog{margin-top:4px;font-size:12.5px;color:var(--ink2)}
