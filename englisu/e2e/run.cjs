@@ -11139,7 +11139,7 @@ async function chooseDevice(page) {
     const finish = async (p, id) => { const c = CASES.find((x) => x.id === id); await dev(p, (id) => { const a = window.__dev.app; a.stack = [{ name: 'today' }]; a.go('detective', { case: id }); }, id); for (const k of c.clues) { await p.waitForSelector('#det-ask'); await p.locator(`[data-word="${k.at}"]`).click(); await p.waitForSelector('#det-right'); await p.locator('#det-next').click(); } await p.waitForSelector('#det-ask'); await p.locator(`[data-prop="${c.answer}"]`).click(); await p.waitForSelector('#det-solved'); await p.waitForTimeout(250); };
     const photo = (p) => dev(p, () => { const c = document.querySelector('#det-photo'); if (!c) return null; const img = c.querySelector('img'); const r = img.getBoundingClientRect(); const end = document.querySelector('#det-solved').getBoundingClientRect(); return { id: c.dataset.photo, all: (document.querySelector('#det-all') || {}).textContent || null, ratio: Math.round((r.width / r.height) * 100) / 100, nat: img.naturalWidth + 'x' + img.naturalHeight, alt: img.alt, lines: [...c.querySelectorAll('.ph-lines p')].map((e) => e.textContent), below: c.getBoundingClientRect().top >= end.bottom - 1, kept: (document.querySelector('#ph-kept') || {}).textContent || null, temp: (document.querySelector('#ph-temp') || {}).textContent || null, btnH: Math.min(...[...c.querySelectorAll('.btn')].map((b) => Math.round(b.getBoundingClientRect().height))), wide: document.documentElement.scrollWidth <= innerWidth, overlay: !!document.querySelector('.overlay'), jump: !!document.querySelector('#det-photo-jump') }; });
     // 앨범 v3의 카드: 카드 하나가 버튼 하나다
-    const cards = (p) => dev(p, () => ({ count: document.querySelector('#album-count').textContent, lead: document.querySelector('#album-lead').textContent, foot: [...document.querySelectorAll('.sheet .btn, .sheet .linkbtn')].map((b) => b.textContent).join('|'), list: [...document.querySelectorAll('.ph3-list .ph3')].map((e) => { const pola = e.querySelector('.ph3-pola').getBoundingClientRect(); const r = e.getBoundingClientRect(); return { got: e.dataset.got, tag: e.tagName, label: e.getAttribute('aria-label'), small: e.querySelector('small').textContent, title: e.querySelector('b').textContent, foot: e.querySelector('.ph3-foot').textContent, bars: e.querySelectorAll('.ph3-bars u.on').length + '/' + e.querySelectorAll('.ph3-bars u').length, img: !!e.querySelector('img'), plus: !!e.querySelector('.ph3-plus'), go: !!e.querySelector('.ph3-go'), inner: e.querySelectorAll('button, a').length, h: Math.round(r.height), pola: Math.round((pola.width / r.width) * 100), fits: r.right <= innerWidth && r.left >= 0, lines: /멋진 탐정|수첩이 완성|같이 수사해|알려줄게/.test(e.innerText) }; }) }));
+    const cards = (p) => dev(p, () => ({ full: [...document.querySelectorAll('.ph3-list .ph3x')].map((e) => { const i = e.querySelector('img.ph-img'); const r = i.getBoundingClientRect(); return { id: e.dataset.photo, got: e.dataset.got, small: e.querySelector('small').textContent, title: e.querySelector('b').textContent, foot: e.querySelector('.ph3-foot').textContent, label: e.getAttribute('aria-label'), nat: i.naturalWidth + 'x' + i.naturalHeight, ratio: Math.round((r.width / r.height) * 100) / 100, inView: r.left >= 0 && r.right <= innerWidth, lines: e.querySelectorAll('.ph-lines p').length, buttons: e.querySelectorAll('button, a').length + (e.tagName === 'BUTTON' ? 1 : 0) }; }), count: document.querySelector('#album-count').textContent, lead: document.querySelector('#album-lead').textContent, foot: [...document.querySelectorAll('.sheet .btn, .sheet .linkbtn')].map((b) => b.textContent).join('|'), list: [...document.querySelectorAll('.ph3-list .ph3')].map((e) => { const pola = e.querySelector('.ph3-pola').getBoundingClientRect(); const r = e.getBoundingClientRect(); return { got: e.dataset.got, tag: e.tagName, label: e.getAttribute('aria-label'), small: e.querySelector('small').textContent, title: e.querySelector('b').textContent, foot: e.querySelector('.ph3-foot').textContent, bars: e.querySelectorAll('.ph3-bars u.on').length + '/' + e.querySelectorAll('.ph3-bars u').length, img: !!e.querySelector('img'), plus: !!e.querySelector('.ph3-plus'), go: !!e.querySelector('.ph3-go'), inner: e.querySelectorAll('button, a').length, h: Math.round(r.height), pola: Math.round((pola.width / r.width) * 100), fits: r.right <= innerWidth && r.left >= 0, lines: /멋진 탐정|수첩이 완성|같이 수사해|알려줄게/.test(e.innerText) }; }) }));
     for (const [w, hgt, dark] of [[390, 844, false], [320, 568, true]]) {
       const tag = `${w}×${hgt}${dark ? ' 어둡게' : ''}`;
       const p = await open('date=2026-12-26&chat=empty', undefined, { viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, acceptDownloads: true });
@@ -11200,16 +11200,13 @@ async function chooseDevice(page) {
       await p.locator('#mem-detective').click();
       await p.waitForSelector('#album');
       const al1 = await cards(p);
-      expect(al1.count === '기념사진 1 / 2장' && al1.list[0].got === '0' && al1.list[0].go && al1.list[1].got === '1' && al1.list[1].img && al1.list[1].plus && !al1.list[1].go && al1.list[1].foot === '기념사진 크게 보기' && al1.list[1].small === '시즌 2 · 6/6 해결' && al1.list[1].label === '시즌 2 어엿한 탐정단, 6/6 해결. 기념사진 크게 보기' && al1.list[1].inner === 0, `${tag} 앨범 1/2(시즌 2만 소장): 소장한 카드는 사진에 ＋만, ›는 없음: ` + JSON.stringify(al1.list));
+      const f1 = al1.full[0] || {};
+      expect(al1.count === '기념사진 1 / 2장' && al1.list.length === 1 && al1.list[0].got === '0' && al1.list[0].go && al1.full.length === 1 && f1.id === 'detective-s2' && f1.small === '시즌 2 · 6/6 해결' && f1.nat === '1536x1024' && f1.ratio === 1.5 && f1.inView && f1.lines === 2 && f1.foot === '2026년 12월 26일 완성' && f1.label === '시즌 2 어엿한 탐정단, 6/6 해결. 기념사진' && f1.buttons === 0, `${tag} 앨범 1/2(시즌 2만 소장): 소장한 시즌은 사진 · 두 줄 대사 · 완성일이 그 자리에 보이고 누르는 것이 없음(크게 보기 · 사진 저장 없음): ` + JSON.stringify([al1.list.length, al1.full]));
       await shot(p, `132-album-1${w === 320 ? '-320' : ''}`);
-      // 소장한 카드: 글 쪽을 눌러도 사진 쪽을 눌러도 크게 보기(대사와 완성일)
-      await p.locator('.ph3[data-got="1"] b').click();
-      await p.waitForSelector('#ph-big');
-      expect((await p.locator('#ph-big-head').innerText()) === '시즌 Ⅱ · 2026년 12월 26일' && (await dev(p, () => document.querySelectorAll('.sheet .ph-lines p').length)) >= 2, `${tag} 크게 보기: 대사와 기록된 완성일`);
-      await p.locator('#ph-big-close').click();
-      await p.locator('.ph3[data-got="1"] .ph3-pola').click();
-      await p.waitForSelector('#ph-big');
-      await p.locator('#ph-big-close').click();
+      // (2.10.1) 크게 보기 · 사진 저장은 없다: 사진을 눌러도 아무 창도 열리지 않는다
+      await p.locator('.ph3x img.ph-img').click();
+      await p.waitForTimeout(300);
+      expect((await p.locator('#ph-big').count()) === 0 && (await p.locator('#ph-big-save, #ph-save, #ph-open').count()) === 0 && (await p.locator('#album').count()) === 1, `${tag} 사진을 눌러도 크게 보기 · 저장이 열리지 않음`);
       // 미소장 카드: 어디를 눌러도 그 시즌의 사건 수첩으로
       await p.locator('.ph3[data-got="0"] .ph3-pola').click();
       await p.waitForSelector('#det-cases');
@@ -11246,11 +11243,11 @@ async function chooseDevice(page) {
       await p.waitForSelector('#album');
       const al = await cards(p);
       if (want === '2/2') {
-        expect(al.count === '기념사진 2 / 2장' && al.lead === '두 시즌의 추억을 모두 모았어요!' && al.list.every((x) => x.got === '1' && x.img && x.plus && !x.go), '앨범 2/2: 두 장 모두 사진과 ＋: ' + JSON.stringify(al.list));
+        expect(al.count === '기념사진 2 / 2장' && al.lead === '두 시즌의 추억을 모두 모았어요!' && al.list.length === 0 && al.full.length === 2 && al.full.every((x) => x.got === '1' && x.nat === '1536x1024' && x.lines === 2 && x.buttons === 0), '앨범 2/2: 두 장 모두 사진과 대사가 그 자리에: ' + JSON.stringify(al.full));
         await shot(p, '132-album-2');
       } else {
         // 시즌 1만 소장: 시즌 2는 3/6, 누르면 시즌 2의 수첩으로 내려간다
-        expect(al.list[0].got === '1' && al.list[1].got === '0' && al.list[1].small === '시즌 2 · 3/6 해결' && al.list[1].bars === '3/6' && al.list[1].foot === '세 사건 더 풀면 열려요', '앨범 1/2(시즌 1만 소장): ' + JSON.stringify(al.list));
+        expect(al.full.length === 1 && al.full[0].id === 'detective-s1' && al.list.length === 1 && al.list[0].got === '0' && al.list[0].small === '시즌 2 · 3/6 해결' && al.list[0].bars === '3/6' && al.list[0].foot === '세 사건 더 풀면 열려요', '앨범 1/2(시즌 1만 소장): ' + JSON.stringify(al.list));
         await shot(p, '132-album-s1only');
         await p.locator('.ph3[data-got="0"]').click();
         await p.waitForSelector('#det-cases');

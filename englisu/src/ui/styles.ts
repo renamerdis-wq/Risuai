@@ -1126,6 +1126,11 @@ details.ex[open]>summary::after{content:'－'}
 .ph3-bars u{flex:1;height:6px;border-radius:3px;background:rgba(127,127,127,.22);text-decoration:none}
 .ph3-bars u.on{background:var(--pri)}
 .ph3-foot{font-size:13px;color:var(--ink2)}
+/* (2.10.1) 얻은 시즌: 사진과 대사를 그 자리에 그대로 보인다(누르는 동작 없음) */
+.ph3x{display:block;padding:12px;border-radius:18px;background:var(--card);box-shadow:var(--shadow-sm,0 1px 3px rgba(0,0,0,.08));text-align:left}
+.ph3x>small{display:block;font-size:12.5px;color:var(--ink2)}
+.ph3x>b{display:block;font-size:16px;margin:2px 0 8px}
+.ph3x .ph3-foot{display:block;margin-top:6px}
 .ph3-go{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-style:normal;font-size:20px;color:var(--ink3)}
 .ph3-back{display:block;margin:12px auto 0;min-height:44px;font-weight:800;text-decoration:none}
 @media (max-width:350px){.ph3{gap:10px;padding:12px 28px 12px 9px}.ph3.got{padding-right:9px}.ph3-body b{font-size:15px}.ph3-body small,.ph3-foot{font-size:12px}}

@@ -1,5 +1,5 @@
 import { ownedPhotos } from '../../core/detectivePhotos';
-import { albumRow, openAlbum, openPhoto, photoArt } from '../detectiveAlbum';
+import { albumRow, openAlbum, photoArt } from '../detectiveAlbum';
 import { helloPose, HELLO_END, HELLO_HOLD, HELLO_LINE } from '../helloMotion';
 import { canFollow, followStep, followTarget, HUG_PRESS_MS, touchDraw, touchFrame, zoneOf, type TouchKind, type TouchSet, type TouchState } from '../touchMotion';
 import { BATH_ART, CAST_ART, SNACK_ART } from '../mascotAssets';
@@ -861,7 +861,7 @@ export function today(app: App, params: Record<string, any> = {}): HTMLElement {
     const photos = tab === 'all' ? ownedPhotos(data.detective) : [];
     const rows: { day: string; el: HTMLElement }[] = [
       ...list.map((m) => ({ day: m.day, el: h('div.mem', { 'data-id': m.id }, h('img', { src: giftPic(m.item), alt: '' }), h('div.grow', h('div.tiny', `${dayText(m.day)} · ${m.from === 'me' ? '내가 잉수에게' : '잉수가 나에게'}`), h('b', m.title), h('p', m.text))) })),
-      ...photos.map((st) => ({ day: st.got!, el: h('button.mem.mem-photo', { type: 'button', 'data-id': st.photo.id, onclick: () => openPhoto(app, st) }, h('img', { src: photoArt(st.photo.id), alt: '' }), h('div.grow', h('div.tiny', `${dayText(st.got!)} · 잉수 탐정단`), h('b', `시즌 ${st.photo.season} 기념사진 · ${st.photo.title}`), h('p', st.photo.detective))) })),
+      ...photos.map((st) => ({ day: st.got!, el: h('div.mem.mem-photo', { 'data-id': st.photo.id }, h('img', { src: photoArt(st.photo.id), alt: '' }), h('div.grow', h('div.tiny', `${dayText(st.got!)} · 잉수 탐정단`), h('b', `시즌 ${st.photo.season} 기념사진 · ${st.photo.title}`), h('p', st.photo.detective))) })),
     ].sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : 0));
     app.sheet((close) => [
       h('div', { id: 'memories' }, h('h3', '우리의 추억'), h('p.muted', '주고받은 선물과 편지가 그때의 말 그대로 남아 있어요.')),

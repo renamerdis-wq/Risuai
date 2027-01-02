@@ -4,50 +4,17 @@
  * 화면을 찍는 것이 아니라 글자 · 닉네임 · 조작부가 없는 사진 파일 그대로를 내려 준다.
  */
 import type { App } from './app';
-import { btn, h } from './dom';
+import { h } from './dom';
 import { CAST_ART } from './mascotAssets';
 import { photoStatus, type PhotoStatus } from '../core/detectivePhotos';
 
 const ROMAN = ['', 'Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ'];
 const NUM = ['', '한', '두', '세', '네', '다섯', '여섯'];
 export const photoArt = (id: string): string => CAST_ART['album.' + id] || '';
-export const photoFile = (st: PhotoStatus): string => `EngliSu-Detective-S${st.photo.season}.webp`;
 const dayKo = (d: string) => `${Number(d.slice(0, 4))}년 ${Number(d.slice(5, 7))}월 ${Number(d.slice(8, 10))}일`;
-
-/** 사진 파일 그대로 저장한다. 성공했는지 돌려준다(막힌 환경에서는 크게 보기에서 길게 눌러 저장하도록 알린다) */
-export async function savePhoto(app: App, st: PhotoStatus): Promise<boolean> {
-  try {
-    const blob = await (await fetch(photoArt(st.photo.id))).blob();
-    if (!blob.size) throw new Error('empty');
-    const url = URL.createObjectURL(blob);
-    const a = h('a', { href: url, download: photoFile(st) }) as HTMLAnchorElement;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-    (app.scratch.photoSaved ??= []).push({ file: photoFile(st), bytes: blob.size, type: blob.type });
-    app.toast('사진을 저장했어요. 안 보이면 ‘크게 보기’에서 길게 눌러 저장해 주세요.', 4200);
-    return true;
-  } catch {
-    app.toast('저장하지 못했어요. ‘크게 보기’에서 사진을 길게 눌러 저장해 보세요.', 4200);
-    return false;
-  }
-}
 
 const lines = (st: PhotoStatus) => h('div.ph-lines', h('p', h('b', '꼬마 탐정'), ' ', st.photo.detective), h('p', h('b', '꿀벌 배달부'), ' ', st.photo.bee));
 const picture = (st: PhotoStatus, id?: string) => h('img.ph-img', { id, src: photoArt(st.photo.id), alt: st.photo.alt, draggable: 'false' });
-
-/** 크게 보기: 같은 사진과 대사. 닫으면 보던 화면 그대로다 */
-export function openPhoto(app: App, st: PhotoStatus): void {
-  app.sheet((close) => [
-    h('div.tiny', { id: 'ph-big-head' }, `시즌 ${ROMAN[st.photo.season]} · ${st.got ? dayKo(st.got) : ''}`),
-    h('h3', { style: 'margin:2px 0 8px' }, st.photo.title),
-    picture(st, 'ph-big'),
-    lines(st),
-    h('p.tiny', '사진을 길게 눌러 저장할 수도 있어요.'),
-    h('div.row', { style: 'margin-top:10px' }, btn('닫기', close, 'grow', { id: 'ph-big-close' }), btn('사진 저장', () => void savePhoto(app, st), 'pri grow', { id: 'ph-big-save' })),
-  ]);
-}
 
 /** 해결 화면의 사진 카드(결말 아래). all: 이 해결로 처음 열두 사건을 모두 풀었다 */
 export function photoCard(app: App, st: PhotoStatus, all: boolean): HTMLElement {
@@ -74,7 +41,7 @@ export function albumRow(app: App, onOpen: () => void): HTMLElement {
 /**
  * 앨범(승인 시안 v3): 시즌 순 한 열의 가로형 카드. 카드 하나에 동작 하나다.
  * - 아직 못 얻은 시즌: 배역 그림(1은 꼬마 탐정, 2는 편지를 든 꿀벌) · 여섯 칸 진도 · 남은 사건 안내 · ›. 카드 어디를 눌러도 그 시즌의 사건 수첩으로 간다. 사진과 결말은 숨긴다.
- * - 얻은 시즌: 실제 사진에 ＋ · "기념사진 크게 보기". 카드 어디를 눌러도 크게 보기(대사 · 완성일 · 저장)를 연다.
+ * - 얻은 시즌: (2.10.1) 사진 · 두 줄 대사 · 완성일을 이 자리에 그대로 보인다. 누르는 동작은 없다(크게 보기 · 사진 저장은 없앴다).
  */
 export function openAlbum(app: App, onBack: () => void): void {
   const all = photoStatus(app.store.data.detective);
@@ -86,7 +53,17 @@ export function openAlbum(app: App, onBack: () => void): void {
       'div.ph3-list',
       all.map((st) => {
         const rest = st.need - st.done;
-        const open = () => (st.got ? openPhoto(app, st) : (close(), app.go('detective', { season: st.photo.season })));
+        const open = () => (close(), app.go('detective', { season: st.photo.season }));
+        if (st.got)
+          return h(
+            'div.ph3x',
+            { 'data-photo': st.photo.id, 'data-got': '1', role: 'group', 'aria-label': `시즌 ${st.photo.season} ${st.photo.title}, ${st.done}/${st.need} 해결. 기념사진` },
+            h('small', `시즌 ${st.photo.season} · ${st.done}/${st.need} 해결`),
+            h('b', st.photo.title),
+            picture(st),
+            lines(st),
+            h('span.ph3-foot', { 'data-day': st.got }, `${dayKo(st.got)} 완성`),
+          );
         return h(
           'button.ph3' + (st.got ? '.got' : ''),
           { type: 'button', 'data-photo': st.photo.id, 'data-got': st.got ? '1' : '0', 'aria-label': `시즌 ${st.photo.season} ${st.photo.title}, ${st.done}/${st.need} 해결. ${st.got ? '기념사진 크게 보기' : '사건 수첩 보기'}`, onclick: open },
