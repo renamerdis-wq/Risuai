@@ -885,6 +885,20 @@ mark.pairmark{background:var(--pri-soft);color:var(--pri-d,var(--pri));font-weig
 /* (L34) 접어 두는 뜻 확인 구역 */
 .ufold{margin-top:12px}
 .ufold>summary{min-height:44px;display:flex;align-items:center;gap:4px;cursor:pointer}
+/* (V3) 뜻 고르고 더 담기: 연보라 카드 전체가 단추다 */
+.ufold.umore>summary{flex-direction:column;align-items:stretch;gap:6px;padding:14px;border-radius:18px;background:var(--pri-soft,rgba(120,90,220,.12));list-style:none}
+.ufold.umore>summary::-webkit-details-marker{display:none}
+.ufold.umore>summary::marker{content:''}
+.ufold.umore>summary::after,.ufold.umore>summary::before{display:none!important;content:none!important}
+.ufold.umore>summary .umore-cta{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:14px;background:var(--pri);color:#fff;font-weight:800;font-size:15px}
+.ufold.umore[open]>summary .umore-cta{background:transparent;color:var(--pri);box-shadow:inset 0 0 0 1.5px var(--pri)}
+.ufold.umore[open]>summary{margin-bottom:8px}
+.btn.ai-ask{color:var(--pri);box-shadow:inset 0 0 0 1.5px var(--pri);background:transparent;font-weight:800}
+/* (V3) 머리 카드의 오늘 학습 안내 */
+.uplan{margin-top:8px}
+.uplan b{font-size:14px;margin-top:2px}
+.uplan-track{height:6px;border-radius:99px;background:rgba(120,90,220,.18);overflow:hidden;margin-bottom:4px}
+.uplan-track>i{display:block;height:100%;border-radius:99px;background:var(--pri)}
 .cf-opt.held{opacity:.55}
 /* (1.83.1) 뜻 고르기: 질문 옆에 사전 찾기, 바로 아래 선택지 */
 .cf-askrow{align-items:center;gap:8px;margin:10px 0 6px}

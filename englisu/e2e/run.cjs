@@ -1194,7 +1194,7 @@ async function chooseDevice(page) {
     expect(rows.length === 3 && new Set(rows.map((r) => r.term)).size === 3 && rows.every((r) => r.ko && !r.on) && (await p.locator('#sec-dict h3').innerText()).replace(/\s+/g, ' ') === '바로 담기 3', '서로 다른 표현 세 장(표현과 뜻), 미선택으로 시작(구역 이름은 바로 담기): ' + JSON.stringify(rows));
     const spoil = await dev(p, () => [...document.querySelectorAll('.lexpick .chip')].map((c) => c.textContent).join('|'));
     expect(!/folded|away|shook|cleared|moment/.test(spoil), '칩에 정답이 드러나지 않음: ' + spoil);
-    expect((await p.locator('#lex-confirm h3').innerText()).includes('뜻 확인') && (await p.locator('#lex-confirm .sense-btn').first().innerText()) === '뜻 고르기', '뜻 확인 후보는 따로 표시(뜻을 골라야 고를 수 있음)');
+    expect(/표현 \d+개를 더 발견했어요!/.test(await p.locator('#lex-confirm h3').innerText()) && (await p.locator('#lex-confirm .sense-btn').first().innerText()) === '뜻 고르기', '뜻 확인 후보는 따로 표시(뜻을 골라야 고를 수 있음)');
     expect((await dev(p, () => window.__dev.app.store.data.sentences.length)) === 0 && (await p.locator('#lex-save').isDisabled()), '찾았다는 이유로 저장하지 않음(고르기 전에는 담기 단추가 꺼져 있음)');
     // 문장으로 보기(1.82.0): 원문에서 그 표현이 강조된다. 이후 시험을 위해 표현 목록으로 되돌린다
     await p.locator('#view-toggle').click();
@@ -1272,7 +1272,7 @@ async function chooseDevice(page) {
     await p.waitForSelector('#lex-confirm');
     // (L25 통합 화면) 뜻 확인은 '고르기'까지만 한다: 카드도 원문도 [선택한 표현 담기]를 눌러야 저장된다.
     const title = (await p.locator('#lex-confirm h3').innerText()).replace(/\s+/g, ' ');
-    expect(/^(뜻 확인|추가 낱말) [3-9]\d*개/.test(title) && (await p.locator('#sec-dict h3').innerText()).includes('바로 담기'), '바로 담기와 뜻 확인을 구역으로 나눠 표시(L34): ' + title);
+    expect(/^표현 [3-9]\d*개를 더 발견했어요!/.test(title) && (await p.locator('#sec-dict h3').innerText()).includes('바로 담기'), '바로 담기와 뜻 확인을 구역으로 나눠 표시(L34): ' + title);
     const snap = () => dev(p, () => { const d = window.__dev.app.store.data; const f = window.__dev.app.scratch.find || {}; return { s: d.sentences.length, cards: d.cards.map((c) => ({ expr: c.exprId, sense: c.senseId, ko: c.meaningKo, src: c.source })), lu: d.lexUser || null, sel: f.sel ? f.sel.size : 0, picks: Object.keys(f.cfPick || {}).length, session: !!d.session }; });
     expect((await snap()).s === 0, '확인 전에는 저장 0건');
     await tap(p, '하나씩 확인하기');
@@ -8685,7 +8685,7 @@ async function chooseDevice(page) {
       await p.waitForSelector('#lex-head');
       // ── 1) C1: 바로 담기 펼침 · 뜻 확인 접힘 · 미선택 ──
       let v = await view(p);
-      expect(v.dict.length >= 3 && v.dictTitle.startsWith('바로 담기') && v.cf.length >= 1 && v.cfOpen === false && /^(추가 낱말 \d+개 · 뜻 고르기|뜻 확인 \d+개)$/.test(v.cfTitle) && v.on === 0 && !v.lower, `${tag} C1: 바로 담기 ${v.dict.length}개가 펼쳐져 먼저, 뜻 확인은 접힘, 미선택(예전의 '함께 익힐 표현' 접기는 없음): ` + JSON.stringify(v));
+      expect(v.dict.length >= 3 && v.dictTitle.startsWith('바로 담기') && v.cf.length >= 1 && v.cfOpen === false && /^표현 \d+개를 더 발견했어요!/.test(v.cfTitle) && v.on === 0 && !v.lower, `${tag} C1: 바로 담기 ${v.dict.length}개가 펼쳐져 먼저, 뜻 확인은 접힘, 미선택(예전의 '함께 익힐 표현' 접기는 없음): ` + JSON.stringify(v));
       expect(v.ai.startsWith('✦ AI로 채팅 표현 더 찾기') && v.aiW >= v.mainW - 64 && v.aiH >= 48 && v.aiH <= 54 && v.headBtns === 0 && v.firstIn && v.top === 0 && v.fits && v.reqs === 0, `${tag} AI 단추: 요약 아래 전체 폭 · 48~52px, 요약 카드 안에는 단추 없음, 첫 표현이 스크롤 없이 보임: ` + JSON.stringify(v));
       await shot(p, `184-l34-list-${w}`);
       // 전체 선택: 바로 담을 것에만
@@ -10146,6 +10146,114 @@ async function chooseDevice(page) {
       expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
       await p.context().close();
     }
+  });
+
+  await test('V3 뜻 고르고 더 담기: 머리 카드가 담은 수 · 출처 · AI 요청과 따로 오늘 푼 장수와 준비 상황을 알리고(9장 → 1장 더 필요, 10장 → 준비, 15장 → 5장 대기, 복습 4장이 있으면 복습 4 · 새 표현 6 · 대기 3, 달성 뒤는 따로), 연보라 [표현 N개를 더 발견했어요!] 카드는 바로 담기 · AI 추천 아래 · 담은 표현 위에서 카드 전체로 펼치고 접으며, 뜻 고르기 안의 [✦ AI에게 물어보기]는 뜻을 대신 고르지 않고, 취소 · 뜻 바꾸기 · 선택 해제 · 추가 담기가 보던 자리에서 되며 담기만으로는 목표 진행이 바뀌지 않는다', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}px`;
+      const p = await open('date=2026-06-10&chat=lex&lex=on&ai=ok&blank=on&expand=on&cffold=on', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); const s = a.store.data.settings; s.savedNoticeShown = true; s.provider = 'risu'; s.aiMode = 'deep'; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find', { read: true }); });
+      await p.waitForSelector('#lex-head');
+      const view = () => dev(p, () => { const q = (x) => document.querySelector(x); const t = (x) => (q(x) ? q(x).textContent : null); const m = q('main'); const y = (x) => (q(x) ? Math.round(q(x).getBoundingClientRect().top + m.scrollTop) : null); const d = q('#lex-confirm'); const bar = q('.actionbar.ubar'); const sum = q('#lex-confirm-title'); return { title: t('#find-title'), counts: t('#lex-counts'), done: t('#lex-plan-done'), line: t('#lex-plan-line'), mix: t('#lex-plan-mix'), wait: t('#lex-plan-wait'), plan: !!q('#lex-plan'), cfTitle: t('#lex-confirm h3'), cfSub: t('#lex-confirm-sub'), cta: t('#lex-confirm .umore-cta'), cfOpen: d ? d.open : null, cfRows: document.querySelectorAll('#lex-confirm .urow[data-key]').length, cfH: sum ? Math.round(sum.getBoundingClientRect().height) : 0, ctaH: q('#lex-confirm .umore-cta') ? Math.round(q('#lex-confirm .umore-cta').getBoundingClientRect().height) : 0, order: [y('#sec-dict'), y('#sec-ai'), y('#lex-confirm'), y('#lex-saved')], sel: t('#sel-count'), savedCount: t('#saved-count'), top: Math.round(m.scrollTop), cards: window.__dev.app.store.data.cards.length, reviews: window.__dev.app.store.data.reviews.length, acorns: window.__dev.app.store.data.acorns.total, reqs: window.__dev.requests.length, chooser: !!q('#cf-head'), hiddenRows: document.querySelectorAll('#lex-confirm .urow[data-hidden="1"]').length, fits: document.documentElement.scrollWidth <= innerWidth, barTop: bar ? Math.round(bar.getBoundingClientRect().top) : 0 }; });
+      const redraw = async () => { await dev(p, () => window.__dev.app.render()); await p.waitForTimeout(300); };
+      /** 가상의 새 카드를 n 장 더 넣는다(담기 화면 밖에서 담아 둔 것처럼) */
+      const addCards = (n, tag2) => dev(p, ([n, tag2]) => { const d = window.__dev.app.store.data; for (let i = 0; i < n; i++) { const en = `The ${tag2} crate number ${i + 1} stood by the wall.`; const at = en.indexOf('crate'); d.sentences.push({ id: `s_${tag2}${i}`, en, ko: '상자가 벽 옆에 서 있었다.', koSource: 'existing', link: 'confirmed', savedAt: '2026-06-01T01:00:00.000Z' }); d.cards.push({ id: `c_${tag2}${i}`, sentenceId: `s_${tag2}${i}`, start: at, end: at + 5, answer: 'crate', meaningKo: '상자 ' + tag2 + i, source: 'manual', active: true, known: false, createdAt: '2026-06-01T01:00:00.000Z', srs: { stage: -1, due: '2026-06-10', firstOn: '' } }); } }, [n, tag2]);
+      let v = await view();
+      expect(!v.plan && v.title === '마음에 드는 표현을 골라 봐!', `${tag} 카드가 없을 때: 오늘 학습 안내 없음: ` + JSON.stringify([v.plan, v.title]));
+      expect(v.cfTitle === '표현 7개를 더 발견했어요!' && v.cfSub.startsWith('문장에 맞는 뜻을 고르면 서재에 담을 수 있어요.') && v.cta === '뜻 고르고 더 담기 ›' && v.cfOpen === false && v.ctaH >= 44 && v.order[0] < v.order[2] && v.fits, `${tag} 연보라 카드: 제목 · 안내 · [뜻 고르고 더 담기 ›] · 접힌 채 · 바로 담기 아래: ` + JSON.stringify([v.cfTitle, v.cta, v.cfOpen, v.ctaH, v.order]));
+      // 바로 담기 다섯 장을 담는다 → 가상 카드 4장을 더해 9장
+      const n = await p.locator('#sec-dict .urow[data-key] .ucheck').count();
+      for (let i = 0; i < n; i++) await p.locator('#sec-dict .urow[data-key] .ucheck').nth(i).click();
+      await p.locator('#lex-save').click();
+      await p.waitForTimeout(900);
+      await addCards(4, 'a');
+      await redraw();
+      v = await view();
+      const base = { reviews: v.reviews, acorns: v.acorns };
+      expect(v.cards === 9 && v.title === '서재에 5장 담았어요!' && /내장 사전 5장/.test(v.counts) && /AI 요청 0회/.test(v.counts) && v.done === '오늘 푼 카드 0/10장' && v.line === '오늘 풀 카드가 1장 더 필요해요.' && v.wait === null, `${tag} 9장: 담은 수 · 출처 · AI 요청은 그대로, 따로 "오늘 푼 카드 0/10장 · 1장 더 필요": ` + JSON.stringify([v.title, v.counts, v.done, v.line]));
+      if (w === 320) { await dev(p, () => { const m = document.querySelector('main'); m.style.scrollBehavior = 'auto'; m.scrollTop = 0; }); await p.waitForTimeout(200); await shot(p, '216-v3-head-320'); }
+      // 카드 전체를 눌러 펼친다 → 줄이 가려진 채 보인다
+      await p.locator('#lex-confirm-sub').tap();
+      await p.waitForTimeout(400);
+      v = await view();
+      expect(v.cfOpen === true && v.cta === '표현 접기 ⌃' && v.cfRows === 7 && v.hiddenRows === 7, `${tag} 카드의 안내 글을 눌러도 펼쳐짐: 7줄 · 가려진 채 · [표현 접기 ⌃]: ` + JSON.stringify([v.cfOpen, v.cta, v.cfRows, v.hiddenRows]));
+      if (w === 320) await shot(p, '216-v3-card-320');
+      // 뜻 고르기: AI에게 물어보기가 있고, 물어봐도 뜻을 대신 고르지 않는다
+      await dev(p, () => { const m = document.querySelector('main'); m.style.scrollBehavior = 'auto'; const rows = document.querySelectorAll('#lex-confirm .urow[data-key]'); rows[2].scrollIntoView({ block: 'center' }); });
+      await p.waitForTimeout(300);
+      const t0 = (await view()).top;
+      await p.locator('#lex-confirm .sense-btn').nth(2).tap();
+      await p.waitForSelector('#cf-head');
+      const askText = await p.locator('#cf-ai-ask').innerText();
+      const r0 = (await view()).reqs;
+      const picked0 = await dev(p, () => [...document.querySelectorAll('[data-sense]')].map((x) => x.getAttribute('aria-checked')).join());
+      await p.locator('#cf-ai-ask').click();
+      for (let k = 0; k < 20 && !(await p.locator('#cf-ai-result').count()); k++) { if (await p.locator('.sheet .btn.pri').count()) await p.locator('.sheet .btn.pri').last().click().catch(() => {}); await p.waitForTimeout(250); }
+      const asked = await dev(p, () => ({ result: !!document.querySelector('#cf-ai-result'), picked: [...document.querySelectorAll('[data-sense]')].map((x) => x.getAttribute('aria-checked')).join(), keepOff: document.querySelector('#cf-keep').disabled, reqs: window.__dev.requests.length }));
+      expect(askText === '✦ AI에게 물어보기' && asked.result && asked.reqs === r0 + 1 && asked.picked === picked0, `${tag} 뜻 고르기의 [✦ AI에게 물어보기]: 승인 뒤 한 번 보내 답을 보이고 뜻을 대신 고르지 않음(고른 상태가 묻기 전과 같음): ` + JSON.stringify([askText, picked0, asked]));
+      // 취소 → 보던 자리 · 선택 없음
+      await p.locator('#cf-cancel').tap();
+      await p.waitForTimeout(500);
+      v = await view();
+      expect(!v.chooser && Math.abs(v.top - t0) <= 2 && v.sel === '0장 선택' && v.cfOpen === true, `${tag} 취소: 보던 자리(${t0} → ${v.top}) · 선택 없음 · 카드는 펼쳐진 채`);
+      // 뜻을 고른다 → 같은 줄에서 뜻을 바꾼다 → 선택을 풀었다가 다시 고른다
+      const pickSense = async (i) => { await p.locator('#lex-confirm .sense-btn').nth(2).tap(); await p.waitForSelector('#cf-head'); const opts = await p.locator('[data-sense]').count(); if (opts) await p.locator('[data-sense]').nth(Math.min(i, opts - 1)).tap(); await p.waitForTimeout(200); if (await p.locator('#cf-keep').isDisabled()) { await p.locator('#cf-text').fill('가상의 뜻 ' + i); await p.waitForTimeout(200); } const again = await dev(p, () => window.__dev.requests.length); await p.locator('#cf-keep').tap(); await p.waitForTimeout(500); return again; };
+      const reqsA = await pickSense(0);
+      const one = await view();
+      const btnText = await p.locator('#lex-confirm .sense-btn').nth(2).innerText();
+      const reqsB = await pickSense(1);
+      const two = await view();
+      expect(one.sel === '1장 선택' && Math.abs(one.top - t0) <= 2 && two.sel === '1장 선택' && Math.abs(two.top - t0) <= 2 && reqsA === asked.reqs && reqsB === asked.reqs && two.cards === 9, `${tag} 뜻 선택 → 뜻 바꾸기([${btnText}]): 1장 선택 그대로 · 보던 자리 · 다시 열어도 AI 재호출 없음(저장된 답 재사용) · 아직 담지 않음: ` + JSON.stringify([one.sel, two.sel, one.top, two.top, reqsA, reqsB]));
+      await p.locator('#sel-clear').click();
+      await p.waitForTimeout(300);
+      const cleared = await view();
+      await p.locator('#lex-confirm .urow[data-key] .ucheck').nth(2).click();
+      await p.waitForTimeout(300);
+      const reselected = await view();
+      expect(cleared.sel === '0장 선택' && reselected.sel === '1장 선택' && !reselected.chooser, `${tag} 선택 해제 → 다시 고르기(고른 뜻은 남아 있어 바로 선택됨): ` + JSON.stringify([cleared.sel, reselected.sel, reselected.chooser]));
+      // 추가 담기: 10장 → 준비 완료. 담기만으로는 목표 진행 · 보상이 바뀌지 않는다. 고정 하단이 줄을 가리지 않는다
+      await p.locator('#lex-save').click();
+      await p.waitForTimeout(900);
+      v = await view();
+      const rowBox = await p.locator('#lex-confirm .urow.saved').first().boundingBox().catch(() => null);
+      expect(v.cards === 10 && v.title === '서재에 6장 담았어요!' && v.line === '오늘 풀 카드 10장이 준비됐어요!' && v.done === '오늘 푼 카드 0/10장' && v.reviews === base.reviews && v.acorns === base.acorns && v.cfTitle === '표현 7개를 더 발견했어요!' && (!rowBox || rowBox.y + 20 < v.barTop), `${tag} 추가 담기: 10장 · "준비됐어요" · 오늘 푼 카드 0/10 그대로 · 도토리 · 풀이 기록 그대로 · 담은 줄은 제자리: ` + JSON.stringify([v.cards, v.title, v.line, v.done, v.reviews, v.acorns]));
+      // 15장: 오늘 10장 · 대기 5장
+      await addCards(5, 'b');
+      await redraw();
+      v = await view();
+      expect(v.line === '오늘은 10장만 풀면 돼요.' && v.wait === '새 표현 5장은 서재에서 기다려요.' && v.mix === null, `${tag} 15장: "10장만 풀면 돼요 · 5장은 서재에서 기다려요": ` + JSON.stringify([v.line, v.wait]));
+      // 복습 4장이 배정되고 새 표현이 9장: 복습 4 · 새 표현 6 · 대기 3
+      await dev(p, () => { const d = window.__dev.app.store.data; d.cards.filter((c) => /^c_b/.test(c.id)).forEach((c) => (c.active = false)); d.cards.filter((c) => /^c_a/.test(c.id)).forEach((c) => (c.srs = { stage: 1, due: '2026-06-09', firstOn: '2026-06-01' })); d.cards.filter((c) => c.srs.stage < 0).slice(0, 0); for (let i = 0; i < 3; i++) { const en = `The spare lamp number ${i + 1} hung by the door.`; const at = en.indexOf('lamp'); d.sentences.push({ id: `s_c${i}`, en, ko: '등이 문 옆에 걸려 있었다.', koSource: 'existing', link: 'confirmed', savedAt: '2026-06-01T01:00:00.000Z' }); d.cards.push({ id: `c_c${i}`, sentenceId: `s_c${i}`, start: at, end: at + 4, answer: 'lamp', meaningKo: '등 ' + i, source: 'manual', active: true, known: false, createdAt: '2026-06-01T01:00:00.000Z', srs: { stage: -1, due: '2026-06-10', firstOn: '' } }); } });
+      await redraw();
+      v = await view();
+      expect(v.mix === '복습 4장 · 새 표현 6장' && v.wait === '새 표현 3장은 서재에서 기다려요.' && v.line === '오늘은 10장만 풀면 돼요.', `${tag} 복습 4장 + 새 표현 9장: "복습 4장 · 새 표현 6장" · 대기 3장: ` + JSON.stringify([v.line, v.mix, v.wait]));
+      // 목표 달성 뒤
+      await dev(p, () => { const d = window.__dev.app.store.data; d.cards.slice(0, 10).forEach((c, i) => d.reviews.push({ cardId: c.id, at: '2026-06-10T03:00:0' + (i % 10) + '.000Z', date: '2026-06-10', mode: 'recall', first: 'correct', hint: false, stage: 0, nextDue: '2026-06-11', fresh: true })); });
+      await redraw();
+      v = await view();
+      expect(v.line === '오늘 목표를 달성했어요!' && v.done === '오늘 푼 카드 10/10장' && v.wait === null && v.mix === null, `${tag} 목표 달성 뒤: "오늘 목표를 달성했어요!" · 10/10장: ` + JSON.stringify([v.line, v.done, v.wait, v.mix]));
+      // 카드를 다시 눌러 접는다
+      await p.locator('#lex-confirm h3').tap();
+      await p.waitForTimeout(300);
+      v = await view();
+      expect(v.cfOpen === false && v.cta === '뜻 고르고 더 담기 ›', `${tag} 카드 제목을 눌러 접힘: ` + JSON.stringify([v.cfOpen, v.cta]));
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+    // AI를 쓰지 않아도 뜻을 직접 고를 수 있다(물어보기 단추만 없다)
+    const q = await open('date=2026-06-10&chat=lex&lex=on&cffold=on', undefined, mob(320, 568));
+    await skipOnboarding(q);
+    await dev(q, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); a.store.data.settings.savedNoticeShown = true; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find', { read: true }); });
+    await q.waitForSelector('#lex-confirm');
+    await q.locator('#lex-confirm-title').tap();
+    await q.waitForTimeout(300);
+    await q.locator('#lex-confirm .sense-btn').first().tap();
+    await q.waitForSelector('#cf-head');
+    const off = await dev(q, () => ({ ask: !!document.querySelector('#cf-ai-ask'), opts: document.querySelectorAll('[data-sense]').length, text: !!document.querySelector('#cf-text'), reqs: window.__dev.requests.length }));
+    expect(!off.ask && (off.opts >= 1 || off.text) && off.reqs === 0, 'AI가 꺼져 있을 때: 물어보기 단추 없이 뜻을 직접 고르거나 적을 수 있음(요청 0회): ' + JSON.stringify(off));
+    await q.context().close();
   });
 
   await test('L44 빈칸으로 고르기: 표현 담기 목록은 정답을 가린 채 시작하고(영어 표현 · 화면 읽기 이름에 정답 없음) 실제 출제 자리만큼 빈칸을 보이며, [이 표현만 보기]는 그 줄만 열고, [단어와 뜻 보기] ↔ [빈칸으로 고르기]를 오가도 선택과 순서가 그대로이며, 바로 담기와 AI 추천은 각각 다섯 개까지이고 승인 전에는 보내지 않으며, 담은 뒤에도 정답을 저절로 열지 않고, 목록의 빈칸과 실제 문제의 빈칸이 같다', async () => {

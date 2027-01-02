@@ -6,6 +6,7 @@ import { workFor } from '../../core/source';
 import { studyKey } from '../../core/cards';
 import { hashString } from '../../core/text';
 import { senseCheckConsent, translateConsent } from '../flows';
+import { dayPlan } from '../../core/plan';
 import type { SenseCheck } from '../../core/senseCheck';
 import { buildQuestion, makeCardFromCandidate } from '../../core/cards';
 import { koMeaningSpan } from '../../core/koSpan';
@@ -722,7 +723,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
               ? h('div.banner.warn', { id: 'cf-ai-fail', role: 'status' }, ai.fail + ' 뜻을 직접 고르거나 적어서 담을 수 있어요.')
               : null,
           // 내장 사전 전용(또는 모델을 쓸 수 없을 때)에는 이 단추를 보이지 않는다.
-          r || data.settings.provider !== 'risu' || !analysisReady(app).ok ? null : btn(ai?.fail ? '🤖 AI에게 다시 물어보기' : '🤖 뜻이 이상한가요? AI에게 물어보기', ask, 'sm ghost', { id: 'cf-ai-ask' }),
+          r || data.settings.provider !== 'risu' || !analysisReady(app).ok ? null : btn(ai?.fail ? '✦ AI에게 다시 물어보기' : '✦ AI에게 물어보기', ask, 'sm ai-ask', { id: 'cf-ai-ask' }),
         );
       })(),
       // 낱말 뒤에 부사·전치사가 이어지면 구동사일 수 있다. 빼지 않고 알리기만 한다.
@@ -1202,14 +1203,20 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     // (L34) 뜻 확인: 바로 담을 표현이 있으면 접어 두고(추가 선택), 없으면 처음부터 펼친다. 접혀 있어도 고른 수를 보인다. 수준은 구역 안의 순서에만 쓴다.
     const cfRows = [...openConfirms.map(cfRow), unpicked.length ? h('div.urow.useq', btn('하나씩 확인하기', () => openSense({ i: 0, key: cKey(unpicked[0]), seq: true, text: '', at: 0 }), 'block sm', { id: 'cf-start' })) : null];
     const cfChosen = confirms.filter((c) => sel.has(cKey(c)) && !saved.has(cKey(c))).length;
-    const cfTitle = openConfirms.every((c) => c.match.word) ? `추가 낱말 ${openConfirms.length}개 · 뜻 고르기` : `뜻 확인 ${openConfirms.length}개`;
+    const cfTitle = `표현 ${openConfirms.length}개를 더 발견했어요!`;
     const cfIsOpen = !CONFIG.features.confirmFolded || !picks.length || !!st.cfOpen;
+    // (V3) 뜻 고르고 더 담기: 연보라 카드 전체를 눌러 펼치고 접는다. '뜻 확인 N개'만으로는 눌러서 더 담을 수 있다는 것이 보이지 않았다.
     const cfSec = openConfirms.length
       ? h(
-          'details.fold.usec.ufold',
-          { id: 'lex-confirm', 'data-noscroll': '', open: cfIsOpen ? true : undefined, ontoggle: (e: Event) => (st.cfOpen = (e.currentTarget as HTMLDetailsElement).open) },
-          h('summary', { id: 'lex-confirm-title' }, h('h3', { style: 'display:inline;margin:0;font-size:15px' }, cfTitle), cfChosen ? h('span.tiny', ` · ${cfChosen}개 선택`) : null),
-          h('p.tiny', { style: 'margin:4px 0 6px' }, '뜻을 고른 뒤 함께 담아요'),
+          'details.fold.usec.ufold.umore',
+          { id: 'lex-confirm', 'data-noscroll': '', 'data-kind': openConfirms.every((c) => c.match.word) ? 'words' : 'mixed', open: cfIsOpen ? true : undefined, ontoggle: (e: Event) => { const d = e.currentTarget as HTMLDetailsElement; st.cfOpen = d.open; const cta = d.querySelector('.umore-cta'); if (cta) cta.textContent = d.open ? '표현 접기 ⌃' : '뜻 고르고 더 담기 ›'; } },
+          h(
+            'summary',
+            { id: 'lex-confirm-title', 'aria-label': `${cfTitle}. 문장에 맞는 뜻을 고르면 서재에 담을 수 있어요` },
+            h('h3', { style: 'margin:0;font-size:16px' }, cfTitle),
+            h('span.tiny', { id: 'lex-confirm-sub' }, '문장에 맞는 뜻을 고르면 서재에 담을 수 있어요.', cfChosen ? ` · ${cfChosen}개 선택` : ''),
+            h('span.umore-cta', { 'aria-hidden': 'true' }, cfIsOpen ? '표현 접기 ⌃' : '뜻 고르고 더 담기 ›'),
+          ),
           h('div.ulist', cfRows),
         )
       : null;
@@ -1231,6 +1238,30 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       app.toast('저장된 추천을 열었어요 · AI 요청 0회');
       rerender();
     };
+    // (V3) 머리 카드의 오늘 학습 안내: 오늘 화면과 같은 계획 계산(dayPlan)을 쓴다. 담기만 해서는 목표 진행 · 보상이 바뀌지 않는다(여기서는 읽기만 한다).
+    const plan = dayPlan(data, app.store.today());
+    const planNeed = Math.max(0, plan.goalLeft - plan.left);
+    const planShow = data.cards.length > 0;
+    const planLine = plan.met
+      ? '오늘 목표를 달성했어요!'
+      : planNeed
+        ? `오늘 풀 카드가 ${planNeed}장 더 필요해요.`
+        : plan.spareFresh > 0
+          ? `오늘은 ${plan.goalDone ? `남은 ${plan.goalLeft}장` : `${plan.target}장`}만 풀면 돼요.`
+          : plan.goalDone
+            ? `남은 ${plan.left}장이 준비됐어요!`
+            : `오늘 풀 카드 ${plan.target}장이 준비됐어요!`;
+    const planBox = planShow
+      ? h(
+          'div.uplan',
+          { id: 'lex-plan', 'data-need': String(planNeed), 'data-wait': String(plan.met ? 0 : plan.spareFresh) },
+          h('div.uplan-track', { role: 'img', 'aria-label': `오늘 푼 카드 ${Math.min(plan.goalDone, plan.target)}장, 목표 ${plan.target}장` }, h('i', { style: `width:${Math.min(100, Math.round((plan.goalDone / Math.max(1, plan.target)) * 100))}%` })),
+          h('div.tiny', { id: 'lex-plan-done' }, `오늘 푼 카드 ${plan.goalDone}/${plan.target}장`),
+          h('b', { id: 'lex-plan-line' }, planLine),
+          !plan.met && plan.reviewLeft ? h('div.tiny', { id: 'lex-plan-mix' }, `복습 ${plan.reviewLeft}장 · 새 표현 ${plan.freshLeft}장`) : null,
+          !plan.met && plan.spareFresh > 0 ? h('div.tiny', { id: 'lex-plan-wait' }, `새 표현 ${plan.spareFresh}장은 서재에서 기다려요.`) : null,
+        )
+      : null;
     focusAi();
     return frame(
       streaming,
@@ -1243,6 +1274,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
           'div.grow',
           h('b', { id: 'find-title' }, total ? `서재에 ${total}장 담았어요!` : '마음에 드는 표현을 골라 봐!'),
           h('div.tiny', { id: 'lex-counts' }, total ? [savedN.dict ? `내장 사전 ${savedN.dict}장` : '', savedN.ai ? `AI 추천 ${savedN.ai}장` : '', `AI 요청 ${aiReqs}회`].filter(Boolean).join(' · ') : [`사전 ${picks.length}`, `뜻 확인 ${confirms.length}`, recs.length || aiReqs || aiReused ? `AI ${recs.length}` : '', `AI 요청 ${aiReqs}회`, aiReused ? '저장된 결과 재사용' : ''].filter(Boolean).join(' · ')),
+          planBox,
           aiOn || jobView ? null : h('div.tiny', { id: 'lex-ai-off', style: 'margin-top:6px' }, h('span.long', '지금은 내장 사전만 써요. AI로 더 찾으려면 '), h('span.short', '내장 사전만 쓰는 중 · '), h('button.linkbtn', { type: 'button', onclick: () => app.go('settings', { menu: 'ai' }) }, 'AI 설정'), h('span.long', '에서 방식을 바꿔 주세요.')),
         ),
       ),
@@ -1264,9 +1296,9 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       st.aiEmpty ? h('p.tiny', { id: 'ai-empty', role: 'status', 'data-why': st.aiKnown ? 'known' : 'none' }, st.aiKnown ? 'AI가 고른 표현은 이미 담은 표현이에요.' : '이번 문장에서는 AI가 새 표현을 찾지 못했어요.') : null,
       picks.length || confirms.length || recs.length ? viewToggle : null,
       dictSec,
-      cfSec,
       section('sec-ai', '✦ AI 추천', openRecs.length, openRecs.map(aKey), openRecs.flatMap((r) => [aiRow(r), posPick(r)])),
       recLeft > 0 ? btn(`추천 더 보기 · ${recLeft}개`, moreRecs, 'block sm', { id: 'ai-more', 'aria-label': `AI 추천 더 보기. 남은 ${recLeft}개 가운데 ${Math.min(recLeft, CONFIG.recommend.show)}개를 아래에 잇는다. AI 요청 없음` }) : null,
+      cfSec,
       savedSec,
       lowerOffer(),
       scan.again.length ? h('p.tiny', { id: 'lex-again' }, `전에 배운 표현 ${new Set(scan.again.map((a) => a.match.exprId)).size}개를 다시 만났어요.`) : null,
