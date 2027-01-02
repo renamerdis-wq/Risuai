@@ -10059,6 +10059,95 @@ async function chooseDevice(page) {
     }
   });
 
+  await test('2.9.0 AI 추천 열 개 받아 다섯 개씩: 전송 전 안내에 최대 10개가 보이고, 열 개가 모두 새것이면 5개 + [추천 더 보기 · 5개], 앞의 셋이 이미 담은 같은 뜻이면 5개 + 2개, 남은 것이 다섯 이하면 더 보기가 없고, 더 보기는 AI 요청 없이 아래에 잇고 선택 · 가림 · 보던 자리를 지키며, 전부 담은 것과 빈 응답을 구분하고, 일부 담고 다시 열어도 남은 후보가 그대로다', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    const NOUNS = ['crooked lantern', 'silver kettle', 'narrow alley', 'dusty ledger', 'hollow drum', 'velvet curtain', 'broken compass', 'wooden ladder', 'rusty anchor', 'paper crane', 'copper kettle', 'woolen scarf', 'marble stair', 'tin whistle'];
+    // 최근 답변 다섯 개 × 문장 둘 = 후보 열 문장(앱이 보내는 범위의 상한이다)
+    const text = (tail) => [0, 1, 2, 3, 4].map((m) => [0, 1].map((k) => `Someone left a ${NOUNS[m * 2 + k]} ${tail} number ${m * 2 + k + 1}.`).join(' '));
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}px`;
+      const p = await open('date=2026-06-10&chat=en&lex=on&ai=ok&blank=on&expand=on', undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); const s = a.store.data.settings; s.savedNoticeShown = true; s.provider = 'risu'; s.aiMode = 'deep'; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find', { read: true }); });
+      await p.waitForTimeout(700);
+      // 모의 제공자: 받은 문장 가운데 앞에서부터 k 개에 대해 그 문장의 명사구를 돌려준다(실제 모델 아님). 호출 수를 센다
+      const mock = () => dev(p, (NOUNS) => { window.__calls = window.__calls || 0; window.__k = window.__k ?? 10; const pv = window.__dev.app.host.provider; pv.send = async (messages) => { window.__calls++; window.__dev.requests.push(messages); const body = messages[messages.length - 1].content; window.__sys = messages.map((m) => m.content).join('\n'); const payload = JSON.parse(body.slice(body.lastIndexOf('\n') + 1)); window.__sent = payload.sentences.length; return JSON.stringify(payload.sentences.map((sn) => { const q = NOUNS.find((n) => sn.en.includes(n)); return q ? { sentenceId: sn.id, quote: q, meaningKo: q + '의 뜻' } : null; }).filter(Boolean).slice(0, window.__k)); }; }, NOUNS);
+      await mock();
+      const setChat = (tail) => dev(p, (data) => { const a = window.__dev.app; const live = window.__liveChat; const own = live.messages.filter((m) => m.role !== 'user'); const keep = own[own.length - 1]; live.messages = data.map((d, i) => ({ ...keep, id: 'm2_9_' + i, chatId: 'm2_9_' + i, data: d })); delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find', { read: true }); }, text(tail));
+      const view = () => dev(p, () => { const q = (x) => document.querySelector(x); const m = q('main'); return { ai: document.querySelectorAll('#sec-ai .urow[data-key]').length, hiddenRows: document.querySelectorAll('#sec-ai .urow[data-hidden="1"]').length, more: q('#ai-more') ? q('#ai-more').textContent : null, moreH: q('#ai-more') ? Math.round(q('#ai-more').getBoundingClientRect().height) : 0, sel: (q('#sel-count') || {}).textContent, top: Math.round(m.scrollTop), empty: q('#ai-empty') ? [q('#ai-empty').dataset.why, q('#ai-empty').textContent] : null, savedBtn: q('#lex-ai-saved') ? q('#lex-ai-saved').textContent : null, calls: window.__calls, sent: window.__sent, cards: window.__dev.app.store.data.cards.length, quotes: (window.__dev.app.scratch.find.recs || []).map((r) => r.cand.quote), fits: document.documentElement.scrollWidth <= innerWidth }; });
+      /** AI 추천을 한 번 받는다. 전송 전 안내문을 돌려준다(저장분을 쓰면 null) */
+      const ask = async () => { await p.waitForSelector('#lex-ai'); await p.waitForTimeout(300); await p.locator('#lex-ai').click(); await aiPick(p); let notice = null; for (let k = 0; k < 40; k++) { if (await p.locator('.sheet .btn.pri').count()) { notice = notice || (await p.locator('.sheet').innerText()).replace(/\s+/g, ' '); await p.locator('.sheet .btn.pri').last().click().catch(() => {}); } if (await p.locator('#ai-job .btn.pri').count()) await p.locator('#ai-job .btn.pri').first().click().catch(() => {}); if (await dev(p, () => { const st = window.__dev.app.scratch.find; return !!st.recs && !!document.querySelector('#lex-head, #sec-ai, #ai-empty, #recs-back'); })) break; await p.waitForTimeout(250); } await p.waitForTimeout(500); return notice; };
+      // ── 1) 열 개 모두 새것: 5 + 5 ──
+      await setChat('by the gate');
+      const notice = await ask();
+      let v = await view();
+      expect(/최대 10개/.test(notice || '') && /5개씩/.test(notice || ''), `${tag} 전송 전 안내에 "최대 10개 · 5개씩": ` + (notice || '').slice(0, 200));
+      expect(/at most 10 expressions/.test(await dev(p, () => window.__sys)), `${tag} 요청문: 최대 10개를 부탁한다`);
+      expect(v.ai === 5 && v.more === '추천 더 보기 · 5개' && v.moreH >= 44 && v.calls === 1 && v.quotes.length === 10 && v.hiddenRows === 5 && v.fits, `${tag} 열 개 모두 새것: 5개가 보이고 [추천 더 보기 · 5개](요청 1회 · 문장 ${v.sent}개 보냄): ` + JSON.stringify(v));
+      if (w === 320) await shot(p, '215-ai-more-320');
+      // 하나를 고르고, 더 보기를 누른다: 선택 · 가림 · 보던 자리 유지, 요청 없음
+      await p.locator('#sec-ai .urow[data-key] .ucheck').nth(1).click();
+      await dev(p, () => { const m = document.querySelector('main'); m.style.scrollBehavior = 'auto'; document.querySelector('#ai-more').scrollIntoView({ block: 'center' }); });
+      await p.waitForTimeout(300);
+      const before = await view();
+      await p.locator('#ai-more').tap();
+      await p.waitForTimeout(500);
+      v = await view();
+      expect(v.ai === 10 && v.more === null && v.hiddenRows === 10 && v.sel === '1장 선택' && v.calls === 1 && Math.abs(v.top - before.top) <= 2, `${tag} 더 보기: 아래에 5개가 이어져 10개 · 단추 사라짐 · 선택 1장 · 모두 가려진 채 · 보던 자리(${before.top} → ${v.top}) · 추가 요청 0회: ` + JSON.stringify(v));
+      // ── 2) 일부 담고 다시 열기: 남은 후보가 그대로(8개 → 5 + 3), 요청 0회 ──
+      await p.locator('#sec-ai .urow[data-key] .ucheck').nth(0).click();
+      await p.locator('#lex-save').click();
+      await p.waitForTimeout(900);
+      const savedTwo = (await view()).cards;
+      await p.reload();
+      await p.waitForSelector('#goal-text');
+      await dev(p, () => { window.__calls = 0; const a = window.__dev.app; a.store.data.settings.savedNoticeShown = true; a.go('find', { read: true }); });
+      await p.waitForSelector('#lex-head, #lex-ai');
+      await mock();
+      await setChat('by the gate');
+      await p.waitForSelector('#lex-ai-saved');
+      const re = await view();
+      await p.locator('#lex-ai-saved').click();
+      await p.waitForTimeout(600);
+      v = await view();
+      expect(savedTwo === 2 && re.savedBtn === '저장된 AI 추천 다시 보기 · 8개' && v.ai === 5 && v.more === '추천 더 보기 · 3개' && v.calls === 0, `${tag} 둘 담고 다시 연 뒤: [다시 보기 · 8개] → 5개 + [더 보기 · 3개] · 요청 0회: ` + JSON.stringify([savedTwo, re.savedBtn, v.ai, v.more, v.calls]));
+      await p.locator('#ai-more').tap();
+      await p.waitForTimeout(400);
+      v = await view();
+      expect(v.ai === 8 && v.more === null && v.calls === 0, `${tag} 더 보기: 8개 · 요청 0회: ` + JSON.stringify([v.ai, v.more, v.calls]));
+      // ── 3) 응답 열 개 가운데 셋이 이미 담은 같은 뜻(위에서 담은 둘 + 하나 더): 5 + 2 ──
+      await seedCards(p, [{ en: `We kept the ${NOUNS[2]} in the hall.`, ko: '우리는 그것을 복도에 두었다.', quote: NOUNS[2], meaning: NOUNS[2] + '의 뜻' }]);
+      await dev(p, () => { window.__calls = 0; window.__k = 10; });
+      await setChat('near the well');
+      await ask();
+      v = await view();
+      const held = await dev(p, () => window.__dev.app.store.data.cards.map((c) => c.answer));
+      expect(held.length === 3 && v.calls === 1 && v.quotes.length === 7 && !v.quotes.some((q) => held.includes(q)) && v.ai === 5 && v.more === '추천 더 보기 · 2개', `${tag} 열 개 가운데 셋이 이미 담은 같은 뜻: 그 셋은 빠지고 5개 + [추천 더 보기 · 2개]: ` + JSON.stringify([v.ai, v.more, v.quotes]));
+      await p.locator('#ai-more').tap();
+      await p.waitForTimeout(400);
+      v = await view();
+      expect(v.ai === 7 && v.more === null && v.calls === 1, `${tag} 더 보기: 7개 · 단추 사라짐 · 추가 요청 0회: ` + JSON.stringify([v.ai, v.more, v.calls]));
+      // ── 4) 남은 것이 다섯 이하면 더 보기 없음 ──
+      await dev(p, () => { window.__calls = 0; window.__k = 8; });
+      await setChat('under the bridge');
+      await ask();
+      v = await view();
+      expect(v.calls === 1 && v.quotes.length <= 5 && v.ai === v.quotes.length && v.more === null, `${tag} 남은 것이 다섯 이하(${v.quotes.length}개): 더 보기 없음: ` + JSON.stringify([v.ai, v.more]));
+      // ── 5) 전부 이미 담은 것 / 빈 응답을 구분 ──
+      await dev(p, () => { window.__calls = 0; window.__k = 2; });
+      await setChat('behind the mill');
+      await ask();
+      const allKnown = await view();
+      await dev(p, () => { window.__calls = 0; window.__k = 0; });
+      await setChat('across the field');
+      await ask();
+      const none = await view();
+      expect(allKnown.empty && allKnown.empty[0] === 'known' && allKnown.empty[1] === 'AI가 고른 표현은 이미 담은 표현이에요.' && none.empty && none.empty[0] === 'none' && none.empty[1] === '이번 문장에서는 AI가 새 표현을 찾지 못했어요.' && allKnown.more === null && none.more === null, `${tag} 전부 담은 것과 빈 응답을 구분: ` + JSON.stringify([allKnown.empty, none.empty]));
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
   await test('L44 빈칸으로 고르기: 표현 담기 목록은 정답을 가린 채 시작하고(영어 표현 · 화면 읽기 이름에 정답 없음) 실제 출제 자리만큼 빈칸을 보이며, [이 표현만 보기]는 그 줄만 열고, [단어와 뜻 보기] ↔ [빈칸으로 고르기]를 오가도 선택과 순서가 그대로이며, 바로 담기와 AI 추천은 각각 다섯 개까지이고 승인 전에는 보내지 않으며, 담은 뒤에도 정답을 저절로 열지 않고, 목록의 빈칸과 실제 문제의 빈칸이 같다', async () => {
     const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     const list = (p) => dev(p, () => {
