@@ -25,7 +25,7 @@ import type { App } from '../app';
 import { exampleCandidates, exampleRoom } from '../../core/examples';
 import { levelDone, resumeSetup, setupDone } from '../setup';
 import { btn, chip, h, ICON } from '../dom';
-import { aiJobView, analysisConsent, analysisReady, errorDetail, learnerLevel, loadRecent, openAiJob, sameChat, saveSentences, type Loaded } from '../flows';
+import { aiJobView, analysisConsent, savedRecommend, analysisReady, errorDetail, learnerLevel, loadRecent, openAiJob, sameChat, saveSentences, type Loaded } from '../flows';
 import { mascot } from '../mascot';
 
 interface Rec {
@@ -99,6 +99,10 @@ interface FindState {
   cfPick?: Record<string, { id?: string; ko: string; /** (L31) 고른 품사별 풀이(화면에서 다시 표시하는 데만 쓴다) */ opt?: string; /** (L33) 같은 형태의 다른 낱말에서 고른 풀이: 그 낱말로 카드를 남긴다 */ expr?: { id: string; sense: string; rev: number; lemma: string }; /** (L41 개정) 그 뜻으로 받은 학습용 번역 */ study?: { ko: string; start?: number; end?: number }; /** (1.90.1) 고른 풀이의 난도(카드에 남긴다) */ level?: Cefr }>;
   /** 실제로 담긴 항목과 출처별 장수 */
   savedKeys?: Set<string>;
+  /** (2.8.0) 아래 '담은 표현'으로 접어 둔 줄들 · 그 접힘이 열려 있는지 · 저장된 AI 추천을 이미 열었는지 */
+  folded?: Set<string>;
+  savedOpen?: boolean;
+  savedRecShown?: boolean;
   savedN?: { dict: number; ai: number };
   /** 방금 담았다는 아래쪽 알림(잠깐) */
   flash?: boolean;
@@ -737,6 +741,10 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     const recs = st.recs || [];
     const sel = (st.sel ??= new Set<string>());
     const saved = (st.savedKeys ??= new Set<string>());
+    // (2.8.0) 이미 담은 줄은 아래 '담은 표현 N장'으로 접는다: 아직 담지 않은 후보가 먼저 보인다.
+    // 다른 화면에서 이 화면으로 들어올 때만 접는다. 고르는 도중(담은 직후 · 뜻 고르기에서 돌아올 때)에는 줄을 옮기지 않는다.
+    if ((app as unknown as { lastDrawn?: string }).lastDrawn !== 'find') st.folded = new Set(saved);
+    const folded = (st.folded ??= new Set<string>());
     const savedN = (st.savedN ??= { dict: 0, ai: 0 });
     const openSet = (st.open ??= new Set<string>());
     // (L42-1) 표현 목록의 줄은 처음부터 원문(활용형 강조)과 번역을 펼쳐 둔다. [전체 접기] ↔ [전체 펼치기]의 마지막 선택을 기억하고,
@@ -1174,15 +1182,22 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       for (const r of recs) { const at = r.start ?? r.cand.start; if (at !== undefined) put(aKey(r), r.source.en, (sn) => makeCardFromCandidate(sn, r.cand, at, app.store.clock)); }
     }
     st.veil = bview ? [...targetMap].filter(([k]) => !peek.has(k)).map(([, t]) => t) : [];
-    const dictSec = section('sec-dict', '바로 담기', picks.length, picks.map(dKey), picks.map(dictRow));
+    const openPicks = picks.filter((p) => !folded.has(dKey(p)));
+    const openConfirms = confirms.filter((c) => !folded.has(cKey(c)));
+    const openRecs = recs.filter((r) => !folded.has(aKey(r)));
+    const dictSec = section('sec-dict', '바로 담기', openPicks.length, openPicks.map(dKey), openPicks.map(dictRow));
+    const foldedRows = [...picks.filter((p) => folded.has(dKey(p))).map(dictRow), ...confirms.filter((c) => folded.has(cKey(c))).map((c) => cfRow(c)), ...recs.filter((r) => folded.has(aKey(r))).map((r) => aiRow(r))];
+    const savedSec = foldedRows.length
+      ? h('details.fold.usec.ufold', { id: 'lex-saved', 'data-noscroll': '', open: st.savedOpen ? true : undefined, ontoggle: (e: Event) => (st.savedOpen = (e.currentTarget as HTMLDetailsElement).open) }, h('summary', { id: 'lex-saved-title' }, h('h3', { style: 'display:inline;margin:0;font-size:15px' }, `담은 표현 ${foldedRows.length}장`)), h('div.ulist', foldedRows))
+      : null;
     const unpicked = confirms.filter((c) => !picked[cKey(c)] && !saved.has(cKey(c)));
     // 뜻을 차례로 고르는 지름길: 아직 고르지 않은 후보를 하나씩 연다(고르기만 한다. 담는 것은 아래 단추다).
     // (L34) 뜻 확인: 바로 담을 표현이 있으면 접어 두고(추가 선택), 없으면 처음부터 펼친다. 접혀 있어도 고른 수를 보인다. 수준은 구역 안의 순서에만 쓴다.
-    const cfRows = [...confirms.map(cfRow), unpicked.length ? h('div.urow.useq', btn('하나씩 확인하기', () => openSense({ i: 0, key: cKey(unpicked[0]), seq: true, text: '', at: 0 }), 'block sm', { id: 'cf-start' })) : null];
+    const cfRows = [...openConfirms.map(cfRow), unpicked.length ? h('div.urow.useq', btn('하나씩 확인하기', () => openSense({ i: 0, key: cKey(unpicked[0]), seq: true, text: '', at: 0 }), 'block sm', { id: 'cf-start' })) : null];
     const cfChosen = confirms.filter((c) => sel.has(cKey(c)) && !saved.has(cKey(c))).length;
-    const cfTitle = confirms.every((c) => c.match.word) ? `추가 낱말 ${confirms.length}개 · 뜻 고르기` : `뜻 확인 ${confirms.length}개`;
+    const cfTitle = openConfirms.every((c) => c.match.word) ? `추가 낱말 ${openConfirms.length}개 · 뜻 고르기` : `뜻 확인 ${openConfirms.length}개`;
     const cfIsOpen = !CONFIG.features.confirmFolded || !picks.length || !!st.cfOpen;
-    const cfSec = confirms.length
+    const cfSec = openConfirms.length
       ? h(
           'details.fold.usec.ufold',
           { id: 'lex-confirm', 'data-noscroll': '', open: cfIsOpen ? true : undefined, ontoggle: (e: Event) => (st.cfOpen = (e.currentTarget as HTMLDetailsElement).open) },
@@ -1191,6 +1206,23 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
           h('div.ulist', cfRows),
         )
       : null;
+    // (2.8.0) 저장된 AI 추천: 이 채팅의 지금 후보 문장들로 저장분을 찾는다(요청 없음). 이 찾기에서 이미 받은 추천이 목록에 있으면 찾지 않는다.
+    const pool = (st.allCands || st.cands || []).map((c) => ({ n: c.n, en: c.en, ko: c.ko }));
+    const chatId = st.loaded?.chat.key ? hashString('chat\u0001' + st.loaded.chat.key) : undefined;
+    const savedRec = aiOn && !recs.length && !st.aiEmpty ? savedRecommend(app, chatId, pool) : null;
+    const openSavedRec = () => {
+      if (!savedRec) return;
+      // 저장된 결과만 쓰는 길이다: 확인 창과 전송이 없다(이 기기에 저장된 것을 다시 검증해 그대로 보인다).
+      const all = st.allCands || st.cands || [];
+      const got = savedRec.cands.map((cand) => ({ cand, source: all.find((c) => c.n === cand.sentenceN)! })).filter((x) => x.source);
+      const have = new Set((st.recs || []).map((r) => r.source.n + '|' + r.cand.quote));
+      st.recs = [...(st.recs || []), ...got.filter((r) => !have.has(r.source.n + '|' + r.cand.quote))];
+      st.cached = true;
+      st.savedRecShown = true;
+      if (app.scratch.find === st && app.route.name === 'find') st.aiFocus = 'recs';
+      app.toast('저장된 추천을 열었어요 · AI 요청 0회');
+      rerender();
+    };
     focusAi();
     return frame(
       streaming,
@@ -1213,13 +1245,20 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
           ? btn(jobView.state === 'waiting' ? '✦ AI 추천 기다리는 중' : jobView.state === 'done' ? `✦ 추천 결과 보기 · ${jobView.count}개` : '✦ AI 추천 결과 확인', () => openAiJob(app, st), 'block ai-entry' + (jobView.state === 'waiting' ? '' : ' ready'), { id: 'lex-ai', 'data-job': jobView.state })
           : btn(['✦ AI로 채팅 표현 더 찾기 ', h('span', { 'aria-hidden': 'true' }, '›')], () => ((st.lexSkip = true), rerender()), 'block ai-entry ready', { id: 'lex-ai' })
         : null,
+      // (2.8.0) 지금 조건에 맞는 저장된 AI 추천이 있으면 새 요청 단추와 따로, 요청 없이 바로 다시 연다. 모두 담았으면 그렇게 알린다.
+      savedRec && !jobView && !st.savedRecShown
+        ? savedRec.fresh
+          ? btn(`저장된 AI 추천 다시 보기 · ${savedRec.fresh}개`, openSavedRec, 'block sm', { id: 'lex-ai-saved', 'aria-label': `저장된 AI 추천 다시 보기 ${savedRec.fresh}개. AI 요청 없이 이 기기에서 열어요` })
+          : h('p.tiny.center', { id: 'lex-ai-saved-done', style: 'margin:6px 0 0' }, `저장된 AI 추천 ${savedRec.total}개는 모두 담았어요.`)
+        : null,
       app.scratch.findNote ? h('div.banner.warn', { id: 'find-note', role: 'status' }, app.scratch.findNote) : null,
       st.failed ? h('div.banner.bad', { id: 'ai-error' }, `${st.failed} 고른 표현은 그대로예요. 사전에서 찾은 표현은 그대로 담을 수 있어요.`) : null,
       st.aiEmpty ? h('p.tiny', { id: 'ai-empty', role: 'status', 'data-why': st.aiKnown ? 'known' : 'none' }, st.aiKnown ? 'AI가 고른 표현은 이미 담은 표현이에요.' : '이번 문장에서는 AI가 새 표현을 찾지 못했어요.') : null,
       picks.length || confirms.length || recs.length ? viewToggle : null,
       dictSec,
       cfSec,
-      section('sec-ai', '✦ AI 추천', recs.length, recs.map(aKey), recs.flatMap((r) => [aiRow(r), posPick(r)])),
+      section('sec-ai', '✦ AI 추천', openRecs.length, openRecs.map(aKey), openRecs.flatMap((r) => [aiRow(r), posPick(r)])),
+      savedSec,
       lowerOffer(),
       scan.again.length ? h('p.tiny', { id: 'lex-again' }, `전에 배운 표현 ${new Set(scan.again.map((a) => a.match.exprId)).size}개를 다시 만났어요.`) : null,
       h('p.tiny.center', { style: 'margin-top:10px' }, h('button.linkbtn', { type: 'button', id: 'lex-other', onclick: () => ((st.lexSkip = true), rerender()) }, '다른 방법으로 찾기')),
@@ -1489,7 +1528,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
               if (app.scratch.find === st && app.route.name === 'find') st.aiFocus = 'fail';
               rerender();
             },
-            { owner: st },
+            { owner: st, chat: st.loaded?.chat.key ? hashString('chat\u0001' + st.loaded.chat.key) : undefined },
           );
         },
         'pri',

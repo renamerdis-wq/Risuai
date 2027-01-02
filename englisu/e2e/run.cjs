@@ -9982,6 +9982,83 @@ async function chooseDevice(page) {
     }
   });
 
+  await test('2.8.0 저장된 AI 추천 다시 보기 · 담은 표현 접기: 담지 않고 나온 추천은 앱을 다시 열어도 [저장된 AI 추천 다시 보기]로 확인 창과 AI 요청 없이 열리고(새 요청 단추와 따로), 일부만 담았으면 남은 것만 · 전부 담았으면 그렇게 알리며, 저장분이 없거나 다른 채팅이면 나오지 않고, 이미 담은 줄은 다시 들어왔을 때 아래 [담은 표현 N장]으로 접힌다(담은 직후에는 옮기지 않는다)', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    for (const [w, hgt] of [[320, 568], [390, 844]]) {
+      const tag = `${w}px`;
+      const url = (chat) => `date=2026-06-10&chat=${chat}&lex=on&ai=ok&blank=off&expand=off`;
+      const p = await open(url('en'), undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); const s = a.store.data.settings; s.savedNoticeShown = true; s.provider = 'risu'; s.aiMode = 'deep'; await a.store.commit('settings'); });
+      const enter = async () => { await dev(p, () => { const a = window.__dev.app; delete a.scratch.find; a.stack = [{ name: 'today' }]; a.go('find', { read: true }); }); await p.waitForSelector('#lex-head, #lex-ai'); await p.waitForTimeout(500); };
+      const view = () => dev(p, () => { const q = (x) => document.querySelector(x); const st = window.__dev.app.scratch.find || {}; return { savedBtn: q('#lex-ai-saved') ? q('#lex-ai-saved').textContent : null, savedH: q('#lex-ai-saved') ? Math.round(q('#lex-ai-saved').getBoundingClientRect().height) : 0, done: q('#lex-ai-saved-done') ? q('#lex-ai-saved-done').textContent : null, newBtn: q('#lex-ai') ? q('#lex-ai').textContent.trim() : null, ai: document.querySelectorAll('#sec-ai .urow[data-key]').length, dict: document.querySelectorAll('#sec-dict .urow[data-key]').length, fold: q('#lex-saved-title') ? q('#lex-saved-title').textContent : null, foldOpen: q('#lex-saved') ? q('#lex-saved').open : null, foldRows: document.querySelectorAll('#lex-saved .urow').length, savedOutside: [...document.querySelectorAll('.urow.saved')].filter((r) => !r.closest('#lex-saved')).length, sheet: !!q('.sheet'), reqs: window.__dev.requests.length, cache: window.__dev.app.store.data.cache.length, cards: window.__dev.app.store.data.cards.length, counts: (q('#lex-counts') || {}).textContent, fits: document.documentElement.scrollWidth <= innerWidth }; });
+      await enter();
+      const v0 = await view();
+      expect(v0.savedBtn === null && v0.done === null && v0.newBtn.startsWith('✦ AI로 채팅 표현 더 찾기') && v0.fold === null, `${tag} 저장분이 없을 때: 다시 보기 단추 없음 · 새 요청 단추만: ` + JSON.stringify(v0));
+      // AI 추천을 한 번 받는다(모의 · 요청 1회). 담지 않고 나온다
+      await p.locator('#lex-ai').click();
+      await aiPick(p);
+      await p.waitForSelector('.sheet .btn.pri');
+      await p.locator('.sheet .btn.pri').last().click();
+      for (let k = 0; k < 40 && !(await p.locator('#sec-ai').count()); k++) { if (await p.locator('#ai-job .btn.pri').count()) await p.locator('#ai-job .btn.pri').first().click().catch(() => {}); await p.waitForTimeout(250); }
+      const got = await view();
+      expect(got.ai >= 2 && got.reqs === 1 && got.savedBtn === null, `${tag} 추천 받음: ${got.ai}개 · 요청 1회 · 이 목록에 이미 있으므로 다시 보기 단추는 없음: ` + JSON.stringify([got.ai, got.reqs, got.savedBtn]));
+      // 앱을 다시 연다(같은 기기 저장)
+      await p.reload();
+      await p.waitForSelector('#goal-text');
+      await dev(p, () => { window.__dev.app.store.data.settings.savedNoticeShown = true; });
+      await enter();
+      const v1 = await view();
+      expect(v1.savedBtn === `저장된 AI 추천 다시 보기 · ${got.ai}개` && v1.savedH >= 44 && v1.newBtn.startsWith('✦ AI로 채팅 표현 더 찾기') && v1.ai === 0 && v1.reqs === 0 && v1.fits, `${tag} 다시 연 뒤: [저장된 AI 추천 다시 보기 · ${got.ai}개]가 새 요청 단추와 따로 보임(44px 이상): ` + JSON.stringify(v1));
+      await shot(p, `214-saved-ai-${w}`);
+      await p.locator('#lex-ai-saved').click();
+      await p.waitForTimeout(700);
+      const v2 = await view();
+      expect(v2.ai === got.ai && !v2.sheet && v2.reqs === 0 && v2.savedBtn === null && /AI 요청 0회/.test(v2.counts || ''), `${tag} 다시 보기: 확인 창 없이 ${v2.ai}개가 열리고 AI 요청 0회: ` + JSON.stringify([v2.ai, v2.sheet, v2.reqs, v2.counts]));
+      // 하나만 담는다: 담은 직후에는 줄이 제자리(접지 않음)
+      await p.locator('#sec-ai .urow[data-key] .ucheck').first().click();
+      await p.locator('#lex-save').click();
+      await p.waitForTimeout(900);
+      const v3 = await view();
+      expect(v3.cards === 1 && v3.ai === got.ai && v3.savedOutside === 1 && v3.fold === null, `${tag} 하나 담은 직후: 줄이 제자리에 '담음'으로 남음(접지 않음): ` + JSON.stringify([v3.cards, v3.ai, v3.savedOutside, v3.fold]));
+      // 오늘 화면에 갔다가 같은 목록으로 돌아오면 담은 줄이 아래로 접힌다
+      await p.locator('header button').first().click();
+      await p.waitForTimeout(500);
+      await p.locator('#open-collect').click();
+      await p.waitForSelector('#lex-head');
+      await p.waitForTimeout(400);
+      const v4 = await view();
+      expect(v4.fold === '담은 표현 1장' && v4.foldOpen === false && v4.foldRows === 1 && v4.savedOutside === 0 && v4.ai === got.ai - 1 && v4.fits, `${tag} 다시 들어옴: 담은 줄은 아래 [담은 표현 1장]으로 접히고 남은 추천 ${v4.ai}개가 먼저 보임: ` + JSON.stringify(v4));
+      if (w === 320) await shot(p, '214-saved-fold-320');
+      // 앱을 다시 열면: 일부만 담은 상태 → 남은 것만
+      await p.reload();
+      await p.waitForSelector('#goal-text');
+      await enter();
+      const v5 = await view();
+      expect(v5.savedBtn === `저장된 AI 추천 다시 보기 · ${got.ai - 1}개` && v5.reqs === 0, `${tag} 일부만 담고 다시 연 뒤: 남은 ${got.ai - 1}개만: ` + JSON.stringify(v5.savedBtn));
+      await p.locator('#lex-ai-saved').click();
+      await p.waitForTimeout(700);
+      const n5 = await p.locator('#sec-ai .urow[data-key] .ucheck').count();
+      for (let i = 0; i < n5; i++) await p.locator('#sec-ai .urow[data-key] .ucheck').nth(i).click();
+      await p.locator('#lex-save').click();
+      await p.waitForTimeout(900);
+      // 전부 담은 뒤 다시 열면: 단추 대신 알림
+      await p.reload();
+      await p.waitForSelector('#goal-text');
+      await enter();
+      const v6 = await view();
+      expect(v6.savedBtn === null && v6.done === `저장된 AI 추천 ${got.ai}개는 모두 담았어요.` && v6.reqs === 0 && v6.cards === got.ai, `${tag} 전부 담고 다시 연 뒤: 단추 대신 "모두 담았어요": ` + JSON.stringify([v6.savedBtn, v6.done, v6.cards]));
+      // 다른 채팅: 그 저장분은 나오지 않는다
+      await p.goto(p.url().replace('chat=en', 'chat=lex'));
+      await p.waitForSelector('#goal-text');
+      await enter();
+      const v7 = await view();
+      expect(v7.savedBtn === null && v7.done === null && v7.cache >= 1, `${tag} 다른 채팅: 저장분(${v7.cache}건)이 있어도 다시 보기가 나오지 않음: ` + JSON.stringify([v7.savedBtn, v7.done]));
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
   await test('L44 빈칸으로 고르기: 표현 담기 목록은 정답을 가린 채 시작하고(영어 표현 · 화면 읽기 이름에 정답 없음) 실제 출제 자리만큼 빈칸을 보이며, [이 표현만 보기]는 그 줄만 열고, [단어와 뜻 보기] ↔ [빈칸으로 고르기]를 오가도 선택과 순서가 그대로이며, 바로 담기와 AI 추천은 각각 다섯 개까지이고 승인 전에는 보내지 않으며, 담은 뒤에도 정답을 저절로 열지 않고, 목록의 빈칸과 실제 문제의 빈칸이 같다', async () => {
     const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     const list = (p) => dev(p, () => {

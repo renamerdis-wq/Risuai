@@ -292,6 +292,15 @@ export interface AnalysisCacheEntry {
   at: string;
   /** 검증을 통과한 후보만 보관 */
   result: unknown;
+  /**
+   * (2.8.0) AI 추천: 어느 문장들의 결과인지(문장마다의 해시. 원문은 적지 않는다).
+   * 같은 채팅에 그 문장들이 그대로 있으면 [저장된 AI 추천 다시 보기]로 요청 없이 다시 연다. 없으면(이전 버전의 저장분) 그 단추는 나오지 않는다.
+   */
+  sents?: string[];
+  /** (2.8.0) sents 와 같은 순서의, 요청 때의 문장 번호(결과 안의 번호를 지금 번호로 바꾸는 데 쓴다) */
+  ns?: string[];
+  /** (2.8.0) 그 추천을 받은 채팅(채팅 키의 해시. 이름이나 본문은 적지 않는다): 다른 채팅에서는 다시 보기로 열지 않는다 */
+  chat?: string;
 }
 
 export interface SessionState {

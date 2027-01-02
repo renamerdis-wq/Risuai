@@ -132,6 +132,43 @@ export function modelLabel(app: App): string {
   return s.modelMode === 'main' ? 'RisuAI 메인 모델' : 'RisuAI 보조 모델';
 }
 
+/**
+ * (2.8.0) 지금 조건(이 채팅 · 그 문장들 · 수준 · 모델 · 보내는 방식)에 맞는 저장된 AI 추천이 있는지 본다. 요청은 보내지 않는다.
+ * 그 추천을 받은 채팅이어야 하고(채팅 키의 해시), 저장분이 가리키는 문장을 모두 지금 후보나 이미 담은 문장에서 찾을 수 있어야 한다
+ * (표현을 담으면 그 문장은 후보에서 빠지므로, 담은 문장도 함께 본다).
+ * fresh: 이미 담은 것을 빼고 지금 후보 문장에서 보여 줄 수 있는 추천 수(0이면 저장된 추천을 모두 담은 것이다). total: 저장된 추천 수.
+ */
+export function savedRecommend(app: App, chat: string | undefined, cands: { n: string; en: string; ko?: string }[]): { cands: ExpressionCandidate[]; fresh: number; total: number } | null {
+  if (!chat) return null;
+  const data = app.store.data;
+  const byHash = new Map<string, { n: string; en: string; ko?: string }>();
+  data.sentences.forEach((s, i) => byHash.set(hashString(s.en), { n: `saved${i}`, en: s.en }));
+  for (const c of cands) byHash.set(hashString(c.en), c);
+  const here = new Set(cands.map((c) => c.n));
+  const level = learnerLevel(app);
+  const label = modelLabel(app);
+  const lean = data.settings.aiLean;
+  const learned = data.cards.filter((c) => c.active).map((c) => ({ answer: c.answer, meaningKo: c.meaningKo }));
+  for (const hit of [...data.cache].reverse()) {
+    if (!hit.sents?.length || hit.ns?.length !== hit.sents.length || hit.chat !== chat) continue;
+    const list = hit.sents.map((x) => byHash.get(x));
+    if (list.some((x) => !x)) continue;
+    const sentences = list as { n: string; en: string; ko?: string }[];
+    if (hit.key !== cacheKey('recommend', sentences.map((s) => s.en).sort().join('\u0002'), level, label, lean)) continue;
+    try {
+      // 저장할 때의 문장 번호를 지금 번호로 바꾼다(문장을 담으면 후보의 번호가 달라진다).
+      const now = new Map(hit.ns.map((n, i) => [n, sentences[i].n]));
+      const stored = JSON.stringify((hit.result as { sentenceId: string }[]).map((r) => ({ ...r, sentenceId: now.get(r.sentenceId) ?? r.sentenceId })));
+      const total = validateResponse('recommend', stored, sentences, { study: true, uncapped: true }).length;
+      const cands = validateResponse('recommend', stored, sentences, { known: learned, lemmaOf: lemmaOfForm, study: true }).filter((c) => here.has(c.sentenceN));
+      return { cands, fresh: cands.length, total };
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
 export function learnerLevel(app: App): Cefr {
   return effectiveLevel(app.store.data.level.expression);
 }
@@ -314,7 +351,7 @@ export function aiJobSheet(app: App, opt: { auto?: boolean } = {}): void {
   );
 }
 
-export function analysisConsent(app: App, kind: AnalysisKind, sentences: RequestSentence[], onDone: (r: AnalysisOutcome) => void, onFail?: (msg: string, rec?: DebugRecord) => void, opt: { owner?: unknown } = {}): void {
+export function analysisConsent(app: App, kind: AnalysisKind, sentences: RequestSentence[], onDone: (r: AnalysisOutcome) => void, onFail?: (msg: string, rec?: DebugRecord) => void, opt: { owner?: unknown; chat?: string } = {}): void {
   const data = app.store.data;
   const usage = app.store.usage;
   const ready = analysisReady(app);
@@ -605,7 +642,7 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
             void app.store.commitUsage();
             const k = keyOf(sentences);
             data.cache = data.cache.filter((c) => c.key !== k);
-            data.cache.push({ key: k, at: app.store.now(), result: toCacheShape(kind, keep) });
+            data.cache.push({ key: k, at: app.store.now(), result: toCacheShape(kind, keep), ...(kind === 'recommend' ? { sents: sentences.map((s) => hashString(s.en)), ns: sentences.map((s) => s.n), chat: opt.chat } : {}) });
             if (!(await app.store.commit('cache')) && app.store.choice !== 'temp') {
               const rec = logDebug(app, { requestId: b.id, feature: kind, stage: 'save', code: 'SAVE_FAILED', ms, sentences: todo.length });
               app.toast(ERROR_GUIDE.SAVE_FAILED.messageKo, 4000);
