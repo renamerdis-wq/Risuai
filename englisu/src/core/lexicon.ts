@@ -438,7 +438,7 @@ const levelGap = (m: LexMatch, level: Cefr) => (m.levelHint ? Math.abs(LEVELS.in
 
 /** 후보 문장들에서 추천을 고른다: 문장당 한 장, 같은 표현·뜻은 한 번, 학습자 수준에 가까운 것부터. */
 function choose(found: Found[], opt: ScanOptions): Pick<ScanResult, 'picks' | 'confirm' | 'again'> {
-  const max = opt.maxPicks ?? CONFIG.recommend.max;
+  const max = opt.maxPicks ?? CONFIG.recommend.show; // 내장 사전의 바로 담기는 다섯 개 그대로다(AI에게 받는 수와 별개)
   const known = opt.known || new Set<string>();
   const autos: LexPick[] = [];
   const confirm: LexPick[] = [];

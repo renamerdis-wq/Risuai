@@ -13,7 +13,11 @@ export const CONFIG = {
   intervals: [1, 3, 7, 14, 30],
   recent: { answers: 5, perAnswer: 2, total: 10 },
   /** (L44) 바로 담기 · AI 추천 각각 최대 5개(3 → 5). 모자라도 자동으로 더 요청하지 않는다 */
-  recommend: { max: 5 },
+  /**
+   * AI 추천. max: 한 번에 AI에게 받는 최대 수(문장당 하나). show: 목록에 한 번에 보이는 수([추천 더 보기]로 이만큼씩 더 본다) ·
+   * 내장 사전의 바로 담기 수. (2.9.0) 이미 담은 표현이 섞여 와도 남는 것이 있도록 받는 수와 보이는 수를 나눴다.
+   */
+  recommend: { max: 10, show: 5 },
   analyze: { perSentence: 2 },
   daily: { defaultNew: 3 },
   defaultLevel: 'A2' as Cefr,

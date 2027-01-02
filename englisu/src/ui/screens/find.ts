@@ -103,6 +103,8 @@ interface FindState {
   folded?: Set<string>;
   savedOpen?: boolean;
   savedRecShown?: boolean;
+  /** (2.9.0) 받은 AI 추천 가운데 지금 목록에 보이는 수 */
+  recShown?: number;
   savedN?: { dict: number; ai: number };
   /** 방금 담았다는 아래쪽 알림(잠깐) */
   flash?: boolean;
@@ -738,7 +740,12 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
   if (scan && (autoPicks().length || confirmList().length || (st.recs || []).length || (st.savedKeys?.size || 0) > 0) && !st.lexSkip) {
     const picks = autoPicks();
     const confirms = confirmList();
-    const recs = st.recs || [];
+    // (2.9.0) AI 추천은 열 개까지 받아 두고 다섯 개씩 보인다: 보이는 것만 고르기 · 가리기 · 세기에 들어간다. 나머지는 [추천 더 보기]로 잇는다(요청 없음).
+    const recsAll = st.recs || [];
+    const recShown = Math.min(recsAll.length, st.recShown ?? CONFIG.recommend.show);
+    const recs = recsAll.slice(0, recShown);
+    const recLeft = recsAll.length - recShown;
+    const moreRecs = () => ((st.recShown = recShown + CONFIG.recommend.show), rerender());
     const sel = (st.sel ??= new Set<string>());
     const saved = (st.savedKeys ??= new Set<string>());
     // (2.8.0) 이미 담은 줄은 아래 '담은 표현 N장'으로 접는다: 아직 담지 않은 후보가 먼저 보인다.
@@ -1216,6 +1223,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       const all = st.allCands || st.cands || [];
       const got = savedRec.cands.map((cand) => ({ cand, source: all.find((c) => c.n === cand.sentenceN)! })).filter((x) => x.source);
       const have = new Set((st.recs || []).map((r) => r.source.n + '|' + r.cand.quote));
+      st.recShown = Math.min((st.recs || []).length, st.recShown ?? 0) + CONFIG.recommend.show;
       st.recs = [...(st.recs || []), ...got.filter((r) => !have.has(r.source.n + '|' + r.cand.quote))];
       st.cached = true;
       st.savedRecShown = true;
@@ -1258,6 +1266,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
       dictSec,
       cfSec,
       section('sec-ai', '✦ AI 추천', openRecs.length, openRecs.map(aKey), openRecs.flatMap((r) => [aiRow(r), posPick(r)])),
+      recLeft > 0 ? btn(`추천 더 보기 · ${recLeft}개`, moreRecs, 'block sm', { id: 'ai-more', 'aria-label': `AI 추천 더 보기. 남은 ${recLeft}개 가운데 ${Math.min(recLeft, CONFIG.recommend.show)}개를 아래에 잇는다. AI 요청 없음` }) : null,
       savedSec,
       lowerOffer(),
       scan.again.length ? h('p.tiny', { id: 'lex-again' }, `전에 배운 표현 ${new Set(scan.again.map((a) => a.match.exprId)).size}개를 다시 만났어요.`) : null,
@@ -1308,7 +1317,11 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
 
   /* ----- AI 추천 결과(사전 결과가 없는 경우에만 따로 보여 준다. 있으면 위의 통합 목록에 이어 붙는다) ----- */
   if (st.recs && (!scan || (!autoPicks().length && !confirmList().length && !st.recs.length && !st.savedKeys?.size))) {
-    const recs = st.recs;
+    // (2.9.0) 여기서도 다섯 개씩 보인다. 담는 것은 보이는 것만이다.
+    const recsAll = st.recs;
+    const recShown = Math.min(recsAll.length, st.recShown ?? CONFIG.recommend.show);
+    const recs = recsAll.slice(0, recShown);
+    const recLeft = recsAll.length - recShown;
     /** 추천받은 표현을 서재에 담고 카드를 만든다(학습은 시작하지 않는다) */
     const saveRecs = async (): Promise<Card[] | null> => {
       const usable = recs.filter((r) => (r.start ?? r.cand.start) !== undefined);
@@ -1342,7 +1355,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
     };
     const another = async (r: Rec) => {
       const rest = approved().filter((c) => !recs.some((x) => x.source.n === c.n));
-      st.recs = recs.filter((x) => x !== r);
+      st.recs = recsAll.filter((x) => x !== r);
       if (!rest.length) {
         app.toast('남은 후보가 없어요. 이 추천은 뺐어요.');
         return rerender();
@@ -1379,9 +1392,10 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
                 h('div.row.wrap', { style: 'margin-top:8px' }, r.cand.positions.map((p, i) => btn(`${i + 1}번째`, () => ((r.start = p), rerender()), 'sm'))),
               )
             : null,
-          h('div.row', { style: 'margin-top:10px' }, btn('다른 문장', () => another(r), 'sm'), btn('빼기', () => ((st.recs = recs.filter((x) => x !== r)), rerender()), 'sm ghost')),
+          h('div.row', { style: 'margin-top:10px' }, btn('다른 문장', () => another(r), 'sm'), btn('빼기', () => ((st.recs = recsAll.filter((x) => x !== r)), rerender()), 'sm ghost')),
         );
       }),
+      recLeft > 0 ? btn(`추천 더 보기 · ${recLeft}개`, () => ((st.recShown = recShown + CONFIG.recommend.show), rerender()), 'block sm', { id: 'ai-more' }) : null,
       h('p.tiny.center', { style: 'margin-top:8px' }, h('button.linkbtn', { type: 'button', id: 'recs-back', onclick: () => ((st.recs = undefined), rerender()) }, '처음으로')),
       recs.length
         ? h('div.actionbar.two', btn(`선택한 표현 담기 · ${recs.length}장`, saveRecsOnly, '', { id: 'recs-save' }), btn('담고 오늘 학습하기', start, 'pri', { id: 'recs-study' }))
@@ -1510,6 +1524,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
               // (L25) 사전 결과가 있으면 같은 목록에 'AI 추천'으로 이어 붙인다: 이미 있는 것은 다시 넣지 않고, 사전 쪽의 선택과 고른 뜻은 그대로다.
               if (scan && (autoPicks().length || confirmList().length || (st.savedKeys?.size || 0) > 0 || (st.recs || []).length)) {
                 const have = new Set((st.recs || []).map((r) => r.source.n + '|' + r.cand.quote));
+                st.recShown = Math.min((st.recs || []).length, st.recShown ?? 0) + CONFIG.recommend.show; // 앞서 보이던 것 + 새로 다섯 개
                 st.recs = [...(st.recs || []), ...got.filter((r) => !have.has(r.source.n + '|' + r.cand.quote))];
                 st.aiEmpty = !got.length;
                 st.aiKnown = res.note === 'known';
@@ -1518,6 +1533,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
                 if (app.scratch.find === st && app.route.name === 'find') st.aiFocus = got.length ? 'recs' : 'empty';
               } else {
                 st.recs = got;
+                st.recShown = CONFIG.recommend.show;
                 st.aiKnown = res.note === 'known';
               }
               rerender();

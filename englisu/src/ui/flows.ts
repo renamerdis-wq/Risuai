@@ -486,7 +486,7 @@ export function analysisConsent(app: App, kind: AnalysisKind, sentences: Request
         h('h3', kind === 'recommend' ? 'AI에 이 내용을 보낼까요?' : '선택한 문장을 분석할까요?'),
         h(
           'p.muted',
-          kind === 'recommend' ? `추천 후보 ${todo.length}문장을 보내 표현을 최대 ${CONFIG.recommend.max}개 고릅니다. 결과로 뽑히지 않는 문장도 전송됩니다.` : `${todo.length}문장을 보내 문장마다 표현을 최대 ${CONFIG.analyze.perSentence}개 찾습니다.`,
+          kind === 'recommend' ? `추천 후보 ${todo.length}문장을 보내 표현을 최대 ${CONFIG.recommend.max}개 받습니다(목록에는 ${CONFIG.recommend.show}개씩 보여요). 결과로 뽑히지 않는 문장도 전송됩니다.` : `${todo.length}문장을 보내 문장마다 표현을 최대 ${CONFIG.analyze.perSentence}개 찾습니다.`,
         ),
         cachedCands.length || sentences.length !== todo.length ? h('div.banner.info', `이미 분석한 ${sentences.length - todo.length}문장은 저장된 결과를 쓰고 보내지 않아요.`) : null,
         h('div.card.flat', summary, budgetBox, h('div.tiny', { style: 'margin-top:6px' }, `리수 설정 → 채팅 봇 → 모델에서 고른 ${main ? '메인' : '보조'} 모델로 보내요. 리수가 모델 이름과 실제 토큰·요금을 알려주지 않아 여기 숫자는 글자 수와 직접 넣은 단가로 셈한 값이에요. 캐릭터 카드·다른 메시지·로어북·프로필은 보내지 않아요.`)),

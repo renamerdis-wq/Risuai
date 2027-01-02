@@ -46,16 +46,32 @@ describe('응답 검증', () => {
     const raw = JSON.stringify([{ ...ok, sentenceId: 'c9' }, { ...ok, quote: 'let out the sigh' }, { ...ok, meaningKo: '' }, { ...ok, quote: 'Let out a sigh' }]);
     expect(validateResponse('recommend', raw, S)).toEqual([]);
   });
-  it('추천은 문장당 1개·요청당 최대 5개(L44), 같은 표현은 하나만, 아는 표현은 뺀다', () => {
-    const many = Array.from({ length: 8 }, (_, i) => ({ n: `c${i + 1}`, en: `He let out a sigh number ${i}.` }));
+  it('추천은 문장당 1개·요청당 최대 10개(2.9.0. 목록에는 5개씩 보인다), 같은 표현은 하나만, 아는 표현은 뺀다', () => {
+    const many = Array.from({ length: 13 }, (_, i) => ({ n: `c${i + 1}`, en: `He let out a sigh number ${i}.` }));
     const raw = JSON.stringify(many.map((m, i) => ({ sentenceId: m.n, quote: i < 2 ? 'let out a sigh' : `number ${i}`, meaningKo: '뜻' })));
     const r = validateResponse('recommend', raw, many);
-    // 여덟 문장에서 같은 표현 하나를 빼면 일곱: 그 가운데 다섯만 남는다(여섯째부터는 버린다).
-    expect(r).toHaveLength(5);
+    // 열세 문장에서 같은 표현 하나를 빼면 열둘: 그 가운데 열만 남는다(열한째부터는 버린다).
+    expect(r).toHaveLength(10);
     expect(r.filter((x) => x.quote === 'let out a sigh')).toHaveLength(1);
     expect(validateResponse('recommend', raw, many, { knownQuotes: ['Let out a sigh'] }).some((x) => x.quote === 'let out a sigh')).toBe(false);
-    // 다섯에 못 미치면 있는 만큼만
+    // 열에 못 미치면 있는 만큼만
     expect(validateResponse('recommend', JSON.stringify(many.slice(2, 5).map((m, i) => ({ sentenceId: m.n, quote: `number ${i + 2}`, meaningKo: '뜻' }))), many)).toHaveLength(3);
+  });
+  it('(2.9.0) 열 개를 받아 기기에서 거른다: 이미 담은 같은 뜻(활용형 포함)은 빠지고 그 자리를 뒤의 후보가 채운다. 뜻이 다르면 남는다', () => {
+    const verbs = ['gave up', 'found out', 'sat down', 'looked after', 'turned off', 'came back', 'went on', 'picked up', 'ran away', 'woke up'];
+    const ten = verbs.map((v, i) => ({ n: `s${i + 1}`, en: `Then he ${v} once more.` }));
+    const raw = JSON.stringify(ten.map((m, i) => ({ sentenceId: m.n, quote: verbs[i], meaningKo: `뜻${i}` })));
+    const lemmaOf = (w: string) => ({ gave: 'give', found: 'find', sat: 'sit' })[w] || w;
+    expect(validateResponse('recommend', raw, ten, { known: [], lemmaOf }).map((c) => c.quote)).toEqual(verbs);
+    // 앞의 셋을 같은 뜻으로 이미 담았다(기본형으로 담아 둠) → 일곱이 남는다
+    const have = [{ answer: 'give up', meaningKo: '뜻0' }, { answer: 'find out', meaningKo: '뜻1' }, { answer: 'sit down', meaningKo: '뜻2' }];
+    expect(validateResponse('recommend', raw, ten, { known: have, lemmaOf }).map((c) => c.quote)).toEqual(verbs.slice(3));
+    // 뜻이 다르면 남는다
+    expect(validateResponse('recommend', raw, ten, { known: [{ answer: 'give up', meaningKo: '양보하다' }], lemmaOf }).map((c) => c.quote)).toEqual(verbs);
+    // 전부 담았으면 하나도 남지 않고, 담은 것이 걸러진 수가 집계된다(빈 응답과 구분)
+    const stats = { raw: 0, invalid: 0, known: 0, over: 0 };
+    expect(validateResponse('recommend', raw, ten, { known: verbs.map((v, i) => ({ answer: v, meaningKo: `뜻${i}` })), lemmaOf, stats })).toHaveLength(0);
+    expect(stats.known).toBe(10);
   });
   it('보기형은 정답 구간이 인용 안에 있고 중복 보기가 없을 때만 만든다', () => {
     const bad1 = validateResponse('recommend', JSON.stringify([{ ...ok, choiceTarget: 'put the' }]), S)[0];
