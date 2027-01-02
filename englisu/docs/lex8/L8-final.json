@@ -1,0 +1,163 @@
+[
+  {
+    "exprId": "en.point_out",
+    "senseId": "alt1",
+    "before": "가리켜 알려 주다",
+    "proposal": "가리켜 보이다",
+    "example": "“That's our island,” she said, pointing it out through the mist."
+  },
+  {
+    "exprId": "en.fill_out",
+    "senseId": "alt1",
+    "before": "몸집이 커지다",
+    "proposal": "몸에 살이 붙다, 몸집이 커지다",
+    "example": "By spring the scrawny pup had filled out."
+  },
+  {
+    "exprId": "en.call_off",
+    "senseId": "main",
+    "before": "취소하다",
+    "proposal": "취소하다, 중단하다",
+    "example": "The search was barely an hour old when they called it off."
+  },
+  {
+    "exprId": "en.call_up",
+    "senseId": "alt1",
+    "before": "불러내다",
+    "proposal": "불러내다, 소집하다",
+    "example": "The general called up the reserves at dawn."
+  },
+  {
+    "exprId": "en.call_up",
+    "senseId": null,
+    "before": null,
+    "proposal": "기억을 떠올리게 하다",
+    "example": "The smell of chalk called up a memory of my father."
+  },
+  {
+    "exprId": "en.switch_off",
+    "senseId": "alt1",
+    "before": "집중을 멈추다",
+    "proposal": "집중력을 잃다, 귀를 닫다",
+    "example": "Halfway through the lecture I switched off."
+  },
+  {
+    "exprId": "en.try_on",
+    "senseId": "main",
+    "before": "입어 보다",
+    "proposal": "입어 보다, 신어 보다, 착용해 보다",
+    "example": "The boots were too small, but he tried them on anyway."
+  },
+  {
+    "exprId": "en.speed_up",
+    "senseId": "main",
+    "before": "속도를 높이다",
+    "proposal": "속도가 빨라지다, 속도를 높이다",
+    "example": "Behind me the footsteps sped up."
+  },
+  {
+    "exprId": "en.break_in",
+    "senseId": "alt1",
+    "before": "말을 가로막다",
+    "proposal": "말을 끊고 끼어들다",
+    "example": "“But he was blind,” the child broke in."
+  },
+  {
+    "exprId": "en.blow_out",
+    "senseId": "alt1",
+    "before": "불어서 꺼지다",
+    "proposal": "바람에 꺼지다",
+    "example": "The lamp blew out in the gale."
+  },
+  {
+    "exprId": "en.come_apart",
+    "senseId": "main",
+    "before": "분리되다",
+    "proposal": "붙어 있던 것이 떨어지다, 풀리다",
+    "example": "The book came apart in my hands."
+  },
+  {
+    "exprId": "en.come_apart",
+    "senseId": "alt1",
+    "before": "흩어지다",
+    "proposal": "흩어지다, 대열이 흐트러지다",
+    "example": "Under the first volley their formation came apart."
+  },
+  {
+    "exprId": "en.come_apart",
+    "senseId": null,
+    "before": null,
+    "proposal": "감정적으로 무너지다",
+    "example": "At the funeral he came apart."
+  },
+  {
+    "exprId": "en.dry_off",
+    "senseId": "main",
+    "before": "물기를 말리다",
+    "proposal": "물기를 닦거나 말리다",
+    "example": "He dried off with the only towel in the house."
+  },
+  {
+    "exprId": "en.get_away",
+    "senseId": "main",
+    "before": "벗어나다",
+    "proposal": "벗어나다, 달아나다",
+    "example": "The thief got away with nothing but a photograph."
+  },
+  {
+    "exprId": "en.give_away",
+    "senseId": "alt1",
+    "before": "비밀을 드러내다",
+    "proposal": "비밀이나 속내를 드러내다",
+    "example": "His face betrayed nothing, but his hands gave it away."
+  },
+  {
+    "exprId": "en.go_ahead",
+    "senseId": "main",
+    "before": "진행하다",
+    "proposal": "진행하다, 진행되다",
+    "example": "The hearing went ahead without him."
+  },
+  {
+    "exprId": "en.go_through",
+    "senseId": null,
+    "before": null,
+    "proposal": "거래가 성사되다",
+    "example": "The sale went through just before the bank closed."
+  },
+  {
+    "exprId": "en.let_down",
+    "senseId": "alt1",
+    "before": "아래로 내리다",
+    "proposal": "아래로 내리다, 묶은 머리를 풀다",
+    "example": "She let down her hair and unpinned the last white rose."
+  },
+  {
+    "exprId": "en.put_out",
+    "senseId": "alt2",
+    "before": "곤란하게 하다",
+    "proposal": "곤란하게 하다, 폐를 끼치다",
+    "example": "“I hate to put out your family,” I said, clutching my suitcase."
+  },
+  {
+    "exprId": "en.run_over",
+    "senseId": "main",
+    "before": "차로 치다",
+    "proposal": "차로 치거나 깔고 지나가다",
+    "example": "A truck ran over his bicycle at the crossing."
+  },
+  {
+    "exprId": "en.tear_up",
+    "senseId": null,
+    "before": null,
+    "proposal": "눈물이 고이다",
+    "example": "I tear up whenever I hear that song."
+  },
+  {
+    "exprId": "en.work_out",
+    "senseId": null,
+    "before": null,
+    "proposal": "계산해 내다",
+    "example": "The figures made no sense until we worked them out on paper."
+  }
+]
