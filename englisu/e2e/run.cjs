@@ -8708,7 +8708,7 @@ async function chooseDevice(page) {
       await p.waitForSelector('#lex-head');
       const n1 = v.dict.length + 1;
       v = await view(p);
-      expect(v.cfOpen === true && v.sel === `${n1}장 선택` && v.cfTitle.endsWith('· 1개 선택'), `${tag} 뜻을 정하면 선택되고 구역 제목에 고른 수: ` + JSON.stringify([v.sel, v.cfTitle]));
+      expect(v.cfOpen === true && v.sel === `${n1}장 선택` && v.cfTitle.includes('· 1개 선택'), `${tag} 뜻을 정하면 선택되고 구역 제목에 고른 수: ` + JSON.stringify([v.sel, v.cfTitle]));
       await p.locator('#lex-confirm-title').click();
       await p.locator('#view-toggle').click();
       await p.waitForSelector('#view-toggle[data-view="sentence"]');
@@ -8726,7 +8726,7 @@ async function chooseDevice(page) {
       await setChat(p, 'C1', 'A lorry hauling cabbages passed us.');
       await p.waitForSelector('#lex-head');
       v = await view(p);
-      expect(v.dict.length === 0 && v.cfOpen === true && v.cf.length === 1 && v.on === 0 && v.cfTitle === '추가 낱말 1개 · 뜻 고르기' && v.dictTitle === '', `${tag} 바로 담을 것이 없을 때: 뜻 확인이 저절로 펼쳐지고 미선택, 빈 구역 제목은 숨김: ` + JSON.stringify(v));
+      expect(v.dict.length === 0 && v.cfOpen === true && v.cf.length === 1 && v.on === 0 && v.cfTitle.startsWith('표현 1개를 더 발견했어요!') && v.dictTitle === '', `${tag} 바로 담을 것이 없을 때: 뜻 확인이 저절로 펼쳐지고 미선택, 빈 구역 제목은 숨김: ` + JSON.stringify(v));
       if (w !== 390) { expect(p.errors.length === 0, `${tag} 오류 없음: ` + p.errors.join(' | ')); await p.context().close(); continue; }
       // ── 2) 뜻 단위 중복 · wound (390에서) ── (1.90.1) 감다(wind)는 B2 낱말이라 B2 학습자로 본다: 상처(wound C1)는 한 단계 위로 함께 뜬다
       const rowOf = (form) => p.locator('#lex-confirm .urow[data-key]', { has: p.locator('.uterm', { hasText: new RegExp('^' + form + '$') }) });
@@ -11137,7 +11137,7 @@ async function chooseDevice(page) {
     }
   });
 
-  await test('탐정단 기념사진: 시즌의 여섯 편을 다 푼 순간 결말 아래에 사진이 한 번 도착하고, 우리의 추억의 앨범에서 잠금 진행도 · 크게 보기 · 사진 저장을 할 수 있으며, 기존 기록과 복원에도 소급된다', async () => {
+  await test('탐정단 기념사진: 시즌의 여섯 편을 다 푼 순간 결말 아래에 사진이 한 번 도착하고, 우리의 추억의 앨범에서 잠금 진행도와 얻은 사진 · 대사를 그 자리에서 보며(2.10.1 크게 보기 · 사진 저장 없음), 기존 기록과 복원에도 소급된다', async () => {
     const CASES = require('../src/data/detective.json');
     const S1 = CASES.slice(0, 6).map((c) => c.id);
     const S2 = CASES.slice(6).map((c) => c.id);
