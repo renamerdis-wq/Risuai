@@ -1,3 +1,4 @@
+import { CONFIG } from '../../core/config';
 import { sourceMode, splitBySource } from '../../core/source';
 import { CAST_ART } from '../mascotAssets';
 import { CASES, solvedCount } from '../../core/detective';
@@ -49,7 +50,7 @@ export function library(app: App): HTMLElement {
       ...[...works.entries()].map(([work, list]) =>
         h(
           'section',
-          h('div.row', { style: 'margin:20px 2px 0' }, h('div.sec.grow', { style: 'margin:0' }, `${work} · ${list.length}문장`), list.some((s) => s.en) ? btn([icon('chart'), '작품 통계'], () => app.go('workStats', { work }), 'sm ghost') : null),
+          h('div.row', { style: 'margin:20px 2px 0' }, h('div.sec.grow', { style: 'margin:0' }, `${work} · ${list.length}문장`), CONFIG.features.workStats && list.some((s) => s.en) ? btn([icon('chart'), '작품 통계'], () => app.go('workStats', { work }), 'sm ghost') : null),
           // (1.99.0) 한 작품에 여러 채팅의 문장이 섞여 있으면 출처별로 나눠 보여 준다(작품 분류와 통계는 그대로 작품 단위다).
           splitBySource(list, sourceMode(data.settings)).map((g) => [
             g.label ? h('div.tiny.src-sub', { 'data-src-sub': g.label, style: 'margin:10px 4px 4px;font-weight:800' }, `출처 · ${g.label} · ${g.items.length}문장`) : null,

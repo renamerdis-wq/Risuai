@@ -61,7 +61,7 @@ export function photoCard(app: App, st: PhotoStatus, all: boolean): HTMLElement 
     lines(st),
     // 임시로 쓰는 동안에는 계속 보관된다고 약속하지 않는다.
     app.store.choice === 'temp' ? h('p.tiny', { id: 'ph-temp' }, '기록을 저장하면 사진을 계속 볼 수 있어요. 설정 → 저장과 백업에서 저장 위치를 정해 주세요.') : h('p.tiny', { id: 'ph-kept' }, '우리의 추억에 담았어요.'),
-    h('div.row', { style: 'margin-top:8px' }, btn('크게 보기', () => openPhoto(app, st), 'grow', { id: 'ph-open' }), btn('사진 저장', () => void savePhoto(app, st), 'pri grow', { id: 'ph-save' })),
+    // (2.10.1) 해결 화면의 사진 카드에는 [크게 보기] · [사진 저장] 단추를 두지 않는다(사진과 대사만). 크게 보기와 저장은 앨범(우리의 추억)에 남아 있다.
   );
 }
 

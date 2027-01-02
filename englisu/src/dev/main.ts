@@ -232,6 +232,8 @@ if (params.get('cffold') === 'off') (CONFIG.features as { confirmFolded: boolean
 if (params.get('expand') === 'off') (CONFIG.features as { expandRows: boolean }).expandRows = false;
 // picks=3 이면 바로 담기 · AI 추천의 상한을 예전의 세 개로 둔다(세 장짜리 묶음을 전제로 한 예전 시험용. 실제 기본은 다섯 개다)
 if (params.get('picks')) ((CONFIG.recommend as { max: number }).max = Number(params.get('picks')) || CONFIG.recommend.max), ((CONFIG.recommend as { show: number }).show = CONFIG.recommend.max);
+// stats=on 이면 숨겨 둔 작품 통계 단추를 보인다(그 화면이 열리는지 보는 시험용. 실제 기본은 숨김이다)
+if (params.get('stats') === 'on') (CONFIG.features as { workStats: boolean }).workStats = true;
 // blank=off 이면 표현 담기 목록을 '단어와 뜻 보기'로 시작한다(표현과 뜻이 보이는 목록을 전제로 한 예전 시험용. 실제 기본은 빈칸으로 고르기다)
 if (params.get('blank') === 'off') (CONFIG.features as { blankPick: boolean }).blankPick = false;
 // firstguide=off 이면 첫 학습 안내(말풍선 · 빛)를 끈다(돌봄 · 말풍선을 보는 다른 시험이 평소 모습에서 시작하게)

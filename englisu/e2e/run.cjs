@@ -799,7 +799,8 @@ async function chooseDevice(page) {
   });
 
   await test('어두운 테마·넓은 화면 좌우 병기·단어장·서재·통계 화면이 오류 없이 열린다', async () => {
-    const p = await open('date=2026-12-24&chat=gigatrans&theme=dark', state, { viewport: { width: 1024, height: 768 } });
+    // (2.10.1) 작품 통계는 숨겼다: 이 시험은 개발 전용 스위치(stats=on)로 켜서 화면이 여전히 열리는지만 본다
+    const p = await open('date=2026-12-24&chat=gigatrans&theme=dark&stats=on', state, { viewport: { width: 1024, height: 768 } });
     const errs = p.errors;
     const ctx = p.context();
     await p.waitForSelector('nav.tabs');
@@ -9624,7 +9625,7 @@ async function chooseDevice(page) {
       await dev(p, async ([titleA]) => { const d = window.__dev.app.store.data; const other = d.sentences.find((s) => s.work !== titleA); other.work = titleA; other.srcRoom = '다른 방'; await window.__dev.app.store.commit('core'); window.__dev.chat = 'lex'; window.__dev.app.tab('library'); }, [titleA]);
       await p.waitForSelector('[data-src-sub]');
       lib = await dev(p, () => ({ heads: [...document.querySelectorAll('section .sec')].map((e) => e.textContent), subs: [...document.querySelectorAll('[data-src-sub]')].map((e) => e.textContent), stats: document.querySelectorAll('section .btn.sm.ghost').length, fits: [...document.querySelectorAll('[data-src-sub]')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }) }));
-      expect(lib.heads.length === 1 && lib.subs.length === 2 && lib.subs.every((x) => /^출처 · .+ · \d+문장$/.test(x)) && lib.subs[0] !== lib.subs[1] && lib.stats === 1 && lib.fits, `${tag} 서재: 한 작품에 섞인 두 채팅을 출처별로 나눠 보이고(작품 통계 단추는 작품에 하나), 화면 폭 안: ` + JSON.stringify(lib));
+      expect(lib.heads.length === 1 && lib.subs.length === 2 && lib.subs.every((x) => /^출처 · .+ · \d+문장$/.test(x)) && lib.subs[0] !== lib.subs[1] && lib.stats === 0 /* (2.10.1) 작품 통계 단추는 숨김 */ && lib.fits, `${tag} 서재: 한 작품에 섞인 두 채팅을 출처별로 나눠 보이고(작품 통계 단추는 작품에 하나), 화면 폭 안: ` + JSON.stringify(lib));
       await shot(p, `199-library-source-${w}`);
       // 다시 열어도 같다
       await p.reload();
@@ -11167,21 +11168,11 @@ async function chooseDevice(page) {
       // 시즌 2의 마지막 한 편(번호가 마지막이 아니어도 여섯 번째면 된다) → 결말 아래에 Ⅱ 사진이 한 번
       await finish(p, S2[5]);
       let ph = await photo(p);
-      expect(ph && ph.id === 'detective-s2' && ph.all === null && ph.ratio === 1.5 && ph.nat === '1536x1024' && ph.alt.includes('트로피') && ph.below && ph.kept === '우리의 추억에 담았어요.' && ph.btnH >= 44 && ph.wide && !ph.overlay && ph.jump, `${tag} 시즌 2 완성: 결말 아래에 3:2 사진과 두 줄 대사(창을 겹치지 않음), 조작부 44px 이상: ` + JSON.stringify(ph));
+      expect(ph && ph.id === 'detective-s2' && ph.all === null && ph.ratio === 1.5 && ph.nat === '1536x1024' && ph.alt.includes('트로피') && ph.below && ph.kept === '우리의 추억에 담았어요.' && ph.wide && !ph.overlay && ph.jump, `${tag} 시즌 2 완성: 결말 아래에 3:2 사진과 두 줄 대사(창을 겹치지 않음), 조작부 44px 이상: ` + JSON.stringify(ph));
       expect(ph.lines.join('|') === '꼬마 탐정 우리, 제법 멋진 탐정이었지?|꿀벌 배달부 다음 의뢰가 오면 제일 먼저 알려줄게!', `${tag} 배역명과 한마디: ` + ph.lines.join('|'));
       await shot(p, `132-photo-s2-${w}`);
-      // 크게 보기 → 닫으면 결과 화면 그대로 / 사진 저장: 사진 파일 그대로(글자 · 조작부 없음)
-      await p.locator('#ph-open').click();
-      await p.waitForSelector('#ph-big');
-      const big = await dev(p, () => { const i = document.querySelector('#ph-big'); const r = i.getBoundingClientRect(); return { nat: i.naturalWidth + 'x' + i.naturalHeight, inView: r.left >= 0 && r.right <= innerWidth, head: document.querySelector('#ph-big-head').textContent }; });
-      expect(big.nat === '1536x1024' && big.inView && big.head.startsWith('시즌 Ⅱ'), `${tag} 크게 보기: 같은 사진 전체: ` + JSON.stringify(big));
-      const [dl] = await Promise.all([p.waitForEvent('download'), p.locator('#ph-big-save').click()]);
-      const file = await dl.path();
-      const size = require('fs').statSync(file).size;
-      const dim = await dev(p, async () => { const s = window.__dev.app.scratch.photoSaved.slice(-1)[0]; return s; });
-      expect(dl.suggestedFilename() === 'EngliSu-Detective-S2.webp' && size > 100000 && dim.bytes === size && dim.type === 'image/webp', `${tag} 사진 저장: 파일 이름과 형식, 사진 파일 그대로: ` + JSON.stringify([dl.suggestedFilename(), size, dim]));
-      await p.locator('#ph-big-close').click();
-      expect((await photo(p)) !== null && (await p.locator('#det-solved').count()) === 1, `${tag} 닫으면 결과 화면 그대로`);
+      // (2.10.1) 해결 화면의 사진 카드에는 [크게 보기] · [사진 저장] 단추가 없다(사진과 대사만). 크게 보기 · 저장은 아래의 앨범에서 본다
+      expect((await p.locator('#ph-open').count()) === 0 && (await p.locator('#ph-save').count()) === 0 && (await p.locator('#det-photo button').count()) === 0, `${tag} 해결 화면의 사진 카드: 단추 없음`);
       // 다시 그리기 · 수첩으로 갔다 다시 들어오기 · 재도전: 다시 축하하지 않는다
       await dev(p, () => window.__dev.app.render());
       await p.waitForTimeout(200);
