@@ -9787,7 +9787,7 @@ async function chooseDevice(page) {
 
   await test('L45 구동사 단계별 출제: 카드 한 장이 정규 복습 때마다 동사 → 짝이 되는 말 → 표현 전체를 차례로 묻고(첫 빈칸이 짝말이면 짝말 → 동사 → 전체), 지금 어느 부분인지 알리며, 틀리면 한 단계 물러나고 힌트를 쓰면 그대로이고, 추가 연습은 같은 빈칸을 한 번만 내며 단계 · 도토리를 또 바꾸지 않고, 전체를 풀던 예전 카드는 전체 단계를 유지한다', async () => {
     const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
-    const view = (p) => dev(p, () => { const a = window.__dev.app; const q = a.scratch.quiz; const d = a.store.data; const c = d.cards.find((x) => x.id === q.cardId); const slots = [...document.querySelectorAll('#q-slots input')]; return { target: q.q.target, part: (document.querySelector('#q-part') || {}).textContent || null, pill: (document.querySelector('.count-pill') || {}).textContent || null, slots: slots.length, line: document.querySelector('.q-line').innerText.replace(/\s+/g, ' ').trim(), level: c.blankLevel ?? 0, ver: c.blankVer, due: c.srs.due, stage: c.srs.stage, id: c.id, cards: d.cards.length, acorns: d.acorns.total, reviews: d.reviews.length, hints: [...document.querySelectorAll('#q-slots .slot-hint')].map((x) => x.textContent), fits: document.documentElement.scrollWidth <= innerWidth, retry: !!q.retry }; });
+    const view = (p) => dev(p, () => { const a = window.__dev.app; const q = a.scratch.quiz; const d = a.store.data; const c = d.cards.find((x) => x.id === q.cardId); const slots = [...document.querySelectorAll('#q-slots input')]; return { target: q.q.target, part: document.querySelector('#q-part') ? ' · ' + document.querySelector('#q-part').innerText.replace(/^[\s·]+/, '').trim() : null, pill: (document.querySelector('.count-pill') || {}).textContent || null, slots: slots.length, line: document.querySelector('.q-line').innerText.replace(/\s+/g, ' ').trim(), level: c.blankLevel ?? 0, ver: c.blankVer, due: c.srs.due, stage: c.srs.stage, id: c.id, cards: d.cards.length, acorns: d.acorns.total, reviews: d.reviews.length, hints: [...document.querySelectorAll('#q-slots .slot-hint')].map((x) => x.textContent), fits: document.documentElement.scrollWidth <= innerWidth, retry: !!q.retry }; });
     const card = (p) => dev(p, () => { const d = window.__dev.app.store.data; const c = d.cards[0]; return { level: c.blankLevel ?? 0, ver: c.blankVer, due: c.srs.due, stage: c.srs.stage, id: c.id, cards: d.cards.length, acorns: d.acorns.total, reviews: d.reviews.length }; });
     /** 다음 날로 넘겨 그 카드를 정규 복습으로 연다 */
     const nextDay = async (p) => { await dev(p, () => { const a = window.__dev.app; window.__dev.shiftH += 24 * 40; const c = a.store.data.cards[0]; c.srs.due = '2020-01-01'; delete a.scratch.quiz; a.store.data.session = undefined; a.stack = [{ name: 'today' }]; return a.render(); }); await p.waitForTimeout(500); for (let i = 0; i < 4 && (await p.locator('.overlay button', { hasText: '닫기' }).count()); i++) { await p.locator('.overlay button', { hasText: '닫기' }).first().click(); await p.waitForTimeout(300); } await p.locator('.actionbar .btn.pri').click(); await p.waitForSelector('input.blank'); };
@@ -9813,7 +9813,7 @@ async function chooseDevice(page) {
       // 다음 정규 복습: 짝이 되는 말(up). 힌트는 u_ 한 단계뿐
       await nextDay(p);
       v = await view(p);
-      expect(v.target === 'up' && v.part === ' · 짝이 되는 말' && v.pill === '영어 1단어' && v.slots === 1 && /gave/.test(v.line), `${tag} 다음 정규 복습: 짝이 되는 말(up)을 묻고 동사 gave 는 보임: ` + JSON.stringify({ target: v.target, part: v.part, line: v.line }));
+      expect(v.target === 'up' && v.part === (w <= 350 ? ' · 짝말' : ' · 짝이 되는 말') && v.pill === '영어 1단어' && v.slots === 1 && /gave/.test(v.line), `${tag} 다음 정규 복습: 짝이 되는 말(up)을 묻고 동사 gave 는 보임: ` + JSON.stringify({ target: v.target, part: v.part, line: v.line }));
       if (w === 320) await shot(p, '211-l45-particle-320');
       // 힌트를 쓰고 맞히면 단계는 그대로(한 번 더 연습은 같은 빈칸)
       await p.locator('#q-hint').click();
@@ -9824,7 +9824,7 @@ async function chooseDevice(page) {
       await p.locator('#q-next').click();
       await p.waitForSelector('input.blank');
       const again = await view(p);
-      expect(again.target === 'up' && again.part === ' · 짝이 되는 말', `${tag} 추가 연습: 도움받은 바로 그 빈칸(up)을 다시 냄: ` + JSON.stringify({ target: again.target, part: again.part }));
+      expect(again.target === 'up' && again.part === (w <= 350 ? ' · 짝말' : ' · 짝이 되는 말'), `${tag} 추가 연습: 도움받은 바로 그 빈칸(up)을 다시 냄: ` + JSON.stringify({ target: again.target, part: again.part }));
       await answer(p, ['up']);
       await finish(p);
       c = await card(p);
@@ -9889,7 +9889,7 @@ async function chooseDevice(page) {
       for (let i = 0; i < 4 && (await p.locator('.overlay button', { hasText: '닫기' }).count()); i++) { await p.locator('.overlay button', { hasText: '닫기' }).first().click(); await p.waitForTimeout(300); }
       await p.locator('.actionbar .btn.pri').click();
       await p.waitForSelector('input.blank');
-      const q1 = await dev(p, () => ({ target: window.__dev.app.scratch.quiz.q.target, slots: document.querySelectorAll('#q-slots input').length, line: document.querySelector('.q-line').innerText.replace(/\s+/g, ' ').trim(), part: (document.querySelector('#q-part') || {}).textContent || null, fits: document.documentElement.scrollWidth <= innerWidth }));
+      const q1 = await dev(p, () => ({ target: window.__dev.app.scratch.quiz.q.target, slots: document.querySelectorAll('#q-slots input').length, line: document.querySelector('.q-line').innerText.replace(/\s+/g, ' ').trim(), part: document.querySelector('#q-part') ? ' · ' + document.querySelector('#q-part').innerText.replace(/^[\s·]+/, '').trim() : null, fits: document.documentElement.scrollWidth <= innerWidth }));
       expect(steps && q1.target === 'pointed' && q1.part === ' · 동사' && q1.slots === 1 && /\bit out to the others/.test(q1.line) && q1.fits, `${tag} pointed it out 의 첫 문제: 동사 한 칸, it out 은 본문에 보인다: ` + JSON.stringify(q1));
       if (w === 320) await shot(p, '212-lex8-split-320');
       expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));

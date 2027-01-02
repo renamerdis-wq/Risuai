@@ -814,7 +814,7 @@ export function quiz(app: App): HTMLElement {
 
   /* ----- 단서: 짧은 뜻 하나 ----- */
   // 뜻은 제목으로 크게, 단어 수는 다음 줄에 따로 적는다.
-  const clue = h('div.q-clue', { style: 'margin:6px 2px 0' }, h('h2.q-mean', { id: 'q-mean' }, card.meaningKo), !st.finished ? h('div.q-count', { id: 'q-count' }, h('b.count-pill', `영어 ${words}단어`), partName ? h('span.q-part', { id: 'q-part' }, ` · ${partName}`) : null, h('span', { id: 'q-slot-help' }, words > 1 ? ' 띄어쓰기로 다음 칸으로 이동해요.' : ' 빈칸에 영어 단어를 입력해요.')) : null);
+  const clue = h('div.q-clue', { style: 'margin:6px 2px 0' }, h('h2.q-mean', { id: 'q-mean' }, card.meaningKo), !st.finished ? h('div.q-count', { id: 'q-count' }, h('b.count-pill', `영어 ${words}단어`), partName ? h('span.q-part', { id: 'q-part', 'aria-label': partName }, ' · ', ...(part === 'particle' ? [h('span.wide', '짝이 되는 말'), h('span.narrow', '짝말')] : [partName])) : null, h('span', { id: 'q-slot-help' }, words > 1 ? ' 띄어쓰기로 다음 칸으로 이동해요.' : ' 빈칸에 영어 단어를 입력해요.')) : null);
 
   /* ----- 보기(요청했을 때만) ----- */
   const opts =

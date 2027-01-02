@@ -11853,7 +11853,7 @@
   {
     "id": "en.point_out",
     "display": "point out",
-    "revision": 1,
+    "revision": 2,
     "senses": [
       {
         "id": "main",
@@ -11862,7 +11862,7 @@
       },
       {
         "id": "alt1",
-        "ko": "가리켜 알려 주다",
+        "ko": "가리켜 보이다",
         "levelHint": "B1"
       }
     ],
@@ -12347,7 +12347,7 @@
   {
     "id": "en.fill_out",
     "display": "fill out",
-    "revision": 1,
+    "revision": 2,
     "senses": [
       {
         "id": "main",
@@ -12356,7 +12356,7 @@
       },
       {
         "id": "alt1",
-        "ko": "몸집이 커지다",
+        "ko": "몸에 살이 붙다, 몸집이 커지다",
         "levelHint": "B1"
       }
     ],
@@ -12505,11 +12505,11 @@
   {
     "id": "en.call_off",
     "display": "call off",
-    "revision": 1,
+    "revision": 2,
     "senses": [
       {
         "id": "main",
-        "ko": "취소하다",
+        "ko": "취소하다, 중단하다",
         "levelHint": "B1"
       }
     ],
@@ -12610,7 +12610,7 @@
   {
     "id": "en.call_up",
     "display": "call up",
-    "revision": 1,
+    "revision": 2,
     "senses": [
       {
         "id": "main",
@@ -12619,7 +12619,12 @@
       },
       {
         "id": "alt1",
-        "ko": "불러내다",
+        "ko": "불러내다, 소집하다",
+        "levelHint": "B1"
+      },
+      {
+        "id": "alt2",
+        "ko": "기억을 떠올리게 하다",
         "levelHint": "B1"
       }
     ],
@@ -12782,7 +12787,7 @@
   {
     "id": "en.switch_off",
     "display": "switch off",
-    "revision": 1,
+    "revision": 2,
     "senses": [
       {
         "id": "main",
@@ -12791,7 +12796,7 @@
       },
       {
         "id": "alt1",
-        "ko": "집중을 멈추다",
+        "ko": "집중력을 잃다, 귀를 닫다",
         "levelHint": "A2"
       }
     ],
@@ -13133,11 +13138,11 @@
   {
     "id": "en.try_on",
     "display": "try on",
-    "revision": 1,
+    "revision": 2,
     "senses": [
       {
         "id": "main",
-        "ko": "입어 보다",
+        "ko": "입어 보다, 신어 보다, 착용해 보다",
         "levelHint": "A2"
       }
     ],
@@ -13564,11 +13569,11 @@
   {
     "id": "en.speed_up",
     "display": "speed up",
-    "revision": 1,
+    "revision": 2,
     "senses": [
       {
         "id": "main",
-        "ko": "속도를 높이다",
+        "ko": "속도가 빨라지다, 속도를 높이다",
         "levelHint": "B1"
       }
     ],
@@ -13858,7 +13863,7 @@
   {
     "id": "en.break_in",
     "display": "break in",
-    "revision": 1,
+    "revision": 2,
     "senses": [
       {
         "id": "main",
@@ -13867,7 +13872,7 @@
       },
       {
         "id": "alt1",
-        "ko": "말을 가로막다",
+        "ko": "말을 끊고 끼어들다",
         "levelHint": "B2"
       },
       {
@@ -13907,7 +13912,7 @@
   {
     "id": "en.blow_out",
     "display": "blow out",
-    "revision": 1,
+    "revision": 2,
     "senses": [
       {
         "id": "main",
@@ -13916,7 +13921,7 @@
       },
       {
         "id": "alt1",
-        "ko": "불어서 꺼지다",
+        "ko": "바람에 꺼지다",
         "levelHint": "B1"
       }
     ],
@@ -14544,16 +14549,21 @@
   {
     "id": "en.come_apart",
     "display": "come apart",
-    "revision": 1,
+    "revision": 2,
     "senses": [
       {
         "id": "main",
-        "ko": "분리되다",
+        "ko": "붙어 있던 것이 떨어지다, 풀리다",
         "levelHint": "B1"
       },
       {
         "id": "alt1",
-        "ko": "흩어지다",
+        "ko": "흩어지다, 대열이 흐트러지다",
+        "levelHint": "B1"
+      },
+      {
+        "id": "alt2",
+        "ko": "감정적으로 무너지다",
         "levelHint": "B1"
       }
     ],
@@ -14763,11 +14773,11 @@
   {
     "id": "en.dry_off",
     "display": "dry off",
-    "revision": 1,
+    "revision": 2,
     "senses": [
       {
         "id": "main",
-        "ko": "물기를 말리다",
+        "ko": "물기를 닦거나 말리다",
         "levelHint": "A2"
       }
     ],
@@ -15092,11 +15102,11 @@
   {
     "id": "en.get_away",
     "display": "get away",
-    "revision": 1,
+    "revision": 2,
     "senses": [
       {
         "id": "main",
-        "ko": "벗어나다",
+        "ko": "벗어나다, 달아나다",
         "levelHint": "B1"
       },
       {
@@ -15224,7 +15234,7 @@
   {
     "id": "en.give_away",
     "display": "give away",
-    "revision": 1,
+    "revision": 2,
     "senses": [
       {
         "id": "main",
@@ -15233,7 +15243,7 @@
       },
       {
         "id": "alt1",
-        "ko": "비밀을 드러내다",
+        "ko": "비밀이나 속내를 드러내다",
         "levelHint": "B1"
       }
     ],
@@ -15337,11 +15347,11 @@
   {
     "id": "en.go_ahead",
     "display": "go ahead",
-    "revision": 1,
+    "revision": 2,
     "senses": [
       {
         "id": "main",
-        "ko": "진행하다",
+        "ko": "진행하다, 진행되다",
         "levelHint": "B1"
       },
       {
@@ -15474,7 +15484,7 @@
   {
     "id": "en.go_through",
     "display": "go through",
-    "revision": 1,
+    "revision": 2,
     "senses": [
       {
         "id": "main",
@@ -15489,6 +15499,11 @@
       {
         "id": "alt2",
         "ko": "통과하다",
+        "levelHint": "B1"
+      },
+      {
+        "id": "alt3",
+        "ko": "거래가 성사되다",
         "levelHint": "B1"
       }
     ],
@@ -15892,7 +15907,7 @@
   {
     "id": "en.let_down",
     "display": "let down",
-    "revision": 1,
+    "revision": 2,
     "senses": [
       {
         "id": "main",
@@ -15901,7 +15916,7 @@
       },
       {
         "id": "alt1",
-        "ko": "아래로 내리다",
+        "ko": "아래로 내리다, 묶은 머리를 풀다",
         "levelHint": "B1"
       }
     ],
@@ -16348,7 +16363,7 @@
   {
     "id": "en.put_out",
     "display": "put out",
-    "revision": 1,
+    "revision": 2,
     "senses": [
       {
         "id": "main",
@@ -16362,7 +16377,7 @@
       },
       {
         "id": "alt2",
-        "ko": "곤란하게 하다",
+        "ko": "곤란하게 하다, 폐를 끼치다",
         "levelHint": "B1"
       }
     ],
@@ -16456,11 +16471,11 @@
   {
     "id": "en.run_over",
     "display": "run over",
-    "revision": 1,
+    "revision": 2,
     "senses": [
       {
         "id": "main",
-        "ko": "차로 치다",
+        "ko": "차로 치거나 깔고 지나가다",
         "levelHint": "B1"
       },
       {
@@ -16878,7 +16893,7 @@
   {
     "id": "en.work_out",
     "display": "work out",
-    "revision": 1,
+    "revision": 2,
     "senses": [
       {
         "id": "main",
@@ -16893,6 +16908,11 @@
       {
         "id": "alt2",
         "ko": "잘 풀리다",
+        "levelHint": "B1"
+      },
+      {
+        "id": "alt3",
+        "ko": "계산해 내다",
         "levelHint": "B1"
       }
     ],

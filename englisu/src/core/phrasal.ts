@@ -51,7 +51,7 @@ export function phrasalOf(card: { exprId?: string; start: number; end: number; m
     if (ids.size === 1) {
       const entry = rpEntry([...ids][0]);
       const mine = (card.meaningKo || '').trim();
-      const kos = (entry?.senses || []).flatMap((s) => s.ko.split('/').map((k) => k.trim()));
+      const kos = (entry?.senses || []).flatMap((s) => [s.ko.trim(), ...s.ko.split(/[\/,]/).map((k) => k.trim())]);
       ok = !!mine && kos.includes(mine) && fits(entry, verb, particle);
     }
   }

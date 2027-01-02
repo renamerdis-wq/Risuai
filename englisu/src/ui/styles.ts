@@ -177,6 +177,8 @@ input:is(.blank,.slot){font-family:inherit;font-size:inherit;outline:none;border
 .slot-hint{position:absolute;left:0;right:0;top:100%;text-align:center;white-space:nowrap;font-size:13px;font-weight:800;color:var(--pri);letter-spacing:.08em;line-height:1.3;margin-top:2px;font-family:ui-monospace,Menlo,Consolas,monospace}
 .hint.hint-line{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;min-height:0}
 .q-count .q-part{font-weight:800;color:var(--pri)}
+.q-part .narrow{display:none}
+@media (max-width:350px){.q-part .wide{display:none}.q-part .narrow{display:inline}}
 .q-count .count-pill{display:inline-block;background:var(--pri);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800}
 .acorns{font-size:38px;letter-spacing:6px;margin:10px 0}
 .acorns span{display:inline-block;animation:pop .45s both}
