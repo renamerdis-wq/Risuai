@@ -9897,6 +9897,91 @@ async function chooseDevice(page) {
     }
   });
 
+  await test('2.7.2 AI 추천을 받은 뒤의 뜻 고르기: 이 찾기에서 AI 추천을 받았어도(결과가 있든 없든) 후보 줄이나 [뜻 고르기]를 누르면 뜻 고르기가 열리고, 취소 · 선택 모두 보던 자리로 돌아오며, 고른 뜻으로 한 장 더 담으면 풀던 묶음과 풀던 문항은 그대로이고 새 카드가 한 번만 합쳐진다(다시 들어가도 같다)', async () => {
+    const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    for (const [w, hgt, chat] of [[320, 568, 'en'], [390, 844, 'en'], [320, 568, 'lex']]) {
+      const tag = `${w}px(${chat === 'en' ? 'AI 추천 있음' : 'AI 추천 없음'})`;
+      const p = await open(`date=2026-06-10&chat=${chat}&lex=on&ai=ok&blank=on&expand=on`, undefined, mob(w, hgt));
+      await skipOnboarding(p);
+      await dev(p, async () => { const a = window.__dev.app; await a.store.chooseStorage('device'); const s = a.store.data.settings; s.savedNoticeShown = true; s.provider = 'risu'; s.aiMode = 'deep'; await a.store.commit('settings'); a.stack = [{ name: 'today' }]; a.go('find', { read: true }); });
+      await p.waitForSelector('#lex-head, #lex-ai');
+      const snap = () => dev(p, () => { const m = document.querySelector('main'); const a = window.__dev.app; const st = a.scratch.find || {}; const ss = a.store.data.session; return { top: Math.round(m.scrollTop), max: m.scrollHeight - m.clientHeight, chooser: !!document.querySelector('#cf-head'), list: !!document.querySelector('#lex-head'), ai: document.querySelectorAll('#sec-ai .urow[data-key]').length, savedRows: document.querySelectorAll('.urow.saved').length, sel: (document.querySelector('#sel-count') || {}).textContent, cards: a.store.data.cards.length, queue: ss ? ss.queue.slice() : null, done: ss ? ss.done.length : null, recs: st.recs ? st.recs.length : null, reqs: window.__dev.requests.length }; });
+      // AI 추천을 받는다(모의). 그 뒤 바로 담을 수 있는 것을 모두 담기만 한다
+      await p.locator('#lex-ai').click();
+      await aiPick(p);
+      await p.waitForSelector('.sheet .btn.pri');
+      await p.locator('.sheet .btn.pri').last().click();
+      for (let k = 0; k < 40; k++) { if (await p.locator('#ai-job .btn.pri').count()) await p.locator('#ai-job .btn.pri').first().click().catch(() => {}); if ((await dev(p, () => { const st = window.__dev.app.scratch.find; return !!st.recs && !!document.querySelector('#lex-head'); }))) break; await p.waitForTimeout(250); }
+      await p.waitForTimeout(400);
+      for (const sec of ['#sec-ai', '#sec-dict']) { const c = await p.locator(`${sec} .urow[data-key] .ucheck`).count(); for (let i = 0; i < Math.min(3, c); i++) await p.locator(`${sec} .urow[data-key] .ucheck`).nth(i).click(); }
+      const got = await snap();
+      expect(got.recs !== null && (chat === 'en' ? got.ai >= 1 : got.ai === 0), `${tag} 준비: AI 추천을 받은 상태(추천 ${got.ai}개): ` + JSON.stringify(got));
+      await p.locator('#lex-save').click();
+      await p.waitForTimeout(900);
+      const kept = await snap();
+      // 오늘 화면의 단추로 학습을 시작했다가 나온다 → 다시 담기 화면(보던 목록이 그대로 남아 있다)
+      await p.locator('header button').first().click();
+      await p.waitForTimeout(600);
+      await p.locator('.actionbar .btn.pri').first().click();
+      await p.waitForSelector('input.blank');
+      const q0 = await dev(p, () => ({ id: window.__dev.app.scratch.quiz.cardId, queue: window.__dev.app.store.data.session.queue.slice() }));
+      await dev(p, () => [...document.querySelectorAll('button')].find((x) => /나가기/.test(x.getAttribute('aria-label') || '')).click());
+      await p.waitForTimeout(600);
+      for (let i = 0; i < 3 && (await p.locator('.sheet .btn').count()); i++) { await p.locator('.sheet .btn').last().click().catch(() => {}); await p.waitForTimeout(400); }
+      await p.locator('#open-collect').click();
+      await p.waitForSelector('#lex-head');
+      await p.waitForTimeout(500);
+      const back = await snap();
+      expect(back.savedRows === kept.savedRows && back.savedRows >= 1 && back.queue.length === q0.queue.length, `${tag} 돌아온 담기 화면: 담은 ${back.savedRows}줄과 풀던 묶음 ${back.queue.length}장이 그대로: ` + JSON.stringify(back));
+      // 목록을 내린 뒤 기다려도 자리가 그대로다
+      await dev(p, () => { const d = document.querySelector('#lex-confirm'); if (d && !d.open) d.querySelector('summary').click(); });
+      await p.waitForTimeout(300);
+      // 마지막 뜻 확인 줄이 화면 가운데 오게 내린다(시험 도구가 누르기 전에 화면을 따로 옮기지 않게)
+      await dev(p, () => { const m = document.querySelector('main'); m.style.scrollBehavior = 'auto'; const rows = document.querySelectorAll('#lex-confirm .urow[data-key]'); rows[rows.length - 1].scrollIntoView({ block: 'center' }); });
+      await p.waitForTimeout(300);
+      const t0 = (await snap()).top;
+      await p.waitForTimeout(4000);
+      const waited = await snap();
+      expect(t0 > 100 && waited.top === t0 && waited.list, `${tag} 내린 뒤 4초 기다림: 자리 그대로(${t0} → ${waited.top})`);
+      // 후보 줄 누르기 → 뜻 고르기가 열린다 → 취소하면 보던 자리
+      await p.locator('#lex-confirm .urow[data-key] .uex').last().tap();
+      await p.waitForTimeout(600);
+      const opened = await snap();
+      expect(opened.chooser && !opened.list, `${tag} 후보 줄 누르기: 뜻 고르기가 열림: ` + JSON.stringify(opened));
+      if (w === 320 && chat === 'en') await shot(p, '213-chooser-after-ai-320');
+      await p.locator('#cf-cancel').tap();
+      await p.waitForTimeout(1000);
+      const cancelled = await snap();
+      expect(cancelled.list && Math.abs(cancelled.top - t0) <= 2 && cancelled.sel === '0장 선택', `${tag} 취소: 보던 자리로(${t0} → ${cancelled.top}) · 선택 없음: ` + cancelled.sel);
+      // [뜻 고르기] 직접 누르기 → 뜻을 고른다 → 보던 자리 · 한 장 선택
+      await p.locator('#lex-confirm .sense-btn').last().tap();
+      await p.waitForSelector('#cf-head');
+      if (await p.locator('[data-sense]').count()) await p.locator('[data-sense]').first().tap();
+      await p.waitForTimeout(200);
+      if (await p.locator('#cf-keep').isDisabled()) { await p.locator('#cf-text').fill('시험용 뜻'); await p.waitForTimeout(200); }
+      await p.locator('#cf-keep').tap();
+      await p.waitForTimeout(600);
+      const chose = await snap();
+      expect(chose.list && Math.abs(chose.top - t0) <= 2 && chose.sel === '1장 선택' && chose.cards === back.cards, `${tag} 뜻 선택: 보던 자리로(${t0} → ${chose.top}) · 1장 선택 · 아직 담지 않음: ` + JSON.stringify([chose.sel, chose.cards]));
+      // 담고 오늘 학습하기: 풀던 묶음 + 새 카드 한 장, 풀던 문항 그대로
+      await p.locator('#lex-study').click();
+      await p.waitForSelector('input.blank');
+      const q1 = await dev(p, () => ({ id: window.__dev.app.scratch.quiz.cardId, queue: window.__dev.app.store.data.session.queue.slice(), cards: window.__dev.app.store.data.cards.length }));
+      const added = q1.queue.filter((id) => !q0.queue.includes(id));
+      expect(q1.cards === back.cards + 1 && q1.queue.length === q0.queue.length + 1 && added.length === 1 && q0.queue.every((id) => q1.queue.includes(id)) && q1.id === q0.id, `${tag} 한 장 더 담기: 카드 +1 · 묶음 ${q0.queue.length} → ${q1.queue.length}장(새 카드 한 번만) · 풀던 문항 그대로: ` + JSON.stringify({ cards: [back.cards, q1.cards], added, first: [q0.id, q1.id] }));
+      // 나갔다 다시 들어가도 같다
+      await dev(p, () => [...document.querySelectorAll('button')].find((x) => /나가기/.test(x.getAttribute('aria-label') || '')).click());
+      await p.waitForTimeout(600);
+      for (let i = 0; i < 3 && (await p.locator('.sheet .btn').count()); i++) { await p.locator('.sheet .btn').last().click().catch(() => {}); await p.waitForTimeout(400); }
+      await p.locator('.actionbar .btn.pri').first().click();
+      await p.waitForSelector('input.blank');
+      const q2 = await dev(p, () => ({ id: window.__dev.app.scratch.quiz.cardId, queue: window.__dev.app.store.data.session.queue.slice(), cards: window.__dev.app.store.data.cards.length }));
+      expect(q2.queue.join() === q1.queue.join() && q2.cards === q1.cards && q2.id === q1.id, `${tag} 다시 들어가기: 묶음 · 카드 · 풀던 문항이 같음: ` + JSON.stringify([q1.queue.length, q2.queue.length, q2.cards]));
+      expect(p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
+      await p.context().close();
+    }
+  });
+
   await test('L44 빈칸으로 고르기: 표현 담기 목록은 정답을 가린 채 시작하고(영어 표현 · 화면 읽기 이름에 정답 없음) 실제 출제 자리만큼 빈칸을 보이며, [이 표현만 보기]는 그 줄만 열고, [단어와 뜻 보기] ↔ [빈칸으로 고르기]를 오가도 선택과 순서가 그대로이며, 바로 담기와 AI 추천은 각각 다섯 개까지이고 승인 전에는 보내지 않으며, 담은 뒤에도 정답을 저절로 열지 않고, 목록의 빈칸과 실제 문제의 빈칸이 같다', async () => {
     const mob = (w, hgt) => ({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     const list = (p) => dev(p, () => {

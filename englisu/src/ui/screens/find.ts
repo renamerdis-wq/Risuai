@@ -466,7 +466,7 @@ export async function find(app: App, params: Record<string, any> = {}): Promise<
 
   const SEP2 = '\u0001';
   /* ----- 뜻 확인 한 건 ----- */
-  if (scan && st.cf && !st.recs) {
+  if (scan && st.cf) {
     const list = confirmList();
     const cf = st.cf;
     // (L25) 목록에서 [뜻 고르기]를 누른 그 후보를 연다. 고른 뜻은 선택 목록에만 반영하고, 담는 것은 목록의 담기 단추가 한다.
