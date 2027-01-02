@@ -10221,7 +10221,7 @@ async function chooseDevice(page) {
       await aiPick(p);
       await p.waitForSelector('.sheet .btn.pri');
       const before = await dev(p, () => ({ reqs: window.__dev.requests.length, text: document.querySelector('.sheet').innerText.replace(/\s+/g, ' ') }));
-      expect(before.reqs === 0 && before.text.includes('최대 5개'), `${tag} 승인 화면: 아직 0회 · "최대 5개" 안내: ` + before.text.slice(0, 120));
+      expect(before.reqs === 0 && before.text.includes('최대 10개') && before.text.includes('5개씩'), `${tag} 승인 화면: 아직 0회 · "최대 10개 · 5개씩" 안내(2.9.0): ` + before.text.slice(0, 120));
       await p.locator('.sheet .btn.pri').last().click();
       for (let k = 0; k < 40 && !(await p.locator('#sec-ai').count()); k++) { if (await p.locator('#ai-job .btn.pri').count()) await p.locator('#ai-job .btn.pri').first().click().catch(() => {}); await p.waitForTimeout(250); }
       if (!(await p.locator('#sec-ai').count())) console.log('    (AI 대기) ' + (await dev(p, () => JSON.stringify({ job: (document.querySelector('#ai-job') || {}).innerText, sheet: (document.querySelector('.sheet') || {}).innerText, lexai: (document.querySelector('#lex-ai') || {}).textContent, note: [...document.querySelectorAll('.banner, #find-note, .toast, #no-find, #ai-empty')].map((x) => x.innerText).join(' / ').slice(0, 300), sent: JSON.parse(window.__dev.requests[0][window.__dev.requests[0].length - 1].content).sentences?.length, stats: JSON.stringify(window.__dev.app.scratch.find.aiStats || window.__dev.app.scratch.find.lastAi || null), secs: [...document.querySelectorAll('section')].map((x) => x.id), reqs: window.__dev.requests.length }))).slice(0, 500));
@@ -10230,7 +10230,7 @@ async function chooseDevice(page) {
       v = await list(p);
       const aiRows = v.rows.filter((r) => r.kind === 'a');
       const sent = await dev(p, () => { const r = window.__dev.requests[0]; return { max: (/at most (\d+) expressions/.exec(r.map((m) => m.content).join('\n')) || [])[1] || null, out: (window.__dev.app.store.usage.entries.filter((e) => e.feature === 'recommend' && e.status === 'ok').pop() || {}).outChars || 0 }; });
-      expect(v.reqs === 1 && sent.max === '5' && v.ai >= 1 && v.ai <= 5 && aiRows.every((r) => r.hidden && r.term === null && r.n >= 1) && v.rows.filter((r) => r.on).length === on0, `${tag} AI 추천: 요청 1회(지시문 "at most 5") · ${v.ai}개(다섯 이하) · 가려진 채 도착 · 기존 선택 유지 · 모의 응답 ${sent.out}자: ` + JSON.stringify(aiRows.map((r) => [r.hidden, r.n, r.mark])));
+      expect(v.reqs === 1 && sent.max === '10' && v.ai >= 1 && v.ai <= 5 && aiRows.every((r) => r.hidden && r.term === null && r.n >= 1) && v.rows.filter((r) => r.on).length === on0, `${tag} AI 추천: 요청 1회(지시문 "at most 10" · 목록에는 다섯까지) · ${v.ai}개(다섯 이하) · 가려진 채 도착 · 기존 선택 유지 · 모의 응답 ${sent.out}자: ` + JSON.stringify(aiRows.map((r) => [r.hidden, r.n, r.mark])));
       expect(aiRows.some((r) => !!r.mark) && aiRows.every((r) => /학습용 번역/.test(r.text)), `${tag} AI 추천 줄: 학습용 번역에서 대응 구절을 칠함: ` + JSON.stringify(aiRows.map((r) => r.mark)));
       if (w === 390) await shot(p, '208-blank-ai-390');
       expect(want.length === 2 && p.errors.length === 0, `${tag}: 오류 없음: ` + p.errors.join(' | '));
