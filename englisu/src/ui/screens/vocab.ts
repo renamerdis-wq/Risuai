@@ -16,7 +16,7 @@ import { setSourceMode } from '../flows';
 import { mascot } from '../mascot';
 import { editCard, KNOWN_LINE } from './quiz';
 
-type Filter = 'all' | 'due' | 'new' | 'known';
+type Filter = 'all' | 'due' | 'new' | 'later' | 'known';
 
 /** 카드 옆에 붙는 상태 칩. 출제할 수 없는 카드는 날짜 대신 보류 이유를 보여 준다 */
 function dueLabel(c: Card, s: Sentence | undefined, today: string): [string, string] {
@@ -105,7 +105,7 @@ export function vocab(app: App): HTMLElement {
   const data = app.store.data;
   const today = app.store.today();
   const st: { f: Filter; q: string } = (app.scratch.vocab ??= { f: 'all', q: '' });
-  if (!['all', 'due', 'new', 'known'].includes(st.f)) st.f = 'all';
+  if (!['all', 'due', 'new', 'later', 'known'].includes(st.f)) st.f = 'all';
   const smap = app.store.sentenceMap();
   const counts = vocabCounts(data.cards, data.reviews);
   const mode: SourceMode = sourceMode(data.settings);
@@ -113,6 +113,11 @@ export function vocab(app: App): HTMLElement {
   const due = dueCards(data.cards, smap, today);
   const fresh = newCards(data.cards, smap);
   const known = data.cards.filter((c) => c.known);
+  // (2.10.1) 복습 예정: 한 번 이상 풀어서 다음 복습 날짜를 기다리는 카드(오늘 복습 · 새 카드 · 이미 알아요가 아닌 것).
+  // 위의 칸들을 더하면 전체 카드 수가 된다(예전에는 이 카드들이 어느 칸에도 없어 합이 맞지 않았다).
+  const pickedIds = new Set([...due.map((c) => c.id), ...fresh.map((c) => c.id)]);
+  const later = data.cards.filter((c) => !c.known && !pickedIds.has(c.id));
+  const laterIds = new Set(later.map((c) => c.id));
   const dueIds = new Set(due.map((c) => c.id));
   const freshIds = new Set(fresh.map((c) => c.id));
   const q = st.q.trim().toLowerCase();
@@ -123,7 +128,7 @@ export function vocab(app: App): HTMLElement {
     return s ? sourceLine(s, mode) || s.work : '';
   };
   const list = data.cards
-    .filter((c) => (st.f === 'all' ? true : st.f === 'known' ? c.known : st.f === 'due' ? dueIds.has(c.id) : freshIds.has(c.id)))
+    .filter((c) => (st.f === 'all' ? true : st.f === 'known' ? c.known : st.f === 'later' ? laterIds.has(c.id) : st.f === 'due' ? dueIds.has(c.id) : freshIds.has(c.id)))
     // 기본형으로도 찾는다(L20): sit down 으로 sat down · sitting down 을 찾는다. 기록은 합치지 않는다.
     .filter((c) => !q || c.answer.toLowerCase().includes(q) || (baseOf(c) || '').toLowerCase().includes(q) || c.meaningKo.includes(q) || sourceSearchText(smap.get(c.sentenceId), mode).includes(q) || (smap.get(c.sentenceId)?.work || '').toLowerCase().includes(q))
     .sort((a, b) => (a.known !== b.known ? (a.known ? 1 : -1) : (a.srs.due || '9') < (b.srs.due || '9') ? -1 : 1));
@@ -207,8 +212,8 @@ export function vocab(app: App): HTMLElement {
         )
       : null;
 
-  const listTitle = { all: `전체 카드 ${data.cards.length}장`, due: `오늘 복습 ${due.length}장`, new: `새 카드 ${fresh.length}장`, known: `이미 알아요 ${known.length}장` }[st.f];
-  const emptyText = { all: '아직 카드가 없어요.', due: '오늘 복습할 카드가 없어요.', new: '새 카드가 없어요.', known: '‘이미 알아요’로 옮긴 카드가 없어요.' }[st.f];
+  const listTitle = { all: `전체 카드 ${data.cards.length}장`, due: `오늘 복습 ${due.length}장`, new: `새 카드 ${fresh.length}장`, later: `복습 예정 ${later.length}장`, known: `이미 알아요 ${known.length}장` }[st.f];
+  const emptyText = { all: '아직 카드가 없어요.', due: '오늘 복습할 카드가 없어요.', new: '새 카드가 없어요.', later: '복습을 기다리는 카드가 없어요.', known: '‘이미 알아요’로 옮긴 카드가 없어요.' }[st.f];
 
   return h(
     'div',
@@ -216,7 +221,8 @@ export function vocab(app: App): HTMLElement {
     app.header('단어장'),
     h(
       'main.fade',
-      h('div.vtiles', tile('due', due.length, '오늘 복습'), tile('new', fresh.length, '새 카드'), tile('known', known.length, '이미 알아요')),
+      // '이미 알아요'는 그런 카드가 있을 때만 넷째 칸으로 보인다(없으면 세 칸).
+      h('div.vtiles' + (known.length ? '.four' : ''), { id: 'v-tiles' }, tile('due', due.length, '오늘 복습'), tile('new', fresh.length, '새 카드'), tile('later', later.length, '복습 예정'), known.length || st.f === 'known' ? tile('known', known.length, '이미 알아요') : null),
       due.length
         ? btn(
             `오늘 복습 시작 (${due.length}장)`,

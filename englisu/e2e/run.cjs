@@ -3623,8 +3623,11 @@ async function chooseDevice(page) {
     await dev(p, () => { const a = window.__dev.app; const d = a.store.data; d.cards[2].srs = { stage: -1 }; d.sentences[3].link = 'unconfirmed'; return a.store.commit('core').then(() => a.render()); });
     await tap(p, '단어장');
     await p.waitForSelector('.vtiles');
-    const tiles = () => dev(p, () => Object.fromEntries(['due', 'new', 'known'].map((k) => [k, Number(document.querySelector('#v-' + k + ' b').textContent)])));
+    // (2.10.1) 칸은 오늘 복습 · 새 카드 · 복습 예정이고, '이미 알아요'는 그런 카드가 있을 때만 넷째 칸이다(없으면 0으로 읽는다). 칸을 더하면 전체 카드 수다
+    const tiles = () => dev(p, () => { const n = (k) => (document.querySelector('#v-' + k + ' b') ? Number(document.querySelector('#v-' + k + ' b').textContent) : 0); const t = { due: n('due'), new: n('new'), known: n('known') }; window.__tileSum = [n('due') + n('new') + n('later') + n('known'), window.__dev.app.store.data.cards.length, !!document.querySelector('#v-known'), n('later')]; return t; });
     expect(JSON.stringify(await tiles()) === JSON.stringify({ due: 3, new: 1, known: 0 }), '오늘 복습 3((L40) 번역 연결이 미확정인 문장의 카드도 센다) · 새 카드 1 · 이미 알아요 0: ' + JSON.stringify(await tiles()));
+    const sum0 = await dev(p, () => window.__tileSum);
+    expect(sum0[0] === sum0[1] && sum0[2] === false, `(2.10.1) 칸을 더하면 전체 카드 수(${sum0[0]} = ${sum0[1]}) · '이미 알아요'가 없으면 그 칸은 보이지 않음 · 복습 예정 ${sum0[3]}`);
     const chips = await dev(p, () => [...document.querySelectorAll('.vrow')].map((r) => r.querySelector('.t').textContent + '=' + r.querySelector('.chip').textContent));
     expect(chips.includes('harbor=오늘 복습') && chips.includes('kept his word=새 카드') && !chips.some((c) => c.includes('번역 확인 전')), '(L40) 번역 연결이 미확정이어도 보류로 적지 않고 일정을 그대로 보여 줌: ' + chips.join(' | '));
     // 타일을 누르면 그 목록만, 다시 누르면 전체
@@ -3654,6 +3657,9 @@ async function chooseDevice(page) {
       await p.locator('#v-known-toggle').click();
       await p.waitForTimeout(150);
     }
+    await tiles();
+    const sum1 = await dev(p, () => window.__tileSum);
+    expect(sum1[0] === sum1[1] && sum1[2] === true, `(2.10.1) '이미 알아요'가 생기면 넷째 칸이 보이고 합은 그대로 전체(${sum1[0]} = ${sum1[1]})`);
     expect(JSON.stringify(await tiles()) === JSON.stringify({ due: 2, new: 0, known: 2 }), '이미 알아요 2장((L40) 미확정 번역의 카드도 복습에 든다): ' + JSON.stringify(await tiles()));
     await p.locator('#v-known').click();
     for (const name of ['flickered', 'kept his word']) {

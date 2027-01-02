@@ -253,6 +253,7 @@ input:is(.blank,.slot){font-family:inherit;font-size:inherit;outline:none;border
 #reply[data-gift^="bond-"] .reply-text::after{content:"잉수가";display:block;margin-top:10px;color:var(--pri);text-align:right;font-weight:700;font-size:14px}
 @media(max-height:720px){#reply[data-gift^="bond-"] .gift-big{width:64px;height:64px;margin:4px auto}#reply[data-gift^="bond-"] .reply-text{line-height:1.55;padding:10px 12px}}
 .vtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.vtiles.four{grid-template-columns:repeat(2,1fr)}
 .vtile{background:var(--card);border-radius:14px;padding:12px 4px;box-shadow:var(--shadow);min-height:64px;border:2px solid transparent}
 .vtile b{display:block;font-size:22px;font-weight:900}
 .vtile span{font-size:11.5px;color:var(--ink2);font-weight:700}
